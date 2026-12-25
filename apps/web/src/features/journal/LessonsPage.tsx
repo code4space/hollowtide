@@ -35,7 +35,7 @@ function Now({ step, text }: { step: JourneyStepView; text: string[] }) {
 }
 
 const Lesson = ({ id, number, title, text }: Learned) => (
-  <article className="lesson" data-testid={`lesson-${id}`}>
+  <article className="lesson-past" data-testid={`lesson-${id}`}>
     <p className="type-label">Step {number}</p>
     <h3>{title}</h3>
     <Lines text={text} />

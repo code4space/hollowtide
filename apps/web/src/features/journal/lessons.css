@@ -9,10 +9,10 @@
 .lesson-task { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3); border: var(--u) dashed var(--c-paper-line); }
 .lesson-task > strong { flex: 1 1 200px; }
 
-.lesson { padding-block: var(--space-3); border-top: var(--u) dashed var(--c-paper-line); }
-.log-page > .lesson:first-child { padding-top: 0; border-top: 0; }
+.lesson-past { padding-block: var(--space-3); border-top: var(--u) dashed var(--c-paper-line); }
+.log-page > .lesson-past:first-child { padding-top: 0; border-top: 0; }
 .lesson-lines { display: grid; gap: var(--space-1); padding-left: 1.1em; line-height: 1.45; }
 .lesson-lines li { list-style: square; }
 .lesson-lines li::marker { color: var(--c-coral); }
-.lesson > .lesson-lines { margin-top: var(--space-1); }
+.lesson-past > .lesson-lines { margin-top: var(--space-1); }
 .log-page.lesson-wait { grid-column: 1 / -1; }
