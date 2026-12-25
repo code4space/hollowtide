@@ -164,7 +164,7 @@ export const TIDE: Record<string, Lore> = {
     origin: 'Four Wardens each wrote a letter, and each of them put it away: one to a mother, one to the next night watch, one to a wave, one to an old man. Such things do not lie quietly in a drawer. When they were read aloud, the pool went pink, and two green leaves opened that had never been leaves.',
     nature: 'You can see straight into it, heart and all, so it has never had a secret of its own. It is very good with other people\'s. Its bow is a bent reed and its arrows are only drops. It has never missed. Ask who it was aiming at, and it studies its feet.',
     gift: 'It ties a thread between two friends, and after that, what does one good does the other good too. Strangers get an arrow. It does not hurt. They only remember that you have a kind face, and their next blow arrives with an apology in it.',
-    growth: 'It was never a tadpole. It came out complete, the way a thing does when you have been not saying it for half your life. There is post every day, and it has seen how long people can wait.',
+    growth: 'It was never a tadpole. It came out complete, the way a thing does when you have been not saying it for half your life. There is post every day, and it has seen what waiting does to people.',
     secrets: [
       {
         hint: 'How do you know if it has shot you?',
@@ -190,7 +190,7 @@ export const TIDE: Record<string, Lore> = {
     secrets: [
       {
         hint: 'He remembers the day he was named.',
-        text: 'A man rowed out with a brush in his teeth, looked at him for a good while, and painted. TBoy can describe the hat. The bill for that morning is still in the harbour book, and it says five letters, at a penny each. TBoy has only ever mentioned four. He supposes that one of them was a present.',
+        text: 'A man rowed out with a brush in his teeth, looked at him for a good while, and painted. TBoy can describe the hat. The bill is still in the harbour book: five letters. TBoy has only ever counted four. He thinks that the man was bad at sums, and he has never liked to mention it.',
       },
       {
         hint: 'Every evening somebody takes his report.',
@@ -203,12 +203,12 @@ export const TIDE: Record<string, Lore> = {
     epithet: 'He Can Spell It Now',
     size: '3.1 m, 1100 kg',
     diet: 'Barnacles, and toast on a long watch',
-    habitat: 'The seaward end of Drybell Landing, facing out. On thick nights he goes wherever somebody is rowing and cannot see the other oar.',
+    habitat: 'The seaward end of Drybell Landing, facing out. On thick nights he goes wherever somebody is rowing and cannot see their own oars.',
     rumour: 'When the fog is down at Drybell Landing, three bells ring in turn. Row for the one in the middle.',
     origin: 'The missing letter was over a shed door on Kiln Atoll, upside down, being lucky. He held it to the gap and read himself out loud, twice. It had never been a name. It was only what he was, and which one. "Ah," said TBoy. He looked at the sea for an hour. Then he asked for the paint.',
     nature: 'He has a cage for a tower, a proper light and three bells: one for fog, one for supper, and one for you. He knows now. He still introduces himself as TBoy, and looks you in the eye, and people find that they have saluted.',
-    gift: 'His light goes round once, and everybody can see that there is weather coming, and where it will land. It lands on the first one to move. If you get him down, stand well clear. A tower lying on the ground has only one way to go.',
-    growth: 'He never wanted to be grand. He wanted the gap filled in. The tower and the bells came the same night, as if they had been waiting for somebody to spell him properly. He has been through the rest of the alphabet since, and there is nothing else missing.',
+    gift: 'His light goes round once, and everybody can see that there is weather coming, and where it will land. It lands on the first one to move. If you get him down, stand well clear. Better weather than you has tried that, and he is coming back up.',
+    growth: 'He never wanted to be grand. He wanted the gap filled. The tower and the bells came the same night, as if they had been waiting for somebody to spell him properly. He has been through the rest of the alphabet since, and there is nothing else missing.',
     secrets: [
       {
         hint: 'Ask him what the T is for.',

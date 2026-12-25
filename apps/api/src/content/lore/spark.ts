@@ -162,13 +162,13 @@ export const SPARK: Record<string, Lore> = {
     habitat: 'The shelf at the back of the Pattern Shed on Kiln Atoll, as far as possible from the stove. It has been put there four times. It likes the stove.',
     rumour: 'In the Pattern Shed on Kiln Atoll there is a firework that nobody ordered. It has asked twice what time it starts.',
     origin: 'There was a box of fireworks left over from a feast, and one of them was a lizard. It had crept in for the warmth, and it came out with a rocket for a tail, still in its paper, with the fuse in the wrong place. "Stand back," said somebody, and everybody did. That was in spring.',
-    nature: 'It is about to go off. It crouches, it shuts its eyes, and the whole yard goes quiet. Then it tells you that this was only the rehearsal. It is proud of its paper and smooths it down at night. Rain it takes personally.',
-    gift: 'It lets you know about the big one a whole round in advance, and then everybody has to wait. That is the clever part. The other side spends the time ducking, or laughing, and neither is any use. Afterwards it comes down smoking and asks if you saw.',
-    growth: 'One rocket is hard on an artist, because you cannot very well practise. What it needs is an audience, a dark sky, and rather more nerve. Then one evening it looks over its shoulder to check on its tail, and there is a whole fan of them.',
+    nature: 'It is about to go off. It crouches, it shuts its eyes, and the whole yard goes quiet. Then it tells you that this was only the rehearsal. It is proud of its paper. Rain it takes personally.',
+    gift: 'It lets you know about the big one a whole round in advance, and then everybody has to wait. That is the clever part. The other side spends the time ducking, or laughing, and neither is any use. Then it is noon in the yard. It comes down smoking and asks if you saw.',
+    growth: 'One rocket is hard on an artist. What if it is not the right evening? What it needs is a dark sky, somebody to show it to, and rather more nerve. Then it looks round to check on its tail, and there is a whole fan of them.',
     secrets: [
       {
         hint: 'There is something written on the paper.',
-        text: 'It is in pencil, along the edge, under the stars: "For a good day. Do not waste." It cannot read, so it asks people to tell it what it says. They all tell it the same thing, and then they seem to have something in their eye. It knows it by heart by now. It likes how they say it.',
+        text: 'It is in pencil, along the edge, under the stars: "For a good day. Do not waste." It cannot read, so it asks people what it says. They all tell it the same thing, and then they all have to go and see to the stove. It has known it by heart for months. It likes how they say it.',
       },
       {
         hint: 'A little one did go off, once.',

@@ -163,7 +163,7 @@ export const VENOM: Record<string, Companion> = {
     acts: {
       pet: 'You hold out one finger and look at the wall. After a while somebody takes hold of it, and shakes it once.',
       feed: 'It takes the crumb that you dropped. You drop another. You are both pretending that you are clumsy.',
-      play: 'It makes shapes out of string, and holds the last one up for you to guess. It is a small bright house.',
+      play: 'It makes you a gate out of string, and a boat. Then it makes a small bright house, looks at you, and undoes it.',
       talk: 'It will only answer if you are looking at something else. You have grown very fond of that window.',
       rest: 'You fall asleep by the stove. When you wake up there is something over your knees, and it glows.',
       gift: 'It takes hold of one loose end, and pulls, until there is no present, only a lot of lovely thread.',
@@ -189,11 +189,11 @@ export const VENOM: Record<string, Companion> = {
     },
     scenes: [
       {
-        title: 'Talking About the Weather', lines: [
-          tell('Nettie has found out who mended her big lampshade. She has very good manners, and she cannot leave it at that.'),
-          say('nettie', 'Thank you, love. There. I had to. Is it all right?'),
-          tell('There is a small thud behind the dresser.'),
-          tell('You both talk about the weather, rather loudly, for half an hour. Then a thread comes up over the edge, and ties itself to the handle of her cup.'),
+        title: 'The Hole in the Pocket', lines: [
+          tell('Perrin has had a hole in the left pocket for as long as anybody can remember. This morning there is no hole, and the pocket glows.'),
+          say('perrin', 'I liked that hole. Everything I ever lost was in the lining. I knew where I was with it.'),
+          tell('Under the bench somebody hears this, and goes pale. So does the bench, which was being lit from below.'),
+          tell('Next morning the hole is back, in the same place, and just as big. All round the edge there is a fine gold stitch, so that it will never get any worse.'),
         ],
       },
       {

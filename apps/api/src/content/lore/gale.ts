@@ -162,9 +162,9 @@ export const GALE: Record<string, Lore> = {
     habitat: 'Wherever a sound comes back to you, or used to: under the Windward Ledges on the Vane Stacks, or on the sand in front of the held wave, looking full and slightly guilty.',
     rumour: 'Shout your name off the Windward Ledges. If nothing comes back, something soft is sitting down there, having lunch.',
     origin: 'On the day the tide stopped, one last wave came up the beach, and after it there should have been a silence. There was a gulp. Something had been sitting at the edge with its mouth open, because waves are good, and there is always another one. The last sound of the sea is still in there.',
-    nature: 'Nyam is the eating. Nyut is the throb that comes afterwards, and you can feel it through two blankets. It is soft all over, and very sorry, and it is looking at your spoon. Do not put your ear to it when the house is quiet. You will hear a beach, and it gets late.',
-    gift: 'Whatever is hanging about on the field goes in at the top, good or bad, yours or theirs. It keeps it all down for as long as it can. Then there is one great nyut, and everyone opposite has to sit down.',
-    growth: 'It turns into its supper. Sweet things make it hum, and one day there are petals round its mouth. Bitter ones stop the humming, and the bottom of it seems further off than it was. It has never sent back a plate.',
+    nature: 'Nyam is the eating. Nyut is the throb that comes afterwards, and you can feel it through two blankets. It is soft all over, and very sorry, and it is looking at your spoon. Do not put your ear to it at bedtime. You will hear a beach, and you will still be sitting there at two.',
+    gift: 'Whatever is hanging about on the field goes in at the top, good or bad, yours or theirs. It keeps it all down for as long as it can. The fuller it is, the bigger the nyut, and everyone opposite has to sit down.',
+    growth: 'It turns into its supper. Sweet things make it hum, and one day there are petals round its mouth. Bitter ones stop the humming, and then you look in and cannot see the bottom. It has never sent back a plate.',
     secrets: [
       {
         hint: 'You can get things back out of it.',
@@ -185,7 +185,7 @@ export const GALE: Record<string, Lore> = {
     rumour: 'On the Standing Sea there is a patch of night that does not go away in the morning. Something in it is chewing.',
     origin: 'It was given what nobody else wanted: burnt crusts, old medicine, things that had been said on doorsteps. One night it opened its mouth to yawn, and did not come to the end of the yawn. There were stars in there. It ate the lamp so as to see them better, and that was how it found out about light.',
     nature: 'It is very gentle, for a hole. At parties it sits by the wall, and the party is a little darker on that side. People drop in whatever is troubling them, and lean on the edge to hear it land. Nobody has heard one land yet. They say that it helps.',
-    gift: 'It swallows whatever you were counting on: your courage, your cover, your one good idea. From its friends it takes the fever instead. You can watch it all going round among the stars. Then it turns inside out like a pocket, and you get everything back.',
+    gift: 'It swallows whatever you were counting on: your courage, your cover, your one good idea. From its friends it takes the fever instead. You can watch it all going round among the stars. Then it turns inside out like a pocket, and you get everything back at once.',
     growth: 'It was a small soft thing once that lived on echoes, and it was never wicked. It could hold a great deal more. But it will not grow any further, because there might be no outside left.',
     secrets: [
       {
@@ -194,7 +194,7 @@ export const GALE: Record<string, Lore> = {
       },
       {
         hint: 'Somebody out there dreams about a beach.',
-        text: 'The sea is still in there, a long way down, under the stars. On some nights one of them goes and sits below the only lit window at the Standing Sea, and opens its mouth by the width of a finger. The old man inside puts down his pencil. He thinks that he has nodded off.',
+        text: 'The sea is still in there, a long way down, under the stars. On some nights it goes and sits below the only lit window at the Standing Sea, and opens its mouth by the width of a finger. The old man inside puts down his pencil. He thinks that he has nodded off.',
       },
     ],
     note: { by: 'moth', text: 'I shouted hello into it. It said hello back. It was not my hello.' },
@@ -207,7 +207,7 @@ export const GALE: Record<string, Lore> = {
     rumour: 'On a shelf in the Windbreak there is a box that plays when you lift the lid. Keep hold of your biscuit.',
     origin: 'It was given plums. That is all that happened. It had plums, and jam, and the icing off a cake, and nobody told it to stop. One morning it opened its mouth for more, and a tune fell out: every echo it had ever eaten, washed and sorted and all in the same key.',
     nature: 'It has a lid of petals and a tongue like a small gold comb, and it cannot leave off before the last verse. It takes requests, and also your cake. It has been known to shut in the middle of a word, chew, and open again with a different song.',
-    gift: 'Whatever has been making you ill goes in under the lid, and comes out again as something you can hum. By the second chorus you feel a good deal better. People who came to fight find that their feet are tapping, and that they have lost their place.',
+    gift: 'Whatever has been making you ill goes in under the lid, and comes out again as something you can hum. By the second chorus your fever has joined in. The people who came to fight you are tapping their feet, and seem to have lost their place.',
     growth: 'It might have gone the other way. They all begin as the same soft bag with the same gulp in it, and the rest is only what people put in. It thinks about this now and then, and plays something slow. Then somebody offers it a plum.',
     secrets: [
       {
@@ -228,13 +228,13 @@ export const GALE: Record<string, Lore> = {
     habitat: 'Umbrella stands, porches, and the dry end of the Rain Larder on the Vane Stacks. In a real wind it could be anywhere, handle first.',
     rumour: 'Somebody left an umbrella at the Windbreak on the Vane Stacks. It is going through the coats.',
     origin: 'It came up the Vane Stacks on a gale, as many umbrellas do. Orla caught it by the handle and stood it in the corner. In the morning all her pockets had been turned out, sorted, and filled again, with only a peppermint missing. The umbrella had eyes. It wished to know what the small key was for.',
-    nature: 'It has to know. It puts an arm into every bag, boat and teapot that it meets, and it has no idea what private means. When it finds out something really good it blows inside out, with a pop, and has to be put right by somebody patient.',
-    gift: 'It does not wait for weather, it brings some along. Under any sky that is doing something, rain or heat or thunder, it hits a good deal harder, and there is a drop in the rain that does not agree with people. On a calm day it is merely nosy.',
-    growth: 'It has been in every cupboard on the stacks. What it has not seen is the inside of a proper storm, and on bad nights it hangs over the edge, trying to look in. One day it will open, and go on opening.',
+    nature: 'It has to know. It has been into every bag, boat and teapot between here and Drybell, and thinks that "private" is a kind of pocket. When it finds out something really good it blows inside out, with a pop, and has to be put right by somebody patient.',
+    gift: 'It does not wait for weather, it brings some along. Under any sky that is doing something, rain or heat or thunder, it hits much harder, and there is a drop in the rain that does not agree with people. On a calm day it is merely nosy.',
+    growth: 'It has been in every cupboard on the stacks. What it has not seen is the inside of a proper storm, and on bad nights it hangs off the edge, trying to look in. One day it will open, and go on opening.',
     secrets: [
       {
         hint: 'Never open it indoors.',
-        text: 'They say that it is bad luck. It is about a bucket of water, two herrings, and a glove that it has been meaning to ask somebody about. Open it on the step. Then hold it over your head and say that it looks like rain, and it goes pink along the ribs. It does like to be right.',
+        text: 'It is not bad luck. It is what falls out: a bucket of water, two herrings, and a glove that it has been meaning to ask somebody about. Open it on the step. Then hold it over your head and say that it looks like rain, and it goes pink along the ribs. It does like to be right.',
       },
       {
         hint: 'There is one bag it did not look into.',
@@ -256,7 +256,7 @@ export const GALE: Record<string, Lore> = {
     secrets: [
       {
         hint: 'What is the lantern for?',
-        text: 'On wet nights it opens over the last bridge and hangs there until everybody is across. The lantern is so that they can see their feet. It counts the boots as they go by underneath. It also looks into them, but it has learned to wait until they are on the mat.',
+        text: 'You would think that it is so people can see. It is so that it can. On wet nights it hangs over the last bridge, and everybody who comes in under the edge stops, and looks up, and has a different face. It has asked them what they were thinking just then. They never know.',
       },
       {
         hint: 'One of its arms is always shut.',

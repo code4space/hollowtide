@@ -181,7 +181,7 @@ export const FROST: Record<string, Lore> = {
     epithet: 'Do Come Aboard',
     size: '2.0 m, 130 kg',
     diet: 'Whole cod, swallowed with great dignity',
-    habitat: 'The open sand between the ships of the Upright Fleet on the Standing Sea, at a walk. In a hard winter it comes as far as the Frost Shelf on the Vane Stacks.',
+    habitat: 'The open sand between the ships of the Upright Fleet on the Standing Sea, at a walk. If somebody has a long way to go, as far as the Frost Shelf on the Vane Stacks.',
     rumour: 'At night something tall goes by among the ships of the Upright Fleet, and behind it a great many small feet that never touch the sand.',
     origin: 'By then there were others on the ice. A gull with a bad wing had asked, then a leveret, two crabs, and a man who had lost his boat and would rather not go into it. The Floeling pushed. One evening the whole lot went easily, and it noticed that it was looking at everybody from above.',
     nature: 'It is tall and grave, and stands as if somebody had ironed it. The cloak is all icicles, and rings a little when it bows. It no longer says "mine". It says "mind the step", and waits, with one flipper out, until you have both feet on.',

@@ -166,7 +166,7 @@ export const EMBER: Record<string, Companion> = {
       talk: 'You tell it what sort of day it was. It wants to hear how it ended, and seems to feel that it could do better.',
       rest: 'It folds the evening down like a blanket, one corner at a time. You do not remember the last corner.',
       gift: 'It tries to put your present out, to be sure. It will not go out. It carries it about for days.',
-      practise: 'There was a target in front of you, and a candle beside it. Now there is neither. Something trots off, pleased.',
+      practise: 'The target was lit from the left. Then it was not lit. When you find a match, it is lying down, very neatly.',
     },
     refuses: 'Your hand closes on a puff of smoke. The rest of it is over by the door, looking tidy.',
     talk: [
@@ -177,7 +177,7 @@ export const EMBER: Record<string, Companion> = {
     ],
     emote: { name: 'Lights Out', text: 'One small brass click, and a thread of smoke that spells good night.' },
     idle: { name: 'A Good Year', text: 'Takes out a bit of old smoke, sniffs it, and remembers a very nice party.' },
-    greeting: { name: 'Out of Thin Smoke', text: 'It is not there, and then there is a curl of smoke, and then it is.' },
+    greeting: { name: 'Out of Thin Smoke', text: 'A curl of smoke comes under the door, looks round, and is a fox.' },
     accessory: { name: 'Lamplighter\'s Hat', text: 'Tall, black and slightly singed. It won it from a lamplighter, who had bet on the lamp.' },
     skin: { name: 'Last Candle', text: 'Wax white and honey gold, in pale smoke, with one red spark that it left in.' },
     voice: { name: 'After Hours', text: 'Hushed and close, as if there were somebody asleep upstairs.' },
@@ -192,12 +192,12 @@ export const EMBER: Record<string, Companion> = {
           tell('You are reading to Moth, who is not tired. There are four pages left when the candle goes out.'),
           tell('You light it, and read one line, and it goes out. You do two pages like this, at one match to a line.'),
           say('moth', 'I am still not tired. I have only shut my eyes so that it cannot see me.'),
-          tell('By the last page Moth is asleep, and the candle has stopped going out. Somebody is sitting on the end of the bed, waiting to hear if they find the goose.'),
+          tell('By the last page Moth is asleep, and the candle has stopped going out. Somebody is sitting on the end of the bed, waiting to hear if the boat gets home.'),
         ],
       },
       {
         title: 'Nine Minutes', lines: [
-          tell('It is the last evening of something. You have both known it all week, and nobody has said so. The sun is nearly down.'),
+          tell('It is the last warm evening of the year. You have both known it all day, and neither of you has said so. The sun is nearly down.'),
           tell('It goes along the wall, as it does every night, and stops in front of the light. You wait for the click.'),
           tell('There is no click. It has sat down with its back to you, and it is holding on to the edge of the sun with everything it has.'),
           tell('It is not made for this, and it cannot do it for long. You get nine more minutes, gold right to the end, and you use all of them.'),

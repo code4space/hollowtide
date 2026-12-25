@@ -159,20 +159,20 @@ export const BLOOM: Record<string, Lore> = {
     epithet: 'Everybody Gets a Fanfare',
     size: '1.0 m, 95 kg',
     diet: 'Buns, clover, hay with the flowers in',
-    habitat: 'The head of the pier at Drybell Landing, to see who is coming. It used to live in the Drowned Orchard on Lanternmire, but nobody arrives there except apples.',
+    habitat: 'The head of the pier at Drybell Landing, where people arrive. It has tried other places. In the Oil Shed on Lanternmire it waited for nine days, and played in one mop.',
     rumour: 'At Drybell Landing there is a fanfare for everyone who steps off the ferry. Some people have gone back and got off again.',
     origin: 'It was born in the Drowned Orchard, where nothing happens, with a flower on the end of its nose. One morning an apple fell off a tree. It seemed to the calf that somebody ought to say so. It did, and a second apple came down to see what that was. It has been announcing things ever since.',
     nature: 'It plays everybody in, one at a time, and will not start on the next until the last has been properly looked at. A Warden gets the same tune as a whelk. Slip in by the back way, and it follows you round the house and does it in a whisper.',
-    gift: 'It blows, and whoever is next is suddenly on their way, chin up, a good deal sooner than they had planned. Nobody can dawdle to a fanfare. It has a slow tune as well, for sore feet, and by the last bar people have usually stopped limping.',
-    growth: 'So far it has one trumpet, and has been thinking about trombones. Let it play enough people through enough doors. A second flower opens above its brow, and then a third. After that you should keep your windows open, or they will be opened.',
+    gift: 'It blows, and whoever is next is suddenly on their way, chin up, a good deal sooner than they had planned. Nobody can dawdle to a fanfare. There is a slow tune as well, for sore feet. By the second time through, people have forgotten which foot it was.',
+    growth: 'It is proud of everybody it plays through a door, and all that pride has to go somewhere. In the end it comes out over the brow, in brass. After that you should keep your windows open, or they will be opened.',
     secrets: [
       {
         hint: 'It plays when there is nobody there.',
         text: 'One evening the ferry came in empty, and it played all the same. Perrin explained that there was nobody on board. It looked at Perrin, went back to the beginning, and played the whole thing again, slower, with the twiddle at the end. Perrin took a very long time over the ropes that night.',
       },
       {
-        hint: 'There is one tune it only practises.',
-        text: 'It makes up a new one for each arrival, on the spot. But one is ready, and has been for years. It is for forty ships that went out past the last lamp. On calm nights it goes to the far end of the sand and runs through it, very low, so as not to get anybody\'s hopes up.',
+        hint: 'There is one fanfare it has never used.',
+        text: 'It makes up a new one for each arrival, on the spot. One has been ready for years, though. It is very long, because it is for forty ships that went out past the last lamp. On calm nights the calf stands at the end of the pier and hums it, low, so as not to get anybody\'s hopes up.',
       },
     ],
     note: { by: 'orla', text: 'I was played in. I had only stepped out to read a dial. I went out and read it again.' },
@@ -185,7 +185,7 @@ export const BLOOM: Record<string, Lore> = {
     rumour: 'Something is coming down Furnace Row. You will hear it before you see it, and by then you will be in it.',
     origin: 'It was no sort of day. It had rained, the bread was late, and two neighbours were not speaking. Then something enormous came round the corner with a brass section over its eyes, playing all of it. People ran out to complain. It is very hard to complain in step. By the harbour there were sixty of them.',
     nature: 'It has petals for ears and is a little deaf, so it takes everything for a yes. It stops for small dogs, and for snails. If somebody on a doorstep is pretending to sweep, it holds out its trunk and waits, and in the end they always give up the broom.',
-    gift: 'One blast, and the next in line is off before the other side has worked out where the music is. It hands you your turn as if it had been saving it for you. Most people find that they are less hurt than they had thought.',
+    gift: 'One blast, and the next in line is off before the other side has worked out where the music is. It hands you your turn as if it had been saving it for you. By the second verse people are less hurt than they had thought.',
     growth: 'It was one calf with one trumpet once, seeing people in at a door, and it never got over how pleased they looked. So it grew more trumpets, and did away with the door. It wants nothing now, unless somebody has a longer street.',
     secrets: [
       {
@@ -219,6 +219,6 @@ export const BLOOM: Record<string, Lore> = {
         text: 'It came loose on the morning when the tide stopped, and it has been falling ever since, turning over and over, about a finger\'s width a day. It is going to land on the bench. The snail has been walking even more carefully than usual. It would like to be looking when it happens.',
       },
     ],
-    note: { by: 'perrin', text: 'We raced to the end of the pier. I let it win. It took until August.' },
+    note: { by: 'perrin', text: 'We raced to the end of the pier. I let it win. It took all summer.' },
   },
 };

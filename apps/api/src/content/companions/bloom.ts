@@ -166,19 +166,19 @@ export const BLOOM: Record<string, Companion> = {
       play: 'You march round the yard. There are only two of you, so each of you has to be several people.',
       talk: 'You tell it something good, and the whole harbour knows. You tell it something sad, and it plays that very low, for you.',
       rest: 'It lies down beside you and snores in tune. People stop outside the window, and some of them take off their hats.',
-      gift: 'It has to play you in again, from the door, so that you can give it the present properly.',
+      gift: 'It plays you out, so that it can play you in again with the present. These things are worth doing properly.',
       practise: 'It plays the target in, with full honours. After that it does not feel right to hit it.',
     },
     refuses: 'It has looked at the scales. Nobody ever danced to a scale. It goes off to find somebody to welcome.',
     talk: [
       'It played you in. It plays everybody in. It was very nice, all the same.',
-      'There is an extra bit in your tune now. It goes up at the end, as if somebody had opened a door.',
+      'There is an extra bit in your tune now, just before the end. It sounds like somebody putting a kettle on.',
       'It played you in this morning, when you had only been out for milk. It seemed to have been worried.',
       'It did not play when you came in. It put its trunk round you, and that was the tune.',
     ],
-    emote: { name: 'And Now, You', text: 'Lifts its trunk, blows three notes, and points at you with the last.' },
+    emote: { name: 'And Now, You', text: 'Blows three notes, sweeps its trunk towards you, and leads the applause.' },
     idle: { name: 'Bee in the Bell', text: 'Tips its trunk up, lets a bee out, and tells it how sorry it is.' },
-    greeting: { name: 'Played In', text: 'Gives you the whole fanfare, even if you only went round the corner.' },
+    greeting: { name: 'Played In', text: 'Is at the gate before you are, with its chest full of air and one foot tapping.' },
     accessory: { name: 'Bandleader\'s Plume', text: 'White, and nearly as long as your arm. It nods on the beat, and also between the beats.' },
     skin: { name: 'Winter Parade', text: 'Snow white and holly green, with frost on the petals and a shine of brass underneath.' },
     voice: { name: 'Two Streets Away', text: 'Small and golden, like a band that is just about to come round the corner.' },
@@ -215,8 +215,8 @@ export const BLOOM: Record<string, Companion> = {
     nature: 'sleepy', food: 'mint', gift: 'posy', loves: 'talk', dislikes: 'play', home: 'vane',
     acts: {
       pet: 'Your hand leaves a warm patch on the glass. It takes all afternoon to fade, and nobody wipes it off.',
-      feed: 'It has made a start on the snack. Come back on Thursday, and you can see how it is getting on.',
-      play: 'The game is to see who can keep still the longest. You lose. You lose again. It could do this all year.',
+      feed: 'It has made a start on the snack. So far the snack does not seem to have noticed.',
+      play: 'The game is to see who can keep still the longest. You lose. You lose again. It asks when the game begins.',
       talk: 'You talk, and the glass mists over. When it clears, the cloud in there is one shade lighter.',
       rest: 'You sit down and look in. There is a bench in the garden. You have the feeling that you have sat on it.',
       gift: 'It sets your present down close to the glass, so that it can be seen from the little bench.',
@@ -232,7 +232,7 @@ export const BLOOM: Record<string, Companion> = {
     emote: { name: 'Any Moment Now', text: 'Holds perfectly still, until everybody has looked up.' },
     idle: { name: 'Half an Inch', text: 'Sets out for somewhere, thinks better of the speed, and goes slower.' },
     greeting: { name: 'Set Out Early', text: 'Is halfway to the door. It started while you were still on the ferry.' },
-    accessory: { name: 'Cork Stopper', text: 'From a very good bottle. It may be there to keep the winter in. It is still thinking about it.' },
+    accessory: { name: 'Cork Stopper', text: 'From a very good bottle. It keeps the winter in, or the draught out. Nobody has liked to pull it and see.' },
     skin: { name: 'Midsummer Globe', text: 'Meadow green and buttercup, with fireflies in the glass where the snow should be.' },
     voice: { name: 'Snow on a Roof', text: 'So soft that you hear the quiet all round it first.' },
     errand: {
@@ -244,8 +244,8 @@ export const BLOOM: Record<string, Companion> = {
       {
         title: 'Ten Past Four', lines: [
           tell('It is crossing the road. A cart has stopped to let it by, and there are two more carts behind that one, and a goat.'),
-          say('orla', 'It will be across in one hour and fifty minutes. I have measured it. Nobody is to shout.'),
-          tell('Somebody sits down on the wall. Somebody else has bread. The man with the cart looks into the globe, and forgets what he was carrying.'),
+          say('orla', 'One hour and fifty minutes. I have measured it. Going round takes four. I notice that nobody is going round.'),
+          tell('Somebody sits down on the wall. Somebody else has bread. Two men who have not spoken since the spring are sharing a knife for the cheese.'),
           tell('At ten past four the road is clear. Nobody moves. After a while one of them asks if it would mind going back.'),
         ],
       },
@@ -253,7 +253,7 @@ export const BLOOM: Record<string, Companion> = {
         title: 'The First Time It Ran', lines: [
           tell('Somebody shouts. A cart has come loose at the top of the slope, and you are standing in the way, looking at something else.'),
           tell('It runs. It has never run, and it is bad at it. Behind the glass the bench goes over, and the tree, and the whole sky comes down.'),
-          tell('There is a crash, and then it is quiet. It is between you and a wheel, with its eyes shut.'),
+          tell('There is a crash, and then no sound at all. It is between you and the wheel, with its eyes shut.'),
           tell('In there it is a blizzard. You put both arms round the glass, and hold it steady, until the last flake has found somewhere to lie.'),
           tell('It looks at the white garden for a long time, and then at you. It would do that again, it seems to think. But not soon.'),
         ],
@@ -261,7 +261,7 @@ export const BLOOM: Record<string, Companion> = {
     ],
     page: {
       hint: 'Turn over slowly. There is something asleep under this page.',
-      text: 'I met it on the path when I was a girl, in a great hurry to be somewhere. I met it again on my wedding day, a little further up. I took my daughter to see it. Last week I climbed the path with a stick, and at last we were going at the same speed. Well, Glasshush, I said, we have both come a long way. It moved over.',
+      text: 'I met it on the path when I was a girl, in a great hurry to be somewhere. I met it again on my wedding day, a little further up. I took my daughter to see it. Last week I climbed the path with a stick, and at last we were going at the same speed. Glasshush looked round at me. I believe it had been waiting for me to catch up.',
     },
   },
 };

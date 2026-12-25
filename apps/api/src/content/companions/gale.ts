@@ -162,7 +162,7 @@ export const GALE: Record<string, Companion> = {
   nyaminyut: {
     nature: 'mischievous', food: 'kelp', gift: 'whistle', loves: 'feed', dislikes: 'rest', home: 'stillwater',
     acts: {
-      pet: 'It is as soft as dough. Something in there goes nyut against your hand, and it looks up to see if you noticed.',
+      pet: 'You pat it where it is fullest. Something in there goes nyut against your hand, and it looks up to see if you noticed.',
       feed: 'Nyam. You ask whether that was nice. It has eaten the question as well, and would like another.',
       play: 'You throw a ball at the wall, and it eats the bounce. The ball comes back to you without a sound.',
       talk: 'It listens with its mouth open. By the end you are several words short, and you feel much better.',
@@ -182,7 +182,7 @@ export const GALE: Record<string, Companion> = {
     greeting: { name: 'Saved You Some', text: 'Opens wide when it sees you, and out comes your own laugh from last week.' },
     accessory: { name: 'Soup Lid', text: 'Tin, with a knob on top. It was only borrowed. The soup is being very good about it.' },
     skin: { name: 'Midnight Snack', text: 'Dark plum and custard yellow, with silver crumbs round the mouth, and no regrets.' },
-    voice: { name: 'From the Bottom', text: 'The same gulp, a long way further down, and a moment later the echo of it.' },
+    voice: { name: 'From the Bottom', text: 'The same gulp, from a long way down. There is no echo. You know why.' },
     errand: {
       title: 'Fifteen Good Thumps', need: { memory: 'struck', target: 15 },
       text: 'Every blow makes a nice round thump, and it has decided that they should not go to waste. Take 15 hits, so that it has enough of them to do something with.',
@@ -218,9 +218,9 @@ export const GALE: Record<string, Companion> = {
     acts: {
       pet: 'You stroke it the right way, and it purrs like rain. You stroke it the wrong way. It takes ten minutes to fold.',
       feed: 'It asks what is in it. You tell it. It asks what is in that. The snack has gone by the time you get to salt.',
-      play: 'It hides among the umbrellas, which would be clever, but it keeps putting out an arm to feel the coats.',
+      play: 'It hides among the umbrellas, which would be perfect, but an arm keeps coming out to try on the hats.',
       talk: 'It asks you one question, and then what is behind the answer, and then what you keep behind that.',
-      rest: 'It opens over you, and stays there. It is not raining. You never know, it says, and it would so like to.',
+      rest: 'It opens over you. It is not raining. It keeps one arm out to be sure, and looks more hopeful than it should.',
       gift: 'It shakes it, weighs it, listens to it, and guesses. It is wrong, and has never been so happy.',
       practise: 'It brings along a bit of weather for the occasion. The target was not dressed for it.',
     },
@@ -231,7 +231,7 @@ export const GALE: Record<string, Companion> = {
       'It found the thing that you keep right at the bottom of the bag. It put it back, and did not ask.',
       'You told it something that is not in any pocket. It closed up tight round that, so that it should not get wet.',
     ],
-    emote: { name: 'Wrong Way Out', text: 'Goes inside out, sees all of you upside down, and goes back.' },
+    emote: { name: 'Wrong Way Out', text: 'Blows inside out, and finds you just as interesting from there.' },
     idle: { name: 'Only Looking', text: 'Lets one arm wander off by itself, and is surprised at what it brings back.' },
     greeting: { name: 'Chance of Showers', text: 'Drifts in, drips on you, and asks what is in the bag.' },
     accessory: { name: 'Very Small Umbrella', text: 'In case of rain. You have told it that it does not need one. It asked who told you that.' },
@@ -245,7 +245,7 @@ export const GALE: Record<string, Companion> = {
     scenes: [
       {
         title: 'The Second Drawer Down', lines: [
-          tell('In Orla\'s desk there is one drawer that is locked. It has been sitting in front of it since Thursday.'),
+          tell('In Orla\'s desk there is one drawer that is locked. It has been sitting in front of it for two days, looking at other things.'),
           say('orla', 'It is not a secret. It is a drawer. If it were relevant, I would have told you.'),
           tell('That night it gets one arm in at the back. It feels about, and then it goes very quiet.'),
           tell('There is a row of peppermints in there, and a card in very neat writing: "For bad days. One each." There are not many left.'),
@@ -257,7 +257,7 @@ export const GALE: Record<string, Companion> = {
           tell('You have been standing in the rain for an hour, and have not noticed. It has, from the porch.'),
           tell('It comes out, and it does not ask you anything. This is so unlike it that you look up.'),
           tell('It has opened over you as wide as it goes. It has you by the sleeve, and the collar, and both hands.'),
-          tell('It has been through every bag on five islands, looking for the name of whoever let go of it. You notice that it has stopped looking.'),
+          tell('It has been through every bag on five islands, to find the name of whoever let go of it. It is not looking in yours. It is only holding on.'),
         ],
       },
     ],

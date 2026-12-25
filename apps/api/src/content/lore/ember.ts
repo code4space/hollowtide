@@ -164,7 +164,7 @@ export const EMBER: Record<string, Lore> = {
     origin: 'The kilns were busy, and Furnace Row worked late, and then later, until nobody could say what day it was. One night the lamp over the long bench went out. So did the next. A tail went round the door with a little brass cap on the end. They all went to bed, furious, and slept like stones.',
     nature: 'It goes along a street at dusk the way other animals go along a hedge. It takes the flame and keeps the smoke, and can tell by the smell who was only pretending to read. Ask nicely and it leaves you one candle. In an hour it comes back, to see if you meant it.',
     gift: 'Nothing pleases it like somebody who is already on fire. One pounce, one small brass click, and the fire is out, and so, very nearly, are you. If you are not burning it is merely quick, and rude. A friend with matches helps.',
-    growth: 'To begin with it wears the smoke behind one ear, like a pencil. Then there is too much for that. Every evening that it ends leaves some dusk in its coat, and in the long run a single tail cannot see to it all.',
+    growth: 'To begin with it wears the smoke behind one ear, like a pencil. Then there is too much for that. One night there are more lamps than one fox can see to. It looks round for help, and finds that it has three tails.',
     secrets: [
       {
         hint: 'There is one kind of light it leaves alone.',
@@ -181,16 +181,16 @@ export const EMBER: Record<string, Lore> = {
     epithet: 'Three Tails, No Witnesses',
     size: '1.3 m, 21 kg',
     diet: 'Sunsets, smoked fish, the middle of the candle',
-    habitat: 'The Outer Rim of Kiln Atoll at sundown, looking west. After that, any roof with a warm chimney, on any island, for as long as it takes.',
+    habitat: 'The Outer Rim of Kiln Atoll at sundown, looking west. After that, any roof with a warm chimney, and somebody under it who ought to be in bed.',
     rumour: 'Seen from the Outer Rim, the sun has been going down a little early. Something with three tails trots home with the rest.',
     origin: 'They timed it, on the Outer Rim. One night the sunset took twelve minutes, and the next night nine. So they sat there with a blanket and watched. A fox came along the rocks, put out the gold with one tail and the red with another, and stood looking at the last strip of pink. It left them that.',
     nature: 'It wears what it takes: a long mantle of smoke, with a few sparks in it that it could not bring itself to finish. It is polite, it comes late, and nobody sees it go. You find that you have said good night to somebody, and that you are in bed.',
     gift: 'If you burn, all three tails come down: left, right, and the one you had not noticed. The flame goes out and takes most of you with it. What it puts out, it puts on. By the end you can hardly find the fox for the evening.',
-    growth: 'There were two more tails in there than anybody had thought. It could manage something bigger. It has sat on the rim and considered the sun, for a whole afternoon. But then there would be nothing to put out tomorrow.',
+    growth: 'It could manage something bigger than an evening. It has sat on the rim for a whole afternoon, with its three tails laid out in a row, and considered the sun. But then what would there be to put out tomorrow?',
     secrets: [
       {
         hint: 'Do not light the lamp a third time.',
-        text: 'When it feels that you have worked enough, the lamp goes out. Light it again, and it goes out again. The third time, it lies down across your papers and looks at you. People say that the looking is much worse than the dark. Nobody has tried for a fourth. They are all very well rested.',
+        text: 'When you have worked enough, the lamp goes out. Light it again, and it goes out again. The third time, it lies down across your papers and looks at you. Nobody has ever tried for a fourth. Half the clever things on Kiln Atoll were thought of next morning, in ten minutes, by somebody who was still cross.',
       },
       {
         hint: 'It has one evening put by.',

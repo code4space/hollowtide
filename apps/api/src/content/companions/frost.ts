@@ -179,7 +179,7 @@ export const FROST: Record<string, Companion> = {
     ],
     emote: { name: 'Both Feet, Please', text: 'Moves up, sweeps a space, and holds out a flipper.' },
     idle: { name: 'Checking the Edges', text: 'Walks all the way round the ice, and pats the corner that worries it.' },
-    greeting: { name: 'Kept Your Place', text: 'Stands beside an empty bit of ice that nobody else was allowed to use.' },
+    greeting: { name: 'Kept Your Place', text: 'Stands next to an empty bit of ice, and glares at a gull that had ideas.' },
     accessory: { name: 'Bobble Hat', text: 'Blue and white wool. You may pat the bobble, if you are on the ice, and have asked.' },
     skin: { name: 'Warm Current', text: 'Coral and turquoise with a soft gold front, like water that has come up from the south.' },
     voice: { name: 'Lake at Night', text: 'A low knock, and a long note after it, from somewhere under the ice.' },

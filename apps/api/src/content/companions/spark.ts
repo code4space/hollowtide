@@ -177,7 +177,7 @@ export const SPARK: Record<string, Companion> = {
       'It knows now what it has been saving it for. It will not say. It keeps looking at you, and smoothing its paper.',
     ],
     emote: { name: 'Big Finish, Soon', text: 'Crouches, counts, jumps, and bows for something that is still to come.' },
-    idle: { name: 'Where Is the Fuse', text: 'Goes round after its own tail, loses it, and tries from the other side.' },
+    idle: { name: 'Where Is the Fuse', text: 'Goes round after its own fuse, finds it, and wishes that it had not.' },
     greeting: { name: 'It Has Started', text: 'Sees you, gives off three sparks, and says that those were not it.' },
     accessory: { name: 'Safety Bucket', text: 'Red tin, worn upside down. It was full of sand until somebody saw what a good hat it was.' },
     skin: { name: 'Grand Finale', text: 'Gold and peacock green, with sparks that hang in the air for a moment to be admired.' },

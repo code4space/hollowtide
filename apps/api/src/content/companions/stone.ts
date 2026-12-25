@@ -175,7 +175,7 @@ export const STONE: Record<string, Companion> = {
       'It asked you to wait at the bottom. It goes better, it says, when there is somebody at the bottom.',
       'It was going beautifully, and it stopped, because you had. It has never told anyone what that costs.',
     ],
-    emote: { name: 'Whole Wheel', text: 'Tucks in its nose, goes once round you, and unrolls with its arms out.' },
+    emote: { name: 'Whole Wheel', text: 'Goes once round you like a hoop, falls open, and waits to be told.' },
     idle: { name: 'Eyeing the Slope', text: 'Puts a pebble down to see which way it rolls, and looks hopeful.' },
     greeting: { name: 'Cannot Stop', text: 'Comes at you very fast, says so, goes past, and walks back.' },
     accessory: { name: 'Chimney Pot', text: 'Red clay, a little chipped. It came off the same roof, and is still getting over it.' },
