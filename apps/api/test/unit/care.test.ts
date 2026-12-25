@@ -77,7 +77,7 @@ describe('slow trouble', () => {
       state = round.state;
       const loss = hitsOn(round.events, 'b0').filter(({ source }) => source === 'seed');
       healed.push(loss.length);
-      if (loss.length) expect(only(round.events, 'heal').find((event) => event.unit === 'a1')).toMatchObject({ amount: 240, by: 'a0' });
+      if (loss.length) expect(only(round.events, 'heal').find((event) => event.unit === 'a1')).toMatchObject({ amount: Math.round(unit(state, 'b0').maxHp * effectOf('mangrave', 0, 'condition').amount!), by: 'a0' });
     }
     expect(healed).toEqual([1, 1, 1, 0, 0]);
   });

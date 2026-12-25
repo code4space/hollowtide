@@ -60,7 +60,7 @@ describe('traits that change a hit', () => {
     if (on === 'marked') unit(state, 'b0').conditions = [condition('marked', 0.2)];
     const guarded = damage(state, 'b0', 'a1');
     unit(state, 'a0').hp = 0;
-    expect(guarded / damage(state, 'b0', 'a1')).toBeCloseTo({ mangrave: 0.92, auroray: 0.8, lampinch: 0.75, bogre: 0.85 }[kit as string]!);
+    expect(guarded / damage(state, 'b0', 'a1')).toBeCloseTo({ mangrave: 1 - TRAITS.mangrave.rules.shelter!, auroray: 0.8, lampinch: 0.75, bogre: 0.85 }[kit as string]!);
   });
   it('sharpens critical hits', () => {
     const chance = (kit: KitId, status: Unit['status']) => {

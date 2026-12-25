@@ -61,7 +61,7 @@ const ENTRIES: RosterEntry[] = [
   ...line(2211, 'Combat', [['Snuffox', 3, ['ember', 'gloom']], ['Vixtinguish', 5, ['ember', 'gloom']]]),
 
   ...line(2301, 'Support', [['Thimbloom', 2, ['bloom']], ['Brambloom', 4, ['bloom']], ['Hedgerow', 6, ['bloom', 'lumen']]], [34, 19, 27, 20]),
-  ...line(2304, 'Combat', [['Sporrow', 1, ['bloom']], ['Toadstork', 3, ['bloom', 'venom']]], [20, 31, 17, 32]),
+  ...line(2304, 'Combat', [['Sporrow', 1, ['bloom']], ['Toadstork', 3, ['bloom', 'venom']]], [23, 32, 20, 25]),
   ...line(2306, 'Tanker', [['Mangrave', 8, ['bloom', 'gloom']]], [36, 20, 31, 13]),
   ...branch(2307, 2302, 'Tanker', ['Briarmour', 6, ['bloom', 'venom']], [30, 18, 38, 14]),
   ...line(2311, 'Support', [['Trumpetal', 3, ['bloom', 'spark']], ['Elephanfare', 5, ['bloom', 'spark']]]),

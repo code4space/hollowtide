@@ -37,7 +37,7 @@ export const TRAITS: Record<KitId, TraitDef> = {
   thimbloom: trait('Evergreen', 'Statuses on the team last 1 turn less', { statusShorter: 1 }),
   briarmour: trait('Barbed', '30% chance to poison anyone who strikes it', { answers: { chance: 0.3, status: 'poison' } }),
   sporrow: trait('Long Season', 'Poison that its team causes lasts 3 turns longer', { poisonLonger: 3 }),
-  mangrave: trait('Canopy', 'Teammates take 8% less damage while it stands', { shelter: 0.08 }),
+  mangrave: trait('Canopy', 'Teammates take 12% less damage while it stands', { shelter: 0.12 }),
 
   kitelet: trait('High Air', 'Hits 45% harder while it is the fastest on the field', { dealsMore: { when: 'fastest', by: 0.45 } }),
   auroray: trait('Cold Front', 'Chilled foes deal 20% less damage', { dampens: { foes: 'chilled', by: 0.2 } }),

@@ -6,8 +6,8 @@ export const SPARK_KITS = {
       { kind: 'hit', power: 1.6, bonus: { when: 'drawn', by: 0.8 } }, { kind: 'hurry', to: 'self' }),
     signature: grows(skill('chainSpark', 'Chain Spark', 'A 190% hit that jumps to the other foes for half', ['enemy', 'ranged', 3], 'spark',
       { kind: 'hit', power: 1.9, splash: 0.5 }), '30% chance to shock each foe it jumps to', { kind: 'status', status: 'shock', chance: 0.3, to: 'others' }),
-    ultimate: ultimate('beforeTheThunder', 'Before the Thunder', 'Four strikes of 90% before anyone hears one, at random foes, the first at your target. Each foe has a 35% chance to be shocked, and you go first next round', 'enemy', 'spark',
-      { kind: 'volley', power: 0.9, shots: 4 }, { kind: 'status', status: 'shock', chance: 0.35, to: 'foes' }, { kind: 'hurry', to: 'self' }),
+    ultimate: ultimate('beforeTheThunder', 'Before the Thunder', 'Four strikes of 80% before anyone hears one, at random foes, the first at your target. Each foe has a 35% chance to be shocked, and you go first next round', 'enemy', 'spark',
+      { kind: 'volley', power: 0.8, shots: 4 }, { kind: 'status', status: 'shock', chance: 0.35, to: 'foes' }, { kind: 'hurry', to: 'self' }),
   },
   shortfuse: {
     knack: skill('litFuse', 'Lit Fuse', 'Plant a fuse that goes off after the next turn of its bearer, for 190% and 40% more per hit until then. If the bearer falls, it jumps', ['enemy', 'ranged', 2], 'spark',

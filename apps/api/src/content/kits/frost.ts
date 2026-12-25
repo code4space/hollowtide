@@ -20,13 +20,13 @@ export const FROST_KITS = {
       { kind: 'ready', crit: true }, { kind: 'hit', power: 1.85, piercing: true }, { kind: 'hide' }),
   },
   yaklet: {
-    knack: skill('huddle', 'Huddle', 'The team takes 40% less damage until your next turn, and restores 12% HP', ['team', 'guard', 2], 'frost',
-      { kind: 'condition', id: 'guarded', turns: 0, to: 'team', amount: 0.4 }, { kind: 'heal', share: 0.12, to: 'team' }),
-    signature: grows(skill('snowdrift', 'Snowdrift', 'Hit every foe for 30% and slow them for 2 turns. Raise a barrier', ['foes', 'area', 4], 'frost',
-      { kind: 'hit', power: 0.3, to: 'foes' }, { kind: 'barrier', scale: 0.8, to: 'self' }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }),
+    knack: skill('huddle', 'Huddle', 'The team takes 40% less damage until your next turn, and restores 14% HP', ['team', 'guard', 2], 'frost',
+      { kind: 'condition', id: 'guarded', turns: 0, to: 'team', amount: 0.4 }, { kind: 'heal', share: 0.14, to: 'team' }),
+    signature: grows(skill('snowdrift', 'Snowdrift', 'Hit every foe for 45% and slow them for 2 turns. Raise a barrier', ['foes', 'area', 4], 'frost',
+      { kind: 'hit', power: 0.45, to: 'foes' }, { kind: 'barrier', scale: 0.8, to: 'self' }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }),
     '30% chance to chill each foe', { kind: 'status', status: 'chill', chance: 0.3, to: 'foes' }),
-    ultimate: ultimate('wholeHerd', 'The Whole Herd', 'Everybody in: the team takes 50% less damage until your next turn, restores 22% HP and is cured. Every foe is slowed for 2 turns', 'team', 'frost',
-      { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.22, to: 'team' }, { kind: 'condition', id: 'guarded', turns: 0, to: 'team', amount: 0.5 }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }),
+    ultimate: ultimate('wholeHerd', 'The Whole Herd', 'Everybody in: the team takes 50% less damage until your next turn, restores 28% HP and is cured. Every foe is slowed for 2 turns', 'team', 'frost',
+      { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.28, to: 'team' }, { kind: 'condition', id: 'guarded', turns: 0, to: 'team', amount: 0.5 }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }),
   },
   borealynx: {
     knack: skill('stalk', 'Stalk', 'A 130% hit that Marks for 3 turns: the target takes 25% more damage, and can neither slip nor hide from you', ['enemy', 'ranged', 3], 'lumen',
@@ -38,10 +38,10 @@ export const FROST_KITS = {
   },
   floeling: {
     knack: skill('roomForOne', 'Room for One', 'Raise a barrier and give your whole barrier to a teammate. Aimed at yourself, you keep it', ['ally', 'guard', 1], 'frost',
-      { kind: 'give', scale: 5, share: 1, to: 'target' }),
+      { kind: 'give', scale: 6.2, share: 1, to: 'target' }),
     signature: grows(skill('roomForAll', 'Room for All', 'Raise a barrier, then give it all up: each teammate gets a barrier as strong', ['team', 'guard', 3], 'tide',
-      { kind: 'give', scale: 5.8, share: 1, to: 'team' }), 'Also restores 8% HP to the team', { kind: 'heal', share: 0.08, to: 'team' }),
+      { kind: 'give', scale: 7.4, share: 1, to: 'team' }), 'Also restores 13% HP to the team', { kind: 'heal', share: 0.13, to: 'team' }),
     ultimate: ultimate('comeAboard', 'Come Aboard, All of You', 'Give up your whole barrier: every teammate gets one far stronger, and you a small one. The team also restores 6% HP a turn for 2 turns', 'team', 'tide',
-      { kind: 'condition', id: 'regen', turns: 2, to: 'team', amount: 0.06 }, { kind: 'give', scale: 5, share: 1, to: 'team' }, { kind: 'barrier', scale: 1.6, to: 'self' }),
+      { kind: 'condition', id: 'regen', turns: 2, to: 'team', amount: 0.06 }, { kind: 'give', scale: 6.5, share: 1, to: 'team' }, { kind: 'barrier', scale: 2.2, to: 'self' }),
   },
 } satisfies Record<string, Kit>;

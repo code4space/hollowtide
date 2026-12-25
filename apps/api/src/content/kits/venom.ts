@@ -29,12 +29,12 @@ export const VENOM_KITS = {
       { kind: 'pass', to: 'team' }, { kind: 'heal', share: 0.24, to: 'team' }, { kind: 'status', status: 'poison', chance: 1, to: 'foes' }),
   },
   bogre: {
-    knack: skill('gulp', 'Gulp', 'Eat the barrier of the target, heal yourself by as much, then hit for 105%', ['enemy', 'melee', 1], 'venom',
-      { kind: 'devour' }, { kind: 'hit', power: 1.05 }),
-    signature: skill('bogGrip', 'Bog Grip', 'A 90% hit, 50% harder on a poisoned target, that lowers attack and speed for 2 turns', ['enemy', 'melee', 3], 'bloom',
-      { kind: 'hit', power: 0.9, bonus: { when: 'poison', by: 0.5 } }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }),
-    ultimate: ultimate('swallowWhole', 'Swallow Whole', 'Eat the barrier of the target, then bite for 230% and restore HP equal to 60% of the damage. The target has less attack for 2 turns', 'enemy', 'bloom',
-      { kind: 'devour' }, { kind: 'hit', power: 2.3, drain: 0.6 }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }),
+    knack: skill('gulp', 'Gulp', 'Eat the barrier of the target, heal yourself by as much, then hit for 135%', ['enemy', 'melee', 1], 'venom',
+      { kind: 'devour' }, { kind: 'hit', power: 1.35 }),
+    signature: skill('bogGrip', 'Bog Grip', 'A 110% hit, 50% harder on a poisoned target, that lowers attack and speed for 2 turns', ['enemy', 'melee', 3], 'bloom',
+      { kind: 'hit', power: 1.1, bonus: { when: 'poison', by: 0.5 } }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }),
+    ultimate: ultimate('swallowWhole', 'Swallow Whole', 'Eat the barrier of the target, then bite for 300% and restore HP equal to 60% of the damage. The target has less attack for 2 turns', 'enemy', 'bloom',
+      { kind: 'devour' }, { kind: 'hit', power: 3, drain: 0.6 }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }),
   },
   threadle: {
     knack: skill('catchThread', 'Catch Thread', 'Heal a teammate by 25%. Until your next turn, threads catch 40% of each hit on it, and hand it back as healing', ['ally', 'support', 1], 'lumen',

@@ -36,12 +36,12 @@ export const EMBER_KITS = {
       { kind: 'hit', power: 0.8, to: 'foes', uses: 'def' }, { kind: 'status', status: 'burn', chance: 1, to: 'foes' }, { kind: 'condition', id: 'guarded', turns: 0, to: 'team', amount: 0.25 }),
   },
   snuffox: {
-    knack: skill('snuffOut', 'Snuff Out', 'A 170% hit, 80% harder on a burning target. Puts the fire out, and the smoke lets you slip 35% of hits until your next turn', ['enemy', 'melee', 1], 'ember',
-      { kind: 'hit', power: 1.7, bonus: { when: 'burn', by: 0.8 } }, { kind: 'snuff', status: 'burn', gives: [{ kind: 'condition', id: 'evasion', turns: 0, to: 'self', amount: 0.35 }] }),
-    signature: grows(skill('lastLight', 'Last Light', 'A 220% hit, 70% harder on a burning target. Puts the fire out, with an 80% chance to put the target to sleep', ['enemy', 'ranged', 3], 'gloom',
-      { kind: 'hit', power: 2.2, bonus: { when: 'burn', by: 0.7 } }, { kind: 'snuff', status: 'burn', gives: [{ kind: 'status', status: 'sleep', chance: 0.8, to: 'target' }] }),
+    knack: skill('snuffOut', 'Snuff Out', 'A 185% hit, 80% harder on a burning target. Puts the fire out, and the smoke lets you slip 35% of hits until your next turn', ['enemy', 'melee', 1], 'ember',
+      { kind: 'hit', power: 1.85, bonus: { when: 'burn', by: 0.8 } }, { kind: 'snuff', status: 'burn', gives: [{ kind: 'condition', id: 'evasion', turns: 0, to: 'self', amount: 0.35 }] }),
+    signature: grows(skill('lastLight', 'Last Light', 'A 235% hit, 70% harder on a burning target. Puts the fire out, with an 80% chance to put the target to sleep', ['enemy', 'ranged', 3], 'gloom',
+      { kind: 'hit', power: 2.35, bonus: { when: 'burn', by: 0.7 } }, { kind: 'snuff', status: 'burn', gives: [{ kind: 'status', status: 'sleep', chance: 0.8, to: 'target' }] }),
     'Lowers its attack', { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }),
-    ultimate: ultimate('lightsOut', 'Lights Out', 'A 255% hit, half as much again on a burning target. In the dark, each foe has a 50% chance to fall asleep, and nobody can find you', 'enemy', 'gloom',
-      { kind: 'hit', power: 2.55, bonus: { when: 'burn', by: 0.5 } }, { kind: 'status', status: 'sleep', chance: 0.5, to: 'foes' }, { kind: 'hide' }),
+    ultimate: ultimate('lightsOut', 'Lights Out', 'A 280% hit, half as much again on a burning target. In the dark, each foe has a 50% chance to fall asleep, and nobody can find you', 'enemy', 'gloom',
+      { kind: 'hit', power: 2.8, bonus: { when: 'burn', by: 0.5 } }, { kind: 'status', status: 'sleep', chance: 0.5, to: 'foes' }, { kind: 'hide' }),
   },
 } satisfies Record<string, Kit>;

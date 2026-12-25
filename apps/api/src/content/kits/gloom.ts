@@ -2,12 +2,12 @@ import { grows, skill, ultimate, type Kit } from '../effects.js';
 
 export const GLOOM_KITS = {
   mopewing: {
-    knack: skill('dirge', 'Dirge', 'A 125% hit. The target cannot use skills on its next turn', ['enemy', 'ranged', 2], 'gloom',
-      { kind: 'hit', power: 1.25 }, { kind: 'condition', id: 'muffled', turns: 1, to: 'target' }),
-    signature: grows(skill('requiem', 'Requiem', 'Lower the attack of every foe by 12% for 2 turns', ['foes', 'area', 4], 'gloom',
-      { kind: 'condition', id: 'atkDown', turns: 2, to: 'foes', amount: 0.12 }), 'Also hits them for 20%', { kind: 'hit', power: 0.2, to: 'foes' }),
-    ultimate: ultimate('playThemHome', 'Play Them Home', 'The team restores 18% HP, and a fallen teammate stands up with 35% HP. With nobody to call, the team has 35% more attack for 2 turns', 'team', 'gloom',
-      { kind: 'heal', share: 0.18, to: 'team' }, { kind: 'revive', share: 0.35, otherwise: [{ kind: 'condition', id: 'atkUp', turns: 2, to: 'team', amount: 0.35 }] }),
+    knack: skill('dirge', 'Dirge', 'A 105% hit. The target cannot use skills on its next turn', ['enemy', 'ranged', 2], 'gloom',
+      { kind: 'hit', power: 1.05 }, { kind: 'condition', id: 'muffled', turns: 1, to: 'target' }),
+    signature: grows(skill('requiem', 'Requiem', 'Lower the attack of every foe by 10% for 2 turns', ['foes', 'area', 4], 'gloom',
+      { kind: 'condition', id: 'atkDown', turns: 2, to: 'foes', amount: 0.1 }), 'Also hits them for 20%', { kind: 'hit', power: 0.2, to: 'foes' }),
+    ultimate: ultimate('playThemHome', 'Play Them Home', 'The team restores 14% HP, and a fallen teammate stands up with 25% HP. With nobody to call, the team has 25% more attack for 2 turns', 'team', 'gloom',
+      { kind: 'heal', share: 0.14, to: 'team' }, { kind: 'revive', share: 0.25, otherwise: [{ kind: 'condition', id: 'atkUp', turns: 2, to: 'team', amount: 0.25 }] }),
   },
   lullamoth: {
     knack: skill('hush', 'Hush', 'A 70% hit, then a 90% chance to put the target to sleep', ['enemy', 'ranged', 3], 'gloom',
