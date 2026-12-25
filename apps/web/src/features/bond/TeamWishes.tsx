@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useGetCompanionQuery, useGetPlayerQuery } from '../../api/endpoints'
 import { careIcon, uiIcon } from '../../lib/art'
-import { CARE_NAMES } from '../../lib/game'
 import { Button } from '../../ui/Button'
 import { CreatureImage } from '../../ui/CreatureImage'
 import { Icon } from '../../ui/Icon'
 import { Skeleton } from '../../ui/states'
 import { Countdown } from './Countdown'
 import { useFeature } from './useFeature'
+import { wantsText } from './words'
 import './wishes.css'
 
 function Member({ id }: { id: string }) {
@@ -28,7 +28,7 @@ function Member({ id }: { id: string }) {
       <span className="bond-member-face"><CreatureImage sprite={species.sprite} name={species.name} element={species.elements[0]!} alt="" /></span>
       <span className="bond-member-text">
         <b>{species.name}</b>
-        <small>{open.length ? `Would like: ${open.map(({ act }) => CARE_NAMES[act].toLowerCase()).join(', ')}` : 'Has all it wished for'}</small>
+        <small>{open.length ? wantsText(open.map(({ act }) => act)) : 'Has all it wished for'}</small>
       </span>
       <span className="bond-member-wishes" aria-hidden>
         {wishes.map(({ act, granted }) => (

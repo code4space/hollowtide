@@ -27,7 +27,10 @@ dialog.bond-joined::backdrop { background: #0b0a1a; }
   from { transform: translateY(calc(-40 * var(--u))); opacity: 0; }
   60% { transform: translateY(calc(3 * var(--u))); opacity: 1; }
 }
-.bond-joined-foot { position: absolute; inset: auto 0 max(16px, 4dvh); display: grid; justify-items: center; gap: var(--space-4); padding-inline: 12px; }
+.bond-joined-traits .type-badge { text-shadow: none; }
+/* Low enough to leave its feet alone */
+.bond-joined-foot { position: absolute; inset: auto 0 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2) var(--space-4); padding-inline: 12px; }
+@media (min-width: 768px) { .bond-joined-foot { bottom: 24px; flex-direction: row; } }
 .bond-joined-nature.bond-joined-nature { display: flex; align-items: center; gap: var(--space-3); max-width: min(520px, 100%); padding: var(--space-1) var(--space-3); line-height: 1.4; }
 .bond-joined-nature b { font: 400 var(--pixel-md) / 1 var(--font-pixel); color: var(--c-brass); }
 .bond-joined-skip.bond-joined-skip { position: absolute; top: 16px; right: 16px; }

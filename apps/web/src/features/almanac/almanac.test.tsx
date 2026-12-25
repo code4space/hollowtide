@@ -112,6 +112,22 @@ describe('a page of the book', () => {
     expect(screen.getByText('It gets louder.')).toBeTruthy()
   })
 
+  it('keeps the last page for the Soulbound, and out of the way of wardens', async () => {
+    const { router } = open('/almanac/2201', [
+      makePage(cinderkid!, { bondPage: { hint: 'Written in pencil.', text: null } }),
+      makePage(slagbuck!, { bondPage: { hint: 'Folded twice.', text: 'It was looking for the best stick.' } }),
+    ])
+    const shut = (await screen.findByTestId('almanac-last-page')).textContent
+    expect(shut).toContain('Written in pencil.')
+    expect(shut).toContain('Soulbound')
+    expect(screen.getByTestId('almanac-knowledge').textContent).toContain('Your knowledge of it')
+    await act(() => router.navigate('/almanac/2202'))
+    expect(await screen.findByText('It was looking for the best stick.')).toBeTruthy()
+    await act(() => router.navigate('/almanac/2203'))
+    await waitFor(() => expect(screen.getByTestId('almanac-name').textContent).toContain('Not met yet'))
+    expect(screen.queryByTestId('almanac-last-page')).toBeNull()
+  })
+
   it('turns to the next page, past forms nobody has heard of', async () => {
     const { router } = open('/almanac/2202')
     expect((await screen.findByTestId('almanac-name')).textContent).toContain('Slagbuck')

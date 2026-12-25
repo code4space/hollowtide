@@ -15,6 +15,14 @@ const Gifts = ({ gifts }: Pick<BondStep, 'gifts'>) => (
   </ul>
 )
 
+// What is behind you folds away
+const Passed = ({ gifts }: Pick<BondStep, 'gifts'>) => (
+  <details className="bond-rung-past">
+    <summary>{gifts.map(({ name }) => name).join(', ')}</summary>
+    <Gifts gifts={gifts} />
+  </details>
+)
+
 function Rung({ step: { rank, name, at, reached, gifts }, now }: { step: BondStep; now: boolean }) {
   return (
     <li className="bond-rung" data-reached={reached} aria-current={now ? 'step' : undefined} data-testid={`rung-${rank}`}>
@@ -24,7 +32,7 @@ function Rung({ step: { rank, name, at, reached, gifts }, now }: { step: BondSte
           {name}
           <span>{now ? 'You are here' : reached ? null : <><Icon src={uiIcon('lock')} size={16} /> At {at} affinity</>}</span>
         </h3>
-        {reached && gifts.length > 0 && <Gifts gifts={gifts} />}
+        {reached && gifts.length > 0 && (now ? <Gifts gifts={gifts} /> : <Passed gifts={gifts} />)}
         {reached && !gifts.length && <p className="bond-rung-hint">Everybody starts here.</p>}
         {!reached && <p className="bond-rung-hint">{hintOf(gifts.map(({ kind }) => kind))}</p>}
       </div>

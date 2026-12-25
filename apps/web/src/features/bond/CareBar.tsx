@@ -5,9 +5,10 @@ import { CARE_NAMES } from '../../lib/game'
 import { Icon } from '../../ui/Icon'
 import './care.css'
 
+// "open" may be used up on another device
 type State = 'wish' | 'done' | 'loves' | 'dislikes' | 'favoured' | 'open'
 const STATE_TEXTS: Record<State, string> = {
-  wish: 'It wishes for this', done: 'Enough today', loves: 'Loves this', dislikes: 'Not keen on it', favoured: 'The tide favours it', open: 'Counts today',
+  wish: 'It wishes for this', done: 'Enough today', loves: 'Loves this', dislikes: 'Not keen on it', favoured: 'The tide favours it', open: 'Once a day',
 }
 
 interface Props {

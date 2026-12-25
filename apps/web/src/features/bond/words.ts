@@ -5,6 +5,13 @@ export const DOING: Record<CareAct, string> = {
   pet: 'being petted', feed: 'a good meal', play: 'playing', talk: 'a long talk', rest: 'resting together', gift: 'presents', practise: 'practising',
 }
 
+const WANTS: Record<CareAct, string> = {
+  pet: 'a pat', feed: 'a snack', play: 'a game', talk: 'a talk', rest: 'a nap', gift: 'a present', practise: 'some practice',
+}
+
+const list = (parts: readonly string[]) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`)
+export const wantsText = (acts: readonly CareAct[]) => `Would like ${list(acts.map((act) => WANTS[act]))}`
+
 // What a locked gift may give away
 export const GIFT_HINTS: Record<BondGiftKind, string> = {
   taste: 'what it likes to eat', talk: 'more to say to you', idle: 'a habit of its own', emote: 'a gesture you will know it by', accessory: 'something to wear',
@@ -32,7 +39,6 @@ export const NATURE_LINES: Record<NatureId, string> = {
 
 export const HONEST = 'Affinity never makes it stronger and never goes down. Miss a day and nothing is lost.'
 
-const list = (parts: readonly string[]) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`)
 export function hintOf(kinds: readonly BondGiftKind[]) {
   const text = list(kinds.map((kind) => GIFT_HINTS[kind]))
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
