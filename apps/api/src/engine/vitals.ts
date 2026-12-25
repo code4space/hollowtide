@@ -4,6 +4,8 @@ import { amountOf, barrierFor, conditionOf, ULTIMATE_COST, stampOf, underWeather
 import { healingFactor, rulesOf } from './traits.js';
 import type { BattleState, Scene, Side, Unit } from './types.js';
 
+// Most fights should last long enough for one ultimate
+export const FIRST_SWELL = 40;
 export const MOMENTUM = { attack: 5, weakHit: 12, break: 14, knockout: 10, allyLost: 18, defend: 8 };
 const ROUNDS_REMEMBERED = 2;
 

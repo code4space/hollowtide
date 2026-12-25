@@ -8,7 +8,7 @@ import { judge } from '../../src/engine/effects/index.js';
 import { Foresight } from '../../src/engine/foresight.js';
 import { activeUnit, stockOf } from '../../src/engine/rules.js';
 import type { BattleState, UnitSetup } from '../../src/engine/types.js';
-import { MOMENTUM } from '../../src/engine/vitals.js';
+import { FIRST_SWELL, MOMENTUM } from '../../src/engine/vitals.js';
 import { act, attack, average, battle, cast, condition, conditions, defend, dummy, fighter, hitsOn, lastOf, only, passRound, say, slotOf, ultimateEffect, unit, unleash, until } from './combat-kit.js';
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i * 7919 + 1);
@@ -335,7 +335,7 @@ describe('a chip', () => {
     unit(state, 'b0').guard = 1;
     const { state: after, events } = act(state, say('toll', 'b0'));
     expect(only(events, 'break')).toEqual([{ t: 'break', unit: 'b0', by: 'a0' }]);
-    expect(after.momentum[0]).toBe(MOMENTUM.break);
+    expect(after.momentum[0]).toBe(FIRST_SWELL + MOMENTUM.break);
     expect(only(passRound(after).events, 'skip')).toContainEqual({ t: 'skip', unit: 'b0', reason: 'broken' });
   });
   it('slides off a roll', () => {

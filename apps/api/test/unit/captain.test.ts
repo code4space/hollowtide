@@ -9,7 +9,7 @@ import { applyAction } from '../../src/engine/battle.js';
 import { blockedBy, captainView } from '../../src/engine/captain.js';
 import { activeUnit } from '../../src/engine/rules.js';
 import { IllegalAction, type BattleState, type UnitSetup } from '../../src/engine/types.js';
-import { MOMENTUM } from '../../src/engine/vitals.js';
+import { FIRST_SWELL, MOMENTUM } from '../../src/engine/vitals.js';
 import { checkSound, checkWords } from './ability-kit.js';
 import { act, attack, average, battle, begin, cast, condition, conditions, defend, dummy, fighter, hitsOn, only, passRound, say, slotOf, unit, until } from './combat-kit.js';
 
@@ -133,7 +133,7 @@ describe('what they do', () => {
     expect(hit!.effect).toBe('weak');
     const after = act(state, attack()).state;
     expect(unit(after, 'b0').guard).toBe(unit(state, 'b0').guard - 1);
-    expect(after.momentum[0]).toBe(MOMENTUM.attack + MOMENTUM.weakHit);
+    expect(after.momentum[0]).toBe(FIRST_SWELL + MOMENTUM.attack + MOMENTUM.weakHit);
     expect(unit(after, 'a0').next).toBeNull();
     // Waits if the hearer does something else first
     expect(unit(act(state, defend).state, 'a0').next).toMatchObject({ seeks: true });

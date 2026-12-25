@@ -86,6 +86,16 @@ Everything below is code in `apps/web/src/features/battle`: `ultimateBeats.ts` t
 - **Defeat, by what the body is made of,** fourteen kinds in `stage/defeat`, never one puff for all. Survivors react by nature. A line says who fell and what the team lost with it. The last blow of a battle gets its own beat.
 - **Feedback.** Damage numbers by weight, a word and a shape for weak and resisted (never colour alone, also below a critical hit), numbers appear where the body stands at that moment, buffs rise and debuffs sink with their icon, whose turn begins is announced on the stage, a Chain counts up beside the target.
 
+### What the screen promises
+
+Playing showed that a display that is nearly right costs turns. These rules hold now:
+
+- **The sign over a foe** is what it will do if nothing changes, and it turns over at once when a lure, a taunt or a Muffle changes that. "Thinking again" means that even the server does not know yet.
+- **The rope** shows the real order of the next round, with the turning wind of the Vane in it.
+- **The forecast** says "Fells" only when it will. When a hit is strong enough but the target cannot fall yet, it says "Stays up". Nobody falls before their first turn.
+- **The aim** starts at a foe that would fall, then at the last target, then where the most damage is not wasted. When a foe draws every attack, the line says so.
+- **A Warden's lesson** has its own moment on the result screen: which command it teaches, what it does, and a button to take it along at once.
+
 ## 2. Catching
 
 ### Search
@@ -170,7 +180,8 @@ The table of all sources before and after is at the end of this file.
 
 - Order is a preference, not an address: remembered on the device, shared by the collection and the screen before a battle, never touched by a filter. New: Element, and a direction.
 - Tiles show role, power and place in the team. Selected ones carry their number.
-- Compare two side by side: stats, elements, all abilities.
+- Compare two or three side by side: stats, elements, all abilities.
+- "In my team" is a filter like any other, answered by the server, so order and search work inside it.
 - The team panel shows roles, weaknesses, reactions, bonuses, and the four commands. It warns about gaps and can suggest a team.
 - **Watch:** the page of a Familiar plays any of its moves on a real stage. The server rehearses it (`GET /roster/:id/rehearsal?skill=`), so the numbers are its own.
 
@@ -242,5 +253,5 @@ Moon charms from High Stakes fell from 15% to 8% for each win.
 | Tool | What it is for |
 |---|---|
 | `apps/web/tools/theatre` | Plays any move, defeat, command, helper or ending on the real stage. `shoot.ts` makes contact sheets of it in slow motion |
-| `npm run sim -w apps/api` | Fights by the thousand: arena, growth, teams, species, islands, newcomers, duels |
+| `npm run sim -w apps/api` | Fights by the thousand: arena, growth, teams, species, islands, newcomers, duels. Three kinds of player: only attacks, takes the biggest number, plays with thought |
 | `npm run bots -w apps/api` | Whole players from the first day on, through the real API |

@@ -9,7 +9,7 @@ import { buildEnemies } from '../../src/engine/enemies.js';
 import { activeUnit } from '../../src/engine/rules.js';
 import { unitSetup } from '../../src/engine/setup.js';
 import { creatureStats } from '../../src/engine/stats.js';
-import { MOMENTUM } from '../../src/engine/vitals.js';
+import { FIRST_SWELL, MOMENTUM } from '../../src/engine/vitals.js';
 import type { BattleState, Grade, Unit, UnitSetup } from '../../src/engine/types.js';
 
 const STURDY = { hp: 4000, atk: 60, def: 100 };
@@ -103,8 +103,8 @@ describe('statuses', () => {
     Object.assign(unit(state, 'b1'), { hp: 1, anchored: false, status: { kind: 'poison', turns: 3 } });
     const { state: next, events } = act(state, defend);
     expect(events).toContainEqual({ t: 'faint', unit: 'b1' });
-    expect(next.momentum[0]).toBe(MOMENTUM.defend + MOMENTUM.knockout);
-    expect(next.momentum[1]).toBe(MOMENTUM.allyLost);
+    expect(next.momentum[0]).toBe(FIRST_SWELL + MOMENTUM.defend + MOMENTUM.knockout);
+    expect(next.momentum[1]).toBe(FIRST_SWELL + MOMENTUM.allyLost);
   });
 });
 

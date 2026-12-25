@@ -14,7 +14,7 @@ import { covererOf, targetsFor } from './targets.js';
 import { bearer, plainAttack, rulesOf, traitWorks } from './traits.js';
 import { beginTurn, endTurn, openWith, startRound } from './turns.js';
 import { IllegalAction, type BattleState, type Grade, type Scene, type Side, type TurnAction, type Unit, type UnitSetup } from './types.js';
-import { addBarrier, addMomentum, MOMENTUM, restoreGuard } from './vitals.js';
+import { addBarrier, addMomentum, FIRST_SWELL, MOMENTUM, restoreGuard } from './vitals.js';
 import { setWeather } from './weather.js';
 
 export { teamBonuses } from './setup.js';
@@ -30,7 +30,7 @@ export function createBattle({ seed, teams, ai, boss, roundLimit, weather, comma
   const state: BattleState = {
     rng: seed | 0, round: 0, order: [], turn: 0, turnStarted: false,
     units: teams.flatMap((team, side) => team.map((setup, slot) => buildUnit(setup, side as Side, slot, bonuses[side as Side]))),
-    momentum: [ahead.momentum ?? 0, 0], bonuses: [bonuses[0].labels, bonuses[1].labels], setUps: [bonuses[0].setUp, bonuses[1].setUp], ai, winner: null, boss: boss ? newBoss(boss) : null, weather: null,
+    momentum: [ahead.momentum ?? FIRST_SWELL, FIRST_SWELL], bonuses: [bonuses[0].labels, bonuses[1].labels], setUps: [bonuses[0].setUp, bonuses[1].setUp], ai, winner: null, boss: boss ? newBoss(boss) : null, weather: null,
     captains: [commands[0] && newCaptain(commands[0], ahead.resolve), commands[1] && newCaptain(commands[1])], summons: [],
     ...(roundLimit ? { roundLimit } : {}), tiesFrom: ((seed >> 1) & 1) as Side,
   };

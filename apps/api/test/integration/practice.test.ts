@@ -4,6 +4,7 @@ import type { BattleAction, BattleStep, BattleView, CreatureView, PracticeBoard,
 import { JOURNEY } from '../../src/content/journey.js';
 import { getLesson, LESSONS } from '../../src/content/practice.js';
 import { counters, creatures, ledger, players } from '../../src/db/schema.js';
+import { FIRST_SWELL } from '../../src/engine/vitals.js';
 import type { Player } from './adventure-kit.js';
 import { startGame, type Game } from './harness.js';
 
@@ -45,7 +46,7 @@ describe('the lessons', () => {
     const names = (side: number) => opening!.units.filter((unit) => unit.side === side).map(({ name }) => name);
     expect([names(0), names(1)]).toEqual([fight!.team, fight!.foes]);
     expect(battle.captain?.commands.map((command) => command.id) ?? null).toEqual(fight!.commands ?? null);
-    expect(opening!.momentum[0]).toBe(fight!.ahead?.momentum ?? 0);
+    expect(opening!.momentum[0]).toBe(fight!.ahead?.momentum ?? FIRST_SWELL);
     await p.call('post', `/battles/${battle.id}/forfeit`);
     expect(await paid(p)).toEqual([]);
 
