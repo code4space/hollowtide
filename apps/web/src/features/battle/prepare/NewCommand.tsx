@@ -39,7 +39,7 @@ export function NewCommand({ command: { id, name, description }, settled }: { co
   return (
     <section className="timber new-command" aria-label="New command" data-testid="new-command">
       <span className="new-command-seal"><Icon src={commandIcon(id)} size={48} /></span>
-      <div>
+      <div className="new-command-text">
         <h2><small>The Warden teaches you</small> {name}</h2>
         <p>{description}.</p>
       </div>

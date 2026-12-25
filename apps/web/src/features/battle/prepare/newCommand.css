@@ -1,11 +1,11 @@
 .timber.new-command { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); width: min(720px, 100%); padding: calc(4 * var(--u)) calc(7 * var(--u)) calc(5 * var(--u)); text-align: left; animation: new-command-in 420ms var(--ease-pop) 1.3s backwards; }
-.new-command > div { flex: 1 1 200px; min-width: 0; }
-.new-command h2 { font-size: var(--pixel-md); line-height: 1.1; }
-.new-command small { display: block; margin-bottom: 3px; color: #ffcf73; font: 400 var(--pixel-xs) / 1 var(--font-pixel); }
-.new-command p { margin: 4px 0 0; font-size: var(--text-sm); }
+.new-command-text { flex: 1 1 200px; min-width: 0; }
+.new-command-text h2 { font-size: var(--pixel-md); line-height: 1.1; }
+.new-command-text small { display: block; margin-bottom: 3px; color: #ffcf73; font: 400 var(--pixel-xs) / 1 var(--font-pixel); }
+.new-command-text p { margin: 4px 0 0; font-size: var(--text-sm); }
 .new-command-seal { display: grid; place-items: center; width: 60px; height: 60px; background: #17142e; box-shadow: inset 0 0 0 2px #43200f, 0 0 0 var(--u) var(--c-brass); animation: new-command-seal 520ms steps(6) 1.5s backwards; }
 .result[data-settled='true'] :is(.new-command, .new-command-seal) { animation: none; }
 @keyframes new-command-in { from { opacity: 0; transform: translateY(calc(8 * var(--u))) scale(0.94); } }
 @keyframes new-command-seal { from { transform: scale(2.2) rotate(-12deg); opacity: 0; } 60% { transform: scale(0.92); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .new-command, .new-command-seal { animation: none; } }
-@media (max-width: 599px) { .new-command .btn { flex: 1 1 100%; } }
+@media (max-width: 599px) { .new-command > .btn { flex: 1 1 100%; } }
