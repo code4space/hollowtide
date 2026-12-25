@@ -3,13 +3,14 @@ import type { SkillEffect } from '../content/effects.js';
 import { FINISHERS, ITEMS, RANK_BONUS } from '../content/skills.js';
 import type { BattleAction, BattleEvent, Element, ItemId, WeatherId } from '@hollowtide/contracts';
 import { settle } from './aftermath.js';
+import { endConditions } from './ailments.js';
 import { resolveIntent } from './ai.js';
 import { newBoss } from './bosses.js';
 import { runEffects } from './effects/index.js';
 import { activeUnit, alive, conditionOf, elementOf, FINISHER_COST, foesOf, mates, skillDef } from './rules.js';
 import { buildUnit, teamBonuses } from './setup.js';
 import { covererOf, targetsFor } from './targets.js';
-import { bearer, rulesOf } from './traits.js';
+import { bearer, plainAttack, rulesOf, traitWorks } from './traits.js';
 import { beginTurn, endTurn, openWith, startRound } from './turns.js';
 import { IllegalAction, type BattleState, type Grade, type Scene, type Side, type Unit, type UnitSetup } from './types.js';
 import { addBarrier, addMomentum, heal, MOMENTUM, restoreGuard } from './vitals.js';
@@ -69,7 +70,7 @@ function advance(scene: Scene) {
       const canAct = beginTurn(scene, unit);
       settle(scene);
       if (state.winner !== null) return;
-      if (!canAct || unit.hp <= 0) {
+      if (!canAct || unit.hp <= 0 || conditionOf(unit, 'tipped')) {
         unit.extraTurn = false;
         unit.intent = null;
         endTurn(scene, unit);
@@ -84,7 +85,7 @@ function advance(scene: Scene) {
 }
 function finishTurn(scene: Scene, unit: Unit) {
   if (scene.state.winner !== null) return;
-  if (unit.extraTurn && unit.hp > 0) unit.extraTurn = false;
+  if (unit.extraTurn && unit.hp > 0 && !conditionOf(unit, 'tipped')) unit.extraTurn = false;
   else endTurn(scene, unit);
 }
 
@@ -103,6 +104,7 @@ const struckBy = (state: BattleState, unit: Unit, id: string) => {
   return covererOf(state, target) ?? target;
 };
 
+const rolls = (unit: Unit, action: BattleAction) => action.type === 'skill' && Boolean(skillDef(unit, action.skillId)?.effects.some(({ kind }) => kind === 'roll'));
 const humFor = (state: BattleState, unit: Unit) => Math.max(0, ...mates(state, unit).map((mate) => rulesOf(mate).hums ?? 0));
 
 function perform(scene: Scene, unit: Unit, action: BattleAction) {
@@ -112,7 +114,9 @@ function perform(scene: Scene, unit: Unit, action: BattleAction) {
       const target = struckBy(state, unit, action.target);
       events.push({ t: 'move', unit: unit.id, name: 'Attack', target: target.id, style: 'melee', element: elementOf(unit) });
       addMomentum(scene, unit.side, MOMENTUM.attack + humFor(state, unit));
-      act(scene, unit, target, elementOf(unit), [{ kind: 'hit', power: 1 }]);
+      const { status } = target;
+      act(scene, unit, target, elementOf(unit), plainAttack(unit), 'Attack');
+      if (target.status !== status && target.status?.kind === rulesOf(unit).brands?.status) traitWorks(scene, unit);
       break;
     }
     case 'defend':
@@ -125,10 +129,11 @@ function perform(scene: Scene, unit: Unit, action: BattleAction) {
     case 'item': useItem(scene, unit, action.itemId); break;
     case 'finisher': useFinisher(scene, unit, action.target); break;
   }
+  if (action.type !== 'item' && !rolls(unit, action)) endConditions(scene, unit, ({ id }) => id === 'rolling');
   settle(scene);
 }
-const act = (scene: Scene, user: Unit, target: Unit, element: Element, effects: SkillEffect[], boost = 1) =>
-  runEffects({ scene, user, target, element, boost, dodged: false }, effects);
+const act = (scene: Scene, user: Unit, target: Unit, element: Element, effects: SkillEffect[], name: string, boost = 1) =>
+  runEffects({ scene, user, target, element, boost, name, dodged: false }, effects);
 
 function useSkill(scene: Scene, unit: Unit, action: { skillId: string; target: string }) {
   const slot = unit.skills.find((s) => s.id === action.skillId);
@@ -136,15 +141,16 @@ function useSkill(scene: Scene, unit: Unit, action: { skillId: string; target: s
   if (!slot || !def) throw new IllegalAction('This creature does not know that skill');
   if (conditionOf(unit, 'muffled')) throw new IllegalAction(`${unit.name} is Muffled and cannot use skills`);
   if (slot.cooldown > 0) throw new IllegalAction(`${def.name} is not ready yet`);
-  const target = def.target === 'enemy' ? struckBy(scene.state, unit, action.target)
-    : def.target === 'ally' ? alive(scene.state, unit.side).find((u) => u.id === action.target) : unit;
-  if (!target) throw new IllegalAction('Pick a standing teammate');
+  const chosen = (units: Unit[]) => units.find((u) => u.id === action.target && u.hp > 0);
+  const target = def.anyone ? chosen(scene.state.units) : def.target === 'enemy' ? struckBy(scene.state, unit, action.target)
+    : def.target === 'ally' ? chosen(alive(scene.state, unit.side)) : unit;
+  if (!target) throw new IllegalAction(def.anyone ? 'Pick somebody who still stands' : 'Pick a standing teammate');
   slot.cooldown = def.cooldown + 1;
   slot.shown = true;
   const aimed = def.target === 'enemy' || def.target === 'ally';
   scene.events.push({ t: 'move', unit: unit.id, name: def.name, target: aimed ? target.id : null, style: def.style, element: def.element });
   addMomentum(scene, unit.side, humFor(scene.state, unit));
-  act(scene, unit, target, def.element ?? elementOf(unit), def.effects, 1 + (slot.rank - 1) * RANK_BONUS);
+  act(scene, unit, target, def.element ?? elementOf(unit), def.effects, def.name, 1 + (slot.rank - 1) * RANK_BONUS);
 }
 
 function useFinisher(scene: Scene, unit: Unit, targetId: string) {
@@ -157,7 +163,7 @@ function useFinisher(scene: Scene, unit: Unit, targetId: string) {
     { t: 'momentum', side: unit.side, value: 0 },
     { t: 'move', unit: unit.id, name, target: target === unit ? null : target.id, style: 'finisher', element: elementOf(unit) },
   );
-  act(scene, unit, target, elementOf(unit), effects);
+  act(scene, unit, target, elementOf(unit), effects, name);
 }
 
 function useItem(scene: Scene, unit: Unit, itemId: ItemId) {

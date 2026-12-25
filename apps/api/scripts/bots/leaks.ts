@@ -25,7 +25,7 @@ export const findRiddlesSolved = ({ species, evolutions }: CreatureView) => evol
   ...((form === null) !== (changes === null) || (ready && !form) ? [`${species.name}: a form is only half shown`] : []),
 ]);
 
-export function findEarlyPages({ entry: { id, species }, familiarity: { level }, habitat, origin, gift, skills, secrets }: AlmanacPage): string[] {
+export function findEarlyPages({ entry: { id, species }, knowledge: { level }, habitat, origin, gift, skills, secrets }: AlmanacPage): string[] {
   const opened = [[species, 1], [habitat, 1], [origin, 2], [skills, 2], [gift, 3], ...secrets.map(({ text, opensAt }) => [text, opensAt] as const)] as const;
   return opened.filter(([text, from]) => (text !== null) !== (level >= from)).map(([, from]) => `almanac page ${id} opens part ${from} at level ${level}`);
 }

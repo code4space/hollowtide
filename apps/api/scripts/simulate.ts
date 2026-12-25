@@ -2,7 +2,7 @@ import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { DUEL_ROUNDS, duelSetup } from '../src/content/duels.js';
 import { ENCOUNTER_WEIGHTS } from '../src/content/economy.js';
 import { ISLANDS, type Island, type IslandNode } from '../src/content/islands.js';
-import { SPECIES, SPECIES_BY_TIER, type Species } from '../src/content/species.js';
+import { SPECIES, SPECIES_BY_TIER, WILD_SPECIES, type Species } from '../src/content/species.js';
 import { chooseIntent } from '../src/engine/ai.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
 import { buildEnemies, buildFight, DIFFICULTY } from '../src/engine/enemies.js';
@@ -13,9 +13,9 @@ import { creatureStats, powerRating } from '../src/engine/stats.js';
 import type { BattleState, UnitSetup } from '../src/engine/types.js';
 import { attackOnly, sensible, type Policy } from './policies.js';
 
-// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island]
-// npm run sim -- [lines|forms|abilities|leanings|synergy] [runs] lives in simulate-kits.ts
-const [scope = 'arena', runs = '600', only] = process.argv.slice(2);
+// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island or mode] [place or level]
+// npm run sim -- [lines|forms|abilities|leanings|synergy|company] [runs] lives in simulate-kits.ts
+const [scope = 'arena', runs = '600', only, place] = process.argv.slice(2);
 const RUNS = Number(runs);
 
 const POLICIES = [['attack only', attackOnly], ['sensible', sensible]] as const;
@@ -55,6 +55,7 @@ const strongest = (role: Role, howMany: number) => SPECIES.filter((s) => s.role 
 // Teams as real players grow them
 function growth() {
   for (const mode of ['normal', 'highStakes'] as ArenaMode[]) for (const [level, star, rank] of [[8, 1, 1], [20, 2, 2], [35, 3, 3], [60, 5, 5]] as const) {
+    if ((only && only !== mode) || (place && Number(place) !== level)) continue;
     const cells = POLICIES.flatMap(([name, policy]) => [30, 3].map((howMany) => `${name}${howMany === 3 ? ', best' : ''} ${repeat((seed) => {
       const rng = { rng: seed * 7919 };
       const team = FULL_CREW.map((role) => ({ ...member(pick(rng, strongest(role, howMany)), level, star, rank), star }));
@@ -133,7 +134,7 @@ function fightNode(seed: number, { id }: Island, { fight }: IslandNode, offset: 
 function islands() {
   for (const island of ISLANDS.filter(({ id }) => !only || id === only)) {
     console.log(`\n${island.name}`);
-    for (const node of island.nodes.filter(({ fight }) => fight)) {
+    for (const node of island.nodes.filter(({ id, fight }) => fight && (!place || id === place))) {
       const cells = POLICIES.flatMap(([, policy]) => [-1, 1].map((offset) => String(repeat((seed) => fightNode(seed, island, node, offset, policy)))));
       console.log(`  ${node.id.padEnd(12)} L${String(node.fight!.level).padEnd(3)} attack -1/+1: ${cells[0]!.padEnd(10)} ${cells[1]!.padEnd(12)} sensible -1/+1: ${cells[2]!.padEnd(10)} ${cells[3]}`);
     }
@@ -142,8 +143,8 @@ function islands() {
 
 // A starter alone, then with first catches
 function newcomers() {
-  const starters = SPECIES.filter((s) => s.tier === 2 && s.evolvesFrom === null && s.evolvesTo.length > 0);
-  const early = SPECIES.filter((s) => s.tier <= 4);
+  const starters = WILD_SPECIES.filter((s) => s.tier === 2 && s.evolvesFrom === null && s.evolvesTo.length > 0);
+  const early = WILD_SPECIES.filter((s) => s.tier <= 4);
   const firstFights = ISLANDS[0]!.nodes.filter(({ fight }) => fight).slice(0, 2);
   for (const { id, fight } of firstFights) for (const friends of [0, 1, 2]) {
     const cells = ROLES.flatMap((role) => POLICIES.map(([name, policy]) => `${SHORT[role]} ${name} ${repeat((seed) => {
@@ -191,5 +192,5 @@ function duels() {
 }
 
 const scopes: Record<string, () => void> = { arena, growth, teams, species, islands, newcomers, duels };
-if (['lines', 'forms', 'abilities', 'leanings', 'synergy'].includes(scope)) await import('./simulate-kits.js');
+if (['lines', 'forms', 'abilities', 'leanings', 'synergy', 'company'].includes(scope)) await import('./simulate-kits.js');
 else (scopes[scope] ?? arena)();

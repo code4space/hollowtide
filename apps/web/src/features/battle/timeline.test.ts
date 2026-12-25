@@ -63,6 +63,29 @@ describe('buildFrames', () => {
     expect(unit(applyEvent(gained, { t: 'conditionEnd', unit: 'foe', id: 'defDown' }), 'foe').conditions).toEqual([])
   })
 
+  it('shows what glass and threads caught, and hands it back', () => {
+    const [glass, threads, back] = buildFrames(makeBattle(), [
+      { t: 'caught', unit: 'hero', by: 'pal', how: 'glass', amount: 12, left: 30 },
+      { t: 'caught', unit: 'hero', by: 'pal', how: 'threads', amount: 7, left: 7 },
+      { t: 'heal', unit: 'hero', amount: 7, hp: 97, by: 'pal', via: 'threads' },
+    ])
+    expect(glass!.popup).toMatchObject({ unit: 'pal', text: '12', tone: 'barrier', label: 'Caught' })
+    expect(threads!.popup).toMatchObject({ unit: 'hero', text: '7' })
+    expect(back!.popup).toMatchObject({ text: '+7', tone: 'heal', label: 'Threads' })
+  })
+
+  it('tips somebody over and back up, without a faint', () => {
+    const frames = buildFrames(makeBattle(), [
+      { t: 'tip', unit: 'foe', up: false, hp: 1 },
+      { t: 'condition', unit: 'foe', id: 'tipped', turns: 0 },
+      { t: 'tip', unit: 'foe', up: true, hp: 26 },
+      { t: 'conditionEnd', unit: 'foe', id: 'tipped' },
+    ])
+    expect(frames.map(({ battle }) => unit(battle, 'foe').hp)).toEqual([1, 1, 26, 26])
+    expect(unit(frames[1]!.battle, 'foe').conditions).toMatchObject([{ id: 'tipped', good: false }])
+    expect(unit(frames[3]!.battle, 'foe').conditions).toEqual([])
+  })
+
   it('tracks status, barrier and effects', () => {
     let battle = makeBattle()
     battle = applyEvent(battle, { t: 'status', unit: 'foe', kind: 'burn', turns: 2 })

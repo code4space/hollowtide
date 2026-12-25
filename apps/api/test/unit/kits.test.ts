@@ -39,8 +39,8 @@ describe('every line', () => {
     const traits = Object.values(TRAITS);
     for (const values of [traits.map(({ name }) => name), traits.map(({ rules }) => JSON.stringify(rules))]) expect(new Set(values).size).toBe(values.length);
   });
-  it('covers 40 lines and five Wardens', () => {
-    expect(new Set(SPECIES.map(({ kit }) => kit)).size).toBe(40);
+  it('covers 52 lines and five Wardens', () => {
+    expect(new Set(SPECIES.map(({ kit }) => kit)).size).toBe(52);
     expect(new Set(WARDEN_BEASTS.map(({ kit }) => kit)).size).toBe(5);
     for (const { kit } of ROSTER) expect(KIT_IDS).toContain(kit);
   });
@@ -65,11 +65,17 @@ describe('every line', () => {
 });
 
 const percent = (value: number) => Math.round(value * 100);
+interface Numbers { told: number[]; allowed: number[] }
+const exactly = (...values: number[]): Numbers => ({ told: values.map(percent), allowed: values.map(percent) });
+const within = (effects: SkillEffect[]): Numbers => {
+  const inner = effects.map(numbersIn);
+  return { told: inner.flatMap(({ told }) => told), allowed: inner.flatMap(({ allowed }) => allowed) };
+};
 // Told are the numbers a player must be able to read
-function numbersIn(effect: SkillEffect): { told: number[]; allowed: number[] } {
+function numbersIn(effect: SkillEffect): Numbers {
   switch (effect.kind) {
     case 'hit': {
-      const told = [effect.power, effect.bonus?.by, effect.perFoe?.by, effect.drain, effect.ignoreDefence, effect.ignoresIfDrawn].flatMap((value) => (value ? [percent(value)] : []));
+      const told = [effect.power, effect.bonus?.by, effect.perFoe?.by, effect.perHeld, effect.drain, effect.ignoreDefence, effect.ignoresIfDrawn].flatMap((value) => (value ? [percent(value)] : []));
       return { told, allowed: told };
     }
     case 'condition': {
@@ -78,7 +84,7 @@ function numbersIn(effect: SkillEffect): { told: number[]; allowed: number[] } {
       return { told: [...(effect.amount && amount !== 100 ? [amount] : []), ...grows], allowed: [amount, ...grows] };
     }
     case 'heal': case 'restore': case 'recoil': {
-      const told = [effect.share, 'perFoe' in effect ? effect.perFoe?.by : 0].flatMap((value) => (value ? [percent(value)] : []));
+      const told = [effect.share, 'perFoe' in effect ? effect.perFoe?.by : 0, 'perHeld' in effect ? effect.perHeld : 0].flatMap((value) => (value ? [percent(value)] : []));
       return { told, allowed: told };
     }
     case 'status': return { told: effect.chance < 1 ? [percent(effect.chance)] : [], allowed: [percent(effect.chance)] };
@@ -86,6 +92,13 @@ function numbersIn(effect: SkillEffect): { told: number[]; allowed: number[] } {
     case 'douse': return { told: [percent(effect.power)], allowed: [percent(effect.power)] };
     case 'barrier': return { told: effect.perFoe ? [percent(effect.perFoe.by)] : [], allowed: effect.perFoe ? [percent(effect.perFoe.by)] : [] };
     case 'ready': return { told: effect.power && effect.power !== 1 ? [percent(effect.power)] : [], allowed: [percent(effect.power ?? 0), ...(effect.hits ? [percent(SIDE_HIT)] : [])] };
+    case 'tie': return exactly(effect.share);
+    case 'give': return exactly(...(effect.share < 1 ? [effect.share] : []));
+    case 'glass': return exactly(effect.share, effect.scale);
+    case 'roll': return exactly(effect.by, effect.upTo);
+    case 'storm': return exactly(effect.power);
+    case 'later': return within(effect.effects);
+    case 'snuff': return within(effect.gives);
     default: return { told: [], allowed: [] };
   }
 }
@@ -124,14 +137,14 @@ describe('every ability', () => {
       expect(events[0]).toMatchObject({ t: 'move', unit: 'a0', name: skill.name, style: skill.style });
       const quiet = ['move', 'turn', 'round', 'tick', 'skip', 'recover'];
       expect(events.filter(({ t }) => !quiet.includes(t)).length).toBeGreaterThan(0);
-      expect(after.units.every(({ hp, maxHp, barrier, guard, maxGuard }) => [hp, barrier, guard].every(Number.isInteger) && hp >= 0 && hp <= maxHp && guard <= maxGuard)).toBe(true);
+      expect(after.units.every(({ hp, maxHp, barrier, guard, maxGuard, conditions }) => [hp, barrier, guard, ...conditions.map(({ stock = 0 }) => stock)].every(Number.isInteger) && hp >= 0 && hp <= maxHp && guard <= maxGuard)).toBe(true);
     }
   });
   it.each(cases)('%s, slot %i is understood by the AI', (kit, slot) => {
     const state = busyField(kit, 5);
     const user = activeUnit(state)!;
     const skill = skillsFor(lastOf(kit))[slot];
-    const targets = skill.target === 'enemy' ? targetsFor(state, user) : skill.target === 'ally' ? state.units.filter(({ side }) => side === 0) : [user];
+    const targets = skill.anyone ? state.units : skill.target === 'enemy' ? targetsFor(state, user) : skill.target === 'ally' ? state.units.filter(({ side }) => side === 0) : [user];
     const plans = targets.map((target) => judge({ state, user, target, element: skill.element ?? elementOf(user), boost: 1, sight: new Foresight(state, user, true) }, skill.effects));
     for (const { score, damage } of plans) expect(Number.isFinite(score) && Number.isFinite(damage)).toBe(true);
     expect(Math.max(...plans.map(({ score }) => score))).toBeGreaterThan(0);

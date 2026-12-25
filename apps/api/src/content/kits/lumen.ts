@@ -18,7 +18,7 @@ export const LUMEN_KITS = {
     knack: skill('focus', 'Focus', 'Your next hit lands 3 more times for 50%. Take 30% less damage until your next turn', ['self', 'support', 2], 'lumen',
       { kind: 'ready', hits: 3 }, { kind: 'condition', id: 'guarded', turns: 0, to: 'self', amount: 0.3 }),
     signature: becomes(skill('rainbowJab', 'Rainbow Jab', 'Three quick hits of 66%', ['enemy', 'melee', 3], 'lumen', { kind: 'hit', power: 0.66, hits: 3 }),
-      'Four hits', 'Four quick hits of 50%', [{ kind: 'hit', power: 0.5, hits: 4 }]),
+      'Four hits', 'Four quick hits of 45%', [{ kind: 'hit', power: 0.45, hits: 4 }]),
   },
   halcyora: {
     knack: skill('halcyonDays', 'Halcyon Days', 'Clear the weather, heal a teammate by 15% and cure it', ['ally', 'support', 1], 'gale',

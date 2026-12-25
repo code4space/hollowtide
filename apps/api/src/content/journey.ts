@@ -1,0 +1,103 @@
+import type { CareAct, Feature } from '@hollowtide/contracts';
+import { CURIOUS } from './affinity.js';
+import { LANDMARKS_NEEDED } from './cove.js';
+import type { Facts } from './goals.js';
+
+export interface JourneyStep {
+  id: string; title: string; task: string;
+  // Perrin, in the scene
+  tip: string;
+  // Kept in the journal to read again
+  lesson: string[];
+  to: string; opens: Feature[]; target: number;
+  measure: (facts: Facts) => number;
+}
+const did = (facts: Facts, ...acts: CareAct[]) => acts.filter((act) => facts.cared(act) > 0).length;
+
+// One new thing at a time. Reaching a step opens what it needs, for good
+export const JOURNEY: JourneyStep[] = [
+  {
+    id: 'ashore', title: 'Ashore', task: 'Look at three things on the beach', to: '/cove', opens: ['cove'],
+    target: LANDMARKS_NEEDED, measure: ({ landmarks }) => landmarks.length,
+    tip: 'You are ashore. Easy now. Walk about, and look at whatever looks back.',
+    lesson: ['Walk with the arrow keys, with W A S D, or by tapping where you want to go.', 'Go close to something and press Enter, or tap it, to have a look.'],
+  },
+  {
+    id: 'partner', title: 'Somebody There', task: 'Go up to one of the three driftkin and choose it', to: '/cove', opens: ['starter'],
+    target: 1, measure: ({ kin }) => kin.length,
+    tip: 'Three of them, and all three are looking at you. Go slowly with the one that hides.',
+    lesson: ['A wild creature is a driftkin. Once it chooses you back, it is your Familiar.', 'Tankers take the blows, Combat kinds deal them, and Support kinds keep the others going.'],
+  },
+  {
+    id: 'trust', title: 'Something in Common', task: 'Pet your Familiar, and give it something to eat', to: '/cove', opens: ['care'],
+    target: 2, measure: (facts) => did(facts, 'pet', 'feed'),
+    tip: 'It does not know you yet. Hold your hand out flat, and have something to eat in the other one.',
+    lesson: ['Every Familiar has its own nature. A shy one needs time, and a sleepy one needs a nap.', 'Watch how it answers. Food it loves, acts it loves and acts it cannot stand are all written down once you find out.', 'Its affinity never goes down. A day away costs nothing.'],
+  },
+  {
+    id: 'landing', title: 'Drybell Landing', task: 'Sail to Drybell Cay and win the first fight', to: '/adventure', opens: ['harbour', 'adventure'],
+    target: 1, measure: ({ places }) => places('drybell'),
+    tip: 'The creatures on Drybell wake up scared. You will not be hurting them, only tiring them out.',
+    lesson: ['The row at the top shows who acts next.', 'Hits chip away Guard. An element they are weak to chips more, and at zero they break and lose a turn.', 'Momentum fills as you fight. At 100 you can use a finisher.'],
+  },
+  {
+    id: 'company', title: 'A Second Friend', task: 'Draw at the shore and befriend another driftkin', to: '/encounter', opens: ['encounter', 'collection'],
+    target: 2, measure: ({ kin }) => kin.length,
+    tip: 'One Familiar is brave. Two is a crew. Try the reeds.',
+    lesson: ['A draw brings somebody out of the reeds. A charm is how you ask it to stay.', 'Better charms work more often, and every miss makes the next throw a little better.', 'Nothing here costs money, ever.'],
+  },
+  {
+    id: 'pages', title: 'Written Down', task: 'Collect a reward in the Journal', to: '/journal', opens: ['journal', 'almanac'],
+    target: 1, measure: ({ tally }) => tally('goalsClaimed'),
+    tip: 'Everybody at the harbour wants something done. It is all in the Journal, and they do pay.',
+    lesson: ['The Journal holds the story, requests, and missions that change each day and week.', 'The Almanac fills up as you meet driftkin. Know one well and its hidden pages open.'],
+  },
+  {
+    id: 'wishes', title: 'What It Would Like', task: 'Become Curious with any Familiar', to: '/cove', opens: ['bonds'],
+    target: 1, measure: ({ bonds }) => Math.min(1, bonds(CURIOUS)),
+    tip: 'It has started wanting things from you. That is a good sign. Mostly.',
+    lesson: ['Each Familiar has up to three wishes a day. A wish is worth much more than anything else you can do.', 'Fights won together and a visit to its home island count as well.', 'As it grows closer it shares emotes, an accessory, its own stories, and at last a new look.'],
+  },
+  {
+    id: 'crew', title: 'Three Hooks', task: 'Befriend three kinds of driftkin', to: '/encounter', opens: [],
+    target: 3, measure: ({ kin }) => kin.length,
+    tip: 'There are three coat hooks at the harbour. I have never seen anybody leave one empty.',
+    lesson: ['A team is up to three Familiars. One of each role makes a Full Crew, and that helps all of them.', 'What one leaves on a foe, another can set off. Look for the bonds under your team.'],
+  },
+  {
+    id: 'practice', title: 'Ropes and Chalk', task: 'Win a practice fight in the Arena', to: '/prepare', opens: ['arena'],
+    target: 1, measure: ({ tally }) => tally('arenaWon'),
+    tip: 'Moth has chalked a ring on the quay. Nobody gets hurt in it, except in their feelings.',
+    lesson: ['The Arena is for practice. Foes there are always about as strong as you are.', 'Lose here, and all you lose is the argument.'],
+  },
+  {
+    id: 'tollgrim', title: 'Whoever Has the Rope', task: 'Reach the top of the bell tower and beat Tollgrim', to: '/adventure', opens: [],
+    target: 1, measure: ({ finished }) => Number(finished('drybell')),
+    tip: 'Rest at a camp before you go up. The stairs are the easy part.',
+    lesson: ['A Warden follows a rule of its own, and it is always written down. Read it before you go in.', 'When it gathers itself for something big, break its Guard to stop it.', 'You can start again from any camp you have reached.'],
+  },
+  {
+    id: 'lamps', title: 'Further Out', task: 'Reach a camp on Lanternmire', to: '/adventure', opens: ['evolution', 'tower'],
+    target: 1, measure: ({ camps }) => camps('lanternmire'),
+    tip: 'One of yours has been looking at itself in the water. I would let it. And then the marsh.',
+    lesson: ['Some Familiars change when they have lived enough. Its page tells you what it is waiting for, first as a hint.', 'The Spire has no top that anybody has found. Each floor leaves you a little more tired, and you may pick a boon.'],
+  },
+];
+// Opens when the guide is behind you
+export const OPEN_WATER: Feature[] = ['duels', 'highStakes', 'tides'];
+
+export const FEATURE_NAMES: Record<Feature, string> = {
+  cove: 'The Cove', starter: 'Your first partner', care: 'Looking after a Familiar', harbour: 'The harbour', adventure: 'Adventure', encounter: 'Encounter', collection: 'Collection',
+  almanac: 'The Almanac', journal: 'The Journal', bonds: 'Wishes and presents', arena: 'The Arena', evolution: 'Evolution', tower: 'The Spire', duels: 'Duels and friends',
+  highStakes: 'High Stakes', tides: 'Tide events',
+};
+export const FEATURES = Object.keys(FEATURE_NAMES) as Feature[];
+
+export const openAt = (step: number): Feature[] => [...JOURNEY.slice(0, step + 1).flatMap(({ opens }) => opens), ...(step >= JOURNEY.length ? OPEN_WATER : [])];
+const openedBy = (feature: Feature) => JOURNEY.findIndex(({ opens }) => opens.includes(feature));
+// What has to be done first, in words
+export function lockText(feature: Feature): string {
+  const at = openedBy(feature);
+  const { task } = JOURNEY[at < 0 ? JOURNEY.length - 1 : Math.max(0, at - 1)]!;
+  return task;
+}

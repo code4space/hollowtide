@@ -6,7 +6,7 @@ import { uiIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { SORTS } from '../useRosterParams'
 
-const SORT_NAMES: Record<RosterSort, string> = { newest: 'Newest', power: 'Strongest', level: 'Level', tier: 'Rarest', name: 'Name' }
+const SORT_NAMES: Record<RosterSort, string> = { newest: 'Newest', power: 'Strongest', level: 'Level', tier: 'Rarest', affinity: 'Closest', name: 'Name' }
 
 export function SortMenu({ value, onChange }: { value: RosterSort; onChange: (sort: RosterSort) => void }) {
   const [open, setOpen] = useState(false)

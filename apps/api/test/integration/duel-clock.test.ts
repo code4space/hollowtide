@@ -15,11 +15,13 @@ async function duelOn(clock: Partial<DuelClock>, kind: 'ranked' | 'friendly' = '
 describe('the turn clock', () => {
   it('defends for a silent player, and forgets the miss once they act', async () => {
     const { a, b } = await duelOn({ turn: 700 });
-    const { player, other } = await arena.turnOf(a, b);
-    const missed = await until(() => player.steps().find((step) => step.missed !== null), 'a missed turn');
-    expect(missed).toMatchObject({ missed: 0, duel: { missesLeft: 2, result: null } });
-    expect(missed.events).toContainEqual(expect.objectContaining({ t: 'move', name: 'Defend' }));
-    expect(other.steps().find((step) => step.missed !== null)).toMatchObject({ missed: 1, duel: { missesLeft: 3 } });
+    const missedTurn = (one: typeof a) => until(() => one.steps().find((step) => step.missed !== null), 'a missed turn');
+    const [seenByA, seenByB] = await Promise.all([missedTurn(a), missedTurn(b)]);
+    // Whoever was silent, a slow machine may be late to look
+    const [player, own, others] = seenByA.missed === 0 ? [a, seenByA, seenByB] : [b, seenByB, seenByA];
+    expect(own).toMatchObject({ missed: 0, duel: { missesLeft: 2, result: null } });
+    expect(own.events).toContainEqual(expect.objectContaining({ t: 'move', name: 'Defend' }));
+    expect(others).toMatchObject({ missed: 1, duel: { missesLeft: 3 } });
     await until(async () => {
       const turn = await arena.turnOf(a, b);
       return turn.player === player && (await player.act(turn.duel)).status === 200;

@@ -1,4 +1,5 @@
 import type { BattleEvent, BattleMode, BattleRewards, BattleView, UnitView } from '@hollowtide/contracts';
+import { natureOf } from '../content/companions.js';
 import { CONDITIONS } from '../content/conditions.js';
 import { defenceProfile } from '../content/elements.js';
 import { FINISHERS, ITEMS, PASSIVES } from '../content/skills.js';
@@ -29,12 +30,12 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const { action, danger } = unit.intent ?? {};
   return {
     id: unit.id, side: relative(unit.side, viewer), boss: unit.id === state.boss?.lead, name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
-    sprite: spriteOf(getSpecies(unit.speciesId)), hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
+    sprite: spriteOf(getSpecies(unit.speciesId)), nature: natureOf(getSpecies(unit.speciesId)), look: unit.look ?? null, rank: unit.rank ?? 0, hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
     broken: unit.broken, stats: { atk: unit.atk, def: unit.def, spd: unit.spd }, ...defenceProfile(unit.elements),
     status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },
-    conditions: unit.conditions.map(({ id, turns, amount }) => {
+    conditions: unit.conditions.map(({ id, turns, amount, stock = 0 }) => {
       const { name, good, describe } = CONDITIONS[id];
-      return { id, name, good, turns, description: describe(Math.round(amount * 100)) };
+      return { id, name, good, turns, description: describe(Math.round(amount * 100), stock) };
     }),
     effects: {
       taunting: unit.taunting, anchored: unit.anchored, fogged: unit.fogged, brew: unit.brew?.turns ?? 0, extraTurn: unit.extraTurn,
@@ -42,8 +43,8 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
     },
     trait: veiled && !unit.traitShown ? null : traitOf(unit), passive: PASSIVES[unit.role],
     skills: unit.skills.filter(({ shown }) => shown || !veiled).map((owned) => {
-      const { id, name, description, target, element, cooldown, slot } = skillDef(unit, owned.id)!;
-      return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown };
+      const { id, name, description, target, element, cooldown, slot, anyone } = skillDef(unit, owned.id)!;
+      return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown, ...(anyone && { anyone }) };
     }),
     items: veiled ? [] : unit.items.map((id) => ({ id, ...ITEMS[id] })),
     finisher: veiled ? null : FINISHERS[unit.role],

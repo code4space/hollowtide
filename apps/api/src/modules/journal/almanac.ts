@@ -1,7 +1,9 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
-import type { AlmanacBranch, AlmanacEntry, AlmanacPage, AlmanacView, FamiliarityLevel, MilestoneResult } from '@hollowtide/contracts';
+import type { AlmanacBranch, AlmanacEntry, AlmanacPage, AlmanacView, KnowledgeLevel, MilestoneResult } from '@hollowtide/contracts';
 import { ALMANAC_MILESTONES } from '../../content/almanac.js';
+import { rankOf, SOULBOUND } from '../../content/affinity.js';
 import { PEOPLE } from '../../content/cast.js';
+import { companionOf } from '../../content/companions.js';
 import { pathInto } from '../../content/evolutions.js';
 import { loreOf } from '../../content/lore.js';
 import { PASSIVES, skillsFor } from '../../content/skills.js';
@@ -11,25 +13,25 @@ import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { creatures, goalClaims } from '../../db/schema.js';
 import { grantReward } from '../../economy/ledger.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
-import { familiarityView } from './familiarity.js';
+import { knowledgeView } from './knowledge.js';
 import { inPeriod, loadSnapshot, type Snapshot } from './snapshot.js';
 
 const BOOK = [...SPECIES, ...WARDEN_BEASTS];
 const SIGHTED = 1, BEFRIENDED = 2, TRUSTED = 3, KINDRED = 4;
-const SECRETS_OPEN_AT: FamiliarityLevel[] = [TRUSTED, KINDRED];
+const SECRETS_OPEN_AT: KnowledgeLevel[] = [TRUSTED, KINDRED];
 
-function stateOf(species: Species, { bondWith }: Snapshot): AlmanacEntry['state'] {
-  const { met, befriended } = bondWith(species);
+function stateOf(species: Species, { standingWith }: Snapshot): AlmanacEntry['state'] {
+  const { met, befriended } = standingWith(species);
   return befriended ? 'befriended' : met ? 'met' : 'unknown';
 }
 
 function entryOf(species: Species, snapshot: Snapshot): AlmanacEntry {
   const { id: family, elements } = youngest(species);
-  const familiarity = snapshot.facts.familiarity(species);
+  const knowledge = snapshot.facts.knowledge(species);
   const { epithet, rumour } = loreOf(species);
   return {
-    id: species.id, chapter: species.warden ? 'warden' : elements[0]!, family, state: stateOf(species, snapshot), familiarity, rumour, wild: species.wild,
-    species: familiarity >= SIGHTED ? speciesView(species) : null, epithet: familiarity >= SIGHTED ? epithet : null,
+    id: species.id, chapter: species.source === 'warden' ? 'warden' : elements[0]!, family, state: stateOf(species, snapshot), knowledge, rumour, source: species.source,
+    species: knowledge >= SIGHTED ? speciesView(species) : null, epithet: knowledge >= SIGHTED ? epithet : null,
   };
 }
 
@@ -60,17 +62,23 @@ function branchesOf(species: Species, snapshot: Snapshot): AlmanacBranch[] {
   });
 }
 
-type Shown = Omit<AlmanacPage, 'entry' | 'family' | 'creatureId' | 'familiarity' | 'previous' | 'following'>;
+type Shown = Omit<AlmanacPage, 'entry' | 'family' | 'creatureId' | 'knowledge' | 'previous' | 'following'>;
+function bondPageOf(species: Species, closest: number): AlmanacPage['bondPage'] {
+  if (species.source === 'warden') return null;
+  const { page: { hint, text } } = companionOf(species);
+  return { hint, text: rankOf(closest) >= SOULBOUND ? text : null };
+}
+
 // What is still closed is never sent
-function pageText(species: Species, level: FamiliarityLevel): Shown {
+function pageText(species: Species, level: KnowledgeLevel, closest: number): Shown {
   const lore = loreOf(species);
-  const from = <T>(needed: FamiliarityLevel, value: T) => (level >= needed ? value : null);
+  const from = <T>(needed: KnowledgeLevel, value: T) => (level >= needed ? value : null);
   return {
     size: from(SIGHTED, lore.size), diet: from(SIGHTED, lore.diet), habitat: from(SIGHTED, lore.habitat), passive: from(SIGHTED, PASSIVES[species.role]),
     origin: from(BEFRIENDED, lore.origin), nature: from(BEFRIENDED, lore.nature), growth: from(BEFRIENDED, lore.growth),
     note: from(BEFRIENDED, { name: PEOPLE[lore.note.by], portrait: lore.note.by, text: lore.note.text }), trait: from(BEFRIENDED, traitOf(species)),
-    skills: from(BEFRIENDED, skillsFor(species).map(({ slot, name, description, element, target, cooldown }) => ({ slot, name, description, element, target, cooldown }))),
-    gift: from(TRUSTED, lore.gift),
+    skills: from(BEFRIENDED, skillsFor(species).map(({ slot, name, description, element, target, anyone, cooldown }) => ({ slot, name, description, element, target, anyone, cooldown }))),
+    gift: from(TRUSTED, lore.gift), bondPage: from(SIGHTED, bondPageOf(species, closest)),
     secrets: level < SIGHTED ? [] : lore.secrets.map(({ hint, text }, i) => ({ hint, text: from(SECRETS_OPEN_AT[i]!, text), opensAt: SECRETS_OPEN_AT[i]! })),
   };
 }
@@ -80,12 +88,12 @@ export async function almanacPage(db: Db, playerId: string, speciesId: number): 
   if (!species) throw notFound('The Almanac has no such page');
   const snapshot = await loadSnapshot(db, playerId);
   const entry = entryOf(species, snapshot);
-  const [own] = await db.select({ id: creatures.id }).from(creatures)
-    .where(and(eq(creatures.playerId, playerId), eq(creatures.speciesId, speciesId), isNull(creatures.exiledAt))).orderBy(desc(creatures.level)).limit(1);
+  const [own] = await db.select({ id: creatures.id, affinity: creatures.affinity }).from(creatures)
+    .where(and(eq(creatures.playerId, playerId), eq(creatures.speciesId, speciesId), isNull(creatures.exiledAt))).orderBy(desc(creatures.affinity), desc(creatures.level)).limit(1);
   const at = BOOK.indexOf(species);
   return {
-    entry, ...pageText(species, entry.familiarity), family: species.warden ? [] : branchesOf(species, snapshot), creatureId: own?.id ?? null,
-    familiarity: familiarityView(species, snapshot.bondWith(species), entry.familiarity), previous: BOOK[at - 1]?.id ?? null, following: BOOK[at + 1]?.id ?? null,
+    entry, ...pageText(species, entry.knowledge, own?.affinity ?? 0), family: species.source === 'warden' ? [] : branchesOf(species, snapshot), creatureId: own?.id ?? null,
+    knowledge: knowledgeView(species, snapshot.standingWith(species), entry.knowledge), previous: BOOK[at - 1]?.id ?? null, following: BOOK[at + 1]?.id ?? null,
   };
 }
 

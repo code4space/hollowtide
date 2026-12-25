@@ -6,8 +6,9 @@ import { shieldWorth } from './effects/care.js';
 import { reactionFor } from './damage.js';
 import { Foresight, PER_MOMENTUM, skillElement } from './foresight.js';
 import { between } from './rng.js';
-import { alive, barrierFor, conditionOf, elementOf, FINISHER_COST, foesOf, mates, skillDef } from './rules.js';
+import { alive, amountOf, barrierFor, conditionOf, elementOf, FINISHER_COST, foesOf, mates, skillDef, standing } from './rules.js';
 import { targetsFor } from './targets.js';
+import { plainAttack } from './traits.js';
 import type { BattleState, Grade, Intent, Unit } from './types.js';
 import { MOMENTUM } from './vitals.js';
 
@@ -23,11 +24,15 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   const element = elementOf(unit);
   const open = targetsFor(state, unit);
   const options: Option[] = [];
-  const consider = (action: BattleAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) =>
-    options.push({ action, ...judge({ state, user: unit, target, element: skillKind, boost, sight }, effects) });
+  // Whatever is not another roll ends it
+  const stopping = sight.output(unit) * amountOf(unit, 'rolling') * 0.6;
+  const consider = (action: BattleAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) => {
+    const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost, sight }, effects);
+    options.push({ action, damage, score: score - (effects.some(({ kind }) => kind === 'roll') ? 0 : stopping) });
+  };
 
   for (const foe of open) {
-    consider({ type: 'attack', target: foe.id }, foe, [{ kind: 'hit', power: 1 }]);
+    consider({ type: 'attack', target: foe.id }, foe, plainAttack(unit));
     if (sight.planning) options.at(-1)!.score += MOMENTUM.attack * PER_MOMENTUM;
   }
   const planned = mates(state, unit).some((mate) => mate.intent?.action.type === 'finisher');
@@ -37,7 +42,7 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   if (!conditionOf(unit, 'muffled')) for (const slot of unit.skills) {
     if (slot.cooldown - cooldownOffset > 0) continue;
     const def = skillDef(unit, slot.id)!;
-    const targets = def.target === 'enemy' ? open : def.target === 'ally' ? alive(state, unit.side) : [unit];
+    const targets = def.anyone ? state.units.filter(({ hp }) => hp > 0) : def.target === 'enemy' ? open : def.target === 'ally' ? alive(state, unit.side) : [unit];
     for (const target of targets) {
       consider({ type: 'skill', skillId: def.id, target: target.id }, target, def.effects, def.element ?? element, 1 + (slot.rank - 1) * RANK_BONUS);
       // Keep the trigger until the setter has acted
@@ -46,7 +51,7 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   }
   const shield = shieldWorth({ sight }, unit, barrierFor(state, unit) * (unit.role === 'Tanker' ? 1.6 : 1.2));
   const steadies = sight.planning && unit.guard === 1 && sight.hitsOn(unit) > 0.6 ? 0.06 : 0;
-  options.push({ action: { type: 'defend' }, damage: 0, score: shield + steadies + (sight.planning ? MOMENTUM.defend * PER_MOMENTUM : 0.01) });
+  options.push({ action: { type: 'defend' }, damage: 0, score: shield + steadies - stopping + (sight.planning ? MOMENTUM.defend * PER_MOMENTUM : 0.01) });
   return options;
 }
 
@@ -67,6 +72,7 @@ export function resolveIntent(state: BattleState, unit: Unit, grade: Grade): Bat
   if (action.type === 'finisher' && state.momentum[unit.side] < FINISHER_COST) return again();
   const def = action.type === 'skill' ? skillDef(unit, action.skillId) : null;
   if (action.type === 'skill' && (!def || conditionOf(unit, 'muffled') || unit.skills.find(({ id }) => id === action.skillId)?.cooldown !== 0)) return again();
+  if (def?.anyone) return standing(state, 'target' in action ? action.target : '') ? action : again();
   const helps = def ? def.target !== 'enemy' : action.type === 'finisher' && unit.role === 'Support';
   const pool = !helps ? targetsFor(state, unit) : def?.target === 'ally' ? alive(state, unit.side) : null;
   if (!pool || pool.some(({ id }) => id === action.target)) return action;

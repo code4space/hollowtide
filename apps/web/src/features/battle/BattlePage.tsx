@@ -20,8 +20,7 @@ export default function BattlePage() {
           ) : (
             <EmptyState title="No active battle">
               {notice && <p role="status">{notice}</p>}
-              <Link className="btn btn-orange" to="/prepare">Prepare a battle</Link>
-              <Link to="/">Home</Link>
+              <Link className="btn btn-orange" to="/">Back to the harbour</Link>
             </EmptyState>
           )}
         </main>

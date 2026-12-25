@@ -142,7 +142,7 @@ describe('battle screen', () => {
 
     fireEvent.click(await screen.findByTestId('command-defend'))
     await screen.findByText(/Anything you earned was saved/)
-    expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to the harbour' })).toBeTruthy()
     expect(screen.queryByTestId('command-defend')).toBeNull()
   })
 

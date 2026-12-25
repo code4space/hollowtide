@@ -2,8 +2,10 @@ import { eq } from 'drizzle-orm';
 import type { Role } from '@hollowtide/contracts';
 import { loadConfig } from '../src/config.js';
 import { ISLANDS } from '../src/content/islands.js';
+import { JOURNEY } from '../src/content/journey.js';
 import { SPECIES } from '../src/content/species.js';
 import { TEMPERAMENT_IDS } from '../src/content/temperaments.js';
+import { TREAT_IDS } from '../src/content/treats.js';
 import { connect } from '../src/db/client.js';
 import { localPortOf } from '../src/db/port.js';
 import { creatures, islandProgress, players } from '../src/db/schema.js';
@@ -38,7 +40,7 @@ await db.transaction(async (tx) => {
     const own = Math.max(1, top - (i % 7) * 2);
     return { playerId: player.id, speciesId: species.id, level: own, star: Math.min(5, Math.max(Math.ceil(own / 30), 1 + (i % 3))), temperament: TEMPERAMENT_IDS[i % TEMPERAMENT_IDS.length]! };
   })).returning();
-  await grantReward(tx, player.id, { draw: 60, reed: 60, shell: 40, pearl: 20, moon: 5, dust: 3000, shard: 400, bell: 3, wick: 3, glass: 3, feather: 3, drop: 3 }, 'seed', 'seed');
+  await grantReward(tx, player.id, { draw: 60, reed: 60, shell: 40, pearl: 20, moon: 5, dust: 3000, shard: 400, bell: 3, wick: 3, glass: 3, feather: 3, drop: 3, ...Object.fromEntries(TREAT_IDS.map((treat) => [treat, 20])) }, 'seed', 'seed');
   await count(tx, player.id, Object.fromEntries(SPECIES.map(({ id }) => [kinKey(id), 1])));
   const strongest = [...rows].sort((a, b) => b.level - a.level);
   const loadout = ROLES.map((role) => strongest.find((row) => SPECIES.find(({ id }) => id === row.speciesId)!.role === role)!.id);
@@ -47,7 +49,7 @@ await db.transaction(async (tx) => {
     await tx.insert(islandProgress).values(done.map(({ id, nodes }) =>
       ({ playerId: player.id, islandId: id, cleared: nodes.map((node) => node.id), revealed: nodes.filter(({ hidden }) => hidden).map((node) => node.id), completed: true })));
   }
-  await tx.update(players).set({ starterTaken: true, loadout }).where(eq(players.id, player.id));
+  await tx.update(players).set({ starterTaken: true, loadout, journeyStep: JOURNEY.length }).where(eq(players.id, player.id));
 });
 await close();
 console.log(`Seeded ${username} with ${SPECIES.length} driftkin around level ${level}`);

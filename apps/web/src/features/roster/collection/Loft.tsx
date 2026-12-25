@@ -4,7 +4,8 @@ import { audio } from '../../../audio/AudioManager'
 import { uiIcon } from '../../../lib/art'
 import { TEAM_SIZE } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
-import { CreatureSprite } from '../../../ui/CreatureSprite'
+import { Familiar } from '../../../life/Familiar'
+import { whoIs } from '../../../life/who'
 import { StirringMark } from '../evolution/StirringMark'
 import { stirringOf } from '../evolution/needs'
 import type { TeamDraft } from './useTeamDraft'
@@ -17,7 +18,7 @@ function Member({ id, draft }: { id: string; draft: TeamDraft }) {
   const stirring = stirringOf(creature)
   const body = (
     <>
-      <CreatureSprite sprite={species.sprite} view="front" className="roost-loft-body" />
+      <Familiar form={species.sprite} {...whoIs(creature)} className="creature-sprite roost-loft-body" scene={{ place: 'friend' }} />
       <span className="roost-loft-name">
         <strong>{species.name}</strong>
         <small>Lv {level}</small>

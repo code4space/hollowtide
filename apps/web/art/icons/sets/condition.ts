@@ -253,8 +253,65 @@ const brew = () => small()
   .fill(box(4.6, 2.2, 10.2, 4.2, 0.6), 'pearl', { bevel: 1.2 })
   .stamp(12, 2, [' # ', '# #', ' # '], { '#': 'spark4' })
 
+const heartAt = (x: number, y: number, size: number) => join(
+  disc(x - 1.5 * size, y, 1.9 * size), disc(x + 1.5 * size, y, 1.9 * size), poly([[x - 3.1 * size, y + size], [x, y], [x + 3.1 * size, y + size], [x, y + 4.4 * size]], 0.1),
+)
+const heartstring = () => small()
+  .fill(stroke([[4.4, 7, 0.7], [6, 13.4, 0.7], [9, 12.6, 0.7], [11.4, 9, 0.7]]), 'brass', { flat: 4 })
+  .fill(heartAt(4.2, 3.8, 1), 'coral', { bevel: 2, lift: 0.12 })
+  .fill(heartAt(11.4, 6, 1), 'crimson', { bevel: 2, lift: 0.12 })
+
+const smitten = () => small()
+  .fill(stroke([[2.4, 12.8, 0.7], [13.4, 3.6, 0.7]]), 'cream', { flat: 4 })
+  .fill(heartAt(7.8, 5.2, 1.6), 'coral', { bevel: 3.4, lift: 0.12 })
+  .fill(poly([[15.6, 1], [14.4, 6.6], [10, 2.6]]), 'spark', { flat: 4 })
+  .fill(poly([[0.6, 11.4], [3, 10.6], [4.8, 12.8], [3.6, 15.2]], 0.1), 'frost', { flat: 4 })
+
+const threads = () => small()
+  .fill(join(box(2.6, 1.4, 11, 4, 0.6), box(2.6, 12, 11, 14.6, 0.6)), 'wood', { bevel: 1.4, lift: 0.08 })
+  .fill(box(3.8, 4, 9.8, 12), 'spark', { flat: 4 })
+  .stamp(4, 5, ['######', '      ', '######', '      ', '######'], { '#': 'spark2' })
+  .fill(stroke([[9.6, 10.6, 0.6], [12.4, 12.6, 0.6], [14.2, 9.4, 0.6], [12.8, 5.4, 0.6], [14.4, 2, 0.6]]), 'lumen', { flat: 4 })
+
+const glass = () => small()
+  .fill(box(1.8, 12, 14.2, 15, 0.6), 'wood', { bevel: 1.4, lift: 0.06 })
+  .fill(join(disc(8, 7, 5.8), box(2.2, 7, 13.8, 12.4)), 'frost', { flat: 4 })
+  .fill(join(disc(8, 7, 4.4), box(3.6, 7, 12.4, 12.4)), 'frost', { flat: 2, seam: false })
+  .fill(poly([[8, 5], [11, 11.6], [5, 11.6]], 0.1), 'bloom', { flat: 4, seam: false })
+  .stamp(4, 4, ['##   #', '#     ', '      ', ' #   #'], { '#': 'pearl5' })
+
+const rolling = () => small()
+  .fill(disc(9, 8, 5.8), 'slate', { bevel: 2.6, lift: 0.1 })
+  .fill(stroke([[9, 8, 0.7], [10.8, 7, 0.7], [10.4, 10.4, 0.7], [7, 10.4, 0.7], [6, 6.4, 0.7], [9.6, 4.4, 0.7]]), 'ember', { flat: 4, seam: false })
+  .fill(join(box(0.8, 4, 3, 5.4), box(0, 7.4, 2.4, 8.8), box(0.8, 10.8, 3, 12.2)), 'gale', { flat: 4 })
+
+const echoes = () => small()
+  .fill(disc(8, 8, 7), 'gloom', { bevel: 3, lift: 0.04 })
+  .fill(cut(disc(8, 8, 5.6), disc(8, 8, 4.2)), 'gale', { flat: 4, seam: false })
+  .fill(disc(8, 8, 2.6), 'lumen', { flat: 4, seam: false })
+  .fill(disc(8, 8, 1.1), 'gloom', { flat: 1, seam: false })
+
+const lit = () => small()
+  .fill(poly([[4.6, 9], [11.4, 9], [11.4, 15], [4.6, 15]], 0.1), 'crimson', { bevel: 2, lift: 0.08 })
+  .fill(box(4.6, 11, 11.4, 12.8), 'cream', { flat: 4, seam: false })
+  .fill(stroke([[8, 9, 0.6], [8.6, 6.8, 0.6], [10, 5.8, 0.6]]), 'wood', { flat: 3 })
+  .fill(star(10.8, 4.4, 4, 4.4, 1.5), 'spark', { flat: 4 })
+  .fill(box(10, 3.6, 11.6, 5.2), 'lumen', { flat: 5, seam: false })
+
+const storm = () => small()
+  .fill(join(disc(5, 5.6, 3.2), disc(10.2, 4.6, 3.8), box(1.6, 5, 14.6, 9, 1.8)), 'slate', { bevel: 3, lift: 0.06 })
+  .fill(poly([[8, 7.6], [11.6, 7.6], [9.8, 10.4], [12, 10.4], [6.4, 15.4], [7.6, 11.8], [5.2, 11.8]]), 'spark', { flat: 4 })
+
+const tipped = () => small()
+  .fill(curve([[1, 13.6, 0.7], [5, 12.6, 0.9], [9, 13.8, 0.9], [15, 12.8, 0.7]]), 'tide', { flat: 4 })
+  .fill(poly([[1.6, 5], [6.4, 3], [9.4, 10], [4.6, 12.4]], 1.4), 'crimson', { bevel: 2.2, lift: 0.1 })
+  .fill(poly([[4.2, 4], [5.8, 3.2], [8.8, 10.4], [7, 11.2]], 0.1), 'cream', { flat: 5, seam: false })
+  .fill(stroke([[8, 6.4, 0.7], [13.4, 4.2, 0.7]]), 'steel', { flat: 4 })
+  .fill(disc(13.4, 4.2, 1.7), 'spark', { bevel: 1.4, lift: 0.14 })
+
 export const condition = {
   burn, poison, chill, shock, sleep, atkUp, atkDown, defUp, defDown, spdUp, spdDown, regen,
   thorns, cinders, static: staticIcon, cloak, toxin, glare, marked, charged, taunting, anchored, fogged, broken,
   evasion, guarded, mirror, counter, seeded, fuse, muffled, withered, linked, hidden, covered, extraTurn, brew,
+  heartstring, smitten, threads, glass, rolling, echoes, lit, storm, tipped,
 }

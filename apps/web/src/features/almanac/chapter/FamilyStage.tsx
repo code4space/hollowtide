@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function FamilyStage({ family: { members, torn }, chapter, order, close }: Props) {
-  const line = members.filter(({ wild }) => wild).length || members.length
+  const line = members.filter(({ source }) => source !== 'branch').length || members.length
   const size = SIZES[line] ?? 'line'
   const eldest = members.find(({ species }) => species)?.species?.name
   const ground = { '--ground': `url('/book/ground/${chapter}-${size}.png')`, '--ground-small': `url('/book/ground/${chapter}-small.png')`, '--n': line } as CSSProperties

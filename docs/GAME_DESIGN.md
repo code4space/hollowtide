@@ -85,7 +85,7 @@ Before a fight the server tells the player what the chosen team does together, f
 
 Evolving is a choice, never automatic, and it follows from how a driftkin was played. It keeps its level, stars, temperament, ranks and memories. Stats change, and with them often the role, the elements, the signature and the trait. The ten hidden forms bring a whole new kit.
 
-- **Paths.** Some driftkin have one, some have two, some never change. There are 40 in `src/content/evolutions.ts`, and ten forms cannot be met in any other way.
+- **Paths.** Some driftkin have one, some have two, some never change. There are 49 in `src/content/evolutions.ts`, and eleven forms cannot be met in any other way.
 - **Needs** mix nine kinds: level, dust, a keepsake, the rank of the signature, a memory, how many kinds of an element you befriended, an island finished, hidden places found, and a floor of the Spire. The code also knows stars and a certain friend, which no path uses yet.
 - **Memories.** Each driftkin remembers what it did in fights: wins, knockouts, Guards broken, health given, hits taken, foes poisoned, chilled or put to sleep, reactions, wins in a certain weather, long fights, and the times it was the last one standing.
 - **Keepsakes** come from the Wardens and the hidden places, one kind for each island.
@@ -93,9 +93,86 @@ Evolving is a choice, never automatic, and it follows from how a driftkin was pl
 - **Before choosing**, the player sees every stat and ability that would change.
 - **Staying small is fine.** A driftkin that can still evolve deals more damage to foes of a higher tier (Pluck) and earns 25% more EXP, and three of them together get a team bonus (Small Fry). Neither works in duels.
 
+## Affinity
+
+A driftkin that joins becomes a **Familiar**, and affinity says how close the two of you are. Each Familiar has its own.
+
+Three promises, and the game says them out loud:
+
+- Affinity **never raises stats**. It unlocks looks, voices, scenes and stories. The one exception belongs to Cupidkodok, is small and capped, and is off in duels.
+- It **never goes down**. A missed day costs nothing.
+- It **cannot be ground out**. An act counts once a day for each Familiar. After that it still gets an answer, only no points.
+
+| Rank | From | Brings |
+|---|---|---|
+| Wary | 0 | |
+| Curious | 20 | Its favourite food, more to say |
+| Friendly | 60 | An emote (also in fights), a second idle |
+| Close | 130 | An accessory, the first scene |
+| Devoted | 240 | A greeting, another voice, an errand of its own |
+| Soulbound | 400 | A skin, the last scene, the last page of the Almanac, a gold frame |
+
+**Ways to grow it.** Seven acts: pet, feed, play, talk, rest, give a present, practise. Up to three wishes a day, worth three times a plain act. Fights won together (the first five of a day count for more), landing on its home island, its errand, and each scene once. An errand that asks for a kind of care counts one act a day, so it is done over several days and never in one sitting.
+
+**Tastes.** Every family has a favourite food and present, an act it loves and one it cannot stand. The player finds these out by trying, and they are written down.
+
+**Mood** is worked out from the hour, its nature, its last fight and when it last ate. There is nothing to keep up.
+
+A Familiar keeps its affinity, looks and memories when it evolves.
+
+### Natures
+
+| Nature | On an expedition, as the leader |
+|---|---|
+| Playful | Once, a bad turn at an event is played again |
+| Shy | Foes start the first wild fight with less Guard |
+| Curious | Sees one place further, and stops near something hidden |
+| Sleepy | The team gets some health back at places without a fight |
+| Mischievous | Brings an extra treat from every find |
+| Protective | Heat and accidents cost half as much health |
+| Affectionate | The team gains half as much affinity again |
+
+## The Cove
+
+Where Familiars live, and the first place a new player sees. Up to six of them are there: the team first, then whoever is closest. It has four corners. The shore is open from the start, and Drybell, Lanternmire and the Kiln each open one more.
+
+Every spot gives a treat once a day. What it holds is worked out from the player and the date, so asking twice changes nothing.
+
+**Tide events** take turns, one a day, the same for everybody: Lantern Night, Gull Raid, Fog Bell, Market Day and Falling Stars. Each changes the light, the sound, what the spots hold and which acts mean more.
+
+## Missions with somebody at the end
+
+Two Familiars cannot be drawn, met or offered as a partner. They are earned.
+
+- **TBoy** lies in the harbour mud after Drybell. He joins once his bell, his lamp and his rope are found. His missing U is on Kiln Atoll, and evolves him.
+- **Cupidkodok** comes after Lanternmire. Four Wardens each hid a letter in a place nobody goes. Read them at a hidden pool, with a Close Familiar beside you.
+
+Finds only turn up while their mission is on the board, so nobody carries around a thing without a reason.
+
+## The guide
+
+A new player gets one new thing at a time, by doing it. The steps and what each opens are in `content/journey.ts`, and nothing else decides it. One table gates every route on the server and every page in the browser. A locked page says what opens it.
+
+| Step | The player | Opens |
+|---|---|---|
+| Ashore | looks at three things on the beach | the Cove |
+| Somebody There | chooses one of three driftkin | the first partner |
+| Something in Common | pets it and feeds it | care |
+| Drybell Landing | wins a first fight | harbour, adventure |
+| A Second Friend | befriends another | encounter, collection |
+| Written Down | collects a reward | journal, almanac |
+| What It Would Like | reaches Curious with anyone | wishes and presents |
+| Three Hooks | has three kinds | |
+| Ropes and Chalk | wins a practice fight | arena |
+| Whoever Has the Rope | beats Tollgrim | |
+| Further Out | reaches a camp on Lanternmire | evolution, the Spire |
+| After that | | duels, High Stakes, tide events |
+
+What is open stays open. Every lesson can be read again in the Journal.
+
 ## The Almanac
 
-One page for each of the 70 driftkin and 5 Warden beasts, in ten chapters by element and one for the Wardens. A page opens in steps, by familiarity:
+One page for each of the 90 driftkin and 5 Warden beasts, in ten chapters by element and one for the Wardens. A page opens in steps, by knowledge:
 
 | Step | Reached by | Opens |
 |---|---|---|
@@ -107,7 +184,7 @@ One page for each of the 70 driftkin and 5 Warden beasts, in ten chapters by ele
 
 Warden beasts cannot be befriended, so their steps count wins against them, on the island or in the Spire.
 
-Befriending 10, 25, 40, 55 and all 70 pays once each. Unknown names, texts and pictures never leave the server.
+Befriending 10, 25, 40, 55, 70 and all 90 pays once each. Only the last one needs the three that come through missions. Unknown names, texts and pictures never leave the server.
 
 ## Encounters
 
@@ -115,12 +192,27 @@ Befriending 10, 25, 40, 55 and all 70 pays once each. Unknown names, texts and p
 - Tier 6 or higher is guaranteed within 30 draws.
 - Each failed throw adds 5% to the next.
 - The odds screen reads the same table the server rolls.
+- Searching for five is five ordinary draws at once: same price each, same chances, same guarantee. All five stay until the next search, so nothing is lost by taking them together, and nothing is won either.
+- The glade remembers every visitor and what became of them.
+- Kinds that only join by their own story never step out of the reeds, not even in a party.
+
+The meeting may be as grand as it likes, but it never lies:
+
+- The spiral over the hollow climbs one colour for each tier and stops at the true one. It never hints at more than came, and a guaranteed guest skips the colours that were never possible.
+- Only the tier is told early. Element and name stay hidden until the guest steps out.
+- The beats before an answer follow the tier and the published chance, never the answer. A charm with 100% has none.
+- A refusal has no sad theme, no "almost" and no countdown. It shows the old chance and the better one.
+- Length follows rarity. Tier 1 takes about one second, tier 4 two, tier 6 five, tier 7 eight and tier 8 thirteen. Somebody met before takes about two thirds of that. Every arrival can be skipped, the rare ones in two taps.
+- A duplicate says exactly what it brought: a star up to the third, shards after that, and dust each time.
+- Guests are alive while they wait. Each looks round, fidgets and calls by its own nature, sulks after a refusal, and walks off to the harbour once it has joined.
 
 ## High Stakes
 
 Replaces Extreme mode. The player wagers one team member before the fight. A loss, forfeit included, exiles it. Enemies are stronger and play smarter.
 
 Two rules keep the risk real. Enemies match your **strongest** member's level, and the wager needs at least 80% of your strongest member's power. Without them, a level 90 creature carrying a level 1 wager won 91% of fights by pressing Attack. Pressing only Attack now wins 0 to 7%.
+
+A Familiar that joined through a mission can fight there, but never be the wager. It cannot be drawn again, so losing it would close a story for good.
 
 ## Adventure
 
@@ -196,15 +288,16 @@ One draw per fight won in the story, two in the arena, the rest from missions an
 
 | After fights | Team level | Kinds befriended |
 |---|---|---|
-| 0 | 1 | 9 of 70 |
-| 10 to 19 | 15 | 37 |
-| 30 to 39 | 32 | 49 |
-| 50 to 59 | 40 | 54 |
-| About 100 | 59 | 58 |
+| 0 | 1 | 10 of 90 |
+| 10 to 19 | 18 | 44 |
+| 30 to 39 | 26 | 56 |
+| 50 to 59 | 41 | 62 |
+| 90 to 99 | 50 | 69 |
+| About 125 | 64 | 74 |
 
-The main team has two stars after Drybell, three in Lanternmire, four on the Vane Stacks and all five at the top of the Spire. Ten kinds come only from evolving, so nobody fills the Almanac by drawing.
+The main team has almost three stars in Lanternmire, four on the Vane Stacks and all five in the Spire. Eleven kinds come only from evolving and three only from missions, so nobody fills the Almanac by drawing.
 
-Six bots finished every island in 124 to 138 fights each. They won 92% of 785 fights, 93% in the arena, and needed one to three tries for a Warden.
+Six bots finished every island after about 70 fights each and then climbed the Spire up to floor 56. They won 93% of 783 fights and 92% in the arena, and needed one to three tries for a Warden.
 
 ## Balance
 
@@ -214,53 +307,59 @@ Arena, `npm run sim -- growth 600`, one of each role. "Best" is a team of the th
 
 | Mode | Team | Attack only | Sensible | Rounds | Sensible, best | Rounds |
 |---|---|---|---|---|---|---|
-| Normal | Level 8, new | 27% | 94% | 6.5 | 98% | 5.3 |
-| Normal | Level 20, 2 stars | 17% | 92% | 6.2 | 98% | 5.2 |
-| Normal | Level 35, 3 stars | 10% | 94% | 6.3 | 97% | 5.4 |
-| Normal | Level 60, 5 stars | 5% | 88% | 6.3 | 95% | 5.6 |
-| High Stakes | Level 8, new | 4% | 66% | 8.1 | 74% | 7.5 |
-| High Stakes | Level 20, 2 stars | 2% | 73% | 7.9 | 80% | 7.3 |
-| High Stakes | Level 35, 3 stars | 1% | 73% | 7.7 | 81% | 7.2 |
-| High Stakes | Level 60, 5 stars | 0% | 72% | 7.5 | 75% | 7.0 |
+| Normal | Level 8, new | 30% | 95% | 6.0 | 97% | 5.4 |
+| Normal | Level 20, 2 stars | 21% | 95% | 5.8 | 96% | 5.4 |
+| Normal | Level 35, 3 stars | 13% | 94% | 5.8 | 95% | 5.4 |
+| Normal | Level 60, 5 stars | 6% | 91% | 6.0 | 94% | 5.6 |
+| High Stakes | Level 8, new | 3% | 68% | 8.0 | 76% | 7.3 |
+| High Stakes | Level 20, 2 stars | 2% | 74% | 7.6 | 81% | 7.2 |
+| High Stakes | Level 35, 3 stars | 1% | 76% | 7.3 | 81% | 7.0 |
+| High Stakes | Level 60, 5 stars | 0% | 70% | 7.0 | 78% | 6.9 |
 
-The strongest three win only 3 to 8% more than any three. A plan is worth more. `npm run sim -- synergy 5000` sends teams built around one idea against equal teams without one:
+The strongest three win only 1 to 8% more than any three. A plan is worth more. `npm run sim -- synergy 5000` sends teams built around one idea against equal teams without one:
 
 | Idea | Wins | Reactions a fight |
 |---|---|---|
-| Wildfire | 55 to 59% | 1.0 to 1.3 |
-| Shatter | 54 to 58% | 2.3 to 2.4 |
-| Conduct | 60 to 63% | 0.7 to 0.8 |
-| Flashpoint | 55 to 56% | 1.4 |
-| Rude Awakening | 57% | 0.8 to 0.9 |
-| Shield and glass: one draws the foes, one hits hard | 61% | 1.2 |
-| Kiln Heat, Long Dusk | 58%, 57% | 1.1, 1.2 |
-| Thunderhead, Spring Tide | 57%, 53% | 0.4, 0.3 |
-| Poison garden, pack hunters | 57%, 55% | none |
-| First and last, a wall | 54%, 53% | 0.4, 0.5 |
+| Wildfire | 52 to 58% | 1.0 to 1.5 |
+| Shatter | 57% | 2.0 |
+| Conduct | 60 to 61% | 1.1 |
+| Flashpoint | 53 to 54% | 1.3 |
+| Rude Awakening | 55% | 0.9 |
+| Shield and glass: one draws the foes, one hits hard | 62% | 1.1 |
+| Kiln Heat, Long Dusk | 58%, 58% | 1.1, 1.2 |
+| Thunderhead, Spring Tide | 57%, 54% | 0.4, 0.3 |
+| Poison garden, pack hunters | 58%, 57% | none |
+| One held breath: echoes and weather that stays | 57% | 0.3 |
+| First and last, a wall | 51%, 52% | 0.4, 0.6 |
+| Two on a string: Cupidkodok and somebody worth healing | 48% | 0.5 |
+| Fire put out twice, a marching band | 47%, 46% | 0.5, 0.7 |
+| Nothing gets through: glass, threads and somebody who will not fall | 43% | 1.1 |
+
+The last four are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would.
 
 Islands, `npm run sim -- islands 400`, a team one level under the fight, grown as far as bots are by then:
 
 | Island | Wild fights, sensible | Rival and elite, sensible | Warden, sensible | Warden, attack only |
 |---|---|---|---|---|
-| Drybell Cay | 97 to 100%, 3 to 7 rounds | 84 to 90%, 6 to 9 | 75%, 9 rounds | 10% |
-| Lanternmire | 94 to 98%, 5 | 82 to 91%, 7 | 66%, 8 | 0% |
-| Kiln Atoll | 92 to 97%, 5 to 6 | 82 to 85%, 5 to 7 | 59%, 8 | 0% |
-| The Vane Stacks | 91 to 98%, 4 to 7 | 79 to 87%, 5 to 7 | 71%, 8 | 0% |
-| The Standing Sea | 93 to 98%, 5 to 6 | 81 to 89%, 5 to 7 | 66%, 9 | 0% |
+| Drybell Cay | 97 to 100%, 3 to 7 rounds | 83 to 91%, 5 to 8 | 73%, 9 rounds | 6% |
+| Lanternmire | 94 to 97%, 4 to 5 | 88 to 91%, 6 to 7 | 61%, 7 | 0% |
+| Kiln Atoll | 86 to 97%, 5 to 6 | 80 to 83%, 5 to 7 | 56%, 8 | 0% |
+| The Vane Stacks | 87 to 97%, 4 to 7 | 74 to 83%, 5 to 7 | 60%, 8 | 0% |
+| The Standing Sea | 93 to 97%, 5 to 6 | 83 to 84%, 5 to 7 | 68%, 9 | 0% |
 
-First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 98 to 100% of the first two fights in 3 to 11 rounds. With two friends the second fight is harder, 90 to 94%, because the foes come in threes too.
+First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 99 to 100% of the first two fights in 3 to 11 rounds. With two friends the second fight is harder, 91 to 94%, because the foes come in threes too.
 
 Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play well and hide their plans:
 
 | Teams | First side wins | Rounds | Decided by the round limit |
 |---|---|---|---|
-| The same team twice | 50% | 10.7 | 22% |
-| Any teams | 52% | 9.0 | 8% |
-| Tier 6 and up against tier 1 to 3 | 50% | 9.3 | 10% |
+| The same team twice | 49% | 10.3 | 19% |
+| Any teams | 51% | 8.6 | 7% |
+| Tier 6 and up against tier 1 to 3 | 51% | 8.9 | 7% |
 
-Over 1200 duels each, every form of every family wins 44 to 56% against other families (`npm run sim -- forms 1200`). Two forms of one family can still counter each other: Sporrow beats Toadstork in 86% of duels and Stormanta beats Kitelet in 84%, mostly because bloom is strong against venom and spark against gale. Without those advantages it is 61% and 63%.
+Over 1200 duels each, all 90 forms win 44 to 57% against other families (`npm run sim -- forms 1200`). The strongest four were measured again over 5000 duels and win 54 or 55%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 86% of duels, Stormanta beats Kitelet in 89% and Hopfuse beats Thunderjack in 75%, mostly because of their elements.
 
-Every signature and family ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin. Bait and False Harbour, which used to add nothing, now store a harder hit. Without them the win rate falls to 45% and 44%.
+Every signature and family ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show. Music Box (Nyamelody) adds the least: 49% without it over 3000 duels.
 
 "Sensible" is a bot that sees everything and rarely errs. People will win less.
 
@@ -269,7 +368,7 @@ Every signature and family ability is worth using (`npm run sim -- abilities 100
 - Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
 - A driftkin alone in the arena wins 62 to 76% with good play. The harbour sends new players to find a friend first.
 - Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
-- Two traits make no difference that can be measured in 4000 bot fights: Live Wire (Thunderjack) and Sandman (Lullamoth).
+- Some traits make no difference that bots can show: those of Rimeregent, Toadstork, Lullamoth, Loominous and Cupidkodok win 50% with and without. People may find more in them.
 - Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.
 - Someone with many accounts can still collect five prizes a day by beating each of them once.
 

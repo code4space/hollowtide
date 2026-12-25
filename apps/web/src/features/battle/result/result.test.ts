@@ -30,7 +30,7 @@ describe('titlesOf', () => {
 
 describe('victorsOf', () => {
   const twins = [makeUnit('a0', 0, { name: 'Twin' }), makeUnit('a1', 0, { name: 'Twin' }), makeUnit('b0', 1)]
-  const growth = (id: string, expGained: number) => ({ id, name: 'Twin', expGained, levelBefore: 1, levelAfter: 1 })
+  const growth = (id: string, expGained: number) => ({ id, name: 'Twin', expGained, levelBefore: 1, levelAfter: 1, affinity: 0, rankUp: null })
 
   it('keeps two of a kind apart', () => {
     const battle = makeBattle({ units: twins, winner: 0, rewards: rewards({ creatures: [growth('c1', 5), growth('c2', 9)], summary: [feats('Twin', { dealt: 4 }), feats('Twin', { dealt: 8 }), feats('b0')] }) })

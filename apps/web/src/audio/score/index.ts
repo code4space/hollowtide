@@ -1,6 +1,7 @@
 import type { Song } from '../engine/notation.ts'
 import type { ScoreName } from '../names.ts'
 import { battle } from './battle.ts'
+import { cove } from './cove.ts'
 import { drybell } from './drybell.ts'
 import { finale } from './finale.ts'
 import { harbor } from './harbor.ts'
@@ -14,5 +15,5 @@ import { vane } from './vane.ts'
 import { warden } from './warden.ts'
 
 export const songs: Record<ScoreName, Song> = {
-  title, harbor, drybell, lanternmire, kiln, vane, stillwater, battle, rival, warden, finale, tower,
+  title, harbor, cove, drybell, lanternmire, kiln, vane, stillwater, battle, rival, warden, finale, tower,
 }

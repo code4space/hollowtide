@@ -4,6 +4,7 @@ import { api } from '../api/endpoints'
 import { sessionSlice } from '../api/session'
 import { battleSlice } from '../features/battle/battleSlice'
 import { duelSlice } from '../features/duel/duelSlice'
+import { hearLocks } from '../features/guide/hearLocks'
 import { settingsSlice } from '../features/settings/settingsSlice'
 
 const reducer = combineReducers({
@@ -17,7 +18,7 @@ const reducer = combineReducers({
 export function createStore() {
   return configureStore({
     reducer,
-    middleware: (defaults) => defaults().concat(api.middleware),
+    middleware: (defaults) => defaults().concat(api.middleware, hearLocks),
   })
 }
 

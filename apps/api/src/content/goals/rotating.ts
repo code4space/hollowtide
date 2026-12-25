@@ -45,6 +45,14 @@ export const DAILY = every('daily', [
     text: 'Come to 1 event on the road, and make up your mind.', reward: { draw: 2, dust: 15, shard: 5 },
   },
   {
+    id: 'daily-wish', topic: 'bond', title: 'If You Insist', measure: 'wishesGranted', target: 2,
+    text: 'Grant 2 wishes. Your Familiars have a list.', reward: { draw: 2, dust: 15, posy: 1 },
+  },
+  {
+    id: 'daily-search', topic: 'bond', title: 'Turned Over Every Stone', measure: 'spotsSearched', target: 3,
+    text: 'Search 3 spots in the Cove.', reward: { draw: 1, shell: 2, dust: 15, plum: 1, nut: 1 },
+  },
+  {
     id: 'daily-skill', topic: 'collect', title: 'Again, With Feeling', measure: 'skillsRaised', target: 1,
     text: 'Raise any skill by 1 rank. This one pays for its own dust.', reward: { shell: 1, dust: 50 },
   },
@@ -86,6 +94,14 @@ export const WEEKLY = every('weekly', [
   {
     id: 'weekly-draws', topic: 'collect', title: 'Low Water, Long Walk', measure: 'draws', target: 10,
     text: 'Draw 10 times this week.', reward: { reed: 6, shell: 6, pearl: 4, dust: 30 },
+  },
+  {
+    id: 'weekly-wishes', topic: 'bond', title: 'Whatever You Say', measure: 'wishesGranted', target: 8,
+    text: 'Grant 8 wishes this week.', reward: { draw: 4, dust: 50, marble: 2, ribbon: 2 },
+  },
+  {
+    id: 'weekly-care', topic: 'bond', title: 'Time Well Spent', measure: 'cared', target: 20,
+    text: 'Look after your Familiars 20 times this week.', reward: { draw: 5, dust: 40, plum: 2, kelp: 2, nut: 2 },
   },
   {
     id: 'weekly-skills', topic: 'collect', title: 'Practice, Practice, Soup', measure: 'skillsRaised', target: 3,

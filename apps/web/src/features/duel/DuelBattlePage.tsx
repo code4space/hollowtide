@@ -55,7 +55,7 @@ export default function DuelBattlePage() {
           {line !== 'open' && <p className="alert" role="status" data-testid="duel-offline">Connection lost. Trying to return to the duel...</p>}
           {view.missesLeft < 3 && (
             <p className="alert" role="status" data-testid="missed-turn">
-              Your time ran out, so your driftkin defended. {view.missesLeft === 1 ? 'Once more and you lose.' : `${view.missesLeft} more in a row and you lose.`}
+              Your time ran out, so your Familiar defended. {view.missesLeft === 1 ? 'Once more and you lose.' : `${view.missesLeft} more in a row and you lose.`}
             </p>
           )}
           {missed === 1 && !playing && <p role="status" data-testid="rival-missed">{rival} ran out of time and defended.</p>}

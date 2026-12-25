@@ -1,13 +1,17 @@
 import type { ConditionId, ItemId, PassiveView, StatusKind } from '@hollowtide/contracts';
 import type { KitId } from './roster.js';
 
-export type HitMoment = 'behind' | 'acted' | 'cracked' | 'poisoned' | 'fastest' | 'nearlyDown' | 'seeded' | 'last' | 'drained' | 'struck' | 'drawn';
+export type HitMoment = 'behind' | 'acted' | 'cracked' | 'poisoned' | 'fastest' | 'nearlyDown' | 'seeded' | 'last' | 'drained' | 'struck' | 'drawn' | 'weather';
 // Each rule has one hook in the engine
 export interface TraitRules {
-  dealsMore?: { when: HitMoment; by: number };
+  dealsMore?: { when: HitMoment; by: number }; ripens?: { by: number; upTo: number }; leadsIn?: number; unerring?: boolean;
+  tipsOver?: number; curled?: boolean; brands?: { status: StatusKind; chance: number };
+  // For each effect it has swallowed
+  padded?: { by: number; upTo: number }; sings?: { by: number; upTo: number };
+  keepsBarrier?: number; sticky?: boolean; snow?: number;
   rage?: number; mourning?: number; streak?: { by: number; upTo: number };
   critAgainst?: { when: StatusKind | 'marked'; by: number }; critDamage?: number; critHeals?: number;
-  firstHitLess?: number; shelter?: number; dampens?: { foes: 'chilled' | 'poisoned' | 'marked' | 'muffled'; by: number };
+  firstHitLess?: number; shelter?: number; dampens?: { foes: 'chilled' | 'poisoned' | 'marked' | 'muffled' | 'smitten'; by: number };
   tougher?: Partial<Record<StatusKind, number>>; immune?: StatusKind; clearMinds?: boolean;
   stores?: { by: number; upTo: number }; answers?: { chance: number; status?: StatusKind; condition?: ConditionId };
   slipGives?: number; reefBreaks?: boolean; anotherTurn?: boolean; lastWord?: number;
@@ -63,12 +67,25 @@ export const TRAITS: Record<KitId, TraitDef> = {
   mopewing: trait('Mourner', 'When a teammate falls, the others hit 15% harder for 2 turns', { mourners: 0.15 }),
   lullamoth: trait('Sandman', 'Sleeping foes do not wake from the first hit', { deepSleep: true }),
   lurelet: trait('Ambush', 'Hits 25% harder against anyone who already acted this round', { dealsMore: { when: 'acted', by: 0.25 } }),
-  hollowulf: trait('Lone Winter', 'Hits 30% harder against anyone already hit this round. 25% more attack for each fallen teammate', { dealsMore: { when: 'struck', by: 0.3 }, mourning: 0.25 }),
+  hollowulf: trait('Lone Winter', 'Hits 35% harder against anyone already hit this round. 25% more attack for each fallen teammate', { dealsMore: { when: 'struck', by: 0.35 }, mourning: 0.25 }),
 
   lampinch: trait('Steady Light', 'Marked foes deal 25% less damage', { dampens: { foes: 'marked', by: 0.25 } }),
   wreckluse: trait('Salvage', 'Raises a barrier whenever a foe is Broken', { salvages: 1.5 }),
   prismite: trait('Rhythm', 'Each hit in a row on the same target is 6% stronger, up to 36%', { streak: { by: 0.06, upTo: 0.36 } }),
   halcyora: trait('Early Bird', 'The slowest teammate is 15% faster', { swift: 0.15 }),
+
+  cupidkodok: trait('Never Missed', 'Its hits never miss. Smitten foes deal 15% less damage to the whole team', { unerring: true, dampens: { foes: 'smitten', by: 0.15 } }),
+  tboy: trait('Never Stays Down', 'Once per battle it tips over instead of fainting. If no foe finishes it, it comes back up next turn with 25% HP', { tipsOver: 0.25 }),
+  nyaminyut: trait('Round Belly', 'Takes 7% less damage for each effect it holds, up to 28%', { padded: { by: 0.07, upTo: 0.28 } }),
+  nyamelody: trait('Refrain', 'At the start of its turn the team restores 2% HP for each effect it holds, up to 8%', { sings: { by: 0.02, upTo: 0.08 } }),
+  snuffox: trait('Smoulder', 'Its plain attack burns', { brands: { status: 'burn', chance: 1 } }),
+  floeling: trait('Old Ice', 'Its barrier does not melt: up to 70% of its HP stays from round to round', { keepsBarrier: 0.7 }),
+  fizzard: trait('Since Spring', 'Hits 8% harder for each round that has passed, up to 48%', { ripens: { by: 0.08, upTo: 0.48 } }),
+  threadle: trait('Sticky End', 'Whoever hits a teammate through its threads is slowed for 2 turns', { sticky: true }),
+  trumpetal: trait('Marching Order', 'A teammate that acts right after it hits 20% harder', { leadsIn: 0.2 }),
+  parasquall: trait('Own Weather', 'Hits 30% harder in any weather', { dealsMore: { when: 'weather', by: 0.3 } }),
+  glasshush: trait('About to Snow', 'When its glass breaks, every foe is slowed for 2 turns and has an 85% chance to be chilled', { snow: 0.85 }),
+  tumbleslate: trait('Curled Up', 'Its Guard cannot be chipped while it rolls', { curled: true }),
 
   tollgrim: trait('Under the Rim', 'Muffled foes deal 25% less damage', { dampens: { foes: 'muffled', by: 0.25 } }),
   murkmother: trait('Thirst', 'Hits 20% harder against seeded foes', { dealsMore: { when: 'seeded', by: 0.2 } }),

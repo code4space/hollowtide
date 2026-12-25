@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { UnitSummary } from '@hollowtide/contracts'
-import { CreatureSprite } from '../../../ui/CreatureSprite'
+import { Familiar } from '../../../life/Familiar'
+import { whoFights } from '../../../life/who'
 import { Growth } from './Growth'
 import type { Victor } from './victors'
 
@@ -22,7 +23,14 @@ export function VictorCard({ victor, index, won, settled }: Props) {
   return (
     <li className="victor" data-down={down} style={{ '--nth': index } as CSSProperties}>
       <span className="victor-body">
-        <CreatureSprite sprite={unit.sprite} view="front" pose={down ? 'hurt' : won ? 'cast' : 'idle'} />
+        <Familiar
+          form={unit.sprite}
+          {...whoFights(unit)}
+          className="creature-sprite"
+          hold={down ? 'droop' : null}
+          scene={{ place: 'result', outcome: won ? 'won' : 'lost' }}
+          react={down ? null : { kind: won ? 'win' : 'lose', key: unit.id }}
+        />
       </span>
       <div className="pixel night victor-card" data-element={unit.elements[0]}>
         <h2>{unit.name}</h2>

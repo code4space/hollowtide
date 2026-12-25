@@ -1,4 +1,4 @@
-import type { Spot } from '../../../stage/canvas'
+import { clamp, type Spot } from '../../../stage/canvas'
 import type { View } from '../../../stage/view'
 
 // Every place counts from the ground where the guest stands
@@ -71,11 +71,30 @@ export const TALL: Layout = {
   near: [{ name: 'dark-b', in: 6, down: 14 }, { name: 'dark-b', in: 4, down: 10, right: true }],
 }
 
-// Drawn pixels the belt needs below the feet on a phone
-const BELT = 118
+// CSS pixels the belt needs below the feet: phone upright, phone on its side, larger screens
+const BELT = { tall: 292, low: 104, wide: 190 }
+// An upright tablet draws the same belt in larger pixels
+const TABLET = { from: 768, belt: 324 }
+const LOW = 680
 
-export function layoutFor({ tall, height }: View): Layout {
-  return tall ? { ...TALL, floor: Math.max(TALL.floor, BELT / height) } : WIDE
+// Dots across below which the great guests keep closer to the middle
+export const NARROW = 200
+
+// The page and the picture agree on one of three compositions
+export type Size = keyof typeof BELT
+export const sizeOf = ({ tall, height, scale }: View): Size => (tall ? 'tall' : height * scale < LOW ? 'low' : 'wide')
+
+export function layoutFor(view: View): Layout {
+  const layout = view.tall ? TALL : WIDE
+  const belt = view.tall && view.width * view.scale >= TABLET.from ? TABLET.belt : BELT[sizeOf(view)]
+  return { ...layout, floor: clamp(belt / view.scale / view.height, layout.floor, 0.46) }
+}
+
+// One in front, up to six behind, spread as far as the view allows
+export function seatsFor({ width }: View): Spot[] {
+  const outer = Math.min(158, width / 2 - 44)
+  const inner = outer * 0.56
+  return [[0, 8], [-inner, -2], [inner, -2], [-outer, 4], [outer, 4], [-inner * 0.5, -10], [inner * 0.5, -10]].map(([x, y]): Spot => [Math.round(x!), y!])
 }
 
 // Where the guest stands, in screen pixels

@@ -1,0 +1,260 @@
+/* The sky is clear here, no hood needed */
+.cove-page .topbar { background: none; }
+.cove-page .topbar, .cove-page .topbar > * { pointer-events: none; }
+.cove-page .topbar :is(a, button) { pointer-events: auto; }
+
+/* Clip, or a focused button scrolls the sea */
+.cove {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+}
+.cove-scene {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.cove-scene > canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: auto;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 320ms steps(5);
+}
+.cove-scene > canvas[data-ready='true'] { opacity: 1; }
+/* Eyes open slowly on the first morning */
+.cove-scene[data-waking]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0d0b1c;
+  animation: cove-wake 3.2s steps(12) forwards;
+  pointer-events: none;
+}
+@keyframes cove-wake { 20% { opacity: 1; } 45% { opacity: 0.35; } 55% { opacity: 0.8; } to { opacity: 0; } }
+
+.cove-wait { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.cove-failed { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-4); }
+
+/* These three are moved by the scene, their point is 0 0 */
+.cove-prompt, .cove-bubble, .cove-wheel { position: absolute; z-index: 2; top: 0; left: 0; width: 0; height: 0; }
+.cove-prompt > .btn {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  min-height: 48px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  gap: var(--space-2);
+  animation: cove-pop 140ms var(--ease-pop);
+}
+.cove-prompt > .btn[data-done] { opacity: 0.82; }
+.cove-prompt small { color: var(--c-brass); font-size: inherit; }
+.cove-key { display: none; }
+@media (hover: hover) and (pointer: fine) { .cove-key { display: inline-grid; } }
+@keyframes cove-pop { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+.cove-bubble { z-index: 4; pointer-events: none; }
+.cove-line {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: max-content;
+  max-width: min(290px, 78vw);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  transform: translateX(-50%);
+  background: var(--c-white);
+  color: var(--c-ink);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+  box-shadow: 0 0 0 var(--u) var(--c-ink);
+  animation: cove-pop 180ms var(--ease-pop);
+}
+.cove-line::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: calc(4 * var(--u));
+  background: linear-gradient(var(--c-white) calc(2 * var(--u)), var(--c-ink) 0);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.cove-gain, .cove-rank {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 2px);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  color: #ffd9e6;
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-lg);
+  text-shadow: 0 2px 0 var(--c-ink), 2px 0 0 var(--c-ink), -2px 0 0 var(--c-ink), 0 -2px 0 var(--c-ink);
+  animation: cove-rise 2.2s var(--ease-out) forwards;
+}
+.cove-rank { right: auto; left: 4px; color: var(--c-brass); animation-duration: 3.4s; }
+@keyframes cove-rise { from { opacity: 0; transform: translateY(16px); } 15%, 75% { opacity: 1; } to { opacity: 0; transform: translateY(-34px); } }
+
+.cove-act {
+  position: absolute;
+  top: calc(var(--y) - 32px);
+  left: calc(var(--x) - 34px);
+  flex-direction: column;
+  gap: 0;
+  width: 68px;
+  height: 64px;
+  margin: 0;
+  padding: 0 0 4px;
+  font-size: var(--pixel-xs);
+  line-height: 1;
+  animation: cove-unfold 200ms var(--ease-pop) backwards;
+}
+@keyframes cove-unfold { from { opacity: 0; transform: translate(calc(var(--x) * -0.7), calc(var(--y) * -0.7)); } }
+.cove-wheel[data-busy] .cove-act, .cove-wheel[data-busy] .cove-plate { opacity: 0; pointer-events: none; transition: opacity 120ms steps(3); }
+.cove-wish { position: absolute; top: -12px; right: -10px; animation: cove-beat 1.1s steps(2) infinite; }
+@keyframes cove-beat { 50% { transform: translateY(-3px); } }
+.cove-plate.cove-plate {
+  position: absolute;
+  top: 156px;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--space-3);
+  width: max-content;
+  max-width: min(460px, 100vw - 32px);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  transform: translateX(-50%);
+}
+.cove-plate strong { font-family: var(--font-pixel); font-size: var(--pixel-md); font-weight: 400; }
+.cove-plate a { min-height: 44px; display: inline-flex; align-items: center; color: var(--c-tide); font-weight: 800; }
+.cove-bag.cove-bag {
+  position: absolute;
+  top: -120px;
+  left: 0;
+  width: 320px;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3);
+  transform: translateX(-50%);
+  text-align: center;
+}
+.cove-bag ul, .cove-tray ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-2); margin: var(--space-2) 0; padding: 0; list-style: none; }
+.cove-bag .slot, .cove-tray .slot { position: relative; display: grid; justify-items: center; align-content: center; width: 100%; min-height: 72px; font-size: var(--text-sm); font-weight: 700; line-height: 1.15; }
+
+.cove-story {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 190px;
+  pointer-events: none;
+}
+.cove-story > .pixel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 620px;
+  padding: var(--space-3) var(--space-4);
+  pointer-events: auto;
+  animation: cove-tell 200ms var(--ease-out);
+}
+.cove-story h2 { margin: 0; font-size: var(--pixel-md); }
+.cove-story p { margin: 0; font-weight: 600; text-wrap: pretty; }
+.cove-story .btn { flex: none; }
+@keyframes cove-tell { from { opacity: 0; transform: translateY(12px); } }
+
+.cove-places {
+  position: absolute;
+  z-index: 2;
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.cove-places > .pixel { width: min(280px, calc(100vw - 40px)); max-height: min(420px, 60vh); padding: var(--space-2); overflow: auto; overscroll-behavior: contain; }
+.cove-places ul { margin: 0; padding: 0; list-style: none; }
+.cove-places li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.cove-places li button:hover { background: rgb(15 12 34 / 0.08); }
+.cove-places li + li { border-top: var(--u) solid var(--c-paper-shade); }
+.cove-places li span { flex: none; color: var(--c-muted); font-size: var(--text-sm); }
+.cove-places [data-done] strong { color: var(--c-muted); }
+
+.cove-tide { position: absolute; z-index: 2; top: calc(68px + env(safe-area-inset-top)); left: var(--space-3); max-width: min(300px, calc(100vw - 24px)); }
+.cove-tide > .pixel { padding: var(--space-3); }
+.cove-tide p { margin: 0; }
+.cove-tide p + p { margin-top: var(--space-2); }
+
+.cove-stranger.cove-stranger {
+  position: absolute;
+  z-index: 3;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100vh - 100px);
+  padding: var(--space-4);
+  overflow: auto;
+  animation: cove-tell 200ms var(--ease-out);
+}
+.cove-manner { margin: 0 0 var(--space-2); color: var(--c-muted); font-weight: 700; font-style: italic; }
+.cove-choice { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+
+.cove-find { display: grid; justify-items: center; gap: var(--space-4); max-width: 440px; margin-inline: auto; text-align: center; }
+.cove-find-picture { image-rendering: pixelated; }
+.cove-find > .cove-find-picture { animation: cove-float 2.4s ease-in-out infinite; }
+@keyframes cove-float { 50% { transform: translateY(-8px); } }
+.cove-shelf ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.cove-shelf .slot { display: grid; place-items: center; width: 100%; min-height: 76px; }
+.cove-shelf h3 { margin: 0 0 var(--space-1); }
+
+.cove-stall { display: grid; gap: var(--space-3); }
+.cove-says { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-weight: 600; }
+.cove-says img { flex: none; image-rendering: pixelated; }
+.cove-tray { min-width: 0; margin: 0; padding: 0; border: 0; }
+.cove-tray legend { font-family: var(--font-pixel); font-size: var(--pixel-sm); }
+
+@media (max-width: 1000px) and (min-height: 461px) {
+  .cove-stranger.cove-stranger { top: calc(72px + env(safe-area-inset-top)); bottom: auto; }
+  /* Above the button in the corner */
+  .cove-story { bottom: calc(76px + env(safe-area-inset-bottom)); padding-inline: var(--space-3); }
+}
+@media (max-width: 640px) {
+  /* The sky has room, the beach has the three */
+  .cove-stranger.cove-stranger { top: calc(66px + var(--guide-room, 0px) + env(safe-area-inset-top)); right: 0; bottom: auto; left: 0; width: auto; max-height: 50vh; padding: var(--space-3); }
+  .cove-story > .pixel { flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+  .cove-story > .pixel > div { flex: 1 1 100%; }
+}
+@media (max-height: 460px) {
+  .cove-tide { top: var(--space-3); left: 120px; }
+  .cove-stranger.cove-stranger { max-height: calc(100vh - 16px); }
+  .cove-plate.cove-plate { top: -44px; left: 166px; width: 150px; transform: none; }
+}
+:root[data-motion='reduced'] .cove-scene[data-waking]::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .cove-scene[data-waking]::after { display: none; } }

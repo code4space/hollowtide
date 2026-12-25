@@ -154,7 +154,7 @@ export const KILN: Island = {
         tell('Out past the rim, the blue line is not quite as straight as it was this morning.'),
       ],
       fight: {
-        grade: 'boss', level: 28, strength: 0.8, guard: 3, skillRank: 3, foes: [{ species: 'Slagmaw' }, { species: 'Kettlewren' }, { species: 'Kilnadillo' }],
+        grade: 'boss', level: 28, strength: 0.785, guard: 3, skillRank: 3, foes: [{ species: 'Slagmaw' }, { species: 'Kettlewren' }, { species: 'Kilnadillo' }],
         boss: { rule: 'forgeCycle', bulk: 4.6, guard: 5 },
       },
       first: { draw: 6, moon: 1, pearl: 3, dust: 70, shard: 23 }, repeat: { dust: 32, shard: 2 },

@@ -1,0 +1,10 @@
+.pixel.locked-door { width: min(480px, calc(100% - 6 * var(--u))); margin: auto; padding: var(--space-5) var(--space-4); align-items: center; text-align: center; }
+.locked-door > p { max-width: 40ch; }
+.locked-port { position: relative; display: grid; place-items: center; width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+.locked-port > img { width: 72px; height: 72px; image-rendering: pixelated; filter: grayscale(0.85) brightness(0.75); }
+.locked-port[data-emblem='true'] > img { width: 100%; height: 100%; }
+.locked-port > img + img,
+.locked-port[data-emblem='true'] > img + img { position: absolute; right: -14px; bottom: -10px; width: 48px; height: 48px; filter: none; }
+.locked-first { display: grid; justify-items: center; gap: var(--space-2); width: 100%; padding: var(--space-3) var(--space-4); }
+.locked-first strong { color: var(--c-tide); font-size: var(--text-sm); }
+.locked-first p { font-weight: 700; }

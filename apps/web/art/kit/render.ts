@@ -1,7 +1,9 @@
 import { hex, type RGB } from './color.ts'
-import { add, apply, clamp, dot, invert, mix, multiply, rotate, scale, stretch, turn, unit, type M34, type V3 } from './math.ts'
+import { enliven, mannerOf, posture, studyLegs, type Build } from './living.ts'
+import { add, apply, clamp, dot, invert, mix, move, multiply, rotate, scale, stretch, turn, unit, type M34, type V3 } from './math.ts'
+import type { Layer, Outfit } from './outfit.ts'
 import { Canvas } from './png.ts'
-import { Rig, STILL, type Creature, type Eye, type Material, type Pose, type Prim } from './rig.ts'
+import { Rig, STILL, type Creature, type Eye, type Gait, type Material, type Pose, type Prim } from './rig.ts'
 
 const LIGHT = unit([-0.55, 0.8, 0.62])
 const HALF = unit(add(LIGHT, [0, 0, 1]))
@@ -16,12 +18,13 @@ interface Hit { depth: number; tone: number; material: Material; prim: number }
 export interface Shot { view: M34; zoom: number; centerX: number; baseline: number; width: number; height: number }
 
 // Leans and squashes the whole body, so every creature reacts
-function bodyMotion(pose: Pose): M34 {
-  const lean = pose.strike * 16 - pose.wind * 9 - pose.hurt * 14
-  const squash = pose.breath * 0.025 - pose.wind * 0.05 + pose.strike * 0.03 + pose.cast * 0.04 - pose.hurt * 0.05
-  return multiply(rotate([lean, 0, 0]), stretch([1 - squash * 0.6, 1 + squash, 1 - squash * 0.6]))
+function bodyMotion(pose: Pose, gait?: Gait): M34 {
+  const life = posture(pose, gait)
+  const lean = pose.strike * 16 - pose.wind * 9 - pose.hurt * 14 + life.lean
+  const squash = pose.breath * 0.025 - pose.wind * 0.05 + pose.strike * 0.03 + pose.cast * 0.04 - pose.hurt * 0.05 + life.squash
+  return multiply(move([0, life.lift, 0]), multiply(rotate([lean, 0, life.roll]), stretch([1 - squash * 0.6, 1 + squash, 1 - squash * 0.6])))
 }
-export const viewOf = (pose: Pose, yaw = YAW[pose.view]) => multiply(multiply(rotate([PITCH, 0, 0]), rotate([0, yaw, 0])), bodyMotion(pose))
+export const viewOf = (pose: Pose, yaw = YAW[pose.view], gait?: Gait) => multiply(multiply(rotate([PITCH, 0, 0]), rotate([0, yaw, 0])), bodyMotion(pose, gait))
 
 function distance({ shape }: Prim, [x, y, z]: V3): number {
   switch (shape.kind) {
@@ -89,7 +92,9 @@ export function bounds(rig: Rig, view: M34) {
   return { left: edge(0, Math.min), right: edge(1, Math.max), bottom: edge(2, Math.min), top: edge(3, Math.max) }
 }
 
-export function render(rig: Rig, shot: Shot, blink = false): Canvas {
+// The worn layer is drawn alone, but still hides behind the body
+export function render(rig: Rig, shot: Shot, blink = false, layer: Layer = 'body'): Canvas {
+  const shows = ({ worn }: { worn: boolean }) => layer === 'body' || worn
   const { view, zoom, width, height, centerX, baseline } = shot
   const ready: Ready[] = rig.prims.map((prim) => {
     const matrix = multiply(view, prim.matrix)
@@ -162,6 +167,7 @@ export function render(rig: Rig, shot: Shot, blink = false): Canvas {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const hit = cell(x, y)
     if (hit) {
+      if (!shows(rig.prims[hit.prim]!)) continue
       const covered = around.some(([dx, dy]) => {
         const other = cell(x + dx, y + dy)
         return other && other.prim !== hit.prim && (other.depth - hit.depth) * zoom > 4.5
@@ -169,7 +175,7 @@ export function render(rig: Rig, shot: Shot, blink = false): Canvas {
       canvas.set(x, y, hit.material.tones[covered && !hit.material.glow ? 0 : hit.tone]!)
       continue
     }
-    const edges = around.map(([dx, dy]) => cell(x + dx, y + dy)).filter((other) => other !== null)
+    const edges = around.map(([dx, dy]) => cell(x + dx, y + dy)).filter((other) => other !== null && shows(rig.prims[other.prim]!)) as Hit[]
     if (edges.length) canvas.set(x, y, edges[0]!.material.tones[0]!.map((c, i) => mix(c, INK[i]!, 0.62)))
   }
 
@@ -181,7 +187,7 @@ export function render(rig: Rig, shot: Shot, blink = false): Canvas {
     const hit = cell(Math.floor(x), Math.floor(y))
     return hit !== null && hit.depth - z < slack
   }
-  for (const mark of rig.marks) if (turn(view, mark.normal)[2] > -0.05) {
+  for (const mark of rig.marks.filter(shows)) if (turn(view, mark.normal)[2] > -0.05) {
     for (let i = 0; i + 1 < mark.points.length; i++) {
       const [a, b] = [project(mark.points[i]!), project(mark.points[i + 1]!)]
       const steps = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))) + 1
@@ -191,7 +197,7 @@ export function render(rig: Rig, shot: Shot, blink = false): Canvas {
       }
     }
   }
-  for (const eye of rig.eyes) drawEye(eye)
+  for (const eye of rig.eyes.filter(shows)) drawEye(eye)
   return canvas
 
   function drawEye(eye: Eye) {
@@ -243,49 +249,129 @@ const breathing = Array.from({ length: IDLE }, (_, i): Partial<Pose> => ({ t: i 
 // Column order is shared with the battle screen
 export const FRAMES: Partial<Pose>[] = [...breathing, { t: 0.1, blink: true }, { wind: 1 }, { strike: 0.6 }, { strike: 1 }, { cast: 1 }, { hurt: 1, blink: true }]
 
-const sculpt = ({ build }: Creature, pose: Pose) => {
-  const rig = new Rig()
-  build(rig, pose)
+// Moments outside of a fight, in a sheet of their own that shares its scale with the first
+export const LIFE: Partial<Pose>[] = [
+  ...[0, 0.25, 0.5, 0.75].map((t): Partial<Pose> => ({ walk: 1, t })),
+  { sleep: 1, blink: true, breath: -0.6 }, { sleep: 1, blink: true, breath: 0.9, t: 0.5 },
+  { eat: 0.35, t: 0.1 }, { eat: 1, t: 0.2, blink: true },
+  { joy: 1, cast: 0.35, t: 0.2 }, { joy: 0.6, t: 0.6, blink: true },
+  { sad: 1, hurt: 0.35 }, { rest: 1, t: 0.3 },
+  { special: 0.5, t: 0.2 }, { special: 1, t: 0.35 },
+]
+// Stands in until a sculpture has a move of its own
+const BORROWED: Record<number, Partial<Pose>> = { 0.5: { wind: 0.7, t: 0.2 }, 1: { cast: 1, strike: 0.25, t: 0.35 } }
+
+export interface Wardrobe { outfit?: Outfit; skin?: boolean; layer?: Layer }
+
+// Worked out once for each creature
+function remembered<T>(work: (creature: Creature) => T) {
+  const known = new WeakMap<Creature, T>()
+  return (creature: Creature): T => {
+    if (!known.has(creature)) known.set(creature, work(creature))
+    return known.get(creature)!
+  }
+}
+
+const buildOf = remembered((creature): Build => studyLegs(raw(creature, STILL)))
+function raw(creature: Creature, pose: Pose, { outfit, skin, layer }: Wardrobe = {}) {
+  const wear = layer === 'worn' ? outfit?.wear : undefined
+  const rig = new Rig({ swap: skin ? outfit?.skin ?? {} : undefined, worn: wear && ((k) => wear(k, pose)) })
+  creature.build(rig, pose)
+  if (!rig.head) rig.wear(creature.head.at, creature.head.r * 0.72)
   return rig
 }
-const poses = (view: Pose['view']) => FRAMES.map((frame): Pose => ({ ...STILL, ...frame, view }))
+const shape = (rig: Rig) => JSON.stringify([rig.prims.map(({ matrix }) => matrix.map((value) => value.toFixed(4))), rig.eyes.map(({ at }) => at)])
+export const hasOwnMove = (creature: Creature) => shape(raw(creature, { ...STILL, special: 1 })) !== shape(raw(creature, STILL))
 
-export function renderSheet(creature: Creature): Canvas {
-  const shots = (['front', 'back'] as const).map((view) => {
-    const frames = poses(view).map((pose) => ({ pose, rig: sculpt(creature, pose), view: viewOf(pose) }))
-    const boxes = frames.map((frame) => bounds(frame.rig, frame.view))
+const sculpt = (creature: Creature, pose: Pose, wardrobe?: Wardrobe) => {
+  const rig = raw(creature, pose, wardrobe)
+  enliven(rig, creature, pose, buildOf(creature))
+  return rig
+}
+const posesOf = (frames: Partial<Pose>[], view: Pose['view']) => frames.map((frame): Pose => ({ ...STILL, ...frame, view }))
+
+interface Fit { zoom: number; spots: { centerX: number; baseline: number }[] }
+const VIEWS = ['front', 'back'] as const
+// Set by the fighting frames of the plain body, so nothing ever changes size
+const fitOf = remembered((creature): Fit => {
+  const shots = VIEWS.map((view) => {
+    const boxes = posesOf(FRAMES, view).map((pose) => bounds(sculpt(creature, pose), viewOf(pose)))
     return {
-      frames, left: Math.min(...boxes.map((b) => b.left)), right: Math.max(...boxes.map((b) => b.right)),
+      left: Math.min(...boxes.map((b) => b.left)), right: Math.max(...boxes.map((b) => b.right)),
       bottom: Math.min(0, ...boxes.map((b) => b.bottom)), top: Math.max(...boxes.map((b) => b.top)),
     }
   })
   const room = (FRAME - 4) * creature.size
   const zoom = Math.min(...shots.map((shot) => Math.min((FRAME - 4) / (shot.right - shot.left), room / (shot.top - shot.bottom), (room * 1.15) / (shot.right - shot.left))))
-  const sheet = new Canvas(FRAME * FRAMES.length, FRAME * 2)
-  shots.forEach((shot, row) => shot.frames.forEach((frame, column) => {
-    const image = render(frame.rig, {
-      view: frame.view, zoom, width: FRAME, height: FRAME, centerX: FRAME / 2 - ((shot.left + shot.right) / 2) * zoom, baseline: FRAME - 3 + shot.bottom * zoom,
-    }, frame.pose.blink)
-    sheet.paste(image, column * FRAME, row * FRAME)
-  }))
+  return { zoom, spots: shots.map((shot) => ({ centerX: FRAME / 2 - ((shot.left + shot.right) / 2) * zoom, baseline: FRAME - 3 + shot.bottom * zoom })) }
+})
+
+interface Room { width: number; height: number; margin: number }
+const CELL: Room = { width: FRAME, height: FRAME, margin: 0 }
+
+const poseIn = (frame: Partial<Pose>, row: number): Pose => ({ ...STILL, ...frame, view: VIEWS[row]! })
+const seenAs = (creature: Creature, pose: Pose) => viewOf(pose, YAW[pose.view], mannerOf(creature).gait)
+
+function drawFrame(creature: Creature, frame: Partial<Pose>, row: number, wardrobe: Wardrobe = {}, { width, height, margin }: Room = CELL): Canvas {
+  const { zoom, spots } = fitOf(creature)
+  const { centerX, baseline } = spots[row]!
+  const pose = poseIn(frame, row)
+  return render(sculpt(creature, pose, wardrobe), { view: seenAs(creature, pose), zoom, width, height, centerX: centerX + margin, baseline: baseline + margin }, pose.blink, wardrobe.layer)
+}
+function drawSheet(creature: Creature, frames: Partial<Pose>[], wardrobe?: Wardrobe): Canvas {
+  const sheet = new Canvas(FRAME * frames.length, FRAME * VIEWS.length)
+  VIEWS.forEach((_, row) => frames.forEach((frame, column) => sheet.paste(drawFrame(creature, frame, row, wardrobe), column * FRAME, row * FRAME)))
   return sheet
 }
+export const renderSheet = (creature: Creature, wardrobe?: Wardrobe) => drawSheet(creature, FRAMES, wardrobe)
 
-// A single larger still for cards
-export function renderPortrait(creature: Creature, size: number): Canvas {
-  const rig = sculpt(creature, STILL)
-  const view = viewOf(STILL)
-  const box = bounds(rig, view)
-  const zoom = Math.min((size - 8) / (box.right - box.left), (size - 8) / (box.top - box.bottom))
-  return render(rig, {
-    view, zoom, width: size, height: size, centerX: size / 2 - ((box.left + box.right) / 2) * zoom, baseline: size / 2 + ((box.top + box.bottom) / 2) * zoom,
-  })
+const WIDER: Room = { width: FRAME + 2, height: FRAME + 2, margin: 1 }
+function isSurelyInside(creature: Creature, frame: Partial<Pose>, row: number): boolean {
+  const { zoom, spots } = fitOf(creature)
+  const { centerX, baseline } = spots[row]!
+  const pose = poseIn(frame, row)
+  const { left, right, top, bottom } = bounds(sculpt(creature, pose), seenAs(creature, pose))
+  return centerX + left * zoom > 0 && centerX + right * zoom < FRAME && baseline - top * zoom > 0 && baseline - bottom * zoom < FRAME
 }
 
-export function renderIcon(creature: Creature, size: number): Canvas {
-  const rig = sculpt(creature, STILL)
+// Looks one pixel past every edge
+function isCut(creature: Creature, frame: Partial<Pose>, row: number): boolean {
+  if (isSurelyInside(creature, frame, row)) return false
+  const image = drawFrame(creature, frame, row, {}, WIDER)
+  const last = FRAME + 1
+  return Array.from({ length: FRAME + 2 }, (_, i) => i).some((i) => [[i, 0], [i, last], [0, i], [last, i]].some(([x, y]) => image.get(x!, y!)[3] > 0))
+}
+
+const GENTLER = [1, 0.8, 0.6, 0.4, 0.2, 0]
+const gentle = ({ t, breath, blink, ...moves }: Partial<Pose>, share: number): Partial<Pose> =>
+  ({ t, breath, blink, ...Object.fromEntries(Object.entries(moves).map(([name, value]) => [name, Number(value) * share])) })
+const defined = (frame: Partial<Pose>) => Object.fromEntries(Object.entries(frame).filter(([, value]) => value !== undefined)) as Partial<Pose>
+
+// What would leave the frame is done with less force, all frames of an act alike
+const lifeOf = remembered((creature): Partial<Pose>[] => {
+  const wanted = hasOwnMove(creature) ? LIFE : LIFE.map((frame) => BORROWED[frame.special ?? 0] ?? frame)
+  const acts = LIFE.map((frame) => Object.keys(frame)[0]!)
+  const shares = Object.fromEntries([...new Set(acts)].map((act) => {
+    const own = wanted.filter((_, column) => acts[column] === act)
+    return [act, GENTLER.find((share) => own.every((frame) => VIEWS.every((_, row) => !isCut(creature, defined(gentle(frame, share)), row))))!]
+  }))
+  return wanted.map((frame, column) => defined(gentle(frame, shares[acts[column]!]!)))
+})
+export const renderLife = (creature: Creature, wardrobe?: Wardrobe) => drawSheet(creature, lifeOf(creature), wardrobe)
+
+// A single larger still for cards
+export function renderPortrait(creature: Creature, size: number, wardrobe: Wardrobe = {}): Canvas {
+  const view = viewOf(STILL)
+  const box = bounds(sculpt(creature, STILL), view)
+  const zoom = Math.min((size - 8) / (box.right - box.left), (size - 8) / (box.top - box.bottom))
+  return render(sculpt(creature, STILL, wardrobe), {
+    view, zoom, width: size, height: size, centerX: size / 2 - ((box.left + box.right) / 2) * zoom, baseline: size / 2 + ((box.top + box.bottom) / 2) * zoom,
+  }, false, wardrobe.layer)
+}
+
+export function renderIcon(creature: Creature, size: number, wardrobe: Wardrobe = {}): Canvas {
   const view = viewOf(STILL)
   const [x, y] = apply(view, creature.head.at)
   const zoom = size / 2 / creature.head.r
-  return render(rig, { view, zoom, width: size, height: size, centerX: size / 2 - x * zoom, baseline: size / 2 + y * zoom })
+  return render(sculpt(creature, STILL, wardrobe), { view, zoom, width: size, height: size, centerX: size / 2 - x * zoom, baseline: size / 2 + y * zoom }, false, wardrobe.layer)
 }

@@ -9,12 +9,14 @@ const BLOWS: DamageSource[] = ['hit', 'assist', 'counter'];
 const isFoe = (unit: string) => unit.startsWith('b');
 const opposes = (by: string | undefined, unit: string): by is string => by !== undefined && isFoe(by) !== isFoe(unit);
 
+const byGlass = (event: BattleEvent): event is Extract<BattleEvent, { t: 'caught' }> => event.t === 'caught' && event.how === 'glass';
+
 // What the player's side did, for missions
 function countForTeam(feats: Feats, event: BattleEvent) {
   if (event.t === 'break' && isFoe(event.unit)) feats.guardsBroken += 1;
   if (event.t === 'damage' && isFoe(event.unit) && event.effect === 'weak') feats.weaknessHits += 1;
   if (event.t === 'heal' && !isFoe(event.unit)) feats.healed += event.amount;
-  if (event.t === 'barrier' && !isFoe(event.unit)) feats.shielded += event.amount;
+  if ((event.t === 'barrier' || byGlass(event)) && !isFoe(event.unit)) feats.shielded += event.amount;
   if (event.t === 'move' && !isFoe(event.unit) && event.style === 'finisher') feats.finishers += 1;
 }
 
@@ -33,6 +35,8 @@ function countForUnits(credit: Credit, event: BattleEvent) {
       break;
     case 'heal': credit(event.by ?? event.unit, 'healed', event.amount); break;
     case 'barrier': credit(event.by ?? event.unit, 'shielded', event.amount); break;
+    // Threads count once, as the healing they become
+    case 'caught': if (byGlass(event)) credit(event.by, 'shielded', event.amount); break;
     case 'faint': if (opposes(event.by, event.unit)) credit(event.by, 'knockouts'); break;
     case 'break': if (opposes(event.by, event.unit)) credit(event.by, 'guards'); break;
     case 'reaction': credit(event.by, 'reactions'); break;

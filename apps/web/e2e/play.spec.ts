@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { catchWithMoonCharm, joinWithStarter, PASSWORD, playToTheEnd, playWithKeys, register, startBattle } from './game'
+import { PASSWORD } from './accounts'
+import { catchWithMoonCharm, joinWithStarter, playToTheEnd, playWithKeys, register, searchGlade, seeDeckOf, startBattle } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -13,8 +14,7 @@ test('new player joins, catches, builds a team, fights and returns later', async
   await catchWithMoonCharm(page)
 
   await page.goto('/prepare')
-  await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
-  await expect(page.getByRole('heading', { name: 'Battle deck 2/3' })).toBeVisible()
+  await seeDeckOf(page, 2)
   await page.getByTestId('start-battle').click()
   await expect(page.getByTestId('screen-battle')).toBeVisible()
   await playToTheEnd(page)
@@ -40,16 +40,17 @@ test('new player joins, catches, builds a team, fights and returns later', async
 test('shows the same odds the server uses', async ({ page }) => {
   await joinWithStarter(page)
   await page.goto('/encounter')
-  await page.getByTestId('draw-next').click()
+  await searchGlade(page)
   await expect(page.getByTestId('throw-moon')).toContainText('100%')
   const odds = await (await page.request.get('/api/gacha/odds')).json()
   await page.getByTestId('open-odds').click()
-  const [encounterTable, catchTable] = [page.locator('table').first(), page.locator('table').last()]
+  const book = page.getByTestId('odds-sheet').locator('table')
   for (const { tier, chance } of odds.encounter) {
-    await expect(encounterTable.locator('tbody tr').nth(tier - 1).locator('td').first()).toHaveText(`${chance}%`)
+    await expect(book.locator('tbody tr').nth(tier - 1).locator('td').first()).toHaveText(`${chance}%`)
   }
+  await page.getByRole('tab', { name: 'Charms' }).click()
   for (const { tier, chances } of odds.catch) {
-    await expect(catchTable.locator('tbody tr').nth(tier - 1).locator('td')).toHaveText(Object.values(chances).map((chance) => `${chance}%`))
+    await expect(book.locator('tbody tr').nth(tier - 1).locator('td')).toHaveText(Object.values(chances).map((chance) => `${chance}%`))
   }
 })
 
@@ -76,7 +77,7 @@ test('a High Stakes forfeit exiles the wagered creature', async ({ page }) => {
   await joinWithStarter(page)
   await catchWithMoonCharm(page)
   await page.goto('/prepare')
-  await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
+  await seeDeckOf(page, 2)
   await page.getByTestId('mode-highStakes').check()
   await expect(page.getByTestId('start-battle')).toBeDisabled()
   await page.locator('[data-testid^="wager-"]').last().check()
@@ -167,7 +168,7 @@ test('stays playable when every outside host is down', async ({ page }) => {
   await page.route((url) => url.hostname !== 'localhost', (route) => route.abort())
   await joinWithStarter(page)
   await catchWithMoonCharm(page)
-  await startBattle(page)
+  await startBattle(page, 2)
   await playToTheEnd(page)
 })
 

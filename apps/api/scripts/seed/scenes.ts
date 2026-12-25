@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { ISLANDS } from '../../src/content/islands.js';
 import type { Memories } from '../../src/content/memories.js';
-import { SPECIES, speciesNamed, WARDEN_BEASTS } from '../../src/content/species.js';
+import { speciesNamed, WARDEN_BEASTS, WILD_SPECIES } from '../../src/content/species.js';
 import type { Tx } from '../../src/db/client.js';
 import { creatures, goalClaims, islandProgress, players } from '../../src/db/schema.js';
 import { grantReward, type Amounts } from '../../src/economy/ledger.js';
@@ -47,9 +47,9 @@ export const SCENES: Scene[] = [
     },
   },
   {
-    username: 'reader', shows: 'Almanac pages at every familiarity level, beasts, one milestone claimed and one ready',
+    username: 'reader', shows: 'Almanac pages at every knowledge level, beasts, one milestone claimed and one ready',
     async build(tx, playerId) {
-      const [friends, strangers] = [SPECIES.filter(({ wild }) => wild).slice(0, 26), SPECIES.filter(({ wild }) => wild).slice(26, 38)];
+      const [friends, strangers] = [WILD_SPECIES.slice(0, 26), WILD_SPECIES.slice(26, 38)];
       await befriend(tx, playerId, friends.map(({ name }, i) => [{ name, level: 5 }, { name, level: 20 + i }, { name, level: 32, star: 3 }][i % 3]!));
       await count(tx, playerId, Object.fromEntries([
         ...strangers.map(({ id }) => [seenKey(id), 1]), ...friends.map(({ id }, i) => [winsKey(id), i]),

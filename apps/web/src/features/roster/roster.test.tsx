@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { AlmanacPage, CreatureView, EvolveResult, SkillView } from '@hollowtide/contracts'
+import type { AlmanacPage, CreatureView, EvolveResult, SkillView, SpeciesSource } from '@hollowtide/contracts'
 import { creature, mockApi, player, signedInHandlers, species } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
 
@@ -22,9 +22,9 @@ const grown: CreatureView = {
 }
 const answer: EvolveResult = { creature: grown, from: { species, stats: creature.stats, power: 300 }, balances: { ...player.balances, dust: 200 } }
 
-const pageFor = (id: number, wild: boolean) => ({
-  entry: { id, chapter: 'ember', family: 1, state: 'befriended', species: grownSpecies, familiarity: 1, epithet: 'Nobody\u2019s Fool', rumour: '', wild },
-  nature: 'It stands its ground.', secrets: [], family: [], familiarity: { level: 1, name: 'Met', next: null },
+const pageFor = (id: number, source: SpeciesSource) => ({
+  entry: { id, chapter: 'ember', family: 1, state: 'befriended', species: grownSpecies, knowledge: 1, epithet: 'Nobody\u2019s Fool', rumour: '', source },
+  nature: 'It stands its ground.', secrets: [], family: [], knowledge: { level: 1, name: 'Met', next: null },
 }) as unknown as AlmanacPage
 
 function open(path: string, handlers: Handlers = {}) {
@@ -36,8 +36,8 @@ function open(path: string, handlers: Handlers = {}) {
       evolved = true
       return { body: answer }
     },
-    'GET almanac/4': () => ({ body: pageFor(4, true) }),
-    'GET almanac/5': () => ({ body: pageFor(5, true) }),
+    'GET almanac/4': () => ({ body: pageFor(4, 'wild') }),
+    'GET almanac/5': () => ({ body: pageFor(5, 'wild') }),
     ...handlers,
   })
   renderApp(path)
@@ -105,7 +105,7 @@ describe('evolving', () => {
   })
 
   it('writes the page of a hidden form before it goes on', async () => {
-    open('/collection/c1?page=evolution', { 'GET almanac/5': () => ({ body: pageFor(5, false) }) })
+    open('/collection/c1?page=evolution', { 'GET almanac/5': () => ({ body: pageFor(5, 'branch') }) })
     await click('evolve-5')
     await click('evolve-confirm')
     await click('evolve-skip')

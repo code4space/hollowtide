@@ -1,4 +1,4 @@
-import { decibels, frequency, hash, random, RATE } from './dsp.ts'
+import { decibels, frequency, gainCurve, hash, random, RATE } from './dsp.ts'
 import { limit, loudness, polish } from './master.ts'
 import { compile, type Song, type Voice } from './notation.ts'
 import { echo, reverb, type Stereo } from './space.ts'
@@ -26,6 +26,7 @@ interface Options {
 const LOUDNESS = -18
 // room for a jingle to ring out
 const TAIL = 2.2
+const FADE = 0.5
 const CENTER = Math.SQRT1_2
 const DEFAULT_ROOM = { seconds: 1.8, dark: 0.4 }
 
@@ -90,7 +91,7 @@ function noteCache(song: Song) {
 export function renderSong(song: Song, { loop = true, only, gain: fixed }: Options = {}): Rendered {
   const score = compile(song)
   const beat = 60 / song.bpm
-  const frames = 2 * Math.round(((score.beats * beat + (loop ? 0 : TAIL)) * RATE) / 2)
+  const frames = 2 * Math.round(((score.beats * beat + (loop ? 0 : song.tail ?? TAIL)) * RATE) / 2)
   const lane = () => new Float32Array(frames)
   const base: Bus = { dry: [lane(), lane()], room: lane(), echo: lane() }
   const mono = lane()
@@ -138,6 +139,7 @@ export function renderSong(song: Song, { loop = true, only, gain: fixed }: Optio
   const gain = fixed ?? decibels(LOUDNESS + (song.level ?? 0) - loudness(base.dry))
   if (Number.isFinite(gain)) for (const channel of channels) for (let i = 0; i < frames; i++) channel[i]! *= gain
   limit(base.dry, layer, loop)
+  if (!loop) for (const channel of channels) gainCurve(channel, (t) => Math.min(1, Math.max(0, frames / RATE - t) / FADE))
 
   return { rate: RATE, beat, meter: song.meter, gain, base: base.dry, danger: layer }
 }

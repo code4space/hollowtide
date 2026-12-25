@@ -1,5 +1,5 @@
 export const TRACKS = [
-  'title', 'harbor', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater',
+  'title', 'harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater',
   'battle', 'rival', 'warden', 'finale', 'tower',
 ] as const
 
@@ -10,10 +10,50 @@ export const SOUNDS = [
   'bell', 'wind', 'wave',
   'castTide', 'castEmber', 'castBloom', 'castGale', 'castStone',
   'castSpark', 'castFrost', 'castVenom', 'castGloom', 'castLumen',
+  'stepHop', 'stepTrot', 'stepGlide', 'stepHeavy',
+  'munch', 'pet', 'purr', 'toss', 'gift', 'wish', 'affinity',
+  'dig', 'splash', 'find', 'lamp', 'flower', 'shell',
+  'summon', 'reeds', 'climb', 'riser', 'omenRare', 'omenEpic', 'omenLegend', 'omenLast', 'heart', 'breath', 'drop',
+  'helloPlain', 'helloFine', 'quake', 'airStep', 'boardWood', 'boardNight', 'boardBrass', 'boardTide', 'starFly', 'shards',
 ] as const
 
-export const JINGLES = ['victory', 'defeat', 'caught', 'evolved'] as const
+export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient'] as const
+
+export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'] as const
+
+export const TIDES = ['lanternNight', 'gullRaid', 'fogBell', 'marketDay', 'fallingStars'] as const
+
+/** Small things that happen now and then in a place. */
+export const MOMENTS = [
+  'gull', 'hull', 'rope', 'farBell', 'buoyBell', 'drip', 'bird', 'windChime', 'sand', 'frog', 'owl', 'flutter', 'bubbles',
+  'glassPing', 'ember', 'steam', 'hammer', 'vaneSqueak', 'cable', 'gust', 'groan', 'glassTone', 'pebbles', 'chain', 'whale',
+  'lampChime', 'hummed', 'squawk', 'crate', 'fogBell', 'foghorn', 'coins', 'handbell', 'chatter', 'star',
+] as const
+
+export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', 'hurt', 'grow'] as const
+export const IDLES = 3
+
+/** Every creature with a voice, by its art folder. */
+export const FORMS = [
+  'brinepup', 'brinehelm', 'maelshield', 'buccanotter', 'dewmote', 'medusong', 'strandelope', 'cupidkodok', 'tboy', 'buoyant',
+  'cinderkid', 'slagbuck', 'forgehorn', 'blazehart', 'kettlewren', 'samovulture', 'kilnadillo', 'snuffox', 'vixtinguish',
+  'thimbloom', 'brambloom', 'hedgerow', 'briarmour', 'sporrow', 'toadstork', 'mangrave', 'trumpetal', 'elephanfare', 'glasshush',
+  'kitelet', 'gustray', 'stormanta', 'auroray', 'cumulamb', 'nimbaram', 'bellowhale', 'nyaminyut', 'nyumbra', 'nyamelody', 'parasquall', 'krakenopy',
+  'cairnlet', 'cairnox', 'dolmenace', 'mosshenge', 'quarrat', 'cragnaw', 'amethowl', 'tumbleslate',
+  'hopfuse', 'jackafuse', 'thunderjack', 'shortfuse', 'filabee', 'regalamp', 'coilossus', 'fizzard', 'finalizard',
+  'erminkle', 'erminence', 'rimeregent', 'stoatiletto', 'yaklet', 'shiveryak', 'borealynx', 'floeling', 'floemperor',
+  'nudibrat', 'nudibrute', 'nudibaron', 'nudibastion', 'tonicat', 'apothecat', 'bogre', 'threadle', 'loominous',
+  'mopewing', 'dolemoth', 'requimoth', 'lullamoth', 'lurelet', 'anglurk', 'hollowulf',
+  'lampinch', 'lampincer', 'pharoclaw', 'wreckluse', 'prismite', 'prismantis', 'halcyora',
+  'tollgrim', 'murkmother', 'slagmaw', 'vanegloria', 'thalassar',
+] as const
 
 export type ScoreName = (typeof TRACKS)[number]
 export type SoundName = (typeof SOUNDS)[number]
 export type JingleName = (typeof JINGLES)[number]
+export type Place = (typeof PLACES)[number]
+export type Tide = (typeof TIDES)[number]
+export type Scene = Place | Tide
+export type MomentName = (typeof MOMENTS)[number]
+export type Call = (typeof CALLS)[number]
+export type Form = (typeof FORMS)[number]

@@ -14,7 +14,7 @@ export function HelpSheet({ mode, onClose }: { mode: BattleMode; onClose: () => 
       <p><b>Items</b> do not end your turn.</p>
       {mode === 'duel' && (
         <>
-          <p><b>Clock:</b> when your time runs out, your driftkin defends. Three silent turns in a row lose the duel.</p>
+          <p><b>Clock:</b> when your time runs out, your Familiar defends. Three silent turns in a row lose the duel.</p>
           <p><b>Last round:</b> if both teams still stand, the healthier one wins.</p>
         </>
       )}

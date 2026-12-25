@@ -1,7 +1,8 @@
 import type { Tier } from '@hollowtide/contracts'
 import { rgbOf, type RGB } from '../../../stage/canvas'
 
-const PALE: RGB = [214, 200, 255]
+// The darkest tier shines like the held wave, never like the white of the first
+const PALE: RGB = [140, 255, 222]
 const known = new Map<Tier, RGB>()
 
 // The rarity colour from the tokens, bright enough to shine

@@ -1,25 +1,29 @@
-import { useEffect, type CSSProperties, type PointerEvent } from 'react'
+import { useCallback, type CSSProperties, type PointerEvent } from 'react'
 import { useGetGachaQuery } from '../../api/endpoints'
 import { Screen } from '../../ui/Screen'
 import { QueryState } from '../../ui/states'
 import { Backdrop } from '../../stage/Backdrop'
 import { useStage } from '../../stage/useStage'
-import { EncounterView } from './EncounterView'
+import { GladeView } from './GladeView'
 import { Glade } from './scene/Glade'
-import { spotOf } from './scene/layout'
-import { useEncounter } from './useEncounter'
+import { sizeOf, spotOf } from './scene/layout'
+import type { Snapshot } from './show/Director'
+import { isGreatest } from './show/script'
+import { useVisit } from './useVisit'
 import './gacha.css'
-import './sign.css'
+import './board.css'
 import './belt.css'
 
 const TWILIGHT = ['#0c2030', '#8fae8c', '#1f4a4b'] as const
 
+// For the rare even the frame of the page keeps quiet
+const isHushed = ({ act, stage }: Snapshot) => act.kind === 'reveal' && act.script.grade >= 4 && stage !== 'climbing' && (stage !== 'named' || isGreatest(act.script.grade))
+
 export default function GachaPage() {
   const gacha = useGetGachaQuery()
-  const glade = useEncounter(gacha.data?.encounter ?? null)
-  const { canvas, play, view } = useStage(Glade.open)
-  const { cue } = glade
-  useEffect(() => play?.show(cue), [play, cue])
+  const { visit, show, trouble, entered } = useVisit(gacha.data)
+  const { director } = visit
+  const { canvas, play, view } = useStage(useCallback(() => Glade.open(director), [director]))
 
   const [x, y] = spotOf(view)
   const place = { '--spot-x': `${x}px`, '--spot-y': `${y}px`, '--dot': `${view.scale}px` } as CSSProperties
@@ -30,9 +34,9 @@ export default function GachaPage() {
   return (
     <Screen title="Encounter" scene="glade/sky" clearScene testId="screen-encounter">
       <Backdrop canvas={canvas} view={view} ready={play !== null} colors={TWILIGHT} />
-      <div className="glade" style={place} data-tall={view.tall} onPointerMove={follow} onPointerLeave={() => play?.point(null)}>
+      <div className="glade" style={place} data-size={sizeOf(view)} data-hush={isHushed(show)} onPointerMove={follow} onPointerLeave={() => play?.point(null)}>
         <QueryState query={gacha} skeleton={<p className="pill glade-wait" role="status" data-testid="skeleton">Listening to the reeds...</p>}>
-          {(state) => <EncounterView state={state} glade={glade} />}
+          {(state) => entered && <GladeView state={state} visit={visit} show={show} trouble={trouble} glade={play} view={view} />}
         </QueryState>
       </div>
     </Screen>

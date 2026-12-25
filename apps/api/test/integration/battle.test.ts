@@ -20,7 +20,7 @@ async function ready(mode: 'normal' | 'highStakes' = 'normal') {
   expect(response.status).toBe(201);
   return { p, ally, battle: (response.body as BattleStep).battle };
 }
-const rigWin = (id: string) => game.rig(id, (u) => { if (u.side === 1) { u.hp = 1; u.barrier = 0; } });
+const rigWin = (id: string) => game.rig(id, (u) => { if (u.side === 1) Object.assign(u, { hp: 1, maxHp: 1, barrier: 0, atk: 1 }); });
 const rigLoss = (id: string) => game.rig(id, (u) => { if (u.side === 0) { u.hp = 1; u.atk = 1; } else u.atk = 9999; });
 
 describe('battles', () => {
@@ -109,6 +109,12 @@ describe('high stakes', () => {
     const strong = await game.give(p.id, 'Borealynx', { level: 60, star: 2 });
     const response = await p.call('post', '/battles', { mode: 'highStakes', creatureIds: [strong.id, p.starterId], wagerId: p.starterId });
     expect([response.status, response.body.error.code]).toEqual([422, 'wager_too_weak']);
+  });
+  it('never takes one that came with a mission', async () => {
+    const p = await game.join();
+    const promised = await game.give(p.id, 'Cupidkodok', { level: 5 });
+    const response = await p.call('post', '/battles', { mode: 'highStakes', creatureIds: [promised.id, p.starterId], wagerId: promised.id });
+    expect([response.status, response.body.error.code]).toEqual([422, 'wager_promised']);
   });
   it('exiles only the wagered creature on a loss, even by forfeit', async () => {
     for (const finish of ['fight', 'forfeit'] as const) {

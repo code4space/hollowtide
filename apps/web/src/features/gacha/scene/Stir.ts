@@ -10,6 +10,7 @@ interface Ring { x: number; y: number; age: number; size: number }
 const LEAF_INKS = ['#8fae66', '#cdd085', '#5c8d59']
 const DUST = ['#b9a676', '#928466', '#dcc98e']
 const DROPS = ['#eafbe8', '#9fe0cc', '#4f9a94']
+const SHARDS = ['#e6fbff', '#9fd8f0', '#6fa3f0', '#ffffff']
 const RING_LIFE = 1.4
 
 // Leaves, dust, drops and rings: whatever flies up for a moment
@@ -33,16 +34,36 @@ export class Stir {
 
   private leafInk = () => LEAF_INKS[Math.floor(this.random() * LEAF_INKS.length)]!
 
-  // Somebody jumps out of the hollow
-  land() {
-    this.shake = 0.16
-    this.ripple(0, 0, 70)
-    this.motes.burst(0, 2, 16, DUST, { force: 58, life: 0.6, pull: 60, up: 0.25 })
-    this.motes.burst(0, -10, 14, LEAF_INKS, { force: 74, life: 1.2, pull: 50 })
+  // Somebody lands, heavy ones shake the ground
+  land([x, y]: Spot, heavy: number) {
+    this.shake = 0.1 + heavy * 0.24
+    this.ripple(x, y, 56 + heavy * 50)
+    this.motes.burst(x, y + 2, 10 + Math.round(heavy * 16), DUST, { force: 50 + heavy * 30, life: 0.6, pull: 60, up: 0.25 })
+    this.motes.burst(x, y - 10, 8 + Math.round(heavy * 14), LEAF_INKS, { force: 60 + heavy * 40, life: 1.2, pull: 50 })
+  }
+
+  // Bits of light fall from the carving
+  spill([x, y]: Spot, light: RGB) {
+    this.motes.burst(x, y, 7, [css(light), css(lifted(light, 0.6))], { force: 34, life: 0.8, pull: 70, up: 0.4 })
+  }
+
+  // Rings over water that never moved
+  still() {
+    this.ripple(0, 6, 260, 4, 0.22)
+  }
+
+  chord() {
+    this.ripple(0, 4, 190, 2, 0.3)
+  }
+
+  shards(count: number) {
+    for (let i = 0; i < Math.min(24, 8 + count * 3); i++) {
+      this.motes.add({ x: (this.random() - 0.5) * 70, y: -96 - this.random() * 30, vx: (this.random() - 0.5) * 26, vy: 30 + this.random() * 40, life: 1 + this.random() * 0.5, size: 2, color: SHARDS[i % SHARDS.length]!, pull: 90 })
+    }
   }
 
   celebrate(light: RGB, charm: Charm) {
-    this.shake = 0.3
+    this.shake = 0.2
     this.motes.burst(0, -40, 44, [css(light), css(lifted(light, 0.6)), ...CHARM_COLORS[charm]], { force: 130, life: 1.3, pull: 110, size: 2 })
     for (let i = 0; i < 26; i++) {
       const angle = (i / 26) * Math.PI * 2

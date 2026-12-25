@@ -10,7 +10,7 @@ export function TeamBar({ draft }: { draft: TeamDraft }) {
     <div className="roost-team-bar pixel night" role="group" aria-label="Choosing your team">
       <p role="status">
         <strong>{draft.team.length} of {TEAM_SIZE}</strong>
-        <span>{draft.full ? 'Your team is complete.' : 'Tap a driftkin to bring it along.'}</span>
+        <span>{draft.full ? 'Your team is complete.' : 'Tap a Familiar to bring it along.'}</span>
       </p>
       <Button tone="dark" onClick={draft.cancel} data-testid="cancel-team">Cancel</Button>
       <Button weight="primary" disabled={draft.team.length === 0 || draft.busy} onClick={draft.save} data-testid="save-team">Save team</Button>

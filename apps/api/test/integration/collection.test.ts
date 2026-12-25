@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { ThrowResult } from '@hollowtide/contracts';
-import { DUPLICATE_STAR_LIMIT, duplicateShards, WELCOME } from '../../src/content/economy.js';
+import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, WELCOME } from '../../src/content/economy.js';
 import { SPECIES } from '../../src/content/species.js';
 import { balances, creatures, ledger } from '../../src/db/schema.js';
 import { grantReward } from '../../src/economy/ledger.js';
@@ -51,6 +51,8 @@ describe('gacha', () => {
   });
   it('charges once when a draw or throw is sent in parallel', async () => {
     const p = await game.join();
+    // Never the kind of a starter
+    game.dice.next = 0.999;
     const draws = await Promise.all(Array.from({ length: 5 }, () => p.call('post', '/gacha/draw', { currentEncounterId: null })));
     expect(draws.map((r) => r.status).sort()).toEqual([200, 409, 409, 409, 409]);
     const { encounter } = draws.find((r) => r.status === 200)!.body;
@@ -58,6 +60,7 @@ describe('gacha', () => {
     const throws = await Promise.all(Array.from({ length: 5 }, () => p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' })));
     expect(throws.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await p.call('get', '/player')).body).toMatchObject({ creatureCount: 2, balances: { draw: WELCOME.draw! - 1, moon: 0 } });
+    expect(await game.db.select().from(creatures).where(and(eq(creatures.playerId, p.id), eq(creatures.speciesId, encounter.species.id)))).toMatchObject([{ star: 1 }]);
     await ledgerMatches(p.id);
   });
   it('ignores client-made odds, stats and foreign encounters', async () => {
@@ -78,8 +81,8 @@ describe('gacha', () => {
     const owned = await game.give(p.id, 'Filabee', { star: DUPLICATE_STAR_LIMIT - 1 });
     const { addCreature } = await import('../../src/modules/roster/service.js');
     const add = (key: string) => game.db.transaction((tx) => addCreature(tx, p.id, 2604, key));
-    expect((await add('one')).duplicate).toEqual({ starGained: true, shards: 0 });
-    expect((await add('two')).duplicate).toEqual({ starGained: false, shards: duplicateShards(3) });
+    expect((await add('one')).duplicate).toEqual({ starGained: true, shards: 0, dust: DUPLICATE_DUST });
+    expect((await add('two')).duplicate).toEqual({ starGained: false, shards: duplicateShards(3), dust: DUPLICATE_DUST });
     expect((await game.db.select().from(creatures).where(and(eq(creatures.playerId, p.id), eq(creatures.speciesId, 2604))))).toMatchObject([{ id: owned.id, star: DUPLICATE_STAR_LIMIT }]);
   });
 });
@@ -91,7 +94,7 @@ describe('economy', () => {
     expect((await p.call('get', '/player')).body.balances).toMatchObject({ dust: WELCOME.dust! + 100, draw: WELCOME.draw! + 1 });
     await ledgerMatches(p.id);
   });
-  it.each([['patch', '/user/reward'], ['patch', '/reed/increase'], ['patch', '/pokemon/levelup'], ['post', '/pokemon'], ['post', '/roster']] as const)('has no %s %s', async (method, path) => {
+  it.each([['patch', '/player'], ['patch', '/player/balances'], ['post', '/roster'], ['patch', '/roster/1']] as const)('lets nobody help themselves with %s %s', async (method, path) => {
     const p = await game.join(false);
     expect((await p.call(method, path, { drawAmount: 999, upLevel: 99 })).status).toBe(404);
   });

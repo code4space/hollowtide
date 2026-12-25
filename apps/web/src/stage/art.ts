@@ -20,6 +20,7 @@ export class Art {
     return info
   }
 
+  has = (name: string) => name in this.pieces
   sheet = (name: string) => this.sheets[name]!
   marks = (name: string, mark: string): readonly Spot[] => this.info(name).marks?.[mark] ?? []
 

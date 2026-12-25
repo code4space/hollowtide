@@ -75,6 +75,7 @@
   .perrin-note::after { content: none; }
   .perrin-note img { width: 36px; height: 36px; image-rendering: auto; }
 }
+@media (max-width: 899px) and (orientation: portrait) { .tide-call[data-step] .tide-call-text { white-space: normal; } }
 @media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
   .tide-call-card { grid-template-columns: 168px 1fr auto; }
   .tide-call-view { display: block; }

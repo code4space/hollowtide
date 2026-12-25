@@ -4,7 +4,7 @@ import { bayer, makeSheet, pack, paintPixels, type Ctx, type Sheet } from './can
 import type { RGB } from './data'
 import { HORIZON } from './layouts'
 import { css, type Light } from './light'
-import { seeded } from './random'
+import { seeded } from '../../../life/random'
 
 interface Cloud { name: string; x: number; y: number; speed: number }
 interface Star { x: number; y: number; beat: number; bright: boolean }

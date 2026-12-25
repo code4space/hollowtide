@@ -1,12 +1,15 @@
 import type { ArenaMode, Charm, Keepsake, Tier } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 
+// Enough to find out what a first partner likes
+export const STARTER_PANTRY: Amounts = { plum: 2, kelp: 2, nut: 2, root: 2, mint: 2 };
 export const WELCOME: Amounts = { draw: 10, reed: 8, shell: 6, pearl: 4, moon: 1, dust: 40 };
 
 export const ENCOUNTER_WEIGHTS: Record<Tier, number> = { 1: 14, 2: 30, 3: 14, 4: 24, 5: 10, 6: 5.5, 7: 2, 8: 0.5 };
 export const RARE_TIER: Tier = 6;
 export const RARE_GUARANTEE = 30;
 export const FAILED_THROW_BONUS = 5;
+export const PARTY_SIZE = 5;
 export const CATCH_CHANCE: Record<Tier, Record<Charm, number>> = {
   1: { reed: 80, shell: 100, pearl: 100, moon: 100 },
   2: { reed: 70, shell: 100, pearl: 100, moon: 100 },
@@ -45,6 +48,7 @@ export const WIN_REWARDS: Record<ArenaMode, Amounts> = {
 export const MIN_WAGER_POWER = 0.8;
 export const MOON_CHARM_CHANCE: Record<ArenaMode, number> = { normal: 0, highStakes: 0.15 };
 export const LOSS_REWARDS: Amounts = { reed: 1, dust: 5 };
+export const TEAM_SIZE = 3;
 export const LOSS_MIN_ROUNDS = 3;
 export const LOSS_EXP_SHARE = 0.3;
 export const enemyExp = (level: number) => 18 + 6 * level;

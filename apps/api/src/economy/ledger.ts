@@ -1,14 +1,17 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { KEEPSAKES, KEEPSAKE_IDS } from '../content/economy.js';
+import { FOODS, GIFTS, TREAT_IDS } from '../content/treats.js';
 import type { Balances, Resource } from '@hollowtide/contracts';
 import type { Db, Tx } from '../db/client.js';
 import { balances, ledger } from '../db/schema.js';
 import { conflict, rejected } from '../http/errors.js';
 
-export const RESOURCES: Resource[] = ['draw', 'reed', 'shell', 'pearl', 'moon', 'dust', 'shard', ...KEEPSAKE_IDS];
+export const RESOURCES: Resource[] = ['draw', 'reed', 'shell', 'pearl', 'moon', 'dust', 'shard', ...KEEPSAKE_IDS, ...TREAT_IDS];
 export const LABELS: Record<Resource, string> = {
   draw: 'draws', reed: 'Reed Charms', shell: 'Shell Charms', pearl: 'Pearl Charms', moon: 'Moon Charms', dust: 'dust', shard: 'shards',
   bell: KEEPSAKES.bell.many, wick: KEEPSAKES.wick.many, glass: KEEPSAKES.glass.many, feather: KEEPSAKES.feather.many, drop: KEEPSAKES.drop.many,
+  plum: FOODS.plum.many, kelp: FOODS.kelp.many, nut: FOODS.nut.many, root: FOODS.root.many, mint: FOODS.mint.many,
+  ribbon: GIFTS.ribbon.many, marble: GIFTS.marble.many, whistle: GIFTS.whistle.many, pebble: GIFTS.pebble.many, posy: GIFTS.posy.many,
 };
 export type Amounts = Partial<Record<Resource, number>>;
 

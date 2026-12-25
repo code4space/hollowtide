@@ -4,7 +4,8 @@ import type { Balances } from '@hollowtide/contracts'
 import { resourceIcon } from '../lib/art'
 import { Purse } from './Purse'
 
-const balances: Balances = { draw: 0, reed: 1, shell: 0, pearl: 0, moon: 0, dust: 5, shard: 0, bell: 2, wick: 0, glass: 0, feather: 0, drop: 0 }
+const none = { plum: 0, kelp: 0, nut: 0, root: 0, mint: 0, ribbon: 0, marble: 0, whistle: 0, pebble: 0, posy: 0 }
+const balances: Balances = { ...none, draw: 0, reed: 1, shell: 0, pearl: 0, moon: 0, dust: 5, shard: 0, bell: 2, wick: 0, glass: 0, feather: 0, drop: 0 }
 const shown = () => screen.getAllByRole('listitem').map((item) => item.getAttribute('data-testid'))
 
 describe('Purse', () => {

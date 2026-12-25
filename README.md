@@ -1,10 +1,16 @@
 # Hollowtide
 
-RPG koleksi makhluk berbasis browser: battle turn-based tiga lawan tiga, lima pulau untuk dijelajahi, gacha yang sepenuhnya gratis, misi, duel, dan menara tanpa akhir.
+RPG koleksi makhluk berbasis browser: 90 Familiar yang masing-masing punya sifat, suara, dan cara bergerak sendiri, battle turn-based tiga lawan tiga, lima pulau untuk dijelajahi, gacha yang sepenuhnya gratis, misi, duel, dan menara tanpa akhir.
 
-<img src="./docs/images/harbour.png" width="640" alt="Pelabuhan Hollowtide di malam hari, dengan tiga makhluk di sekitar api"/>
+Pemain baru mulai di the Cove, pantai tempat Familiar tinggal, berjalan, dan dirawat. Pemandu membuka fitur satu per satu. Semakin akrab dengan satu Familiar, semakin banyak yang terbuka: kostum, aksesori, suara, gerakan, dan cerita. Tidak ada yang menambah kekuatan, dan tidak ada yang hilang kalau absen.
 
-<img src="./docs/images/battle.png" width="640" alt="Battle di arena, tiga lawan tiga, dengan urutan giliran di atas"/>
+<img src="./docs/images/cove.png" width="640" alt="The Cove saat Lantern Night: pemain berdiri di antara enam Familiar, lentera mengapung di laut"/>
+
+<img src="./docs/images/harbour.png" width="640" alt="Pelabuhan Hollowtide di malam hari, dengan Familiar di sekitar api"/>
+
+<img src="./docs/images/battle.png" width="640" alt="Battle di arena: Cupidkodok, Buoyant, dan Nyumbra melawan tiga makhluk, dengan urutan giliran di atas"/>
+
+<img src="./docs/images/glade.png" width="640" alt="Encounter: lima tamu menunggu di depan pohon berongga"/>
 
 ## Untuk mulai
 
@@ -24,20 +30,35 @@ Buka `http://localhost:5300`. Server game berjalan di `http://localhost:3101`, d
 | `apps/api` | Server: aturan battle, hadiah, progres. Express, Drizzle, Postgres |
 | `apps/web` | Game di browser: React, Vite, dan `art` yang memahat semua gambar dari kode |
 | `packages/contracts` | Tipe yang dipakai bersama oleh server dan browser |
-| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [arsitektur](docs/ARCHITECTURE.md) |
+| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [arsitektur](docs/ARCHITECTURE.md), [Familiar baru](docs/ROSTER.md) |
 
 ## Perintah
 
 | Perintah | Fungsi |
 |---|---|
 | `node scripts/check.mjs` | Semua cek dan test, berjalan bersamaan. Bisa pilih: `types-api`, `types-web`, `lint`, `unit`, `web`, `integration` |
-| `npm run e2e` | Test di browser. Server harus menyala dengan `npm run dev:api` |
+| `npm run e2e` | Test di browser. Server harus menyala dengan `npm run dev:api`. Isi `E2E_REUSE=1` untuk memakai preview yang sudah berjalan di port 5310 |
 | `npm run build` | Build production |
 | `npm run art` | Bangun ulang semua gambar. `npm run art -- brinepup` untuk satu makhluk |
 | `npm run seed -- demo long-enough-1 30 2` | Pemain demo: semua makhluk di sekitar level 30, dua pulau sudah selesai |
 | `npm run bots -- 4 60` | Bot memainkan seluruh game dan melaporkan keseimbangan |
 
 Perintah khusus server ada di [apps/api/README.md](apps/api/README.md), cara memahat makhluk di [apps/web/art/README.md](apps/web/art/README.md).
+
+## Kontrol
+
+Seluruh game bisa dimainkan dengan keyboard, mouse, atau sentuhan. Tekan `?` di layar mana pun untuk daftar lengkapnya.
+
+| Tombol | Fungsi |
+|---|---|
+| Panah, `Enter`, `Esc` | Pindah, pilih, kembali |
+| Panah atau `WASD`, `L` | Di the Cove: berjalan, daftar semua yang ada di sekitar |
+| `1` sampai `6`, `F` | Di battle: Attack, Knack, Element, Signature, Guard, Items, Finisher |
+| `Q` dan `E`, `I` | Di battle: lihat makhluk lain, baca detailnya |
+| `R`, `P` | Di battle: kecepatan, menu |
+| `R`, `F` | Di Encounter: cari satu, cari lima sekaligus |
+| `1` sampai `4`, `Q` dan `E` | Di Encounter: tawarkan charm, ganti tamu |
+| `O`, `V` | Di Encounter: peluang, daftar tamu |
 
 ## Aset dan lisensi
 

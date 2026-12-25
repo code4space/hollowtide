@@ -14,6 +14,7 @@ const STOP = { light: 60, heavy: 90 }
 const SOURCE: Partial<Record<Source, { label: string; element?: Element }>> = {
   thorns: { label: 'Thorns', element: 'bloom' }, boss: { label: '', element: 'stone' }, reaction: { label: 'Reaction' }, fuse: { label: 'Fuse', element: 'ember' },
   seed: { label: 'Seeded', element: 'bloom' }, recoil: { label: 'Recoil' }, counter: { label: 'Counter' }, link: { label: 'Shared' }, assist: { label: 'Assist' },
+  storm: { label: 'Storm', element: 'spark' },
 }
 
 export function damageBeat(event: Damage, battle: BattleView, action?: Action): Beat {

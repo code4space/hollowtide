@@ -27,4 +27,11 @@ export const EMBER_KITS = {
     signature: skill('bankTheCoals', 'Bank the Coals', 'Bring Kiln Heat, hit every foe for 65%, and wear a coat that burns attackers for 3 turns', ['foes', 'area', 4], 'ember',
       { kind: 'weather', id: 'kilnHeat' }, { kind: 'hit', power: 0.65, to: 'foes' }, { kind: 'condition', id: 'cinders', turns: 3, to: 'self' }),
   },
+  snuffox: {
+    knack: skill('snuffOut', 'Snuff Out', 'A 170% hit, 80% harder on a burning target. Puts the fire out, and the smoke lets you slip 35% of hits until your next turn', ['enemy', 'melee', 1], 'ember',
+      { kind: 'hit', power: 1.7, bonus: { when: 'burn', by: 0.8 } }, { kind: 'snuff', status: 'burn', gives: [{ kind: 'condition', id: 'evasion', turns: 0, to: 'self', amount: 0.35 }] }),
+    signature: grows(skill('lastLight', 'Last Light', 'A 220% hit, 70% harder on a burning target. Puts the fire out, with an 80% chance to put the target to sleep', ['enemy', 'ranged', 3], 'gloom',
+      { kind: 'hit', power: 2.2, bonus: { when: 'burn', by: 0.7 } }, { kind: 'snuff', status: 'burn', gives: [{ kind: 'status', status: 'sleep', chance: 0.8, to: 'target' }] }),
+    'Lowers its attack', { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }),
+  },
 } satisfies Record<string, Kit>;

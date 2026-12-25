@@ -1,12 +1,15 @@
 import { and, eq, lt, ne, sql } from 'drizzle-orm';
-import type { ClaimResult, GoalView, JournalView, PlayerView } from '@hollowtide/contracts';
+import type { ClaimResult, GoalView, JournalView } from '@hollowtide/contracts';
 import { findGoal, GOALS, LASTING, type Goal } from '../../content/goals.js';
+import { speciesNamed, spriteOf } from '../../content/species.js';
 import { TITLES, titleName } from '../../content/titles.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { counters, goalClaims, players } from '../../db/schema.js';
 import { grantReward } from '../../economy/ledger.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
+import { addCreature, viewOf as creatureViewOf } from '../roster/service.js';
 import { dateBefore } from './calendar.js';
+import { count } from './counters.js';
 import { dailiesOf, weekliesOf } from './rota.js';
 import { inPeriod, loadSnapshot, type Snapshot } from './snapshot.js';
 
@@ -34,11 +37,12 @@ const openGoals = (snapshot: Snapshot) => [...LASTING.filter((goal) => isOpen(go
 const earnedTitles = (snapshot: Snapshot) => GOALS.flatMap((goal) => (goal.titleReward && isClaimed(goal, snapshot) ? [goal.titleReward] : []));
 
 function goalView(goal: Goal, snapshot: Snapshot): GoalView {
-  const { id, kind, topic, title, text, target, reward, titleReward, step } = goal;
+  const { id, kind, topic, title, text, target, reward, titleReward, step, familiar } = goal;
   const state = stateOf(goal, snapshot);
   return {
     id, kind, topic, title, text, target, reward, state, step: step ?? null,
     progress: state === 'claimed' ? target : progressOf(goal, snapshot), titleReward: titleName(titleReward ?? null),
+    familiar: familiar ? { name: familiar, sprite: spriteOf(speciesNamed(familiar)) } : null,
   };
 }
 const viewOf = (snapshot: Snapshot, titleId = snapshot.titleId): JournalView => ({
@@ -58,9 +62,11 @@ export const claimGoal = (db: Db, playerId: string, goalId: string): Promise<Cla
   const period = periodOf(goal, snapshot);
   await tx.insert(goalClaims).values({ playerId, goalId, period });
   if (!(await grantReward(tx, playerId, goal.reward, 'goal', `goal:${goalId}:${period}`))) throw alreadyClaimed();
+  await count(tx, playerId, { goalsClaimed: 1 });
+  const joined = goal.familiar ? await addCreature(tx, playerId, speciesNamed(goal.familiar).id, `goal:${goalId}`) : null;
   await sweep(tx, playerId, snapshot.now);
   snapshot.claimed.add(inPeriod(goalId, period));
-  return { journal: viewOf(snapshot), balances: goal.reward };
+  return { journal: viewOf(snapshot), balances: goal.reward, familiar: joined && await creatureViewOf(tx, joined.creature) };
 });
 
 // Drops days and weeks long gone
@@ -79,7 +85,4 @@ export const setTitle = (db: Db, playerId: string, titleId: string | null): Prom
 });
 
 // Feeds the badge on the home screen
-export async function journalBadge(db: Db | Tx, playerId: string, titleId: string | null): Promise<Pick<PlayerView, 'title' | 'goalsReady'>> {
-  const snapshot = await loadSnapshot(db, playerId);
-  return { title: titleName(titleId), goalsReady: openGoals(snapshot).filter((goal) => stateOf(goal, snapshot) === 'ready').length };
-}
+export const goalsReady = (snapshot: Snapshot) => openGoals(snapshot).filter((goal) => stateOf(goal, snapshot) === 'ready').length;

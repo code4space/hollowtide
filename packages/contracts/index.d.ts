@@ -6,13 +6,19 @@ export type Tier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type Charm = 'reed' | 'shell' | 'pearl' | 'moon';
 // One for each island, spent on some evolutions
 export type Keepsake = 'bell' | 'wick' | 'glass' | 'feather' | 'drop';
-export type Resource = Charm | 'draw' | 'dust' | 'shard' | Keepsake;
+// One food for each taste
+export type Food = 'plum' | 'kelp' | 'nut' | 'root' | 'mint';
+export type Taste = 'sweet' | 'salty' | 'spicy' | 'bitter' | 'fresh';
+export type Gift = 'ribbon' | 'marble' | 'whistle' | 'pebble' | 'posy';
+export type Treat = Food | Gift;
+export type Resource = Charm | 'draw' | 'dust' | 'shard' | Keepsake | Treat;
 export type Balances = Record<Resource, number>;
 export type StatusKind = 'burn' | 'poison' | 'chill' | 'shock' | 'sleep';
 export type ConditionId =
   | 'atkUp' | 'atkDown' | 'defUp' | 'defDown' | 'spdUp' | 'spdDown'
   | 'regen' | 'thorns' | 'cinders' | 'static' | 'cloak' | 'toxin' | 'glare' | 'marked'
-  | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked';
+  | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked'
+  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped';
 export type WeatherId = 'springTide' | 'kilnHeat' | 'thunderhead' | 'overgrowth' | 'longDusk';
 export type ReactionId = 'wildfire' | 'shatter' | 'conduct' | 'flashpoint' | 'rudeAwakening';
 export type ItemId = 'brew' | 'anchor' | 'fog' | 'secondWind' | 'balm' | 'ward';
@@ -29,13 +35,13 @@ export interface Stats { hp: number; atk: number; def: number; spd: number }
 export interface SpeciesView {
   // Sprite names the folder of its artwork
   id: number; name: string; sprite: string; elements: Element[]; role: Role; tier: Tier; base: Stats;
-  weakTo: Element[]; resists: Element[];
+  weakTo: Element[]; resists: Element[]; source: SpeciesSource;
 }
 
 export type SkillSlot = 'knack' | 'element' | 'signature';
 export interface SkillView {
   id: string; name: string; description: string; rank: number; maxRank: number; slot: SkillSlot;
-  cooldown: number; target: SkillTarget; element: Element | null; signature: boolean; upgradeCost: number | null;
+  cooldown: number; target: SkillTarget; anyone?: boolean; element: Element | null; signature: boolean; upgradeCost: number | null;
   // Percent of its first strength that each rank adds
   rankBonus: number;
   // What the last form of the line adds, null when it already has it
@@ -44,7 +50,8 @@ export interface SkillView {
   unlocksAt: number | null;
 }
 export interface PassiveView { name: string; description: string }
-export type EvolutionNeedKind = 'level' | 'dust' | 'keepsake' | 'memory' | 'kinds' | 'friend' | 'island' | 'secrets' | 'tower' | 'star' | 'rank';
+export type EvolutionNeedKind =
+  | 'level' | 'dust' | 'keepsake' | 'memory' | 'kinds' | 'friend' | 'island' | 'secrets' | 'tower' | 'star' | 'rank' | 'fed' | 'bond' | 'find';
 // Text is only a hint, and the numbers are 0, until the need is known
 export interface EvolutionNeedView {
   kind: EvolutionNeedKind; text: string; known: boolean; met: boolean; progress: number; target: number;
@@ -59,13 +66,57 @@ export interface EvolutionPathView {
   changes: { stats: Stats; role: Role; knack: PassiveView; element: PassiveView; signature: PassiveView; trait: PassiveView; passive: PassiveView } | null;
 }
 
+// A befriended driftkin is a Familiar, and this is how close it feels
+export type NatureId = 'playful' | 'shy' | 'curious' | 'sleepy' | 'mischievous' | 'protective' | 'affectionate';
+export type MoodId = 'content' | 'playful' | 'sleepy' | 'hungry' | 'curious' | 'proud' | 'shaken';
+export type AffinityRank = 0 | 1 | 2 | 3 | 4 | 5;
+// Which unlocked looks it wears
+export interface Look { skin: boolean; accessory: boolean; voice: boolean }
+export interface BondBrief {
+  affinity: number; rank: AffinityRank; rankName: string;
+  // Affinity where this rank began and where the next begins
+  from: number; next: number | null;
+  nature: NatureId; mood: MoodId; look: Look;
+}
+
 export interface CreatureView {
   id: string; species: SpeciesView; level: number; exp: number; expToNext: number | null; levelCap: number;
   star: number; maxStar: number; starUpCost: number | null;
   temperament: { id: TemperamentId; name: string; up: keyof Stats | null; down: keyof Stats | null };
   stats: Stats; power: number; skills: SkillView[]; passive: PassiveView; trait: PassiveView;
-  evolutions: EvolutionPathView[]; wins: number;
+  evolutions: EvolutionPathView[]; wins: number; bond: BondBrief;
 }
+
+export type CareAct = 'pet' | 'feed' | 'play' | 'talk' | 'rest' | 'gift' | 'practise';
+export type CareOutcome = 'loved' | 'liked' | 'shy' | 'bored' | 'disliked';
+export type BondGiftKind = 'taste' | 'talk' | 'idle' | 'emote' | 'accessory' | 'scene' | 'greeting' | 'voice' | 'errand' | 'skin' | 'lore' | 'frame';
+export interface BondGift { kind: BondGiftKind; name: string; text: string }
+export interface BondStep { rank: AffinityRank; name: string; at: number; reached: boolean; gifts: BondGift[] }
+// Null until the player finds out
+export interface Tastes { food: Food | null; gift: Gift | null; loves: CareAct | null; dislikes: CareAct | null; home: string | null }
+export interface WishView { act: CareAct; hint: string; granted: boolean }
+export interface SceneView { id: string; title: string; opensAt: AffinityRank; seen: boolean; lines: StoryLine[] | null }
+// A daily one moves on once a day
+export interface ErrandView { title: string; text: string; progress: number; target: number; state: 'active' | 'ready' | 'done'; daily: boolean }
+export interface CompanionView {
+  creature: CreatureView;
+  nature: { name: string; text: string; knack: string };
+  moodText: string; says: string; tastes: Tastes;
+  // Empty until wishes open in the guide
+  wishes: WishView[]; wishesEndAt: string;
+  // Acts that already counted today
+  spent: CareAct[];
+  ladder: BondStep[]; scenes: SceneView[]; errand: ErrandView | null;
+  emote: string | null;
+}
+export interface CareBody { act: CareAct; item?: Treat }
+export interface CareResult {
+  companion: CompanionView; balances: Balances; act: CareAct; outcome: CareOutcome; text: string;
+  // Affinity it gained
+  gained: number; wish: boolean; learned: (keyof Tastes)[]; rankUp: BondStep | null;
+}
+export interface LookBody { skin?: boolean; accessory?: boolean; voice?: boolean }
+export interface SceneBody { sceneId: string }
 // Before and after, for the evolution scene
 export interface EvolveResult { creature: CreatureView; from: { species: SpeciesView; stats: Stats; power: number }; balances: Balances }
 
@@ -74,7 +125,24 @@ export interface PlayerView {
   balances: Balances; creatureCount: number; needsStarter: boolean; loadout: string[];
   record: { wins: number; losses: number };
   title: string | null; goalsReady: number; towerBest: number; storyFinished: boolean;
+  journey: JourneyView;
 }
+
+// What the guide opens, for good, one by one
+export type Feature =
+  | 'cove' | 'starter' | 'care' | 'harbour' | 'adventure' | 'encounter' | 'collection' | 'almanac' | 'journal' | 'bonds'
+  | 'arena' | 'evolution' | 'tower' | 'duels' | 'highStakes' | 'tides';
+export interface JourneyStepView {
+  id: string; at: number; of: number; title: string; task: string; tip: string;
+  // Screen where it is done
+  to: string; progress: number; target: number;
+}
+// Step is null once the guide is finished
+export interface JourneyView { step: JourneyStepView | null; open: Feature[] }
+export interface LessonView { id: string; title: string; text: string[]; feature: Feature | null; state: 'done' | 'now' | 'ahead' }
+export interface GuideView { journey: JourneyView; lessons: LessonView[]; locks: { feature: Feature; name: string; opensWith: string }[] }
+export interface LandmarkBody { landmarkId: string }
+export interface LandmarkResult extends GuideView { text: string }
 
 export interface AuthResponse { accessToken: string; player: PlayerView }
 export interface Credentials { username: string; password: string }
@@ -83,16 +151,22 @@ export interface StarterResponse { options: SpeciesView[] }
 export interface ChooseStarterBody { speciesId: number }
 
 // Every chance is a percent, 0 to 100
-export interface EncounterView { id: string; species: SpeciesView; failedThrows: number; chances: Record<Charm, number> }
+// New was never seen before, known is not in the crew
+export type Meeting = 'new' | 'known' | 'crew';
+export interface EncounterView { id: string; species: SpeciesView; epithet: string; rumour: string; meeting: Meeting; failedThrows: number; chances: Record<Charm, number> }
 export interface GachaState {
-  encounter: EncounterView | null; balances: Balances;
+  // Encounter is the first guest
+  encounter: EncounterView | null; guests: EncounterView[]; balances: Balances;
   pity: { drawsSinceRare: number; guaranteedAt: number; rareTier: Tier };
+  partySize: number;
 }
-export interface DrawBody { currentEncounterId: string | null }
-export interface ThrowBody { encounterId: string; charm: Charm }
+// A party is as many ordinary draws as its size
+export interface DrawBody { currentEncounterId: string | null; party?: boolean }
+// A throw that counts on fewer refusals than there were is turned down
+export interface ThrowBody { encounterId: string; charm: Charm; failedThrows?: number }
 export interface ThrowResult {
   caught: boolean; chance: number; creature: CreatureView | null;
-  duplicate: { starGained: boolean; shards: number } | null; state: GachaState;
+  duplicate: { starGained: boolean; shards: number; dust: number } | null; state: GachaState;
 }
 export interface OddsResponse {
   encounter: { tier: Tier; chance: number; speciesCount: number }[];
@@ -100,7 +174,10 @@ export interface OddsResponse {
   pity: { guaranteedAt: number; rareTier: Tier; bonusPerFailedThrow: number };
 }
 
-export type RosterSort = 'newest' | 'power' | 'level' | 'tier' | 'name';
+export interface VisitorView { id: string; species: SpeciesView; fate: 'joined' | 'left' | 'here'; refusals: number; cameAt: string }
+export interface VisitorsPage { visitors: VisitorView[]; tally: { tier: Tier; met: number; joined: number }[]; total: number; page: number; pageCount: number }
+
+export type RosterSort = 'newest' | 'power' | 'level' | 'tier' | 'affinity' | 'name';
 export interface RosterPage { creatures: CreatureView[]; total: number; page: number; pageCount: number }
 export interface EvolveBody { targetSpeciesId: number }
 export interface UpgradeSkillBody { skillId: string }
@@ -115,7 +192,10 @@ export type BattleAction =
 
 export interface UnitView {
   id: string; side: 0 | 1; boss: boolean; name: string; level: number; elements: Element[]; role: Role; tier: Tier;
-  sprite: string; hp: number; maxHp: number; barrier: number; guard: number; maxGuard: number;
+  sprite: string;
+  // Only for show, null for beasts and strangers
+  nature: NatureId | null; look: Look | null; rank: AffinityRank;
+  hp: number; maxHp: number; barrier: number; guard: number; maxGuard: number;
   broken: boolean; stats: Omit<Stats, 'hp'>; weakTo: Element[]; resists: Element[];
   status: { kind: StatusKind; turns: number } | null;
   conditions: { id: ConditionId; name: string; description: string; turns: number; good: boolean }[];
@@ -127,14 +207,15 @@ export interface UnitView {
     nextHit: string | null;
   };
   trait: PassiveView | null; passive: PassiveView;
-  skills: { id: string; name: string; description: string; target: SkillTarget; element: Element | null; slot: SkillSlot; signature: boolean; cooldown: number; cooldownLeft: number }[];
+  // Anyone means friend and foe may be aimed at
+  skills: { id: string; name: string; description: string; target: SkillTarget; element: Element | null; slot: SkillSlot; signature: boolean; cooldown: number; cooldownLeft: number; anyone?: boolean }[];
   items: { id: ItemId; name: string; description: string }[];
   // Hidden for the units of another player
   finisher: { name: string; description: string } | null;
   intent: { label: string; targetId: string | null; danger: 'low' | 'medium' | 'high' } | null;
 }
 
-export type DamageSource = 'hit' | 'thorns' | 'boss' | 'splash' | 'reaction' | 'fuse' | 'seed' | 'recoil' | 'counter' | 'link' | 'assist';
+export type DamageSource = 'hit' | 'thorns' | 'boss' | 'splash' | 'reaction' | 'fuse' | 'seed' | 'recoil' | 'counter' | 'link' | 'assist' | 'storm';
 // What a team can do for each other, asked before a fight
 export interface TeamBond {
   id: string; kind: 'reaction' | 'weather' | 'gain'; icon: ReactionId | WeatherId | StatusKind | 'marked'; name: string;
@@ -162,7 +243,12 @@ export type BattleEvent =
   | { t: 'damage'; unit: string; amount: number; absorbed: number; hp: number; barrier: number; effect: 'normal' | 'weak' | 'resist'; crit: boolean; source: DamageSource; by?: string }
   | { t: 'tick'; unit: string; amount: number; hp: number; kind: StatusKind; by?: string }
   | { t: 'miss'; unit: string }
-  | { t: 'heal'; unit: string; amount: number; hp: number; by?: string }
+  // Via is what passed it on
+  | { t: 'heal'; unit: string; amount: number; hp: number; by?: string; via?: 'heartstring' | 'threads' }
+  // Left is what remains, or is held
+  | { t: 'caught'; unit: string; by: string; how: 'glass' | 'threads'; amount: number; left: number }
+  // Tips over instead of fainting, and comes back up
+  | { t: 'tip'; unit: string; up: boolean; hp: number }
   | { t: 'barrier'; unit: string; amount: number; barrier: number; by?: string }
   | { t: 'guard'; unit: string; guard: number }
   | { t: 'break'; unit: string; by?: string }
@@ -193,7 +279,7 @@ export interface BossView {
 export interface UnitSummary { name: string; sprite: string; element: Element; dealt: number; taken: number; healed: number; shielded: number; knockouts: number; fainted: boolean }
 export interface BattleRewards {
   balances: Partial<Balances>; trainerExp: number;
-  creatures: { id: string; name: string; expGained: number; levelBefore: number; levelAfter: number }[];
+  creatures: { id: string; name: string; expGained: number; levelBefore: number; levelAfter: number; affinity: number; rankUp: string | null }[];
   exiled: { id: string; name: string } | null; story: StoryLine[];
   // Empty on battles from before they existed
   summary: UnitSummary[];
@@ -244,45 +330,71 @@ export interface ExpeditionView {
   id: string; islandId: string; nodeId: string | null; moves: string[]; choices: ChoiceView[]; inBattle: boolean;
   team: ExpeditionMemberView[]; wind: Wind | null; blocked: { nodeId: string; reason: string }[];
   gauge: { label: string; value: number; max: number; text: string; danger: boolean } | null;
+  knack: KnackView | null;
 }
+// What the nature of whoever walks in front does for the team
+export interface KnackView { nature: NatureId; name: string; text: string; spent: boolean; hint: string | null }
+// Knack is a line when it helped just now
+export interface AdventureResult { text: string; balances: Partial<Balances>; find: FindView | null; knack: string | null }
 export interface AdventureView { islands: IslandView[]; expedition: ExpeditionView | null }
 export interface AdventureStep {
-  adventure: AdventureView; battle: BattleStep | null; result: { text: string; balances: Partial<Balances> } | null;
+  adventure: AdventureView; battle: BattleStep | null; result: AdventureResult | null;
 }
+
+// Things with a story, kept in the journal
+export interface FindView { id: string; name: string; text: string }
+
+export type CornerId = 'shore' | 'grove' | 'cave' | 'jetty';
+export type TideId = 'lanternNight' | 'fogBell' | 'fallingStars' | 'marketDay' | 'gullRaid';
+export interface TideView { id: TideId; name: string; text: string; endsAt: string; favours: CareAct[] }
+export interface CoveSpotView { id: string; corner: CornerId; name: string; hint: string; searched: boolean }
+export interface CornerView { id: CornerId; name: string; open: boolean; opensWith: string | null }
+export interface CoveView {
+  corners: CornerView[]; spots: CoveSpotView[]; crew: CreatureView[]; finds: FindView[];
+  // Landmarks of the first morning
+  looked: string[];
+  // Null until the guide opens them
+  tide: TideView | null; swapsLeft: number; refreshesAt: string;
+}
+export interface SearchResult { cove: CoveView; text: string; balances: Partial<Balances>; find: FindView | null }
+export interface SwapBody { give: Treat; take: Treat }
 export interface StartExpeditionBody { islandId: string; campId: string | null; creatureIds: string[] }
 export interface MoveExpeditionBody { nodeId: string }
 export interface ChooseOptionBody { choiceId: string }
 
 export type GoalKind = 'story' | 'side' | 'daily' | 'weekly' | 'achievement';
-export type GoalTopic = 'combat' | 'explore' | 'collect' | 'tower';
+export type GoalTopic = 'combat' | 'explore' | 'collect' | 'tower' | 'bond';
 export interface GoalView {
   id: string; kind: GoalKind; topic: GoalTopic; title: string; text: string; progress: number; target: number;
   reward: Partial<Balances>; titleReward: string | null; state: 'active' | 'ready' | 'claimed';
+  // A Familiar that joins when this is claimed
+  familiar: { name: string; sprite: string } | null;
   // Step of a longer achievement
   step: { at: number; of: number } | null;
 }
 export interface TitleView { id: string; name: string }
 export interface JournalView { goals: GoalView[]; dailyEndsAt: string; weeklyEndsAt: string; titles: TitleView[]; titleId: string | null }
 export interface ClaimBody { goalId: string }
-export interface ClaimResult { journal: JournalView; balances: Partial<Balances> }
+export interface ClaimResult { journal: JournalView; balances: Partial<Balances>; familiar: CreatureView | null }
 export interface TitleBody { titleId: string | null }
 
 // Species stay null until first met. Family is the id of its youngest form
 export type AlmanacChapterId = Element | 'warden';
-export type FamiliarityLevel = 0 | 1 | 2 | 3 | 4;
+export type KnowledgeLevel = 0 | 1 | 2 | 3 | 4;
 export interface AlmanacEntry {
   id: number; chapter: AlmanacChapterId; family: number; state: 'unknown' | 'met' | 'befriended'; species: SpeciesView | null;
-  familiarity: FamiliarityLevel; epithet: string | null; rumour: string;
-  // False for forms that are never drawn
-  wild: boolean;
+  knowledge: KnowledgeLevel; epithet: string | null; rumour: string;
+  source: SpeciesSource;
 }
+// Branches are only reached by evolving, mission kinds only by their story
+export type SpeciesSource = 'wild' | 'branch' | 'mission' | 'warden';
 export interface AlmanacMilestone { at: number; reward: Partial<Balances>; state: 'active' | 'ready' | 'claimed' }
 export interface AlmanacView { entries: AlmanacEntry[]; befriended: number; met: number; total: number; milestones: AlmanacMilestone[] }
 export interface ClaimMilestoneBody { at: number }
 export interface MilestoneResult { almanac: AlmanacView; balances: Partial<Balances> }
 
 // Locked parts arrive as null, with how to open them in next
-export interface AlmanacSecret { hint: string; text: string | null; opensAt: FamiliarityLevel }
+export interface AlmanacSecret { hint: string; text: string | null; opensAt: KnowledgeLevel }
 export interface AlmanacBranch { id: number; from: number | null; state: AlmanacEntry['state']; species: SpeciesView | null; whisper: string | null; current: boolean }
 export interface AlmanacPage {
   entry: AlmanacEntry;
@@ -290,12 +402,14 @@ export interface AlmanacPage {
   origin: string | null; nature: string | null; gift: string | null; growth: string | null;
   note: { name: string; portrait: string; text: string } | null;
   secrets: AlmanacSecret[];
-  skills: { slot: SkillSlot; name: string; description: string; element: Element | null; target: SkillTarget; cooldown: number }[] | null;
+  skills: { slot: SkillSlot; name: string; description: string; element: Element | null; target: SkillTarget; anyone?: boolean; cooldown: number }[] | null;
   trait: PassiveView | null; passive: PassiveView | null;
   family: AlmanacBranch[];
   // Id of the one the player owns, if any
   creatureId: string | null;
-  familiarity: { level: FamiliarityLevel; name: string; next: { name: string; needs: { text: string; progress: number; target: number }[] } | null };
+  // Read by a soulbound friend. Beasts have none
+  bondPage: { hint: string; text: string | null } | null;
+  knowledge: { level: KnowledgeLevel; name: string; next: { name: string; needs: { text: string; progress: number; target: number }[] } | null };
   previous: number | null; following: number | null;
 }
 

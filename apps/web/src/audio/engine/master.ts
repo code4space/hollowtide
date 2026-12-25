@@ -61,8 +61,8 @@ function weighting(): [Biquad, Biquad] {
 
 const WEIGHTING = weighting()
 
-/** Gated loudness in LUFS, after ITU-R BS.1770. */
-export function loudness(channels: Float32Array[], windowSeconds = 0.4) {
+/** Power of overlapping windows, weighted like an ear. */
+function windows(channels: Float32Array[], windowSeconds: number) {
   const hop = Math.round((windowSeconds / 4) * RATE)
   const count = Math.floor(channels[0]!.length / hop)
   const hops = new Array<number>(count).fill(0)
@@ -85,13 +85,27 @@ export function loudness(channels: Float32Array[], windowSeconds = 0.4) {
       hops[block]! += sum / hop
     }
   }
-  if (hops.length < 4) return toLoudness(hops.reduce((sum, value) => sum + value, 0) / Math.max(1, hops.length))
-  const blocks = hops.slice(3).map((_, i) => (hops[i]! + hops[i + 1]! + hops[i + 2]! + hops[i + 3]!) / 4)
+  if (hops.length < 4) return [hops.reduce((sum, value) => sum + value, 0) / Math.max(1, hops.length)]
+  return hops.slice(3).map((_, i) => (hops[i]! + hops[i + 1]! + hops[i + 2]! + hops[i + 3]!) / 4)
+}
+
+const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
+
+/** Gated loudness in LUFS, after ITU-R BS.1770. */
+export const loudness = (channels: Float32Array[]) => gated(windows(channels, 0.4))
+
+function gated(blocks: number[]) {
+  if (blocks.length === 1) return toLoudness(blocks[0]!)
   const open = blocks.filter((power) => toLoudness(power) > -70)
   if (!open.length) return -Infinity
-  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
   const gate = toLoudness(mean(open)) - 10
   return toLoudness(mean(open.filter((power) => toLoudness(power) > gate)))
+}
+
+/** Loudness of a short sound, halfway between all of it and its loudest moment. */
+export function shortLoudness(samples: Float32Array) {
+  const blocks = windows([samples], 0.1)
+  return (gated(blocks) + toLoudness(Math.max(...blocks))) / 2
 }
 
 const toLoudness = (power: number) => (power > 0 ? -0.691 + 10 * Math.log10(power) : -Infinity)

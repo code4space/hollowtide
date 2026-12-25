@@ -155,4 +155,70 @@ export const BLOOM: Record<string, Lore> = {
     ],
     note: { by: 'nettie', text: 'I told it about the lamps. I told it twice, to be sure. It was kind enough to look surprised.' },
   },
+  trumpetal: {
+    epithet: 'Everybody Gets a Fanfare',
+    size: '1.0 m, 95 kg',
+    diet: 'Buns, clover, hay with the flowers in',
+    habitat: 'The head of the pier at Drybell Landing, where people arrive. It has tried other places. In the Oil Shed on Lanternmire it waited for nine days, and played in one mop.',
+    rumour: 'At Drybell Landing there is a fanfare for everyone who steps off the ferry. Some people have gone back and got off again.',
+    origin: 'It was born in the Drowned Orchard, where nothing happens, with a flower on the end of its nose. One morning an apple fell off a tree. It seemed to the calf that somebody ought to say so. It did, and a second apple came down to see what that was. It has been announcing things ever since.',
+    nature: 'It plays everybody in, one at a time, and will not start on the next until the last has been properly looked at. A Warden gets the same tune as a whelk. Slip in by the back way, and it follows you round the house and does it in a whisper.',
+    gift: 'It blows, and whoever is next is suddenly on their way, chin up, a good deal sooner than they had planned. Nobody can dawdle to a fanfare. There is a slow tune as well, for sore feet. By the second time through, people have forgotten which foot it was.',
+    growth: 'It is proud of everybody it plays through a door, and all that pride has to go somewhere. In the end it comes out over the brow, in brass. After that you should keep your windows open, or they will be opened.',
+    secrets: [
+      {
+        hint: 'It plays when there is nobody there.',
+        text: 'One evening the ferry came in empty, and it played all the same. Perrin explained that there was nobody on board. It looked at Perrin, went back to the beginning, and played the whole thing again, slower, with the twiddle at the end. Perrin took a very long time over the ropes that night.',
+      },
+      {
+        hint: 'There is one fanfare it has never used.',
+        text: 'It makes up a new one for each arrival, on the spot. One has been ready for years, though. It is very long, because it is for forty ships that went out past the last lamp. On calm nights the calf stands at the end of the pier and hums it, low, so as not to get anybody\'s hopes up.',
+      },
+    ],
+    note: { by: 'orla', text: 'I was played in. I had only stepped out to read a dial. I went out and read it again.' },
+  },
+  elephanfare: {
+    epithet: 'A Parade, for No Reason',
+    size: '3.2 m, 2800 kg',
+    diet: 'Buns by the tray, and the bunting',
+    habitat: 'Whichever street is longest. It has been along Drybell Landing twice today, because the first time went so well. Follow the petals.',
+    rumour: 'Something is coming down Furnace Row. You will hear it before you see it, and by then you will be in it.',
+    origin: 'It was no sort of day. It had rained, the bread was late, and two neighbours were not speaking. Then something enormous came round the corner with a brass section over its eyes, playing all of it. People ran out to complain. It is very hard to complain in step. By the harbour there were sixty of them.',
+    nature: 'It has petals for ears and is a little deaf, so it takes everything for a yes. It stops for small dogs, and for snails. If somebody on a doorstep is pretending to sweep, it holds out its trunk and waits, and in the end they always give up the broom.',
+    gift: 'One blast, and the next in line is off before the other side has worked out where the music is. It hands you your turn as if it had been saving it for you. By the second verse people are less hurt than they had thought.',
+    growth: 'It was one calf with one trumpet once, seeing people in at a door, and it never got over how pleased they looked. So it grew more trumpets, and did away with the door. It wants nothing now, unless somebody has a longer street.',
+    secrets: [
+      {
+        hint: 'Notice where the parade stops.',
+        text: 'It always ends under the same sort of window: high up, shut, with the curtain drawn. It plays one verse there, very softly for an elephant, and waits. Sometimes the curtain moves. Then it plays the second verse and goes home. People say that these parades have no reason. It has never corrected them.',
+      },
+      {
+        hint: 'One march breaks off in the middle.',
+        text: 'It was halfway along the harbour wall when the tide stopped. It put its trunk down in the middle of a bar, and sixty people stood there and listened to the water not coming in. It has never gone on from that bar. If you hum the tune on Drybell, everybody stops at the same place.',
+      },
+    ],
+    note: { by: 'tobin', text: 'I was only sweeping. I would like that written down. I was sweeping, and then I was on the tuba.' },
+  },
+  glasshush: {
+    epithet: 'It Is About to Snow',
+    size: '1.3 m, 210 kg',
+    diet: 'Lettuce, frost, one violet a week',
+    habitat: 'The path to the Frost Shelf on the Vane Stacks, going up. It was going up last year as well. Please do not lean a ladder against it.',
+    rumour: 'On the path to the Frost Shelf there is a garden under glass. It is a yard further on than it was on Monday.',
+    origin: 'Some people say that Tobin blew the globe. Tobin says that he would remember. Others say that a winter once came to a garden and did not have the heart. It stopped just above the flowers, holding its breath, and a passing snail offered to carry them both until they had decided. They are still deciding.',
+    nature: 'It goes so slowly that nothing in there has ever been shaken. There is a bench, a tree, a gate, and one full cloud. It will wait an hour to let an ant go first. If anybody runs, it shuts its eyes until the running is over.',
+    gift: 'It puts the glass between you and the trouble. The first blow leaves a line as fine as a hair, and the second leaves a star. It winces, and does not budge. You may get through, if you must. Then the snow gets out, years of it, all at once.',
+    growth: 'In the globe it is always the moment just before something, and it has got used to living there. People who look in for long enough find that their shoulders have come down. It has been asked to go faster. It has tried going slower.',
+    secrets: [
+      {
+        hint: 'By morning the cracks have gone.',
+        text: 'They are mended overnight, from inside. Put your eye to the glass at about four in the morning, and you can see somebody no bigger than a grain of rice going along the line with a ladder and a pot. The snail has no idea. It wakes up whole, is pleased, and puts it down to a good night.',
+      },
+      {
+        hint: 'One flake has already left the cloud.',
+        text: 'It came loose on the morning when the tide stopped, and it has been falling ever since, turning over and over, about a finger\'s width a day. It is going to land on the bench. The snail has been walking even more carefully than usual. It would like to be looking when it happens.',
+      },
+    ],
+    note: { by: 'perrin', text: 'We raced to the end of the pier. I let it win. It took all summer.' },
+  },
 };

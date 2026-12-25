@@ -22,6 +22,7 @@ Server berjalan di `http://localhost:3101`. Data lokal tersimpan di folder `.dat
 | `npm run build` | Build production ke `dist` |
 | `npm run seed -- demo long-enough-1 30 2` | Buat pemain demo: semua makhluk di sekitar level 30, dua pulau sudah selesai |
 | `npm run seed -- scenes` | Pemain siap pakai untuk melihat evolusi dan Almanac: `evolver`, `seeker`, `reader`, `newcomer` |
+| `npm run skip-guide -- demo` | Selesaikan panduan untuk satu pemain. `npm run skip-guide -- demo wishes` berhenti tepat sebelum langkah itu |
 | `npm run bots -- 4 60` | Empat bot memainkan seluruh game (60 battle per bot) di database sementara, lalu melaporkan keseimbangan dan kebocoran data |
 | `npm run sim` | Simulasi keseimbangan battle arena |
 | `npm run sim -- growth` | Arena untuk tim yang bintang dan skill-nya sudah naik |

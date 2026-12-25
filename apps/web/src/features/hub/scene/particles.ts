@@ -1,25 +1,9 @@
-import type { Mark } from '../crew/habits'
 import type { Ctx } from './canvas'
 import { css, type Light } from './light'
-import type { Random } from './random'
+import type { Random } from '../../../life/random'
+import { drawSign, type Sign } from '../../../life/signs'
 
-const GLYPHS = {
-  heart: ['.x.x.', 'xoxxx', 'xxxxx', '.xxx.', '..x..'],
-  note: ['..xx.', '..x.x', '..x..', 'xxx..', 'xxx..'],
-  spark: ['..x..', '..o..', 'xoooX', '..o..', '..x..'],
-  gleam: ['..x..', '..x..', 'xxoxx', '..x..', '..x..'],
-  leaf: ['..xx', '.xox', 'xox.', 'xx..'],
-  snow: ['x.x.x', '.xxx.', 'xxoxx', '.xxx.', 'x.x.x'],
-  drop: ['.x.', 'xox', 'xxx', '.x.'],
-  sleep: ['xxxx', '..x.', '.x..', 'xxxx'],
-} as const
-const INKS: Record<string, readonly [string, string]> = {
-  heart: ['#e8576a', '#ffc2c0'], note: ['#fff1c9', '#fff1c9'], spark: ['#ff9d3c', '#fff0a8'], gleam: ['#ffe07a', '#ffffff'],
-  leaf: ['#4f9a5a', '#a9dc7c'], snow: ['#cdeefa', '#ffffff'], drop: ['#5fb7d8', '#dff6ff'], sleep: ['#e6ecff', '#e6ecff'], puff: ['#e9d8ee', '#ffffff'],
-}
-const OUTLINE = '#2a2148'
-
-interface Bit { kind: Mark | 'smoke' | 'ember' | 'chip'; x: number; y: number; vx: number; vy: number; pull: number; age: number; life: number; size: number; beat: number }
+interface Bit { kind: Sign | 'smoke' | 'ember' | 'chip'; x: number; y: number; vx: number; vy: number; pull: number; age: number; life: number; size: number; beat: number }
 
 const LIMIT = 160
 
@@ -49,7 +33,7 @@ export class Particles {
     for (let i = 0; i < count; i++) this.add({ kind: 'chip', x, y, vx: (this.random() - 0.5) * 44, vy: -26 - this.random() * 24, pull: 110, life: 0.55, size: 1 })
   }
 
-  mark(kind: Mark, x: number, y: number) {
+  mark(kind: Sign, x: number, y: number) {
     if (kind === 'steam') return this.puffOf(x, y, 2)
     const calm = kind === 'sleep' || kind === 'note'
     this.add({ kind, x: x + (this.random() - 0.5) * 12, y, vx: calm ? 4 : (this.random() - 0.5) * 6, vy: calm ? -8 : -13, pull: calm ? 0 : 3, life: calm ? 2.6 : 1.9, size: 1 })
@@ -81,7 +65,7 @@ export class Particles {
       else if (bit.kind === 'ember') dot(ctx, x, y, share < 0.5 ? '#ffd76a' : '#ff7a35')
       else if (bit.kind === 'chip') dot(ctx, x, y, '#dff6ff')
       else if (bit.kind === 'puff') this.cloudlet(ctx, x, y, 2 + Math.round(share * 2), share)
-      else if (share < 0.8 || Math.floor(bit.age * 12) % 2) glyph(ctx, bit.kind as keyof typeof GLYPHS, x, y)
+      else if (share < 0.8 || Math.floor(bit.age * 12) % 2) drawSign(ctx, bit.kind as Parameters<typeof drawSign>[1], x, y)
     }
     ctx.globalAlpha = 1
   }
@@ -98,16 +82,4 @@ export class Particles {
 function dot(ctx: Ctx, x: number, y: number, color: string) {
   ctx.fillStyle = color
   ctx.fillRect(x, y, 1, 1)
-}
-
-function glyph(ctx: Ctx, kind: keyof typeof GLYPHS, x: number, y: number) {
-  const rows = GLYPHS[kind]
-  const [ink, bright] = INKS[kind]!
-  const paint = (color: string | null, dx: number, dy: number) => rows.forEach((row, r) => [...row].forEach((letter, c) => {
-    if (letter === '.') return
-    ctx.fillStyle = color ?? (letter === 'o' ? bright : ink)
-    ctx.fillRect(x + c + dx, y + r + dy, 1, 1)
-  }))
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) paint(OUTLINE, dx, dy)
-  paint(null, 0, 0)
 }

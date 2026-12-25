@@ -1,7 +1,8 @@
 import type { BoonView, ExpeditionMemberView } from '@hollowtide/contracts'
 import { useGetCreatureQuery } from '../../api/endpoints'
 import { spireArt } from '../../lib/art'
-import { CreatureSprite } from '../../ui/CreatureSprite'
+import { Familiar } from '../../life/Familiar'
+import { whoIs } from '../../life/who'
 import { tintOf } from './look'
 
 const MOST_LIGHTS = 9
@@ -13,22 +14,29 @@ const Lights = ({ boons }: { boons: BoonView[] }) => (
   </span>
 )
 
+const TIRED = 30
+
+function Climber({ creatureId, sprite, health }: ExpeditionMemberView) {
+  const { data } = useGetCreatureQuery(creatureId)
+  return (
+    <span data-fainted={health === 0}>
+      <Familiar form={sprite} seed={creatureId} {...(data && whoIs(data))} className="creature-sprite" hold={health === 0 ? 'fallen' : health < TIRED ? 'pant' : null} scene={{ place: 'standing' }} />
+    </span>
+  )
+}
+
 export const Climbers = ({ team, boons }: { team: ExpeditionMemberView[]; boons: BoonView[] }) => (
   <>
     {boons.length > 0 && <Lights boons={boons} />}
     <span className="climbers">
-      {team.map(({ creatureId, sprite, health }) => (
-        <span key={creatureId} data-fainted={health === 0}>
-          <CreatureSprite sprite={sprite} view="front" pose={health === 0 ? 'hurt' : 'idle'} />
-        </span>
-      ))}
+      {team.map((member) => <Climber key={member.creatureId} {...member} />)}
     </span>
   </>
 )
 
 function Volunteer({ id }: { id: string }) {
   const { data } = useGetCreatureQuery(id)
-  return <span>{data && <CreatureSprite sprite={data.species.sprite} view="front" />}</span>
+  return <span>{data && <Familiar form={data.species.sprite} {...whoIs(data)} className="creature-sprite" scene={{ place: 'player' }} />}</span>
 }
 
 // Ready to go, or Moth when nobody came

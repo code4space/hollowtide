@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { TeamView } from '@hollowtide/contracts'
 import { creature, mockApi, player, signedInHandlers } from '../../../test/fixtures'
@@ -22,6 +22,19 @@ function prepare(team: TeamView | null, loadout = ['c1', 'c2']) {
   renderApp('/prepare')
   return asked
 }
+
+it('never lets a promised Familiar be the wager', async () => {
+  prepare(null)
+  const pact = { ...creature, id: 'c2', species: { ...creature.species, name: 'Pact', source: 'mission' as const } }
+  mockApi({
+    ...signedInHandlers, 'GET player': () => ({ body: { ...player, loadout: ['c1', 'c2'] } }), 'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: { ...player, loadout: ['c1', 'c2'] } } }),
+    'GET roster': () => page, 'GET roster/c2': () => ({ body: pact }),
+  })
+  fireEvent.click(await screen.findByRole('radio', { name: /High Stakes/ }))
+  expect((await screen.findByTestId('promised-c2')).textContent).toContain('never a wager')
+  expect(screen.getByTestId('wager-c1')).toBeTruthy()
+  expect(screen.queryByTestId('wager-c2')).toBeNull()
+})
 
 describe('what a team does together', () => {
   it('shows the bonuses and bonds the server found for this team', async () => {

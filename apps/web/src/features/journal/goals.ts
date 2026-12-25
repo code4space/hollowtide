@@ -1,6 +1,6 @@
 import type { Balances, GoalKind, GoalTopic, GoalView, Resource } from '@hollowtide/contracts'
 
-export type PageId = 'story' | 'side' | 'errands' | 'achievement'
+export type PageId = 'story' | 'side' | 'errands' | 'achievement' | 'lessons'
 interface Page { id: PageId; kinds: readonly GoalKind[]; label: string; empty: string }
 
 export const PAGES: readonly Page[] = [
@@ -8,8 +8,10 @@ export const PAGES: readonly Page[] = [
   { id: 'side', kinds: ['side'], label: 'Requests', empty: 'Nothing pinned on the harbour board. Oddment will call when something turns up.' },
   { id: 'errands', kinds: ['daily', 'weekly'], label: 'Errands', empty: 'No errands today. Come back after the reset.' },
   { id: 'achievement', kinds: ['achievement'], label: 'Stamps', empty: 'Nothing here yet. Go and be remarkable.' },
+  // Perrin's page holds no goals
+  { id: 'lessons', kinds: [], label: 'Lessons', empty: '' },
 ]
-export const TOPICS: Record<GoalTopic, string> = { combat: 'Combat', explore: 'Explore', collect: 'Collect', tower: 'Tower' }
+export const TOPICS: Record<GoalTopic, string> = { combat: 'Combat', explore: 'Explore', collect: 'Collect', tower: 'Tower', bond: 'Bond' }
 
 const holds = ({ id, kinds }: Page, name: string | null) => id === name || kinds.some((kind) => kind === name)
 // Links name a page or a kind

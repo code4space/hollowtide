@@ -155,4 +155,48 @@ export const FROST: Record<string, Lore> = {
     ],
     note: { by: 'isolde', text: 'It stared at me for an hour. I stared back. We are friends now, or else we are not.' },
   },
+  floeling: {
+    epithet: 'This Is My Ice',
+    size: '0.5 m, 7 kg',
+    diet: 'Herring, head first. Snow for afters',
+    habitat: 'The sand beyond the Dry Harbour on the Standing Sea, behind a piece of ice, pushing. If there is any shade it stops, and lets the ice have it.',
+    rumour: 'At the Dry Harbour there is a track across the sand, as if somebody had pushed a table a very long way.',
+    origin: 'Every chick is given one piece of ice and told to look after it. When the water stopped, the others climbed down on to the sand and walked. One of them would not. It had been told not to leave its ice. So it got off, very carefully, put one foot against the edge, and began to push.',
+    nature: 'Nobody steps on the ice without asking. Ask, and it walks all the way round you, looks at your boots, and thinks. Then it sweeps a space exactly as big as you are. When you get off it thanks you for coming, and checks the corners.',
+    gift: 'It takes its shelter with it wherever it goes, and then it gives it away. It sees a friend with nothing to stand behind, and there is a short struggle. Then the ice is in front of you, and the chick is out in the open with its chest stuck out.',
+    growth: 'The ice ought to be getting smaller, after all that sand. But everybody who was ever let on has left it a little wider than before, and the same goes for the chick. In the end there is room on it to stand up straight.',
+    secrets: [
+      {
+        hint: 'There is a light in the middle of the ice.',
+        text: 'It is a star. It was overhead on the night when the water froze, and it got in. Every evening the chick lies down on its front with one eye to the ice, to see that it is still there. If it trusts you, you may look as well. You have to take off your hat.',
+      },
+      {
+        hint: 'It leaves a fish at every stop.',
+        text: 'It puts it on a flat stone, where anybody could find it, in case the others come by this way. In the morning the fish is always gone. The gulls could tell it something about that, and not one of them has had the nerve. The others cannot be far, it thinks, and pushes a bit faster.',
+      },
+    ],
+    note: { by: 'perrin', text: 'I offered to carry the ice. It said yes, if I promised to walk slowly. It checked. Twice.' },
+  },
+  floemperor: {
+    epithet: 'Do Come Aboard',
+    size: '2.0 m, 130 kg',
+    diet: 'Whole cod, swallowed with great dignity',
+    habitat: 'The open sand between the ships of the Upright Fleet on the Standing Sea, at a walk. If somebody has a long way to go, as far as the Frost Shelf on the Vane Stacks.',
+    rumour: 'At night something tall goes by among the ships of the Upright Fleet, and behind it a great many small feet that never touch the sand.',
+    origin: 'By then there were others on the ice. A gull with a bad wing had asked, then a leveret, two crabs, and a man who had lost his boat and would rather not go into it. The Floeling pushed. One evening the whole lot went easily, and it noticed that it was looking at everybody from above.',
+    nature: 'It is tall and grave, and stands as if somebody had ironed it. The cloak is all icicles, and rings a little when it bows. It no longer says "mine". It says "mind the step", and waits, with one flipper out, until you have both feet on.',
+    gift: 'There is always shelter behind it. When yours is in pieces, it takes off its own and puts it round your shoulders, and it does this while it is being hit. Anyone who comes too near goes home shivering. It does not strike back so much as lean.',
+    growth: 'It had lent out its ice so often that nobody could have said whose it was, and after that it no longer had to be small enough to fit. It has thought about becoming an island. There are five already, and they are hard to steer.',
+    secrets: [
+      {
+        hint: 'It always counts one short.',
+        text: 'When everybody is on the ice it counts them out loud, slowly, and stops one short of the number. Then it looks up, and waits. After a while somebody comes out from behind a ship, who had not liked to ask. It has done this every night so far, and there has always been one.',
+      },
+      {
+        hint: 'It found a flat stone with a fish on it.',
+        text: 'It was far out, past the last ship, on a stone that anybody might have found. The fish was fresh, and it had not put it there itself. It stood next to that stone the whole night long, with its cloak spread as wide as it goes. Nobody came. In the morning it took the fish, and left two.',
+      },
+    ],
+    note: { by: 'isolde', text: 'It offered me its arm. I said that I could manage. It said that it could not, and would I help.' },
+  },
 };

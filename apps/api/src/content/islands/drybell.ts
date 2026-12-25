@@ -126,7 +126,7 @@ export const DRYBELL: Island = {
         tell('Far off the cay, a single wave rises, and does not break.'),
       ],
       fight: {
-        grade: 'boss', level: 9, strength: 0.96, guard: 3, skillRank: 2, foes: [{ species: 'Tollgrim' }, { species: 'Cairnlet' }, { species: 'Dewmote' }],
+        grade: 'boss', level: 9, strength: 1, guard: 3, skillRank: 2, foes: [{ species: 'Tollgrim' }, { species: 'Cairnlet' }, { species: 'Dewmote' }],
         boss: { rule: 'tollingBell', bulk: 0.78, guard: 5 },
       },
       first: { draw: 5, moon: 1, pearl: 3, dust: 60, shard: 20 }, repeat: { dust: 25, shard: 2 },

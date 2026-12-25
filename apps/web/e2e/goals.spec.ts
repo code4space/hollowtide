@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { joinWithStarter, playToTheEnd, throwUntilCaught } from './game'
+import { joinWithStarter, playToTheEnd, searchGlade, throwUntilCaught } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -12,12 +12,12 @@ test('befriending fills the almanac, and the journal pays once', async ({ page }
   await joinWithStarter(page)
   await page.goto('/encounter')
   for (let caught = 0; caught < 5; caught++) {
-    await page.getByTestId('draw-next').click()
+    await searchGlade(page)
     await throwUntilCaught(page)
   }
 
   await page.goto('/almanac')
-  await expect(page.getByTestId('almanac-count')).toContainText(/^[1-9]\d* of 70 befriended/)
+  await expect(page.getByTestId('almanac-count')).toContainText(/^[1-9]\d* of 90 befriended/)
 
   await page.goto('/journal')
   await page.getByTestId('tab-achievement').click()
@@ -35,7 +35,7 @@ test('the almanac is read by keyboard, page by page', async ({ page }) => {
   await joinWithStarter(page)
   await page.getByTestId('hub-almanac').focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByTestId('almanac-count')).toContainText('1 of 70 befriended')
+  await expect(page.getByTestId('almanac-count')).toContainText('1 of 90 befriended')
 
   await page.getByTestId('almanac-contents').focus()
   await page.keyboard.press('ArrowRight')

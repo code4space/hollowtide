@@ -21,14 +21,14 @@ const isChapter = (id: string): id is AlmanacChapterId => CHAPTERS.some((chapter
 export const chapterOf = (id: AlmanacChapterId) => CHAPTERS.find((chapter) => chapter.id === id)!
 export const chapterIcon = (id: AlmanacChapterId) => (id === 'warden' ? nodeIcon('warden') : elementIcon(id))
 
-// The four steps of familiarity
+// The four steps of knowledge
 export const STEPS = ['Sighted', 'Befriended', 'Trusted', 'Kindred'] as const
 
 // Forms nobody draws have no place until they are known
-export const isHidden = ({ wild, state }: AlmanacEntry) => !wild && state === 'unknown'
-export const isKindred = ({ familiarity }: AlmanacEntry) => familiarity === 4
+export const isHidden = ({ source, state }: AlmanacEntry) => source === 'branch' && state === 'unknown'
+export const isKindred = ({ knowledge }: AlmanacEntry) => knowledge === 4
 // Wardens cannot be befriended, a second meeting colours them
-export const isInColour = ({ state, chapter, familiarity }: AlmanacEntry) => state === 'befriended' || (chapter === 'warden' && familiarity > 1)
+export const isInColour = ({ state, chapter, knowledge }: AlmanacEntry) => state === 'befriended' || (chapter === 'warden' && knowledge > 1)
 
 export interface Family { id: number; members: AlmanacEntry[]; torn: AlmanacEntry | null }
 

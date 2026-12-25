@@ -26,7 +26,7 @@ const Rank = ({ rank, max }: { rank: number; max: number }) => (
 const rests = (turns: number) => (turns === 0 ? 'Ready every turn' : `Rests ${turns} ${turns === 1 ? 'turn' : 'turns'}`)
 
 export function AbilityCard({ skill, dust, busy, raised, onRaise }: Props) {
-  const { id, name, slot, element, description, cooldown, target, rank, maxRank, rankBonus, unlocksAt, grows, upgradeCost } = skill
+  const { id, name, slot, element, description, cooldown, target, anyone, rank, maxRank, rankBonus, unlocksAt, grows, upgradeCost } = skill
   const short = upgradeCost !== null && dust !== undefined && dust < upgradeCost
   return (
     <li className="roost-ability" data-locked={unlocksAt !== null} data-raised={raised} data-slot={slot}>
@@ -36,7 +36,7 @@ export function AbilityCard({ skill, dust, busy, raised, onRaise }: Props) {
         <Rank rank={rank} max={maxRank} />
       </div>
       <p>{description}.</p>
-      <p className="roost-ability-facts">{unlocksAt !== null ? `Wakes at level ${unlocksAt}` : `${rests(cooldown)}, for ${TARGETS[target]}`}</p>
+      <p className="roost-ability-facts">{unlocksAt !== null ? `Wakes at level ${unlocksAt}` : `${rests(cooldown)}, for ${anyone ? 'anyone on the field' : TARGETS[target]}`}</p>
       {grows && <p className="roost-ability-grown"><Icon src={uiIcon('turn')} /><span><strong>Once it has grown:</strong> {grows.charAt(0).toLowerCase() + grows.slice(1)}.</span></p>}
       {upgradeCost !== null && (
         <div className="roost-ability-next">

@@ -56,12 +56,12 @@ function Waiting({ id }: { id: string }) {
 }
 
 // The team that would set out
-export const WaitingBar = ({ loadout }: { loadout: string[] }) => (
+export const WaitingBar = ({ loadout, teamPage }: { loadout: string[]; teamPage: string | null }) => (
   <section className="pixel night travel-bar" aria-label="Current team">
     <ul>
       {loadout.map((id) => <Waiting key={id} id={id} />)}
       {Array.from({ length: TEAM_SIZE - loadout.length }, (_, i) => <li key={i} className="seat" data-empty="true">Free spot</li>)}
     </ul>
-    <Link className="btn btn-dark" to="/prepare" data-testid="hub-edit-team">Change team</Link>
+    {teamPage && <Link className="btn btn-dark" to={teamPage} data-testid="hub-edit-team">Change team</Link>}
   </section>
 )

@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { CreatureView } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
+import { useVoices } from '../../../audio/useVoices'
 import { CreatureSprite } from '../../../ui/CreatureSprite'
 import { habitOf } from '../crew/habits'
 import type { CrewPlace } from '../crew/useCrew'
-import { voiceOf } from '../crew/voices'
+import { whoIs } from '../../../life/who'
+import type { Member } from '../crew/live'
 import type { Spare, Stage } from '../scene/stage'
 import { useWorldTime } from '../scene/useStage'
 import './crew.css'
@@ -14,23 +16,22 @@ import './crew.css'
 const [REACH_X, REACH_Y] = [68, 78]
 const [TAG_HALF, TAG_HIGH] = [104, 98]
 
-interface Props { stage: Stage | null; failed: boolean; crew: CrewPlace[]; empty: number }
+interface Props { stage: Stage | null; failed: boolean; crew: CrewPlace[]; empty: number; spareTo: string }
 
-export function CrewLayer({ stage, failed, crew, empty }: Props) {
+export function CrewLayer({ stage, failed, crew, empty, spareTo }: Props) {
   const spots = useRef(new Map<string, HTMLElement>())
   const [doing, setDoing] = useState<Record<string, string>>({})
   const [spares, setSpares] = useState<readonly Spare[]>([])
   const [chosen, setChosen] = useState<string | null>(null)
   const here = crew.flatMap(({ creature }) => (creature ? [creature] : []))
-  const wanted = here.map(({ id, species, temperament }) => `${id}:${species.sprite}:${temperament?.id ?? 'even'}`).join(' ')
+  useVoices(here.map(({ species, bond }) => ({ form: species.sprite, own: bond.look.voice })))
+  // As text, so only real news counts
+  const wanted = JSON.stringify(here.map((creature): Member => ({ id: creature.id, sprite: creature.species.sprite, habit: habitOf(creature.species.sprite, creature.temperament.id), who: whoIs(creature) })))
   const ready = here.length === crew.filter(({ lost }) => !lost).length
 
   useEffect(() => {
     if (!stage || !ready) return
-    void stage.invite(wanted.split(' ').filter(Boolean).map((pair) => {
-      const [id, sprite, temperament] = pair.split(':') as [string, string, string]
-      return { id, sprite, habit: habitOf(sprite, temperament) }
-    }), empty)
+    void stage.invite(JSON.parse(wanted) as Member[], empty)
   }, [stage, ready, wanted, empty])
 
   const follow = useCallback((now: Stage) => {
@@ -51,9 +52,7 @@ export function CrewLayer({ stage, failed, crew, empty }: Props) {
   }, [])
   useWorldTime(stage, follow)
 
-  const pet = ({ id, species }: CreatureView) => {
-    const [sound, pitch] = voiceOf(habitOf(species.sprite).pet.gives)
-    audio.play(sound, { pitch })
+  const pet = ({ id }: CreatureView) => {
     stage?.pet(id)
     setChosen(id)
   }
@@ -87,12 +86,12 @@ export function CrewLayer({ stage, failed, crew, empty }: Props) {
           )
         })}
         {failed && Array.from({ length: empty }, (_, index) => (
-          <li key={index}><Link className="spare-spot" to="/prepare" aria-label="Empty place in your team">Free spot</Link></li>
+          <li key={index}><Link className="spare-spot" to={spareTo} aria-label="Empty place in your team">Free spot</Link></li>
         ))}
       </ul>
       {spares.map(({ id, x, y }) => {
         const [left, top] = stage!.toPage(x, y)
-        return <Link key={id} className="spare-spot" to="/prepare" aria-label="Empty place in your team" style={{ left, top }}>Free spot</Link>
+        return <Link key={id} className="spare-spot" to={spareTo} aria-label="Empty place in your team" style={{ left, top }}>Free spot</Link>
       })}
       {crew.some(({ lost }) => lost) && (
         <button type="button" className="btn btn-dark crew-lost" onClick={() => crew.forEach(({ lost }) => lost?.())}>Lost from sight. Look again</button>

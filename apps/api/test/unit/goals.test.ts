@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_CHARM_CHANCE, WIN_REWARDS } from '../../src/content/economy.js';
 import { DAILY, DAILY_EASY, WEEKLY, WEEKLY_BIG } from '../../src/content/goals/rotating.js';
+import { MISSIONS } from '../../src/content/goals/missions.js';
 import { LADDERS } from '../../src/content/goals/ladders.js';
 import { SIDE } from '../../src/content/goals/side.js';
 import { STORY } from '../../src/content/goals/story.js';
 import { findGoal, GOALS, LASTING, type Facts, type Goal } from '../../src/content/goals.js';
+import { LANDMARKS } from '../../src/content/cove.js';
 import { ISLANDS } from '../../src/content/islands.js';
 import { SPECIES } from '../../src/content/species.js';
 import { TITLES, titleName } from '../../src/content/titles.js';
@@ -78,10 +80,11 @@ describe('the catalogue', () => {
 
 describe('what can be reached', () => {
   const everything: Facts = {
-    kin: SPECIES, owned: SPECIES, met: new Set(SPECIES.map(({ id }) => id)), familiarity: () => 4, topLevel: 150, topStar: 5, topSignature: 5, towerBest: 100, secrets: ISLANDS.flatMap(({ nodes }) => nodes).filter(({ hidden }) => hidden).length,
+    kin: SPECIES, owned: SPECIES, met: new Set(SPECIES.map(({ id }) => id)), knowledge: () => 4, topLevel: 150, topStar: 5, topSignature: 5, towerBest: 100, secrets: ISLANDS.flatMap(({ nodes }) => nodes).filter(({ hidden }) => hidden).length,
     places: (id) => ISLANDS.find((island) => island.id === id)?.nodes.length ?? 0,
     camps: (id) => ISLANDS.find((island) => island.id === id)?.nodes.filter(({ kind }) => kind === 'camp').length ?? 0,
     finished: (id) => ISLANDS.some((island) => island.id === id),
+    tally: () => Infinity, cared: () => Infinity, landmarks: Object.keys(LANDMARKS), found: () => true, bonds: () => SPECIES.length,
   };
   const byFacts = LASTING.filter(({ measure }) => typeof measure === 'function');
   const reached = ({ measure, target }: Goal) => typeof measure === 'function' && measure(everything) >= target;
@@ -128,7 +131,7 @@ describe('the board', () => {
 
 describe('the economy', () => {
   // A rough price, only to compare rewards
-  const WORTH: Record<Resource, number> = { draw: 4, reed: 1, shell: 2, pearl: 4, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20 };
+  const WORTH: Record<Resource, number> = { draw: 4, reed: 1, shell: 2, pearl: 4, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20, plum: 1, kelp: 1, nut: 1, root: 1, mint: 1, ribbon: 2, marble: 2, whistle: 2, pebble: 2, posy: 2 };
   const worth = (amounts: Amounts) => (Object.entries(amounts) as [Resource, number][]).reduce((sum, [resource, amount]) => sum + WORTH[resource] * amount, 0);
   const inWins = (...goals: Goal[]) => goals.reduce((sum, { reward }) => sum + worth(reward), 0) / worth(WIN_REWARDS.normal);
   const between = (goals: Goal[], low: number, high: number) => {
@@ -147,6 +150,7 @@ describe('the economy', () => {
   it('pays side and story missions inside their range, more for later chapters', () => {
     between(SIDE, 1.25, 2.5);
     between(STORY, 2.8, 6);
+    between(MISSIONS, 1.8, 7);
     const wardens = STORY.filter(({ id }) => id.endsWith('warden')).map((goal) => inWins(goal));
     expect(wardens).toEqual([...wardens].sort((a, b) => a - b));
   });
@@ -158,6 +162,6 @@ describe('the economy', () => {
     expect(MOON_CHARM_CHANCE.normal).toBe(0);
     const giving = LASTING.filter(({ reward }) => reward.moon);
     expect(giving.every(({ step }) => step && step.at === step.of)).toBe(true);
-    expect(giving.reduce((sum, { reward }) => sum + reward.moon!, 0)).toBe(5);
+    expect(giving.reduce((sum, { reward }) => sum + reward.moon!, 0)).toBe(6);
   });
 });

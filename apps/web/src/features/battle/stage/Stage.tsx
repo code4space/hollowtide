@@ -31,7 +31,7 @@ export interface Aiming {
   // Everyone the card reaches
   reached: string[]
   main: string | null
-  friendly: boolean
+  friendly: string[]
   forecast: Map<string, ForecastView>
 }
 
@@ -124,7 +124,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
                   fieldHeight={size.height}
                   preview={aiming.forecast.get(unit.id)}
                   mark={markOf(unit)}
-                  friendly={aiming.friendly}
+                  friendly={aiming.friendly.includes(unit.id)}
                   looked={unit.id === lookedAt}
                   missing={Boolean(sheets?.failed.includes(unit.sprite))}
                   onPress={() => onPress(unit)}

@@ -1,15 +1,41 @@
 import { vi } from 'vitest'
-import type { BattleView, CreatureView, DuelLobbyView, DuelStep, DuelView, FriendsView, LiveEvent, PlayerView, SpeciesView, UnitView } from '@hollowtide/contracts'
+import { EVERY_FEATURE } from '../features/guide/features'
+import type {
+  Balances, BattleView, CompanionView, CoveView, CreatureView, DuelLobbyView, DuelStep, DuelView, Feature, FriendsView, GuideView, JourneyStepView, LiveEvent, PlayerView,
+  SpeciesView, UnitView,
+} from '@hollowtide/contracts'
+
+export const balances: Balances = {
+  draw: 4, dust: 300, shard: 12, reed: 5, shell: 3, pearl: 1, moon: 0, bell: 1, wick: 0, glass: 0, feather: 0, drop: 0,
+  plum: 2, kelp: 1, nut: 0, root: 0, mint: 0, ribbon: 1, marble: 0, whistle: 0, pebble: 0, posy: 0,
+}
 
 export const player: PlayerView = {
   id: 'p1', username: 'Marlow', trainerLevel: 3, trainerExp: 20, trainerExpToNext: 100,
-  balances: { draw: 4, dust: 300, shard: 12, reed: 5, shell: 3, pearl: 1, moon: 0, bell: 1, wick: 0, glass: 0, feather: 0, drop: 0 },
+  balances,
   creatureCount: 3, needsStarter: false, loadout: ['c1'], record: { wins: 2, losses: 1 }, title: null, goalsReady: 0, towerBest: 0, storyFinished: false,
+  // The guide is behind this player
+  journey: { step: null, open: [...EVERY_FEATURE] },
 }
+
+// Somebody in the middle of the guide
+export const learner = (open: Feature[], step: Partial<JourneyStepView> = {}): PlayerView => ({
+  ...player,
+  journey: { open, step: { id: 'landing', at: 4, of: 11, title: 'A Landing', task: 'Win the first fight', tip: 'Go on.', to: '/adventure', progress: 0, target: 1, ...step } },
+})
+export const guideFor = ({ journey }: PlayerView, opensWith = 'Win the first fight'): GuideView => ({
+  journey,
+  lessons: [
+    { id: 'ashore', title: 'Ashore', text: ['Walk about.'], feature: 'cove', state: 'done' },
+    { id: 'landing', title: 'A Landing', text: ['Hits chip away Guard.'], feature: 'adventure', state: 'now' },
+    { id: 'company', title: 'A Friend', text: [], feature: 'encounter', state: 'ahead' },
+  ],
+  locks: EVERY_FEATURE.filter((feature) => !journey.open.includes(feature)).map((feature) => ({ feature, name: feature, opensWith })),
+})
 
 export const species: SpeciesView = {
   id: 4, name: 'Testkin', sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 3,
-  base: { hp: 100, atk: 60, def: 50, spd: 70 }, weakTo: ['tide'], resists: ['bloom'],
+  base: { hp: 100, atk: 60, def: 50, spd: 70 }, weakTo: ['tide'], resists: ['bloom'], source: 'wild',
 }
 
 export const creature: CreatureView = {
@@ -19,6 +45,7 @@ export const creature: CreatureView = {
   skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 100 }],
   passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
   trait: { name: 'Fever', description: 'Fights harder when hurt.' }, wins: 6,
+  bond: { affinity: 32, rank: 1, rankName: 'Curious', from: 20, next: 60, nature: 'playful', mood: 'content', look: { skin: false, accessory: false, voice: false } },
   evolutions: [{
     speciesId: 5, species: null, whisper: 'The horns are winning.', ready: false, changes: null,
     needs: [
@@ -30,7 +57,7 @@ export const creature: CreatureView = {
 
 export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {}): UnitView {
   return {
-    id, side, boss: false, name: id, level: 10, sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 2,
+    id, side, boss: false, name: id, level: 10, sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 2, nature: 'playful', look: null, rank: 0,
     hp: 100, maxHp: 100, barrier: 0, guard: 2, maxGuard: 3,
     broken: false, stats: { atk: 50, def: 40, spd: 60 }, weakTo: ['tide'], resists: [], status: null, conditions: [],
     trait: { name: 'Fever', description: 'Fights harder when hurt.' }, passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
@@ -73,6 +100,25 @@ export function makeDuel(patch: Partial<DuelView> = {}, battle: Partial<BattleVi
   }
 }
 export const makeStep = (duel: DuelView, patch: Partial<DuelStep> = {}): DuelStep => ({ duel, events: [], missed: null, ...patch })
+
+export const companion: CompanionView = {
+  creature, nature: { name: 'Playful', text: 'Everything is a game.', knack: 'Another Go: a bad turn is played again.' }, moodText: 'Quite happy where it is', says: 'It keeps one eye on you.',
+  tastes: { food: 'nut', gift: null, loves: null, dislikes: null, home: null },
+  wishes: [{ act: 'pet', hint: 'It keeps ending up beside your hand.', granted: false }, { act: 'feed', hint: 'It is looking at your bag.', granted: true }, { act: 'rest', hint: 'There is room for two.', granted: false }],
+  wishesEndAt: '2030-01-02T00:00:00.000Z', spent: [],
+  ladder: [
+    { rank: 0, name: 'Wary', at: 0, reached: true, gifts: [] },
+    { rank: 1, name: 'Curious', at: 20, reached: true, gifts: [{ kind: 'taste', name: 'Its favourite food', text: 'It stops hiding it.' }] },
+    { rank: 2, name: 'Friendly', at: 60, reached: false, gifts: [{ kind: 'emote', name: 'Test Wave', text: 'Waves.' }] },
+  ],
+  scenes: [{ id: 'first', title: 'A Quiet Evening', opensAt: 3, seen: false, lines: null }], errand: null, emote: null,
+}
+
+export const cove: CoveView = {
+  corners: [{ id: 'shore', name: 'The Shore', open: true, opensWith: null }, { id: 'grove', name: 'The Reed Grove', open: false, opensWith: 'Finish Drybell Cay' }],
+  spots: [{ id: 'rockpool', corner: 'shore', name: 'Rock Pool', hint: 'Something in it is pretending to be a rock.', searched: false }],
+  crew: [creature], finds: [], looked: [], tide: null, swapsLeft: 0, refreshesAt: '2030-01-02T00:00:00.000Z',
+}
 
 let lines: ReadableStreamDefaultController<Uint8Array>[] = []
 // Speaks to every open live stream
@@ -122,4 +168,6 @@ export const signedInHandlers: Record<string, Handler> = {
   'GET duels/lobby': () => ({ body: lobby }),
   'GET duels/current': () => ({ body: { duel: null } }),
   'GET friends': () => ({ body: friends }),
+  'GET cove': () => ({ body: cove }),
+  'GET roster/c1/bond': () => ({ body: companion }),
 }

@@ -9,6 +9,7 @@ import { loadConfig } from '../../src/config.js';
 import type { AuthResponse, BattleAction, BattleStep, BattleView } from '@hollowtide/contracts';
 import { grantReward, type Amounts } from '../../src/economy/ledger.js';
 import { speciesNamed } from '../../src/content/species.js';
+import { finishGuide } from '../../scripts/seed/guide.js';
 import { connect } from '../../src/db/client.js';
 import { battles, creatures } from '../../src/db/schema.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
@@ -28,12 +29,13 @@ export async function startGame(limits = { auth: 10_000, failedLogins: 10_000, g
   const options = { db, config: loadConfig({ NODE_ENV: 'test' }), logger, live: createLive({ db, logger }), limits, random: () => dice.next ?? Math.random() };
   const app = createApp(options);
 
-  async function join(withStarter = true) {
+  async function join(withStarter = true, guided = false) {
     const username = `p${randomUUID().slice(0, 8)}`;
     const signup = await request(app).post('/api/auth/register').set('x-requested-with', 'game').send({ username, password: 'long-enough-1' });
     const { accessToken, player } = signup.body as AuthResponse;
     const call = (method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, body?: object) =>
       request(app)[method](`/api${path}`).set('authorization', `Bearer ${accessToken}`).send(body);
+    if (!guided) await finishGuide(db, player.id);
     let starterId = '';
     if (withStarter) {
       const { body } = await call('get', '/starter');

@@ -64,3 +64,5 @@
 @media (min-width: 1700px) and (min-height: 940px) { .log-notes { grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); } }
 @media (min-width: 2200px) and (min-height: 1100px) { .log-notes { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); } }
 @media (max-width: 767px) { .log-board { padding-inline: calc(12 * var(--u)); } }
+
+.errand-wishes { padding: var(--space-3); }

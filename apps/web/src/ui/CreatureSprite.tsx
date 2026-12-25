@@ -1,18 +1,16 @@
-import type { CSSProperties } from 'react'
-import { sheetOf } from '../lib/art'
+import { Familiar, type FamiliarProps } from '../life/Familiar'
+import { STAGED, type StagedPose } from '../life/staged'
 import './sprite.css'
 
-export type SpritePose = 'idle' | 'windup' | 'strike' | 'cast' | 'hurt'
+export type SpritePose = StagedPose
 
-interface Props {
+interface Props extends Omit<FamiliarProps, 'form' | 'hold'> {
   sprite: string
   view: 'front' | 'back'
   pose?: SpritePose
-  className?: string
 }
 
-// Frames come from art/kit/render.ts
-export function CreatureSprite({ sprite, view, pose = 'idle', className = '' }: Props) {
-  const style = { '--sheet': `url(${sheetOf(sprite)})` } as CSSProperties
-  return <span className={`creature-sprite ${className}`} data-view={view} data-pose={pose} style={style} aria-hidden />
+// A living creature where a screen only knows its picture
+export function CreatureSprite({ sprite, pose = 'idle', className = '', ...life }: Props) {
+  return <Familiar form={sprite} hold={STAGED[pose]} className={`creature-sprite ${className}`} {...life} />
 }

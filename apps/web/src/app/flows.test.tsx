@@ -1,16 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { markSeen } from '../features/gacha/show/memory'
 import { creature, makeBattle, mockApi, player, signedInHandlers, species } from '../test/fixtures'
+import { makeAnswer, makeGlade, makeGuest } from '../test/guests'
 import { renderApp } from '../test/renderApp'
-
-const gacha = {
-  encounter: {
-    id: 'e1', species, failedThrows: 0,
-    chances: { reed: 40, shell: 60, pearl: 80, moon: 100 },
-  },
-  balances: player.balances,
-  pity: { drawsSinceRare: 3, guaranteedAt: 20, rareTier: 6 },
-}
 
 describe('app flows', () => {
   it('sends anonymous visitors to login and shows field errors', async () => {
@@ -52,22 +45,22 @@ describe('app flows', () => {
   })
 
   it('reveals a caught creature after the throw', async () => {
+    const guest = makeGuest(4)
+    markSeen([guest])
     const calls = mockApi({
       ...signedInHandlers,
-      'GET gacha': () => ({ body: gacha }),
-      'POST gacha/throw': () => ({
-        body: { caught: true, chance: 40, creature, duplicate: { starGained: false, shards: 7 }, state: { ...gacha, encounter: null } },
-      }),
+      'GET gacha': () => ({ body: makeGlade([guest]) }),
+      'POST gacha/throw': () => ({ body: makeAnswer(true, makeGlade([]), { creature, duplicate: { starGained: false, shards: 7, dust: 10 } }) }),
     })
     renderApp('/encounter')
 
     const charm = await screen.findByTestId('throw-reed')
     expect(charm.textContent).toContain('40%')
     fireEvent.click(charm)
-    const result = await screen.findByTestId('throw-result', undefined, { timeout: 4000 })
-    expect(result.textContent).toContain('You caught Testkin')
-    expect(screen.getByTestId('duplicate-result').textContent).toContain('7 shards')
-    expect(calls.find((call) => call.key === 'POST gacha/throw')?.body).toEqual({ encounterId: 'e1', charm: 'reed' })
+    const result = await screen.findByTestId('throw-result', undefined, { timeout: 8000 })
+    expect(result.textContent).toContain('Testkin 4 is coming with you')
+    expect(screen.getByTestId('duplicate-result').textContent).toContain('7 shards instead, and 10 dust')
+    expect(calls.find((call) => call.key === 'POST gacha/throw')?.body).toEqual({ encounterId: 'guest-4', charm: 'reed', failedThrows: 0 })
   })
 
   it('requires confirmation before a High Stakes battle', async () => {

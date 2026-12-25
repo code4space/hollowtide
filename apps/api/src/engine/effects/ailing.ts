@@ -1,11 +1,11 @@
-import { applyCondition, canSuffer, cure, endConditions, inflict, isGood } from '../ailments.js';
+import { applyCondition, canSuffer, cure, endConditions, inflict, isBurden } from '../ailments.js';
 import { chance } from '../rng.js';
 import { foesOf } from '../rules.js';
 import { resists } from '../traits.js';
 import type { BattleState, Unit } from '../types.js';
 import { reached, receivers, sum, type Rule } from './kinds.js';
 
-const bad = (unit: Unit) => unit.conditions.filter((condition) => !isGood(condition));
+const bad = (unit: Unit) => unit.conditions.filter(isBurden);
 const healthiest = (units: Unit[]) => units.reduce<Unit | null>((best, unit) => (!best || unit.hp > best.hp ? unit : best), null);
 const carriers = (state: BattleState, user: Unit, target: Unit, from: 'target' | 'any', status: string) =>
   (from === 'target' ? [target] : foesOf(state, user)).filter((unit) => unit.status?.kind === status);

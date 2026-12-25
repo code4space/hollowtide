@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { BattleStep, BattleView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
+import { useVoices } from '../../audio/useVoices'
+import { speak } from '../../life/calls'
 import type { BattleSpeed } from '../settings/settingsSlice'
+import { criesOf } from './cries'
 import { buildFrames, openingFrames, type Frame } from './timeline'
 import { useSheets } from './useSheets'
 
@@ -18,6 +21,7 @@ export function usePlayback(speed: BattleSpeed) {
   const [state, setState] = useState<Playback>(empty)
   const { final, frames, index } = state
   const sheets = useSheets(final?.units.map((unit) => unit.sprite) ?? [])
+  useVoices(final?.units.map(({ sprite, look }) => ({ form: sprite, own: look?.voice ?? false })) ?? [])
   const playing = index < frames.length && speed !== 'skip'
   const frame = playing && sheets.ready ? frames[index] : undefined
 
@@ -34,7 +38,9 @@ export function usePlayback(speed: BattleSpeed) {
   }, [frames, index, speed, sheets.ready])
 
   useEffect(() => {
-    if (frame?.sound) audio.play(frame.sound)
+    if (!frame) return
+    if (frame.sound) audio.play(frame.sound)
+    criesOf(frame).forEach(speak)
   }, [frame])
 
   // replaces everything

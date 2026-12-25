@@ -1,11 +1,14 @@
-import type { Random } from '../scene/random'
+import type { Random } from '../../../life/random'
 import { placeOf, type Act, type Crew, type Kin } from './kin'
 import { lengthOf, pastime, pickPlace, playful, restless } from './mind'
 import type { Place } from './places'
-import { route, type Ground, type Step } from './walk'
+import { speedOf } from '../../../life/gait'
+import { route, type Ground, type Step } from '../../../life/ground'
 import { stroll, way } from './ways'
 
-const SPEED = { hop: 30, trot: 34, glide: 24, heavy: 17 } as const
+// Up on its feet before it leaves
+const GETTING_UP: Partial<Record<Act, number>> = { sleep: 1.6, warm: 0.6, sit: 0.6, quirk: 0.6 }
+const pacing = (age: number) => (age < 0 ? 0 : Math.min(1, 0.3 + age * 2))
 // Higher takes longer
 export const leapTime = ({ from, to }: NonNullable<Kin['leap']>) => 0.5 + Math.abs(to[2] - from[2]) * 0.004
 const PLAY = 0.05
@@ -22,7 +25,8 @@ function setOut(crew: Crew, kin: Kin, ground: Ground, random: Random): Kin {
   const down = here && (here.z > 4 || here.step[0] !== here.x) ? here.step : null
   const from = down ?? ([kin.x, kin.y] as const)
   const leap = down ? { from: [kin.x, kin.y, kin.z] as const, to: [down[0], down[1], 0] as const, age: 0 } : null
-  const go = (place: Place, path: Kin['path']) => begin(kin, 'walk', random, { place: place.id, path, leap, back: false })
+  const age = -(GETTING_UP[kin.act] ?? 0.2)
+  const go = (place: Place, path: Kin['path']) => begin(kin, 'walk', random, { place: place.id, path, leap: leap && { ...leap, age }, back: false, ...(!leap && { age }) })
   for (let i = 0; i < CHOICES; i++) {
     const goal = pickPlace(crew, kin, random)
     const path = goal && way(crew, kin, ground, from, goal.step)
@@ -47,7 +51,7 @@ function arrive(crew: Crew, kin: Kin, random: Random): Kin {
 
 function fly(crew: Crew, kin: Kin, dt: number, random: Random): Kin {
   const { from, to, age } = kin.leap!
-  const share = Math.min(1, (age + dt) / leapTime(kin.leap!))
+  const share = Math.min(1, Math.max(0, (age + dt) / leapTime(kin.leap!)))
   const arc = Math.sin(share * Math.PI) * (10 + Math.abs(to[2] - from[2]) * 0.3)
   // Lands in front of or behind the thing early enough
   const y = to[2] > from[2] ? to[1] : from[1] + (to[1] - from[1]) * Math.min(1, share * 3)
@@ -65,7 +69,7 @@ function walk(crew: Crew, kin: Kin, dt: number, random: Random, hurry = 1): Kin 
   if (!next) return arrive(crew, kin, random)
   const [dx, dy] = [next[0] - kin.x, next[1] - kin.y]
   const far = Math.hypot(dx, dy * 1.6)
-  const step = SPEED[kin.habit.gait] * hurry * Math.min(1, 0.3 + kin.age * 2) * dt
+  const step = speedOf(kin.habit.gait) * hurry * pacing(kin.age) * dt
   const side = Math.abs(dx) > 2 ? (dx > 0 ? 1 : -1) : kin.side
   if (far <= step) return { ...kin, x: next[0], y: next[1], path: rest }
   return { ...kin, x: kin.x + (dx / far) * step, y: kin.y + (dy / far) * step, side, back: dy < -4 && Math.abs(dy) * 1.6 > Math.abs(dx) * 0.7 }
@@ -123,7 +127,7 @@ export function live(crew: Crew, dt: number, ground: Ground, random: Random): Cr
   return now
 }
 
-export interface Member { id: string; sprite: string; habit: Kin['habit'] }
+export type Member = Pick<Kin, 'id' | 'sprite' | 'habit' | 'who'>
 
 const TRIES = 40
 

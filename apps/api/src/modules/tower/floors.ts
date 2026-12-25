@@ -3,7 +3,7 @@ import type { BossRuleId } from '../../content/bosses.js';
 import { BOSS_RULES } from '../../content/bosses.js';
 import { statusOf, type Wanted } from '../../content/crews.js';
 import { ELEMENTS } from '../../content/elements.js';
-import { SPECIES, speciesNamed, type Species } from '../../content/species.js';
+import { RIVAL_SPECIES, speciesNamed, type Species } from '../../content/species.js';
 import {
   BOSS_EVERY, ECHO_GUARD, ECHOES, ELITE_EVERY, forceOf, FOES_PER_FLOOR, levelOf, MIGHT, skillRankOf, THEMES, tiersOf, toughnessOf, type FloorKind, type Theme,
 } from '../../content/tower.js';
@@ -35,7 +35,7 @@ function rotation<T>(season: string, name: string, list: readonly T[], nth: numb
 
 function draft(rng: RngHolder, floor: number, wanted: Wanted, chosen: Species[]): Species {
   const [low, high] = tiersOf(floor);
-  const fits = SPECIES.filter((species) => wanted(species) && !chosen.includes(species));
+  const fits = RIVAL_SPECIES.filter((species) => wanted(species) && !chosen.includes(species));
   for (let slack = 0; slack < 8; slack++) {
     const pool = fits.filter(({ tier }) => tier >= low - slack && tier <= high + slack);
     if (pool.length) return pick(rng, pool);

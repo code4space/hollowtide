@@ -11,9 +11,9 @@ import { evolutionViews, priceOf, stepsOf, textOf, type Deeds } from '../../src/
 const purse = (amounts: Partial<Balances> = {}) => ({ ...Object.fromEntries(RESOURCES.map((resource) => [resource, 0])), ...amounts }) as Balances;
 const creature = (species: string, values: Partial<CreatureRow> = {}): CreatureRow => ({
   id: 'c', playerId: 'p', speciesId: speciesNamed(species).id, level: 1, exp: 0, star: 1, temperament: 'even',
-  roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, exiledAt: null, caughtAt: new Date(), ...values,
+  roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, affinity: 0, care: {}, look: {}, exiledAt: null, caughtAt: new Date(), ...values,
 });
-const deeds = (values: Partial<Deeds> = {}): Deeds => ({ kin: [], owned: [], met: new Set(), towerBest: 0, secrets: 0, finished: () => false, familiarity: () => 0, balances: purse(), ...values });
+const deeds = (values: Partial<Deeds> = {}): Deeds => ({ kin: [], owned: [], met: new Set(), towerBest: 0, secrets: 0, finished: () => false, knowledge: () => 0, found: () => false, balances: purse(), ...values });
 const named = (...names: string[]) => names.map(speciesNamed);
 const view = (row: CreatureRow, to: string, known = deeds()) => evolutionViews(row, known).find(({ speciesId }) => speciesId === speciesNamed(to).id)!;
 
@@ -37,9 +37,24 @@ describe('the paths', () => {
       expect(needs.filter(({ kind }) => kind === 'level'), to.name).toHaveLength(1);
       expect(new Set(needs.map(textOf)).size, to.name).toBe(needs.length);
       for (const need of needs) if (need.kind === 'island') expect(findIsland(need.island)).toBeDefined();
-      if (!to.wild) expect(needs.some(({ kind }) => kind === 'keepsake'), to.name).toBe(true);
+      if (to.source === 'branch') expect(needs.some(({ kind }) => kind === 'keepsake'), to.name).toBe(true);
     }
     expect(new Set(EVOLUTIONS.flatMap(({ needs }) => needs.flatMap((need) => (need.kind === 'keepsake' ? [need.keepsake] : [])))).size).toBe(KEEPSAKE_IDS.length);
+  });
+});
+
+describe('the newer paths', () => {
+  const needsOf = (to: string) => EVOLUTIONS.find((path) => path.to.name === to)!.needs.map(({ hint: _, ...need }) => need);
+  it('ask what each story says', () => {
+    expect(needsOf('Buoyant')).toContainEqual({ kind: 'find', find: 'missingU', target: 1 });
+    expect(needsOf('Nyumbra')).toContainEqual({ kind: 'fed', taste: 'bitter', target: 6 });
+    expect(needsOf('Nyamelody')).toContainEqual({ kind: 'fed', taste: 'sweet', target: 6 });
+    for (const to of ['Vixtinguish', 'Elephanfare', 'Krakenopy', 'Finalizard', 'Floemperor', 'Loominous']) expect(needsOf(to), to).toHaveLength(2);
+  });
+  it('part by what it was fed', () => {
+    const fed = (sweet: number, bitter: number) => creature('Nyaminyut', { level: 24, care: { fed: { sweet, bitter } } });
+    const ready = (row: CreatureRow) => evolutionViews(row, deeds({ balances: purse({ bell: 1 }) })).filter((path) => path.ready).map(({ species }) => species!.name);
+    expect([ready(fed(6, 5)), ready(fed(5, 6)), ready(fed(5, 5)), ready(fed(6, 6))]).toEqual([['Nyamelody'], ['Nyumbra'], [], ['Nyumbra', 'Nyamelody']]);
   });
 });
 

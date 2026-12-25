@@ -15,7 +15,7 @@ const nodes = [
 const view = (expedition: Partial<ExpeditionView> | null, camps: string[] = []): AdventureView => ({
   islands: [{ id: 'isle', name: 'Test Isle', tagline: 'It is quiet.', levels: [1, 9], travelRule: null, unlocked: true, lockedBy: null, nodes, camps, completed: false }],
   expedition: expedition && {
-    id: 'x1', islandId: 'isle', nodeId: 'pier', moves: ['wreck'], choices: [], inBattle: false, wind: null, blocked: [], gauge: null,
+    id: 'x1', islandId: 'isle', nodeId: 'pier', moves: ['wreck'], choices: [], inBattle: false, wind: null, blocked: [], gauge: null, knack: null,
     team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 2, health: 40, items: [] }],
     ...expedition,
   },
@@ -41,7 +41,7 @@ describe('adventure screen', () => {
       ...signedInHandlers,
       'GET adventure': () => ({ body: view({ nodeId: 'wreck', moves: [], choices }) }),
       'POST adventure/expeditions/x1/choose': () => ({
-        body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'Good crates.', balances: { shell: 2 } } },
+        body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'Good crates.', balances: { shell: 2 }, find: null, knack: null } },
       }),
     })
     renderApp('/adventure')
@@ -80,7 +80,7 @@ describe('adventure screen', () => {
     const calls = mockApi({
       ...signedInHandlers,
       'GET adventure': () => ({ body: view({}) }),
-      'POST adventure/expeditions/x1/move': () => ({ body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'An empty hold.', balances: {} } } }),
+      'POST adventure/expeditions/x1/move': () => ({ body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'An empty hold.', balances: {}, find: null, knack: null } } }),
     })
     renderApp('/adventure')
     await screen.findByTestId('node-go')

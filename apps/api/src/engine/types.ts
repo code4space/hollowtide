@@ -1,7 +1,8 @@
 import type { BossRuleId } from '../content/bosses.js';
+import type { SkillEffect } from '../content/effects.js';
 import type { KitId } from '../content/roster.js';
 import type { SetUp } from '../content/set-up.js';
-import type { BattleAction, BattleEvent, ConditionId, Element, ItemId, Role, StatusKind, Stats, Tier, WeatherId } from '@hollowtide/contracts';
+import type { AffinityRank, BattleAction, BattleEvent, ConditionId, Element, ItemId, Look, MoveStyle, Role, StatusKind, Stats, Tier, WeatherId } from '@hollowtide/contracts';
 
 export type Side = 0 | 1;
 export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
@@ -9,6 +10,8 @@ export interface UnitSetup {
   creatureId: string | null; speciesId: number; name: string; level: number; role: Role; elements: Element[]; tier: Tier; kit: KitId; grown: boolean;
   stats: Stats; skillRanks: Record<string, number>; maxGuard?: number;
   health?: number; usedItems?: ItemId[];
+  // Only for show
+  look?: Look; rank?: AffinityRank;
   // Equal stats need no help for the young
   even?: boolean;
 }
@@ -17,7 +20,13 @@ export interface Intent { action: BattleAction; danger: 'low' | 'medium' | 'high
 export interface Condition {
   id: ConditionId; turns: number; amount: number; since: number; by?: string; until?: string;
   slows?: boolean; readies?: boolean; keen?: boolean;
+  // What it has caught, holds or can still take
+  stock?: number;
+  // The unit on the other end
+  tied?: string;
 }
+// A move that waits for the next turn of its user
+export interface LateMove { name: string; style: MoveStyle; element: Element; boost: number; target: string; effects: SkillEffect[] }
 // Stored for one hit. Power is what it adds
 export interface NextHit { power: number; crit: boolean; guard: number; hits: number; burns?: boolean }
 export interface Status { kind: StatusKind; turns: number; by?: string; stirred?: boolean }
@@ -30,7 +39,8 @@ export interface Unit {
   covering: string | null; luredTo: string | null; place: 'first' | 'last' | null; delayedIn: number;
   // For traits and skills that look back
   hitIn: number; wounds: [at: number, amount: number][]; actedAt: number; streak: { target: string; hits: number } | null;
-  hurtBy: string | null; spent: string[]; traitShown: boolean;
+  hurtBy: string | null; spent: string[]; traitShown: boolean; late?: LateMove[];
+  look?: Look; rank?: AffinityRank;
   // Only set while a forecast leaves its trait out
   masked?: boolean;
   brew: { turns: number; amount: number } | null;

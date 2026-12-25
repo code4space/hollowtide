@@ -1,11 +1,11 @@
 import type { SoundName } from '../../../audio/AudioManager'
-import type { RiteLook } from './looks'
+import type { ElementLook } from '../../../stage/looks'
 import { BEATS, FIRST_NEWS, NAMED, SWAPS } from './timeline'
 
 export interface Cue { at: number; sound: SoundName | 'jingle'; pitch?: number }
 
 // What is heard, and when
-export function cuesOf({ call, land }: Pick<RiteLook, 'call' | 'land'>, news: number): Cue[] {
+export function cuesOf({ call, land }: Pick<ElementLook, 'call' | 'land'>, news: number): Cue[] {
   return [
     { at: 0.1, sound: call, pitch: 0.8 },
     { at: BEATS.light, sound: 'evolve' },

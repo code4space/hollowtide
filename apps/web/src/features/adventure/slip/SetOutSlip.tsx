@@ -9,11 +9,12 @@ import { Drawn } from '../Drawn'
 interface Props {
   island: IslandView
   teamSize: number
+  teamPage: string | null
   busy: boolean
   onSetOut: (campId: string | null) => void
 }
 
-export function SetOutSlip({ island, teamSize, busy, onSetOut }: Props) {
+export function SetOutSlip({ island, teamSize, teamPage, busy, onSetOut }: Props) {
   const spare = TEAM_SIZE - teamSize
   const starts = [{ id: null, name: 'The ferry pier' }, ...island.nodes.filter((node) => island.camps.includes(node.id))]
   const [chosen, setChosen] = useState<string | null>(island.camps.at(-1) ?? null)
@@ -41,9 +42,9 @@ export function SetOutSlip({ island, teamSize, busy, onSetOut }: Props) {
           ))}
         </fieldset>
       )}
-      {spare > 0 && (
+      {spare > 0 && teamPage && (
         <p data-testid="team-hint">
-          Your team has room for {spare} more. <Link to="/encounter">Catch partners</Link>, then <Link to="/prepare">edit your team</Link>.
+          Your team has room for {spare} more. <Link to="/encounter">Catch partners</Link>, then <Link to={teamPage}>edit your team</Link>.
         </p>
       )}
       <footer className="slip-foot">

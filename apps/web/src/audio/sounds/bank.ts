@@ -1,20 +1,11 @@
-import { add, drive, envelope, filter, gainCurve, hash, level, noise, osc, random, RATE, seconds, TAU, type Random } from '../engine/dsp.ts'
-import { drop, gust, shaker, surf, wood } from '../engine/drums.ts'
-import { bass, brass, chime, choir, flute, glass, handBell, lead, marimba, musicBox, pad, pluck, pulse, towerBell } from '../engine/instruments.ts'
-import { CEILING, polish } from '../engine/master.ts'
-import { reverb } from '../engine/space.ts'
+import { add, drive, envelope, filter, gainCurve, noise, osc, seconds, TAU, type Random } from '../engine/dsp.ts'
+import { gust, shaker, surf, wood } from '../engine/drums.ts'
+import { bass, brass, chime, choir, flute, glass, handBell, lead, marimba, musicBox, pad, pulse, towerBell } from '../engine/instruments.ts'
 import type { SoundName } from '../names.ts'
-import { hiss, layers, path, run, scatter, sweep, thud } from './kit.ts'
+import { cook, type Recipe } from './cook.ts'
+import { encounter } from './encounter.ts'
+import { bubbles, harp, hiss, layers, path, run, scatter, sweep, thud } from './kit.ts'
 
-interface Recipe {
-  /** Loudness in dB. */
-  gain: number
-  /** Reverb amount. */
-  room?: number
-  make: (next: Random) => Float32Array
-}
-
-const harp = () => pluck({ bright: 0.6, fade: 1.1, release: 0.3 })
 const impact = (next: Random, weight = 1) =>
   drive(layers(0.32,
     [thud(210 * weight, 62, 0.26), 0.75],
@@ -32,15 +23,6 @@ function growl(next: Random) {
   return envelope(drive(mouth, 3), 0.5, { attack: 0.06, release: 0.45 })
 }
 
-function bubbles(next: Random, count: number, length: number, low: number, high: number) {
-  const out = seconds(length)
-  for (let i = 0; i < count; i++) {
-    const freq = low + next() * (high - low)
-    add(out, drop().play({ freq, gate: 0, random: next }), 0.5 + next() * 0.5, (i / count) * (length - 0.2) + next() * 0.03)
-  }
-  return out
-}
-
 function zap(next: Random, length: number) {
   let target = 1
   const out = osc(seconds(length), 'saw', 1500, 1, 0, () => {
@@ -50,7 +32,26 @@ function zap(next: Random, length: number) {
   return gainCurve(out, (t) => (Math.sin(TAU * 47 * t) > -0.3 ? 1 : 0.15) * (1 - t / length))
 }
 
+const scrape = (next: Random, tone: number) =>
+  layers(0.17, [hiss(next, 'band', path([0, tone], [0.13, tone * 0.6]), 0.16, { q: 0.9, attack: 0.04 }), 1.2], [thud(110, 62, 0.09), 0.5, 0.05])
+
+const bite = (next: Random, tone: number) => {
+  const crunch = gainCurve(hiss(next, 'band', tone, 0.07, { q: 1.1 }), (t) => 0.45 + 0.55 * Math.sin(TAU * 58 * t) ** 2)
+  return layers(0.09, [crunch, 1.3], [thud(230, 120, 0.05), 0.45])
+}
+
+/** One breath in and one out, silent at both ends, so it can loop. */
+function purr(next: Random) {
+  const length = 2.3
+  const out = osc(seconds(length), 'saw', 52, 0.7, 0, (t) => (t < 1.15 ? 1 : 0.88))
+  noise(out, 0.5, next)
+  filter(out, 'band', (t) => (t < 1.15 ? 330 : 250), 0.8)
+  gainCurve(out, (t) => (0.5 + 0.5 * Math.sin(TAU * 25 * t)) ** 2)
+  return gainCurve(out, (t) => (t < 1.1 ? Math.sin((Math.PI * t) / 1.1) : 0.8 * Math.sin((Math.PI * Math.max(0, t - 1.18)) / 1.12)) ** 1.4 || 0)
+}
+
 export const bank: Record<SoundName, Recipe> = {
+  ...encounter,
   click: { gain: -11, make: (next) => run(next, wood(), 'e6', 0, 0, 0.09) },
   tick: { gain: -19, make: (next) => run(next, wood(), 'b5', 0, 0, 0.05) },
   select: { gain: -9, make: (next) => run(next, marimba(0.5), 'a5 d6', 0.045, 0.1, 0.28) },
@@ -162,31 +163,36 @@ export const bank: Record<SoundName, Recipe> = {
     gain: -6.5, room: 0.4,
     make: (next) => layers(1.1, [run(next, handBell(0.9), 'd5 a5 e6', 0.06, 0, 1), 0.8], [run(next, choir('ah', 0.12), 'd4+f#4+a4', 0, 0.45, 1.1), 0.6, 0.08], [run(next, glass(0.1), 'a5', 0, 0.5, 1), 0.35, 0.1], [run(next, bass(600), 'd3', 0, 0.3, 0.5), 0.35]),
   },
-}
 
-const REFERENCE = 0.28
-const FULL_ROOM = { seconds: 1.3, dark: 0.35 }
+  // feet, barely there
+  stepHop: { gain: -23, make: (next) => layers(0.1, [sweep('sine', 170, 330, 0.06), 0.7], [hiss(next, 'band', 1300, 0.03), 0.8]) },
+  stepTrot: { gain: -24, make: (next) => layers(0.15, [hiss(next, 'band', 1500, 0.035)], [hiss(next, 'band', 1150, 0.04), 0.7, 0.075]) },
+  stepGlide: { gain: -27, make: (next) => hiss(next, 'band', path([0, 520], [0.16, 1250], [0.34, 600]), 0.34, { q: 1.3, attack: 0.14 }) },
+  stepHeavy: { gain: -19, make: (next) => layers(0.24, [thud(120, 56, 0.2)], [hiss(next, 'low', 520, 0.12, { attack: 0.01 }), 0.8, 0.01]) },
+
+  munch: { gain: -11, make: (next) => layers(0.46, [bite(next, 2100)], [bite(next, 1700), 0.85, 0.14], [bite(next, 1350), 0.7, 0.29]) },
+  pet: { gain: -13, make: (next) => layers(0.42, [hiss(next, 'band', path([0, 800], [0.2, 1900], [0.4, 1000]), 0.4, { q: 0.9, attack: 0.15 })], [sweep('sine', 392, 440, 0.34, 0.1), 0.3]) },
+  purr: { gain: -14, make: purr },
+  toss: { gain: -10, make: (next) => layers(0.34, [hiss(next, 'band', path([0, 480], [0.16, 2600], [0.3, 1300]), 0.3, { q: 1.7, attack: 0.09 })], [sweep('triangle', 300, 820, 0.22, 0.03), 0.4]) },
+  gift: {
+    gain: -7, room: 0.22,
+    make: (next) => layers(0.95, [hiss(next, 'high', 2900, 0.07), 0.5], [hiss(next, 'band', 3600, 0.09), 0.5, 0.1], [run(next, harp(), 'g4 b4 d5', 0.07, 0.3, 0.7), 0.8, 0.2], [run(next, musicBox(), 'g5+b5', 0, 0.3, 0.55), 0.7, 0.42]),
+  },
+  wish: {
+    gain: -6, room: 0.4,
+    make: (next) => layers(1.35, [sweep('sine', 2100, 780, 0.45, 0.05), 0.3], [run(next, chime(1), 'd6 a5 d6 f#6 a6', 0.085, 0.3, 1), 0.8, 0.3], [run(next, glass(0.12), 'd5+a5', 0, 0.6, 1), 0.45, 0.35]),
+  },
+  affinity: {
+    gain: -6, room: 0.28,
+    make: (next) => layers(1.1, [thud(105, 62, 0.13), 0.7], [thud(95, 56, 0.16), 0.55, 0.17], [run(next, musicBox(), 'd5 f#5 a5', 0.1, 0.4, 0.8), 0.9, 0.3], [run(next, glass(0.1), 'd4+a4', 0, 0.4, 0.7), 0.5, 0.35]),
+  },
+  dig: { gain: -9, make: (next) => layers(0.72, [scrape(next, 900)], [scrape(next, 780), 0.9, 0.2], [scrape(next, 980), 1, 0.42], [scatter(next, 9, 0.25, 700, 2300, 0.04), 0.4, 0.46]) },
+  splash: { gain: -7, room: 0.1, make: (next) => layers(0.8, [hiss(next, 'low', path([0, 3400], [0.12, 2100], [0.6, 480]), 0.6, { attack: 0.006 })], [thud(170, 70, 0.14), 0.6], [bubbles(next, 7, 0.65, 420, 1300), 0.55, 0.12]) },
+  find: { gain: -7, room: 0.2, make: (next) => layers(0.75, [run(next, marimba(0.7), 'g5 b5 d6', 0.075, 0, 0.6), 0.9], [run(next, chime(0.8), 'g6', 0, 0, 0.5), 0.45, 0.22]) },
+  lamp: { gain: -9, room: 0.2, make: (next) => layers(0.8, [hiss(next, 'high', 3100, 0.05), 0.6], [hiss(next, 'low', path([0, 280], [0.1, 1200], [0.4, 420]), 0.42, { attack: 0.07 }), 1, 0.06], [run(next, glass(0.09), 'g5', 0, 0.35, 0.65), 0.45, 0.12]) },
+  flower: { gain: -9, room: 0.35, make: (next) => layers(0.95, [run(next, chime(0.9), 'b5 e6 g6', 0.11, 0, 0.9), 0.8], [run(next, harp(), 'e4 b4', 0.11, 0.4, 0.7), 0.5]) },
+  shell: { gain: -10, room: 0.3, make: (next) => layers(1.05, [run(next, wood(), 'g5', 0, 0, 0.1), 0.7], [hiss(next, 'band', path([0, 420], [0.5, 760], [1, 390]), 1, { q: 6, attack: 0.35 }), 1.2, 0.04], [run(next, flute(0.25), 'g4', 0, 0.5, 0.85), 0.35, 0.12]) },
+}
 
 /** Renders one effect as mono samples. */
-export function renderSound(name: SoundName): Float32Array {
-  const { gain, room, make } = bank[name]
-  const dry = make(random(hash(name)))
-  const tail = room ? 0.5 : 0.01
-  const out = new Float32Array(2 * Math.ceil((dry.length + tail * RATE) / 2))
-  out.set(dry)
-  if (room) {
-    const send = out.map((value) => value * room)
-    reverb(send, [out, out], FULL_ROOM, false)
-  }
-  polish(out, false)
-  level(out, REFERENCE * 10 ** (gain / 20))
-  const fade = Math.min(out.length, Math.round(RATE * (room ? 0.25 : 0.008)))
-  let peak = 0
-  for (let i = 0; i < out.length; i++) {
-    const left = out.length - 1 - i
-    if (left < fade) out[i]! *= left / fade
-    peak = Math.max(peak, Math.abs(out[i]!))
-  }
-  if (peak > CEILING) for (let i = 0; i < out.length; i++) out[i]! *= CEILING / peak
-  return out
-}
+export const renderSound = (name: SoundName) => cook(bank[name], name)

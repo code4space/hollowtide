@@ -1,5 +1,7 @@
-import type { ConditionId, Element, ItemId, Keepsake, NodeKind, ReactionId, Resource, Role, StatusKind, UnitView, WeatherId } from '@hollowtide/contracts'
-import { CHARMS, isKeepsake } from './game'
+import type {
+  AffinityRank, BondGiftKind, CareAct, ConditionId, Element, Feature, ItemId, Keepsake, MoodId, NatureId, NodeKind, ReactionId, Resource, Role, StatusKind, TideId, UnitView, WeatherId,
+} from '@hollowtide/contracts'
+import { CHARMS, isKeepsake, isTreat } from './game'
 
 // Every picture is built by art/ into public/
 const file = (path: string) => `/${path}.png`
@@ -13,6 +15,7 @@ export const spireArt = (name: string) => file(`spire/${name}`)
 
 function folderOf(resource: Resource) {
   if (isKeepsake(resource)) return 'keepsake'
+  if (isTreat(resource)) return 'treat'
   return CHARMS.some((charm) => charm === resource) ? 'charm' : 'resource'
 }
 export const resourceIcon = (resource: Resource) => file(`icons/${folderOf(resource)}/${resource}`)
@@ -25,6 +28,19 @@ type EffectName = Exclude<keyof UnitView['effects'], 'coveredBy' | 'nextHit'>
 export const conditionIcon = (id: ConditionId | StatusKind | EffectName | 'covered') => file(`icons/condition/${id}`)
 export const menuIcon = (name: string) => file(`icons/menu/${name}`)
 export const uiIcon = (name: string) => file(`icons/ui/${name}`)
+
+export const careIcon = (act: CareAct) => file(`icons/care/${act}`)
+export const natureIcon = (nature: NatureId) => file(`icons/nature/${nature}`)
+export const moodIcon = (mood: MoodId) => file(`icons/mood/${mood}`)
+export const rankIcon = (rank: AffinityRank) => file(`icons/rank/${rank}`)
+export const tideIcon = (id: TideId) => file(`icons/tide/${id}`)
+export const bondIcon = (kind: BondGiftKind) => (kind === 'talk' ? careIcon('talk') : file(`icons/bond/${kind}`))
+
+const ON_THE_MENU: readonly Feature[] = ['adventure', 'encounter', 'collection', 'almanac', 'journal', 'arena', 'tower', 'duels']
+export function featureIcon(feature: Feature) {
+  if (feature === 'highStakes') return uiIcon('skull')
+  return ON_THE_MENU.includes(feature) ? menuIcon(feature) : file(`icons/feature/${feature}`)
+}
 
 export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'encounter' | 'collection' | 'almanac' | 'journal'
 // 32 pixel portholes, drawn at the size of --u

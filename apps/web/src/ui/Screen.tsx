@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { TrackName } from '../audio/AudioManager'
+import type { Place, Tide, TrackName } from '../audio/AudioManager'
+import { PLACES } from '../audio/names'
+import { useAmbience } from '../audio/useAmbience'
 import { api } from '../api/endpoints'
 import { useAppDispatch, useAppSelector } from '../app/store'
 import { settingsChanged } from '../features/settings/settingsSlice'
@@ -22,7 +24,11 @@ interface Props {
   // Shows the scene without the dark veil
   clearScene?: boolean
   track?: TrackName
+  // Heard in the air of the place
+  tide?: Tide | null
 }
+
+const airOf = (track: TrackName) => PLACES.find((place): place is Place => place === track) ?? null
 
 // Finishing the story brings the sea back
 function useHarbour() {
@@ -30,8 +36,9 @@ function useHarbour() {
   return data?.storyFinished ? 'harbor-tide' : 'harbor'
 }
 
-export function Screen({ title, children, back = '/', testId, hideTitle, scene, clearScene = false, track = 'harbor' }: Props) {
+export function Screen({ title, children, back = '/', testId, hideTitle, scene, clearScene = false, track = 'harbor', tide = null }: Props) {
   useTrack(track)
+  useAmbience(airOf(track), { tide })
   const harbour = useHarbour()
   const muted = useAppSelector((state) => state.settings.muted)
   const dispatch = useAppDispatch()

@@ -4,7 +4,7 @@ import type { SpeciesView } from '@hollowtide/contracts'
 import { prefersReducedMotion, wait } from '../../../lib/motion'
 import { cuesOf, type Cue } from './cues'
 import { riteFrame, type RiteFrame } from './frame'
-import { LOOKS } from './looks'
+import { LOOKS } from '../../../stage/looks'
 import { Rite, type Actor } from './rite'
 import { calmMomentAt, endOf, momentAt, NAMED, stepAt, type Step } from './timeline'
 

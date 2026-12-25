@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { CODE_PATTERN, DUEL_TEAM } from '../content/duels.js';
+import { TEAM_SIZE } from '../content/economy.js';
 import type {
-  AddFriendBody, BattleActionBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, InviteToDuelBody, JoinDuelBody, LoadoutBody, MoveExpeditionBody, StartBattleBody,
-  StartExpeditionBody, StartTowerBody, ThrowBody, TitleBody, UpgradeSkillBody,
+  AddFriendBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, SceneBody, StartBattleBody,
+  StartExpeditionBody, StartTowerBody, SwapBody, ThrowBody, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
 const id = z.uuid();
@@ -16,13 +17,13 @@ export const registerSchema = z.strictObject({
 }) satisfies z.ZodType<Credentials>;
 export const loginSchema = z.strictObject({ username, password: z.string().min(1).max(200) }) satisfies z.ZodType<Credentials>;
 export const starterSchema = z.strictObject({ speciesId: z.int().positive() }) satisfies z.ZodType<ChooseStarterBody>;
-export const drawSchema = z.strictObject({ currentEncounterId: id.nullable() }) satisfies z.ZodType<DrawBody>;
-export const throwSchema = z.strictObject({ encounterId: id, charm: z.enum(['reed', 'shell', 'pearl', 'moon']) }) satisfies z.ZodType<ThrowBody>;
+export const drawSchema = z.strictObject({ currentEncounterId: id.nullable(), party: z.boolean().optional() }) satisfies z.ZodType<DrawBody>;
+export const throwSchema = z.strictObject({ encounterId: id, charm: z.enum(['reed', 'shell', 'pearl', 'moon']), failedThrows: z.int().min(0).optional() }) satisfies z.ZodType<ThrowBody>;
 export const evolveSchema = z.strictObject({ targetSpeciesId: z.int().positive() }) satisfies z.ZodType<EvolveBody>;
 export const upgradeSkillSchema = z.strictObject({ skillId: z.string().max(40) }) satisfies z.ZodType<UpgradeSkillBody>;
-export const loadoutSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(3) }) satisfies z.ZodType<LoadoutBody>;
-export const startBattleSchema = z.strictObject({ mode: z.enum(['normal', 'highStakes']), creatureIds: z.array(id).min(1).max(3), wagerId: id.optional() }) satisfies z.ZodType<StartBattleBody>;
-export const startExpeditionSchema = z.strictObject({ islandId: contentId, campId: contentId.nullable(), creatureIds: z.array(id).min(1).max(3) }) satisfies z.ZodType<StartExpeditionBody>;
+export const loadoutSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<LoadoutBody>;
+export const startBattleSchema = z.strictObject({ mode: z.enum(['normal', 'highStakes']), creatureIds: z.array(id).min(1).max(TEAM_SIZE), wagerId: id.optional() }) satisfies z.ZodType<StartBattleBody>;
+export const startExpeditionSchema = z.strictObject({ islandId: contentId, campId: contentId.nullable(), creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<StartExpeditionBody>;
 export const moveExpeditionSchema = z.strictObject({ nodeId: contentId }) satisfies z.ZodType<MoveExpeditionBody>;
 export const chooseOptionSchema = z.strictObject({ choiceId: contentId }) satisfies z.ZodType<ChooseOptionBody>;
 const goalId = z.string().regex(/^[a-z0-9-]{1,40}$/);
@@ -30,7 +31,7 @@ export const claimSchema = z.strictObject({ goalId }) satisfies z.ZodType<ClaimB
 export const milestoneSchema = z.strictObject({ at: z.int().positive() }) satisfies z.ZodType<ClaimMilestoneBody>;
 export const speciesParam = z.object({ speciesId: z.coerce.number().int().positive().max(2 ** 31 - 1) });
 export const titleSchema = z.strictObject({ titleId: goalId.nullable() }) satisfies z.ZodType<TitleBody>;
-export const startTowerSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(3), floor: z.int().min(1).max(10_000) }) satisfies z.ZodType<StartTowerBody>;
+export const startTowerSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(TEAM_SIZE), floor: z.int().min(1).max(10_000) }) satisfies z.ZodType<StartTowerBody>;
 export const chooseBoonSchema = z.strictObject({ boonId: contentId }) satisfies z.ZodType<ChooseBoonBody>;
 export const battleActionSchema = z.strictObject({
   version: z.int().nonnegative(),
@@ -49,11 +50,19 @@ export const joinDuelSchema = z.strictObject({ creatureIds: duelTeam, code: z.st
 export const addFriendSchema = z.strictObject({ username }) satisfies z.ZodType<AddFriendBody>;
 export const rosterQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(1000).default(1),
-  sort: z.enum(['newest', 'power', 'level', 'tier', 'name']).default('newest'),
+  sort: z.enum(['newest', 'power', 'level', 'tier', 'affinity', 'name']).default('newest'),
   role: z.enum(['Tanker', 'Combat', 'Support']).optional(),
   element: z.string().max(12).optional(),
   search: z.string().trim().max(30).optional(),
   ready: z.literal('true').optional(),
 });
-export const teamQuerySchema = z.object({ ids: z.string().max(120).transform((ids) => ids.split(',')).pipe(z.array(id).min(1).max(3)) });
+export const pageQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(1000).default(1) });
+const treat = z.enum(['plum', 'kelp', 'nut', 'root', 'mint', 'ribbon', 'marble', 'whistle', 'pebble', 'posy']);
+export const careSchema = z.strictObject({ act: z.enum(['pet', 'feed', 'play', 'talk', 'rest', 'gift', 'practise']), item: treat.optional() }) satisfies z.ZodType<CareBody>;
+export const lookSchema = z.strictObject({ skin: z.boolean().optional(), accessory: z.boolean().optional(), voice: z.boolean().optional() }) satisfies z.ZodType<LookBody>;
+export const sceneSchema = z.strictObject({ sceneId: contentId }) satisfies z.ZodType<SceneBody>;
+export const landmarkSchema = z.strictObject({ landmarkId: contentId }) satisfies z.ZodType<LandmarkBody>;
+export const swapSchema = z.strictObject({ give: treat, take: treat }) satisfies z.ZodType<SwapBody>;
+export const spotParam = z.object({ spotId: contentId });
+export const teamQuerySchema = z.object({ ids: z.string().max(120).transform((ids) => ids.split(',')).pipe(z.array(id).min(1).max(TEAM_SIZE)) });
 export const idParam = z.object({ id });

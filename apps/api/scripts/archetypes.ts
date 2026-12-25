@@ -1,5 +1,5 @@
 import type { StatusKind } from '@hollowtide/contracts';
-import { causes, line, setsOff, statusOf, type Wanted } from '../src/content/crews.js';
+import { causes, line, role, setsOff, statusOf, type Wanted } from '../src/content/crews.js';
 import { REACTIONS } from '../src/content/reactions.js';
 
 export interface Archetype { name: string; slots: (Wanted | null)[] }
@@ -18,5 +18,10 @@ export const ARCHETYPES: Archetype[] = [
   { name: 'Under a Thunderhead', slots: [line('kitelet'), line('hopfuse', 'coilossus', 'bellowhale'), line('auroray', 'filabee')] },
   { name: 'Spring Tide', slots: [line('cumulamb', 'dewmote'), line('strandelope', 'buccanotter', 'stoatiletto'), line('brinepup', 'yaklet', 'bellowhale')] },
   { name: 'First and last', slots: [line('kettlewren', 'halcyora'), line('strandelope'), line('kitelet', 'hopfuse', 'yaklet', 'bogre')] },
+  { name: 'One held breath', slots: [line('parasquall'), line('kitelet', 'cumulamb', 'nyaminyut'), null] },
+  { name: 'Fire put out twice', slots: [line('snuffox'), line('cinderkid', 'kilnadillo', 'blazehart'), line('kettlewren', 'trumpetal')] },
+  { name: 'Nothing gets through', slots: [line('glasshush', 'floeling'), line('threadle', 'cupidkodok'), line('tboy', 'tumbleslate')] },
+  { name: 'Two on a string', slots: [line('cupidkodok'), line('thimbloom', 'briarmour', 'bellowhale'), role('Combat')] },
+  { name: 'The band marches', slots: [line('trumpetal'), line('fizzard', 'tumbleslate', 'shortfuse'), line('bellowhale', 'cairnlet')] },
   { name: 'Shield and glass', slots: [line('brinepup'), line('shortfuse', 'cinderkid', 'stoatiletto'), line('auroray', 'erminkle', 'amethowl')] },
 ];

@@ -1,7 +1,7 @@
 import type { ArenaMode, Tier } from '@hollowtide/contracts';
 import type { Fight, FoeSlot } from '../content/islands.js';
 import { IDEAS } from '../content/crews.js';
-import { SPECIES, speciesNamed, WILD_SPECIES, type Species } from '../content/species.js';
+import { RIVAL_SPECIES, speciesNamed, WILD_SPECIES, type Species } from '../content/species.js';
 import { TEMPERAMENT_IDS } from '../content/temperaments.js';
 import { pick, roll, type RngHolder } from './rng.js';
 import { unitSetup } from './setup.js';
@@ -32,7 +32,7 @@ export function buildEnemies(rng: RngHolder, mode: ArenaMode, team: Rival[]): Un
   const skillRank = Math.max(base.skillRank, Math.floor(trained));
   // Stronger skills would shorten every fight
   const bulk = base.bulk * (1 + BULK_PER_RANK * (trained - 1));
-  const known = average('tier') >= SECRETS_FROM_TIER ? SPECIES : WILD_SPECIES;
+  const known = average('tier') >= SECRETS_FROM_TIER ? RIVAL_SPECIES : WILD_SPECIES;
   const near = known.filter((species) => Math.abs(species.tier - teamTier) <= 1);
   return trio(rng, near.length >= team.length ? near : known, team.length, ideas).map((species) => {
     const level = Math.max(1, teamLevel + levels[0] + Math.floor(roll(rng) * (levels[1] - levels[0] + 1)));
