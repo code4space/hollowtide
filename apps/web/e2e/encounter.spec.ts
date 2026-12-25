@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { GachaState, OfferResult } from '@hollowtide/contracts'
-import { gladeRests, joinWithStarter, playRings, searchGlade } from './game'
+import { catchWithMoonCharm, gladeRests, joinWithStarter, playRings, searchGlade, throwUntilCaught } from './game'
 
 let problems: string[]
 test.beforeEach(async ({ page }) => {
@@ -108,6 +108,14 @@ test('scattered bait calls somebody without a search', async ({ page }) => {
   await expect(page.getByTestId('encounter-card')).toBeVisible({ timeout: 20_000 })
   await gladeRests(page)
   expect(await drawsOf(page)).toBe(before)
+})
+
+test('a moon needs no rings, and a good hand wins somebody over in the end', async ({ page }) => {
+  await catchWithMoonCharm(page)
+  await expect(page.getByTestId('approach-stage')).toHaveCount(0)
+  await gladeRests(page)
+  await throwUntilCaught(page)
+  await expect(page.getByTestId('throw-result')).toHaveAttribute('data-caught', 'true')
 })
 
 test('less motion means no show at all, but the rings stay', async ({ page }) => {

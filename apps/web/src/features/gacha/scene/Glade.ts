@@ -39,6 +39,12 @@ const WATER = 13
 const FAR = 170
 const PARTS_AT = 1.2
 const TAKES_NOTICE = 0.5
+// Seconds in which the guest answers a ring
+const REACTS = 0.8
+// The grass inside the hollow, around the feet of the tree
+const INSIDE = { left: 72, up: 72, wide: 144, high: 88 }
+
+type Area = [x: number, y: number, width: number, height: number]
 
 const guestOf = ({ id, nature, species: { sprite, role, tier, elements } }: EncounterView): Guest => ({ id, sprite, role, tier, elements, nature })
 
@@ -71,6 +77,9 @@ export class Glade implements Play {
   private pointer: Spot | null = null
   // Seconds until the theme ends
   private chord = 0
+  // How many rings it has answered, and how long ago
+  private heard = 0
+  private since = REACTS
   // Whose light it is, until the next tier has been told
   private ruler: Guest | undefined
 
@@ -84,6 +93,8 @@ export class Glade implements Play {
 
   get busy() {
     const { act, t } = this
+    // The rings have a canvas of their own, and need the time more
+    if (act.kind === 'approach') return this.since < REACTS
     return act.kind !== 'rest' && !(act.kind === 'answer' && t >= ANSWER)
   }
 
@@ -142,6 +153,8 @@ export class Glade implements Play {
       this.begin(act)
     }
     this.t = t
+    if (verdicts.length !== this.heard) this.since = 0
+    this.heard = verdicts.length
     this.company.follow(act, t, verdicts)
   }
 
@@ -247,6 +260,7 @@ export class Glade implements Play {
 
   step(dt: number) {
     this.time += dt
+    this.since += dt
     this.follow()
     this.happen(dt)
     this.company.step(dt, this.before)
@@ -369,19 +383,19 @@ export class Glade implements Play {
   }
 
   // Dyes only what was painted, the sky behind it stays as it is
-  private drawVeiled(ctx: Ctx, veil: string | null, paint: (ctx: Ctx) => void) {
+  private drawVeiled(ctx: Ctx, veil: string | null, paint: (ctx: Ctx) => void, area: Area = [0, 0, this.view.width, this.view.height]) {
     if (!veil) return paint(ctx)
-    const { near, glass, view: { width, height } } = this
-    for (const sheet of [near, glass]) sheet.ctx.clearRect(0, 0, width, height)
+    const { near, glass } = this
+    for (const sheet of [near, glass]) sheet.ctx.clearRect(...area)
     paint(near.ctx)
-    glass.ctx.drawImage(near.canvas, 0, 0)
+    glass.ctx.drawImage(near.canvas, ...area, ...area)
     near.ctx.globalCompositeOperation = 'multiply'
     near.ctx.fillStyle = veil
-    near.ctx.fillRect(0, 0, width, height)
+    near.ctx.fillRect(...area)
     near.ctx.globalCompositeOperation = 'destination-in'
-    near.ctx.drawImage(glass.canvas, 0, 0)
+    near.ctx.drawImage(glass.canvas, ...area, ...area)
     near.ctx.globalCompositeOperation = 'source-over'
-    ctx.drawImage(near.canvas, 0, 0)
+    ctx.drawImage(near.canvas, ...area, ...area)
   }
 
   // Lights that no dusk can dim
@@ -411,7 +425,7 @@ export class Glade implements Play {
     }
     this.drawVeiled(ctx, veil, (pen) => this.drawGround(pen, x, y, slide))
     this.drawBacklight(ctx, x, y)
-    this.drawVeiled(ctx, veil, (pen) => this.grass.draw(pen, this.layout.hollow, x, y, time))
+    this.drawVeiled(ctx, veil, (pen) => this.grass.draw(pen, this.layout.hollow, x, y, time), [x - INSIDE.left, y - INSIDE.up, INSIDE.wide, INSIDE.high])
     this.company.drawInside(ctx, x, y + FEET, view)
     this.drawVeiled(ctx, veil, (pen) => this.drawTrees(pen, x, y, slide))
     // The northern light comes down between the trees
