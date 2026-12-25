@@ -107,6 +107,15 @@ async function isTravelling(tx: Tx, playerId: string, id: string): Promise<boole
   return expedition?.team.some((member) => member.creatureId === id) ?? false;
 }
 
+// A team never holds two alike
+async function leaveTwin(tx: Tx, playerId: string, id: string, speciesId: number) {
+  const [player] = await tx.select({ loadout: players.loadout }).from(players).where(eq(players.id, playerId));
+  const others = player!.loadout.filter((member) => member !== id);
+  if (others.length === player!.loadout.length || !others.length) return;
+  const twins = await tx.select({ id: creatures.id }).from(creatures).where(and(inArray(creatures.id, others), eq(creatures.speciesId, speciesId)));
+  if (twins.length) await tx.update(players).set({ loadout: others }).where(eq(players.id, playerId));
+}
+
 export const evolve = (db: Db, playerId: string, id: string, targetSpeciesId: number): Promise<EvolveResult> => withPlayer(db, playerId, async (tx) => {
   const row = await ownedCreature(tx, playerId, id);
   const species = getSpecies(row.speciesId);
@@ -124,6 +133,7 @@ export const evolve = (db: Db, playerId: string, id: string, targetSpeciesId: nu
   // The page of the old form stays open
   await raiseTo(tx, playerId, kinKey(species.id), 1);
   await raiseTo(tx, playerId, knowledgeKey(species.id), before.knowledge(species));
+  await leaveTwin(tx, playerId, id, targetSpeciesId);
   const after = await loadDeeds(tx, playerId);
   const { species: oldForm, stats, power } = creatureView(row, before);
   return { creature: creatureView(await update(tx, id, { speciesId: targetSpeciesId }), after), from: { species: oldForm, stats, power }, balances: after.balances };

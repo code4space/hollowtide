@@ -77,7 +77,7 @@ function factsFrom({ towerBest, islands, creatures }: Records, standingWith: Sna
   };
   return {
     towerBest, tally: lifetime, cared: (act) => lifetime(careKey(act)), found: (id) => lifetime(findKey(id)) > 0,
-    landmarks: Object.keys(LANDMARKS).filter((id) => lifetime(landmarkKey(id)) > 0).length,
+    landmarks: Object.keys(LANDMARKS).filter((id) => lifetime(landmarkKey(id)) > 0),
     bonds: (rank) => creatures.filter(({ affinity }) => rankOf(affinity) >= rank).length,
     // Old saves have creatures without a counter
     kin: SPECIES.filter((species) => standingWith(species).befriended),

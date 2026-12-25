@@ -232,8 +232,12 @@ describe('what it may wear', () => {
 })
 
 describe('between the two of you', () => {
-  const errand = { title: 'One Door', text: 'Knock on it.', progress: 3, target: 3, state: 'ready' as const }
+  const errand = { title: 'One Door', text: 'Knock on it.', progress: 3, target: 3, state: 'ready' as const, daily: true }
 
+  it('counts an errand of many days in days', async () => {
+    open(companionAt(361, { errand: { ...errand, progress: 1, state: 'active' } }))
+    expect((await screen.findByTestId('bond-errand')).textContent).toContain('1 of 3 days')
+  })
   it('finishes its errand and celebrates what that brings', async () => {
     const after = companionAt(401, { errand: { ...errand, state: 'done' } })
     const { calls } = open(companionAt(361, { errand }), { 'POST roster/c1/errand': () => ({ body: after }) })

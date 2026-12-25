@@ -91,7 +91,7 @@ describe('economy', () => {
     expect((await p.call('get', '/player')).body.balances).toMatchObject({ dust: WELCOME.dust! + 100, draw: WELCOME.draw! + 1 });
     await ledgerMatches(p.id);
   });
-  it.each([['patch', '/user/reward'], ['patch', '/reed/increase'], ['patch', '/pokemon/levelup'], ['post', '/pokemon'], ['post', '/roster']] as const)('has no %s %s', async (method, path) => {
+  it.each([['patch', '/player'], ['patch', '/player/balances'], ['post', '/roster'], ['patch', '/roster/1']] as const)('lets nobody help themselves with %s %s', async (method, path) => {
     const p = await game.join(false);
     expect((await p.call(method, path, { drawAmount: 999, upLevel: 99 })).status).toBe(404);
   });

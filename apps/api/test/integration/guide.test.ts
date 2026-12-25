@@ -58,7 +58,7 @@ describe('the way in', () => {
     await p.call('post', '/guide/landmarks', { landmarkId: 'boat' });
     await p.call('post', '/guide/landmarks', { landmarkId: 'boat' });
     expect((await guideOf(p)).journey.step).toMatchObject({ progress: 1, target: 3 });
-    expect((await p.call('post', '/guide/landmarks', { landmarkId: 'castle' })).status).toBe(404);
+    for (const landmarkId of ['castle', 'constructor']) expect((await p.call('post', '/guide/landmarks', { landmarkId })).status).toBe(404);
     await p.call('post', '/guide/landmarks', { landmarkId: 'bell' });
     await p.call('post', '/guide/landmarks', { landmarkId: 'prints' });
     expect(await stepOf(p)).toBe('partner');

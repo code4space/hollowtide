@@ -31,8 +31,8 @@ export function useVisit(state: GachaState | undefined) {
 }
 
 // The old value for as long as the new one is a secret
-export function useHeld<T>(value: T, hold: boolean) {
-  const [held, setHeld] = useState(value)
+export function useHeld<T>(value: T, hold: boolean, known: () => T | null) {
+  const [held, setHeld] = useState(() => known() ?? value)
   if (!hold && held !== value) setHeld(value)
   return hold ? held : value
 }

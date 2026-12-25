@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { catchWithMoonCharm, joinWithStarter, winTheLanding } from './game'
+import { catchWithMoonCharm, joinWithStarter, seeDeckOf, winTheLanding } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -12,7 +12,11 @@ async function joinWithTeam(page: Page) {
   await joinWithStarter(page)
   await catchWithMoonCharm(page)
   await page.goto('/prepare')
+  await seeDeckOf(page, 2)
+  await page.getByRole('button', { name: /^Remove / }).last().click()
+  await seeDeckOf(page, 1)
   await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
+  await seeDeckOf(page, 2)
   await page.getByTestId('save-team').click()
   await expect(page.getByText('Team saved.')).toBeVisible()
 }

@@ -43,7 +43,6 @@ test('no screen scrolls sideways at phone, tablet or desktop width', async ({ pa
   await expect(page.getByTestId('node-go')).toBeVisible()
   await inspect(page, 'adventure-travel')
   await page.goto('/prepare')
-  await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
   await page.getByTestId('mode-highStakes').check()
   await inspect(page, 'prepare')
   await page.getByTestId('mode-normal').check()

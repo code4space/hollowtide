@@ -8,9 +8,10 @@ import { TIDES } from '../../src/content/tides.js';
 import { stepFrom } from '../../src/modules/guide/progress.js';
 import { lootOf } from '../../src/modules/cove/service.js';
 
+const LOOKED = Object.keys(LANDMARKS).slice(0, LANDMARKS_NEEDED);
 const facts = (values: Partial<Facts> = {}): Facts => ({
   kin: [], owned: [], met: new Set(), knowledge: () => 0, topLevel: 1, topStar: 1, topSignature: 1, towerBest: 0, secrets: 0,
-  tally: () => 0, cared: () => 0, landmarks: 0, found: () => false, bonds: () => 0, places: () => 0, camps: () => 0, finished: () => false, ...values,
+  tally: () => 0, cared: () => 0, landmarks: [], found: () => false, bonds: () => 0, places: () => 0, camps: () => 0, finished: () => false, ...values,
 });
 
 describe('the guide', () => {
@@ -29,9 +30,9 @@ describe('the guide', () => {
   });
   it('goes one step at a time, and past what is already done', () => {
     expect(stepFrom(0, facts())).toBe(0);
-    expect(stepFrom(0, facts({ landmarks: LANDMARKS_NEEDED }))).toBe(1);
-    expect(stepFrom(0, facts({ landmarks: 3, kin: SPECIES.slice(0, 2) }))).toBe(2);
-    expect(stepFrom(0, facts({ landmarks: 3, kin: SPECIES.slice(0, 2), cared: () => 1, places: () => 1 }))).toBe(5);
+    expect(stepFrom(0, facts({ landmarks: LOOKED }))).toBe(1);
+    expect(stepFrom(0, facts({ landmarks: LOOKED, kin: SPECIES.slice(0, 2) }))).toBe(2);
+    expect(stepFrom(0, facts({ landmarks: LOOKED, kin: SPECIES.slice(0, 2), cared: () => 1, places: () => 1 }))).toBe(5);
     expect(stepFrom(5, facts())).toBe(5);
   });
   it('says for every locked feature what to do, in short lines without numbers of steps', () => {

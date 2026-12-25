@@ -87,6 +87,22 @@ describe('evolving', () => {
   });
 });
 
+describe('a team', () => {
+  it('lets one go that would become the second of its kind', async () => {
+    const p = await game.join(false);
+    await game.stock(p.id, { dust: 500, glass: 1 });
+    const [twin, row] = [await game.give(p.id, 'Forgehorn', { level: 40, star: 2 }), await game.give(p.id, 'Slagbuck', { level: 34, star: 2 })];
+    const loadout = async () => (await p.call('get', '/player')).body.loadout;
+    expect((await p.call('put', '/player/loadout', { creatureIds: [row.id, twin.id] })).status).toBe(200);
+    expect((await evolve(p, row.id, 'Forgehorn')).status).toBe(200);
+    expect(await loadout()).toEqual([twin.id]);
+    const cinder = await game.give(p.id, 'Cinderkid', { level: 60, star: 2 });
+    await p.call('put', '/player/loadout', { creatureIds: [cinder.id, twin.id] });
+    expect((await evolve(p, cinder.id, 'Slagbuck')).status).toBe(200);
+    expect(await loadout()).toEqual([cinder.id, twin.id]);
+  });
+});
+
 describe('a refusal', () => {
   const refused = async (p: Player, id: string, to: string) => { const { status, body } = await evolve(p, id, to); return [status, body.error?.code, body.error?.message]; };
   it('names a known cost, and spends nothing', async () => {

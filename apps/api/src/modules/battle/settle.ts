@@ -9,9 +9,9 @@ import { combined, grantReward, type Amounts } from '../../economy/ledger.js';
 import { gainExp } from '../../engine/stats.js';
 import type { BattleState } from '../../engine/types.js';
 import { conflict } from '../../http/errors.js';
+import { leadOf } from '../adventure/knacks.js';
 import { settleExpeditionBattle } from '../adventure/progress.js';
 import { WALKS_CLOSE } from '../../content/affinity.js';
-import { natureOf } from '../../content/companions.js';
 import { afterFight, countRank, rankName } from '../bond/grow.js';
 import type { Random } from '../gacha/odds.js';
 import { count, winsKey, type Tally } from '../journal/counters.js';
@@ -59,13 +59,14 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
   const amounts: Amounts = won ? winnings(row.mode, random) : consoled ? { ...LOSS_REWARDS } : {};
   if (!(await grantReward(tx, player.id, amounts, 'battle', `battle:${row.id}`))) throw conflict('already_rewarded', 'This battle was already settled');
 
+  const boost = await boostOf(tx, row);
   const place = row.expeditionId ? await settleExpeditionBattle(tx, row.expeditionId, state)
     : row.towerRunId ? await settleTowerBattle(tx, row.towerRunId, state) : { balances: {}, story: [] };
   if (!forfeited) await count(tx, player.id, tallyOf(row.mode, state));
   if (won) await count(tx, player.id, winsOf(state));
   const foes = state.units.filter((unit) => unit.side === 1);
   const expGained = foes.reduce((sum, foe) => sum + enemyExp(foe.level), 0) * (won ? 1 : consoled ? LOSS_EXP_SHARE : 0);
-  const team = await growTeam(tx, player.id, row, state, { expGained, forfeited, boost: await boostOf(tx, row) });
+  const team = await growTeam(tx, player.id, row, state, { expGained, forfeited, boost });
 
   const trainerExp = won ? 20 + Math.round(expGained / 10) : 0;
   const trainer = await gainTrainerExp(tx, player, trainerExp);
@@ -79,12 +80,11 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
 }
 
 interface Outcome { expGained: number; forfeited: boolean; boost: number }
-// An affectionate one at the front draws everybody closer
+// Asked before the fight takes its toll
 async function boostOf(tx: Tx, { expeditionId }: BattleRow): Promise<number> {
   if (!expeditionId) return 1;
   const [trip] = await tx.select({ team: expeditions.team }).from(expeditions).where(eq(expeditions.id, expeditionId));
-  const [lead] = await companions(tx, trip!.team.slice(0, 1));
-  return lead && natureOf(getSpecies(lead.row.speciesId)) === 'affectionate' ? WALKS_CLOSE : 1;
+  return leadOf(await companions(tx, trip!.team)) === 'affectionate' ? WALKS_CLOSE : 1;
 }
 async function growTeam(tx: Tx, playerId: string, row: BattleRow, state: BattleState, { expGained, forfeited, boost }: Outcome): Promise<Pick<BattleRewards, 'creatures' | 'exiled'>> {
   const owned = await roster(tx, playerId);

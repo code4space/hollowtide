@@ -27,7 +27,7 @@ export function likes(cue: Cue, { dealsMore, dampens, critAgainst, feedsOnBurns,
 
 type Member = Skilled & { level: number };
 const does = (member: Member, test: (effect: SkillEffect) => boolean) => knownSkills(member).some(({ effects }) => unfolded(effects).some(test));
-const brings = (cue: Cue, member: Member) => TRAITS[member.kit].rules.brands?.status === cue || does(member, leaves(cue));
+export const brings = (cue: Cue, member: Member) => TRAITS[member.kit].rules.brands?.status === cue || does(member, leaves(cue));
 const makesUseOf = (cue: Cue, member: Member) =>
   (cue !== 'marked' && member.elements.includes(REACTIONS[cue].trigger)) || likes(cue, TRAITS[member.kit].rules) || does(member, uses(cue));
 export function setUpOf(team: Member[]): SetUp | null {

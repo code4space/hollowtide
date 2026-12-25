@@ -35,7 +35,7 @@ export interface Stats { hp: number; atk: number; def: number; spd: number }
 export interface SpeciesView {
   // Sprite names the folder of its artwork
   id: number; name: string; sprite: string; elements: Element[]; role: Role; tier: Tier; base: Stats;
-  weakTo: Element[]; resists: Element[];
+  weakTo: Element[]; resists: Element[]; source: SpeciesSource;
 }
 
 export type SkillSlot = 'knack' | 'element' | 'signature';
@@ -96,7 +96,8 @@ export interface BondStep { rank: AffinityRank; name: string; at: number; reache
 export interface Tastes { food: Food | null; gift: Gift | null; loves: CareAct | null; dislikes: CareAct | null; home: string | null }
 export interface WishView { act: CareAct; hint: string; granted: boolean }
 export interface SceneView { id: string; title: string; opensAt: AffinityRank; seen: boolean; lines: StoryLine[] | null }
-export interface ErrandView { title: string; text: string; progress: number; target: number; state: 'active' | 'ready' | 'done' }
+// A daily one moves on once a day
+export interface ErrandView { title: string; text: string; progress: number; target: number; state: 'active' | 'ready' | 'done'; daily: boolean }
 export interface CompanionView {
   creature: CreatureView;
   nature: { name: string; text: string; knack: string };
@@ -350,6 +351,8 @@ export interface CoveSpotView { id: string; corner: CornerId; name: string; hint
 export interface CornerView { id: CornerId; name: string; open: boolean; opensWith: string | null }
 export interface CoveView {
   corners: CornerView[]; spots: CoveSpotView[]; crew: CreatureView[]; finds: FindView[];
+  // Landmarks of the first morning
+  looked: string[];
   // Null until the guide opens them
   tide: TideView | null; swapsLeft: number; refreshesAt: string;
 }

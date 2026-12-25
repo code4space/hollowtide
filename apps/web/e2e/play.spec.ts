@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { PASSWORD } from './accounts'
-import { catchWithMoonCharm, joinWithStarter, playToTheEnd, playWithKeys, register, searchGlade, startBattle } from './game'
+import { catchWithMoonCharm, joinWithStarter, playToTheEnd, playWithKeys, register, searchGlade, seeDeckOf, startBattle } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -14,8 +14,7 @@ test('new player joins, catches, builds a team, fights and returns later', async
   await catchWithMoonCharm(page)
 
   await page.goto('/prepare')
-  await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
-  await expect(page.getByRole('heading', { name: 'Battle deck 2/3' })).toBeVisible()
+  await seeDeckOf(page, 2)
   await page.getByTestId('start-battle').click()
   await expect(page.getByTestId('screen-battle')).toBeVisible()
   await playToTheEnd(page)
@@ -78,7 +77,7 @@ test('a High Stakes forfeit exiles the wagered creature', async ({ page }) => {
   await joinWithStarter(page)
   await catchWithMoonCharm(page)
   await page.goto('/prepare')
-  await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
+  await seeDeckOf(page, 2)
   await page.getByTestId('mode-highStakes').check()
   await expect(page.getByTestId('start-battle')).toBeDisabled()
   await page.locator('[data-testid^="wager-"]').last().check()

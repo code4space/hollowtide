@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Feature, JourneyView } from '@hollowtide/contracts';
 import type { Facts } from '../../content/goals.js';
 import { FEATURE_NAMES, JOURNEY, lockText, openAt } from '../../content/journey.js';
@@ -18,10 +18,10 @@ const storedStep = async (db: Db | Tx, playerId: string): Promise<number> => {
   if (!player) throw unauthorized();
   return player.step;
 };
-// Written down once reached, so nothing closes again
+// Written down once reached, never lowered by a slower request
 export async function advance(db: Db | Tx, playerId: string, stored: number, facts: Facts): Promise<number> {
   const step = stepFrom(stored, facts);
-  if (step > stored) await db.update(players).set({ journeyStep: step }).where(eq(players.id, playerId));
+  if (step > stored) await db.update(players).set({ journeyStep: sql`greatest(${players.journeyStep}, ${step})` }).where(eq(players.id, playerId));
   return step;
 }
 

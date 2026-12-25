@@ -46,7 +46,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const unfolding = act.kind === 'call' || (act.kind === 'reveal' && stage !== 'named')
   // After the greatest only the name comes down at first
   const alone = unfolding || (act.kind === 'reveal' && isGreatest(act.script.grade))
-  const state = useHeld(fresh, unfolding || act.kind === 'offer' || trouble.checking)
+  const state = useHeld(fresh, unfolding || act.kind === 'offer' || trouble.checking, visit.known)
   const { guests, balances, partySize, pity } = state
   const joined = act.kind === 'answer' && act.result.caught ? act : null
   const { order, front, cast, seats, choose } = useCompany(guests, joined && cheering ? joined.guest : null)

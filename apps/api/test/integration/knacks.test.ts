@@ -100,4 +100,11 @@ describe('what a lead does on the road', () => {
     expect(await gains(LEADS.curious)).toEqual([3, 3]);
     expect(await gains(LEADS.affectionate)).toEqual([5, 5]);
   });
+  it('still does when it falls in that fight', async () => {
+    const { p, step, move } = await setOut(game, 'drybell', null, {}, LEADS.affectionate);
+    const next: AdventureStep = (await move(step.adventure.expedition!.moves[0]!)).body;
+    await game.rig(next.battle!.battle.id, (unit) => { if (unit.creatureId === p.starterId) Object.assign(unit, { hp: 0, fainted: true }); });
+    const { battle } = await win(game, p, next);
+    expect(battle.rewards!.creatures.map(({ affinity }) => affinity)).toContain(5);
+  });
 });

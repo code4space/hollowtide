@@ -76,12 +76,12 @@ export async function throwUntilCaught(page: Page) {
   throw new Error('Never caught it')
 }
 
+// A new friend takes a free place by itself
+export const seeDeckOf = (page: Page, size: number) => expect(page.getByRole('heading', { name: `Battle deck ${size}/3` })).toBeVisible()
+
 export async function startBattle(page: Page, team = 1) {
   await page.goto('/prepare')
-  for (let size = 2; size <= team; size++) {
-    await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
-    await expect(page.getByRole('heading', { name: `Battle deck ${size}/3` })).toBeVisible()
-  }
+  await seeDeckOf(page, team)
   await page.getByTestId('start-battle').click()
   await expect(page.getByTestId('screen-battle')).toBeVisible()
 }

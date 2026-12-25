@@ -39,6 +39,8 @@ function measure(image: HTMLImageElement) {
 // All pictures of one creature in one dress
 export class Sheets {
   ready = false
+  // Every picture that was asked for has come
+  complete = false
   // Row of the frame that stands on the ground
   feet = CELL - 6
   height = 72
@@ -69,6 +71,7 @@ export class Sheets {
     if (worn && !wornLife) return
     this.worn.life = wornLife
     this.life = life
+    this.complete = Boolean(life && (painted || !skin) && (worn || !accessory))
   }
 
   get lively() {
@@ -116,8 +119,8 @@ export function borrow(form: string, dress: Dress = {}): { sheets: Sheets; giveB
   shelf.delete(key)
   shelf.set(key, loan)
   loan.users++
-  // Nothing found is asked for again next time
-  if (!known) void loan.sheets.loaded.then(({ ready }) => { if (!ready && shelf.get(key) === loan) shelf.delete(key) })
+  // Whatever is missing is asked for again next time
+  if (!known) void loan.sheets.loaded.then(({ complete }) => { if (!complete && shelf.get(key) === loan) shelf.delete(key) })
   let out = true
   return {
     sheets: loan.sheets,

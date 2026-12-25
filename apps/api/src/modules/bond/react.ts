@@ -59,6 +59,7 @@ export function reactTo(asked: Asked): Reaction {
     outcome, wish, learned, text: TEXTS[outcome](asked), gained: pointsFor(asked, outcome, wish),
     care: {
       ...care, today: added(care.today, act), granted: wish ? added(care.granted, act) : care.granted, acts: plusOne(care.acts, act),
+      days: care.today?.includes(act) ? care.days : plusOne(care.days, act),
       fed: item && isFood(item) ? plusOne(care.fed, FOODS[item].taste) : care.fed, learned: lesson ? added(care.learned, lesson) : care.learned,
     },
   };

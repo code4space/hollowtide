@@ -78,6 +78,8 @@ export class CoveStage {
   private spots: readonly Spot[] = []
   private readonly pack = new Pack<CoveFamiliar>()
   private leaving = 0
+  // Stays, even if the news of it come late
+  private chosen: string | null = null
   private names = new Map<string, string>()
   private manners = new Map<string, NatureId>()
   private time = 0
@@ -212,6 +214,7 @@ export class CoveStage {
   // The other two go to find their own way
   part(chosen: string) {
     this.leaving = LEAVES
+    this.chosen = chosen
     this.strangers.forEach((one, i) => {
       if (one.id === chosen) return one.react('loved')
       one.visit(this.land, { id: `away ${i}`, x: 1690, y: 336 + i * 24, acts: ['look'], stays: true })
@@ -237,7 +240,7 @@ export class CoveStage {
       ...(tide === 'marketDay' ? [{ id: 'stall', kind: 'stall' as const, name: "Oddment's stall", verb: 'Swap at', reach: 60, ...STALL }] : []),
       ...(alone ? [] : this.toys()),
       ...(this.tide?.targets() ?? []),
-      ...this.strangers.filter(() => !this.leaving).map((one) => this.personOf(one, 'stranger')),
+      ...this.strangers.filter(({ id }) => !this.leaving && id !== this.chosen).map((one) => this.personOf(one, 'stranger')),
       ...this.familiars.map((one) => this.personOf(one, 'familiar')),
     ]
   }
@@ -344,11 +347,10 @@ export class CoveStage {
     if (!walker.walking) this.called = null
     this.meet()
     this.moveFamiliars(dt)
-    if (!this.calm) {
-      for (const life of this.living) life.step(dt, this.guests, this.time)
-      this.tide?.step(dt, this.guests, this.time)
-    }
-    this.painter.step(this.calm ? 0 : dt, this.guests, this.state!.tideBack)
+    if (!this.calm) for (const life of this.living) life.step(dt, this.guests, this.time)
+    // Without time it still knows who is where
+    this.tide?.step(this.calm ? 0 : dt, this.guests, this.time)
+    this.painter.step(dt, this.guests, this.state!.tideBack, this.calm)
     const heading = this.calm ? 0 : Math.max(-1, Math.min(1, walker.vx / 122))
     const focus = this.attended ? (this.being(this.attended)?.x ?? null) : null
     this.camera.follow(walker.at, heading, viewLimits(this.ground), this.calm ? 1 : dt, focus === null ? null : (focus + walker.x) / 2)
@@ -377,7 +379,7 @@ export class CoveStage {
     this.pack.step(dt, world, { x, y, side, speed, moving: speed > STANDS_STILL })
     if (this.leaving && (this.leaving -= dt) <= 0) {
       this.leaving = 0
-      for (const { id, x, y } of this.strangers) {
+      for (const { id, x, y } of this.strangers.filter(({ id }) => id !== this.chosen)) {
         this.painter.bits.mark('puff', x, y - 30)
         this.pack.remove(id)
       }

@@ -24,6 +24,7 @@ const target = (kind: Target['kind'], id: string, name: string): Target => ({ id
 class StageDouble {
   state: CoveState | null = null
   strangers: Target[] = []
+  held = { x: 0, y: 0 }
   walker = { perform: vi.fn((_: string, done?: () => void) => done?.()) }
   attend = vi.fn()
   react = vi.fn()
@@ -226,6 +227,27 @@ it('leads through the first morning, from the boat to a friend', async () => {
   await told('that is that')
   expect(calls.find(({ key }) => key === 'POST starter')!.body).toEqual({ speciesId: 2 })
   expect(stage.part).toHaveBeenCalledWith('stranger:2')
+})
+
+it('leaves the arrow keys to the list while it is open', async () => {
+  open()
+  const button = await screen.findByTestId('cove-places')
+  const press = () => {
+    stage.held = { x: 0, y: 0 }
+    fireEvent.keyDown(document.body, { code: 'ArrowDown' })
+    return stage.held.y
+  }
+  expect(press()).toBe(1)
+  fireEvent.click(button)
+  expect(press()).toBe(0)
+})
+
+it('knows after a reload what was already looked at', async () => {
+  const everything = vi.spyOn(stage, 'set')
+  open({ 'GET player': () => ({ body: { ...player, needsStarter: true, journey: journeyAt('ashore', 1) } }), 'GET cove': () => ({ body: { ...cove, crew: [], looked: ['boat'] } }), 'GET starter': () => ({ body: { options: [] } }) })
+  await screen.findByTestId('cove-places')
+  const { landmarks } = everything.mock.lastCall![0]
+  expect(landmarks.filter(({ seen }) => seen).map(({ id }) => id)).toEqual(['boat'])
 })
 
 it('lists a Familiar that arrives while the list is open', async () => {

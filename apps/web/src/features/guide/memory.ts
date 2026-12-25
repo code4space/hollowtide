@@ -21,16 +21,19 @@ const listeners = new Set<() => void>()
 const spare = new Map<string, string>()
 
 function readRaw(key: string): string | null {
+  const refused = spare.get(key)
+  if (refused !== undefined) return refused
   try {
     return localStorage.getItem(key)
   } catch {
-    return spare.get(key) ?? null
+    return null
   }
 }
 
 function writeRaw(key: string, raw: string) {
   try {
     localStorage.setItem(key, raw)
+    spare.delete(key)
   } catch {
     spare.set(key, raw)
   }

@@ -106,11 +106,13 @@ export class Painter {
     if (this.prints.length > 60) this.prints.shift()
   }
 
-  step(dt: number, guests: readonly Guest[], tideBack: boolean) {
-    this.backdrop.step(dt, tideBack)
+  // Calm stills the wind and the sea, but marks still fade
+  step(dt: number, guests: readonly Guest[], tideBack: boolean, calm: boolean) {
+    const wind = calm ? 0 : dt
+    this.backdrop.step(wind, tideBack)
     this.floor.step(dt)
     this.bits.step(dt)
-    this.stems.step(dt, this.things.filter(({ bend }) => bend), guests)
+    this.stems.step(wind, this.things.filter(({ bend }) => bend), guests)
     for (const print of this.prints) print.age += dt * (print.wet ? 2 : 1)
     this.prints = this.prints.filter(({ age }) => age < PRINT_LIFE)
     this.reach += ((tideBack ? 6 : 0) - this.reach) * Math.min(1, dt)

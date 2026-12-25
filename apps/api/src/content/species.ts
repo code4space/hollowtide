@@ -33,6 +33,6 @@ export const findSpecies = (id: number) => byId.get(id);
 export const spriteOf = ({ name }: Species) => name.toLowerCase();
 
 export function speciesView(species: Species): SpeciesView {
-  const { id, name, elements, role, tier, base } = species;
-  return { id, name, sprite: spriteOf(species), elements, role, tier, base, ...defenceProfile(elements) };
+  const { id, name, elements, role, tier, base, source } = species;
+  return { id, name, sprite: spriteOf(species), elements, role, tier, base, source, ...defenceProfile(elements) };
 }

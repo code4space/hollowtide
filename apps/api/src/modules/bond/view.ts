@@ -60,15 +60,16 @@ export function sceneViews({ affinity, care }: Pick<Bonded, 'affinity' | 'care'>
 function measured({ care, memories }: Pick<Bonded, 'care' | 'memories'>, { errand: { need } }: Companion): number {
   if ('memory' in need) return memories[need.memory] ?? 0;
   if ('visit' in need) return care.visits?.[need.visit] ?? 0;
-  return care.acts?.[need.care] ?? 0;
+  return care.days?.[need.care] ?? 0;
 }
 export const errandStart = (row: Pick<Bonded, 'care' | 'memories'>, companion: Companion): CareLog['errand'] => ({ from: measured(row, companion) });
 export function errandView(row: Pick<Bonded, 'care' | 'memories'>, companion: Companion): ErrandView | null {
   const { errand } = row.care;
   if (!errand) return null;
-  const { title, text, done, need: { target } } = companion.errand;
+  const { title, text, done, need } = companion.errand;
+  const { target } = need;
   const progress = errand.done ? target : Math.min(target, measured(row, companion) - errand.from);
-  return { title, text: errand.done ? done : text, progress, target, state: errand.done ? 'done' : progress >= target ? 'ready' : 'active' };
+  return { title, text: errand.done ? done : text, progress, target, state: errand.done ? 'done' : progress >= target ? 'ready' : 'active', daily: 'care' in need };
 }
 
 const TALK_OPENS: number[] = [0, CURIOUS, CLOSE, SOULBOUND];

@@ -3,7 +3,7 @@ import type { VisitorsPage, VisitorView } from '@hollowtide/contracts'
 import { useGetVisitorsQuery } from '../../../api/endpoints'
 import { iconOf } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
-import { QueryState } from '../../../ui/states'
+import { QueryState, Skeleton } from '../../../ui/states'
 
 const FATES: Record<VisitorView['fate'], string> = { joined: 'Joined you', left: 'Went on its way', here: 'Still here' }
 const when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -30,7 +30,8 @@ export function Visitors() {
   const [page, setPage] = useState(1)
   const query = useGetVisitorsQuery(page)
   // Never the rows of another page under this number
-  const visitors = { ...query, data: query.currentData }
+  const turning = query.data !== undefined && query.currentData === undefined && query.isFetching
+  const visitors = turning ? query : { ...query, data: query.currentData }
   return (
     <QueryState query={visitors}>
       {({ visitors: rows, tally, total, pageCount }) => {
@@ -38,7 +39,7 @@ export function Visitors() {
         return (
           <>
             <Tally tally={tally} />
-            <ol className="visitor-list" data-testid="visitors">{rows.map((visitor) => <Visitor key={visitor.id} visitor={visitor} />)}</ol>
+            {turning ? <Skeleton height={320} /> : <ol className="visitor-list" data-testid="visitors">{rows.map((visitor) => <Visitor key={visitor.id} visitor={visitor} />)}</ol>}
             {pageCount > 1 && (
               <div className="row row-between">
                 <Button size="small" disabled={page <= 1} onClick={() => setPage(page - 1)}>Newer</Button>

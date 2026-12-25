@@ -35,7 +35,7 @@ export const guideFor = ({ journey }: PlayerView, opensWith = 'Win the first fig
 
 export const species: SpeciesView = {
   id: 4, name: 'Testkin', sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 3,
-  base: { hp: 100, atk: 60, def: 50, spd: 70 }, weakTo: ['tide'], resists: ['bloom'],
+  base: { hp: 100, atk: 60, def: 50, spd: 70 }, weakTo: ['tide'], resists: ['bloom'], source: 'wild',
 }
 
 export const creature: CreatureView = {
@@ -117,7 +117,7 @@ export const companion: CompanionView = {
 export const cove: CoveView = {
   corners: [{ id: 'shore', name: 'The Shore', open: true, opensWith: null }, { id: 'grove', name: 'The Reed Grove', open: false, opensWith: 'Finish Drybell Cay' }],
   spots: [{ id: 'rockpool', corner: 'shore', name: 'Rock Pool', hint: 'Something in it is pretending to be a rock.', searched: false }],
-  crew: [creature], finds: [], tide: null, swapsLeft: 0, refreshesAt: '2030-01-02T00:00:00.000Z',
+  crew: [creature], finds: [], looked: [], tide: null, swapsLeft: 0, refreshesAt: '2030-01-02T00:00:00.000Z',
 }
 
 let lines: ReadableStreamDefaultController<Uint8Array>[] = []

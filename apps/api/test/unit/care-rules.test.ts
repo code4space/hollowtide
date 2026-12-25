@@ -160,6 +160,14 @@ describe('glass and threads', () => {
     expect(healsOn(later, 'a1').find(({ via }) => via === 'threads')).toMatchObject({ amount, by: 'a2' });
     expect(conditions(unit(after, 'a1'))).toEqual([]);
   });
+  it('pay out once when somebody steals them', () => {
+    const state = battle([fighter('Strandelope', { spd: 900 })], [dummy(1)]);
+    hurt(state, 'b0');
+    wear(unit(state, 'b0'), { id: 'threads', amount: threads.amount!, turns: 2, until: 'b0', since: 0, by: 'b0', stock: 500 });
+    const { state: after, events } = act(state, cast('mirrorRun'));
+    expect(only(events, 'heal').filter(({ via }) => via === 'threads').map(({ unit: who, amount }) => [who, amount])).toEqual([['b0', 500]]);
+    expect(unit(after, 'a0').conditions.map(({ id, stock = 0 }) => [id, stock])).toEqual([['threads', 0]]);
+  });
   it('slow whoever hits through the threads', () => {
     expect(conditions(unit(scene({ spool: true }).state, 'b0'))).toEqual(['spdDown']);
     expect(conditions(unit(scene().state, 'b0'))).toEqual([]);

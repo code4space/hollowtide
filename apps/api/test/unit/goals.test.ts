@@ -6,6 +6,7 @@ import { LADDERS } from '../../src/content/goals/ladders.js';
 import { SIDE } from '../../src/content/goals/side.js';
 import { STORY } from '../../src/content/goals/story.js';
 import { findGoal, GOALS, LASTING, type Facts, type Goal } from '../../src/content/goals.js';
+import { LANDMARKS } from '../../src/content/cove.js';
 import { ISLANDS } from '../../src/content/islands.js';
 import { SPECIES } from '../../src/content/species.js';
 import { TITLES, titleName } from '../../src/content/titles.js';
@@ -83,7 +84,7 @@ describe('what can be reached', () => {
     places: (id) => ISLANDS.find((island) => island.id === id)?.nodes.length ?? 0,
     camps: (id) => ISLANDS.find((island) => island.id === id)?.nodes.filter(({ kind }) => kind === 'camp').length ?? 0,
     finished: (id) => ISLANDS.some((island) => island.id === id),
-    tally: () => Infinity, cared: () => Infinity, landmarks: 4, found: () => true, bonds: () => SPECIES.length,
+    tally: () => Infinity, cared: () => Infinity, landmarks: Object.keys(LANDMARKS), found: () => true, bonds: () => SPECIES.length,
   };
   const byFacts = LASTING.filter(({ measure }) => typeof measure === 'function');
   const reached = ({ measure, target }: Goal) => typeof measure === 'function' && measure(everything) >= target;

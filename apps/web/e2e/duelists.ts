@@ -1,5 +1,5 @@
 import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
-import { joinWithStarter, searchGlade, throwUntilCaught } from './game'
+import { joinWithStarter, searchGlade, seeDeckOf, throwUntilCaught } from './game'
 
 export interface Duelist {
   page: Page
@@ -8,7 +8,6 @@ export interface Duelist {
 }
 
 async function gatherTeam(page: Page) {
-  const unpicked = page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]:enabled'))
   // A second catch of one species adds none
   for (let caught = 1; caught <= 8; caught++) {
     await page.goto('/encounter')
@@ -18,11 +17,7 @@ async function gatherTeam(page: Page) {
     await page.goto('/prepare')
     await expect(page.getByTestId('pick-tile').first()).toBeVisible()
     if ((await page.getByTestId('pick-tile').count()) < 3) continue
-    await unpicked.first().click()
-    await unpicked.first().click()
-    await page.getByTestId('save-team').click()
-    await expect(page.getByText('Team saved.')).toBeVisible()
-    return
+    return seeDeckOf(page, 3)
   }
   throw new Error('Never found three different driftkin')
 }

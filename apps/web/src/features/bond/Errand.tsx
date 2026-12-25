@@ -7,7 +7,7 @@ import { ErrorAlert } from '../../ui/states'
 
 interface Props { errand: ErrandView; busy: boolean; error: unknown; onFinish: () => void }
 
-export function Errand({ errand: { title, text, progress, target, state }, busy, error, onFinish }: Props) {
+export function Errand({ errand: { title, text, progress, target, state, daily }, busy, error, onFinish }: Props) {
   return (
     <div className="bond-errand" data-state={state} data-testid="bond-errand">
       <Icon src={bondIcon('errand')} size={48} />
@@ -17,7 +17,7 @@ export function Errand({ errand: { title, text, progress, target, state }, busy,
         {state === 'active' && (
           <div className="bond-errand-way">
             <Bar label={title} value={progress} max={target} />
-            <span className="num">{progress} of {target}</span>
+            <span className="num">{progress} of {target}{daily && ' days'}</span>
           </div>
         )}
         {state === 'ready' && <Button weight="primary" disabled={busy} onClick={onFinish} data-testid="finish-errand">Tell it that it is done</Button>}

@@ -110,6 +110,12 @@ describe('high stakes', () => {
     const response = await p.call('post', '/battles', { mode: 'highStakes', creatureIds: [strong.id, p.starterId], wagerId: p.starterId });
     expect([response.status, response.body.error.code]).toEqual([422, 'wager_too_weak']);
   });
+  it('never takes one that came with a mission', async () => {
+    const p = await game.join();
+    const promised = await game.give(p.id, 'Cupidkodok', { level: 5 });
+    const response = await p.call('post', '/battles', { mode: 'highStakes', creatureIds: [promised.id, p.starterId], wagerId: promised.id });
+    expect([response.status, response.body.error.code]).toEqual([422, 'wager_promised']);
+  });
   it('exiles only the wagered creature on a loss, even by forfeit', async () => {
     for (const finish of ['fight', 'forfeit'] as const) {
       const { p, ally, battle } = await ready('highStakes');

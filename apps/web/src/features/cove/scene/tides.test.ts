@@ -55,6 +55,15 @@ it('answers once somebody pushes the lantern off', () => {
   expect(scene.targets()).toEqual([])
 })
 
+it('answers without any time passing, for those who want no motion', () => {
+  const gulls = open('gullRaid')
+  gulls.scene.act('tide:gulls')
+  gulls.scene.step(0, [drifter], 0)
+  gulls.scene.step(0, [drifter], 0)
+  expect(gulls.say).toHaveBeenCalledTimes(1)
+  expect(gulls.scene.targets()).toEqual([])
+})
+
 it('brings its own evening only by day', () => {
   expect(hourOf('lanternNight', 12)).toBeCloseTo(19.6)
   expect(hourOf('fallingStars', 12)).toBeCloseTo(21.6)

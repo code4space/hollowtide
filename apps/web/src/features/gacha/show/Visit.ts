@@ -9,7 +9,7 @@ import { drawsLeft } from '../lanterns'
 import { Director, type Act } from './Director'
 import { markOffer, markSeen, openOffer, wereSeen, type Offered } from './memory'
 
-type Flight = { kind: 'call'; party: boolean } | ({ kind: 'offer' } & Offered)
+type Flight = { kind: 'call'; party: boolean; before: GachaState } | ({ kind: 'offer' } & Offered)
 interface Untold extends Offered { result: ThrowResult }
 // Checking means the server is asked again what really happened
 export interface Trouble { error: unknown; checking: boolean }
@@ -37,6 +37,8 @@ export class Visit {
   }
   getTrouble = () => this.trouble
   isOpen = () => this.open
+  // The last thing the player knows while a search is on its way
+  known = () => (this.flight?.kind === 'call' ? this.flight.before : null)
   private announce() {
     for (const listener of this.listeners) listener()
   }
@@ -138,7 +140,7 @@ export class Visit {
     const { pity, partySize } = state
     const lowest: Tier = drawsLeft(pity) <= (party ? partySize : 1) ? pity.rareTier : 1
     this.admit(FINE)
-    this.flight = { kind: 'call', party }
+    this.flight = { kind: 'call', party, before: state }
     this.director.call(party)
     const { data, error } = await this.store.dispatch(api.endpoints.draw.initiate({ currentEncounterId: state.encounter?.id ?? null, party }, { track: false }))
     if (!data) return this.stumble(error)

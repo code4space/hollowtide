@@ -128,7 +128,7 @@ describe('growing closer', () => {
     const { need } = brine.errand;
     if ('memory' in need) await game.db.execute(`update creatures set memories = '{"${need.memory}": ${need.target}}' where id = '${id}'`);
     if ('visit' in need) await game.db.execute(`update creatures set care = jsonb_set(care, '{visits}', '{"${need.visit}": 9}') where id = '${id}'`);
-    if ('care' in need) await game.db.execute(`update creatures set care = jsonb_set(care, '{acts}', '{"${need.care}": 99}') where id = '${id}'`);
+    if ('care' in need) await game.db.execute(`update creatures set care = jsonb_set(care, '{days}', '{"${need.care}": 99}') where id = '${id}'`);
     const before = await affinityOf(p, id);
     const answers = await Promise.all([finish(), finish()]);
     expect(answers.map(({ status }) => status).sort()).toEqual([200, 409]);
@@ -148,6 +148,7 @@ describe('growing closer', () => {
     const { p, id } = await meet(10);
     const page = async () => (await p.call('get', `/almanac/${speciesNamed(NAME).id}`)).body.bondPage;
     expect(await page()).toEqual({ hint: brine.page.hint, text: null });
+    expect((await p.call('get', `/almanac/${speciesNamed('Bogre').id}`)).body.bondPage).toBeNull();
     await game.db.execute(`update creatures set affinity = 400 where id = '${id}'`);
     expect((await page()).text).toBe(brine.page.text);
   });

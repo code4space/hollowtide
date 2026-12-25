@@ -313,6 +313,8 @@ class FallingStars implements TideScene {
 }
 
 const THIEVES = 3
+// Too high to be seen
+const GONE = 420
 const CRUST: Point = [1330, 398]
 interface Thief { x: number; y: number; z: number; vx: number; away: number; beat: number }
 // They have eaten everything, and are not done
@@ -340,7 +342,7 @@ class GullRaid implements TideScene {
     this.thieves.forEach((thief, i) => {
       if (thief.away) {
         thief.x += thief.vx * dt
-        thief.z += 130 * dt
+        thief.z = dt ? thief.z + 130 * dt : GONE
         return
       }
       const aim = CRUST[0] + (i - 1) * 21
@@ -380,7 +382,7 @@ class GullRaid implements TideScene {
         ctx.fillStyle = '#e8c68c'
         ctx.fillRect(CRUST[0] - 4, CRUST[1] - 6, Math.round(9 * this.crumbs), 4)
       } },
-      ...this.thieves.filter(({ z }) => z < 420).map(({ x, y, z, away, vx, beat }) => ({
+      ...this.thieves.filter(({ z }) => z < GONE).map(({ x, y, z, away, vx, beat }) => ({
         x, y, draw: (ctx: Ctx) => {
           if (z < 80) drawShadow(ctx, x, y + 1, 9, 2, css(light().ink.one[3]!), 0.3)
           const name = z > 1 ? flap(time + beat) : Math.sin(time * 5 + beat) > 0 ? 'seagull-peck' : 'seagull-stand'

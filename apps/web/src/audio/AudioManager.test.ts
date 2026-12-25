@@ -131,6 +131,22 @@ describe('AudioManager', () => {
     expect(up![2]).toBeGreaterThan(down![2])
   })
 
+  it('ends a theme with the screen it belongs to', async () => {
+    const audio = await playing('harbor')
+    audio.jingle('victory')
+    await settle()
+    const [theme] = effects()
+    expect(theme!.stopped).toBeNull()
+    audio.setTrack('battle')
+    expect(theme!.stopped).not.toBeNull()
+    const count = effects().length
+    // Still being rendered when the player leaves
+    audio.jingle('caught')
+    audio.setTrack('harbor')
+    await settle()
+    expect(effects()).toHaveLength(count)
+  })
+
   it('fades a stopped effect out once', async () => {
     const audio = await playing(null)
     const voice = audio.play('riser')

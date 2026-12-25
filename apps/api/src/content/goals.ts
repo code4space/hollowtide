@@ -16,7 +16,7 @@ export interface Facts {
   kin: Species[]; owned: Species[]; met: ReadonlySet<number>; knowledge: (species: Species) => KnowledgeLevel;
   topLevel: number; topStar: number; topSignature: number; towerBest: number; secrets: number;
   // Lifetime counts
-  tally: (counter: Counter) => number; cared: (act: CareAct) => number; landmarks: number; found: (id: FindId) => boolean;
+  tally: (counter: Counter) => number; cared: (act: CareAct) => number; landmarks: string[]; found: (id: FindId) => boolean;
   // Familiars that have ever been this close
   bonds: (rank: AffinityRank) => number;
   places: (islandId: string) => number; camps: (islandId: string) => number; finished: (islandId: string) => boolean;

@@ -1,7 +1,7 @@
 import type { TeamBond, TeamGap, TeamView, WeatherId } from '@hollowtide/contracts';
-import type { SkillEffect } from '../../content/effects.js';
+import { unfolded, type SkillEffect } from '../../content/effects.js';
 import { REACTIONS, type ReactionDef } from '../../content/reactions.js';
-import { leaves, likes, uses, type Cue } from '../../content/set-up.js';
+import { brings, likes, uses, type Cue } from '../../content/set-up.js';
 import { knownSkills } from '../../content/skills.js';
 import { TRAITS } from '../../content/traits.js';
 import { WEATHERS } from '../../content/weather.js';
@@ -12,8 +12,8 @@ const TRIGGERED = Object.values(REACTIONS);
 const CUES: Cue[] = [...TRIGGERED.map(({ status }) => status), 'marked'];
 
 const namesOf = (members: UnitSetup[]) => members.map(({ name }) => name);
-const abilityWith = (member: UnitSetup, test: (effect: SkillEffect) => boolean) => knownSkills(member).find(({ effects }) => effects.some(test));
-const causing = (team: UnitSetup[], cue: Cue) => team.filter((member) => abilityWith(member, leaves(cue)));
+const abilityWith = (member: UnitSetup, test: (effect: SkillEffect) => boolean) => knownSkills(member).find(({ effects }) => unfolded(effects).some(test));
+const causing = (team: UnitSetup[], cue: Cue) => team.filter((member) => brings(cue, member));
 const has = (elements: UnitSetup['elements']) => (member: UnitSetup) => member.elements.some((element) => elements.includes(element));
 
 const reactionBond = (team: UnitSetup[], { id, name, status, trigger }: ReactionDef): TeamBond[] => {

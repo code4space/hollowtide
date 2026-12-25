@@ -19,7 +19,7 @@ export async function guideView(db: Db | Tx, playerId: string): Promise<GuideVie
 }
 
 export const lookAt = (db: Db, playerId: string, landmarkId: string): Promise<LandmarkResult> => withPlayer(db, playerId, async (tx) => {
-  const text = LANDMARKS[landmarkId];
+  const text = Object.hasOwn(LANDMARKS, landmarkId) && LANDMARKS[landmarkId];
   if (!text) throw notFound('There is nothing there');
   await raiseTo(tx, playerId, landmarkKey(landmarkId), 1);
   return { ...(await guideView(tx, playerId)), text };

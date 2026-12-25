@@ -38,9 +38,9 @@ export async function count(tx: Tx, playerId: string, tally: Partial<Record<Coun
     .onConflictDoUpdate({ target: [counters.playerId, counters.key, counters.period], set: { value: sql`${counters.value} + excluded.value` } });
 }
 
-// False when it already happened today
-export async function onceToday(tx: Tx, playerId: string, key: string): Promise<boolean> {
-  const rows = await tx.insert(counters).values({ playerId, key, period: dayOf().id, value: 1 }).onConflictDoNothing().returning({ key: counters.key });
+// False when it already happened that day
+export async function onceToday(tx: Tx, playerId: string, key: string, period: string): Promise<boolean> {
+  const rows = await tx.insert(counters).values({ playerId, key, period, value: 1 }).onConflictDoNothing().returning({ key: counters.key });
   return rows.length > 0;
 }
 

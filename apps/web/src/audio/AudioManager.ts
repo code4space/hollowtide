@@ -123,6 +123,7 @@ export class AudioManager {
   private warm = false
   private intensity: 0 | 1 = 0
   private ringing: Voice | null = null
+  private scene = 0
   private hushLevel = 1
 
   private musicVolume = 60
@@ -170,6 +171,7 @@ export class AudioManager {
     if (name === this.wanted) return
     this.wanted = name
     if (!name) this.stopMusic()
+    else this.endJingle()
     this.sync()
   }
 
@@ -265,8 +267,9 @@ export class AudioManager {
     if (!this.context || !this.hasSfx()) return SILENT
     let voice: Voice | null = null
     let stopped = false
+    const { scene } = this
     void this.loadJingle(name).then((clip) => {
-      if (!stopped) voice = this.ring(clip)
+      if (!stopped && scene === this.scene) voice = this.ring(clip)
     }, () => undefined)
     return {
       stop: (fade) => {
@@ -447,6 +450,12 @@ export class AudioManager {
     duck.gain.setTargetAtTime(DUCKED, now, 0.06)
     duck.gain.setTargetAtTime(1, now + Math.max(0.5, clip.buffer.duration - RING_OUT), 0.45)
     return voice
+  }
+
+  // A theme belongs to the screen it began on
+  private endJingle() {
+    this.scene += 1
+    this.ringing?.stop(JINGLE_HANDOVER)
   }
 
   private releaseDuck() {

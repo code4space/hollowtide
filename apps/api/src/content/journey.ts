@@ -18,7 +18,7 @@ const did = (facts: Facts, ...acts: CareAct[]) => acts.filter((act) => facts.car
 export const JOURNEY: JourneyStep[] = [
   {
     id: 'ashore', title: 'Ashore', task: 'Look at three things on the beach', to: '/cove', opens: ['cove'],
-    target: LANDMARKS_NEEDED, measure: ({ landmarks }) => landmarks,
+    target: LANDMARKS_NEEDED, measure: ({ landmarks }) => landmarks.length,
     tip: 'You are ashore. Easy now. Walk about, and look at whatever looks back.',
     lesson: ['Walk with the arrow keys, with W A S D, or by tapping where you want to go.', 'Go close to something and press Enter, or tap it, to have a look.'],
   },

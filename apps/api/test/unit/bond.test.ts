@@ -38,8 +38,9 @@ describe('how a Familiar takes it', () => {
       expect(again).toMatchObject({ outcome: 'bored', gained: 0, wish: false });
       ({ care } = again);
     }
-    expect(care.acts!.talk).toBe(21);
-    expect(reactTo(ask({ care: todaysCare(care, new Date(NOW.getTime() + 86_400_000)) })).gained).toBe(AFFINITY.care);
+    expect([care.acts!.talk, care.days!.talk]).toEqual([21, 1]);
+    const tomorrow = reactTo(ask({ care: todaysCare(care, new Date(NOW.getTime() + 86_400_000)) }));
+    expect([tomorrow.gained, tomorrow.care.days!.talk]).toEqual([AFFINITY.care, 2]);
   });
   it('lets a favourite dish be enjoyed again, for no points', () => {
     const { care } = reactTo(ask({ act: 'feed', item: steady.food }));

@@ -127,7 +127,10 @@ function Together({ companion, onReact }: { companion: CompanionView } & CareEve
           species={species}
           error={watching.error}
           onSeen={() => void grow(watch({ id: creature.id, sceneId: scene.id }))}
-          onClose={() => setSceneId(null)}
+          onClose={() => {
+            setSceneId(null)
+            watching.reset()
+          }}
         />
       )}
       {care.rankUp && !scene && <RankUp news={care.rankUp} waiting={care.waiting} onNext={care.nextRank} onSkip={care.skipRanks} />}

@@ -63,7 +63,10 @@ export const stealRule: Rule<'steal'> = {
     if (dodged || user.hp <= 0) return;
     if (what === 'barrier') return raiseBarrier(scene, user, dropBarrier(scene, target));
     const boon = takeBoon(scene, target);
-    if (boon) applyCondition(scene, user, { ...boon, turns: Math.max(1, boon.turns) }, user);
+    if (!boon) return;
+    // Its threads have just paid out
+    const stock = boon.id === 'threads' ? 0 : boon.stock;
+    applyCondition(scene, user, { ...boon, stock, turns: Math.max(1, boon.turns) }, user);
   },
   worth: ({ target }, { what }) => (what === 'barrier' ? (target.barrier / target.maxHp) * 1.3 : target.conditions.some(isBoon) ? 0.12 : 0),
 };

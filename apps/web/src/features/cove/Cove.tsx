@@ -55,7 +55,7 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
 
   const { stage, failed, retry } = useCoveStage(canvas, {
     sound: (name, { pitch, delay = 0 } = {}) => audio.play(name, { pitch, delay: delay * 1000 }),
-    say: (text) => acts.tell({ text }),
+    say: (text) => acts.tellNext({ text }),
     onStep: (surface) => audio.play(STEPS[surface][0], { pitch: STEPS[surface][1] }),
     onTarget: setTarget,
   })
@@ -67,7 +67,7 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
   const state = useMemo<CoveState>(() => ({
     corners: cove.corners, spots: cove.spots.map((spot) => (spot.id === searching ? { ...spot, searched: false } : spot)), finds: cove.finds.map(({ id }) => id),
     tide, tideBack: coveWishes().tideBack ?? player.storyFinished, hour, alone: player.needsStarter,
-    landmarks: ashore ? LANDMARK_NAMES.map(([id, name]) => ({ id, name, seen: seen.includes(id) })) : [],
+    landmarks: ashore ? LANDMARK_NAMES.map(([id, name]) => ({ id, name, seen: seen.includes(id) || cove.looked.includes(id) })) : [],
   }), [cove, searching, tide, player.storyFinished, player.needsStarter, hour, ashore, seen])
 
   // Whoever arrives late still joins an open list
@@ -122,7 +122,7 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
   useHush(told?.stays === true || answer !== null || (panel !== null && panel.kind !== 'care'))
   const lookAround = () => setPlaces((open) => (open ? null : (stage?.listed() ?? [])))
 
-  useWalkKeys(stage, free)
+  useWalkKeys(stage, free && !places)
   useOwnArrows(free && !places)
   useShortcuts({ Enter: { label: 'Do what the sign says', run: answerKey }, Space: answerKey, l: { label: 'Look around', run: lookAround } }, { title: 'The Cove', active: panel === null })
   useBack(places ? () => setPlaces(null) : told?.stays ? goOn : null)

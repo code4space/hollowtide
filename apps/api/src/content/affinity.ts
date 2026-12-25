@@ -49,7 +49,8 @@ export interface CareLog {
   day?: string;
   // Acts that already counted today, and wishes granted
   today?: CareAct[]; granted?: CareAct[]; wins?: number;
-  acts?: Partial<Record<CareAct, number>>; fed?: Partial<Record<Taste, number>>;
+  // How often, and on how many days
+  acts?: Partial<Record<CareAct, number>>; days?: Partial<Record<CareAct, number>>; fed?: Partial<Record<Taste, number>>;
   learned?: (keyof Tastes)[]; visits?: Partial<Record<IslandId, number>>; scenes?: string[];
   // Where its errand began to count
   errand?: { from: number; done?: boolean };

@@ -37,10 +37,12 @@ export function useCoveActs({ stage, corners, refetch }: World) {
   const tellNext = useCallback((next: Tale) => setTales((waiting) => [...waiting.filter(({ stays }) => stays), next]), [])
   const readOn = useCallback(() => setTales(([, ...rest]) => rest), [])
   const hush = useCallback(() => setAnswer(null), [])
+  const { reset } = choice
   const close = useCallback(() => {
     stage?.attend(null)
     setPanel(null)
-  }, [stage])
+    reset()
+  }, [stage, reset])
 
   // Two quick taps are one tap
   async function once(work: () => Promise<void>) {

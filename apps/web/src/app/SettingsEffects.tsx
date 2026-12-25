@@ -8,7 +8,11 @@ export function SettingsEffects() {
   const settings = useAppSelector((state) => state.settings)
 
   useEffect(() => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+    } catch {
+      // Kept until the page closes
+    }
     audio.configure(toMix(settings))
     document.documentElement.dataset.motion = settings.reducedMotion ? 'reduced' : 'full'
   }, [settings])
