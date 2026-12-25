@@ -1,9 +1,19 @@
+import { AmbiencePlayer } from './AmbiencePlayer.ts'
 import { Fader } from './Fader.ts'
-import { JINGLES, SOUNDS, type JingleName, type ScoreName, type SoundName } from './names.ts'
+import { JINGLES, SOUNDS, type Call, type JingleName, type Place, type ScoreName, type SoundName, type Tide } from './names.ts'
 import type { Job, Rendering } from './perform.ts'
 import { Renderer } from './Renderer.ts'
+import { VoicePlayer, type Speaker, type VoiceOptions } from './VoicePlayer.ts'
 
-export type { ScoreName as TrackName, JingleName, SoundName }
+export type { ScoreName as TrackName, Call, JingleName, Place, SoundName, Speaker, Tide, VoiceOptions }
+
+export interface Mix {
+  /** Percent. */
+  musicVolume: number
+  sfxVolume: number
+  ambienceVolume: number
+  muted: boolean
+}
 
 export interface PlayOptions {
   /** Playback rate, 1 is the written pitch. */
@@ -32,18 +42,25 @@ interface Playback {
 const CROSSFADE = 1.2
 const MUSIC_GAIN = 0.62
 const SFX_GAIN = 1
+const AMBIENCE_GAIN = 0.55
 const DUCKED = 0.14
 // jingle tail left after music returns
 const RING_OUT = 1.8
 const CACHED_TRACKS = 2
 const REPEAT_GUARD = 0.03
+// a screen change is not a goodbye
+const LINGER = 300
+const RELEASE = 0.12
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const
 
 // places pick up where they stopped
-const PLACES = new Set<ScoreName>(['harbor', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'])
+const PLACES = new Set<ScoreName>(['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'])
 
 // natural variety for repeated sounds
-const LOOSE: Partial<Record<SoundName, number>> = { hit: 0.05, step: 0.09, miss: 0.05, page: 0.05, charmShake: 0.04, click: 0.02 }
+const LOOSE: Partial<Record<SoundName, number>> = {
+  hit: 0.05, step: 0.09, miss: 0.05, page: 0.05, charmShake: 0.04, click: 0.02,
+  stepHop: 0.12, stepTrot: 0.1, stepGlide: 0.1, stepHeavy: 0.08, munch: 0.08, pet: 0.06, dig: 0.07, splash: 0.07, toss: 0.05,
+}
 
 const taper = (percent: number) => Math.min(1, Math.max(0, percent / 100)) ** 1.5
 const supported = () => typeof window !== 'undefined' && typeof window.AudioContext === 'function' && typeof AudioBuffer === 'function'
@@ -66,8 +83,16 @@ export class AudioManager {
   private musicBus: GainNode | null = null
   private duck: GainNode | null = null
   private sfxBus: GainNode | null = null
+  private ambienceBus: GainNode | null = null
 
   private readonly renderer = new Renderer()
+  // short sounds must not wait for songs
+  private readonly quickRenderer = new Renderer()
+  private readonly voices = new VoicePlayer(async (job) => toClip(await this.quickRenderer.render(job)).buffer)
+  private readonly ambience = new AmbiencePlayer(async (job) => {
+    const renderer = job.kind === 'bed' ? this.renderer : this.quickRenderer
+    return toClip(await renderer.render(job)).buffer
+  })
   private readonly tracks = new Map<ScoreName, Clip>()
   private readonly sounds = new Map<SoundName, Clip>()
   private readonly jingles = new Map<JingleName, Promise<Clip>>()
@@ -85,7 +110,9 @@ export class AudioManager {
 
   private musicVolume = 60
   private sfxVolume = 50
+  private ambienceVolume = 60
   private muted = false
+  private visits = 0
 
   /** Call from a user gesture. */
   unlock() {
@@ -100,16 +127,22 @@ export class AudioManager {
     this.duck.connect(limiter)
     this.musicBus = context.createGain()
     this.musicBus.connect(this.duck)
+    this.ambienceBus = context.createGain()
+    this.ambienceBus.connect(limiter)
     this.applyVolumes(0)
+    this.ambience.open(context, this.ambienceBus)
     this.keepAwake(context)
     this.sync()
   }
 
-  configure({ musicVolume, sfxVolume, muted }: { musicVolume: number; sfxVolume: number; muted: boolean }) {
+  configure({ musicVolume, sfxVolume, ambienceVolume, muted }: Mix) {
     this.musicVolume = musicVolume
     this.sfxVolume = sfxVolume
+    this.ambienceVolume = ambienceVolume
     this.muted = muted
     this.applyVolumes(0.03)
+    if (!this.hasSfx()) this.quietVoices()
+    this.ambience.enable(!muted && ambienceVolume > 0)
     this.sync()
   }
 
@@ -150,7 +183,58 @@ export class AudioManager {
     source.buffer = clip.buffer
     source.playbackRate.value = pitch * (1 + (Math.random() * 2 - 1) * (LOOSE[name] ?? 0))
     source.connect(this.sfxBus)
+    source.onended = () => source.disconnect()
     source.start(at)
+  }
+
+  /** Loops an effect until the returned function is called. */
+  hold(name: SoundName): () => void {
+    const clip = this.sounds.get(name)
+    const { context, sfxBus } = this
+    if (!clip || !context || !sfxBus || !this.hasSfx() || document.hidden) return () => undefined
+    const gain = context.createGain()
+    gain.connect(sfxBus)
+    const source = context.createBufferSource()
+    source.buffer = clip.buffer
+    source.loop = true
+    source.connect(gain)
+    source.onended = () => {
+      source.disconnect()
+      gain.disconnect()
+    }
+    source.start()
+    return () => {
+      gain.gain.setTargetAtTime(0, context.currentTime, RELEASE)
+      source.stop(context.currentTime + RELEASE * 5)
+    }
+  }
+
+  /** Lets a creature speak. Quietly refuses when it is not its turn. */
+  voice(form: string, call: Call, options: VoiceOptions = {}) {
+    const { context, sfxBus } = this
+    if (!context || !sfxBus || context.state !== 'running' || !this.hasSfx() || document.hidden) return
+    this.voices.say(context, sfxBus, form, call, options)
+  }
+
+  /** Renders the calls of everyone on screen ahead of time. */
+  prepareVoices(speakers: Speaker[]) {
+    if (supported() && this.hasSfx()) this.voices.prepare(speakers)
+  }
+
+  /** Call when the scene changes. */
+  quietVoices() {
+    this.voices.quiet(this.context?.currentTime ?? 0)
+  }
+
+  /** Fades to the air of a place. Returns a function that leaves it again. */
+  visit(place: Place | null, tide: Tide | null = null) {
+    const visit = ++this.visits
+    if (supported()) this.ambience.go(place ? [place, ...(tide ? [tide] : [])] : [])
+    return () => {
+      setTimeout(() => {
+        if (visit === this.visits) this.ambience.go([])
+      }, LINGER)
+    }
   }
 
   /** Ducks the music for the length of a short theme. */
@@ -171,6 +255,7 @@ export class AudioManager {
     }
     set(this.musicBus, this.muted ? 0 : taper(this.musicVolume) * MUSIC_GAIN)
     set(this.sfxBus, this.muted ? 0 : taper(this.sfxVolume) * SFX_GAIN)
+    set(this.ambienceBus, this.muted ? 0 : taper(this.ambienceVolume) * AMBIENCE_GAIN)
   }
 
   /** Silent while hidden, and retries when a gesture did not count. */
@@ -184,8 +269,9 @@ export class AudioManager {
     }
     for (const gesture of GESTURES) window.addEventListener(gesture, settle)
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) void context.suspend().catch(() => undefined)
-      else resume()
+      if (!document.hidden) return resume()
+      this.quietVoices()
+      void context.suspend().catch(() => undefined)
     })
     resume()
   }
@@ -225,7 +311,7 @@ export class AudioManager {
     this.warm = true
     for (const name of SOUNDS) {
       const job: Job = { kind: 'sound', name }
-      this.renderer.render(job).then((rendering) => this.sounds.set(name, toClip(rendering)), () => undefined)
+      this.quickRenderer.render(job).then((rendering) => this.sounds.set(name, toClip(rendering)), () => undefined)
     }
     if (this.wanted && this.hasMusic()) void this.load(this.wanted)
     for (const name of JINGLES) this.loadJingle(name).catch(() => undefined)
