@@ -9,6 +9,7 @@ export const ENCOUNTER_WEIGHTS: Record<Tier, number> = { 1: 14, 2: 30, 3: 14, 4:
 export const RARE_TIER: Tier = 6;
 export const RARE_GUARANTEE = 30;
 export const FAILED_THROW_BONUS = 5;
+export const PARTY_SIZE = 5;
 export const CATCH_CHANCE: Record<Tier, Record<Charm, number>> = {
   1: { reed: 80, shell: 100, pearl: 100, moon: 100 },
   2: { reed: 70, shell: 100, pearl: 100, moon: 100 },

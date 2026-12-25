@@ -7,7 +7,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, registerSchema,
+  addFriendSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, pageQuerySchema, registerSchema,
   rosterQuerySchema, sceneSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, swapSchema, teamQuerySchema, throwSchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
@@ -103,10 +103,10 @@ function gameRoutes(db: Db, random: Random) {
   routes.post('/starter', async (request, response) => void response.status(201).json(await player.chooseStarter(db, playerIdOf(request), parse(starterSchema, request.body).speciesId)));
 
   routes.get('/gacha', async (request, response) => void response.json(await gacha.gachaState(db, playerIdOf(request))));
-  routes.post('/gacha/draw', async (request, response) => void response.json(await gacha.drawEncounter(db, random, playerIdOf(request), parse(drawSchema, request.body).currentEncounterId)));
+  routes.post('/gacha/draw', async (request, response) => void response.json(await gacha.drawGuests(db, random, playerIdOf(request), parse(drawSchema, request.body))));
+  routes.get('/gacha/visitors', async (request, response) => void response.json(await gacha.visitorsPage(db, playerIdOf(request), parse(pageQuerySchema, request.query).page)));
   routes.post('/gacha/throw', async (request, response) => {
-    const { encounterId, charm } = parse(throwSchema, request.body);
-    response.json(await gacha.throwCharm(db, random, playerIdOf(request), encounterId, charm));
+    response.json(await gacha.throwCharm(db, random, playerIdOf(request), parse(throwSchema, request.body)));
   });
 
   routes.get('/roster', async (request, response) => void response.json(await roster.listRoster(db, playerIdOf(request), parse(rosterQuerySchema, request.query))));

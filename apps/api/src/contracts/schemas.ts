@@ -17,8 +17,8 @@ export const registerSchema = z.strictObject({
 }) satisfies z.ZodType<Credentials>;
 export const loginSchema = z.strictObject({ username, password: z.string().min(1).max(200) }) satisfies z.ZodType<Credentials>;
 export const starterSchema = z.strictObject({ speciesId: z.int().positive() }) satisfies z.ZodType<ChooseStarterBody>;
-export const drawSchema = z.strictObject({ currentEncounterId: id.nullable() }) satisfies z.ZodType<DrawBody>;
-export const throwSchema = z.strictObject({ encounterId: id, charm: z.enum(['reed', 'shell', 'pearl', 'moon']) }) satisfies z.ZodType<ThrowBody>;
+export const drawSchema = z.strictObject({ currentEncounterId: id.nullable(), party: z.boolean().optional() }) satisfies z.ZodType<DrawBody>;
+export const throwSchema = z.strictObject({ encounterId: id, charm: z.enum(['reed', 'shell', 'pearl', 'moon']), failedThrows: z.int().min(0).optional() }) satisfies z.ZodType<ThrowBody>;
 export const evolveSchema = z.strictObject({ targetSpeciesId: z.int().positive() }) satisfies z.ZodType<EvolveBody>;
 export const upgradeSkillSchema = z.strictObject({ skillId: z.string().max(40) }) satisfies z.ZodType<UpgradeSkillBody>;
 export const loadoutSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<LoadoutBody>;
@@ -56,6 +56,7 @@ export const rosterQuerySchema = z.object({
   search: z.string().trim().max(30).optional(),
   ready: z.literal('true').optional(),
 });
+export const pageQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(1000).default(1) });
 const treat = z.enum(['plum', 'kelp', 'nut', 'root', 'mint', 'ribbon', 'marble', 'whistle', 'pebble', 'posy']);
 export const careSchema = z.strictObject({ act: z.enum(['pet', 'feed', 'play', 'talk', 'rest', 'gift', 'practise']), item: treat.optional() }) satisfies z.ZodType<CareBody>;
 export const lookSchema = z.strictObject({ skin: z.boolean().optional(), accessory: z.boolean().optional(), voice: z.boolean().optional() }) satisfies z.ZodType<LookBody>;

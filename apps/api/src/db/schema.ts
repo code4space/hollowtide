@@ -85,7 +85,8 @@ export const encounters = pgTable('encounters', {
   playerId: owner(),
   speciesId: integer('species_id').notNull(),
   failedThrows: integer('failed_throws').notNull().default(0),
-  status: text().$type<'open' | 'caught' | 'skipped'>().notNull().default('open'),
+  // Guests of one party wait together
+  status: text().$type<'open' | 'waiting' | 'caught' | 'skipped'>().notNull().default('open'),
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [index('encounters_seen_idx').on(t.playerId, t.speciesId), uniqueIndex('encounters_one_open').on(t.playerId).where(sql`${t.status} = 'open'`)]);
 

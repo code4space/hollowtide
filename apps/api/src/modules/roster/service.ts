@@ -93,7 +93,7 @@ export async function addCreature(tx: Tx, playerId: string, speciesId: number, k
   const shards = starGained ? 0 : duplicateShards(getSpecies(speciesId).tier);
   await grantReward(tx, playerId, { dust: DUPLICATE_DUST, shard: shards }, 'duplicate', key);
   await count(tx, playerId, { starsGained: starGained ? 1 : 0 });
-  return { creature: starGained ? await update(tx, existing.id, { star: existing.star + 1 }) : existing, duplicate: { starGained, shards } };
+  return { creature: starGained ? await update(tx, existing.id, { star: existing.star + 1 }) : existing, duplicate: { starGained, shards, dust: DUPLICATE_DUST } };
 }
 
 async function update(tx: Tx, id: string, values: Partial<CreatureRow>): Promise<CreatureRow> {

@@ -150,22 +150,31 @@ export interface StarterResponse { options: SpeciesView[] }
 export interface ChooseStarterBody { speciesId: number }
 
 // Every chance is a percent, 0 to 100
-export interface EncounterView { id: string; species: SpeciesView; failedThrows: number; chances: Record<Charm, number> }
+// New was never seen before, known is not in the crew
+export type Meeting = 'new' | 'known' | 'crew';
+export interface EncounterView { id: string; species: SpeciesView; epithet: string; rumour: string; meeting: Meeting; failedThrows: number; chances: Record<Charm, number> }
 export interface GachaState {
-  encounter: EncounterView | null; balances: Balances;
+  // Encounter is the first guest
+  encounter: EncounterView | null; guests: EncounterView[]; balances: Balances;
   pity: { drawsSinceRare: number; guaranteedAt: number; rareTier: Tier };
+  partySize: number;
 }
-export interface DrawBody { currentEncounterId: string | null }
-export interface ThrowBody { encounterId: string; charm: Charm }
+// A party is as many ordinary draws as its size
+export interface DrawBody { currentEncounterId: string | null; party?: boolean }
+// A throw that counts on fewer refusals than there were is turned down
+export interface ThrowBody { encounterId: string; charm: Charm; failedThrows?: number }
 export interface ThrowResult {
   caught: boolean; chance: number; creature: CreatureView | null;
-  duplicate: { starGained: boolean; shards: number } | null; state: GachaState;
+  duplicate: { starGained: boolean; shards: number; dust: number } | null; state: GachaState;
 }
 export interface OddsResponse {
   encounter: { tier: Tier; chance: number; speciesCount: number }[];
   catch: { tier: Tier; chances: Record<Charm, number> }[];
   pity: { guaranteedAt: number; rareTier: Tier; bonusPerFailedThrow: number };
 }
+
+export interface VisitorView { id: string; species: SpeciesView; fate: 'joined' | 'left' | 'here'; refusals: number; cameAt: string }
+export interface VisitorsPage { visitors: VisitorView[]; tally: { tier: Tier; met: number; joined: number }[]; total: number; page: number; pageCount: number }
 
 export type RosterSort = 'newest' | 'power' | 'level' | 'tier' | 'affinity' | 'name';
 export interface RosterPage { creatures: CreatureView[]; total: number; page: number; pageCount: number }
