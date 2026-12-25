@@ -26,8 +26,8 @@ describe('the chance on the way', () => {
   })
 
   it('stays inside what a newcomer or the limit allows', () => {
-    const lucky = { ...guest, chances: { ...guest.chances, reed: { least: 60, best: 60 } } }
-    expect(chanceAt(lucky, 'reed', 0.5, odds)).toBe(60)
+    const lucky = { ...guest, parts: [part('base', 1), part('newcomer', 1)], chances: { ...guest.chances, reed: { least: 60, best: 90 } } }
+    expect([0, 0.5, 1].map((quality) => chanceAt(lucky, 'reed', quality, odds))).toEqual([60, 75, 90])
     const capped = { ...guest, parts: [part('base', 1), part('trust', 8)], chances: { ...guest.chances, reed: { least: 95, best: 95 } } }
     expect(chanceAt(capped, 'reed', 1, odds)).toBe(95)
   })

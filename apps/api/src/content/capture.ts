@@ -40,7 +40,7 @@ export const APPROACH_BONUS = 1.5;
 export const TRUST_PER_REFUSAL = 0.25;
 export const STANDING = { perKind: 0.01, upTo: 0.25 };
 export const COMPANY = 0.1;
-export const NEWCOMER = { least: 60, until: 3 };
+export const NEWCOMER = { least: 60, best: 90, until: 3 };
 export const CHANCE_CAP = 95;
 export const ESCAPE_COMFORT: Amounts = { dust: 10 };
 

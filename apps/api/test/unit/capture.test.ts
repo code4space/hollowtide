@@ -128,7 +128,7 @@ describe('the chance that it stays', () => {
     for (const meet of MEETS) for (const charm of CHARMS.filter((id) => id !== 'moon')) for (const quality of QUALITIES) {
       const parts = partsOf(meet);
       const product = BASE_CHANCE[meet.tier] * parts.reduce((total, { factor }) => total * factor, 1) * BAIT[charm].factor * (1 + APPROACH_BONUS * quality);
-      const floor = parts.some(({ id }) => id === 'newcomer') ? NEWCOMER.least : 0;
+      const floor = parts.some(({ id }) => id === 'newcomer') ? NEWCOMER.least + (NEWCOMER.best - NEWCOMER.least) * quality : 0;
       // Shown with one decimal
       expect(Math.abs(offerChance(meet, charm, quality) - Math.min(CHANCE_CAP, Math.max(floor, product)))).toBeLessThan(0.051);
     }
@@ -144,10 +144,11 @@ describe('the chance that it stays', () => {
     expect(factor('company', { company: true })).toBe(1 + COMPANY);
     for (const meet of MEETS) for (const { name } of partsOf(meet)) expect(name).toBeTruthy();
   });
-  it('is 60% at least until the third kind has joined', () => {
+  it('is 60% at least until the third kind has joined, and good touches lift it', () => {
     for (const tier of TIERS) for (const charm of CHARMS) {
       const met = (kinds: number) => offerChance({ tier, trust: 0, kinds, company: false }, charm, 0);
       for (let kinds = 0; kinds < NEWCOMER.until; kinds++) expect(met(kinds)).toBeGreaterThanOrEqual(NEWCOMER.least);
+      expect(offerChance({ tier, trust: 0, kinds: 0, company: false }, charm, 1)).toBeGreaterThanOrEqual(NEWCOMER.best);
       if (tier >= 5 && charm !== 'moon') expect(met(NEWCOMER.until)).toBeLessThan(NEWCOMER.least);
     }
   });
@@ -178,7 +179,7 @@ describe('the chance that it stays', () => {
         expect(Math.abs(chances[charm][end] - Math.min(CHANCE_CAP, plain))).toBeLessThan(0.051);
       }
     }
-    expect(table).toMatchObject({ trust: 25, standing: { perKind: 1, upTo: 25 }, company: 10, cap: 95, trailChance: 25, favouredFactor: 2, newcomer: { least: 60, until: 3 } });
+    expect(table).toMatchObject({ trust: 25, standing: { perKind: 1, upTo: 25 }, company: 10, cap: 95, trailChance: 25, favouredFactor: 2, trailTrust: TRAIL_TRUST, newcomer: { least: 60, best: 90, until: 3 } });
   });
   it('publishes a Moon Charm as certain, from end to end', () => {
     for (const { chances } of publishedOdds().catch) expect(chances.moon).toEqual({ least: 100, best: 100 });

@@ -218,7 +218,9 @@ export interface OddsResponse {
   approach: { least: number; best: number };
   pity: { guaranteedAt: number; rareTier: Tier; growsFrom: number; growsBy: number };
   trust: number; standing: { perKind: number; upTo: number }; company: number; cap: number; trailChance: number; favouredFactor: number;
-  newcomer: { least: number; until: number };
+  // Refusals a guest from a trail starts with
+  trailTrust: number;
+  newcomer: { least: number; best: number; until: number };
 }
 
 // What the player knows as captain, and what goes into battle

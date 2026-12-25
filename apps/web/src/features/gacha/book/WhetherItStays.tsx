@@ -55,10 +55,10 @@ export function WhetherItStays() {
           </table>
           <dl className="rules">
             {CHARMS.map((charm) => <div key={charm} className="rules-pair"><dt>{RESOURCE_NAMES[charm]}</dt><dd>{all.charms[charm].text}.</dd></div>)}
-            <dt>Trust</dt><dd>Each refusal adds {all.trust}% to the chance for as long as the guest stays. Somebody who comes back on a trail begins as if it had refused twice before.</dd>
+            <dt>Trust</dt><dd>Each refusal adds {all.trust}% to the chance for as long as the guest stays. Somebody who comes back on a trail begins as if it had refused {all.trailTrust} times before.</dd>
             <dt>Friends</dt><dd>Every kind you have befriended adds {all.standing.perKind}%, up to {all.standing.upTo}%.</dd>
             <dt>Company</dt><dd>A lead Familiar that shares an element with the guest adds {all.company}%.</dd>
-            <dt>Newcomer&apos;s luck</dt><dd>Until you have befriended {all.newcomer.until} kinds, no chance is below {all.newcomer.least}%.</dd>
+            <dt>Newcomer&apos;s luck</dt><dd>Until you have befriended {all.newcomer.until} kinds, no chance is below {all.newcomer.least}%, and perfect touches make it at least {all.newcomer.best}%.</dd>
             <dt>The limit</dt><dd>No chance goes above {all.cap}%, except with a Moon Charm.</dd>
             <dt>After the last try</dt><dd>It leaves a trail, and pays a little dust for the walk home.</dd>
           </dl>

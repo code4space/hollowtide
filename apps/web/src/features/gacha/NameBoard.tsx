@@ -6,7 +6,8 @@ import { Icon } from '../../ui/Icon'
 import { TypeBadge } from '../../ui/TypeBadge'
 import { Crest } from './Crest'
 import type { Size } from './scene/layout'
-import { MEETING_NOTES, MEETING_WORDS, RARITY } from './words'
+import { RARITY_NAMES } from '../roster/rarity'
+import { MEETING_NOTES, MEETING_WORDS } from './words'
 
 // Wood for the many, night glass for the few, metal for the rare
 const BOARDS: Record<Tier, string> = {
@@ -23,7 +24,7 @@ export function NameBoard({ guest, size, children }: Props) {
       <article className={`name-board ${BOARDS[tier]}`} data-rank={tier}>
         <p className="name-tier" data-tier={tier}>
           <Crest tier={tier} />
-          <span>{RARITY[tier]}</span>
+          <span>{RARITY_NAMES[tier]}</span>
           <small>Tier {tier}</small>
         </p>
         <h2>{name}</h2>

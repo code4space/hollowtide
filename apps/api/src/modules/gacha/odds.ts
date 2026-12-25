@@ -1,7 +1,7 @@
 import type { ChancePart, ChanceView, Charm, Element, OddsResponse, Tier } from '@hollowtide/contracts';
 import {
   APPROACH_BONUS, attemptsFor, BAIT, BASE_CHANCE, CHANCE_CAP, CHARMS, COMPANY, ENCOUNTER_WEIGHTS, FAVOURED_FACTOR, KINDS_NEEDED, LURE_FACTOR, LURES, NEWCOMER, RARE_GROWS, RARE_GUARANTEE,
-  RARE_TIER, STANDING, TIERS, TOUCH_WORTH, TRAIL_CHANCE, TRUST_PER_REFUSAL,
+  RARE_TIER, STANDING, TIERS, TOUCH_WORTH, TRAIL_CHANCE, TRAIL_TRUST, TRUST_PER_REFUSAL,
 } from '../../content/capture.js';
 import { getSpecies, SPECIES_BY_TIER, type Species } from '../../content/species.js';
 
@@ -49,7 +49,7 @@ export function rollEncounter(random: Random, search: Search): Found {
 // Trust counts refusals, and more for somebody who got away before
 export interface Meet { tier: Tier; trust: number; kinds: number; company: boolean }
 const PART_NAMES: Record<ChancePart['id'], string> = {
-  base: 'This kind', trust: 'Trust from earlier attempts', standing: 'Kinds befriended', company: 'Your lead shares an element', newcomer: `Newcomer's luck: never below ${NEWCOMER.least}%`,
+  base: 'This kind', trust: 'Trust from earlier attempts', standing: 'Kinds befriended', company: 'Your lead shares an element', newcomer: `Newcomer's luck: ${NEWCOMER.least}% at least, up to ${NEWCOMER.best}% with good touches`,
 };
 export function partsOf({ trust, kinds, company }: Meet): ChancePart[] {
   const part = (id: ChancePart['id'], factor: number): ChancePart => ({ id, name: PART_NAMES[id], factor });
@@ -58,11 +58,12 @@ export function partsOf({ trust, kinds, company }: Meet): ChancePart[] {
     ...(company ? [part('company', 1 + COMPANY)] : []), ...(kinds < NEWCOMER.until ? [part('newcomer', 1)] : []),
   ];
 }
+const newcomerLuck = (quality: number) => NEWCOMER.least + (NEWCOMER.best - NEWCOMER.least) * quality;
 // Percent, with one decimal
 export function offerChance(meet: Meet, charm: Charm, quality: number): number {
   if (BAIT[charm].sure) return 100;
   const chance = partsOf(meet).reduce((total, { factor }) => total * factor, BASE_CHANCE[meet.tier] * BAIT[charm].factor * (1 + APPROACH_BONUS * quality));
-  const least = meet.kinds < NEWCOMER.until ? NEWCOMER.least : 0;
+  const least = meet.kinds < NEWCOMER.until ? newcomerLuck(quality) : 0;
   return Math.round(Math.min(CHANCE_CAP, Math.max(least, chance)) * 10) / 10;
 }
 export const accepts = (random: Random, chance: number) => random() * 100 < chance;
@@ -81,5 +82,5 @@ export const publishedOdds = (): OddsResponse => ({
   approach: { least: 1, best: 1 + APPROACH_BONUS },
   pity: { guaranteedAt: RARE_GUARANTEE, rareTier: RARE_TIER, growsFrom: RARE_GROWS.from, growsBy: RARE_GROWS.by },
   trust: TRUST_PER_REFUSAL * 100, standing: { perKind: STANDING.perKind * 100, upTo: STANDING.upTo * 100 }, company: COMPANY * 100, cap: CHANCE_CAP, trailChance: TRAIL_CHANCE * 100, favouredFactor: FAVOURED_FACTOR,
-  newcomer: NEWCOMER,
+  trailTrust: TRAIL_TRUST, newcomer: NEWCOMER,
 });

@@ -5,7 +5,7 @@ import { formatChance, RESOURCE_NAMES } from '../../../lib/game'
 import { QueryState } from '../../../ui/states'
 import { TypeBadge } from '../../../ui/TypeBadge'
 import { useAlmanacEntries } from '../useAlmanacEntries'
-import { RARITY } from '../words'
+import { RARITY_NAMES } from '../../roster/rarity'
 import { TierMark } from './TierMark'
 
 type Row = OddsResponse['encounter'][number]
@@ -39,7 +39,7 @@ export function WhoComes({ state: { standing, pity, favoured, lures } }: { state
             <tbody>
               {encounter.map((row) => (
                 <tr key={row.tier} data-closed={standing.kinds < row.kindsNeeded || undefined}>
-                  <th scope="row"><TierMark tier={row.tier} /> <span className="who-word">{RARITY[row.tier]}</span></th>
+                  <th scope="row"><TierMark tier={row.tier} /> <span className="who-word">{RARITY_NAMES[row.tier]}</span></th>
                   <td>{formatChance(row.chance)}</td>
                   <td>{row.speciesCount ? formatChance(row.chance / row.speciesCount) : ''}</td>
                   <td className="who-from">{row.kindsNeeded ? `from ${row.kindsNeeded} kinds` : 'always'}</td>

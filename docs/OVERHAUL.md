@@ -135,7 +135,7 @@ The server draws the rings, keeps them with the encounter, judges the touches, a
 - **Trust:** each refusal adds 25% of the base for the next attempt.
 - **Standing:** 1% for each kind befriended, up to 25%.
 - **Company:** 10% when the lead Familiar shares an element with the guest.
-- **Newcomer's luck:** never below 60% until three Familiars have joined.
+- **Newcomer's luck:** at least 60% until three kinds have joined, and up to 90% with good hands, so the first catches already reward them.
 - **It got away** after the last attempt, but not for nothing: it leaves a trail. One search in four follows a trail while there is one, and that guest arrives trusting you as if refused twice, with all its attempts left. Every escape also leaves 10 dust.
 - **Known faces:** for a kind already befriended the lead Familiar can make the approach. It counts as Good throughout, so nobody has to play for a duplicate.
 

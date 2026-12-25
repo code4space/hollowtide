@@ -11,7 +11,9 @@ export function chanceAt({ base, parts, chances }: Met, charm: Charm, quality: n
   if (!rules || least === best) return least
   const bonus = 1 + (rules.approach.best - 1) * quality
   const chance = parts.reduce((total, { factor }) => total * factor, base * rules.charms[charm].factor * bonus)
-  return Math.round(Math.min(best, Math.max(least, chance)) * 10) / 10
+  const luck = rules.newcomer.least + (rules.newcomer.best - rules.newcomer.least) * quality
+  const floor = parts.some(({ id }) => id === 'newcomer') ? Math.max(least, luck) : least
+  return Math.round(Math.min(best, Math.max(floor, chance)) * 10) / 10
 }
 
 // As if every ring still to come were missed, so it can only climb

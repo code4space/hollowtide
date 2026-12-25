@@ -219,7 +219,7 @@ describe('choosing a bait', () => {
   })
 
   it('says what the chance is made of, in short and in full', async () => {
-    open(makeGuest(6, { parts: [{ id: 'base', name: 'This kind', factor: 1 }, { id: 'trust', name: 'Trust from earlier attempts', factor: 1.5 }, { id: 'newcomer', name: "Newcomer's luck: never below 60%", factor: 1 }] }))
+    open(makeGuest(6, { parts: [{ id: 'base', name: 'This kind', factor: 1 }, { id: 'trust', name: 'Trust from earlier attempts', factor: 1.5 }, { id: 'newcomer', name: "Newcomer's luck: 60% at least, up to 90% with good touches", factor: 1 }] }))
     renderApp('/encounter')
     const recipe = await screen.findByTestId('recipe')
     expect(recipe.textContent).toContain('20% kind')
@@ -227,7 +227,7 @@ describe('choosing a bait', () => {
     expect(recipe.textContent).toContain("newcomer's luck")
     key('i')
     const sheet = await screen.findByTestId('recipe-sheet')
-    for (const words of ['Trust from earlier attempts', 'x1 to x2.5', '25% to 62.5%', 'never below 60%', 'Never more than 95%']) expect(sheet.textContent).toContain(words)
+    for (const words of ['Trust from earlier attempts', 'x1 to x2.5', '25% to 62.5%', 'up to 90% with good touches', 'Never more than 95%']) expect(sheet.textContent).toContain(words)
   })
 
   it('never offers what is not in the purse', async () => {

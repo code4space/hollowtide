@@ -24,7 +24,8 @@ import type { Trouble, Visit } from './show/Visit'
 import { SkipLayer } from './SkipLayer'
 import { useLead } from './useLead'
 import { useHeld } from './useVisit'
-import { MEETING_NOTES, RARITY } from './words'
+import { RARITY_NAMES } from '../roster/rarity'
+import { MEETING_NOTES } from './words'
 
 interface Props { state: GachaState; visit: Visit; show: Snapshot; trouble: Trouble; glade: Glade | null; view: View }
 
@@ -34,7 +35,7 @@ function newsOf({ act, arrived }: Snapshot): string {
   if (act.kind === 'decide') return `${act.guest.species.name} is thinking about it`
   if (!arrived) return ''
   const { species: { name, tier, elements }, meeting, trail, favoured } = arrived
-  return [`${name}, ${RARITY[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
+  return [`${name}, ${RARITY_NAMES[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
 }
 
 export function GladeView({ state: fresh, visit, show, trouble, glade, view }: Props) {

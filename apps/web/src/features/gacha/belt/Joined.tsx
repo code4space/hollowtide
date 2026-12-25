@@ -9,7 +9,8 @@ import { TypeBadge } from '../../../ui/TypeBadge'
 import { useFeature } from '../../bond'
 import { Crest } from '../Crest'
 import type { Heard } from '../show/Director'
-import { firstImpression, RARITY } from '../words'
+import { RARITY_NAMES } from '../../roster/rarity'
+import { firstImpression } from '../words'
 
 function Stars({ star, most }: { star: number; most: number }) {
   return (
@@ -50,7 +51,7 @@ export function Joined({ guest, result, more, onNext }: Props) {
       <div className="joined-words">
         <h2>{name} is coming with you</h2>
         <p className="joined-traits">
-          <span className="who-tier" data-tier={tier}><Crest tier={tier} />{RARITY[tier]}</span>
+          <span className="who-tier" data-tier={tier}><Crest tier={tier} />{RARITY_NAMES[tier]}</span>
           {elements.map((element) => <TypeBadge key={element} element={element} />)}
           <span><Icon src={roleIcon(role)} /> {role}</span>
           {duplicate?.starGained && creature && <Stars star={creature.star} most={creature.maxStar} />}

@@ -1,6 +1,4 @@
-import type { EncounterView, Meeting, NatureId, Tier } from '@hollowtide/contracts'
-
-export const RARITY: Record<Tier, string> = { 1: 'Common', 2: 'Regular', 3: 'Uncommon', 4: 'Unusual', 5: 'Scarce', 6: 'Rare', 7: 'Legendary', 8: 'Ancient' }
+import type { EncounterView, Meeting, NatureId } from '@hollowtide/contracts'
 
 export const MEETING_WORDS: Record<Meeting, string> = { new: 'New kind', known: 'Met before', crew: 'In your crew' }
 // What another one would mean

@@ -33,5 +33,5 @@ export const makeOdds = (patch: Partial<OddsResponse> = {}): OddsResponse => ({
   catch: [{ tier: 6, base: 12, attempts: 3, chances: { reed: { least: 12, best: 30 }, shell: { least: 15, best: 37.5 }, pearl: { least: 33.6, best: 48 }, moon: { least: 100, best: 100 } } }],
   charms: { reed: { factor: 1, text: 'Everyday bait' }, shell: { factor: 1.25, text: 'Works 25% better' }, pearl: { factor: 1.6, text: 'Forgives a miss' }, moon: { factor: 1, text: 'Nobody has ever said no to one' } },
   approach: { least: 1, best: 2.5 }, pity: { guaranteedAt: 30, rareTier: 6, growsFrom: 15, growsBy: 4 },
-  trust: 25, standing: { perKind: 1, upTo: 30 }, company: 10, cap: 95, trailChance: 20, favouredFactor: 2, newcomer: { until: 3, least: 60 }, ...patch,
+  trust: 25, standing: { perKind: 1, upTo: 30 }, company: 10, cap: 95, trailChance: 20, favouredFactor: 2, trailTrust: 2, newcomer: { until: 3, least: 60, best: 90 }, ...patch,
 })
