@@ -1,8 +1,8 @@
-import { applyCondition, endPromises } from './ailments.js';
+import { applyCondition, endConditions, endPromises } from './ailments.js';
 import { bossFalls, bossPhase } from './bosses.js';
 import { expectedDamage } from './damage.js';
 import { alive, conditionOf, elementOf, foeOf, foesOf, mates, stampOf } from './rules.js';
-import { bearer, rulesOf, traitWorks } from './traits.js';
+import { bearer, rulesOf, tipsNow, traitWorks } from './traits.js';
 import type { Scene, Side, Unit } from './types.js';
 import { addBarrier, addMomentum, byOf, loseHealth, MOMENTUM } from './vitals.js';
 
@@ -19,11 +19,21 @@ function passFuse(scene: Scene, unit: Unit) {
   scene.events.push({ t: 'condition', unit: heir.id, id: 'fuse', turns: fuse.turns });
 }
 
+// Once, and only until somebody finishes it
+function tipOver(scene: Scene, unit: Unit) {
+  unit.spent.push('tipsOver');
+  Object.assign(unit, { hp: 1, barrier: 0, taunting: false, hidden: false, covering: null, extraTurn: false });
+  traitWorks(scene, unit);
+  scene.events.push({ t: 'tip', unit: unit.id, up: false, hp: unit.hp });
+  applyCondition(scene, unit, { id: 'tipped', turns: 0 }, unit);
+}
+
 function faint(scene: Scene, unit: Unit) {
   const { state, events } = scene;
   const killer = state.units.find(({ id }) => id === unit.hurtBy);
   passFuse(scene, unit);
-  Object.assign(unit, { fainted: true, intent: null, status: null, conditions: [], taunting: false, hidden: false, covering: null, next: null, barrier: 0 });
+  endConditions(scene, unit, ({ tied }) => Boolean(tied));
+  Object.assign(unit, { fainted: true, late: [], intent: null, status: null, conditions: [], taunting: false, hidden: false, covering: null, next: null, barrier: 0 });
   for (const other of state.units) if (other.luredTo === unit.id) other.luredTo = null;
   endPromises(scene, unit);
   events.push({ t: 'faint', unit: unit.id, ...byOf(killer) });
@@ -35,7 +45,7 @@ function lastWords(scene: Scene, unit: Unit) {
   const { lastWord } = rulesOf(unit);
   if (lastWord) {
     traitWorks(scene, unit);
-    for (const foe of foesOf(scene.state, unit)) loseHealth(scene, foe, expectedDamage(scene.state, unit, foe, { element: elementOf(unit), power: lastWord, borrowed: true }), { source: 'fuse', by: unit });
+    for (const foe of foesOf(scene.state, unit)) loseHealth(scene, foe, expectedDamage(scene.state, unit, foe, { element: elementOf(unit), power: lastWord, borrowed: true, inside: true }), { source: 'fuse', by: unit });
   }
   for (const mate of mates(scene.state, unit)) {
     const { mourners } = rulesOf(mate);
@@ -60,6 +70,7 @@ export function settle(scene: Scene) {
   const { state, events } = scene;
   let last: Side | null = null;
   for (let fallen = next(); fallen; fallen = next()) {
+    if (tipsNow(fallen)) { tipOver(scene, fallen); continue; }
     last = fallen.side;
     faint(scene, fallen);
     lastWords(scene, fallen);

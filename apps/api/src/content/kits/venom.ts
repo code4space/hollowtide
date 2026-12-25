@@ -28,4 +28,10 @@ export const VENOM_KITS = {
     signature: skill('bogGrip', 'Bog Grip', 'A 90% hit, 50% harder on a poisoned target, that lowers attack and speed for 2 turns', ['enemy', 'melee', 3], 'bloom',
       { kind: 'hit', power: 0.9, bonus: { when: 'poison', by: 0.5 } }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }),
   },
+  threadle: {
+    knack: skill('catchThread', 'Catch Thread', 'Heal a teammate by 14%. Until your next turn, threads catch 35% of each hit on it, and hand it back as healing', ['ally', 'support', 1], 'lumen',
+      { kind: 'heal', share: 0.14, to: 'target' }, { kind: 'condition', id: 'threads', turns: 0, to: 'target', amount: 0.35 }),
+    signature: grows(skill('morningLoom', 'Morning Loom', 'For 2 turns, threads catch 25% of each hit on the team, and hand it back as healing when they end', ['team', 'support', 4], 'lumen',
+      { kind: 'condition', id: 'threads', turns: 2, to: 'team', amount: 0.25 }), 'Also heals the team by 8%', { kind: 'heal', share: 0.08, to: 'team' }),
+  },
 } satisfies Record<string, Kit>;

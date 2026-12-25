@@ -20,6 +20,7 @@ const level = (target: number, hint: string): EvolutionNeed => ({ kind: 'level',
 const dust = (target: number, hint = 'Change is dusty work. Keep some by.'): EvolutionNeed => ({ kind: 'dust', target, hint });
 const keepsake = (id: Keepsake, hint: string): EvolutionNeed => ({ kind: 'keepsake', keepsake: id, target: 1, hint });
 const memory = (id: MemoryKey, target: number, hint: string): EvolutionNeed => ({ kind: 'memory', memory: id, target, hint });
+const fed = (taste: Taste, target: number, hint: string): EvolutionNeed => ({ kind: 'fed', taste, target, hint });
 const kinds = (element: Element, target: number, hint: string): EvolutionNeed => ({ kind: 'kinds', element, target, hint });
 
 const path = (from: string, to: string, whisper: string, ...needs: EvolutionNeed[]): EvolutionPath => ({ from: speciesNamed(from), to: speciesNamed(to), whisper, needs });
@@ -39,6 +40,10 @@ export const EVOLUTIONS: EvolutionPath[] = [
     level(14, 'A drop this small cannot hold a long note.'), dust(40),
     kinds('lumen', 2, 'It sings better in bright company. Find it friends who glow.')),
 
+  path('TBoy', 'Buoyant', 'Every morning he reads his own name aloud. Lately he stops halfway, as if he had lost his place.',
+    level(24, 'He rides high in the water. A few more storms, and he will sit right.'),
+    { kind: 'find', find: 'missingU', target: 1, hint: 'There is a pale patch in his paint, between two letters. Something used to be there.' }),
+
   path('Cinderkid', 'Slagbuck', 'It has headbutted the stove, the door and the ferry. The horns are winning.',
     level(18, 'The horns itch. They are not done yet.'), dust(60)),
   path('Slagbuck', 'Forgehorn', 'It lies down beside any furnace it can find, and rests its brow against the iron.',
@@ -51,6 +56,9 @@ export const EVOLUTIONS: EvolutionPath[] = [
   path('Kettlewren', 'Samovulture', 'It sings when it boils. Lately it has been trying to sing lower.',
     level(22, 'It still boils over at every little thing.'), dust(60),
     memory('heats', 3, 'It fights best when the air shimmers like the road to the kilns.')),
+  path('Snuffox', 'Vixtinguish', 'The harbour lamps go out a little earlier every night. It has an alibi, and nobody has asked.',
+    level(23, 'One snuffer is as much as it can carry. For now.'),
+    kinds('ember', 4, 'It likes to sit close to friends who burn. It says that it is only looking.')),
 
   path('Thimbloom', 'Brambloom', 'The foxglove no longer fits, and it is too polite to say so.',
     level(17, 'Roots first. Flowers later.'), dust(50)),
@@ -63,6 +71,9 @@ export const EVOLUTIONS: EvolutionPath[] = [
   path('Sporrow', 'Toadstork', 'It coughed on a gull last week. The gull had to sit down. It has been thinking about this.',
     level(15, 'The hat is bigger than the bird. For now.'),
     memory('poisoned', 20, 'It would like to see more of them turn a little green.')),
+  path('Trumpetal', 'Elephanfare', 'It has started to play a second part. There is only one of it, and still you hear two.',
+    level(22, 'Big music needs big lungs. It is working on the lungs.'),
+    memory('wins', 15, 'It plays after every victory, and is running out of tunes. Give it cause for more.')),
 
   path('Kitelet', 'Gustray', 'The ribbon has come loose from whatever used to hold it.',
     level(16, 'It still needs a running start.'), dust(50)),
@@ -75,6 +86,16 @@ export const EVOLUTIONS: EvolutionPath[] = [
   path('Cumulamb', 'Nimbaram', 'The fleece is heavier every morning, and there has been no rain for days.',
     level(24, 'A small cloud makes a small shower.'), dust(60),
     memory('rains', 3, 'It is happiest when you win in the wet.')),
+  path('Nyaminyut', 'Nyumbra', 'The drawstring is loose, and it is dark in there. It is darker than it should be.',
+    level(24, 'Its eyes are still bigger than its stomach.'),
+    fed('bitter', 6, 'It makes a face at anything bitter, and then it asks for more.')),
+  path('Nyaminyut', 'Nyamelody', 'It hums while it chews. Yesterday the humming went on after the food was gone.',
+    level(24, 'It knows one note, and is very proud of it. More will come.'),
+    fed('sweet', 6, 'Something sweet makes it sing a little. Something sweet every day might make it sing a lot.'),
+    keepsake('bell', 'It has left a small space in its middle, for something that once rang.')),
+  path('Parasquall', 'Krakenopy', 'It turned inside out again this morning. This time it stayed like that for a while, and liked it.',
+    level(23, 'It still blows away when nobody holds on.'),
+    memory('storms', 3, 'It opens widest when it thunders. Win a few under it.')),
 
   path('Cairnlet', 'Cairnox', 'Somebody has put another stone on top. Nobody saw who. It is standing taller.',
     level(20, 'Stones are in no hurry. Neither should you be.'), dust(60)),
@@ -97,6 +118,9 @@ export const EVOLUTIONS: EvolutionPath[] = [
     level(30, 'Its fuse is still too long.'),
     keepsake('glass', 'It likes things that went into the fire soft and came out sharp.'),
     memory('lastStanding', 3, 'It learns the most when everybody else is down and the fight is not over.')),
+  path('Fizzard', 'Finalizard', 'It has been about to go off since spring. Today it looked at its tail, and made a plan.',
+    level(18, 'The paper has not dried yet. Give it time.'),
+    memory('long', 4, 'It likes a fight that takes its time. The best part comes at the end.')),
   path('Filabee', 'Regalamp', 'It has begun to bow to flowers, and to expect something back.',
     level(24, 'A small lamp. It flickers when it is nervous.'), dust(60),
     kinds('bloom', 4, 'A queen needs a garden. Bring it friends with roots.')),
@@ -112,6 +136,9 @@ export const EVOLUTIONS: EvolutionPath[] = [
   path('Yaklet', 'Shiveryak', 'The fringe has reached the ground. Somewhere in there, it has grown.',
     level(12, 'It is still mostly hair.'),
     memory('wins', 15, 'It grows broad in good company. Bring it along, even when it is slow.')),
+  path('Floeling', 'Floemperor', 'Its piece of ice is no smaller than it was. It just looks that way, with that chin up.',
+    level(23, 'It cannot see over its own collar yet.'),
+    kinds('tide', 4, 'There is room on the ice, and nobody on it. Bring it friends who can swim.')),
 
   path('Nudibrat', 'Nudibrute', 'It was rude to somebody much bigger, and got away with it. It is drawing conclusions.',
     level(18, 'All colour, no weight.'), dust(60)),
@@ -124,6 +151,9 @@ export const EVOLUTIONS: EvolutionPath[] = [
   path('Tonicat', 'Apothecat', 'It has begun to write labels. Nobody can read them, and so far nobody has complained.',
     level(24, 'It still tests everything on itself. That passes with age.'), dust(60),
     memory('healed', 2500, 'A healer is made by patients. Let it patch up more of you.')),
+  path('Threadle', 'Loominous', 'There is a corner of your bag that glows at night. It has moved in, and is building.',
+    level(14, 'A loom weighs more than it does. That will change.'),
+    { kind: 'bond', target: 2, hint: 'It hides when you look straight at it. Sit with it until it forgets to.' }),
 
   path('Mopewing', 'Dolemoth', 'The hood fits better now. For some reason that makes it sadder.',
     level(18, 'It has not seen enough to be properly sad.'), dust(60)),

@@ -27,4 +27,16 @@ export const TIDE_KITS = {
     signature: skill('undertow', 'Undertow', 'A 165% hit that moves the target to the end of the round', ['enemy', 'melee', 3], 'tide',
       { kind: 'hit', power: 1.65 }, { kind: 'delay' }),
   },
+  cupidkodok: {
+    knack: skill('heartstring', 'Heartstring', 'Tie a teammate to the weakest other for 3 turns: healing one also heals the other by 50%. Then heal it by 18%', ['ally', 'support', 2], 'tide',
+      { kind: 'tie', share: 0.5, turns: 3 }, { kind: 'heal', share: 0.18, to: 'target' }),
+    signature: skill('specialDelivery', 'Special Delivery', 'A 120% hit. The target is Smitten for 2 turns: it hits you 40% more softly, and must target you on its next turn', ['enemy', 'ranged', 3], 'lumen',
+      { kind: 'hit', power: 1.2 }, { kind: 'condition', id: 'smitten', turns: 2, to: 'target', amount: 0.4 }, { kind: 'lure' }),
+  },
+  tboy: {
+    knack: skill('stormWarning', 'Storm Warning', 'A 110% hit. Whoever acts first next round, friend or foe, is struck for 130%, if you still stand', ['enemy', 'melee', 2], 'spark',
+      { kind: 'hit', power: 1.1 }, { kind: 'storm', power: 1.3 }),
+    signature: grows(skill('swingBack', 'Swing Back', 'A 195% hit, 50% harder once you have tipped over', ['enemy', 'melee', 3], 'tide',
+      { kind: 'hit', power: 1.95, bonus: { when: 'risen', by: 0.5 } }), 'Also gives 15 Momentum', { kind: 'momentum', amount: 15 }),
+  },
 } satisfies Record<string, Kit>;

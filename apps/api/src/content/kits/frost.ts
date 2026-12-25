@@ -28,4 +28,10 @@ export const FROST_KITS = {
     signature: skill('auroraFang', 'Aurora Fang', 'A 270% hit that ignores 30% of the defence, or 100% while foes must target a teammate. Critical then, and on a Marked target', ['enemy', 'melee', 3], 'frost',
       { kind: 'hit', power: 2.7, ignoreDefence: 0.3, ignoresIfDrawn: 1, sureIfMarked: true }),
   },
+  floeling: {
+    knack: skill('roomForOne', 'Room for One', 'Raise a barrier and give your whole barrier to a teammate. Aimed at yourself, you keep it', ['ally', 'guard', 1], 'frost',
+      { kind: 'give', scale: 2.2, share: 1, to: 'target' }),
+    signature: grows(skill('roomForAll', 'Room for All', 'Raise a barrier, then give it all up: each teammate gets a barrier 80% as strong', ['team', 'guard', 3], 'tide',
+      { kind: 'give', scale: 2, share: 0.8, to: 'team' }), 'Also restores 8% HP to the team', { kind: 'heal', share: 0.08, to: 'team' }),
+  },
 } satisfies Record<string, Kit>;

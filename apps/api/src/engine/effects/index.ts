@@ -1,19 +1,21 @@
 import type { EffectKind, SkillEffect } from '../../content/effects.js';
 import { passRule, spreadRule, statusRule } from './ailing.js';
-import { barrierRule, cureRule, healRule, mendRule, restoreRule } from './care.js';
+import { barrierRule, cureRule, giveRule, glassRule, healRule, mendRule, restoreRule, tieRule } from './care.js';
 import { assistRule, douseRule, hitRule, recoilRule } from './hits.js';
 import type { Cast, Plan, Rule, Worth } from './kinds.js';
-import { conditionRule, devourRule, stealRule, stripRule } from './spells.js';
+import { laterRule, snuffRule } from './nested.js';
+import { conditionRule, devourRule, releaseRule, stealRule, stripRule, swallowRule } from './spells.js';
 import { coverRule, hideRule, lureRule, tauntRule } from './stance.js';
-import { delayRule, hurryRule, momentumRule, readyRule, refreshRule, sapRule, weatherRule } from './tempo.js';
+import { delayRule, hurryRule, momentumRule, readyRule, refreshRule, rollRule, sapRule, stormRule, weatherRule } from './tempo.js';
 
 const RULES: { [K in EffectKind]: Rule<K> } = {
   hit: hitRule, assist: assistRule, recoil: recoilRule, douse: douseRule,
-  heal: healRule, restore: restoreRule, barrier: barrierRule, mend: mendRule, cure: cureRule,
+  heal: healRule, restore: restoreRule, barrier: barrierRule, mend: mendRule, cure: cureRule, tie: tieRule, give: giveRule, glass: glassRule,
   status: statusRule, spread: spreadRule, pass: passRule,
-  condition: conditionRule, strip: stripRule, steal: stealRule, devour: devourRule,
+  condition: conditionRule, strip: stripRule, steal: stealRule, devour: devourRule, swallow: swallowRule, release: releaseRule,
   taunt: tauntRule, lure: lureRule, hide: hideRule, cover: coverRule,
   momentum: momentumRule, sap: sapRule, refresh: refreshRule, hurry: hurryRule, delay: delayRule, weather: weatherRule, ready: readyRule,
+  roll: rollRule, storm: stormRule, later: laterRule, snuff: snuffRule,
 };
 // The registry pairs each kind with its own rule
 const ruleOf = (effect: SkillEffect) => RULES[effect.kind] as unknown as { apply: (cast: Cast, effect: SkillEffect) => void; worth: (plan: Plan, effect: SkillEffect) => Worth | number };

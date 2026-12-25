@@ -16,6 +16,7 @@ export const standing = (state: BattleState, id: string) => state.units.some((u)
 export const foeOf = (side: Side) => (side === 0 ? 1 : 0) as Side;
 export const foesOf = (state: BattleState, unit: Unit) => alive(state, foeOf(unit.side));
 export const mates = (state: BattleState, unit: Unit) => alive(state, unit.side).filter((u) => u !== unit);
+export const weakestOf = (units: Unit[]) => units.reduce<Unit | undefined>((low, unit) => (!low || unit.hp / unit.maxHp < low.hp / low.maxHp ? unit : low), undefined);
 export const activeUnit = (state: BattleState) => unitOf(state, state.order[state.turn]) ?? null;
 export const stampOf = ({ round, turn }: BattleState) => round * 100 + turn;
 export const leads = ({ boss }: BattleState, unit: Unit) => boss?.lead === unit.id;
@@ -29,6 +30,7 @@ export function barOf(state: BattleState, unit: Unit): number {
 
 export const conditionOf = (unit: Unit, id: ConditionId): Condition | undefined => unit.conditions.find((condition) => condition.id === id);
 export const amountOf = (unit: Unit, id: ConditionId) => conditionOf(unit, id)?.amount ?? 0;
+export const stockOf = (unit: Unit, id: ConditionId) => conditionOf(unit, id)?.stock ?? 0;
 export const speedOf = (unit: Unit) => unit.spd * (unit.status?.kind === 'chill' ? 0.7 : 1) * (1 + amountOf(unit, 'spdUp') - amountOf(unit, 'spdDown'));
 export const lostSince = (unit: Unit, stamp: number) => unit.wounds.reduce((sum, [at, amount]) => (at > stamp ? sum + amount : sum), 0);
 
@@ -41,4 +43,9 @@ export const pressureOf = ({ round }: BattleState) => Math.max(0, round - PRESSU
 export const placeOf = ({ order }: BattleState, unit: Unit) => order.indexOf(unit.id);
 export const hasActed = (state: BattleState, unit: Unit) => placeOf(state, unit) < state.turn;
 export const willAct = (state: BattleState, unit: Unit) => placeOf(state, unit) > state.turn;
+// Teammates with a turn left after this one, in order
+export const matesToCome = (state: BattleState, unit: Unit) =>
+  mates(state, unit).filter((mate) => placeOf(state, mate) > Math.max(state.turn, placeOf(state, unit))).sort((a, b) => placeOf(state, a) - placeOf(state, b));
+export const nextMate = (state: BattleState, unit: Unit): Unit | undefined =>
+  matesToCome(state, unit)[0] ?? mates(state, unit).sort((a, b) => speedOf(b) - speedOf(a))[0];
 export const isFastest = (state: BattleState, unit: Unit) => state.units.every((u) => u.id === unit.id || u.hp <= 0 || speedOf(u) < speedOf(unit));

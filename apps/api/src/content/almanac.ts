@@ -32,4 +32,5 @@ export const ALMANAC_MILESTONES: Pick<AlmanacMilestone, 'at' | 'reward'>[] = [
   { at: 40, reward: { draw: 6, pearl: 4, dust: 120, shard: 20 } },
   { at: 55, reward: { draw: 8, pearl: 6, moon: 1, dust: 160, shard: 30 } },
   { at: 70, reward: { draw: 12, pearl: 8, moon: 2, dust: 250, shard: 60 } },
+  { at: 90, reward: { draw: 15, pearl: 10, moon: 3, dust: 320, shard: 90 } },
 ];

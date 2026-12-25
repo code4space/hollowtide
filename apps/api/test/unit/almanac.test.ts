@@ -29,7 +29,7 @@ describe('knowledge', () => {
 });
 
 it('pays more for each milestone, the last one for the whole book', () => {
-  expect(ALMANAC_MILESTONES.map(({ at }) => at)).toEqual([10, 25, 40, 55, 70]);
+  expect(ALMANAC_MILESTONES.map(({ at }) => at)).toEqual([10, 25, 40, 55, 70, 90]);
   expect(ALMANAC_MILESTONES.at(-1)!.at).toBe(SPECIES.length);
   const draws = ALMANAC_MILESTONES.map(({ reward }) => reward.draw!);
   expect(draws).toEqual([...draws].sort((a, b) => a - b));

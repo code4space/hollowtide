@@ -1,6 +1,7 @@
 import type { ConditionId, StatusKind } from '@hollowtide/contracts';
 
-interface ConditionDef { name: string; good: boolean; amount: number; describe: (percent: number) => string }
+// Bound ones cannot be taken or cured, lasting ones have no turns
+interface ConditionDef { name: string; good: boolean; amount: number; describe: (percent: number, stock: number) => string; bound?: true; lasts?: true }
 
 // What every hit adds to a fuse
 export const FUSE_GROWS = 0.4;
@@ -32,4 +33,13 @@ export const CONDITIONS: Record<ConditionId, ConditionDef> = {
   muffled: { name: 'Muffled', good: false, amount: 1, describe: () => 'Cannot use skills' },
   withered: { name: 'Withered', good: false, amount: 0.5, describe: (n) => `Healing received is ${n}% lower` },
   linked: { name: 'Linked', good: true, amount: 0.2, describe: (n) => `The team shares all damage, and ${n}% of it is lost on the way` },
+  heartstring: { name: 'Heartstring', good: true, amount: 0.5, bound: true, describe: (n) => `Whatever heals it also heals the one on the other end, by ${n}%` },
+  smitten: { name: 'Smitten', good: false, amount: 0.4, describe: (n) => `Hits whoever charmed it ${n}% more softly` },
+  threads: { name: 'Threads', good: true, amount: 0.3, describe: (n, held) => `Threads catch ${n}% of each hit and give it back as healing when they end. They hold ${held}` },
+  glass: { name: 'Under Glass', good: true, amount: 0.3, bound: true, describe: (n, left) => `Its glass takes ${n}% of each hit on the team. It breaks after ${left} more` },
+  rolling: { name: 'Rolling', good: true, amount: 0.25, bound: true, lasts: true, describe: (n) => `Its roll hits ${n}% harder. Any other move ends it` },
+  echoes: { name: 'Echoes', good: true, amount: 0, bound: true, lasts: true, describe: (_, held) => `Holds ${held} swallowed ${held === 1 ? 'effect' : 'effects'}` },
+  lit: { name: 'Lit', good: true, amount: 0, bound: true, lasts: true, describe: () => 'Something goes off at the start of its next turn, unless it faints first' },
+  storm: { name: 'Storm Warning', good: true, amount: 1, bound: true, lasts: true, describe: (n) => `Whoever acts first next round is struck for ${n}%, as long as it stands` },
+  tipped: { name: 'Tipped Over', good: false, amount: 0, bound: true, lasts: true, describe: () => 'Comes back up on its next turn, unless somebody finishes it first' },
 };

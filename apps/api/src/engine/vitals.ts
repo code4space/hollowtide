@@ -1,6 +1,6 @@
 import type { BattleEvent } from '@hollowtide/contracts';
 import { RAINS } from '../content/weather.js';
-import { amountOf, barrierFor, FINISHER_COST, stampOf, underWeather } from './rules.js';
+import { amountOf, barrierFor, conditionOf, FINISHER_COST, stampOf, underWeather, unitOf } from './rules.js';
 import { healingFactor, rulesOf } from './traits.js';
 import type { BattleState, Scene, Side, Unit } from './types.js';
 
@@ -27,14 +27,27 @@ export function loseHealth({ state, events }: Scene, target: Unit, dealt: number
 
 export const healAmount = (state: BattleState, unit: Unit, amount: number, by: Unit = unit) =>
   amount * healingFactor(state, by, unit) * (1 - amountOf(unit, 'withered')) * (underWeather(state, 'overgrowth') ? RAINS.growth : 1);
-// Returns what did not fit
-export function heal({ state, events }: Scene, unit: Unit, amount: number, by: Unit = unit): number {
-  if (unit.hp <= 0) return 0;
-  const full = Math.round(healAmount(state, unit, amount, by));
+type Heal = Extract<BattleEvent, { t: 'heal' }>;
+function restore({ events }: Scene, unit: Unit, full: number, by: Unit, via?: Heal['via']): number {
   const restored = Math.min(unit.maxHp - unit.hp, full);
   unit.hp += restored;
-  events.push({ t: 'heal', unit: unit.id, amount: restored, hp: unit.hp, by: by.id });
+  events.push({ t: 'heal', unit: unit.id, amount: restored, hp: unit.hp, by: by.id, ...(via && { via }) });
   return full - restored;
+}
+// The whole heal counts, also what did not fit
+function passAlong(scene: Scene, unit: Unit, full: number, by: Unit) {
+  const string = conditionOf(unit, 'heartstring');
+  const friend = unitOf(scene.state, string?.tied);
+  if (!string || !friend || friend.hp <= 0 || friend.hp >= friend.maxHp) return;
+  restore(scene, friend, Math.round(full * string.amount * (1 - amountOf(friend, 'withered'))), unitOf(scene.state, string.by) ?? by, 'heartstring');
+}
+// Returns what did not fit
+export function heal(scene: Scene, unit: Unit, amount: number, by: Unit = unit, via?: Heal['via']): number {
+  if (unit.hp <= 0) return 0;
+  const full = Math.round(healAmount(scene.state, unit, amount, by));
+  const over = restore(scene, unit, full, by, via);
+  passAlong(scene, unit, full, by);
+  return over;
 }
 
 export function raiseBarrier({ state, events }: Scene, unit: Unit, amount: number, by: Unit = unit) {

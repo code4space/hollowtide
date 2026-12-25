@@ -23,19 +23,22 @@ function field(species: Species, skillId: string, rank: number, seed: number): B
 }
 const total = <T>(items: T[], value: (item: T) => number) => items.reduce((sum, item) => sum + value(item), 0);
 const spells = ({ units }: BattleState) => total(units.flatMap(({ conditions }) => conditions), ({ amount }) => amount);
+const screens = ({ units }: BattleState) => total(units.flatMap(({ conditions }) => conditions), ({ stock = 0 }) => stock);
+// What a late move will do, read from what it waits with
+const waiting = ({ units }: BattleState) => total(units.flatMap(({ late = [] }) => late), ({ boost }) => boost);
 const stored = ({ units }: BattleState) => total(units, ({ next }: Unit) => 1 + (next?.power ?? 0));
 
 // Sizes of what one cast does, by kind
 function yields(species: Species, slot: 0 | 1 | 2, rank: number): number[] {
   const skill = skillsFor(species)[slot];
-  const sizes = [0, 0, 0, 0, 0, 0];
+  const sizes = [0, 0, 0, 0, 0, 0, 0, 0];
   for (let seed = 1; seed <= 12; seed++) {
     const before = field(species, skill.id, rank, seed);
     const { state, events } = act(before, { type: 'skill', skillId: skill.id, target: skill.target === 'enemy' ? 'b0' : skill.target === 'ally' ? 'a1' : 'a0' });
     const healed = only(events, 'heal').filter(({ by }) => by === 'a0');
     [
       total(only(events, 'damage').filter(({ by, source }) => by === 'a0' && source === 'hit'), ({ amount }) => amount), total(healed, ({ amount }) => amount), total(only(events, 'barrier'), ({ amount }) => amount),
-      spells(state) - spells(before), stored(state) - stored(before), state.momentum[0] - state.momentum[1],
+      spells(state) - spells(before), stored(state) - stored(before), state.momentum[0] - state.momentum[1], screens(state), waiting(state),
     ].forEach((size, i) => { sizes[i]! += size; });
   }
   return sizes;

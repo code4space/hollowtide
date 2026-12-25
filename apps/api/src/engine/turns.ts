@@ -1,13 +1,15 @@
 import { ageConditions, cure, endConditions, endPromises, tickAmount } from './ailments.js';
+import { runEffects } from './effects/index.js';
 import { bossRound, poisonTicked, slowestFirst } from './bosses.js';
 import { averageDamage } from './damage.js';
 import { chooseIntent } from './ai.js';
 import { setOrder } from './order.js';
 import { chance } from './rng.js';
-import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, mates, pressureOf, stampOf, standing, unitOf } from './rules.js';
+import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
-import { bearer, rulesOf, traitWorks } from './traits.js';
-import type { Scene, Side, Unit } from './types.js';
+import { covererOf } from './targets.js';
+import { bearer, heldShare, rulesOf, traitWorks } from './traits.js';
+import type { BattleState, LateMove, Scene, Side, Unit } from './types.js';
 import { addBarrier, heal, loseHealth, stand } from './vitals.js';
 import { ageWeather } from './weather.js';
 
@@ -53,10 +55,46 @@ function recover(scene: Scene, unit: Unit) {
   const regrowth = conditionOf(unit, 'regen');
   if (unit.role === 'Support' && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * SELF_RECOVER);
   if (regrowth && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * regrowth.amount, unitOf(state, regrowth.by) ?? unit);
-  const { springs } = rulesOf(unit);
-  if (!springs || !alive(state, unit.side).some((mate) => mate.hp < mate.maxHp)) return;
+  const { springs = 0, sings } = rulesOf(unit);
+  const share = springs + (sings ? heldShare(unit, sings) : 0);
+  if (!share || !alive(state, unit.side).some((mate) => mate.hp < mate.maxHp)) return;
   traitWorks(scene, unit);
-  for (const mate of alive(state, unit.side)) if (mate.hp < mate.maxHp) heal(scene, mate, mate.maxHp * springs, unit);
+  for (const mate of alive(state, unit.side)) if (mate.hp < mate.maxHp) heal(scene, mate, mate.maxHp * share, unit);
+}
+function rightItself(scene: Scene, unit: Unit) {
+  if (!conditionOf(unit, 'tipped') || unit.hp <= 0) return;
+  unit.hp = Math.min(unit.maxHp, unit.hp + Math.round(unit.maxHp * (rulesOf(unit).tipsOver ?? 0)));
+  scene.events.push({ t: 'tip', unit: unit.id, up: true, hp: unit.hp });
+  endConditions(scene, unit, ({ id }) => id === 'tipped');
+}
+// What it lit a turn ago goes off, asleep or not
+const aimedLate = (state: BattleState, unit: Unit, { target }: LateMove) => {
+  const foes = foesOf(state, unit);
+  const aimed = foes.find(({ id }) => id === target) ?? foes.reduce<Unit | undefined>((best, foe) => (!best || foe.hp > best.hp ? foe : best), undefined);
+  return aimed && (covererOf(state, aimed) ?? aimed);
+};
+function goOff(scene: Scene, unit: Unit) {
+  const { late = [] } = unit;
+  if (!late.length || unit.hp <= 0) return;
+  unit.late = [];
+  endConditions(scene, unit, ({ id }) => id === 'lit');
+  for (const move of late) {
+    const target = aimedLate(scene.state, unit, move);
+    if (!target || unit.hp <= 0) return;
+    const { name, style, element, boost, effects } = move;
+    scene.events.push({ t: 'move', unit: unit.id, name, target: style === 'area' ? null : target.id, style, element });
+    runEffects({ scene, user: unit, target, element, boost, name, dodged: false }, effects);
+  }
+}
+// Strikes whoever really gets to act first in a later round
+function lightning(scene: Scene, unit: Unit) {
+  const { state } = scene;
+  for (const caller of state.units) {
+    const storm = conditionOf(caller, 'storm');
+    if (!storm || unit.hp <= 0 || Math.floor(storm.since / 100) >= state.round) continue;
+    endConditions(scene, caller, (condition) => condition === storm);
+    loseHealth(scene, unit, averageDamage(state, caller, unit, { element: elementOf(caller), power: storm.amount, borrowed: true, inside: true }), { source: 'storm', by: caller });
+  }
 }
 function wither(scene: Scene, unit: Unit) {
   const seeds = conditionOf(unit, 'seeded');
@@ -65,14 +103,14 @@ function wither(scene: Scene, unit: Unit) {
   const lost = Math.min(unit.hp, Math.max(1, Math.round(barOf(scene.state, unit) * seeds.amount)));
   loseHealth(scene, unit, lost, { source: 'seed', by: planter, piercing: true });
   const heirs = foesOf(scene.state, unit);
-  if (heirs.length) heal(scene, heirs.reduce((low, u) => (u.hp / u.maxHp < low.hp / low.maxHp ? u : low)), lost, planter);
+  if (heirs.length) heal(scene, weakestOf(heirs)!, lost, planter);
 }
 // Poison on foes does somebody good
 function cheer(scene: Scene, unit: Unit) {
   const doctor = bearer(scene.state, foeOf(unit.side), 'feedsOnPoison');
   const hurt = foesOf(scene.state, unit).filter(({ hp, maxHp }) => hp < maxHp);
   if (!doctor || !hurt.length) return;
-  const weakest = hurt.reduce((low, mate) => (mate.hp / mate.maxHp < low.hp / low.maxHp ? mate : low));
+  const weakest = weakestOf(hurt)!;
   traitWorks(scene, doctor);
   heal(scene, weakest, weakest.maxHp * rulesOf(doctor).feedsOnPoison!, doctor);
 }
@@ -99,7 +137,8 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   events.push({ t: 'turn', unit: unit.id });
   Object.assign(unit, { taunting: false, fogged: false, hidden: false, covering: null });
   endPromises(scene, unit);
-  if (unit.barrierRound < state.round) unit.barrier = 0;
+  if (unit.barrierRound < state.round) unit.barrier = Math.min(unit.barrier, Math.round(unit.maxHp * (rulesOf(unit).keepsBarrier ?? 0)));
+  rightItself(scene, unit);
   for (const skill of unit.skills) if (skill.cooldown > 0) skill.cooldown -= 1;
   if (unit.brew && --unit.brew.turns <= 0) {
     unit.atk -= unit.brew.amount;
@@ -123,7 +162,11 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
     if (--unit.status.turns <= 0) cure(scene, unit);
   }
   unit.anchored = false;
-  if (unit.hp > 0 && blocked) events.push({ t: 'skip', unit: unit.id, reason: blocked });
+  goOff(scene, unit);
+  if (blocked) {
+    endConditions(scene, unit, ({ id }) => id === 'rolling');
+    if (unit.hp > 0) events.push({ t: 'skip', unit: unit.id, reason: blocked });
+  } else lightning(scene, unit);
   return !blocked;
 }
 
@@ -133,7 +176,7 @@ function fuses(scene: Scene, unit: Unit) {
   if (!fuse || fuse.turns > 1 || fuse.since === stampOf(scene.state)) return;
   const planter = unitOf(scene.state, fuse.by);
   endConditions(scene, unit, (condition) => condition === fuse);
-  if (planter) loseHealth(scene, unit, averageDamage(scene.state, planter, unit, { element: elementOf(planter), power: fuse.amount, borrowed: true }), { source: 'fuse', by: planter });
+  if (planter) loseHealth(scene, unit, averageDamage(scene.state, planter, unit, { element: elementOf(planter), power: fuse.amount, borrowed: true, inside: true }), { source: 'fuse', by: planter });
 }
 export function endTurn(scene: Scene, unit: Unit) {
   const { state } = scene;

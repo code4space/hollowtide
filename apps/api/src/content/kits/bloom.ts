@@ -27,4 +27,16 @@ export const BLOOM_KITS = {
     signature: skill('deepRoots', 'Deep Roots', 'Bring Overgrowth. Restore 25% HP and raise team defence for 2 turns', ['team', 'support', 4], 'bloom',
       { kind: 'weather', id: 'overgrowth' }, { kind: 'heal', share: 0.25, to: 'self' }, { kind: 'condition', id: 'defUp', turns: 2, to: 'team' }),
   },
+  trumpetal: {
+    knack: skill('playIn', 'Play In', 'Your next teammate acts right after you, or first next round. It restores 18% HP and has 25% more attack for 1 turn', ['team', 'support', 1], 'bloom',
+      { kind: 'heal', share: 0.18, to: 'next' }, { kind: 'condition', id: 'atkUp', turns: 1, to: 'next', amount: 0.25 }, { kind: 'hurry', to: 'next' }),
+    signature: grows(skill('parade', 'Parade', 'The team restores 14% HP. Everyone still to act goes right after you, one after another', ['team', 'support', 4], 'spark',
+      { kind: 'heal', share: 0.14, to: 'team' }, { kind: 'hurry', to: 'team' }), 'Also raises team speed for 2 turns', { kind: 'condition', id: 'spdUp', turns: 2, to: 'team' }),
+  },
+  glasshush: {
+    knack: skill('underGlass', 'Under Glass', 'For 3 turns your glass takes 30% of each hit on the team. It breaks once it has taken 35% of your HP', ['self', 'guard', 3], 'frost',
+      { kind: 'glass', share: 0.3, scale: 0.35, turns: 3 }),
+    signature: skill('shakeTheGlobe', 'Shake the Globe', 'Hit every foe for 55%, 50% harder if chilled, and raise a barrier', ['foes', 'area', 3], 'bloom',
+      { kind: 'hit', power: 0.55, to: 'foes', bonus: { when: 'chill', by: 0.5 } }, { kind: 'barrier', scale: 1.4, to: 'self' }),
+  },
 } satisfies Record<string, Kit>;
