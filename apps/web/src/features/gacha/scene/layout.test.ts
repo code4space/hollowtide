@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { viewFor } from '../../../stage/view'
-import { seatsFor, sizeOf, spotOf } from './layout'
+import { feetOf, sizeOf, spotOf } from './layout'
 
 const SCREENS: [string, number, number, ReturnType<typeof sizeOf>][] = [
   ['small phone', 320, 568, 'tall'], ['phone', 390, 844, 'tall'], ['phone on its side', 844, 390, 'low'], ['tablet', 768, 1024, 'tall'], ['small laptop', 1024, 600, 'low'],
@@ -19,7 +19,10 @@ describe.each(SCREENS)('on a %s', (_, width, height, size) => {
     expect(height - y).toBeGreaterThan(size === 'low' ? 90 : 170)
   })
 
-  it('keeps every seat of a party inside the view', () => {
-    for (const [x] of seatsFor(view).slice(0, 5)) expect(Math.abs(x)).toBeLessThanOrEqual(view.width / 2 - 30)
+  it('leaves room for the rings around the guest', () => {
+    const [x, y] = feetOf(view)
+    expect(x).toBe(spotOf(view)[0])
+    expect(y).toBeGreaterThan(spotOf(view)[1])
+    expect(y - 34 * view.scale - 44 * view.scale).toBeGreaterThan(0)
   })
 })

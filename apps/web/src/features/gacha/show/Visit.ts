@@ -1,24 +1,33 @@
-import type { Charm, EncounterView, GachaState, ThrowResult, Tier } from '@hollowtide/contracts'
+import type { Charm, EncounterView, GachaState, Tier } from '@hollowtide/contracts'
 import { api } from '../../../api/endpoints'
+import { isConflict } from '../../../api/errors'
 import type { AppStore } from '../../../app/store'
 import { audio } from '../../../audio/AudioManager'
 import { prefersReducedMotion, wait } from '../../../lib/motion'
 import { loadCreature } from '../../../stage/creature'
-import { isConflict } from '../../../api/errors'
-import { drawsLeft } from '../lanterns'
-import { Director, type Act } from './Director'
-import { markOffer, markSeen, openOffer, wereSeen, type Offered } from './memory'
+import { Director, type Act, type Heard } from './Director'
+import { markOffer, markSeen, openOffer, wasSeen, type Offered } from './memory'
 
-type Flight = { kind: 'call'; party: boolean; before: GachaState } | ({ kind: 'offer' } & Offered)
-interface Untold extends Offered { result: ThrowResult }
+type Flight = { kind: 'call'; lure: Charm | null; before: GachaState } | { kind: 'bait'; guest: EncounterView; charm: Charm } | { kind: 'offer'; steady: boolean; offered: Offered }
+interface Untold { offered: Offered; result: Heard }
 // Checking means the server is asked again what really happened
-export interface Trouble { error: unknown; checking: boolean }
+export interface Trouble {
+  error: unknown
+  checking: boolean
+  // Touches that never arrived can be sent once more
+  unheard: boolean
+}
 
-const FINE: Trouble = { error: null, checking: false }
-// Slow pictures never hold up the guests for long
+const FINE: Trouble = { error: null, checking: false, unheard: false }
+// Slow pictures never hold up the guest for long
 const PATIENCE = 2500
-const pictures = (cast: readonly EncounterView[]) =>
-  Promise.race([Promise.allSettled(cast.map(({ species }) => loadCreature(species.sprite))), wait(PATIENCE)])
+const pictureOf = ({ species }: EncounterView) => Promise.race([loadCreature(species.sprite).catch(() => undefined), wait(PATIENCE)])
+// The server said no, so nothing was decided
+const isRefused = (error: unknown) => {
+  const status = (error as { status?: unknown } | undefined)?.status
+  return typeof status === 'number' && status >= 400 && status < 500
+}
+const isSame = (a: EncounterView, b: EncounterView) => a.id === b.id && a.refusals === b.refusals
 
 // Requests live here and not in the page, so leaving it loses nothing
 export class Visit {
@@ -70,50 +79,59 @@ export class Visit {
   }
 
   private resume(flight: Flight) {
-    if (flight.kind === 'call') this.director.call(flight.party)
-    else this.director.offer(flight.guest, flight.charm)
+    if (flight.kind === 'call') this.director.call(flight.lure)
+    else if (flight.kind === 'bait') this.director.bait(flight.guest, flight.charm)
+    else this.director.decide(flight.offered.guest, flight.offered.charm, flight.steady)
   }
 
   // Tells what the player has not seen yet, after a reload or a lost answer
-  private async catchUp({ guests }: GachaState, error: unknown = null) {
+  private async catchUp({ encounter }: GachaState, error: unknown = null) {
     const offered = openOffer()
-    if (offered) this.admit({ error, checking: true })
-    const told = (offered !== null && (await this.recall(offered, guests))) || this.introduce(guests)
-    this.admit(told ? FINE : { error, checking: false })
+    if (offered) this.admit({ ...FINE, error, checking: true })
+    if (offered && encounter?.approach && isSame(offered.guest, encounter)) return this.sendAgain(error)
+    const told = (offered !== null && (await this.recall(offered, encounter))) || this.introduce(encounter)
+    this.admit(told ? FINE : { ...FINE, error })
   }
 
-  private introduce(guests: readonly EncounterView[]) {
-    if (!this.open || !guests.length || wereSeen(guests)) return false
-    this.director.reveal(guests)
+  // It never got there. After a reload nobody has to ask for it
+  private sendAgain(error: unknown) {
+    this.admit({ ...FINE, error, unheard: error !== null })
+    if (error === null && this.open) void this.retry()
+  }
+
+  private introduce(guest: EncounterView | null) {
+    if (!this.open || !guest || wasSeen(guest)) return false
+    this.director.reveal(guest)
     return true
   }
 
   // The mark stays until the player has heard the answer
-  private async recall({ guest, charm }: Offered, guests: readonly EncounterView[]) {
-    const now = guests.find(({ id }) => id === guest.id)
-    const joined = now ? false : await this.hasJoined(guest.id)
+  private async recall(offered: Offered, now: EncounterView | null) {
+    const { guest, charm } = offered
+    const here = now?.id === guest.id
+    const fate = here ? 'here' : await this.fateOf(guest.id)
     const { state } = this
-    if (joined === undefined || !this.open || !state) return false
-    if (now ? now.failedThrows === guest.failedThrows : !joined) {
+    if (fate === undefined || !this.open || !state) return false
+    if (here ? now.refusals === guest.refusals : fate !== 'joined' && fate !== 'escaped') {
       markOffer(null)
       return false
     }
-    this.director.answer(guest, charm, { caught: joined, chance: guest.chances[charm], creature: null, duplicate: null, state })
+    this.director.answer(guest, charm, { caught: fate === 'joined', escaped: fate === 'escaped', chance: null, touches: [], quality: 0, creature: null, duplicate: null, consolation: {}, state })
     return true
   }
 
   // Undefined when nobody could say
-  private async hasJoined(guest: string) {
+  private async fateOf(guest: string) {
     const { data, isSuccess } = await this.store.dispatch(api.endpoints.getVisitors.initiate(1, { forceRefetch: true, subscribe: false }))
-    return isSuccess ? data.visitors.some(({ id, fate }) => id === guest && fate === 'joined') : undefined
+    return isSuccess ? (data.visitors.find(({ id }) => id === guest)?.fate ?? null) : undefined
   }
 
-  private tell({ guest, charm, result }: Untold) {
+  private tell({ offered: { guest, charm }, result }: Untold) {
     this.director.answer(guest, charm, result)
   }
   // Only now the player knows
   private heard(act: Act) {
-    if (act.kind === 'reveal') markSeen(act.cast)
+    if (act.kind === 'reveal') markSeen(act.guest)
     if (act.kind !== 'answer') return
     this.untold = null
     markOffer(null)
@@ -123,49 +141,95 @@ export class Visit {
   private async stumble(error: unknown) {
     this.flight = null
     this.director.leave()
-    this.admit({ error, checking: true })
+    this.admit({ ...FINE, error, checking: true })
     // A failed check still carries the old data
     const { data, isSuccess } = await this.store.dispatch(api.endpoints.getGacha.initiate(undefined, { forceRefetch: true, subscribe: false }))
     if (isSuccess) await this.catchUp(data, error)
-    else this.admit({ error, checking: false })
+    else this.admit({ ...FINE, error, unheard: openOffer() !== null })
   }
 
   private get free() {
     return !this.flight && !this.trouble.checking && this.director.getSnapshot().ready
   }
 
-  search = async (party: boolean) => {
+  search = async (lure: Charm | null = null) => {
     const { state } = this
-    if (!state || !this.free) return
-    const { pity, partySize } = state
-    const lowest: Tier = drawsLeft(pity) <= (party ? partySize : 1) ? pity.rareTier : 1
+    if (!state || !this.free || state.encounter?.approach) return
+    const lowest: Tier = state.pity.chance >= 100 && !state.waiting ? state.pity.rareTier : 1
     this.admit(FINE)
-    this.flight = { kind: 'call', party, before: state }
-    this.director.call(party)
-    const { data, error } = await this.store.dispatch(api.endpoints.draw.initiate({ currentEncounterId: state.encounter?.id ?? null, party }, { track: false }))
+    this.flight = { kind: 'call', lure, before: state }
+    this.director.call(lure)
+    const { data, error } = await this.store.dispatch(api.endpoints.draw.initiate({ currentEncounterId: state.encounter?.id ?? null, ...(lure && { lure }) }, { track: false }))
     if (!data) return this.stumble(error)
-    await pictures(data.guests)
+    if (data.encounter) await pictureOf(data.encounter)
     this.flight = null
-    if (this.open) this.director.reveal(data.guests, lowest)
+    if (this.open && data.encounter) this.director.reveal(data.encounter, lowest)
   }
 
-  offer = async (guest: EncounterView, charm: Charm) => {
-    if (!this.free) return
+  // Somebody of an old party may stand there already
+  next = () => {
+    this.director.dismiss()
+    this.introduce(this.state?.encounter ?? null)
+  }
+
+  // Null once something went wrong, and somebody looks into it
+  private async layBait(guest: EncounterView, charm: Charm): Promise<EncounterView | null> {
     this.admit(FINE)
-    this.flight = { kind: 'offer', guest, charm }
-    // An earlier charm whose answer never came keeps its place
+    this.flight = { kind: 'bait', guest, charm }
+    this.director.bait(guest, charm)
+    const { data, error } = await this.store.dispatch(api.endpoints.approach.initiate({ encounterId: guest.id, charm, refusals: guest.refusals }, { track: false }))
+    if (!data?.encounter) {
+      await this.stumble(error)
+      return null
+    }
+    this.flight = null
+    return data.encounter
+  }
+
+  // By hand, ring by ring
+  begin = async (guest: EncounterView, charm: Charm) => {
+    if (!this.free) return
+    if (charm === 'moon') return this.entrust(guest, charm)
+    const waiting = guest.approach ? guest : await this.layBait(guest, charm)
+    if (waiting?.approach && this.open) this.director.approach(waiting, waiting.approach.charm)
+  }
+
+  // The lead Familiar does it, or a charm nobody refuses
+  entrust = async (guest: EncounterView, charm: Charm) => {
+    if (!this.free) return
+    const waiting = guest.approach ? guest : await this.layBait(guest, charm)
+    if (!waiting?.approach) return
+    const laid = waiting.approach.charm
+    await this.ask({ guest: waiting, charm: laid, touches: laid === 'moon' ? [] : null }, true)
+  }
+
+  finish = (touches: number[]) => {
+    const { act } = this.director
+    return act.kind === 'approach' ? this.ask({ guest: act.guest, charm: act.charm, touches }) : undefined
+  }
+
+  // Sends the touches nobody has answered
+  retry = async () => {
+    const offered = openOffer()
+    if (offered && this.free) await this.ask(offered)
+  }
+
+  private async ask(offered: Offered, steady = false) {
+    const { guest, charm, touches } = offered
     const earlier = openOffer()
-    const unheard = earlier?.guest.id === guest.id && earlier.guest.failedThrows === guest.failedThrows
-    if (!unheard) markOffer({ guest, charm })
-    this.director.offer(guest, charm)
-    const { data: result, error } = await this.store.dispatch(api.endpoints.throwCharm.initiate({ encounterId: guest.id, charm, failedThrows: guest.failedThrows }, { track: false }))
+    const again = earlier !== null && isSame(earlier.guest, guest)
+    this.admit(FINE)
+    this.flight = { kind: 'offer', steady, offered }
+    markOffer(offered)
+    if (this.open) this.director.decide(guest, charm, steady)
+    const { data: result, error } = await this.store.dispatch(api.endpoints.offer.initiate({ encounterId: guest.id, refusals: guest.refusals, touches }, { track: false }))
     if (!result) {
-      // Turned down, so nothing was spent
-      if (isConflict(error) && !unheard) markOffer(null)
+      // A second try may only learn that the first one arrived
+      if (isRefused(error) && !(again && isConflict(error))) markOffer(null)
       return this.stumble(error)
     }
     this.flight = null
-    this.untold = { guest, charm, result }
+    this.untold = { offered, result }
     if (this.open) this.tell(this.untold)
   }
 }

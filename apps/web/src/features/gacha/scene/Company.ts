@@ -1,29 +1,32 @@
-import type { Element, Role, Tier } from '@hollowtide/contracts'
+import type { Element, NatureId, Role, Tier, Touch } from '@hollowtide/contracts'
 import type { ActName, Call } from '../../../life/acts'
 import { speak } from '../../../life/calls'
-import { clamp, during, glide, type Ctx, type Spot } from '../../../stage/canvas'
+import { clamp, during, glide, type Ctx } from '../../../stage/canvas'
 import { POSES } from '../../../stage/creature'
 import { drawShadow } from '../../../stage/glow'
 import { LOOKS } from '../../../stage/looks'
 import { Performer } from '../../../stage/performer'
 import { shockwave, type Air } from '../../../stage/strokes'
+import { answerOf, nearnessOf } from '../approach/natures'
+import { GIVES } from '../show/deciding'
 import type { Act } from '../show/Director'
 import { gradeOf, type Entrance, type Grade } from '../show/script'
-import { GIVES } from '../show/throwing'
-import type { Seats } from '../seating'
+import { SEAT } from './layout'
+import type { Parting } from './partings'
 import { soloOf } from './solos'
 import { HOLLOW, WAYS, type Body, type Trace } from './ways'
 
-export interface Guest { id: string; sprite: string; role: Role; tier: Tier; elements: readonly Element[] }
+export interface Guest { id: string; sprite: string; role: Role; tier: Tier; elements: readonly Element[]; nature: NatureId | null }
 
 interface Room { width: number; height: number; tall: boolean }
-interface Friend { member: Member; age: number }
-interface Member { guest: Guest; performer: Performer; seat: number; from: Spot; moved: number }
+interface Member { guest: Guest; performer: Performer }
+interface Leaver extends Member { parting: Parting; from: number; age: number }
 
 const LEAVES = 0.42
-const HOP = 0.26
 const HELLO: Record<Role, readonly ActName[]> = { Tanker: ['stamp'], Combat: ['feint'], Support: ['hello'] }
-const JOY: readonly ActName[] = ['adore', 'twirl', 'nuzzle']
+const JOY: readonly ActName[] = ['adore', 'twirl', 'nuzzle', 'bounce']
+// One for each beat of the decision
+const DOUBTS: readonly ActName[] = ['inspect', 'gaze', 'leanIn', 'gaze']
 // Kicked, sneezed or bitten first, sulking after
 const SULKS = 0.5
 // How much of its element somebody of this grade brings along
@@ -31,201 +34,191 @@ const PLENTY: Record<Grade, number> = { 1: 0.16, 2: 0.32, 3: 0.75, 4: 1, 5: 1, 6
 const AFTERGLOW = 3
 // From this grade on the element gathers before anybody steps out
 const CLOSES_IN: Grade = 3
-const WALKS_OFF = 1.1
-const TO_HARBOUR = 330
-// Half the width of the glade, for the ears
-const EARSHOT = 260
+const OUT_OF_SIGHT = 330
+const HOP = 26
+// Where it waits during an approach, and how far the bait can bring it
+const [SHYEST, BRAVEST] = [13, -11]
 
 // Without a frame it moves as it likes
 const REST: Body = { x: 0, y: 0, lift: 0, show: true }
 const HIDDEN: Body = { ...REST, x: HOLLOW[0], y: HOLLOW[1], frame: 0, dark: 1, wide: 0.94, tall: 0.94 }
 
+// Whoever stands in the glade, and whoever is just leaving it
 export class Company {
-  private members: Member[] = []
-  // On their way to the harbour, with a charm around the neck
-  private friends: Friend[] = []
-  private seats: readonly Spot[] = [[0, 0]]
-  private shade = 0
+  private member: Member | null = null
+  private leavers: Leaver[] = []
   private narrow = false
   private act: Act = { kind: 'rest' }
   private t = 0
   private time = 0
+  private verdicts: readonly Touch[] = []
+  private shift = 0
 
-  constructor(private readonly onLand: (guest: Guest, seat: Spot, grade: Grade) => void) {}
+  constructor(private readonly onLand: (guest: Guest, grade: Grade) => void) {}
 
-  // Where they stand, and how dark it is in the back row
-  look(seats: readonly Spot[], { shade, narrow }: { shade: number; narrow: boolean }) {
-    Object.assign(this, { seats, shade, narrow })
+  look(narrow: boolean) {
+    this.narrow = narrow
   }
 
-  private seatOf = ({ seat }: Member): Spot => this.seats[seat] ?? this.seats[0]!
-
-  private welcome(guest: Guest, seat: number): Member {
-    const performer = new Performer({ form: guest.sprite, seed: guest.id }, { scene: { place: 'player' }, onCall: (call) => this.call(member, call) })
-    const member: Member = { guest, performer, seat, from: this.seats[seat] ?? [0, 0], moved: HOP }
-    return member
+  private welcome(guest: Guest): Member {
+    const { sprite, id, nature } = guest
+    return { guest, performer: new Performer({ form: sprite, seed: id, nature }, { scene: { place: 'player' }, onCall: (call) => this.call(guest, call) }) }
   }
 
   // Small talk waits while somebody makes an entrance
-  private call(member: Member, call: Call) {
+  private call({ sprite }: Guest, call: Call) {
     if (call === 'idle' && this.act.kind === 'reveal') return
-    speak({ form: member.guest.sprite, call, pan: clamp(this.seatOf(member)[0] / EARSHOT, -0.7, 0.7), own: false })
+    speak({ form: sprite, call, pan: 0, own: false })
   }
 
-  // Who stands here, seat 0 has the light
-  stand(guests: readonly Guest[], seats: Seats) {
-    const known = new Map(this.members.map((member) => [member.guest.id, member]))
-    for (const member of this.members) if (member.performer.art && !guests.some(({ id }) => id === member.guest.id)) this.friends.push({ member, age: 0 })
-    this.members = guests.map((guest) => {
-      const seat = seats.get(guest.id) ?? 0
-      const member = known.get(guest.id) ?? this.welcome(guest, seat)
-      this.move(member, seat)
-      return member
-    })
+  // Null once nobody is here any more
+  stand(guest: Guest | null, parting: Parting) {
+    const { member } = this
+    if (member?.guest.id === guest?.id) return
+    if (member?.performer.art) this.leavers.push({ ...member, parting, from: SEAT[0] + this.shift, age: 0 })
+    this.member = guest && this.welcome(guest)
+    this.shift = 0
+  }
+  clear() {
+    this.member = null
   }
 
-  private move(member: Member, seat: number) {
-    if (member.seat === seat) return
-    Object.assign(member, { from: this.seatOf(member), moved: 0, seat })
-  }
-
-  follow(act: Act, t: number) {
+  follow(act: Act, t: number, verdicts: readonly Touch[]) {
     this.act = act
     this.t = t
-  }
-
-  clear() {
-    this.members = []
+    if (verdicts.length > this.verdicts.length && this.member) this.member.performer.living.perform(...answerOf(this.member.guest.nature, verdicts.at(-1)!))
+    this.verdicts = verdicts
   }
 
   step(dt: number, before: number) {
     this.time += dt
-    for (const friend of this.friends) this.walkOff(friend, dt)
-    this.friends = this.friends.filter(({ age }) => age < WALKS_OFF)
-    for (const member of this.members) {
-      member.moved = Math.min(HOP, member.moved + dt)
-      this.live(member, (at) => at > before && at <= this.t)
-      if (!this.isHiding(member)) member.performer.step(dt)
-    }
+    for (const leaver of this.leavers) this.walkOff(leaver, dt)
+    this.leavers = this.leavers.filter(({ age, parting: { waits, lasts } }) => age < waits + lasts)
+    this.shift += (this.nearness - this.shift) * Math.min(1, dt * 4)
+    if (!this.member) return
+    this.live(this.member, (at) => at > before && at <= this.t)
+    if (!this.isHiding) this.member.performer.step(dt)
   }
 
   settle() {
-    this.friends = []
-    for (const member of this.members) {
-      member.moved = HOP
-      member.performer.living.face(-1)
-      member.performer.settle()
-    }
+    this.leavers = []
+    this.shift = this.nearness
+    this.member?.performer.living.face(-1)
+    this.member?.performer.settle()
+  }
+
+  // Steps away from its place, towards the bait
+  private get nearness() {
+    const { act, verdicts } = this
+    if (act.kind !== 'approach' && act.kind !== 'decide') return 0
+    const rings = act.guest.approach?.rings.length ?? 0
+    // Who trusts the lead comes all the way
+    const share = act.kind === 'decide' && !verdicts.length ? 0.8 : nearnessOf(verdicts, rings)
+    return SHYEST + (BRAVEST - SHYEST) * share
   }
 
   // What it does of its own accord, whatever the scene does with it
-  private live(member: Member, passed: (at: number) => boolean) {
+  private live({ guest, performer: { living } }: Member, passed: (at: number) => boolean) {
     const { act, t } = this
-    const { living } = member.performer
     living.face(-1, act.kind === 'call')
     if (act.kind === 'call') return living.leap(clamp(t / LEAVES))
-    if (member.moved < HOP) return living.leap(member.moved / HOP)
-    const entrance = this.entranceOf(member)
-    if (entrance && passed(entrance.land)) {
-      living.perform(...HELLO[member.guest.role])
-      this.onLand(member.guest, this.seatOf(member), entrance.grade)
+    if (act.kind === 'reveal' && passed(act.script.entrance.land)) {
+      living.perform(...HELLO[guest.role])
+      this.onLand(guest, act.script.grade)
     }
-    if (member.seat) return
-    if (act.kind === 'offer' && passed(act.plan.flight)) living.perform('tilt')
+    if (act.kind === 'bait' && passed(0)) living.perform('peek')
+    if (act.kind === 'decide') for (let i = 0; i < act.plan.beats; i++) if (passed(i * act.plan.beat)) living.perform(DOUBTS[i % DOUBTS.length]!)
     if (act.kind !== 'answer') return
     if (act.result.caught && passed(0)) living.perform(...JOY)
     if (!act.result.caught && passed(SULKS)) living.perform('refuse')
   }
 
-  private walkOff(friend: Friend, dt: number) {
-    const { living } = friend.member.performer
-    const before = glide(friend.age / WALKS_OFF)
-    friend.age += dt
-    living.face(1)
-    living.travel((glide(friend.age / WALKS_OFF) - before) * TO_HARBOUR, 'run')
-    friend.member.performer.step(dt)
+  private walkOff(leaver: Leaver, dt: number) {
+    const { performer: { living }, parting: { acts, waits, to, gait, back } } = leaver
+    const before = this.wayOf(leaver)
+    if (!leaver.age && acts.length) living.perform(...acts)
+    leaver.age += dt
+    const way = this.wayOf(leaver)
+    const looksBack = back !== undefined && Math.abs(way - back) < 0.05
+    const side = to === 'right' ? 1 : -1
+    living.face(leaver.age < waits ? -1 : looksBack ? (side === 1 ? -1 : 1) : side, to === 'hollow' && leaver.age >= waits)
+    if (way > before) living.travel((way - before) * OUT_OF_SIGHT, gait)
+    leaver.performer.step(dt)
+  }
+  // Stands still for a moment where it looks back
+  private wayOf({ age, parting: { waits, lasts, back } }: Leaver) {
+    const share = during(age, waits, waits + lasts)
+    if (back === undefined) return glide(share)
+    return share < 0.4 ? (share / 0.4) * back : share < 0.62 ? back : back + ((share - 0.62) / 0.38) * (1 - back)
   }
 
-  private entranceOf({ guest }: Member): Entrance | undefined {
-    return this.act.kind === 'reveal' ? this.act.script.entrances.find(({ id }) => id === guest.id) : undefined
+  private get entrance(): Entrance | undefined {
+    return this.act.kind === 'reveal' ? this.act.script.entrance : undefined
+  }
+  private get isHiding() {
+    return this.entrance !== undefined && this.t < this.entrance.land
   }
 
-  private isHiding(member: Member) {
-    const entrance = this.entranceOf(member)
-    return entrance !== undefined && this.t < entrance.land
+  private get standing(): Body {
+    return { ...REST, x: SEAT[0] + this.shift, y: SEAT[1] }
   }
 
-  private standing(member: Member): Body {
-    const [x, y] = this.seatOf(member)
-    const share = glide(member.moved / HOP)
-    const place = { x: member.from[0] + (x - member.from[0]) * share, y: member.from[1] + (y - member.from[1]) * share, lift: share < 1 ? Math.sin(share * Math.PI) * 22 : 0 }
-    // Those who wait stand a little in the shade
-    return { ...REST, ...place, lit: member.seat ? { ink: '#0b1830', share: this.shade } : undefined }
-  }
-
-  private leaving(member: Member): Body {
+  private get leaving(): Body {
     const share = this.t / LEAVES
-    const { x, y } = this.standing(member)
+    const [x, y] = SEAT
     return { ...REST, x: x + (HOLLOW[0] - x) * share, y: y + (HOLLOW[1] - y) * share, lift: Math.sin(share * Math.PI) * 18, dark: clamp(share * 1.4), show: share < 0.96 }
   }
 
-  private landing(member: Member, after: number): Body {
+  private landing(after: number): Body {
     const squash = Math.sin(clamp(after / 0.22) * Math.PI)
-    return { ...this.standing(member), lit: undefined, tall: 1 - squash * 0.13, wide: 1 + squash * 0.09 }
+    return { ...this.standing, tall: 1 - squash * 0.13, wide: 1 + squash * 0.09 }
   }
 
-  private entering(member: Member, { shape, leap, land, grade }: Entrance): Body {
+  private entering({ guest }: Member, { shape, leap, land, grade }: Entrance): Body {
     const { t } = this
-    const solo = soloOf(member.guest.sprite)
+    const way = soloOf(guest.sprite) ?? WAYS[guest.elements[0]!]
     if (t < shape) return { ...REST, show: false }
     if (t < leap) return { ...HIDDEN, show: grade < 6 && t > shape + (leap - shape) * 0.3 }
-    if (t >= land) return this.landing(member, t - land)
-    return { ...REST, frame: 0, ...(solo ?? WAYS[member.guest.elements[0]!]).body((t - leap) / (land - leap), this.seatOf(member), this.narrow) }
+    if (t >= land) return this.landing(t - land)
+    return { ...REST, frame: 0, ...way.body((t - leap) / (land - leap), SEAT, this.narrow) }
   }
 
   // The charm hangs around its neck, and its element answers
   private thanksOf({ guest: { id, tier } }: Member): Entrance | undefined {
     const { act, t } = this
     if (act.kind !== 'answer' || !act.result.caught || act.guest.id !== id || t < GIVES) return undefined
-    return { id, grade: gradeOf(tier), shape: GIVES, leap: GIVES, land: GIVES }
+    return { grade: gradeOf(tier), shape: GIVES, leap: GIVES, land: GIVES }
   }
 
-  // What the one with the charm thinks of it
-  private feeling(member: Member): Body {
-    const { act, t } = this
-    const still = this.standing(member)
-    if (member.seat) return still
-    if (act.kind === 'offer' && t > act.plan.flight) {
-      const wonder = Math.sin(clamp(((t - act.plan.flight) % act.plan.beat) / act.plan.beat) * Math.PI)
-      return { ...still, lean: -wonder * 0.05, tall: 1 - wonder * 0.03 }
+  // What it thinks of the bait
+  private get feeling(): Body {
+    const { act, t, standing } = this
+    if (act.kind === 'decide' && act.plan.beats) {
+      const wonder = Math.sin(clamp((t % act.plan.beat) / act.plan.beat) * Math.PI)
+      return { ...standing, lean: -wonder * 0.05, tall: 1 - wonder * 0.03 }
     }
-    if (act.kind !== 'answer') return still
-    if (act.result.caught || t > SULKS) return still
-    return { ...still, frame: t < 0.2 ? POSES.windup : POSES.strike }
+    if (act.kind !== 'answer' || act.result.caught || t > SULKS) return standing
+    return { ...standing, frame: t < 0.2 ? POSES.windup : POSES.strike }
   }
 
   private bodyOf(member: Member): Body {
-    const entrance = this.entranceOf(member)
-    if (entrance) return this.entering(member, entrance)
-    if (this.act.kind === 'call') return this.leaving(member)
-    return this.feeling(member)
+    if (this.entrance) return this.entering(member, this.entrance)
+    return this.act.kind === 'call' ? this.leaving : this.feeling
   }
 
   // Still behind the bark
-  private isInside(member: Member, body: Body) {
-    const entrance = this.entranceOf(member)
-    if (entrance) return this.t < entrance.leap || (body.x === HOLLOW[0] && body.y === HOLLOW[1] && (body.dark ?? 0) > 0)
+  private isInside(body: Body) {
+    if (this.entrance) return this.t < this.entrance.leap || (body.x === HOLLOW[0] && body.y === HOLLOW[1] && (body.dark ?? 0) > 0)
     return this.act.kind === 'call' && this.t > LEAVES / 2
   }
 
   drawInside(ctx: Ctx, x: number, y: number, view: Room) {
-    for (const member of this.members) {
-      const body = this.bodyOf(member)
-      if (!member.performer.art || !this.isInside(member, body)) continue
-      const entrance = this.entranceOf(member)
-      if (entrance && entrance.grade >= CLOSES_IN && this.t >= entrance.shape && !soloOf(member.guest.sprite)) LOOKS[member.guest.elements[0]!].backdrop?.(this.airOf(ctx, member, entrance, x, y, view))
-      if (body.show) this.paint(ctx, member, body, x, y)
-    }
+    const { member, entrance } = this
+    if (!member?.performer.art) return
+    const body = this.bodyOf(member)
+    if (!this.isInside(body)) return
+    if (entrance && entrance.grade >= CLOSES_IN && this.t >= entrance.shape && !soloOf(member.guest.sprite)) LOOKS[member.guest.elements[0]!].backdrop?.(this.airOf(ctx, member, entrance, x, y, view))
+    if (body.show) this.paint(ctx, member, body, x, y)
   }
 
   // The scene has a pose for it, or it moves as it likes
@@ -234,43 +227,41 @@ export class Company {
     else performer.art?.draw(ctx, x + body.x, y + body.y - body.lift, body)
   }
 
-  private airOf(ctx: Ctx, member: Member, { shape, leap, land, grade }: Entrance, x: number, y: number, view: Room): Air {
-    const [sx, sy] = this.seatOf(member)
+  private airOf(ctx: Ctx, { performer: { art } }: Member, { shape, leap, land, grade }: Entrance, x: number, y: number, view: Room): Air {
     const { t } = this
-    const { art } = member.performer
     const way = during(t, leap, land)
     return {
-      ctx, width: view.width, height: view.height, x: x + sx, y: y + sy, half: art!.half, tall: art!.tall, plenty: PLENTY[grade] * (view.tall ? 0.62 : 1),
+      ctx, width: view.width, height: view.height, x: x + SEAT[0], y: y + SEAT[1], half: art!.half, tall: art!.tall, plenty: PLENTY[grade] * (view.tall ? 0.62 : 1),
       moment: { t: this.time, gather: during(t, shape, leap), light: during(way, 0, 0.7), swap: during(way, 0.2, 0.85), hold: glide(during(way, 0.6, 1)), lift: 0, since: -1, after: t - land },
     }
   }
 
-  private drawFriends(ctx: Ctx, x: number, y: number) {
-    for (const { member: { performer, from, seat }, age } of this.friends) {
-      const [sx, sy] = this.seats[seat] ?? from
-      const at = x + sx + glide(age / WALKS_OFF) * TO_HARBOUR
-      drawShadow(ctx, at + 3, y + sy - 3, 26, 5, '#0a1a28', 0.4)
-      performer.draw(ctx, at, y + sy)
-    }
+  private drawLeaver(ctx: Ctx, leaver: Leaver, x: number, y: number) {
+    const { performer, parting: { to, hops = 0 }, from } = leaver
+    const way = this.wayOf(leaver)
+    const [sy, hollow] = [y + SEAT[1], to === 'hollow']
+    const at = x + from + (hollow ? (HOLLOW[0] - from) * way : (to === 'right' ? 1 : -1) * way * OUT_OF_SIGHT)
+    const ground = hollow ? sy + (HOLLOW[1] - SEAT[1]) * way : sy
+    if (way >= 0.96) return
+    if (!hollow) drawShadow(ctx, at + 3, ground - 3, 26, 5, '#0a1a28', 0.4)
+    performer.draw(ctx, at, ground, { dark: hollow ? clamp(way * 1.3) : 0, lift: hops ? Math.abs(Math.sin(way * hops * Math.PI)) * HOP : hollow ? Math.sin(way * Math.PI) * 14 : 0 })
   }
 
-  // Everybody outside, those in the back row first
   drawOutside(ctx: Ctx, x: number, y: number, view: Room) {
-    this.drawFriends(ctx, x, y)
-    for (const member of [...this.members].sort((a, b) => b.seat - a.seat)) {
-      const { art, living: { shown } } = member.performer
-      if (!art) continue
-      const body = this.bodyOf(member)
-      const entrance = this.entranceOf(member) ?? this.thanksOf(member)
-      const paint = () => {
-        if (!body.show || this.isInside(member, body)) return
-        const [dx, lift] = body.frame === undefined ? [shown.dx, shown.lift] : [0, 0]
-        if (!body.sink) drawShadow(ctx, x + body.x + dx + 3, y + body.y - 3, Math.max(12, (art.half * 0.86) * (body.wide ?? 1) - (body.lift + lift) * 0.12), 5, '#0a1a28', 0.46)
-        this.paint(ctx, member, body, x, y)
-      }
-      if (entrance && this.t >= entrance.shape && this.t < entrance.land + AFTERGLOW) this.drawArrival(ctx, member, entrance, x, y, view, paint)
-      else paint()
+    for (const leaver of this.leavers) this.drawLeaver(ctx, leaver, x, y)
+    const { member } = this
+    if (!member?.performer.art) return
+    const { art, living: { shown } } = member.performer
+    const body = this.bodyOf(member)
+    const entrance = this.entrance ?? this.thanksOf(member)
+    const paint = () => {
+      if (!body.show || this.isInside(body)) return
+      const [dx, lift] = body.frame === undefined ? [shown.dx, shown.lift] : [0, 0]
+      if (!body.sink) drawShadow(ctx, x + body.x + dx + 3, y + body.y - 3, Math.max(12, (art.half * 0.86) * (body.wide ?? 1) - (body.lift + lift) * 0.12), 5, '#0a1a28', 0.46)
+      this.paint(ctx, member, body, x, y)
     }
+    if (entrance && this.t >= entrance.shape && this.t < entrance.land + AFTERGLOW) this.drawArrival(ctx, member, entrance, x, y, view, paint)
+    else paint()
   }
 
   private drawArrival(ctx: Ctx, member: Member, entrance: Entrance, x: number, y: number, view: Room, paint: () => void) {
@@ -285,7 +276,7 @@ export class Company {
     const landed = t >= land
     // The element closes in on the rare, for the others it only bursts
     const full = landed || (grade >= CLOSES_IN && !solo)
-    const trace: Trace = { ctx, x, y, half: air.half, tall: air.tall, way: during(t, leap, land), time: this.time, seat: this.seatOf(member), narrow: this.narrow }
+    const trace: Trace = { ctx, x, y, half: air.half, tall: air.tall, way: during(t, leap, land), time: this.time, seat: SEAT, narrow: this.narrow }
     const reach = look.waves.reach * (0.4 + PLENTY[grade] * 0.6)
     if (full) look.behind({ ...air, inside: t < leap })
     if (t >= leap && !landed) way.behind?.(trace)
