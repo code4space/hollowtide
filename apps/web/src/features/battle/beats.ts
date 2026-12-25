@@ -12,6 +12,7 @@ const LONG = 420
 
 const STATUS_ELEMENT: Record<StatusKind, Element> = { burn: 'ember', poison: 'venom', chill: 'frost', shock: 'spark', sleep: 'gloom' }
 const STATUS_WORD: Record<StatusKind, string> = { burn: 'Burn', poison: 'Poison', chill: 'Chill', shock: 'Shock', sleep: 'Sleep' }
+const HEALED_BY = { heartstring: ' along the string', threads: ' from the threads' } as const
 const SKIP_WORD = { broken: 'Reeling', sleep: 'Asleep', shock: 'Shocked' } as const
 
 export function describe(event: BattleEvent, battle: BattleView, action?: Action): Beat {
@@ -40,13 +41,25 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'heal':
       if (event.amount <= 0) return { message: '', duration: 0 }
       return {
-        message: `${name} recovers ${event.amount} HP.`, popup: popup(`+${event.amount}`, 'heal', { weight: weightOf(event.amount) }),
+        message: `${name} recovers ${event.amount} HP${event.via ? HEALED_BY[event.via] : ''}.`,
+        popup: popup(`+${event.amount}`, 'heal', { weight: weightOf(event.amount), label: event.via && CONDITION_NAMES[event.via] }),
         sound: 'heal', effects: at('heal'), duration: MEDIUM,
       }
     case 'barrier':
       return event.amount > 0
         ? { message: `${name} raises a barrier of ${event.amount}.`, popup: popup(`+${event.amount}`, 'barrier'), sound: 'barrier', effects: at('shield'), duration: MEDIUM }
-        : { message: `${name}'s barrier is stripped.`, sound: 'shatter', effects: at('shatter'), duration: MEDIUM }
+        : { message: `${name}'s barrier is gone.`, sound: 'shatter', effects: at('shatter'), duration: MEDIUM }
+    case 'caught': {
+      const catcher = event.how === 'glass' ? `${unitName(battle, event.by)}'s glass takes` : `The threads around ${name} catch`
+      return {
+        message: `${catcher} ${event.amount} of it.`, popup: { unit: event.how === 'glass' ? event.by : event.unit, text: `${event.amount}`, tone: 'barrier', label: 'Caught' },
+        sound: 'barrier', effects: [{ kind: 'shield', to: [event.how === 'glass' ? event.by : event.unit] }], duration: 200,
+      }
+    }
+    case 'tip':
+      return event.up
+        ? { message: `${name} is back up with ${event.hp} HP.`, popup: popup('Back up', 'heal'), sound: 'grow', effects: at('rise'), duration: LONG }
+        : { message: `${name} tips over, but is not out yet.`, popup: popup('Tipped over', 'debuff'), sound: 'debuff', effects: at('sink'), shake: 'small', duration: LONG }
     case 'guard':
       return { message: `${name} guard: ${event.guard}.`, duration: 0 }
     case 'break':

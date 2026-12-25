@@ -45,6 +45,17 @@ describe('ability cards', () => {
     expect(firstTarget(targetsOf(battle, hero, card('knack')), card('knack'), new Map(), null)).toBe('pal')
   })
 
+  it('lets an ability for anyone reach both sides, whoever has the most first', () => {
+    const eater = makeUnit('hero', 0, { skills: [skill('knack', { target: 'ally', anyone: true })] })
+    const good = { id: 'atkUp' as const, name: 'Attack Up', description: '', turns: 2, good: true }
+    const from = { ...battle, units: battle.units.map((unit) => (unit.id === 'tank' ? { ...unit, conditions: [good] } : unit.id === 'hero' ? eater : unit)) }
+    const swallow = card('knack', from, eater)
+    const targets = targetsOf(from, eater, swallow)
+    expect(targets.map(({ id }) => id).sort()).toEqual(['foe', 'hero', 'pal', 'tank'])
+    expect(firstTarget(targets, swallow, new Map(), null)).toBe('tank')
+    expect(toAction(swallow, eater, 'tank')).toEqual({ type: 'skill', skillId: 'knack', target: 'tank' })
+  })
+
   it('speaks the language of the server', () => {
     expect(toAction(card('attack'), hero, 'foe')).toEqual({ type: 'attack', target: 'foe' })
     expect(toAction(card('knack'), hero, 'pal')).toEqual({ type: 'skill', skillId: 'knack', target: 'pal' })

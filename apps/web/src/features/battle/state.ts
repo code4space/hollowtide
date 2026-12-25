@@ -6,9 +6,10 @@ export const CONDITION_NAMES: Record<ConditionId, string> = {
   atkUp: 'Attack Up', atkDown: 'Attack Down', defUp: 'Defence Up', defDown: 'Defence Down', spdUp: 'Speed Up', spdDown: 'Speed Down',
   regen: 'Regrowth', thorns: 'Thorns', cinders: 'Cinder Coat', static: 'Static Coat', cloak: 'Frost Cloak', toxin: 'Toxic Coat', glare: 'Glare',
   marked: 'Marked', evasion: 'Evasion', guarded: 'Guarded', mirror: 'Mirror', counter: 'Counter', seeded: 'Seeded', fuse: 'Lit Fuse',
-  muffled: 'Muffled', withered: 'Withered', linked: 'Linked',
+  muffled: 'Muffled', withered: 'Withered', linked: 'Linked', heartstring: 'Heartstring', smitten: 'Smitten', threads: 'Threads', glass: 'Under Glass',
+  rolling: 'Rolling', echoes: 'Echoes', lit: 'Lit', storm: 'Storm Warning', tipped: 'Tipped Over',
 }
-export const HARMFUL: ConditionId[] = ['atkDown', 'defDown', 'spdDown', 'marked', 'seeded', 'fuse', 'muffled', 'withered']
+export const HARMFUL: ConditionId[] = ['atkDown', 'defDown', 'spdDown', 'marked', 'seeded', 'fuse', 'muffled', 'withered', 'smitten', 'tipped']
 
 export const EFFECT_TEXT: Record<EffectName, string> = {
   focus: 'gathers strength for its next hit',
@@ -73,6 +74,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
       return patchUnit(battle, event.unit, () => ({ hp: event.hp, barrier: event.barrier }))
     case 'tick':
     case 'heal':
+    case 'tip':
       return patchUnit(battle, event.unit, () => ({ hp: event.hp }))
     case 'barrier':
       return patchUnit(battle, event.unit, () => ({ barrier: event.barrier }))
@@ -117,6 +119,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'move':
       return patchUnit(battle, event.unit, ({ skills }) => ({ intent: null, skills: skills.map((skill) => (skill.name === event.name ? { ...skill, cooldownLeft: skill.cooldown + 1 } : skill)) }))
     case 'miss':
+    case 'caught':
     case 'skip':
     case 'reaction':
     case 'trait':

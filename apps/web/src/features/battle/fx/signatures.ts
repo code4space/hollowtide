@@ -56,6 +56,19 @@ const SIGNATURES: Record<string, Part[]> = {
   rainbowJab: [slash(3, { size: 2 }), rose('star', 5, { delay: 0.18 })],
   daybreak: [dome('bar', { count: 9, size: 1, radius: 60 }), geyser('star', { count: 16, delay: 0.12 })],
 
+  specialDelivery: [slash(1, { size: 2 }), twinkle('petal', { count: 18, size: 2, delay: 0.1 })],
+  swingBack: [spiral('drop', true, { count: 30, size: 2, radius: 70 }), geyser('drop', { count: 24, size: 2, delay: 0.16 })],
+  lastLight: [spiral('flame', true, { count: 30, radius: 50 }), drift('orb', { delay: 0.2 })],
+  parade: [chorus('note', { count: 4, size: 2 }), orbit('petal', { count: 12, delay: 0.1 })],
+  shakeTheGlobe: [dome('flake', { count: 28, size: 2 }), drift('flake', { count: 30, delay: 0.12 })],
+  nyut: [geyser('orb', { count: 34, size: 2, radius: 40 }), chorus('hoop', { count: 2, size: 2, delay: 0.12 })],
+  musicBox: [chorus('note', { count: 3 }), orbit('dot', { count: 14, delay: 0.1 })],
+  cloudburst: [rainfall('drop', { count: 34, size: 2 }), gust('streak', { delay: 0.12 })],
+  fullStop: [cage('rock', { count: 9, size: 2 }), geyser('rock', { count: 14, delay: 0.12 })],
+  grandFinale: [twinkle('dot', { count: 10 }), spiral('star', true, { count: 26, delay: 0.1 })],
+  roomForAll: [dome('crystal', { count: 11, size: 2, radius: 52 }), drift('drop', { delay: 0.1 })],
+  morningLoom: [cage('bar', { count: 10, size: 1 }), chain({ delay: 0.12 })],
+
   // Every Finisher: gathers, then goes off
   windUp: [spiral('dot', true, { count: 40, size: 2, radius: 60, life: 0.3 })],
   finisher: [rose('star', 8, { count: 56, size: 2, radius: 90 }), chorus('hoop', { count: 3, size: 2 }), geyser('streak', { count: 40, size: 2, radius: 40 }), slash(3, { size: 4 })],
