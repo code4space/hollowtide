@@ -103,8 +103,8 @@ function gated(blocks: number[]) {
 }
 
 /** Loudness of a short sound, halfway between all of it and its loudest moment. */
-export function shortLoudness(samples: Float32Array) {
-  const blocks = windows([samples], 0.1)
+export function shortLoudness(...channels: Float32Array[]) {
+  const blocks = windows(channels, 0.1)
   return (gated(blocks) + toLoudness(Math.max(...blocks))) / 2
 }
 

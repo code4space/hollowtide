@@ -2,10 +2,14 @@ import { add, drive, envelope, filter, gainCurve, noise, osc, seconds, TAU, type
 import { gust, shaker, surf, wood } from '../engine/drums.ts'
 import { bass, brass, chime, choir, flute, glass, handBell, lead, marimba, musicBox, pad, pulse, towerBell } from '../engine/instruments.ts'
 import type { SoundName } from '../names.ts'
+import { captain } from './captain.ts'
+import { controls } from './controls.ts'
 import { cook, type Recipe } from './cook.ts'
+import { defeats } from './defeats.ts'
 import { encounter } from './encounter.ts'
-import { overhaul } from './overhaul.ts'
-import { bubbles, harp, hiss, layers, path, run, scatter, sweep, thud } from './kit.ts'
+import { shore } from './shore.ts'
+import { grow } from './foley.ts'
+import { bubbles, harp, hiss, layers, path, reversed, run, scatter, sweep, thud } from './kit.ts'
 
 const impact = (next: Random, weight = 1) =>
   drive(layers(0.32,
@@ -53,7 +57,10 @@ function purr(next: Random) {
 
 export const bank: Record<SoundName, Recipe> = {
   ...encounter,
-  ...overhaul,
+  ...controls,
+  ...captain,
+  ...shore,
+  ...defeats,
   click: { gain: -11, make: (next) => run(next, wood(), 'e6', 0, 0, 0.09) },
   tick: { gain: -19, make: (next) => run(next, wood(), 'b5', 0, 0, 0.05) },
   select: { gain: -9, make: (next) => run(next, marimba(0.5), 'a5 d6', 0.045, 0.1, 0.28) },
@@ -75,24 +82,24 @@ export const bank: Record<SoundName, Recipe> = {
 
   hit: { gain: -3, make: (next) => impact(next) },
   crit: {
-    gain: 0, room: 0.15,
+    gain: 5, room: 0.15,
     make: (next) => layers(0.6, [impact(next, 1.5)], [thud(130, 40, 0.5), 0.9], [run(next, chime(0.6), 'g5+c#6', 0, 0, 0.5), 0.45, 0.012], [hiss(next, 'high', 2600, 0.22), 0.5]),
   },
-  weak: { gain: -1.5, room: 0.12, make: (next) => layers(0.45, [impact(next, 1.2)], [run(next, pulse(3000), 'd5 a5', 0.05, 0.07, 0.3), 0.7, 0.02]) },
+  weak: { gain: -2, room: 0.12, make: (next) => layers(0.45, [impact(next, 1.2)], [run(next, pulse(3000), 'd5 a5', 0.05, 0.07, 0.3), 0.7, 0.02]) },
   resist: { gain: -6, make: (next) => layers(0.24, [thud(150, 90, 0.18), 0.6], [sweep('triangle', 340, 190, 0.1), 0.8], [hiss(next, 'band', 620, 0.1, { q: 1.2 }), 1.4]) },
-  miss: { gain: -8, make: (next) => hiss(next, 'band', path([0, 700], [0.12, 2700], [0.3, 800]), 0.3, { q: 1.8, attack: 0.1 }) },
+  miss: { gain: -13, make: (next) => hiss(next, 'band', path([0, 700], [0.12, 2700], [0.3, 800]), 0.3, { q: 1.8, attack: 0.1 }) },
   barrier: {
-    gain: -5, room: 0.35,
+    gain: -8, room: 0.35,
     make: (next) => layers(0.8, [run(next, glass(0.04), 'd4 a4 d5', 0.07, 0.3, 0.8), 0.7], [run(next, handBell(0.5), 'd5 a5', 0.09, 0, 0.7), 0.5, 0.1], [hiss(next, 'band', path([0, 900], [0.35, 4200]), 0.45, { q: 2, attack: 0.2 }), 0.3]),
   },
-  shatter: { gain: -3, room: 0.15, make: (next) => layers(0.75, [hiss(next, 'high', 2800, 0.16), 0.8], [scatter(next, 34, 0.72, 1500, 6800, 0.14), 0.32], [thud(260, 110, 0.12), 0.8]) },
-  buff: { gain: -6, room: 0.15, make: (next) => layers(0.55, [run(next, pulse(2600), 'a4 d5 a5', 0.075, 0.12, 0.5)], [sweep('triangle', 220, 660, 0.35, 0.1), 0.35]) },
-  debuff: { gain: -6, room: 0.15, make: (next) => layers(0.6, [run(next, pulse(1500), 'a4 e4 bb3', 0.085, 0.13, 0.55)], [sweep('triangle', 330, 110, 0.42, 0.05), 0.5]) },
+  shatter: { gain: -1.5, room: 0.15, make: (next) => layers(0.75, [hiss(next, 'high', 2800, 0.16), 0.8], [scatter(next, 34, 0.72, 1500, 6800, 0.14), 0.32], [thud(260, 110, 0.12), 0.8]) },
+  buff: { gain: -10, room: 0.15, make: (next) => layers(0.55, [run(next, pulse(2600), 'a4 d5 a5', 0.075, 0.12, 0.5)], [sweep('triangle', 220, 660, 0.35, 0.1), 0.35]) },
+  debuff: { gain: -8, room: 0.15, make: (next) => layers(0.6, [run(next, pulse(1500), 'a4 e4 bb3', 0.085, 0.13, 0.55)], [sweep('triangle', 330, 110, 0.42, 0.05), 0.5]) },
   status: {
-    gain: -6,
+    gain: -8,
     make: (next) => layers(0.5, [gainCurve(sweep('square', 240, 200, 0.45, 0.03), (t) => 0.55 + 0.45 * Math.sin(TAU * 17 * t)), 0.4], [bubbles(next, 4, 0.45, 260, 520), 0.8]),
   },
-  heal: { gain: -6, room: 0.35, make: (next) => layers(1, [run(next, harp(), 'd4 f#4 a4 b4 d5 f#5', 0.06, 0.5, 1), 0.8], [run(next, glass(0.1), 'a4+d5', 0, 0.45, 1), 0.5, 0.1]) },
+  heal: { gain: -9.5, room: 0.35, make: (next) => layers(1, [run(next, harp(), 'd4 f#4 a4 b4 d5 f#5', 0.06, 0.5, 1), 0.8], [run(next, glass(0.1), 'a4+d5', 0, 0.45, 1), 0.5, 0.1]) },
   grow: { gain: -4, room: 0.1, make: (next) => layers(0.75, [sweep('saw', 70, 210, 0.6, 0.35), 0.5], [sweep('triangle', 105, 420, 0.6, 0.35), 0.7], [run(next, pulse(2200), 'd4 a4 d5', 0.09, 0.09, 0.4), 0.9, 0.32]) },
   roar: { gain: -1.5, room: 0.15, make: growl },
   faint: { gain: -5, room: 0.2, make: (next) => layers(0.9, [run(next, flute(0.2), 'a4 g4 e4 d4', 0.13, 0.12, 0.8), 0.7], [sweep('triangle', 300, 80, 0.75, 0.05), 0.6], [thud(100, 48, 0.25), 0.8, 0.6]) },
@@ -126,43 +133,43 @@ export const bank: Record<SoundName, Recipe> = {
   wave: { gain: -7, make: (next) => layers(2.4, [run(next, surf(), 'c4', 0, 2.3, 2.3)], [hiss(next, 'high', 3200, 1.3, { attack: 0.5 }), 0.22, 1]) },
 
   castTide: {
-    gain: -5.5, room: 0.2,
+    gain: -3.5, room: 0.2,
     make: (next) => layers(0.95, [hiss(next, 'low', path([0, 450], [0.35, 2800], [0.9, 500]), 0.9, { q: 0.9, attack: 0.3 }), 1.4], [bubbles(next, 9, 0.8, 380, 1100), 0.5], [sweep('sine', 180, 90, 0.8, 0.2), 0.4]),
   },
   castEmber: {
-    gain: -5, room: 0.1,
+    gain: -2, room: 0.1,
     make: (next) => layers(0.9, [drive(hiss(next, 'low', path([0, 300], [0.16, 2600], [0.85, 420]), 0.85, { q: 1.1, attack: 0.09 }), 3), 0.9], [scatter(next, 26, 0.8, 1400, 5200, 0.025), 0.35, 0.05], [thud(150, 50, 0.4), 0.7]),
   },
   castBloom: {
-    gain: -6.5, room: 0.3,
+    gain: -5.5, room: 0.3,
     make: (next) => layers(0.95, [run(next, harp(), 'd4 e4 f#4 a4 b4 d5 e5', 0.055, 0.4, 0.9)], [run(next, marimba(0.6), 'd5 f#5 b5', 0.11, 0, 0.7), 0.4, 0.12], [hiss(next, 'band', path([0, 1800], [0.5, 3800]), 0.6, { attack: 0.25 }), 0.2]),
   },
   castGale: {
-    gain: -7, room: 0.2,
+    gain: -5, room: 0.2,
     make: (next) => layers(0.95, [hiss(next, 'band', path([0, 500], [0.35, 2100], [0.9, 700]), 0.9, { q: 5, attack: 0.25 })], [hiss(next, 'band', path([0, 900], [0.5, 3300], [0.9, 1500]), 0.9, { q: 3, attack: 0.4 }), 0.5]),
   },
   castStone: {
-    gain: -4, room: 0.12,
+    gain: -2, room: 0.12,
     make: (next) => layers(0.9, [thud(120, 46, 0.35)], [thud(100, 42, 0.3), 0.7, 0.13], [thud(140, 52, 0.4), 0.95, 0.27], [hiss(next, 'band', 850, 0.7, { attack: 0.06, hold: 0.25 }), 1.5], [scatter(next, 20, 0.7, 420, 1900, 0.05), 0.6, 0.05]),
   },
   castSpark: {
-    gain: -6, room: 0.1,
+    gain: -2.5, room: 0.1,
     make: (next) => layers(0.65, [filter(zap(next, 0.5), 'low', 4200)], [hiss(next, 'high', 3000, 0.08), 0.9], [hiss(next, 'high', 3600, 0.1), 0.6, 0.16], [thud(200, 70, 0.2), 0.7]),
   },
   castFrost: {
-    gain: -6.5, room: 0.35,
+    gain: -5, room: 0.35,
     make: (next) => layers(1, [run(next, chime(0.8), 'a6 e6 d6 a5', 0.07, 0, 0.9), 0.8], [scatter(next, 18, 0.7, 2200, 6500, 0.09), 0.2], [hiss(next, 'high', path([0, 5200], [0.8, 2600]), 0.8, { attack: 0.15 }), 0.22]),
   },
   castVenom: {
-    gain: -6, room: 0.12,
+    gain: -2.5, room: 0.12,
     make: (next) => layers(0.9, [bubbles(next, 13, 0.85, 260, 820)], [gainCurve(sweep('saw', 95, 62, 0.8, 0.12), (t) => 0.55 + 0.45 * Math.sin(TAU * 11 * t)), 0.35], [hiss(next, 'band', path([0, 900], [0.7, 380]), 0.75, { q: 2.5, attack: 0.1 }), 0.8]),
   },
   castGloom: {
-    gain: -5.5, room: 0.4,
-    make: (next) => layers(1.1, [run(next, choir('ah', 0.5), 'd4+eb4+a4', 0, 0.55, 1.1), 0.9], [sweep('triangle', 200, 55, 1, 0.3), 0.5], [hiss(next, 'band', path([0, 300], [0.55, 1300], [1, 240]), 1, { attack: 0.5 }), 0.8]),
+    gain: -1, room: 0.4,
+    make: (next) => layers(1.1, [grow(reversed(run(next, choir('ah', 0.03), 'd4+eb4+a4', 0, 0.3, 0.62)), 0.6), 1.2], [thud(120, 44, 0.4), 1, 0.62], [run(next, glass(0.02), 'd4+ab4', 0, 0.1, 0.45), 0.8, 0.62], [bubbles(next, 4, 0.4, 130, 260), 0.4, 0.66]),
   },
   castLumen: {
-    gain: -6.5, room: 0.4,
+    gain: -3.5, room: 0.4,
     make: (next) => layers(1.1, [run(next, handBell(0.9), 'd5 a5 e6', 0.06, 0, 1), 0.8], [run(next, choir('ah', 0.12), 'd4+f#4+a4', 0, 0.45, 1.1), 0.6, 0.08], [run(next, glass(0.1), 'a5', 0, 0.5, 1), 0.35, 0.1], [run(next, bass(600), 'd3', 0, 0.3, 0.5), 0.35]),
   },
 

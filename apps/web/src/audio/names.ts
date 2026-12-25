@@ -4,8 +4,11 @@ export const TRACKS = [
 ] as const
 
 export const INTERFACE = ['hover', 'press', 'open', 'shut', 'unlock', 'teamIn', 'teamOut', 'sortTurn'] as const
-export const CAPTAIN = ['command', 'resolve', 'chain2', 'chain3', 'chain4', 'summonIn', 'summonAct', 'summonOut', 'revive', 'waveFull', 'ultCall', 'ultRise'] as const
-export const SHORE = ['baitDown', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
+export const CAPTAIN = [
+  'command', 'commandPress', 'commandBrace', 'commandMend', 'commandGap', 'commandToll', 'commandNotYet', 'commandAllHands', 'commandComeAbout', 'commandTurnTide',
+  'resolve', 'chain2', 'chain3', 'chain4', 'summonIn', 'summonAct', 'summonOut', 'revive', 'waveFull', 'ultCall', 'ultRise', 'ultStrike',
+] as const
+export const SHORE = ['baitDown', 'ringNear', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
 export const DEFEATS = [
   'defeatDissolve', 'defeatBurnOut', 'defeatWilt', 'defeatBlowAway', 'defeatCrumble', 'defeatShortOut', 'defeatShatter',
   'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
@@ -39,7 +42,7 @@ export const MOMENTS = [
   'lampChime', 'hummed', 'squawk', 'crate', 'fogBell', 'foghorn', 'coins', 'handbell', 'chatter', 'star',
 ] as const
 
-export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', 'hurt', 'grow'] as const
+export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', 'hurt', 'faint', 'grow'] as const
 export const IDLES = 3
 
 /** Every creature with a voice, by its art folder. */

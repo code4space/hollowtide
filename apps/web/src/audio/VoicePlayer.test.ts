@@ -166,11 +166,11 @@ describe('voices', () => {
   it('has everything ready for those on screen, and renders it once', async () => {
     const audio = await awake()
     audio.prepareVoices(['brinepup', { form: 'cinderkid', own: true }])
-    await vi.waitFor(() => expect(voiceJobs()).toHaveLength(20))
+    await vi.waitFor(() => expect(voiceJobs()).toHaveLength(22))
     expect(voiceJobs()[0]).toMatchObject({ form: 'brinepup', call: 'idle' })
     audio.voice('brinepup', 'attack')
     expect(heard()).toHaveLength(1)
-    expect(voiceJobs()).toHaveLength(20)
+    expect(voiceJobs()).toHaveLength(22)
   })
 
   it('stops preparing before the cache overflows', async () => {
