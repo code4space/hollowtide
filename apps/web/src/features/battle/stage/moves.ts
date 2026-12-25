@@ -14,6 +14,10 @@ export const MOVES = {
   leap: [half('home', 'crouch', 'windup'), half('target', 'arc', 'strike')],
   crash: [half('home', 'skyward', 'windup'), half('foes', 'plunge', 'strike')],
   vanish: [half('home', 'vanish', 'windup'), half('target', 'appear', 'strike')],
+  // Ready to jump, or high up, and then simply not there
+  elsewhere: [half('home', 'crouch', 'windup'), half('home', 'hidden', 'strike')],
+  aloft: [half('home', 'skyward', 'windup'), half('home', 'hidden', 'strike')],
+  ebb: [half('home', 'sink', 'windup'), half('home', 'surface', 'cast')],
   gone: [half('home', 'vanish', 'windup'), half('home', 'hidden', 'strike')],
   roll: [half('back', 'spinUp', 'windup'), half('beyond', 'spin', 'strike')],
   stampede: [half('back', 'paw', 'windup'), half('beyond', 'gallop', 'strike')],
