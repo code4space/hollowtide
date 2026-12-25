@@ -172,6 +172,7 @@ test('the last camp, one goodbye, and then no guide at all', async ({ page }) =>
   await page.reload()
   await travelTo(page, 'osier')
   await page.getByTestId('choice-listen').click()
+  await expect(page.getByTestId('node-result')).toBeVisible()
   await travelTo(page, 'hawthorn')
 
   await hear(page, 'Duels and friends', 'High Stakes', 'Tide events')
