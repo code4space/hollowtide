@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import type { CareAct, CareOutcome, CareResult, Treat } from '@hollowtide/contracts'
 import { useCareMutation } from '../../api/endpoints'
 import { callFor, type Call } from './calls'
-import { doneToday, noteDone } from './today'
 import { useRankUps } from './useRankUps'
 
 export type CareAnswer = Pick<CareResult, 'act' | 'outcome' | 'text' | 'gained' | 'wish' | 'learned'> & { spent: boolean }
@@ -33,7 +32,6 @@ export function useCare(creatureId: string, { onReact, onCall }: CareEvents = {}
     if (!data) return null
 
     const { companion, outcome, gained } = data
-    noteDone(creatureId, act, companion.wishesEndAt)
     const { text, wish, learned } = data
     setAnswered({ by: creatureId, answer: { act, outcome, text, gained, wish, learned, spent: !gained && outcome !== 'disliked' } })
     const grew = celebrate(companion, companion.creature.bond.affinity - gained)
@@ -45,7 +43,6 @@ export function useCare(creatureId: string, { onReact, onCall }: CareEvents = {}
   return {
     doAct, doing, error, celebrate, ...ranks,
     answer: answered?.by === creatureId ? answered.answer : null,
-    doneToday: doneToday(creatureId),
     dismiss: () => {
       setAnswered(null)
       reset()

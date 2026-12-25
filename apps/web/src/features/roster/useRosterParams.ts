@@ -3,7 +3,7 @@ import type { RosterSort } from '@hollowtide/contracts'
 import type { RosterQuery } from '../../api/endpoints'
 import { ELEMENTS, ROLES } from '../../lib/game'
 
-export const SORTS: RosterSort[] = ['newest', 'power', 'level', 'tier', 'name']
+export const SORTS: RosterSort[] = ['newest', 'power', 'level', 'tier', 'affinity', 'name']
 
 export type RosterFilters = RosterQuery
 export type FilterChange = Partial<Record<'search' | 'role' | 'element' | 'sort' | 'ready' | 'page', string>>

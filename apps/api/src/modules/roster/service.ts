@@ -27,6 +27,7 @@ const comparators: Record<RosterSort, (a: CreatureView, b: CreatureView) => numb
   power: (a, b) => b.power - a.power,
   level: (a, b) => b.level - a.level || b.power - a.power,
   tier: (a, b) => b.species.tier - a.species.tier || b.power - a.power,
+  affinity: (a, b) => b.bond.affinity - a.bond.affinity || b.power - a.power,
   name: (a, b) => a.species.name.localeCompare(b.species.name),
 };
 

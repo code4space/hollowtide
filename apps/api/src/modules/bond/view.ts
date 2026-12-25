@@ -82,7 +82,7 @@ export function companionView(row: Bonded, creature: CreatureView, { wishing, no
   const wishes: WishView[] = wishing ? wishesOf(row.id, companion, day).map((act) => ({ act, hint: WISH_HINTS[act], granted: care.granted!.includes(act) })) : [];
   return {
     creature, nature: { name, text, knack: `${knack.name}: ${knack.text}` }, moodText: MOODS[creature.bond.mood].text, says: talkOf(row.affinity, companion),
-    tastes: tastesOf(row, companion), wishes, wishesEndAt: day.endsAt,
+    tastes: tastesOf(row, companion), wishes, wishesEndAt: day.endsAt, spent: care.today!,
     ladder: RANKS.map((_, rank) => bondStep(rank, row.affinity, companion)), scenes: sceneViews(row, companion), errand: errandView(row, companion),
     emote: rankOf(row.affinity) >= FRIENDLY ? companion.emote.name : null,
   };

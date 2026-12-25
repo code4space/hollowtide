@@ -49,7 +49,7 @@ export const joinDuelSchema = z.strictObject({ creatureIds: duelTeam, code: z.st
 export const addFriendSchema = z.strictObject({ username }) satisfies z.ZodType<AddFriendBody>;
 export const rosterQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(1000).default(1),
-  sort: z.enum(['newest', 'power', 'level', 'tier', 'name']).default('newest'),
+  sort: z.enum(['newest', 'power', 'level', 'tier', 'affinity', 'name']).default('newest'),
   role: z.enum(['Tanker', 'Combat', 'Support']).optional(),
   element: z.string().max(12).optional(),
   search: z.string().trim().max(30).optional(),

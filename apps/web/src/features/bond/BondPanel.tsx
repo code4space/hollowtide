@@ -69,7 +69,7 @@ function Together({ companion, onReact, onCall }: { companion: CompanionView } &
           acts={CARE_ACTS.filter((act) => wishing || !LATER.includes(act))}
           onAct={ask}
           doing={care.doing}
-          done={care.doneToday}
+          done={companion.spent}
           wishes={wishes}
           tastes={tastes}
         />

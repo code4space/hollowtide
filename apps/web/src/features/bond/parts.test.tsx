@@ -9,7 +9,6 @@ import { audio } from '../../audio/AudioManager'
 import { mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { Joined, TeamWishes, useCare } from '.'
 import { answerAt, companionAt, creatureAt, escape, open, playing, refusal, sent, without } from './testing'
-import { doneToday, noteDone } from './today'
 import { useNewDay } from './useNewDay'
 
 function inApp() {
@@ -32,7 +31,6 @@ describe('useCare', () => {
     await act(async () => void (await result.current.doAct(act_)))
     expect(onReact).toHaveBeenCalledExactlyOnceWith(outcome, act_)
     expect(onCall).toHaveBeenCalledExactlyOnceWith(call)
-    expect(result.current.doneToday).toEqual([act_])
   })
 
   it('keeps an answer to the one who gave it', async () => {
@@ -42,23 +40,10 @@ describe('useCare', () => {
     expect(result.current.answer?.text).toBe('It leans in.')
     rerender({ id: 'c2' })
     expect(result.current.answer).toBeNull()
-    expect(result.current.doneToday).toEqual([])
   })
 })
 
-describe('what counted today', () => {
-  it('is forgotten when the day ends', () => {
-    noteDone('c1', 'pet', '2030-01-02T00:00:00.000Z')
-    noteDone('c1', 'rest', '2030-01-02T00:00:00.000Z')
-    expect(doneToday('c1')).toEqual(['pet', 'rest'])
-    expect(doneToday('c1', Date.parse('2030-01-02T00:00:01.000Z'))).toEqual([])
-  })
-
-  it('survives a broken note', () => {
-    localStorage.setItem('hollowtide.care', '{oops')
-    expect(doneToday('c1')).toEqual([])
-  })
-
+describe('a new day', () => {
   it('asks for new wishes once, just after the old ones end', () => {
     vi.useFakeTimers()
     const onNewDay = vi.fn()

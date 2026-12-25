@@ -59,12 +59,15 @@ describe('looking after one', () => {
   });
   it('pays for each act once a day, and again tomorrow', async () => {
     joinedLater(1);
-    const { act } = await meet();
+    const { act, bond } = await meet();
     joinedLater(-1);
+    expect((await bond()).spent).toEqual([]);
     const first = await act({ act: 'talk' });
     expect(first.gained).toBeGreaterThan(0);
+    expect(first.companion.spent).toEqual(['talk']);
     expect(await act({ act: 'talk' })).toMatchObject({ outcome: 'bored', gained: 0 });
     joinedLater(1);
+    expect((await bond()).spent).toEqual([]);
     expect((await act({ act: 'talk' })).gained).toBeGreaterThan(0);
   });
   it('refuses what does not fit, and what is not there', async () => {

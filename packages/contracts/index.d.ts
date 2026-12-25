@@ -102,6 +102,8 @@ export interface CompanionView {
   moodText: string; says: string; tastes: Tastes;
   // Empty until wishes open in the guide
   wishes: WishView[]; wishesEndAt: string;
+  // Acts that already counted today
+  spent: CareAct[];
   ladder: BondStep[]; scenes: SceneView[]; errand: ErrandView | null;
   emote: string | null;
 }
@@ -164,7 +166,7 @@ export interface OddsResponse {
   pity: { guaranteedAt: number; rareTier: Tier; bonusPerFailedThrow: number };
 }
 
-export type RosterSort = 'newest' | 'power' | 'level' | 'tier' | 'name';
+export type RosterSort = 'newest' | 'power' | 'level' | 'tier' | 'affinity' | 'name';
 export interface RosterPage { creatures: CreatureView[]; total: number; page: number; pageCount: number }
 export interface EvolveBody { targetSpeciesId: number }
 export interface UpgradeSkillBody { skillId: string }

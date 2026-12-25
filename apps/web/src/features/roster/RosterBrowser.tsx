@@ -22,7 +22,7 @@ export function RosterBrowser({ renderTile, evolving = false }: Props) {
   const roster = useGetRosterQuery(wanted)
 
   return (
-    <section className="roost-browser" aria-label="Your driftkin">
+    <section className="roost-browser" aria-label="Your Familiars">
       <Sieve filters={wanted} onChange={update} evolving={evolving} />
       <QueryState query={roster} skeleton={<ShelfSkeleton />}>
         {({ creatures, total, page, pageCount }) => (
@@ -35,13 +35,13 @@ export function RosterBrowser({ renderTile, evolving = false }: Props) {
             {creatures.length === 0 && (activeFilters(wanted) > 0
               ? (
                   <EmptyState title={wanted.ready ? 'Nobody is ready yet' : 'No one answers to that'} picture="lamp">
-                    <p>{wanted.ready ? 'Open a driftkin and look at its paths to see what it still needs.' : 'Try another name, role or element.'}</p>
+                    <p>{wanted.ready ? 'Open a Familiar and look at its paths to see what it still needs.' : 'Try another name, role or element.'}</p>
                     <Button onClick={() => update(CLEARED)} data-testid="roster-clear">Show everyone</Button>
                   </EmptyState>
                 )
               : (
                   <EmptyState title="Room for a first friend" picture="nest">
-                    <p><Link to="/encounter">Go looking</Link> for your first driftkin.</p>
+                    <p><Link to="/encounter">Go looking</Link> for your first Familiar.</p>
                   </EmptyState>
                 ))}
             {creatures.length > 0 && <Pager page={page} pageCount={pageCount} total={total} onTurn={(to) => update({ page: String(to) })} />}

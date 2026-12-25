@@ -87,7 +87,7 @@ export const companion: CompanionView = {
   creature, nature: { name: 'Playful', text: 'Everything is a game.', knack: 'Another Go: a bad turn is played again.' }, moodText: 'Quite happy where it is', says: 'It keeps one eye on you.',
   tastes: { food: 'nut', gift: null, loves: null, dislikes: null, home: null },
   wishes: [{ act: 'pet', hint: 'It keeps ending up beside your hand.', granted: false }, { act: 'feed', hint: 'It is looking at your bag.', granted: true }, { act: 'rest', hint: 'There is room for two.', granted: false }],
-  wishesEndAt: '2030-01-02T00:00:00.000Z',
+  wishesEndAt: '2030-01-02T00:00:00.000Z', spent: [],
   ladder: [
     { rank: 0, name: 'Wary', at: 0, reached: true, gifts: [] },
     { rank: 1, name: 'Curious', at: 20, reached: true, gifts: [{ kind: 'taste', name: 'Its favourite food', text: 'It stops hiding it.' }] },

@@ -75,7 +75,7 @@ describe('doing something together', () => {
     ['loved', { gained: 0 }, 'enough of it for today'],
     ['shy', { gained: 0 }, 'enough of it for today'],
   ] as const)('answers when it was %s with %o', async (outcome, patch, note) => {
-    open(companionAt(32), cares(answerAt(32 + patch.gained, { outcome, ...patch, text: 'So it goes.' })))
+    open(companionAt(32), cares(answerAt(32 + patch.gained, { outcome, ...patch, text: 'So it goes.' }, { spent: ['pet'] })))
     await click('care-pet')
     expect(await screen.findByTestId('care-answer')).toBeTruthy()
     expect(bubble().textContent).toContain('So it goes.')

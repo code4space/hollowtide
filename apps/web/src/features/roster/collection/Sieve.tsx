@@ -30,7 +30,7 @@ export function Sieve({ filters, onChange, evolving = false }: Props) {
   }
 
   return (
-    <form className="pixel night roost-sieve" role="search" aria-label="Filter your driftkin" onSubmit={(event) => event.preventDefault()}>
+    <form className="pixel night roost-sieve" role="search" aria-label="Filter your Familiars" onSubmit={(event) => event.preventDefault()}>
       <SearchField value={filters.search ?? ''} onChange={(search) => onChange({ search })} />
       <Button tone="dark" className="roost-sieve-toggle" icon={uiIcon('filter')} aria-expanded={open} aria-controls={drawer} onClick={() => setOpen(!open)} data-testid="roster-filter">
         <span className="roost-sieve-word">Filter</span>
