@@ -1,12 +1,13 @@
 import type { BattleEvent, BattleView, Element, MoveStyle } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
 import { elementIcon } from '../../lib/art'
-import type { Action, Effect, Frame } from './frame'
+import { cueOf } from './cue'
+import type { Action, Beat, Effect } from './frame'
+import { SKETCHES } from './fx/show/sketches'
 import { unitName } from './state'
 import { ultimateBeats } from './ultimateBeats'
 
 type Move = Extract<BattleEvent, { t: 'move' }>
-export type Beat = Omit<Frame, 'battle'>
 
 const ENDS_ACTION = ['move', 'turn', 'round', 'boss', 'end']
 const REACHES = ['damage', 'miss', 'heal', 'barrier', 'condition', 'status', 'cured']
@@ -38,9 +39,11 @@ const PLAIN_EFFECT: Record<MoveStyle, Effect['kind'] | null> = {
   melee: null, ranged: 'travel', area: 'wave', support: 'glow', guard: 'shield', ultimate: null,
 }
 
-function strikeEffects({ unit, style, element, targets, signature, skillId }: Action): Effect[] {
+const isSketched = ({ skillId }: Action) => Boolean(skillId && SKETCHES[skillId])
+function strikeEffects(action: Action): Effect[] {
+  const { unit, style, element, targets, signature, skillId } = action
   const shared = { from: unit, element: element ?? undefined, strong: signature }
-  const kind = PLAIN_EFFECT[style]
+  const kind = isSketched(action) ? null : PLAIN_EFFECT[style]
   return [
     ...(kind ? [{ ...shared, kind, to: style === 'guard' ? [unit] : targets }] : []),
     ...(signature && skillId ? [{ ...shared, kind: 'signature' as const, to: targets, skillId }] : []),
@@ -75,6 +78,7 @@ export function moveBeats(battle: BattleView, move: Move, action: Action): Beat[
     action: { ...action, phase: 'strike' },
     callout: action.signature ? ready.callout : undefined,
     effects: strikeEffects(action),
+    show: isSketched(action) ? cueOf(action, 'sketch') : undefined,
     sound: action.signature && element ? castSound(element) : undefined,
     duration: STRIKE_TIME[action.style] + (action.signature ? 160 : 0),
   }

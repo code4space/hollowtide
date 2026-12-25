@@ -4,7 +4,7 @@ import { commandIcon, reactionIcon, uiIcon, weatherIcon } from '../../lib/art'
 import { damageBeat } from './damageBeat'
 import { defeatOf, defeatSound, fallTime } from './stage/defeat/styles'
 import type { Action, EffectKind, Popup, PopupTone } from './frame'
-import type { Beat } from './move'
+import type { Beat } from './frame'
 import { CONDITION_NAMES, EFFECT_TEXT, HARMFUL, unitName } from './state'
 
 const SHORT = 30

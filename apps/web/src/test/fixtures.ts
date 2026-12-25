@@ -43,7 +43,7 @@ export const creature: CreatureView = {
   temperament: { id: 'fierce', name: 'Fierce', up: 'atk', down: 'def' },
   stats: { hp: 120, atk: 80, def: 60, spd: 75 }, power: 335,
   skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 100, facts: [{ icon: 'damage', text: '100% damage' }] }],
-  ultimate: { id: 'nova', name: 'Nova', description: 'A huge strike.', target: 'enemy', element: 'ember', facts: [{ icon: 'damage', text: '240% damage' }] },
+  ultimate: { id: 'nova', name: 'Nova', description: 'A huge strike.', target: 'enemy', element: 'ember', facts: [{ icon: 'damage', text: '240% damage' }], training: 0 },
   passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
   trait: { name: 'Fever', description: 'Fights harder when hurt.' }, wins: 6,
   bond: { affinity: 32, rank: 1, rankName: 'Curious', from: 20, next: 60, nature: 'playful', mood: 'content', look: { skin: false, accessory: false, voice: false } },
@@ -64,7 +64,7 @@ export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {})
     trait: { name: 'Fever', description: 'Fights harder when hurt.' }, passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
     effects: { taunting: false, anchored: false, extraTurn: false, hidden: false, coveredBy: null, nextHit: null, chain: 0 },
     skills: [{ id: 'ember', name: 'Ember', description: 'Burns a foe.', target: 'enemy', element: 'ember', slot: 'element', signature: false, cooldown: 2, cooldownLeft: 0, facts: [{ icon: 'damage', text: '100% damage' }] }],
-    ultimate: { id: 'nova', name: 'Nova', description: 'A huge strike.', target: 'enemy', element: 'ember', facts: [{ icon: 'damage', text: '240% damage' }] },
+    ultimate: { id: 'nova', name: 'Nova', description: 'A huge strike.', target: 'enemy', element: 'ember', facts: [{ icon: 'damage', text: '240% damage' }], training: 0 },
     intent: null,
     ...patch,
   }

@@ -48,13 +48,13 @@ export interface Callout {
   element?: Element
 }
 
-// One moment of an ultimate on the stage
+// One moment of an ultimate on the stage, or the picture of a skill
 export interface ShowCue {
   id: string
   element: Element | null
   caster: string
   target?: string
-  phase: 'rise' | 'strike' | 'shot' | 'hit'
+  phase: 'rise' | 'strike' | 'shot' | 'hit' | 'sketch'
   // Who a single blow is meant for, and the how many it is
   at?: string
   count?: number
@@ -95,3 +95,4 @@ export interface Frame {
   // Both teams step in
   entrance?: 'teams' | 'boss'
 }
+export type Beat = Omit<Frame, 'battle'>

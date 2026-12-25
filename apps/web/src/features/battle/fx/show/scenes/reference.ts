@@ -95,7 +95,10 @@ export const REFERENCE: Record<string, UltimateScene> = {
       })
       s.flash(0.6, '#ffffff', 0.4)
     },
-    onHit: (s, at) => { s.burst(0, at, [slash(1, { size: 5 }), rose('petal', 5, { radius: 60 })], ['#ffffff', '#ff6fa6', '#a62c4c']); s.shake(0, 'big') },
+    onHit: (s, at) => {
+      s.burst(0, at, [slash(1, { size: 5 }), rose('petal', 5, { radius: 60 })], ['#ffffff', '#ff6fa6', '#a62c4c'])
+      s.shake(0, 'big')
+    },
   }),
 
   // A ship slides in and lets go of everything it has

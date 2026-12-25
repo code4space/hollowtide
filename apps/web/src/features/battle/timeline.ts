@@ -1,7 +1,7 @@
 import type { BattleEvent, BattleView } from '@hollowtide/contracts'
 import { describe } from './beats'
-import type { Action, Frame } from './frame'
-import { actionOf, moveBeats, type Beat } from './move'
+import type { Action, Beat, Frame } from './frame'
+import { actionOf, moveBeats } from './move'
 import { applyEvent } from './state'
 import { ultimateHit, underLights } from './ultimateBeats'
 

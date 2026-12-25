@@ -1,8 +1,8 @@
 import type { BattleEvent, BattleView } from '@hollowtide/contracts'
-import type { Action, CameraShot, ShowCue } from './frame'
+import type { Action, Beat, CameraShot } from './frame'
+import { cueOf } from './cue'
 import type { Aim, Shot } from './fx/show/scene'
 import { sceneOf } from './fx/show/scenes'
-import type { Beat } from './move'
 
 const CALL: Shot = { on: 'caster', zoom: 1.45 }
 const DARK = 0.55
@@ -17,10 +17,6 @@ function lookAt(battle: BattleView, action: Action, aim: Aim): string[] {
 const isFriendly = (battle: BattleView, { unit, targets }: Action) => {
   const sideOf = (id: string) => battle.units.find((one) => one.id === id)?.side
   return targets.every((id) => sideOf(id) === sideOf(unit))
-}
-
-export function cueOf(action: Action, phase: ShowCue['phase'], at?: string, count?: number): ShowCue {
-  return { id: action.skillId ?? '', element: action.element, caster: action.unit, target: action.targets[0], phase, at, count }
 }
 
 // Called, then let go

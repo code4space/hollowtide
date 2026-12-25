@@ -57,7 +57,8 @@ export class Kit {
   private phase = 0
   private ending = Infinity
 
-  constructor(readonly cast: Cast, readonly colors: Colors, private readonly pool: Particle[], private readonly signals: Signals) {}
+  // Brief ones run out by themselves, the others stay until told to end
+  constructor(readonly cast: Cast, readonly colors: Colors, private readonly pool: Particle[], private readonly signals: Signals, private readonly brief = false) {}
 
   get me() { return this.cast.me }
   get target() { return this.cast.target }
@@ -75,11 +76,13 @@ export class Kit {
   }
   // What stays fades out now
   end() {
+    if (this.brief) return
     this.ending = Math.min(this.ending, this.clock)
     this.cues = []
   }
   get over() {
-    return this.clock > this.ending + FADES
+    const spent = this.brief && !this.cues.length && this.items.every(({ from, lasts }) => this.clock > from + lasts)
+    return spent || this.clock > this.ending + FADES
   }
 
   at(seconds: number, run: () => void) {

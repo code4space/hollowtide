@@ -1,6 +1,6 @@
 import type { BattleEvent, BattleView, Element } from '@hollowtide/contracts'
 import type { Action, Popup } from './frame'
-import type { Beat } from './move'
+import type { Beat } from './frame'
 import { unitName } from './state'
 
 type Damage = Extract<BattleEvent, { t: 'damage' }>
