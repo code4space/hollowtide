@@ -21,6 +21,11 @@ export class FakeNode {
 
 export class FakeGain extends FakeNode { gain = new FakeParam() }
 export class FakePanner extends FakeNode { pan = new FakeParam() }
+export class FakeFilter extends FakeNode {
+  type = 'lowpass'
+  frequency = new FakeParam()
+  Q = new FakeParam()
+}
 
 export class FakeBuffer {
   duration: number
@@ -50,6 +55,7 @@ export class FakeContext {
   nodes: FakeNode[] = []
   sources: FakeSource[] = []
   createGain() { return this.keep(new FakeGain()) }
+  createBiquadFilter() { return this.keep(new FakeFilter()) }
   createStereoPanner() { return this.keep(new FakePanner()) }
   createBufferSource() {
     const source = this.keep(new FakeSource())
@@ -80,7 +86,7 @@ export class FakeContext {
   }
 }
 
-const SECONDS: Record<Job['kind'], number> = { track: 40, jingle: 40, sound: 1, voice: 1, bed: 12, moment: 1 }
+const SECONDS: Record<Job['kind'], number> = { track: 40, jingle: 40, sound: 1, ultimate: 2, voice: 1, bed: 12, moment: 1 }
 
 export interface FakeAudio {
   /** The last context opened, if any. */
@@ -98,10 +104,11 @@ export function fakeAudio(): FakeAudio {
     postMessage({ id, job }: { id: number; job: Job }) {
       fake.jobs.push(job)
       const music = job.kind === 'track' || job.kind === 'jingle'
+      const wide = music || job.kind === 'bed' || job.kind === 'ultimate'
       const samples = new Float32Array(SECONDS[job.kind] * RATE)
       const rendering = {
         rate: RATE,
-        channels: music || job.kind === 'bed' ? [samples, samples] : [samples],
+        channels: wide ? [samples, samples] : [samples],
         danger: job.kind === 'track' ? samples : null,
         beat: music ? 0.5 : 0,
         meter: 4,

@@ -44,6 +44,7 @@ export interface Calls {
   curious?: string
   sleepy?: string
   hurt?: string
+  faint?: string
   grow?: string
 }
 
@@ -119,7 +120,7 @@ export const grown = (young: Voice, change: Change): Voice => ({ ...young, ...ch
 /** The family voice as one of its members would use it. */
 export function retake(voice: Voice, { pitch = 0, pace = 1, throat = 1, sounds, before, after, wobble, ...rest }: Take): Voice {
   const wrap = (phrase: string) => [before, phrase, after].filter(Boolean).join(' ')
-  const { idle, happy, attack, skill, curious, sleepy, hurt, grow } = voice
+  const { idle, happy, attack, skill, curious, sleepy, hurt, faint, grow } = voice
   const swayed = wobble && Object.fromEntries(Object.entries(voice.sounds).map(([name, sound]) => [name, { ...sound, wobble }]))
   return {
     ...voice,
@@ -135,6 +136,7 @@ export function retake(voice: Voice, { pitch = 0, pace = 1, throat = 1, sounds, 
     curious: curious && wrap(curious),
     sleepy: sleepy && wrap(sleepy),
     hurt: hurt && wrap(hurt),
+    faint: faint && wrap(faint),
     grow: grow && wrap(grow),
   }
 }

@@ -48,6 +48,7 @@ const MANNERS: Record<Call, Manner> = {
   skill: { rank: 3, level: 1, patience: 0.4 },
   hurt: { rank: 4, level: 0.85, patience: 0.3 },
   attack: { rank: 4, level: 1, patience: 0.3 },
+  faint: { rank: 5, level: 0.95, patience: 0.5 },
 }
 const RESTING = 0
 const LOUD = 3

@@ -2,7 +2,7 @@ import { around, during, keys, leap, sum, sway, swell, type Curve } from './curv
 import { F } from './frames'
 import type { Sign } from './signs'
 
-export type Call = 'idle' | 'happy' | 'curious' | 'sleepy' | 'attack' | 'skill' | 'hurt' | 'grow'
+export type Call = 'idle' | 'happy' | 'curious' | 'sleepy' | 'attack' | 'skill' | 'hurt' | 'faint' | 'grow'
 export type Posture = 'up' | 'down' | 'asleep'
 // Where a walker takes it, for scenes with room
 export type Goal = 'near' | 'away' | 'front' | 'back'

@@ -8,6 +8,13 @@ type Name = (typeof INTERFACE | typeof CAPTAIN | typeof SHORE | typeof DEFEATS)[
 
 const link = (notes: string): Recipe => ({ gain: -8, room: 0.15, make: (next) => run(next, marimba(0.5), notes, 0.05, 0.1, 0.35) })
 
+const command = (tail: string): Recipe => ({ gain: -4, room: 0.3, make: (next) => layers(1, [run(next, handBell(0.9), 'd5 a5', 0.1, 0.3, 0.8)], [run(next, marimba(0.7), tail, 0.09, 0.1, 0.6), 0.8, 0.25]) })
+const commands = {
+  commandPress: command('d5 f#5 a5'), commandBrace: command('d4 d4'), commandMend: command('g5 b5 d6'), commandGap: command('a5 e6'),
+  commandToll: command('d4 a3'), commandNotYet: command('d4 a4 d5 a5'), commandAllHands: command('d5 d5 d5'), commandComeAbout: command('a5 g5 e5 a5'),
+  commandTurnTide: command('d4 g4 a4 e4'),
+}
+
 export const overhaul: Record<Name, Recipe> = {
   hover: { gain: -12, make: (next) => run(next, wood(), 'd6', 0, 0, 0.05) },
   press: { gain: -13, make: (next) => layers(0.12, [run(next, wood(), 'g5', 0, 0, 0.08)], [thud(160, 90, 0.08), 0.5]) },
@@ -19,6 +26,7 @@ export const overhaul: Record<Name, Recipe> = {
   sortTurn: { gain: -13, make: (next) => run(next, wood(), 'c6 e6 g6', 0.035, 0, 0.16) },
 
   command: { gain: -4, room: 0.3, make: (next) => layers(0.9, [run(next, handBell(0.9), 'd5 a5', 0.1, 0.3, 0.8)], [thud(130, 60, 0.2), 0.6]) },
+  ...commands,
   resolve: { gain: -15, make: (next) => run(next, glass(0.05), 'a5', 0, 0.1, 0.3) },
   chain2: link('d5 g5'), chain3: link('e5 a5 d6'), chain4: link('g5 b5 e6 g6'),
   summonIn: { gain: -6, room: 0.25, make: (next) => layers(0.7, [sweep('sine', 260, 900, 0.4, 0.1), 0.5], [run(next, musicBox(), 'd5 f#5 a5', 0.07, 0.2, 0.6), 0.9, 0.12]) },
@@ -29,7 +37,10 @@ export const overhaul: Record<Name, Recipe> = {
   ultCall: { gain: -4, room: 0.3, make: (next) => layers(0.8, [thud(90, 40, 0.5)], [run(next, pulse(2400), 'd4 a4', 0.09, 0.3, 0.6), 0.6, 0.05]) },
   ultRise: { gain: -7, room: 0.2, make: (next) => layers(0.7, [sweep('saw', 80, 480, 0.6, 0.4), 0.4], [hiss(next, 'band', path([0, 500], [0.6, 5000]), 0.6, { attack: 0.5 }), 0.7]) },
 
+  ultStrike: { gain: 0, room: 0.3, make: (next) => layers(1.1, [thud(150, 40, 0.8)], [hiss(next, 'low', path([0, 3200], [0.6, 300]), 0.7), 0.8], [run(next, pulse(2400), 'd3+a3+d4', 0, 0.4, 0.9), 0.6]) },
+
   baitDown: { gain: -10, make: (next) => layers(0.4, [thud(200, 90, 0.1)], [bubbles(next, 3, 0.3, 400, 900), 0.5, 0.05]) },
+  ringNear: { gain: -20, make: (next) => run(next, glass(0.03), 'a5', 0, 0.05, 0.25) },
   ringPerfect: { gain: -6, room: 0.2, make: (next) => run(next, chime(1), 'a5 e6', 0.03, 0.2, 0.6) },
   ringGood: { gain: -9, make: (next) => run(next, marimba(0.5), 'e5', 0, 0.1, 0.3) },
   ringMiss: { gain: -12, make: (next) => layers(0.2, [thud(120, 70, 0.12)], [run(next, wood(), 'c5', 0, 0, 0.08), 0.5]) },

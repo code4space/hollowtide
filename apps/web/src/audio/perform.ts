@@ -7,12 +7,15 @@ import type { Call, Form, JingleName, MomentName, Scene, ScoreName, SoundName } 
 import { songs } from './score/index.ts'
 import { jingles } from './score/jingles.ts'
 import { renderSound } from './sounds/bank.ts'
+import type { Part, UltimateId } from './sounds/ultimates/beats.ts'
+import { renderUltimate } from './sounds/ultimates/index.ts'
 import { renderVoice } from './voices/index.ts'
 
 export type Job =
   | { kind: 'track'; name: ScoreName }
   | { kind: 'jingle'; name: JingleName }
   | { kind: 'sound'; name: SoundName }
+  | { kind: 'ultimate'; id: UltimateId; part: Part }
   | { kind: 'voice'; form: Form; call: Call; variant: number; own: boolean }
   | { kind: 'bed'; name: Scene; part: 0 | 1 }
   | { kind: 'moment'; name: MomentName }
@@ -32,6 +35,7 @@ const effect = (channels: Float32Array[], rate = RATE): Rendering => ({ rate, ch
 export function perform(job: Job): Rendering {
   switch (job.kind) {
     case 'sound': return effect([renderSound(job.name)])
+    case 'ultimate': return effect(renderUltimate(job.id, job.part))
     case 'voice': return effect(renderVoice(job.form, job.call, job.variant, job.own))
     case 'bed': return effect(renderBed(beds[job.name][job.part], `${job.name}${job.part}`), LOOP_RATE)
     case 'moment': return effect([renderMoment(job.name)])

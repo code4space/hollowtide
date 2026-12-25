@@ -11,7 +11,7 @@ export const LOUDNESS = -17
 
 /** Longest each call may take before it is hurried, in seconds. */
 export const LONGEST: Record<Call, number> = {
-  idle: 1.25, happy: 1.25, curious: 1.2, sleepy: 1.8, attack: 0.85, skill: 1.8, hurt: 0.7, grow: 1.8,
+  idle: 1.25, happy: 1.25, curious: 1.2, sleepy: 1.8, attack: 0.85, skill: 1.8, hurt: 0.7, faint: 1, grow: 1.8,
 }
 
 const REST = 0.09

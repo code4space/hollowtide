@@ -34,12 +34,13 @@ function usual({ idle, sounds }: Voice) {
 }
 
 /** What it says when nothing special was written. */
-function plain(voice: Voice, call: 'curious' | 'sleepy' | 'hurt' | 'grow') {
+function plain(voice: Voice, call: 'curious' | 'sleepy' | 'hurt' | 'faint' | 'grow') {
   const first = usual(voice)
   return {
     curious: `${first} ${first}+3~`,
     sleepy: `${first}~ ${first}-4,`,
     hurt: `${first}' ${first}-3;`,
+    faint: `${first}+3; ${first}-2~`,
     grow: `${first} ${first}+4 ${first}+7 ${first}+12~'`,
   }[call]
 }

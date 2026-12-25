@@ -25,5 +25,6 @@ export const MOODS: Record<Call, Mood> = {
   attack: { ...calm, pitch: -1, pace: 1.2, tilt: -4, grit: 2 },
   skill: { ...calm, grit: 0.4 },
   hurt: { ...calm, pitch: 5, pace: 1.35, tilt: -8, grit: 1.2, breath: 0.1 },
+  faint: { ...calm, pitch: 1, pace: 0.95, tilt: -7, breath: 0.18, dull: 0.55 },
   grow: { ...calm, pitch: 1, tilt: 1 },
 }
