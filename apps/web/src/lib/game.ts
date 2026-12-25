@@ -1,4 +1,4 @@
-import type { BattleMode, Charm, Element, Food, Gift, Keepsake, Resource, Role, Treat } from '@hollowtide/contracts'
+import type { BattleMode, CareAct, Charm, Element, Food, Gift, Keepsake, NatureId, Resource, Role, Treat } from '@hollowtide/contracts'
 
 export const ELEMENTS: Element[] = ['tide', 'ember', 'bloom', 'gale', 'stone', 'spark', 'frost', 'venom', 'gloom', 'lumen']
 export const ROLES: Role[] = ['Tanker', 'Combat', 'Support']
@@ -10,6 +10,14 @@ export const FOODS: Food[] = ['plum', 'kelp', 'nut', 'root', 'mint']
 export const GIFTS: Gift[] = ['ribbon', 'marble', 'whistle', 'pebble', 'posy']
 export const TREATS: Treat[] = [...FOODS, ...GIFTS]
 export const isTreat = (resource: Resource): resource is Treat => TREATS.some((treat) => treat === resource)
+
+export const CARE_NAMES: Record<CareAct, string> = {
+  pet: 'Pet', feed: 'Feed', play: 'Play', talk: 'Talk', rest: 'Rest', gift: 'Give', practise: 'Practise',
+}
+export const CARE_ACTS = Object.keys(CARE_NAMES) as CareAct[]
+export const NATURE_NAMES: Record<NatureId, string> = {
+  playful: 'Playful', shy: 'Shy', curious: 'Curious', sleepy: 'Sleepy', mischievous: 'Mischievous', protective: 'Protective', affectionate: 'Affectionate',
+}
 
 export const TEAM_SIZE = 3
 

@@ -78,4 +78,10 @@ const frame = () => small()
   .fill(join(...[[3.6, 3.6], [20.4, 3.6], [3.6, 20.4], [20.4, 20.4]].map(([x, y]) => disc(x!, y!, 2.6))), 'gold', { bevel: 2.2, lift: 0.12 })
   .fill(star(12, 12, 4, 4, 1.4), 'lumen', { flat: 5 })
 
-export const bondGift = { taste, idle, emote, accessory, scene, greeting, voice, errand, skin, lore, frame }
+// Laid over a portrait of 56 by 71
+const tileFrame = () => new Sketch(60, 75)
+  .fill(cut(box(1, 1, 59, 74, 2), box(4, 4, 56, 71, 1)), 'gold', { bevel: 1.6, lift: 0.08 })
+  .fill(join(disc(4, 4, 3), disc(56, 4, 3), disc(4, 71, 3), disc(56, 71, 3)), 'gold', { bevel: 2.4, lift: 0.14 })
+  .fill(heartAt(30, 72, 3), 'crimson', { bevel: 2, lift: 0.12 })
+
+export const bondGift = { taste, idle, emote, accessory, scene, greeting, voice, errand, skin, lore, frame, tileFrame }

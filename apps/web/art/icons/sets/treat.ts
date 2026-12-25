@@ -1,5 +1,5 @@
 import type { Hue } from '../kit/palette.ts'
-import { box, curve, cut, disc, join, mirror, oval, poly, scale, shift, spin, star, stroke, within } from '../kit/shapes.ts'
+import { box, curve, cut, disc, join, mirror, oval, poly, scale, shift, spin, stroke, within } from '../kit/shapes.ts'
 import type { Shape } from '../kit/shapes.ts'
 import { Sketch } from '../kit/sketch.ts'
 

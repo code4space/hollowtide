@@ -1,4 +1,4 @@
-import { arc, box, curve, cut, disc, join, mirror, oval, poly, star, stroke, within } from '../kit/shapes.ts'
+import { arc, box, curve, cut, disc, join, mirror, oval, poly, star, within } from '../kit/shapes.ts'
 import { Sketch } from '../kit/sketch.ts'
 import { heartAt } from './care.ts'
 

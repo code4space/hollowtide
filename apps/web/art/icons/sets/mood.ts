@@ -1,5 +1,5 @@
 import type { Hue } from '../kit/palette.ts'
-import { curve, disc, join, mirror, oval, poly, star } from '../kit/shapes.ts'
+import { curve, disc, join, mirror, oval, poly } from '../kit/shapes.ts'
 import { Sketch } from '../kit/sketch.ts'
 
 const INKS = { '#': 'night0', w: 'pearl5', r: 'crimson3', d: 'frost4' } as const
