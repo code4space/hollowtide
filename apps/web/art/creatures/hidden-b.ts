@@ -1,5 +1,6 @@
 import type { V2, V3 } from '../kit/math.ts'
 import { paint, smooth, wave, type Creature, type Material, type Pose, type Rig } from '../kit/rig.ts'
+import { comet } from './spark.ts'
 
 const phaseOf = (p: Pose, delay: number) => (p.t + delay) % 1
 
@@ -55,13 +56,32 @@ const prongs = (k: Rig, side: 1 | -1, short: V3[], long: V3[]) => k.at({ pos: [0
   k.tube(long, 0.045, 0.04, copper)
 })
 
+const deadFuse = paint('#8a4a34')
+const litBomb = (k: Rig, p: Pose, [x, y, z]: V3, turn: number) => {
+  k.ball([x, y, z], 0.16, bomb)
+  k.limb([x, y, z], [x + 0.05, y + 0.23, z], 0.04, 0.03, copper)
+  sparkle(k, [x + 0.06, y + 0.27, z + 0.02], 0.17, charge, p.t * 90 + turn)
+}
+// All of them in the air, and none of them its problem
+function juggled(k: Rig, p: Pose, from: V3, to: V3) {
+  for (let i = 0; i < 5; i++) {
+    const t = (i + 0.5) / 5
+    litBomb(k, p, [from[0] + (to[0] - from[0]) * t, from[1] + 0.2 + Math.sin(t * Math.PI) * 1.54, from[2] - Math.sin(t * Math.PI) * 0.5], i * 50)
+  }
+}
+
 // Scorched hare perched like an imp, tossing a lit bomb
 const shortfuse: Creature = {
-  id: 'shortfuse', size: 1, head: { at: [0, 1.75, 0.25], r: 0.86 },
+  id: 'shortfuse', size: 1, gait: 'hop', head: { at: [0, 1.75, 0.25], r: 0.86 },
   build(k, p) {
-    const toss = p.strike || p.wind || p.cast ? 0 : p.t * (1 - p.t) * 4
+    const ready = p.special === 0.5
+    const juggling = p.special === 1
+    const idle = p.sleep || p.sad || p.rest || p.special
+    const toss = p.strike || p.wind || p.cast || idle ? 0 : p.t * (1 - p.t) * 4
     const leap = p.strike
-    k.at({ pos: [0, leap * 0.3 - p.wind * 0.1, leap * 0.15], rot: [leap * 6, p.wind * 16 - leap * 14, 0] }, () => {
+    // The bomb lies in its lap when it has gone quiet
+    const lap = Math.min(1, p.sleep + p.sad + p.rest)
+    k.at({ pos: [0, leap * 0.3 - p.wind * 0.1 + p.joy * 0.08 + p.walk * 0.1, leap * 0.15], rot: [leap * 6, p.wind * 16 - leap * 14, 0] }, () => {
       k.soft(0.12, () => {
         k.ball([0, 0.48, -0.3], [0.28, 0.27, 0.28], burntCoat)
         k.tube([[0, 0.52, -0.32], [0, 0.94, -0.3], [0, 1.26, -0.04]], 0.21, 0.19, burntSpine)
@@ -78,37 +98,50 @@ const shortfuse: Creature = {
         k.limb([0.46, 0.1 - kick * 0.1, -0.12 - kick * 1.2], [0.52, 0.07 - kick * 0.4, 0.56 - kick * 1.6], 0.08, 0.105, copper)
       })
       const rest = p.cast * 0.9
-      k.limb([0.3, 1.26, 0], [0.66 + rest * 0.2, 1.06 + rest * 0.3, 0.3 - rest * 0.2], 0.1, 0.075, scorch)
-      k.limb([0.66 + rest * 0.2, 1.06 + rest * 0.3, 0.3 - rest * 0.2], [0.56 + rest * 0.6, 0.62 + rest * 1.2 + wave(p, 0.02), 0.6 - rest * 0.3], 0.075, 0.07, burntLimb)
-      k.ball([0.56 + rest * 0.6, 0.56 + rest * 1.3 + wave(p, 0.02), 0.62 - rest * 0.3], [0.1, 0.12, 0.09], copper)
-      const palm: V3 = [-0.82 + leap * 0.16 - p.cast * 0.14, 1.12 - toss * 0.05 + p.cast * 0.42 - leap * 0.16 - p.wind * 0.3, 0.62 + leap * 0.5 - p.wind * 0.7]
+      const elbow: V3 = p.special ? [0.68, 0.98, 0.26] : [0.66 + rest * 0.2 - lap * 0.1, 1.06 + rest * 0.3 - lap * 0.1, 0.3 - rest * 0.2]
+      const hand: V3 = p.special ? [0.84, 1.1, 0.62] : [0.56 + rest * 0.6 - lap * 0.38, 0.56 + rest * 1.3 + wave(p, 0.02) + lap * 0.12, 0.62 - rest * 0.3]
+      k.limb([0.3, 1.26, 0], elbow, 0.1, 0.075, scorch)
+      k.limb(elbow, p.special || lap ? hand : [0.56 + rest * 0.6, 0.62 + rest * 1.2 + wave(p, 0.02), 0.6 - rest * 0.3], 0.075, 0.07, burntLimb)
+      k.ball(hand, [0.1, 0.12, 0.09], copper)
+      const palm: V3 = [-0.82 + leap * 0.16 - p.cast * 0.14 + lap * 0.62, 1.12 - toss * 0.05 + p.cast * 0.42 - leap * 0.16 - p.wind * 0.3 - lap * 0.48, 0.62 + leap * 0.5 - p.wind * 0.7 + lap * 0.02]
       k.limb([-0.3, 1.26, 0], [-0.66, 0.96 + leap * 0.2 + p.cast * 0.3, 0.26 + leap * 0.2 - p.wind * 0.4], 0.1, 0.075, scorch)
       k.limb([-0.66, 0.96 + leap * 0.2 + p.cast * 0.3, 0.26 + leap * 0.2 - p.wind * 0.4], palm, 0.075, 0.07, burntLimb)
       k.ball(palm, [0.12, 0.08, 0.12], copper)
-      const held: V3 = [palm[0], palm[1] + 0.21 + toss * 0.45, palm[2] + 0.02]
-      if (!leap) k.ball(held, 0.16, bomb)
-      if (!leap) k.limb(held, [held[0] + 0.05, held[1] + 0.23, held[2]], 0.04, 0.03, copper)
-      sparkle(k, leap ? held : [held[0] + 0.06, held[1] + 0.27, held[2] + 0.02], leap ? 0.5 : 0.15 + p.cast * 0.22, charge, leap ? 20 : p.t * 90)
-      const tail: V3[] = [[0, 0.52, -0.52], [0.02, 0.66, -0.76], [0.06, 0.88, -0.84]]
+      const held: V3 = [palm[0] + lap * 0.14, palm[1] + 0.21 + toss * 0.45 - lap * 0.02, palm[2] + 0.02 + lap * 0.06]
+      const cold = p.sleep || p.sad
+      if (juggling) juggled(k, p, palm, hand)
+      if (ready) litBomb(k, p, [hand[0], hand[1] + 0.24, hand[2]], 40)
+      if (!leap && !juggling) k.ball(held, 0.16, bomb)
+      if (!leap && !juggling) k.limb(held, [held[0] + 0.05, held[1] + 0.23, held[2]], 0.04, 0.03, cold ? deadFuse : copper)
+      if (!cold && !juggling) sparkle(k, leap ? held : [held[0] + 0.06, held[1] + 0.27, held[2] + 0.02], leap ? 0.5 : 0.15 + p.cast * 0.22, charge, leap ? 20 : p.t * 90)
+      const droop = p.sleep * 0.34 + p.sad * 0.4
+      const tail: V3[] = [[0, 0.52, -0.52], [0.02, 0.66 - droop * 0.5, -0.76], [0.06, 0.88 - droop, -0.84 - droop * 0.2]]
       k.tube(tail, 0.075, 0.06, fuseWire)
-      const sputter = [1, 0.7, 1.15, 0.8, 1.25, 0.6][Math.round(p.t * 6) % 6]! + p.cast * 0.8 + p.wind * 0.3
-      sparkle(k, [0.06, 1.0, -0.86], 0.27 * sputter, charge, p.t * 180)
-      wisp(k, p, [0.07, 1.16, -0.9], 0.6)
-      k.at({ pos: [0, 1.62 - p.wind * 0.12, 0.2], rot: [wave(p, 2) + 4 - p.wind * 4 - p.cast * 16 - leap * 8, 0, wave(p, 3, 0.2) + 5], scale: 1.42 }, () => {
+      const sputter = [1, 0.7, 1.15, 0.8, 1.25, 0.6][Math.round(p.t * 6) % 6]! * (1 - p.sleep * 0.6 - p.sad * 0.5) + p.cast * 0.8 + p.wind * 0.3
+      sparkle(k, [0.06, 1.0 - droop, -0.86 - droop * 0.2], 0.27 * sputter, charge, p.t * 180)
+      wisp(k, p, [0.07, 1.16 - droop, -0.9], 0.6)
+      if (k.skin) comet(k, p, [0.06, 1.0 - droop, -0.88], 0.66, 30)
+      const sunk = p.sleep * 0.16 + p.rest * 0.06
+      const face: { pos: V3; rot: V3 } = {
+        pos: [0, 1.62 - p.wind * 0.12 - sunk, 0.2 + sunk],
+        rot: [wave(p, 2) + 4 - p.wind * 4 - p.cast * 16 - leap * 8 - (p.special ? 12 : 0), 0, wave(p, 3, 0.2) + 5 + p.sleep * 9 - p.rest * 12 - (ready ? 8 : 0)],
+      }
+      k.at({ ...face, scale: 1.42 }, () => {
         k.soft(0.1, () => {
           k.ball([0, 0.02, 0], [0.28, 0.25, 0.29], hareFace)
           k.ball([0, -0.09, 0.13], [0.27, 0.2, 0.31], grin)
         })
         k.ball([0, 0.03, 0.41], [0.055, 0.04, 0.045], soot)
         k.both((side) => {
-          k.eye([0.17, 0.09, 0.22], [0.75, 0.05, 1], [0.125, 0.135], { style: side === 1 ? 'sly' : 'round', iris: '#ffb12e', white: '#fff3b8' })
-          k.at({ pos: [0.22, 0.14, -0.12], rot: [-26 - p.hurt * 30 + wave(p, 3), 0, (side === 1 ? -48 : -56) - leap * 12 + wave(p, 4, side * 0.2)] }, () => {
+          k.eye([0.17, 0.09, 0.22], [0.75, 0.05, 1], [0.125, 0.135], { style: side === 1 ? 'sly' : 'round', iris: k.skin ? '#5aa8f0' : '#ffb12e', white: k.skin ? '#eaf6ff' : '#fff3b8' })
+          k.at({ pos: [0.22, 0.14, -0.12], rot: [-26 - p.hurt * 30 + wave(p, 3), 0, (side === 1 ? -48 : -56) - leap * 12 + wave(p, 4, side * 0.2) - p.sad * 34 - p.sleep * 26 + p.joy * 16 + (p.special ? 10 : 0)] }, () => {
             k.plate(stub, 0.07, burntEar, { round: 0.03 })
             k.plate(stub.map(([x, y]): V2 => [x * 0.5, 0.05 + y * 0.72]), 0.05, earLining, { pos: [0, 0, 0.045], round: 0.01 })
           })
         })
         prongs(k, -1, [[-0.08, 0.25, 0], [-0.08, 0.42, 0], [-0.25, 0.5, 0]], [[0.08, 0.25, 0], [0.08, 0.58, 0]])
         prongs(k, 1, [[-0.08, 0.25, 0], [-0.08, 0.4, 0]], [[0.08, 0.25, 0], [0.08, 0.54, 0], [0.21, 0.6, 0], [0.27, 0.42, 0]])
+        k.wear([0, 0.03, 0.02], [0.3, 0.27, 0.31])
       })
     })
   },
