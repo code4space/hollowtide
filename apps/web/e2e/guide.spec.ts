@@ -43,7 +43,11 @@ async function playTheFirstFourSteps(page: Page) {
   await lookAt(page, 'bell')
   await expectTask(page, /2 ?\/ ?3/)
   await lookAt(page, 'prints')
-  await readOn(page)
+  // The three arrive in their own time, with a story
+  await expect(async () => {
+    await readOn(page)
+    await expect(page.getByTestId('news-card')).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 30_000 })
 
   await hear(page, 'Your first partner')
   await expectTask(page, 'choose it')

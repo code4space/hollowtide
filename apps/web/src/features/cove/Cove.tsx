@@ -49,6 +49,7 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
   const step = player.journey.step?.id ?? null
   const ashore = player.needsStarter && step === 'ashore'
   const [waking, setWaking] = useState(ashore && player.journey.step!.progress === 0)
+  const [company, setCompany] = useState(false)
   const hour = useHour(player.needsStarter)
   const wished = coveWishes().event
   const tide = wished === 'none' ? null : wished ?? cove.tide?.id ?? null
@@ -80,6 +81,7 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
     if (!stage || ashore || !player.needsStarter || !strangers.length) return
     void stage.strand(strangers).then(() => {
       listAgain()
+      setCompany(true)
       tellNext({ text: COMPANY, stays: true })
     })
   }, [stage, ashore, player.needsStarter, strangers, tellNext, listAgain])
@@ -118,8 +120,10 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
   }
   const told = waking ? { text: WAKING, stays: true } : tale
   const answerKey = () => (told?.stays ? goOn() : target && goTo(target.id))
+  // The three are still on their way
+  const expecting = player.needsStarter && !ashore && !company && !lost && !failed
   // The care wheel has hints of its own
-  useHush(told?.stays === true || answer !== null || (panel !== null && panel.kind !== 'care'))
+  useHush(expecting || told?.stays === true || answer !== null || (panel !== null && panel.kind !== 'care'))
   const lookAround = () => setPlaces((open) => (open ? null : (stage?.listed() ?? [])))
 
   useWalkKeys(stage, free && !places)

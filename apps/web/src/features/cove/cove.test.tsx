@@ -6,6 +6,7 @@ import { App } from '../../app/App'
 import { createStore } from '../../app/store'
 import { Steering } from '../../input/Steering'
 import { companion, cove, creature, mockApi, player, signedInHandlers, species } from '../../test/fixtures'
+import { useHushed } from '../guide/hush'
 import CovePage from './CovePage'
 import { LANDMARKS, SPOTS } from './coveMap'
 import type { CoveState } from './scene/stage'
@@ -227,6 +228,24 @@ it('leads through the first morning, from the boat to a friend', async () => {
   await told('that is that')
   expect(calls.find(({ key }) => key === 'POST starter')!.body).toEqual({ speciesId: 2 })
   expect(stage.part).toHaveBeenCalledWith('stranger:2')
+})
+
+it('keeps the guide quiet until the three have arrived', async () => {
+  let arrive: (() => void) | null = null
+  stage.strand = () => new Promise<void>((done) => { arrive = done })
+  function Guide() { return <p data-testid="guide">{useHushed() ? 'quiet' : 'speaks'}</p> }
+  mockApi({
+    ...signedInHandlers, 'GET player': () => ({ body: { ...player, needsStarter: true, journey: journeyAt('partner', 0) } }),
+    'GET cove': () => ({ body: { ...cove, crew: [] } }), 'GET starter': () => ({ body: { options: [species] } }),
+  })
+  render(<App store={createStore()} router={createMemoryRouter([{ path: '/cove', element: <><CovePage /><Guide /></> }], { initialEntries: ['/cove'] })} />)
+  await waitFor(() => expect(arrive).not.toBeNull())
+  expect(screen.getByTestId('guide').textContent).toBe('quiet')
+  await act(async () => arrive!())
+  await told(COMPANY.slice(0, 20))
+  expect(screen.getByTestId('guide').textContent).toBe('quiet')
+  fireEvent.click(screen.getByTestId('cove-story-close'))
+  expect(screen.getByTestId('guide').textContent).toBe('speaks')
 })
 
 it('leaves the arrow keys to the list while it is open', async () => {
