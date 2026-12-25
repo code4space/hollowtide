@@ -32,6 +32,8 @@ const bellPartials = (tierce: number): Partial[] => [
 const HANDBELL: Partial[] = [[1, 1, 3], [2.0, 0.4, 1.8], [3, 0.3, 1.1], [4.2, 0.2, 0.6], [5.4, 0.14, 0.3]]
 const MARIMBA: Partial[] = [[1, 1, 0.75], [3.93, 0.36, 0.28], [9.2, 0.16, 0.08]]
 const CHIME: Partial[] = [[1, 1, 1.2], [2.76, 0.4, 0.7], [5.4, 0.18, 0.3], [8.2, 0.06, 0.12]]
+const CELESTA: Partial[] = [[1, 1, 1.5], [2, 0.12, 0.9], [4, 0.4, 0.5], [7.1, 0.12, 0.14]]
+const SLATE: Partial[] = [[1, 1, 0.9], [2.76, 0.5, 0.42], [5.4, 0.35, 0.16], [8.9, 0.14, 0.06]]
 const ANVIL: Partial[] = [[1, 0.6, 0.5], [1.52, 0.5, 0.42], [2.41, 0.7, 0.4], [3.36, 0.4, 0.26], [4.63, 0.4, 0.2], [6.18, 0.24, 0.12]]
 
 const struck = (partials: Partial[], ringing = 1, knock = 0): Instrument => ({
@@ -55,6 +57,9 @@ export const towerBell = (ringing = 1, tierce = 1.19) => struck(bellPartials(tie
 export const handBell = (ringing = 1) => struck(HANDBELL, ringing)
 export const marimba = (ringing = 1) => struck(MARIMBA, ringing, 0.35)
 export const chime = (ringing = 1) => struck(CHIME, ringing)
+export const celesta = (ringing = 1) => struck(CELESTA, ringing, 0.08)
+/** Bars of ringing stone. */
+export const slate = (ringing = 1) => struck(SLATE, ringing, 0.5)
 export const anvil = (ringing = 1) => struck(ANVIL, ringing, 0.7)
 
 interface PluckTone {
@@ -215,11 +220,34 @@ export const bass = (bright = 900): Instrument => tone({
   grit: 1.2,
 })
 
+/** Quills on wire. */
+export const harpsichord = () => pluck({ bright: 1, fade: 0.7, release: 0.08 })
+
 export const bowed = (bright = 2400): Instrument => tone({
   blend: [{ wave: 'saw', gain: 0.45, detune: -8 }, { wave: 'saw', gain: 0.45, detune: 8 }, { wave: 'saw', gain: 0.4, detune: 1 }],
   shape: { attack: 0.022, decay: 0.2, sustain: 0.7, release: 0.12 },
   open: [bright * 0.5, bright, bright * 0.7],
   sweep: 0.12,
+})
+
+export const organ = (bright = 4200): Instrument => tone({
+  blend: [
+    { wave: 'sine', gain: 0.5, octave: -1 }, { wave: 'triangle', gain: 0.9 }, { wave: 'sine', gain: 0.55, octave: 1, detune: 2 },
+    { wave: 'sine', gain: 0.35, octave: 1, detune: 702 }, { wave: 'sine', gain: 0.3, octave: 2, detune: -2 }, { wave: 'saw', gain: 0.16, detune: 3 },
+  ],
+  shape: { attack: 0.03, release: 0.22 },
+  open: [bright * 0.6, bright, bright],
+  breath: 0.05,
+})
+
+/** Lips, not metal. */
+export const whistler = (): Instrument => tone({
+  blend: [{ wave: 'sine', gain: 1 }, { wave: 'sine', gain: 0.06, octave: 1 }],
+  shape: { attack: 0.03, decay: 0.2, sustain: 0.9, release: 0.07 },
+  open: [6000, 7000, 7000],
+  vibrato: [24, 5.8, 0.12],
+  scoop: 90,
+  breath: 0.12,
 })
 
 export const tremolo = (rate = 12, bright = 1800): Instrument => tone({

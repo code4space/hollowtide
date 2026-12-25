@@ -48,16 +48,23 @@ function fft(re: Float64Array, im: Float64Array) {
   }
 }
 
-/** Mean power per frequency bin. */
-export function spectrum(samples: Float32Array) {
-  const power = new Float64Array(FRAME / 2)
-  for (let start = 0; start < samples.length; start += HOP) {
+/** Power per frequency bin, one row for every `hop` samples. */
+export function spectrogram(samples: Float32Array, hop = HOP) {
+  const rows: Float64Array[] = []
+  for (let start = 0; start < samples.length; start += hop) {
     const re = new Float64Array(FRAME)
     const im = new Float64Array(FRAME)
     for (let i = 0; i < FRAME; i++) re[i] = (samples[start + i] ?? 0) * WINDOW[i]!
     fft(re, im)
-    for (let k = 0; k < power.length; k++) power[k]! += re[k]! ** 2 + im[k]! ** 2
+    rows.push(re.subarray(0, FRAME / 2).map((value, k) => value ** 2 + im[k]! ** 2))
   }
+  return rows
+}
+
+/** Mean power per frequency bin. */
+export function spectrum(samples: Float32Array) {
+  const power = new Float64Array(FRAME / 2)
+  for (const row of spectrogram(samples)) row.forEach((value, k) => { power[k]! += value })
   return power
 }
 
