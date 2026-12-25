@@ -173,7 +173,7 @@ export const STILLWATER: Island = {
         tell('The tide comes in. Then, because it can, it goes out again.'),
       ],
       fight: {
-        grade: 'boss', level: 50, strength: 0.86, guard: 3, skillRank: 4, foes: [{ species: 'Thalassar' }, { species: 'Requimoth' }, { species: 'Pharoclaw' }],
+        grade: 'boss', level: 50, strength: 0.92, guard: 3, skillRank: 4, foes: [{ species: 'Thalassar' }, { species: 'Requimoth' }, { species: 'Pharoclaw' }],
         boss: { rule: 'heldTide', bulk: 4.2, guard: 5 },
       },
       first: { draw: 4, moon: 1, shell: 4, pearl: 3, dust: 90, shard: 21 }, repeat: { dust: 40, shard: 3 },
