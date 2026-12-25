@@ -32,6 +32,8 @@ describe('starter', () => {
 describe('gacha', () => {
   it('spends a draw, then the bait, and adds the catch', async () => {
     const p = await game.join();
+    // Never the kind of a starter
+    game.dice.next = 0.999;
     const drawn = (await draw(p)).body;
     expect(drawn.balances.draw).toBe(WELCOME.draw! - 1);
     const result = await tryFor(game, p, 'yes', 'shell');
@@ -41,6 +43,7 @@ describe('gacha', () => {
   });
   it('charges once when a draw, a bait or an offer is sent in parallel', async () => {
     const p = await game.join();
+    game.dice.next = 0.999;
     const draws = await Promise.all(Array.from({ length: 5 }, () => draw(p)));
     expect(draws.map((r) => r.status).sort()).toEqual([200, 409, 409, 409, 409]);
     const { encounter } = draws.find((r) => r.status === 200)!.body;
@@ -49,6 +52,7 @@ describe('gacha', () => {
     const offers = await Promise.all(Array.from({ length: 5 }, () => offer(p, encounter)));
     expect(offers.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await p.call('get', '/player')).body).toMatchObject({ creatureCount: 2, balances: { draw: WELCOME.draw! - 1, moon: 0 } });
+    expect(await game.db.select().from(creatures).where(and(eq(creatures.playerId, p.id), eq(creatures.speciesId, encounter.species.id)))).toMatchObject([{ star: 1 }]);
     await ledgerMatches(p.id);
   });
   it('ignores client-made odds, stats and foreign encounters', async () => {
