@@ -7,7 +7,7 @@ const look = (...selectors: string[]) => {
   }
   return null
 }
-const part = (unit: string, name: string) => look(`[data-testid="unit-${unit}"] ${name}`, `[data-unit-button="${unit}"]`)
+const part = (unit: string, ...names: string[]) => look(...names.map((name) => `[data-testid="unit-${unit}"] ${name}`), `[data-unit-button="${unit}"]`)
 
 // All the coach knows about the battle screen
 export function placeOf(place: Place): HTMLElement | null {
@@ -24,7 +24,7 @@ export function placeOf(place: Place): HTMLElement | null {
     case 'unit': return look(`[data-unit-button="${place.unit}"]`)
     case 'guard': return part(place.unit, '.guard')
     case 'intent': return part(place.unit, '.intent')
-    case 'weakness': return part(place.unit, '.plate-weak')
+    case 'weakness': return part(place.unit, '.outlook [data-kind="weak"]', '.plate-weak')
   }
 }
 export const deckPlace = () => look('.deck')

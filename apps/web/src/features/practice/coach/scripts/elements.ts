@@ -37,7 +37,7 @@ export const elements: Script = {
       task: ({ battle, me }) => {
         const row = weakRow(battle, me)
         const foe = unitIn(battle, row?.target)
-        return foe ? { title: 'It says so itself', text: `Next to "Weak" stands what ${foe.name} fears: ${foe.weakTo.map(capital).join(' and ')}.`, at: { on: 'weakness', unit: foe.id } } : null
+        return foe ? { title: 'It says so itself', text: `"Weak" means this hit finds one. ${foe.name} fears ${foe.weakTo.map(capital).join(' and ')}, and always will.`, at: { on: 'weakness', unit: foe.id } } : null
       },
     },
     {
