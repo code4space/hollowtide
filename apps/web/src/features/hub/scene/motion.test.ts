@@ -3,7 +3,7 @@ import { habitOf } from '../crew/habits'
 import { gather, live } from '../crew/live'
 import { frame } from './camera'
 import { Motion, type Shown } from './motion'
-import { seeded } from './random'
+import { seeded } from '../../../life/random'
 import { groundOf, placesInView } from './seats'
 
 const DT = 0.05

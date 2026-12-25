@@ -1,0 +1,17 @@
+/* One frame of 96 px, the canvas reaches 28 px to each side, 34 above and 8 below */
+.familiar {
+  position: relative;
+  display: block;
+  width: var(--sprite-size, 96px);
+  aspect-ratio: 1;
+}
+.familiar-canvas {
+  position: absolute;
+  top: calc(-34 / 96 * 100%);
+  left: calc(-28 / 96 * 100%);
+  width: calc(152 / 96 * 100%);
+  max-width: none;
+  height: calc(138 / 96 * 100%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}

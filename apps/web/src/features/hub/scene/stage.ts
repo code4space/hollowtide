@@ -1,7 +1,7 @@
 import { doing, type Crew } from '../crew/kin'
 import { attend, calm, gather, live, notice, pet, type Member } from '../crew/live'
 import type { Place } from '../crew/places'
-import type { Ground } from '../crew/walk'
+import type { Ground } from '../../../life/ground'
 import type { Cover } from '../viewport'
 import { frame, type Camera } from './camera'
 import type { Ctx } from './canvas'
@@ -9,7 +9,7 @@ import type { SceneData } from './data'
 import { FLOOR, type Landmark } from './layouts'
 import { Motion } from './motion'
 import { Painting } from './painting'
-import { seeded, seedOf } from './random'
+import { seeded, seedOf } from '../../../life/random'
 import { groundOf, isCovered, placesInView } from './seats'
 
 // Inset is what the board covers below, covers hide faces

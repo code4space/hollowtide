@@ -1,6 +1,6 @@
 import type { Habit, Mark } from './habits'
 import type { Place } from './places'
-import type { Step } from './walk'
+import type { Step } from '../../../life/ground'
 
 export type Act =
   | 'greet' | 'walk' | 'climb' | 'sit' | 'look' | 'sleep' | 'warm' | 'splash' | 'watch' | 'nibble' | 'stretch' | 'shake'

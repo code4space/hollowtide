@@ -1,6 +1,6 @@
-import type { Random } from '../scene/random'
+import type { Random } from '../../../life/random'
 import { placeOf, type Crew, type Kin } from './kin'
-import { blocked, route, type Ground, type Solid, type Step } from './walk'
+import { blocked, route, type Ground, type Solid, type Step } from '../../../life/ground'
 
 // Room for a body if there is some, else for a face
 const ROOMS = [{ halfX: 42, halfY: 60 }, { halfX: 22, halfY: 34 }]

@@ -1,5 +1,5 @@
 import { makeSheet, pack, type Ctx } from './canvas'
-import { seeded } from './random'
+import { seeded } from '../../../life/random'
 
 const [WIDTH, HEIGHT] = [26, 26]
 const RAMP = [0, pack(120, 34, 40, 120), pack(190, 52, 40), pack(226, 84, 40), pack(247, 130, 48), pack(255, 178, 66), pack(255, 216, 108), pack(255, 246, 190)]

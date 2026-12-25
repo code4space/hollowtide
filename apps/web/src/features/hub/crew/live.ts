@@ -1,8 +1,8 @@
-import type { Random } from '../scene/random'
+import type { Random } from '../../../life/random'
 import { placeOf, type Act, type Crew, type Kin } from './kin'
 import { lengthOf, pastime, pickPlace, playful, restless } from './mind'
 import type { Place } from './places'
-import { route, type Ground, type Step } from './walk'
+import { route, type Ground, type Step } from '../../../life/ground'
 import { stroll, way } from './ways'
 
 const SPEED = { hop: 30, trot: 34, glide: 24, heavy: 17 } as const

@@ -1,4 +1,4 @@
-import type { Random } from '../scene/random'
+import type { Random } from '../../../life/random'
 import { placeOf, type Act, type Crew, type Kin } from './kin'
 import { clash, type Place } from './places'
 

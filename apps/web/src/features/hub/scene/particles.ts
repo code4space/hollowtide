@@ -1,7 +1,7 @@
 import type { Mark } from '../crew/habits'
 import type { Ctx } from './canvas'
 import { css, type Light } from './light'
-import type { Random } from './random'
+import type { Random } from '../../../life/random'
 
 const GLYPHS = {
   heart: ['.x.x.', 'xoxxx', 'xxxxx', '.xxx.', '..x..'],
