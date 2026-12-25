@@ -1,4 +1,4 @@
-import type { V2 } from '../kit/math.ts'
+import type { V2, V3 } from '../kit/math.ts'
 import type { Outfit } from '../kit/outfit.ts'
 import { paint, wave, type Pose, type Rig } from '../kit/rig.ts'
 
@@ -51,6 +51,34 @@ function stripedTeaCosy(k: Rig, p: Pose) {
   })
 }
 
+const flour = paint('#fffdf6', { grain: 0.05 })
+const linen = paint('#f0e8d8')
+const crumb = paint('#d9964e', { grain: 0.1 }, ([x, y]) => (y > 0.3 && Math.abs(Math.sin(x * 7)) < 0.3 ? crumbPale : null))
+const crumbPale = paint('#f6d9a0')
+
+// There is usually a roll under it
+function bakersCap(k: Rig, p: Pose) {
+  k.at({ pos: [0, 0.62, -0.06], rot: [-14, 0, 9] }, () => {
+    k.limb([0, 0, 0], [0, 0.26, 0], 0.74, 0.76, linen)
+    k.soft(0.22, () => {
+      k.ball([0, 0.72, -0.04], [0.86, 0.46, 0.82], flour)
+      for (let i = 0; i < 6; i++) k.ball([Math.sin(i * 1.05) * 0.6, 0.8 + (i % 2) * 0.1 + wave(p, 0.02, i / 6), Math.cos(i * 1.05) * 0.56], [0.38, 0.34, 0.38], flour)
+    })
+  })
+  k.ball([-0.3, 0.6, 0.74], [0.32, 0.2, 0.22], crumb, [0, -20, 8])
+}
+
+const petal = paint('#fffdf4')
+const daisyEye = paint('#ffc83a')
+const stalk = paint('#5d8a3e')
+export function daisy(k: Rig, at: V3, rot: V3, size: number) {
+  k.at({ pos: at, rot, scale: size }, () => {
+    k.limb([0, -0.7, 0], [0, 0, 0], 0.08, 0.08, stalk)
+    for (let i = 0; i < 7; i++) k.at({ rot: [0, i * 51.4, 0] }, () => k.ball([0, 0.04, 0.34], [0.17, 0.06, 0.24], petal))
+    k.ball([0, 0.1, 0], [0.18, 0.12, 0.18], daisyEye)
+  })
+}
+
 export const EMBER_OUTFITS: Outfit[] = [
   {
     ids: ['cinderkid', 'slagbuck', 'forgehorn', 'blazehart'],
@@ -69,5 +97,10 @@ export const EMBER_OUTFITS: Outfit[] = [
       '#c23a34': '#f4f6fb', '#f6e3bf': '#f4f6fb', '#d99a3c': '#efc052', '#4a3a4a': '#2f4f9a', '#b5603a': '#4a78cc', '#7a3a34': '#f4f6fb',
       '#94562f': '#d9a23a', '#5a3050': '#33599f', '#6f3a55': '#f4f6fb', '#bd6a62': '#7fa5e4', '#54304c': '#dfe7f5', '#d9776a': '#f6dcd8',
     },
+  },
+  {
+    ids: ['kilnadillo'],
+    wear: bakersCap,
+    skin: { '#dca479': '#cbbd93', '#8d5a4c': '#75795f', '#40303f': '#4a5447', '#b4553c': '#8e9396' },
   },
 ]

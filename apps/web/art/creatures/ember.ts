@@ -1,6 +1,6 @@
 import type { V2, V3 } from '../kit/math.ts'
 import { paint, tint, wave, type Creature, type Material, type Pose, type Rig } from '../kit/rig.ts'
-import { glassRuff } from '../outfits/ember.ts'
+import { daisy, glassRuff } from '../outfits/ember.ts'
 import { drawn, early, late } from './tide.ts'
 
 const hot = paint('#ffd966', { glow: true })
@@ -533,31 +533,108 @@ const earClay = paint('#dca479', {}, ([x, y]) => (Math.abs(x) < 0.07 && y > 0.12
 const clayDark = paint('#8d5a4c')
 const soot = paint('#40303f', { grain: 0.08 })
 
+const brickHot = paint('#c65a38', { grain: 0.1 }, brickSeam(5))
+const brickHotPale = paint('#de7c4e', { grain: 0.1 }, brickSeam(6))
+const moss = paint('#6f9a48', { grain: 0.2 })
+const mossDark = paint('#4f7a3c', { grain: 0.2 })
+const mossy = (color: string, count: number) => paint(color, { grain: 0.12 }, (u) => {
+  const patch = nearCell(u, 1.7)
+  if (u[1] > 0.1 && patch < 0.34) return patch < 0.18 ? moss : mossDark
+  return Math.abs(((Math.atan2(u[0], u[1]) / Math.PI) * count + 40.5) % 1 - 0.5) > 0.42 ? mossDark : null
+})
+const [oldBrick, oldBrickPale] = [mossy('#8e9396', 5), mossy('#a9adaa', 6)]
+
+const hungry = paint('#4aa8ff', { glow: true }, ([, y]) => (y < 0.34 ? hungryHeart : null))
+const hungryHeart = paint('#c8f0ff', { glow: true })
+const bakedPotato = paint('#b98a54', { grain: 0.14 })
+const loaf = paint('#d08a44', { grain: 0.1 })
+const loafSlash = paint('#f6d9a0')
+const smoke = paint('#cfc6d4', { shade: '#7a6c92' })
+
+// Orange is content, blue is hungry, out means trouble
+function chimney(k: Rig, p: Pose, puffing: boolean) {
+  k.box([0, 1.7, -0.56], [0.17, 0.22, 0.17], 0.03, brickFlat)
+  k.box([0, 1.92, -0.56], [0.23, 0.06, 0.23], 0.03, soot)
+  k.ball([0, 1.97, -0.56], [0.15, 0.06, 0.15], p.sad ? soot : coal)
+  if (p.sad) k.soft(0.05, () => {
+    k.limb([0, 1.98, -0.56], [0.06, 2.2, -0.6], 0.05, 0.08, smoke)
+    k.ball([-0.02, 2.32, -0.62], 0.07, smoke)
+  })
+  else if (p.eat && p.eat < 1) k.soft(0.03, () => {
+    k.limb([0, 1.96, -0.56], [wave(p, 0.05), 2.28, -0.58], 0.09, 0.02, hungry)
+    k.both(() => k.limb([0, 1.96, -0.56], [0.09, 2.14, -0.56], 0.06, 0.02, hungry))
+  })
+  else flame(k, p, [0, 1.96, -0.56], (0.24 + p.cast * 0.2) * mood(p) * (puffing ? 0.7 : 1))
+  if (puffing) {
+    k.ball([0, 2.46, -0.56], 0.24, smoke)
+    k.ball([0.05, 2.17, -0.56], 0.08, smoke)
+  }
+  if (k.skin) for (let i = 0; i < 7; i++) {
+    const angle = i * 0.9 + 0.3
+    daisy(k, [Math.sin(angle) * (0.3 + (i % 2) * 0.08), 1.66 + (i % 3) * 0.06, -0.56 + Math.cos(angle) * (0.3 + (i % 2) * 0.08)], [Math.cos(angle) * 34 + wave(p, 4, i / 7), 0, -Math.sin(angle) * 34], 0.2)
+  }
+}
+
+// Shut, and thinking it over
+function rolledUp(k: Rig, peeks: boolean) {
+  const [plain, pale] = k.skin ? [oldBrick, oldBrickPale] : [brickHot, brickHotPale]
+  k.ball([0, 0.86, -0.3], [0.66, 0.7, 0.7], coal)
+  for (let i = 0; i < 7; i++) {
+    const z = (i - 3) * 0.235
+    const r = Math.sqrt(0.84 ** 2 - z ** 2)
+    k.ball([0, 0.84, -0.3 + z], [r * 0.95, r, 0.15], i % 2 ? pale : plain)
+  }
+  const tail: V3[] = [[0.02, 0.1, 0.1], [0, 0.14, 0.42], [-0.02, 0.34, 0.62], [0, 0.56, 0.66], [0.05, 0.74, 0.62]]
+  for (let i = 0; i < 4; i++) k.limb(tail[i]!, tail[i + 1]!, 0.17 - i * 0.03, 0.14 - i * 0.026, i % 2 ? brickFlat : clayDark)
+  k.both(() => {
+    k.plate([[-0.07, 0], [-0.13, 0.3], [0, 0.56], [0.13, 0.3], [0.07, 0]], 0.06, earClay, { pos: [0.17, 1.26, 0.28], rot: [30, 20, -16] })
+    for (const toe of [-0.09, 0, 0.09]) k.cone([0.36 + toe, 0.12, 0.2], [0.38 + toe * 1.2, 0.05, 0.4], 0.055, soot)
+  })
+  k.wear([0, 1.26, 0.3], 0.32, [24, 0, 0])
+  if (peeks) {
+    k.ball([0.12, 1.02, 0.44], [0.2, 0.13, 0.1], soot)
+    k.eye([0.14, 1.02, 0.54], [0.1, 0, 1], [0.1, 0.09], { style: 'calm', iris: '#8a3a2a' })
+  }
+}
+
 // Armadillo armoured in kiln bricks
 const kilnadillo: Creature = {
   id: 'kilnadillo', size: 0.95, head: { at: [0, 1.05, 0.95], r: 0.7 },
   build(k, p) {
+    const [shut, puffs] = [early(p), late(p)]
+    const lying = Math.max(p.sleep, p.rest)
+    const low = lying * 0.16
+    if (shut || puffs) {
+      rolledUp(k, puffs > 0)
+      k.at({ pos: [0, 0.1, 0.26] }, () => chimney(k, p, puffs > 0))
+      return
+    }
     const heave = p.breath * 0.015
     const tuck = p.wind * 0.22 + p.hurt * 0.2
-    k.ball([0, 0.92, -0.22], [0.58, 0.54, 0.88], coal)
-    const courses: [number, number, number, Material][] = [[0.42, 0.58, 0.19, brickPale], [0.15, 0.68, 0.17, brick], [-0.12, 0.74, 0.165, brickPale], [-0.39, 0.74, 0.165, brick], [-0.66, 0.68, 0.17, brickPale], [-0.93, 0.54, 0.2, brick]]
-    for (const [i, [z, r, depth, look]] of courses.entries()) k.ball([0, 0.92, z], [r * 0.93, r + heave * (i % 2 ? 1 : -1), depth], look)
-    k.box([0, 1.7, -0.56], [0.17, 0.22, 0.17], 0.03, brickFlat)
-    k.box([0, 1.92, -0.56], [0.23, 0.06, 0.23], 0.03, soot)
-    k.ball([0, 1.97, -0.56], [0.15, 0.06, 0.15], coal)
-    flame(k, p, [0, 1.96, -0.56], 0.24 + p.cast * 0.2)
-    k.plate([[-0.2, -0.24], [-0.2, 0.06], [-0.12, 0.2], [0, 0.26], [0.12, 0.2], [0.2, 0.06], [0.2, -0.24]], 0.1, soot, { pos: [0, 1.06, -1.08], rot: [14, 0, 0] })
-    k.plate([[-0.12, -0.2], [-0.12, 0.04], [0, 0.17], [0.12, 0.04], [0.12, -0.2]], 0.1, coal, { pos: [0, 1.04, -1.12], rot: [14, 0, 0] })
+    const [plain, pale] = k.skin ? [oldBrick, oldBrickPale] : p.joy ? [brickHot, brickHotPale] : [brick, brickPale]
+    k.at({ pos: [0, -low, 0] }, () => {
+      k.ball([0, 0.92, -0.22], [0.58, 0.54, 0.88], coal)
+      const courses: [number, number, number, Material][] = [[0.42, 0.58, 0.19, pale], [0.15, 0.68, 0.17, plain], [-0.12, 0.74, 0.165, pale], [-0.39, 0.74, 0.165, plain], [-0.66, 0.68, 0.17, pale], [-0.93, 0.54, 0.2, plain]]
+      for (const [i, [z, r, depth, look]] of courses.entries()) k.ball([0, 0.92, z], [r * 0.93, r + heave * (i % 2 ? 1 : -1), depth], look)
+      chimney(k, p, false)
+      k.plate([[-0.2, -0.24], [-0.2, 0.06], [-0.12, 0.2], [0, 0.26], [0.12, 0.2], [0.2, 0.06], [0.2, -0.24]], 0.1, soot, { pos: [0, 1.06, -1.08], rot: [14, 0, 0] })
+      k.plate([[-0.12, -0.2], [-0.12, 0.04], [0, 0.17], [0.12, 0.04], [0.12, -0.2]], 0.1, coal, { pos: [0, 1.04, -1.12], rot: [14, 0, 0] })
+      if (p.rest) k.at({ pos: [0.06, 1.72, 0.0], rot: [0, 30, 0] }, () => {
+        k.ball([0, 0, 0], [0.24, 0.15, 0.16], loaf)
+        for (const x of [-0.1, 0, 0.1]) k.limb([x, 0.1, -0.06], [x + 0.05, 0.12, 0.08], 0.025, 0.025, loafSlash)
+      })
+    })
     k.both((side) => {
       const step = side * (p.strike * 0.16)
-      k.limb([0.32, 0.6, 0.3], [0.4, 0.15, 0.42 + step], 0.19, 0.14, clay)
-      k.limb([0.32, 0.6, -0.62], [0.42, 0.15, -0.62 - step], 0.21, 0.15, clay)
+      const splay = lying * 0.14
+      k.limb([0.32, 0.6 - low * 1.6, 0.3], [0.4 + splay, 0.15, 0.42 + step + lying * 0.12], 0.19, 0.14, clay)
+      k.limb([0.32, 0.6 - low * 1.6, -0.62], [0.42 + splay, 0.15, -0.62 - step], 0.21, 0.15, clay)
       for (const toe of [-0.1, 0, 0.1]) {
-        k.cone([0.4 + toe, 0.1, 0.52 + step], [0.4 + toe * 1.2, 0.04, 0.72 + step], 0.055, soot)
-        k.cone([0.42 + toe, 0.1, -0.52 - step], [0.42 + toe * 1.2, 0.04, -0.32 - step], 0.055, soot)
+        k.cone([0.4 + toe + splay, 0.1, 0.52 + step + lying * 0.12], [0.4 + toe * 1.2 + splay, 0.04, 0.72 + step + lying * 0.12], 0.055, soot)
+        k.cone([0.42 + toe + splay, 0.1, -0.52 - step], [0.42 + toe * 1.2 + splay, 0.04, -0.32 - step], 0.055, soot)
       }
     })
-    k.at({ pos: [0, 0.94, 0.62 - tuck], rot: [p.strike * 14 + wave(p, 3) + tuck * 50, p.view === 'front' ? 10 : -14, 0] }, () => {
+    k.at({ pos: [0, 0.94 - low * 1.5 - p.sleep * 0.12, 0.62 - tuck], rot: [p.strike * 14 + wave(p, 3) + tuck * 50 - p.sleep * 12, p.view === 'front' ? 10 : -14, p.sleep * 10] }, () => {
       k.soft(0.1, () => {
         k.limb([0, -0.04, -0.2], [0, 0, 0.1], 0.24, 0.26, clay)
         k.ball([0, 0.02, 0.18], [0.28, 0.27, 0.32], capped)
@@ -566,12 +643,14 @@ const kilnadillo: Creature = {
       k.ball([0, -0.2, 0.93], [0.08, 0.06, 0.06], soot)
 
       k.both(() => {
-        k.plate([[-0.07, 0], [-0.13, 0.3], [0, 0.56], [0.13, 0.3], [0.07, 0]], 0.06, earClay, { pos: [0.17, 0.2, 0.02], rot: [-8, 26, -20 + wave(p, 4) - p.hurt * 34 - p.wind * 18] })
-        k.eye([0.21, 0.06, 0.38], [0.7, 0.1, 1], [0.1, 0.11], { style: 'calm', iris: '#8a3a2a' })
+        k.plate([[-0.07, 0], [-0.13, 0.3], [0, 0.56], [0.13, 0.3], [0.07, 0]], 0.06, earClay, { pos: [0.17, 0.2, 0.02], rot: [-8 - p.sleep * 40, 26, -20 + wave(p, 4) - p.hurt * 34 - p.wind * 18 - p.sad * 50 - p.sleep * 20 + p.joy * 10] })
+        k.eye([0.21, 0.06, 0.38], [0.7, 0.1, 1], [0.1, 0.11], { style: 'calm', iris: '#8a3a2a', look: [0, p.sad * -0.6] })
       })
       k.line([[-0.1, -0.24, 0.82], [0, -0.28, 0.88], [0.15, -0.18, 0.62]], INK)
+      if (p.eat) k.ball([0, -0.34 - (1 - p.eat) * 0.08, 0.98], [0.15, 0.11, 0.11], bakedPotato, [0, 30, 20])
+      k.wear([0, 0.06, 0.14], 0.33)
     })
-    const tail = [0, 1, 2, 3, 4, 5].map((i): V3 => [wave(p, 0.04 * i, i * 0.08), 0.7 - i * 0.15 + i * i * 0.02, -1.0 - i * 0.18])
+    const tail = [0, 1, 2, 3, 4, 5].map((i): V3 => [wave(p, 0.04 * i, i * 0.08) + p.joy * wave(p, 0.05 * i, i * 0.1), Math.max(0.1, 0.7 - low - i * 0.15 + i * i * 0.02 + p.joy * i * 0.05 - p.sad * i * 0.03), -1.0 - i * 0.18])
     for (let i = 0; i < 5; i++) k.limb(tail[i]!, tail[i + 1]!, 0.19 - i * 0.03, 0.15 - i * 0.026, i % 2 ? brickFlat : clayDark)
   },
 }
