@@ -9,6 +9,7 @@ import { box } from './kit/shapes.ts'
 const ZOOM = 6
 const WIDTH = 1960
 const GAP = 8
+const TINY = 16
 const [LIGHT, DARK, DESK] = ['#fffbea', '#17142e', '#8fb7b2'].map(hex)
 
 const [out = 'icons.png', ...wanted] = process.argv.slice(2)
@@ -21,6 +22,17 @@ function overlay(target: Canvas, source: Canvas, left: number, top: number, zoom
     const under = target.get(left + x, top + y)
     target.set(left + x, top + y, [r, g, b].map((c, i) => Math.round(under[i]! + (c - under[i]!) * (a / 255))))
   }
+}
+
+// Nearest pixel, as a browser would
+function shrink(source: Canvas) {
+  const small = new Canvas(TINY, TINY)
+  const ratio = Math.max(source.width, source.height) / TINY
+  for (let y = 0; y < TINY; y++) for (let x = 0; x < TINY; x++) {
+    const [r, g, b, a] = source.get(Math.floor((x + 0.5) * ratio), Math.floor((y + 0.5) * ratio))
+    small.set(x, y, [r, g, b], a)
+  }
+  return small
 }
 
 function paint(target: Canvas, shape: Shape, rgb: readonly number[]) {
@@ -52,6 +64,9 @@ for (const [name, icons] of Object.entries(SETS)) {
       overlay(row, image, x, GAP / 2, ZOOM)
       overlay(row, image, x + 20, top + GAP / 2)
       overlay(row, image, x + 20, top + tall + GAP + GAP / 2)
+      const tiny = shrink(image)
+      overlay(row, tiny, x + 40 + image.width, top + GAP / 2)
+      overlay(row, tiny, x + 40 + image.width, top + tall + GAP + GAP / 2)
       x += image.width * ZOOM + GAP
     }
     rows.push(row)
