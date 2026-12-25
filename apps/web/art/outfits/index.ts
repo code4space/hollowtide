@@ -1,8 +1,9 @@
 import type { Outfit } from '../kit/outfit.ts'
+import { OUTFITS_GLOOM } from './gloom.ts'
 import { OUTFITS_A } from './new-a.ts'
 import { OUTFITS_B } from './new-b.ts'
 import { OUTFITS_C } from './new-c.ts'
 import { OUTFITS_VENOM } from './venom.ts'
 
-export const OUTFITS: Outfit[] = [...OUTFITS_A, ...OUTFITS_B, ...OUTFITS_C, ...OUTFITS_VENOM]
+export const OUTFITS: Outfit[] = [...OUTFITS_A, ...OUTFITS_B, ...OUTFITS_C, ...OUTFITS_VENOM, ...OUTFITS_GLOOM]
 export const outfitOf = (id: string) => OUTFITS.find(({ ids }) => ids.includes(id))

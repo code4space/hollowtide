@@ -393,8 +393,9 @@ const dusk = ['#3d3a8c', '#6a55b8', '#b070c0', '#f0a0a0', '#ffd9a0'].map((color)
 const lid = paint('#5c52b0')
 const lash = paint('#ffe7a3', { glow: true })
 const moon = paint('#ffe08a', { glow: true })
+const crust = paint('#6b3418')
 // Painted eye, shut, with lashes
-const shutEye = (cx: number, cy: number, size: number, reach: number): Material => paint('#6a55b8', {}, ([x, y]) => {
+const shutEye = (cx: number, cy: number, size: number, reach: number, edge: Material): Material => paint('#6a55b8', {}, ([x, y]) => {
   const [u, v] = [(x - cx) / size, (y - cy) / size]
   const r = Math.hypot(u, v)
   const arc = -0.42 * Math.sqrt(Math.max(0, 1 - u * u))
@@ -403,15 +404,34 @@ const shutEye = (cx: number, cy: number, size: number, reach: number): Material 
   if (r > 0.45 && r < 0.95 && v < arc && Math.abs(((spoke * 2.2 + 10.5) % 1) - 0.5) < 0.13 && Math.abs(spoke) < 1.25) return lash
   if (r < 1.12) return lid
   const out = Math.hypot(x, y) / reach
-  return dusk[out < 0.42 ? 0 : out < 0.66 ? 1 : out < 0.82 ? 2 : out < 0.94 ? 3 : 4]!
+  return out < 0.94 ? dusk[out < 0.42 ? 0 : out < 0.66 ? 1 : out < 0.82 ? 2 : 3]! : edge
 })
-const upperWing = shutEye(0.86, 0.26, 0.4, 1.56)
-const lowerWing = paint('#6a55b8', {}, ([x, y]) => {
+const iris = paint('#ffb52e', { glow: true })
+const pupil = paint('#2c2360')
+const eyeShine = paint('#fffdf0', { glow: true })
+const wideEye = (cx: number, cy: number, size: number, reach: number, edge: Material): Material => paint('#6a55b8', {}, ([x, y]) => {
+  const [u, v] = [(x - cx) / size, (y - cy) / size]
+  const r = Math.hypot(u, v)
+  if (Math.hypot(u + 0.22, v - 0.26) < 0.17) return eyeShine
+  if (r < 0.42) return pupil
+  if (r < 0.78) return iris
+  if (r < 1) return eyeShine
+  if (r < 1.2) return pupil
+  if (r < 1.5 && Math.abs(((Math.atan2(v, u) * 2.6 + 10) % 1) - 0.5) < 0.16) return lash
+  const out = Math.hypot(x, y) / reach
+  return out < 0.94 ? dusk[out < 0.42 ? 0 : out < 0.66 ? 1 : out < 0.82 ? 2 : 3]! : edge
+})
+const lowerWingOf = (edge: Material) => paint('#6a55b8', {}, ([x, y]) => {
   const out = Math.hypot(x, y) / 1.2
-  return dusk[out < 0.45 ? 0 : out < 0.66 ? 1 : out < 0.8 ? 2 : out < 0.91 ? 3 : 4]!
+  return out < 0.91 ? dusk[out < 0.45 ? 0 : out < 0.66 ? 1 : out < 0.8 ? 2 : 3]! : edge
 })
+const paintedWings = (edge: Material) => ({ shut: shutEye(0.86, 0.26, 0.4, 1.56, edge), open: wideEye(0.86, 0.26, 0.42, 1.56, edge), lower: lowerWingOf(edge) })
+const duskWings = paintedWings(dusk[4]!)
+const toastWings = paintedWings(crust)
 const down = paint('#efe2f4', { grain: 0.08, shade: '#6a55b8' })
+const crumb = paint('#fff0cf', { grain: 0.08, shade: '#b5692a' })
 const fluff = paint('#cbb6ea', { grain: 0.06, shade: '#5a46a8' })
+const bakedFluff = paint('#ffe08c', { grain: 0.06, shade: '#c47a32' })
 const wick = paint('#fff4e2')
 const hem = paint('#ffd9a0')
 const blush = paint('#f4a9b4')
@@ -422,37 +442,56 @@ const arc = (from: number, to: number, radius: number, cx: number): V2[] => Arra
   return [cx + Math.cos(a) * radius, Math.sin(a) * radius]
 })
 const crescent = [...arc(58, 302, 1, 0), ...arc(276, 84, 0.85, 0.45)]
-const quilt = paint('#a48fdc', { shade: '#4a3a98' }, ([x, y, z]) => {
+const quilted = (shade: string) => paint('#a48fdc', { shade }, ([x, y, z]) => {
   const around = Math.atan2(x, z) * 1.6
   const [a, b] = [(((around + y * 1.5) % 1) + 1) % 1, (((around - y * 1.5) % 1) + 1) % 1]
   if (y > 0.42 && y < 0.6) return hem
   return a < 0.13 || b < 0.13 ? quiltSeam : Math.hypot(a - 0.56, b - 0.56) < 0.16 ? lash : null
 })
+const quilt = quilted('#4a3a98')
+const toastQuilt = quilted('#a35c26')
 const quiltPlain = paint('#a48fdc', { shade: '#4a3a98' })
+const toastPlain = paint('#a48fdc', { shade: '#a35c26' })
+const pat = paint('#ffe34d', { gloss: 0.5 })
+const teacup = paint('#fdf6ec', { gloss: 0.4 })
+const yawn = paint('#4a2f60')
+// It does not mind. It is comfortable
+const butterPat = (k: Rig) => {
+  k.ball([0.02, 0.62, 0.12], [0.28, 0.07, 0.24], pat, [22, 0, -10])
+  k.box([0.03, 0.7, 0.08], [0.16, 0.08, 0.14], 0.03, pat, [20, 24, -10])
+  for (const [x, y, z, length] of [[-0.2, 0.56, 0.24, 0.14], [0.08, 0.52, 0.34, 0.2], [0.26, 0.52, 0.2, 0.12]] as const) {
+    k.limb([x, y, z], [x * 1.1, y - length, z * 1.12], 0.05, 0.04, pat)
+    k.ball([x * 1.1, y - length, z * 1.12], [0.065, 0.08, 0.065], pat)
+  }
+}
 const quiltSeam = paint('#7d68c0')
 
 // Round moth in a nightcap, tucked into a quilt
-const lullamoth: Creature = {
-  id: 'lullamoth', size: 1, head: { at: [0, 1.95, 0.2], r: 0.86 },
+const lullamoth: Creature = ownBow({
+  id: 'lullamoth', size: 1, gait: 'drift', head: { at: [0, 1.95, 0.2], r: 0.86 },
   build(k, p) {
-    const beat = wave(p, 12) + p.wind * 20 - p.cast * 12 + p.hurt * 20 - p.strike * 30
-    k.at({ pos: [0, 0.4 + wave(p, 0.05, 0.1) + p.cast * 0.08, p.strike * 0.2], rot: [0, 0, wave(p, 1.5, 0.3)] }, () => {
+    const [yawning, watching] = beats(p)
+    const folded = p.sleep * 54 + p.rest * 24 + yawning * 34 - watching * 26
+    const { shut, open, lower } = k.skin ? toastWings : duskWings
+    const beat = wave(p, 12) + p.wind * 20 - p.cast * 12 + p.hurt * 20 - p.strike * 30 + p.walk * wave(p, 16) + p.joy * wave(p, 20)
+    k.at({ pos: [0, 0.4 + wave(p, 0.05, 0.1) + p.cast * 0.08 - p.sleep * 0.16 - p.rest * 0.14 - p.sad * 0.12, p.strike * 0.2], rot: [p.walk * 6, 0, wave(p, 1.5, 0.3) + p.walk * wave(p, 3)] }, () => {
       k.both(() => {
-        k.at({ pos: [0.3, 1.1, -0.26], rot: [-4, 16 + beat, 9 + wave(p, 4, 0.1) + p.cast * 12] }, () => {
-          k.plate(smooth([[-0.1, -0.1], [0.14, 0.2], [0.52, 0.7], [1.04, 0.9], [1.44, 0.58], [1.42, 0.02], [1.02, -0.34], [0.4, -0.34]]), 0.06, upperWing)
-          k.plate(smooth([[0, 0.06], [0.56, -0.1], [1.04, -0.38], [1.06, -0.82], [0.7, -1.06], [0.3, -0.92], [0.04, -0.5]]), 0.06, lowerWing, { pos: [0, 0, -0.08], rot: [0, 0, -16] })
+        k.at({ pos: [0.3, 1.1, -0.26], rot: [-4, 16 + beat + folded, 9 + wave(p, 4, 0.1) + p.cast * 12 + watching * 6 + p.joy * 10 - p.sad * 30 - p.sleep * 2] }, () => {
+          k.plate(smooth([[-0.1, -0.1], [0.14, 0.2], [0.52, 0.7], [1.04, 0.9], [1.44, 0.58], [1.42, 0.02], [1.02, -0.34], [0.4, -0.34]]), 0.06, watching ? open : shut)
+          k.plate(smooth([[0, 0.06], [0.56, -0.1], [1.04, -0.38], [1.06, -0.82], [0.7, -1.06], [0.3, -0.92], [0.04, -0.5]]), 0.06, lower, { pos: [0, 0, -0.08], rot: [0, 0, -16] })
         })
       })
       k.soft(0.2, () => {
-        k.ball([0, 0.62, 0.02], [0.58, 0.56, 0.54], quilt)
-        k.limb([0, 0.24, -0.06], [0, 0.0, -0.26 + wave(p, 0.04)], 0.26, 0.07, quiltPlain)
+        k.ball([0, 0.62, 0.02], [0.58, 0.56, 0.54], k.skin ? toastQuilt : quilt)
+        k.limb([0, 0.24, -0.06], [0, 0.0, -0.26 + wave(p, 0.04)], 0.26, 0.07, k.skin ? toastPlain : quiltPlain)
       })
       k.soft(0.06, () => ring(10, (angle, i) => k.at({ pos: [0, 1.0, 0.0], rot: [0, angle, 0] }, () => {
-        k.ball([0, 0, 0.38], [0.2, 0.14, 0.16], fluff)
-        k.cone([0, -0.02, 0.42], [0, -0.2 - (i % 2) * 0.05, 0.54], 0.12, fluff)
+        k.ball([0, 0, 0.38], [0.2, 0.14, 0.16], k.skin ? bakedFluff : fluff)
+        k.cone([0, -0.02, 0.42], [0, -0.2 - (i % 2) * 0.05, 0.54], 0.12, k.skin ? bakedFluff : fluff)
       })))
-      k.at({ pos: [0, 1.5, 0.14], rot: [wave(p, 2, 0.2) - p.cast * 8 + p.strike * 8, 0, wave(p, 2) + 3] }, () => {
-        k.ball([0, 0, 0], [0.5, 0.42, 0.42], down)
+      k.at({ pos: [0, 1.5, 0.14], rot: [wave(p, 2, 0.2) - p.cast * 8 + p.strike * 8 + p.sleep * 14 + p.eat * 8 + p.sad * 14 - p.joy * 8 - yawning * 16 + watching * 10, 0, wave(p, 2) + 3 + p.sleep * 9 + watching * 5] }, () => {
+        k.ball([0, 0, 0], [0.5, 0.42, 0.42], k.skin ? crumb : down)
+        k.wear([0, 0.02, 0], 0.5)
         k.soft(0.16, () => {
           k.ball([0, 0.26, -0.16], [0.55, 0.42, 0.5], cap)
           k.tube(bend([[0, 0.5, -0.16], [0.2, 0.78, -0.24], [0.54, 0.76, -0.3], [0.8 + wave(p, 0.03), 0.44, -0.26]], 2), 0.32, 0.1, capTail)
@@ -463,18 +502,28 @@ const lullamoth: Creature = {
           k.plate([[-0.07, 0], [0.07, 0], [0.12, -0.22], [0.05, -0.2], [0.02, -0.3], [-0.04, -0.21], [-0.12, -0.26]], 0.08, wick, { pos: [0, -0.03, 0], round: 0.02 })
         })
         k.both((side) => {
-          k.tube([[0.2, 0.52, 0.26], [0.3, 0.76, 0.34], [0.42, 0.92 + wave(p, 0.02, side * 0.1), 0.36]], 0.04, 0.03, dusk[1]!)
-          k.plate(crescent.map(([x, y]): V2 => [x * 0.25, y * 0.25]), 0.08, moon, { pos: [0.52, 1.12 + wave(p, 0.02, side * 0.1), 0.36], rot: [0, side * 30, side === 1 ? 20 : 150], round: 0.015 })
-          k.eye([0.21, -0.07, 0.38], [0.4, -0.02, 1], [0.15, 0.18], { style: 'bold', iris: '#f0a030', dark: '#2c2360', look: [0, -0.1] })
+          const hang = p.sad * 0.12 + p.sleep * 0.08
+          k.tube([[0.2, 0.52, 0.26], [0.3, 0.76 - hang * 0.5, 0.34], [0.42 + hang, 0.92 + wave(p, 0.02, side * 0.1) - hang, 0.36]], 0.04, 0.03, dusk[1]!)
+          k.plate(crescent.map(([x, y]): V2 => [x * 0.25, y * 0.25]), 0.08, moon, { pos: [0.52 + hang * 1.4, 1.12 + wave(p, 0.02, side * 0.1) - hang * 1.4, 0.36], rot: [0, side * 30, side === 1 ? 20 : 150], round: 0.015 })
+          if (yawning || watching) k.line([[0.08, -0.1, 0.42], [0.21, -0.14 + yawning * 0.09, 0.42], [0.34, -0.1, 0.34]], '#2c2360', [0.3, 0, 1], 2)
+          else k.eye([0.21, -0.07, 0.38], [0.4, -0.02, 1], [0.15, 0.18], { style: p.sad || p.rest ? 'sleepy' : 'bold', iris: '#f0a030', dark: '#2c2360', look: [0, -0.1 - p.sad * 0.5] })
           k.line([[0.08, 0.1, 0.42], [0.2, 0.135, 0.42], [0.34, 0.07, 0.33]], '#2c2360', [0.3, 0, 1], 2)
           k.ball([0.34, -0.21, 0.24], [0.09, 0.055, 0.05], blush)
         })
-        k.line([[-0.08, -0.24, 0.4], [-0.03, -0.28, 0.4], [0.04, -0.28, 0.4], [0.09, -0.24, 0.39]], '#4a3670')
+        if (yawning) k.ball([0, -0.25, 0.38], [0.1, 0.12, 0.06], yawn)
+        else k.line([[-0.08, -0.24, 0.4], [-0.03, -0.28, 0.4], [0.04, -0.28, 0.4], [0.09, -0.24, 0.39]], '#4a3670')
+        if (k.skin) butterPat(k)
       })
       k.both((side) => {
-        const hush = side === -1 ? p.cast : 0
-        k.tube([[0.4, 0.96, 0.2], [0.46, 0.84 + hush * 0.14, 0.44 + hush * 0.1], [0.24 - hush * 0.14, 0.8 + hush * 0.3, 0.6 + hush * 0.1]], 0.12, 0.1, down)
-        if (hush) k.limb([0.1, 1.1, 0.7], [0.05, 1.32, 0.68], 0.06, 0.05, down)
+        const hush = side === -1 ? p.cast + yawning : 0
+        const holding = p.eat ? 1 : 0
+        const palm = toward([0.24 - hush * 0.14, 0.8 + hush * 0.3, 0.6 + hush * 0.1], [holding, [0.13, 0.98 + p.eat * 0.1, 0.66]], [watching, [0.3, 0.7, 0.56]], [p.joy, [0.62, 1.12, 0.56]])
+        k.tube([[0.4, 0.96, 0.2], [0.46, 0.84 + hush * 0.14, 0.44 + hush * 0.1], palm], 0.12, 0.1, k.skin ? crumb : down)
+        if (side === -1 && p.cast) k.limb([0.1, 1.1, 0.7], [0.05, 1.32, 0.68], 0.06, 0.05, k.skin ? crumb : down)
+      })
+      if (p.eat) k.at({ pos: [0, 1.02 + p.eat * 0.1, 0.72], rot: [p.eat * -16, 0, 0] }, () => {
+        k.limb([0, -0.06, 0], [0, 0.07, 0], 0.09, 0.14, teacup)
+        k.ball([0, 0.18, 0], [0.12, 0.035, 0.12], iris)
       })
       if (p.strike > 0.5) for (const [x, y, z, size] of [[-0.95, 0.95, 1.0, 0.3], [-0.3, 0.45, 1.4, 0.24], [-1.0, 0.4, 0.7, 0.18], [0.3, 0.3, 1.2, 0.15]] as const) sparkle(k, [x, y, z], size, moon)
       for (let i = 0; i < 8; i++) {
@@ -484,7 +533,7 @@ const lullamoth: Creature = {
       }
     })
   },
-}
+})
 
 const drowned = paint('#983850', { gloss: 0.25, grain: 0.04 }, ([, y, z]) => (y < -0.45 && z > -0.5 ? bone : null))
 const drownedLimb = paint('#983850', { gloss: 0.25 })
