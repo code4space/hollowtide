@@ -42,7 +42,7 @@ function Kin({ creature, index, draft }: { creature: CreatureView; index: number
 
 // The team stands on the boards in front of the round window
 export function Loft({ draft }: { draft: TeamDraft }) {
-  const { editing, members, lineup: { stage } } = draft
+  const { editing, members, suggestion, lineup: { stage } } = draft
   return (
     <section ref={stage} className="roost-loft" aria-label="Your team">
       <ul className="roost-loft-team">
@@ -56,9 +56,9 @@ export function Loft({ draft }: { draft: TeamDraft }) {
           )
         })}
       </ul>
-      {!editing && (
-        <Button tone="orange" className="roost-loft-change" icon={uiIcon('paw')} onClick={draft.edit} data-testid="change-team">Change team</Button>
-      )}
+      {editing
+        ? <Button key="suggest" tone="orange" className="roost-loft-change" disabled={suggestion.busy} onClick={() => void suggestion.suggest()} data-testid="suggest-team">{suggestion.busy ? 'Looking...' : 'Suggest a team'}</Button>
+        : <Button key="change" tone="orange" className="roost-loft-change" icon={uiIcon('paw')} onClick={draft.edit} data-testid="change-team">Change team</Button>}
     </section>
   )
 }

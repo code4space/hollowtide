@@ -64,7 +64,7 @@ export function Berth({ index, id, creature, error, open, asked, wagerable, wage
       <button type="button" className="berth-remove" aria-label={`Remove ${name}`} onClick={onRemove} data-testid={`remove-${id}`}>
         <Icon src={uiIcon('close')} />
       </button>
-      {wagerable && promised && <span className="wager" data-testid={`promised-${id}`}>Came by a promise, never a wager</span>}
+      {wagerable && promised && <span className="wager wager-never" data-testid={`promised-${id}`}>Came by a promise, never a wager</span>}
       {wagerable && creature && !promised && (
         <label className="wager">
           <input type="radio" name="wager" checked={wagered} onChange={onWager} data-testid={`wager-${id}`} />

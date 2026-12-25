@@ -1,6 +1,9 @@
 .screen:has(> .screen-body > .prepare) { --page-width: calc(480 * var(--u)); }
+/* Drawings of the third berth reach past the edge */
+.screen-body:has(> .prepare) { overflow-x: clip; }
 .prepare { display: grid; gap: var(--space-4); }
 .prepare-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.prepare-side > * { flex: none; }
 .prepare-thought.prepare-thought { padding: var(--space-1) var(--space-3) var(--space-2); }
 .prepare-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .prepare-tools .btn { min-height: 44px; }

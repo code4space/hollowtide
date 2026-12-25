@@ -48,7 +48,7 @@ describe('comparing', () => {
     await click('compare-kin')
     const [first] = await screen.findAllByTestId('finder-row')
     expect(first!.textContent).toContain('Otherkin')
-    expect(first!.textContent).toContain('place 2 in your team')
+    expect(first!.textContent).toContain('Place 2 in your team')
     fireEvent.click(first!)
     expect(await screen.findByTestId('compare-c2')).toBeTruthy()
   })

@@ -15,6 +15,8 @@ interface Props {
   lineup: Pick<Lineup, 'team' | 'open' | 'incoming' | 'note' | 'send'>
   members: Member[]
   onSeek: (role: Role) => void
+  // Asks who makes room, where no stage does
+  asks?: boolean
 }
 
 interface Plan { team: string[]; joins?: CreatureView; leaves?: CreatureView }
@@ -74,7 +76,7 @@ function PlanLine({ plan: { team: next, joins, leaves }, team, members, asking }
 }
 
 // One strip of steady height: what a pick would change, or what to mind
-export function TeamPreview({ lineup, members, onSeek }: Props) {
+export function TeamPreview({ lineup, members, onSeek, asks = false }: Props) {
   const plan = usePlan(lineup, members)
   const { team, open, incoming, note, send } = lineup
   const known = members.flatMap(({ data }) => data ?? [])
@@ -83,10 +85,10 @@ export function TeamPreview({ lineup, members, onSeek }: Props) {
   const quiet = !plan && !leaving && !note && warnings.length === 0 && team.length === TEAM_SIZE
   return (
     <div className="roost-preview" data-planning={plan !== null} data-quiet={quiet} aria-live="polite" data-testid="team-preview">
-      {plan ? <PlanLine plan={plan} team={team} members={members} asking={incoming !== null} /> : leaving ? (
+      {plan ? <PlanLine plan={plan} team={team} members={members} asking={asks && incoming !== null} /> : leaving ? (
         <p className="roost-preview-head">
-          <span>Who takes the place of {leaving.data?.species.name ?? 'it'}?</span>
-          <button type="button" className="roost-preview-act" onClick={() => send({ type: 'remove', id: leaving.id })} data-testid="take-out">Take out</button>
+          <span>Pick somebody instead of <b>{leaving.data?.species.name ?? 'it'}</b>, or</span>
+          <button type="button" className="roost-preview-act" onClick={() => send({ type: 'remove', id: leaving.id })} data-testid="take-out">take it out</button>
         </p>
       ) : note ? <p className="roost-preview-note" data-testid="team-note"><Icon src={uiIcon('info')} /><span>{note}</span></p> : (
         <ul className="roost-preview-list" data-testid="team-warnings">

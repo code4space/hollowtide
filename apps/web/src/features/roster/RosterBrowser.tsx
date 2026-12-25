@@ -56,13 +56,14 @@ export function RosterBrowser({ renderTile, evolving = false, team }: Props) {
   const roster = useRosterList(wanted, order, team)
   // Null while nobody compares
   const [compared, setCompared] = useState<string[] | null>(null)
-  const { page } = wanted
-  const lastPage = useRef(page)
+  const asked = JSON.stringify([wanted, order])
+  const lastAsked = useRef(asked)
 
+  // Other Familiars are read from the first shelf on
   useEffect(() => {
-    if (lastPage.current !== page && (top.current?.getBoundingClientRect().top ?? 0) < 0) top.current?.scrollIntoView?.({ block: 'start' })
-    lastPage.current = page
-  }, [page])
+    if (lastAsked.current !== asked && (top.current?.getBoundingClientRect().top ?? 0) < 0) top.current?.scrollIntoView?.({ block: 'start' })
+    lastAsked.current = asked
+  }, [asked])
   useBack(compared && compared.length < 2 ? () => setCompared(null) : null)
 
   const change = (to: FilterChange) => update(to)

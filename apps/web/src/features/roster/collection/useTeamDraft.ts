@@ -3,6 +3,7 @@ import { useSaveLoadoutMutation } from '../../../api/endpoints'
 import { audio } from '../../../audio/AudioManager'
 import { toast } from '../../../ui/toast'
 import { useLineup } from '../team/useLineup'
+import { useSuggestion } from '../team/useSuggestion'
 import { useTeam } from '../team/useTeam'
 
 // The team on the boards, and the one being put together
@@ -10,6 +11,7 @@ export function useTeamDraft(loadout: readonly string[]) {
   const [editing, setEditing] = useState(false)
   const lineup = useLineup(loadout, editing)
   const members = useTeam(lineup.team)
+  const suggestion = useSuggestion(lineup.team, lineup.send)
   const [saveLoadout, saving] = useSaveLoadoutMutation()
 
   function leave() {
@@ -24,6 +26,6 @@ export function useTeamDraft(loadout: readonly string[]) {
     toast('Your team is set', { tone: 'good' })
     leave()
   }
-  return { lineup, members, editing, busy: saving.isLoading, error: editing ? saving.error : undefined, edit: () => setEditing(true), cancel: leave, save }
+  return { lineup, members, suggestion, editing, busy: saving.isLoading, error: editing ? saving.error : undefined, edit: () => setEditing(true), cancel: leave, save }
 }
 export type TeamDraft = ReturnType<typeof useTeamDraft>

@@ -55,6 +55,18 @@ describe('the page of a driftkin', () => {
     expect(screen.queryByTestId('evolve-5')).toBeNull()
   })
 
+  it('tells the facts of every ability and of the ultimate', async () => {
+    open('/collection/c1?page=abilities')
+    const ultimate = within(await screen.findByTestId('ultimate-card'))
+    expect(ultimate.getByText('Nova')).toBeTruthy()
+    const fact = ultimate.getByText('240% damage').closest('li')!
+    // Its picture may not be drawn yet
+    fireEvent.error(fact.querySelector('img')!)
+    expect(fact.querySelector('img')).toBeNull()
+    expect(fact.textContent).toBe('240% damage')
+    expect(screen.getAllByText('100% damage').length).toBe(ready.skills.length)
+  })
+
   it('raises an ability through the server', async () => {
     const calls = open('/collection/c1?page=abilities', { 'POST roster/c1/skill': () => ({ body: { ...ready, skills: ready.skills.map((skill) => ({ ...skill, rank: 2 })) } }) })
     await click('upgrade-skill-kindle')
@@ -151,6 +163,7 @@ describe('the collection', () => {
     } })
     await click('page-next')
     await waitFor(() => expect(seen.some((query) => query.includes('page=2'))).toBe(true))
+    await click('roster-filter')
     await click('roster-element-tide')
     await waitFor(() => expect(seen.at(-1)).toContain('element=tide'))
     expect(seen.at(-1)).toContain('page=1')

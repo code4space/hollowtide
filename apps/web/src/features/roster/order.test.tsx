@@ -50,8 +50,10 @@ describe('the chosen order', () => {
   it('is left alone by every filter, and leaves them alone', async () => {
     const { router, asked, lastOrder } = open('/collection')
     await choose('tier')
+    await click('roster-filter')
     await click('roster-element-tide')
     await click('roster-role-Tanker')
+    await click('filter-sheet-done')
     await waitFor(() => expect(asked.at(-1)?.get('role')).toBe('Tanker'))
     expect(lastOrder()).toEqual(['tier', 'down'])
     await click('roster-way')

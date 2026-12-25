@@ -67,15 +67,13 @@ export const UndoButton = ({ lineup: { undo, canUndo } }: { lineup: Lineup }) =>
 export function TeamDock({ lineup, members, onSeek, children, ref }: Props & { ref?: Ref<HTMLElement> }) {
   return (
     <section ref={ref ?? lineup.dock} className="pixel night roost-dock" aria-label="Your team at hand">
-      <TeamPreview lineup={lineup} members={members} onSeek={onSeek} />
-      <div className="roost-dock-row">
-        <ol className="roost-dock-places">
-          {Array.from({ length: TEAM_SIZE }, (_, index) => <Place key={index} index={index} member={members[index]} lineup={lineup} />)}
-        </ol>
-        <div className="roost-dock-acts">
-          <UndoButton lineup={lineup} />
-          {children}
-        </div>
+      <ol className="roost-dock-places">
+        {Array.from({ length: TEAM_SIZE }, (_, index) => <Place key={index} index={index} member={members[index]} lineup={lineup} />)}
+      </ol>
+      <TeamPreview lineup={lineup} members={members} onSeek={onSeek} asks />
+      <div className="roost-dock-acts">
+        <UndoButton lineup={lineup} />
+        {children}
       </div>
     </section>
   )

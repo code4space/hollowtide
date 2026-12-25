@@ -1,6 +1,7 @@
 import { audio } from '../../../audio/AudioManager'
 import { elementIcon, roleIcon, uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
+import { StirringMark } from '../evolution/StirringMark'
 import { activeFilters, CLEARED, type FilterChange, type FilterName, type RosterFilters } from '../useRosterParams'
 import { wordFor } from './filterWords'
 
@@ -12,11 +13,10 @@ interface Props {
   onChange: (change: FilterChange) => void
 }
 
-const ICONS: Record<FilterName, (filters: RosterFilters) => string> = {
+const ICONS: Record<Exclude<FilterName, 'ready'>, (filters: RosterFilters) => string> = {
   search: () => uiIcon('magnifier'),
   element: ({ element }) => elementIcon(element!),
   role: ({ role }) => roleIcon(role!),
-  ready: () => uiIcon('turn'),
   team: () => uiIcon('flag'),
 }
 
@@ -37,7 +37,7 @@ export function Chips({ filters, found, everyone, onChange }: Props) {
       <p className="pill roost-chips-count" role="status" data-testid="roster-count">{found !== undefined && countOf(found, everyone, active.length > 0)}</p>
       {active.map((name) => (
         <button key={name} type="button" className="roost-chip" aria-label={`Remove the filter ${wordFor(name, filters)}`} onClick={() => drop({ [name]: '' })} data-testid={`chip-${name}`}>
-          <Icon src={ICONS[name](filters)} />
+          {name === 'ready' ? <StirringMark state="ready" /> : <Icon src={ICONS[name](filters)} />}
           <span>{wordFor(name, filters)}</span>
           <Icon src={uiIcon('close')} size={16} />
         </button>

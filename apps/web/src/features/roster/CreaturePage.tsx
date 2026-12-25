@@ -85,7 +85,9 @@ export default function CreaturePage() {
   const creature = useGetCreatureQuery(id)
   const { shelf = '' } = shelfStateOf(useLocation().state)
   // The shelves were scrolled, this page starts at its top
-  useLayoutEffect(() => window.scrollTo?.({ top: 0, behavior: 'instant' }), [id])
+  useLayoutEffect(() => {
+    window.scrollTo?.({ top: 0, behavior: 'instant' })
+  }, [id])
 
   return (
     <Screen title={creature.data?.species.name ?? 'Familiar'} back={`/collection${shelf}`} backState={{ back: true }} testId="screen-creature" scene={null}>

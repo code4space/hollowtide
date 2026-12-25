@@ -11,9 +11,10 @@ const SHOWN = 12
 const Row = ({ creature, place, onPick }: { creature: CreatureView; place: number; onPick: () => void }) => (
   <button type="button" className="roost-finder-row" onClick={onPick} data-testid="finder-row">
     <img src={iconOf(creature.species.sprite)} alt="" draggable={false} />
+    {place > 0 && <i className="roost-finder-place"><span className="sr-only">Place </span>{place}<span className="sr-only"> in your team</span></i>}
     <span>
       <b>{creature.species.name}</b>
-      <small>Lv {creature.level}, power {creature.power}{place > 0 && `, place ${place} in your team`}</small>
+      <small>Lv {creature.level}, power {creature.power}</small>
     </span>
     <Icon src={roleIcon(creature.species.role)} label={creature.species.role} size={16} />
     {creature.species.elements.map((element) => <Icon key={element} src={elementIcon(element)} label={element} size={16} />)}

@@ -18,7 +18,8 @@ interface Props extends PicksProps {
   onCompare: () => void
 }
 
-const NARROW = '(max-width: 767px)'
+// Without room for a row of picks they open as a sheet
+const NARROW = '(max-width: 1099px)'
 
 function PicksSheet({ found, onClose, ...picks }: PicksProps & { found?: number; onClose: () => void }) {
   return (
@@ -46,6 +47,7 @@ export function Sieve({ order, onOrder, found, comparing, onCompare, ...picks }:
       <SearchField value={filters.search ?? ''} onChange={(search) => onChange({ search })} />
       {narrow ? (
         <Button tone="dark" className="roost-sieve-square" icon={uiIcon('filter')} aria-label={chosen ? `Filter, ${chosen} active` : 'Filter'} aria-haspopup="dialog" onClick={() => setOpen(true)} data-testid="roster-filter">
+          <span className="roost-sieve-word">Filter</span>
           {chosen > 0 && <span className="badge-count" aria-hidden>{chosen}</span>}
         </Button>
       ) : <Picks {...picks} />}

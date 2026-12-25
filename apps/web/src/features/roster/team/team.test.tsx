@@ -70,7 +70,8 @@ describe('choosing a team', () => {
     prepare()
     await screen.findByText(/No Tanker/)
     await pick(/^Dell/)
-    await waitFor(() => expect(preview()).toContain('Who makes room for Dell?'))
+    expect(await screen.findByText('Who makes room for Dell?')).toBeTruthy()
+    await waitFor(() => expect(preview()).toContain('Dell for Bay'))
     await click('berth-1')
     await waitFor(() => expect(placed().sort()).toEqual([['1', 'Ash'], ['2', 'Dell'], ['3', 'Cob']]))
     await click('team-undo')
@@ -125,7 +126,9 @@ describe('changing the team in the collection', () => {
 describe('looking for somebody', () => {
   it('shows only the team, in its order, and says how many', async () => {
     prepare('/collection')
+    await click('roster-filter')
     await click('roster-team')
+    await click('filter-sheet-done')
     await waitFor(() => expect(screen.getAllByTestId('creature-tile')).toHaveLength(3))
     expect(screen.getAllByTestId('creature-tile').map((link) => link.getAttribute('aria-label')!.split(',')[0])).toEqual(['Ash', 'Bay', 'Cob'])
     expect(screen.getByTestId('roster-count').textContent).toBe('3 of 5')

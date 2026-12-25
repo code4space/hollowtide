@@ -40,5 +40,6 @@ dialog.modal[data-testid='compare-sheet'] { width: min(980px, calc(100vw - 24px)
 .roost-finder-row:is(:hover, :focus-visible) { background: rgb(23 20 46 / 0.1); }
 .roost-finder-row img:first-child { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
 .roost-finder-row > span { flex: 1; min-width: 0; }
+.roost-finder-place { flex: none; min-width: 20px; padding: 3px 4px; background: #b8362a; box-shadow: 0 0 0 2px var(--c-ink); color: var(--c-white); font: 400 var(--pixel-xs) / 1 var(--font-pixel); text-align: center; }
 .roost-finder-row b { display: block; font: 400 var(--pixel-sm) / 1.2 var(--font-pixel); }
 .roost-finder-row small { font-size: var(--text-xs); }

@@ -39,7 +39,7 @@
 .roost-sieve-search input::-webkit-search-cancel-button { display: none; }
 .roost-sieve-search .key-hint { position: absolute; top: 0; right: 0; }
 .roost-sieve-wipe { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
-.roost-sieve-square { position: relative; width: 48px; padding-inline: 0; }
+.roost-sieve-square { position: relative; }
 .roost-sieve-compare .icon { content: url('/evolve/scales.png'); }
 .roost-sieve-compare[aria-pressed='true'] { color: var(--c-brass); }
 
@@ -50,7 +50,7 @@
 .roost-pick:is(:hover, :focus-visible) { background: var(--c-night-soft); }
 .roost-pick[aria-pressed='true'] { background: #4c4483; box-shadow: 0 0 0 var(--u) var(--c-ink), inset 0 calc(-1 * var(--u)) 0 var(--c-brass); }
 .roost-pick-wide { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); }
-.roost-pick .evo-mark { --u: 2px; }
+.roost-pick .evo-mark, .roost-chip .evo-mark { --u: 2px; }
 .roost-pick-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* In the sheet every pick says its name */
@@ -101,7 +101,7 @@
   .modal-body .roost-sieve.roost-sieve { top: auto; bottom: 0; }
   .roost-sieve-search { flex: 1 1 60px; }
   .roost-sieve-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .roost-sieve :is(.roost-sieve-compare, .roost-sort-menu .btn) { width: 46px; padding-inline: 0; }
+  .roost-sieve :is(.roost-sieve-square, .roost-sieve-compare, .roost-sort-menu .btn) { width: 46px; padding-inline: 0; }
   .roost-sort-list { top: auto; right: -50px; bottom: calc(100% + 3 * var(--u)); }
 }
 @media (min-width: 768px) {

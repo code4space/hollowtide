@@ -82,7 +82,7 @@
 .roost-loft-kin:is([aria-pressed='true'], [data-asked='true']) .roost-loft-name { color: var(--c-brass); }
 
 /* Follows the player to the lower edge */
-.roost-team-bar { position: sticky; z-index: var(--z-bar); bottom: calc(2 * var(--u) + env(safe-area-inset-bottom)); align-self: center; width: min(100%, 860px); }
+.roost-team-bar { position: sticky; z-index: var(--z-bar); bottom: calc(2 * var(--u) + env(safe-area-inset-bottom)); align-self: center; width: min(100%, 1120px); }
 
 /* Without room beside them the button moves below */
 @media (max-width: 1099px) {
