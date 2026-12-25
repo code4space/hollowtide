@@ -78,8 +78,8 @@ export async function playRings(page: Page, rings: readonly RingView[]) {
 
 const BAITS = ['pearl', 'shell', 'reed', 'moon']
 
-// The best bait there is and a good hand
-export async function throwUntilCaught(page: Page) {
+// The best bait there is and a good hand. Tells who joined
+export async function throwUntilCaught(page: Page): Promise<string> {
   const canOffer = (charm: string) => page.getByTestId(`bait-${charm}`).isEnabled({ timeout: 1000 }).catch(() => false)
   for (let offers = 0; offers < 20; offers++) {
     await gladeRests(page)
@@ -89,11 +89,12 @@ export async function throwUntilCaught(page: Page) {
     for (const charm of BAITS) {
       if (await canOffer(charm)) { await page.getByTestId(`bait-${charm}`).click(); break }
     }
-    const { rings } = ((await (await laid!).json()) as GachaState).encounter!.approach!
+    const { species, approach } = ((await (await laid!).json()) as GachaState).encounter!
+    const { rings } = approach!
     if (rings.length) await playRings(page, rings)
     const { caught } = (await (await answered!).json()) as OfferResult
     await expect(page.getByTestId('throw-result').and(page.locator(`[data-caught="${caught}"]`))).toBeVisible()
-    if (caught) return
+    if (caught) return species.name
   }
   throw new Error('Never caught it')
 }

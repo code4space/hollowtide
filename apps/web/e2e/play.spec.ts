@@ -152,7 +152,8 @@ test('opens a place of the team for a swap from the keyboard', async ({ page }) 
   await expect(page.getByTestId('pick-tile').first()).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page.getByText(/Who takes the place of/)).toBeHidden()
-  await expect(page.getByTestId('berth-0')).toBeFocused()
+  // A phone keeps the team in a dock while the roster is on screen
+  await expect(page.locator('[data-berth]:focus')).toHaveAttribute('aria-label', /, place 1/)
   await expect(page.getByTestId('screen-prepare')).toBeVisible()
 })
 

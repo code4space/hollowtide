@@ -9,11 +9,14 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(problems).toEqual([]))
 
 test('befriending fills the almanac, and the journal pays once', async ({ page }) => {
+  test.slow()
   await joinWithStarter(page)
   await page.goto('/encounter')
-  for (let caught = 0; caught < 5; caught++) {
+  // One of them may be the kind of the starter
+  const kinds = new Set<string>()
+  while (kinds.size < 5) {
     await searchGlade(page)
-    await throwUntilCaught(page)
+    kinds.add(await throwUntilCaught(page))
   }
 
   await page.goto('/almanac')
