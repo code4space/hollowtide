@@ -2,6 +2,8 @@
 
 Pillars: readable tactics, every catch is useful, always a next goal, no way to pay.
 
+Why battle, catching and rewards work the way they do now, with everything before and after, is told in [OVERHAUL.md](OVERHAUL.md).
+
 Everything in the game is original: creatures, people, places, music and names. [WORLD.md](WORLD.md) is the reference for story and tone.
 
 ## Battle
@@ -13,7 +15,9 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 - Speed decides the turn order each round. The order is shown, and some abilities change it.
 - Foes show their next move. Guard, Taunt, Hide, Fog Jar and moving first are answers to it. A Broken or sleeping foe shows none, and if it wakes early it acts without warning.
 - **Nobody falls before a first turn.** Until then a hit that would end them leaves 1 HP, and an anchor on the plate says so. The order of the first round must not decide the fight.
-- Items do not end the turn. Each creature carries two, once per battle.
+- **Captain commands** do not end the turn. They cost Resolve, which the whole team shares: 2 at the start, 1 more each round, up to 5. Each command has a cooldown, and only one is given per turn. A captain brings four of nine, chosen before the fight.
+- **Openings**: each family line has a skill that does more under one condition, such as against a chilled foe, or as the last one standing. Two skills in a row that fit each other make a **chain**.
+- **Helpers**: some abilities call somebody who stays three rounds and acts at the end of each.
 - **Pressure**: from round 8 on, every hit deals 12% more, and again each round. It ends standstills, on both sides alike.
 - Round 30 ends the fight in favour of the healthier side. A tie goes to the player. A Warden still standing wins, because outlasting it is not beating it.
 
@@ -21,7 +25,7 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 
 - **Elements**: ten, each strong against two (1.5x) and resisted by two (0.67x). Nobody is ever immune, so no team is locked out of a fight.
 - **Guard gauge**: weakness hits chip it. At zero the target is Broken, loses its next turn and takes 40% more damage.
-- **Momentum**: attacks, guarding, weakness hits, breaks, reactions, knockouts and a fallen teammate fill it. At 100 any creature can use its finisher. Some abilities feed or drain it.
+- **Momentum**: attacks, guarding, weakness hits, breaks, reactions, knockouts and a fallen teammate fill it. At 100 any creature can use its ultimate. Some abilities feed or drain it.
 - **Barrier** lasts until the owner's turn in the next round, so shielding a teammate who has yet to act still works.
 - **Statuses**: burn, poison, chill, shock, sleep. One at a time. Sleep cannot be chained.
 - **Conditions** last a few turns. Besides attack, defence and speed: Regrowth, Thorns, Evasion, Guarded, Mirror, Counter, Linked, five coats that mark or infect attackers, and against foes Marked, Seeded, Muffled, Withered and the Lit Fuse.
@@ -30,10 +34,11 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 
 | Part | Who has it |
 |---|---|
-| Role | Tanker, Combat or Support. Gives the passive, the finisher and two items |
+| Role | Tanker, Combat or Support. Gives the passive and a twist to every command |
 | Knack | One ability of the family line, from the first level |
 | Element ability | Shared by the element |
 | Signature | From level 5. The last form of a line adds something to it |
+| Ultimate | Every family line has its own, 57 in all, with its own scene and music |
 | Gift | One rule that is always on, such as "Hits 45% harder while it is the fastest on the field". Every line has its own, and some evolutions change it |
 
 45 gifts, each used by one line or one form. They all say when they work, so a player can build around them. All numbers of an ability grow 8% with each rank, durations and Guard do not.
@@ -188,19 +193,19 @@ Befriending 10, 25, 40, 55, 70 and all 90 pays once each. Only the last one need
 
 ## Encounters
 
-- Meet a driftkin, then choose a charm. It never flees.
-- Tier 6 or higher is guaranteed within 30 draws.
-- Each failed throw adds 5% to the next.
-- The odds screen reads the same table the server rolls.
-- Searching for five is five ordinary draws at once: same price each, same chances, same guarantee. All five stay until the next search, so nothing is lost by taking them together, and nothing is won either.
-- The glade remembers every visitor and what became of them.
-- Kinds that only join by their own story never step out of the reeds, not even in a party.
+- One guest at a time. A search costs one Search, or bait scattered on the sand, which also steers who comes.
+- Offer bait, then make the **approach**: rings close on the guest, and a touch in the glow brings it nearer. Each nature moves its rings in its own way, and rarer guests are quicker. Good hands are worth up to two and a half times the chance of idle ones.
+- A guest can say no four times up to tier 4, three times above. Each refusal makes it trust you 25% more. After the last one it leaves, and leaves dust and a **trail**: it may come back sooner, and then it knows you.
+- From the 15th search without a tier 6 or higher the chance of one climbs, and the 30th brings one for certain. Tiers 6, 7 and 8 first come to captains who have befriended 6, 14 and 24 kinds.
+- The odds screen reads the same table the server rolls, and before each offer the page shows the least and the best chance.
+- The shore remembers every visitor and what became of them.
+- Kinds that only join by their own story never step out of the reeds.
 
 The meeting may be as grand as it likes, but it never lies:
 
 - The spiral over the hollow climbs one colour for each tier and stops at the true one. It never hints at more than came, and a guaranteed guest skips the colours that were never possible.
 - Only the tier is told early. Element and name stay hidden until the guest steps out.
-- The beats before an answer follow the tier and the published chance, never the answer. A charm with 100% has none.
+- The beats before an answer follow the tier and the published chance, never the answer. Bait with 100% has none.
 - A refusal has no sad theme, no "almost" and no countdown. It shows the old chance and the better one.
 - Length follows rarity. Tier 1 takes about one second, tier 4 two, tier 6 five, tier 7 eight and tier 8 thirteen. Somebody met before takes about two thirds of that. Every arrival can be skipped, the rare ones in two taps.
 - A duplicate says exactly what it brought: a star up to the third, shards after that, and dust each time.
@@ -219,14 +224,14 @@ A Familiar that joined through a mission can fight there, but never be the wager
 The Hollowtide Archipelago: the tides have stopped and creatures drift between islands. Juno Sable, a chart maker, is the recurring rival. Five islands, 67 places, each island opening when the one before is finished.
 
 - An expedition walks a map of linked places: wild fights, a rival, an elite fight, events, camps, a hidden place and the Warden.
-- HP and used items carry over between fights. Camps restore both, and any camp reached is a starting point later.
+- HP carries over between fights, Resolve starts fresh in each. Camps restore HP, and any camp reached is a starting point later.
 - A loss or forfeit ends the expedition. Nothing earned is lost.
 - The first clear of a place pays once per player. Repeats pay a little dust, once per expedition.
 - Events show their odds before the choice. Finds can be rolled again on each expedition, and always sit behind a fight.
 - Hidden places are not sent to the browser until discovered.
 - Wild fights never outnumber the team, and are 20% weaker against one driftkin and 10% weaker against two. The rival, the elite and the Warden always bring three.
 - Nine places have their own weather, told before the fight.
-- Creatures on an expedition or a climb cannot evolve until it ends, because a new role would refill used items.
+- Creatures on an expedition or a climb cannot evolve until it ends, because the team was checked when it set out.
 - Arena battles stay open during an expedition.
 
 | Island | Levels | Travel rule | Warden and rule |
@@ -245,7 +250,7 @@ A finished island gets a new line on the sea chart. After Thalassar the harbour 
 
 Missions read counters the server keeps while you play. Every claim pays once.
 
-- **Story** (12) and **side** (13) missions, given by the people of the islands.
+- **Story** (16) and **side** (15) missions, given by the people of the islands.
 - **Daily**: three of ten a day, worth about two arena wins. **Weekly**: three of nine a week, worth about seven, always with one Moon Charm.
 - **Achievements**: 16 ladders in combat, exploration, collection and the Spire. The last step of a ladder can give a title, 15 in all, shown on your plate and the leaderboard.
 
@@ -255,7 +260,7 @@ An endless tower in weekly seasons. Everyone climbs the same floors that week, s
 
 - Three enemies per floor, an elite every 5th floor, an Echo of a Warden beast with its rule every 10th.
 - Nine themes (Family Dinner, The Sickroom, All Teeth and others) rotate, never twice in a row, and are named before you climb.
-- HP and items carry over. 12% HP comes back after a floor, all of it after a boss. The fainted stay down.
+- HP carries over. 12% HP comes back after a floor, all of it after a boss. The fainted stay down.
 - After each floor you choose one of three boons out of sixteen: care, might, or a bargain with a price.
 - Checkpoints every 5 floors. Starting high gives the boons and the round count of an average climb, so it is no shortcut on the board.
 - Milestones at 10, 20, 30, 50, 75 and 100. Ranking: highest floor, then fewest rounds, then who was first.
@@ -270,15 +275,15 @@ An endless tower in weekly seasons. Everyone climbs the same floors that week, s
 Live 3v3 against another player, with the same rules as every other battle.
 
 - **Everyone is equal.** All driftkin fight at level 50, skill rank 1, one star, plain temperament, and every species is scaled to the same total strength. Forms that can still evolve usually get 4% more, because their signatures are simpler. Thirteen of them get their own measured amount, from 4% less (Gustray) to 15% more (Lampincer), so that every form is worth picking. Levels, stars and rarity give nothing. The choice of three, and the turns, decide.
-- **What you see of the other side**: health, guard, conditions, element, role and the skills already used. Items, unused skills and the next move stay hidden.
-- **Clock**: 45 seconds a turn. After an item at least 20 seconds remain. When time runs out the driftkin defends, and three missed turns in a row lose the duel.
+- **What you see of the other side**: health, guard, conditions, element, role and the skills already used. Unused skills, chosen commands and the next move stay hidden.
+- **Clock**: 45 seconds a turn. After a command at least 20 seconds remain. When time runs out the driftkin defends, and three missed turns in a row lose the duel.
 - **Round 15** ends it in favour of the healthier side. Speed ties go to each side in turn, round by round.
 - **Lost connection**: 60 seconds to return to the exact same battle, while the turn clock runs on. After that the other player wins. If both are gone, the duel counts for nobody.
 - **Ranked** pairs players by rating (from 1000, Elo with steps of up to 32). The accepted gap starts at 100 and grows by 10 a second. Players who already met today are only paired again after 30 seconds of waiting.
 - **Friendly** duels start with a six-letter code or a call to a friend. They move no rating and pay nothing.
 - **Friends** are added by name and have to accept. Friends see each other's rating, level and whether they are here.
 
-Prizes: a win pays 2 draws, 2 Shell Charms, a Pearl Charm and 20 dust. A loss that was fought to the end pays a Reed Charm and 5 dust.
+Prizes: a win pays a Search, 2 Shell and 25 dust. A loss that was fought to the end pays a Reed and 8 dust.
 
 **Why trading wins does not pay.** Only the first ranked duel between two players each day moves rating and pays. A player is paid for five duels a day at most, and nothing is paid before round 3 or to someone who quits. Duels give no experience and count for no mission.
 
@@ -374,4 +379,4 @@ Every signature and family ability is worth using (`npm run sim -- abilities 100
 
 ## Not built yet
 
-Held items, seasonal track, a duel leaderboard.
+A seasonal track, a duel leaderboard.

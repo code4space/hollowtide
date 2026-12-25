@@ -28,7 +28,7 @@ src/http        errors and middleware
 
 **Islands are data.** A place, its story, foes, odds and rewards sit in `src/content/islands`. A new island is a new file, and tests check that its links, odds and exits are valid. Boss rules are code, because each one changes how the engine plays.
 
-**An expedition is one row.** `expeditions` holds the position, team health and used items, with one active row per player enforced by the database. `island_progress` holds what stays: cleared places, discovered places and completion. A battle links to its expedition, and both settle in the same transaction.
+**An expedition is one row.** `expeditions` holds the position and team health, with one active row per player enforced by the database. `island_progress` holds what stays: cleared places, discovered places and completion. A battle links to its expedition, and both settle in the same transaction.
 
 **Responses list their fields.** The battle view once spread the stored row, which sent the luck state and enemy internals to the browser. A test now compares the response with the contract.
 
@@ -74,7 +74,7 @@ src/http        errors and middleware
 
 **A duel lives in the database, its timers in memory.** Every step is saved with a `version` before anyone hears of it. `src/modules/duel/room.ts` holds the turn clocks, absences and the queue. On start it loads the open duels again, gives everyone 60 seconds to return, and goes on. The queue is lost in a restart, and players search again.
 
-**Each player gets their own view.** `battleView` hides the items, the finisher and the unused skills of an opponent who is a person. Seeds never leave the server, and luck is drawn again before each action. A test searches everything both players received for secrets.
+**Each player gets their own view.** `battleView` hides the commands, the ultimate and the unused skills of an opponent who is a person. Seeds never leave the server, and luck is drawn again before each action. A test searches everything both players received for secrets.
 
 **The clock is the server's.** Durations are sent as milliseconds left, so a wrong clock on a phone changes nothing. A late timer checks the deadline again under the row lock, so it can never take a turn that was already played.
 
@@ -108,9 +108,15 @@ src/http        errors and middleware
 
 **The guide is data on the server and a layer on the page.** The server says which step a player is on and what is open. `features/guide` shows it over whatever screen is there, points at anything marked with `data-guide`, and keeps quiet while a scene calls `useHush`. A page that asks for something still closed gets a 403, and the browser tests fail when that happens.
 
-**Music is code.** `src/audio` holds thirteen tracks as notes and instruments. A worker renders them on the player's device, so the soundtrack, every effect and every voice together cost 43 KB to download. Music, effects and surroundings have separate volumes.
+**A battle is played back, never guessed.** The server returns events. `features/battle` turns them into moments with a length, and each moment moves four things: a body (`stage/staging.ts`), a picture (`fx/show`), a sound (`score.ts`) and the numbers. A skill has a sketch, an ultimate a scene. Both are functions of the time since they began, drawn on one canvas in whole pixels, so speed, skipping and tests need nothing special. `tools/theatre` plays any of them on the real stage without a server.
 
-**A voice is a description.** `src/audio/voices` gives each creature a throat: a wave, a pitch, a contour such as a croak or a chirp, syllables and grit. Eight calls are sung from it through a coarse sample rate, and every family has a second voice for a close friend. They are rendered when a creature appears and kept in a small cache. A test compares the finished sound of all 95 and fails when two are too alike. At most five voices sound at once and only one of them idles, and leaving a scene ends them all.
+**A rehearsal is a real fight nobody keeps.** `GET /roster/:id/rehearsal?skill=` lets the engine play one move against a dummy team and returns its events. The page of a Familiar shows them on the battle stage, so what is shown can never differ from what is played.
+
+**An approach is drawn, judged and rolled on the server.** The rings are stored with the encounter when the bait is taken. The browser draws them and sends the times it was touched. A repeated answer returns the first result.
+
+**Music is code.** `src/audio` holds thirteen tracks as notes and instruments. A worker renders them on the player's device, so the soundtrack, every effect and every voice together cost 67 KB to download. Music, effects and surroundings have separate volumes.
+
+**A voice is a description.** `src/audio/voices` gives each creature a throat: a wave, a pitch, a contour such as a croak or a chirp, syllables and grit. Nine calls are sung from it through a coarse sample rate, and every family has a second voice for a close friend. They are rendered when a creature appears and kept in a small cache. A test compares the finished sound of all 95 and fails when two are too alike. At most five voices sound at once and only one of them idles, and leaving a scene ends them all.
 
 **Places have air.** `useAmbience` plays the loop of a place with the tide of the day on top, on its own volume, and fades it out when the screen closes.
 

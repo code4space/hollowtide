@@ -28,6 +28,7 @@ The brief behind `feature/gameplay-overhaul`: what was wrong, what replaces it, 
 
 - Each family has its own `ultimate` in its kit, beside `knack` and `signature`: 57 in all, each with its own name, mechanics, staging and sound.
 - They still cost the full Momentum bar of the team, so the question is whose moment it is.
+- Every rank of a skill makes the ultimate 3% stronger, so training the rest of the kit is never wasted.
 - The server sends `facts` for every skill, ultimate and command: short lines with an icon, built from the effects themselves, so a text can never disagree with the rules.
 
 ### Chain
@@ -37,7 +38,7 @@ The brief behind `feature/gameplay-overhaul`: what was wrong, what replaces it, 
 
 ### Element skills by role
 
-The skill of each element keeps its name and its status, because reactions depend on it. The role adds a twist: Tanker raises a small barrier with it, Support heals the weakest teammate a little, Combat hits harder.
+The skill of each element keeps its name and its status, because reactions depend on it. The role adds a twist: Tanker raises a small barrier with it, Support heals the weakest teammate a little, Combat has 15% more critical chance.
 
 ### Summons
 
@@ -45,11 +46,11 @@ Some moves call a temporary helper. It acts at the start of every round for a fe
 
 | Id | Called by | Each round |
 |---|---|---|
-| `swarm` | Filabee's ultimate | Three small shocking stings on random foes, and 4 Momentum |
-| `shade` | Hollowulf's ultimate | Strikes the weakest foe |
+| `swarm` | Filabee's ultimate | Three stings of 26% on random foes, and 4 Momentum |
+| `shade` | Hollowulf's ultimate | Strikes a random foe for 70% |
 | `snowman` | Glasshush's ultimate | Shields the weakest teammate |
-| `smallSun` | Halcyora's signature | Heals the team a little |
-| `pinwheel` | Fizzard's signature line | Burns one random foe |
+| `smallSun` | Halcyora's signature | Heals the team by 5% |
+| `pinwheel` | Fizzard's signature | A 35% spark at a random foe, and a 35% chance to burn each |
 
 ### Captain
 
@@ -61,7 +62,7 @@ Items are gone. The player is the captain, gives **commands**, and pays with **R
 
 | Command | Cost | Rest | Does | Learned from |
 |---|---|---|---|---|
-| Press the Attack | 2 | 3 | Team deals 25% more until the one acting now acts again | start |
+| Press the Attack | 2 | 3 | The whole team hits 25% harder, for one turn each | start |
 | Hold the Line | 2 | 3 | Team takes 35% less until the one acting now acts again | start |
 | Catch Your Breath | 2 | 3 | A teammate restores 25% HP and is cured | start |
 | Find the Gap | 2 | 2 | The next hit of whoever acts counts as a weakness hit, whatever its element | start |
@@ -75,17 +76,22 @@ Why not simply better items: items belonged to a creature, so they competed with
 
 ### Staging
 
+Everything below is code in `apps/web/src/features/battle`: `ultimateBeats.ts` turns the events of the server into moments, `fx/show` draws them.
+
 - **Camera.** The stage gets a real camera: it can frame one Familiar, a side or everybody, push in, hold and shake. Ultimates, breaks, the last blow and a defeat use it. A plain attack never does.
-- **Ultimate, 1.6 to 2.6 seconds at normal speed:** call (the Familiar's own voice, light goes down, name and one line) → windup (its own) → strike (its own, hit by hit on real damage events) → aftermath (what changed, in words and icons). Speed settings and skip apply. Reduced motion shows name, facts and results without the travel.
-- **Defeat, by what the body is made of,** never one puff for all. Survivors react by nature. A line says who fell and what the team lost with it. The last blow of a battle gets its own beat.
-- **Feedback.** Damage numbers by weight, a word and a shape for weak and resisted (never colour alone), buffs rise and debuffs sink with their icon, whose turn begins is announced on the stage, a Chain counts up beside the target.
+- **Ultimate, 2.4 to 4.3 seconds with all its results at normal speed:** call (the Familiar's own voice, light goes down, name and what it does) → windup (its own) → strike (its own, hit by hit on real damage events) → aftermath (what changed, in words and icons). Speed settings and skip apply. Reduced motion shows name, facts and results without the travel. Scenes live in `fx/show/scenes`, one for each of the 57, with 61 sculpted props. Each has its own music, and the blows fall on the beat of it (`score.ts`).
+- **Skills** have a short picture that says what they do (`fx/show/sketches`), over within 1.1 seconds. Commands have one too, and it comes from the corner of the captain.
+- **Helpers** stand on the stage beside whoever called them, leap at whom they hit, and leave with a word.
+- **The end** is a moment of its own: the word rises, the tide takes the stage, and the result comes out of it.
+- **Defeat, by what the body is made of,** fourteen kinds in `stage/defeat`, never one puff for all. Survivors react by nature. A line says who fell and what the team lost with it. The last blow of a battle gets its own beat.
+- **Feedback.** Damage numbers by weight, a word and a shape for weak and resisted (never colour alone, also below a critical hit), numbers appear where the body stands at that moment, buffs rise and debuffs sink with their icon, whose turn begins is announced on the stage, a Chain counts up beside the target.
 
 ## 2. Catching
 
 ### Search
 
 - One search calls one guest. The five at once are gone. Guests of an old party that still wait keep coming one by one, none is lost.
-- Out of searches? **Scatter bait** instead: 4 Reed calls anyone, 3 Shell makes tier 3 to 5 twice as likely, 3 Pearl makes tier 5 and up twice as likely. So spare bait is always worth something.
+- At any time you can **scatter bait** instead of spending a search: 4 Reed calls anyone, 3 Shell makes tier 3 to 5 twice as likely, 3 Pearl makes tier 5 and up twice as likely. So spare bait is always worth something.
 - **Tide of the day:** two elements are twice as likely, and change at midnight UTC.
 - Rare guests come with standing: tier 6 from 6 kinds befriended, tier 7 from 14, tier 8 from 24. The screen says what opens next.
 
@@ -109,7 +115,7 @@ Rare means tier 6 and up. The guarantee stays at 30 searches, and from the 15th 
 3. How the rings move depends on the nature of the guest: a sleepy one is slow and long, a shy one lingers, a playful one rushes, a mischievous one sends decoys.
 4. The chance climbs on screen with every ring, and then the guest decides.
 
-The server draws the rings, keeps them with the encounter, judges the touches, and rolls. The browser only reports when it was touched. Leaving in the middle keeps the bait: the same approach waits.
+The server draws the rings, keeps them with the encounter, judges the touches, and rolls. The browser only reports when it was touched. Leaving in the middle keeps the bait: the same approach waits. The server does not compare the touches with the clock on the wall, so a changed browser could report perfect ones. That stays a known limit while catching is not competitive: the best it can give is what good hands give, at most 95%.
 
 `chance = base × bait × approach × trust × standing × company`, at most 95%.
 
@@ -124,14 +130,27 @@ The server draws the rings, keeps them with the encounter, judges the touches, a
 | 7 | 12 / 18 / 24 | 10% | 3 |
 | 8 | 8 / 12 / 16 | 8% | 3 |
 
-- **Bait:** Reed ×1. Shell ×1.25 and wider rings. Pearl ×1.6, and a miss does not count against you. Moon always succeeds.
+- **Bait:** Reed ×1. Shell ×1.25 and wider rings. Pearl ×1.6, and a miss still counts as Good. Moon always succeeds, without rings.
 - **Approach:** from ×1 for all missed to ×2.5 for all Perfect.
 - **Trust:** each refusal adds 25% of the base for the next attempt.
 - **Standing:** 1% for each kind befriended, up to 25%.
 - **Company:** 10% when the lead Familiar shares an element with the guest.
 - **Newcomer's luck:** never below 60% until three Familiars have joined.
-- **It got away** after the last attempt, but not for nothing: it leaves a trail. One search in four follows a trail while there is one, and that guest arrives trusting you as if refused twice. Every escape also leaves 10 dust.
+- **It got away** after the last attempt, but not for nothing: it leaves a trail. One search in four follows a trail while there is one, and that guest arrives trusting you as if refused twice, with all its attempts left. Every escape also leaves 10 dust.
 - **Known faces:** for a kind already befriended the lead Familiar can make the approach. It counts as Good throughout, so nobody has to play for a duplicate.
+
+What a guest costs now, with 10 kinds befriended and no help from the lead. "Good hands" means a mix of Good and Perfect.
+
+| Tier | First try, all missed | First try, good hands, Reed | First try, all Perfect, Reed | Joins in the end, good hands, Reed | Baits for it |
+|---|---|---|---|---|---|
+| 1 | 35% | 67% | 88% | 100% | 1.4 |
+| 2 | 33% | 63% | 83% | 100% | 1.5 |
+| 3 | 28% | 52% | 69% | 100% | 1.7 |
+| 4 | 22% | 42% | 55% | 97% | 2.0 |
+| 5 | 18% | 33% | 44% | 81% | 2.1 |
+| 6 | 13% | 25% | 33% | 68% | 2.3 |
+| 7 | 11% | 21% | 28% | 60% | 2.4 |
+| 8 | 9% | 17% | 22% | 51% | 2.5 |
 
 ### Bait economy
 
@@ -144,7 +163,8 @@ The table of all sources before and after is at the end of this file.
 - Order is a preference, not an address: remembered on the device, shared by the collection and the screen before a battle, never touched by a filter. New: Element, and a direction.
 - Tiles show role, power and place in the team. Selected ones carry their number.
 - Compare two side by side: stats, elements, all abilities.
-- The team panel shows roles, weaknesses, reactions, bonuses, and the four commands.
+- The team panel shows roles, weaknesses, reactions, bonuses, and the four commands. It warns about gaps and can suggest a team.
+- **Watch:** the page of a Familiar plays any of its moves on a real stage. The server rehearses it (`GET /roster/:id/rehearsal?skill=`), so the numbers are its own.
 
 ## 4. Practice
 
@@ -172,3 +192,47 @@ Menu icons live: each has one idle of its own, wakes on hover, gives way on pres
 - `move` events carry the `id` of the ability, so the stage never has to guess from a name.
 - Old saved battles must open: new state fields are optional, unknown planned actions are chosen again.
 - Items in saved expeditions and tower runs are ignored.
+
+## Every source of searches and bait, before and after
+
+Dust and shards are left out, they hardly changed. Goals that rotate are shown as the mean of one goal.
+
+| Source | Before | After |
+|---|---|---|
+| Start of the game | 10 Search, 8 Reed, 6 Shell, 4 Pearl, 1 Moon | 8 Search, 12 Reed, 4 Shell, 1 Pearl, 1 Moon |
+| Arena won | 2 Search, 3 Reed, 2 Shell, 1 Pearl | 2 Search, 3 Reed, 1 Shell |
+| High Stakes won | 4 Search, 2 Reed, 3 Shell, 2 Pearl | 3 Search, 2 Reed, 3 Shell, 1 Pearl |
+| Fight lost | 1 Reed | 1 Reed |
+| Captain level | 2 Search, 2 Shell | 1 Search, 2 Shell |
+| Duel won | 2 Search, 2 Shell, 1 Pearl | 1 Search, 2 Shell |
+| Duel lost | 1 Reed | 1 Reed |
+| Easy daily goal, mean | 1.3 Search, 1.3 Reed, 0.7 Shell | 0.7 Search, 2.7 Reed |
+| Daily goal, mean | 1.6 Search, 0.7 Shell, 0.2 Pearl | 1.2 Search, 1 Reed, 1 Shell |
+| Big weekly goal, mean | 4.3 Search, 1 Shell, 1.3 Pearl, 1 Moon | 4.3 Search, 2.7 Reed, 4.3 Shell, 0.3 Pearl, 1 Moon |
+| Weekly goal, mean | 2.8 Search, 1.5 Reed, 1.6 Shell, 1 Pearl | 2.8 Search, 2.1 Reed, 2.5 Shell, 0.4 Pearl |
+| Story chapters, all 16 | 59 Search, 10 Reed, 35 Shell, 49 Pearl | 59 Search, 18 Reed, 69 Shell, 22 Pearl |
+| Side requests, all 15 | 28 Search, 8 Reed, 24 Shell, 16 Pearl | 31 Search, 9 Reed, 35 Shell, 7 Pearl |
+| Ladders, all 69 | 124 Search, 40 Reed, 113 Shell, 119 Pearl, 6 Moon | 165 Search, 54 Reed, 151 Shell, 41 Pearl, 6 Moon |
+| Drybell Cay, first visit | 14 Search, 7 Reed, 7 Shell, 7 Pearl, 1 Moon | 13 Search, 11 Reed, 17 Shell, 4 Pearl, 1 Moon |
+| Lanternmire, first visit | 15 Search, 13 Shell, 8 Pearl, 1 Moon | 14 Search, 6 Reed, 21 Shell, 4 Pearl, 1 Moon |
+| Kiln Atoll, first visit | 16 Search, 13 Shell, 10 Pearl, 1 Moon | 15 Search, 6 Reed, 24 Shell, 5 Pearl, 1 Moon |
+| The Vane Stacks, first visit | 16 Search, 13 Shell, 14 Pearl, 1 Moon | 16 Search, 6 Reed, 23 Shell, 7 Pearl, 1 Moon |
+| The Standing Sea, first visit | 18 Search, 12 Shell, 15 Pearl, 2 Moon | 14 Search, 6 Reed, 30 Shell, 8 Pearl, 2 Moon |
+| Tower floor, normal, first time | 1 Search, 1 Shell | 1 Search, 2 Reed |
+| Tower floor, normal, each week | 1 Reed | 1 Reed |
+| Tower floor, elite, first time | 2 Search, 2 Shell, 1 Pearl | 2 Search, 3 Shell |
+| Tower floor, elite, each week | 3 Search, 3 Shell, 1 Pearl | 2 Search, 3 Shell |
+| Tower floor, boss, first time | 4 Search, 3 Pearl | 3 Search, 4 Shell, 1 Pearl |
+| Tower floor, boss, each week | 4 Search, 4 Shell, 2 Pearl | 3 Search, 4 Shell, 1 Pearl |
+| Tower milestones, all | 88 Search, 10 Moon | 56 Search, 66 Shell, 13 Pearl, 10 Moon |
+| Almanac milestones, all | 49 Search, 4 Shell, 31 Pearl, 6 Moon | 44 Search, 4 Reed, 43 Shell, 23 Pearl, 6 Moon |
+
+Moon charms from High Stakes fell from 15% to 8% for each win.
+
+## Tools
+
+| Tool | What it is for |
+|---|---|
+| `apps/web/tools/theatre` | Plays any move, defeat, command, helper or ending on the real stage. `shoot.ts` makes contact sheets of it in slow motion |
+| `npm run sim -w apps/api` | Fights by the thousand: arena, growth, teams, species, islands, newcomers, duels |
+| `npm run bots -w apps/api` | Whole players from the first day on, through the real API |
