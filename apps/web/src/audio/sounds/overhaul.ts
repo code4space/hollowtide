@@ -9,7 +9,7 @@ type Name = (typeof INTERFACE | typeof CAPTAIN | typeof SHORE | typeof DEFEATS)[
 const link = (notes: string): Recipe => ({ gain: -8, room: 0.15, make: (next) => run(next, marimba(0.5), notes, 0.05, 0.1, 0.35) })
 
 export const overhaul: Record<Name, Recipe> = {
-  hover: { gain: -17, make: (next) => run(next, wood(), 'd6', 0, 0, 0.05) },
+  hover: { gain: -12, make: (next) => run(next, wood(), 'd6', 0, 0, 0.05) },
   press: { gain: -13, make: (next) => layers(0.12, [run(next, wood(), 'g5', 0, 0, 0.08)], [thud(160, 90, 0.08), 0.5]) },
   open: { gain: -13, make: (next) => layers(0.24, [hiss(next, 'band', path([0, 800], [0.2, 2600]), 0.22, { attack: 0.08 })], [run(next, wood(), 'a5', 0, 0, 0.08), 0.5, 0.14]) },
   shut: { gain: -14, make: (next) => layers(0.2, [hiss(next, 'band', path([0, 2400], [0.18, 700]), 0.18)], [thud(140, 80, 0.08), 0.6, 0.1]) },

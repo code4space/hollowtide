@@ -1,11 +1,11 @@
 import type { SkillEffect } from '../../src/content/effects.js';
 import type { KitId } from '../../src/content/roster.js';
 import { ROSTER } from '../../src/content/roster.js';
-import { skillsFor } from '../../src/content/skills.js';
+import { skillsFor, ultimateOf } from '../../src/content/skills.js';
 import { speciesNamed, type Species } from '../../src/content/species.js';
-import type { BattleAction, BattleEvent, WeatherId } from '@hollowtide/contracts';
+import type { BattleAction, BattleEvent, CommandId, WeatherId } from '@hollowtide/contracts';
 import type { BossRuleId } from '../../src/content/bosses.js';
-import { applyAction, createBattle } from '../../src/engine/battle.js';
+import { applyAction, createBattle, type HeadStart } from '../../src/engine/battle.js';
 import { activeUnit } from '../../src/engine/rules.js';
 import { unitSetup } from '../../src/engine/setup.js';
 import type { BattleState, Grade, Unit, UnitSetup } from '../../src/engine/types.js';
@@ -23,10 +23,10 @@ export function fighter(species: Species | string, { spd = 100, ...over }: Over 
 // No element helps or hurts, no trait gets in the way
 export const dummy = (spd = 1, over: Partial<UnitSetup> = {}): UnitSetup => fighter('Slagmaw', { spd, elements: ['gale'], role: 'Combat', name: 'Dummy', ...over });
 
-interface Terms { seed?: number; ai?: Grade | null; weather?: WeatherId; boss?: BossRuleId; fresh?: boolean }
+interface Terms { seed?: number; ai?: Grade | null; weather?: WeatherId; boss?: BossRuleId; fresh?: boolean; commands?: [CommandId[] | null, CommandId[] | null]; ahead?: HeadStart; roundLimit?: number }
 // Past the first turn, where everybody is Anchored, unless told otherwise
-export function begin(mine: UnitSetup[], theirs: UnitSetup[], { seed = 11, ai = null, weather, boss, fresh = false }: Terms = {}) {
-  const start = createBattle({ seed, teams: [mine, theirs], ai: [null, ai], weather, boss });
+export function begin(mine: UnitSetup[], theirs: UnitSetup[], { seed = 11, ai = null, fresh = false, ...terms }: Terms = {}) {
+  const start = createBattle({ seed, teams: [mine, theirs], ai: [null, ai], ...terms });
   if (!fresh) for (const each of start.state.units) each.anchored = false;
   return start;
 }
@@ -37,11 +37,17 @@ export const act = (state: BattleState, action: BattleAction) => applyAction(sta
 export const defend: BattleAction = { type: 'defend' };
 export const attack = (target = 'b0'): BattleAction => ({ type: 'attack', target });
 export const cast = (skillId: string, target = 'b0'): BattleAction => ({ type: 'skill', skillId, target });
+export const unleash = (target = 'b0'): BattleAction => ({ type: 'ultimate', target });
+export const say = (commandId: CommandId, target?: string): BattleAction => ({ type: 'command', commandId, target });
 export const slotOf = (species: Species, slot: 0 | 1 | 2) => skillsFor(species)[slot];
 // The number a test needs, read from the ability itself
 type EffectOf<K extends SkillEffect['kind']> = Extract<SkillEffect, { kind: K }>;
 export function effectOf<K extends SkillEffect['kind']>(kit: KitId, slot: 0 | 1 | 2, kind: K): EffectOf<K> {
   return skillsFor(lastOf(kit))[slot].effects.find((effect): effect is EffectOf<K> => effect.kind === kind)!;
+}
+
+export function ultimateEffect<K extends SkillEffect['kind']>(kit: KitId, kind: K): EffectOf<K> {
+  return ultimateOf({ kit }).effects.find((effect): effect is EffectOf<K> => effect.kind === kind)!;
 }
 
 // Everybody else defends until this unit is up
