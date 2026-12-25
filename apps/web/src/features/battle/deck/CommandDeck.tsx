@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { BattleView } from '@hollowtide/contracts'
 import { ActionCard } from './ActionCard'
 import { ActorPanel } from './ActorPanel'
@@ -6,11 +6,12 @@ import { CallTile } from './CallTile'
 import { CAPTAIN_CARD } from './calls'
 import { CaptainBoard } from './CaptainBoard'
 import { CaptainButton } from './CaptainButton'
-import { isReady, type Card } from './cards'
+import { isReady } from './cards'
 import { DeckLine } from './DeckLine'
 import { FallenPicker } from './FallenPicker'
 import { UltimateCard } from './UltimateCard'
-import type { Deck, Press } from './useDeck'
+import type { Deck } from './useDeck'
+import { usePresses } from './usePresses'
 import './deck.css'
 import './card.css'
 import './captain.css'
@@ -28,19 +29,7 @@ interface Props {
 export function CommandDeck({ battle, deck, playing, message, waiting, status, onSkip }: Props) {
   const { live, actor, cards, calls, state, spread, calling, lying } = deck
   const captain = calls.length ? battle.captain : null
-  const pointer = useRef<{ down: boolean; type: string }>({ down: false, type: 'mouse' })
-  const howOf = (detail: number): Press => (detail > 0 && pointer.current.type !== 'mouse' ? 'touch' : 'click')
-
-  const propsOf = (card: Card) => ({
-    card, live, on: live && !deck.looking && state.card === card.id, armed: state.armed && state.card === card.id,
-    onPress: ({ detail }: { detail: number }) => {
-      pointer.current.down = false
-      deck.choose(card.id, howOf(detail))
-    },
-    // A press must not first undo the aiming
-    onPoint: () => state.step === 'cards' && !state.armed && !pointer.current.down && deck.point(card.id),
-    onPointerDown: ({ pointerType }: { pointerType: string }) => { pointer.current = { down: true, type: pointerType } },
-  })
+  const { propsOf, release } = usePresses(deck)
 
   const board = captain && (
     <CaptainBoard captain={captain} spend={calling && isReady(deck.card) ? deck.card.call!.cost : 0}>
@@ -65,8 +54,8 @@ export function CommandDeck({ battle, deck, playing, message, waiting, status, o
       data-step={state.step}
       data-spread={Boolean(spread && captain)}
       aria-label="Commands"
-      onPointerUp={() => { pointer.current.down = false }}
-      onPointerCancel={() => { pointer.current.down = false }}
+      onPointerUp={release}
+      onPointerCancel={release}
       onClick={() => playing && onSkip?.()}
     >
       <DeckLine battle={battle} deck={deck} playing={playing} message={message} waiting={waiting} status={status} onSkip={onSkip} />

@@ -22,7 +22,8 @@
 .command-card-price { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); font-size: var(--text-xs); font-weight: 800; color: var(--c-muted); }
 .command-card-check { position: absolute; top: 6px; right: 6px; }
 .command-card[data-incoming='true'] { background-color: #ffd98a; }
-.command-card[aria-disabled] { cursor: default; opacity: 0.78; }
+.command-card[aria-disabled] { cursor: default; }
+.command-card[aria-disabled] > :first-child, .command-card[aria-disabled] .command-card-price, .command-card[aria-disabled] .facts { opacity: 0.75; }
 .command-card-lesson { font-size: var(--text-xs); font-weight: 800; color: var(--c-coral); }
 
 @media (max-width: 599px) {

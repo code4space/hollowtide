@@ -2,7 +2,8 @@
 .resolve i { flex: none; width: 12px; height: 14px; background: url('/icons/captain/resolveOut.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 .resolve i[data-lit='true'] { background-image: url('/icons/captain/resolve.png'); }
 .resolve[data-rival='true'] i[data-lit='true'] { background-image: url('/icons/captain/resolveRival.png'); }
-.resolve i[data-spend] { animation: lamp-spend 640ms steps(1) infinite; }
+/* The line stays when nothing may blink */
+.resolve i[data-spend] { box-shadow: 0 3px 0 -1px #fff0b8; animation: lamp-spend 640ms steps(1) infinite; }
 .resolve i[data-new] { animation: lamp-new 360ms steps(4); }
 @keyframes lamp-spend { 50% { background-image: url('/icons/captain/resolveOut.png'); } }
 @keyframes lamp-new { from { transform: translateY(-8px) scale(1.5); opacity: 0; } 60% { transform: translateY(0) scale(1.5); opacity: 1; } }

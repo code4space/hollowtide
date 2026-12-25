@@ -28,7 +28,3 @@
 .facts[data-size='small'] .fact { gap: 5px; }
 .facts[data-size='small'] .fact-mark { width: 16px; height: 16px; background: none; box-shadow: none; }
 .facts[data-layout='line'] { display: flex; flex-wrap: wrap; gap: 2px var(--space-3); }
-
-@media (min-width: 2200px) and (min-height: 1100px) {
-  .battle .fact-mark, .battle .fact-mark img { width: 32px; height: 32px; }
-}
