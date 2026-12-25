@@ -79,6 +79,8 @@ test('filters leave the order alone, and the way back leads to the same shelf', 
   if (inSheet) await page.getByTestId('filter-sheet-done').click()
   await expect(page.getByTestId('chip-role')).toBeVisible()
   await expect(page.getByTestId('roster-count')).toHaveText(/^\d+ of \d+$/)
+  // The old shelves stay until the new ones are here
+  await expect(page.getByTestId('roster-grid')).toHaveAttribute('aria-busy', 'false')
   const shown = await names(page, 'creature-tile')
   expect(shown).toEqual([...shown].sort((a, b) => b.localeCompare(a)))
 
@@ -124,7 +126,7 @@ test('a team is changed by taps, taken back and suggested', async ({ page, isMob
   const chosen = await page.getByTestId(/^berth-\d$/).evaluateAll((spots) => spots.map((spot) => spot.getAttribute('aria-label')!.split(',')[0]!))
   await openShelves(page, '/collection?team=1')
   await expect.poll(async () => (await names(page, 'creature-tile')).sort()).toEqual(chosen.sort())
-  expect((await team(page)).split(' ').sort()).toEqual(['1', '2', '3'])
+  expect(await team(page)).toBe('1 2 3')
 })
 
 test('a mouse may drag, and keys do it all', async ({ page, isMobile }) => {
