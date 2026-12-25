@@ -16,7 +16,8 @@ export function lensFor(width: number, height: number, ratio = 1): Lens {
 }
 
 const [FOLLOW, LEAD] = [2.6, 0.13]
-const EYE = 0.64
+// Low screens look up, or the sea is gone
+const eyeOf = (height: number) => height * (height < 300 ? 0.77 : 0.64)
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(Math.max(low, high), value))
 
 export class Camera {
@@ -44,7 +45,7 @@ export class Camera {
     if (this.left !== wanted) this.across = x - this.left
     const lowest = COVE.bottom - height
     if (lowest <= 0) { this.top = lowest; return }
-    const eye = height * EYE
+    const eye = eyeOf(height)
     this.down = this.down === null ? eye : this.down + (eye - this.down) * ease
     this.top = clamp(Math.round(y) - Math.round(this.down), Math.min(lowest, 60), lowest)
     if (this.top !== Math.round(y) - Math.round(this.down)) this.down = y - this.top

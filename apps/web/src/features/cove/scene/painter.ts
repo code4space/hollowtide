@@ -203,7 +203,7 @@ export class Painter {
     if (shadow) drawShadow(ctx, x, y + 1, walker.act === 'sit' || walker.act === 'search' ? 17 : 12, 3, css(this.light.ink.one[3]!), this.light.lamps > 0.5 ? 0.46 : 0.34)
     const { frame } = walker
     this.atlas.drawLit(ctx, frame, x, y, { flip: frame.includes('-side-') && walker.side < 0, warmth: warmthAt(SETTING, this.light, x, y - 20) * 1.2 * flicker(time) })
-    if (walker.act === 'hold' && holds) this.atlas.draw(ctx, `find-${holds}`, x, y - 82 - Math.round(Math.sin(Math.min(1, walker.age * 3) * 1.57) * 6))
+    if (walker.act === 'hold' && holds) this.atlas.draw(ctx, `find-${holds}`, x, y - 71 - Math.round(Math.sin(Math.min(1, walker.age * 3) * 1.57) * 6))
   }
 
   private findsOn({ finds, time }: Shot): Drawn {
@@ -273,7 +273,7 @@ function gloomOf(light: Light): Sheet {
     const inside = Math.min(1, (1 - (across ** 3.2 + up ** 3.2)) / rim)
     if (inside <= 0) return 0
     const step = Math.floor(inside * 5 + bayer(x, y) * 0.9) / 5
-    return pack(r, g, b, Math.round(Math.min(1, step) * dark * (1 - light.night * 0.62) * 255))
+    return pack(r, g, b, Math.round(Math.min(1, step) * dark * (1 - light.night * 0.78) * 255))
   })
   return sheet
 }
@@ -282,7 +282,8 @@ function shaftOf(light: Light): Sheet {
   const { width, height, across, slant } = SHAFT
   const sheet = makeSheet(width, height)
   const [r, g, b] = light.ink.sky.at(-1)!
-  const power = (1 - light.night) * 0.27
+  // By night the moon comes in
+  const power = 0.27 - light.night * 0.12
   paintPixels(sheet, (x, y) => {
     const share = y / height
     const [middle, half] = [width - across / 2 - 8 - slant * share, (across / 2) * (1 + share * 0.34)]

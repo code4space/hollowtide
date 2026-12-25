@@ -151,6 +151,15 @@ it('swaps one treat for another on market day', async () => {
   await waitFor(() => expect(calls.find(({ key }) => key === 'POST cove/swaps')?.body).toEqual({ give: 'plum', take: 'kelp' }))
 })
 
+it('folds the sign of the tide before it leaves the Cove', async () => {
+  const { router } = open(with_({ tide: { id: 'fogBell', name: 'Fog Bell', text: 'Fog to the ankles.', endsAt: '2030-01-02T00:00:00.000Z', favours: ['talk'] } }))
+  fireEvent.click(await screen.findByTestId('cove-tide'))
+  expect(screen.getByText('Fog to the ankles.')).toBeTruthy()
+  fireEvent.keyDown(document.body, { key: 'Escape' })
+  await waitFor(() => expect(screen.queryByText('Fog to the ankles.')).toBeNull())
+  expect(router.state.location.pathname).toBe('/cove')
+})
+
 it('offers another try if the place cannot be fetched', async () => {
   let broken = true
   open({ 'GET cove': () => (broken ? { status: 500, body: { error: { code: 'x', message: 'The sea is out.' } } } : { body: cove }) })

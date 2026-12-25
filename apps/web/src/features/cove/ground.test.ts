@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { CornerId } from '@hollowtide/contracts'
-import { HAUNTS, LANDMARKS, SHELF, SIGNS, SPOTS, STALL, START, STRANDED, type Place } from './coveMap'
+import { HAUNTS, LANDMARKS, SHELF, SIGNS, SPOTS, STALL, STALL_SOLID, START, STRANDED, type Place } from './coveMap'
 import { groundOf, isFree, nearestFree, slide, viewLimits, type Ground } from './ground'
 import { backAt, cornerAt, CORNERS, COVE, frontAt, surfaceAt } from './land'
 import { Paths } from './paths'
 
-const STAGES: readonly (readonly CornerId[])[] = [['shore'], ['shore', 'grove'], ['shore', 'grove', 'cave'], ['shore', 'grove', 'cave', 'jetty']]
+const EVERYWHERE: readonly CornerId[] = ['shore', 'grove', 'cave', 'jetty']
+const STAGES: readonly [string, Ground][] = [
+  ['the shore open', groundOf(['shore'])], ['the grove open', groundOf(['shore', 'grove'])], ['the cave open', groundOf(['shore', 'grove', 'cave'])],
+  ['everything open', groundOf(EVERYWHERE)], ['the market on the beach', groundOf(EVERYWHERE, [STALL_SOLID])],
+]
 const GRID = 4
 
 // Every place feet can get to from the start
@@ -26,8 +30,7 @@ function reached(ground: Ground) {
   return { seen, key }
 }
 
-describe.each(STAGES.map((open) => [open.join(' '), open] as const))('with %s open', (_, open) => {
-  const ground = groundOf(open)
+describe.each(STAGES)('with %s', (_, ground) => {
   const paths = new Paths(ground)
   const here = (x: number) => x >= ground.left && x <= ground.right
   const places: [string, Place][] = [...Object.entries(SPOTS), ...Object.entries(LANDMARKS), ...Object.entries(SIGNS), ['shelf', SHELF], ['stall', STALL]]
@@ -70,7 +73,7 @@ describe.each(STAGES.map((open) => [open.join(' '), open] as const))('with %s op
 })
 
 describe('sliding', () => {
-  const ground = groundOf(STAGES[3]!)
+  const ground = groundOf(EVERYWHERE)
 
   // 120 ms is the longest frame the stage lets through
   it('never enters something solid, however slow the frames are', () => {

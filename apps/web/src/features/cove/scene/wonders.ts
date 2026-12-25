@@ -102,7 +102,7 @@ export class Crystals implements Living {
       drawGlow(ctx, x, y - (small ? 14 : 28), small ? 30 : 54, tint, power + night * 0.3)
       drawGlow(ctx, x, y - 4, small ? 62 : 112, tint, night * (0.42 + this.lit[i]! * 0.4))
     })
-    drawGlow(ctx, GLASS.x, GLASS.y - 6, 74, MOONLIGHT, 0.2 + this.shelf * 0.7)
+    drawGlow(ctx, GLASS.x, GLASS.y - 6, 74, MOONLIGHT, 0.2 + night * 0.35 + this.shelf * 0.6)
   }
 }
 

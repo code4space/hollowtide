@@ -30,7 +30,7 @@ export type Reaction = CareOutcome | 'greet' | 'startle' | 'sing'
 export interface CoveFamiliar {
   readonly id: string
   readonly at: { readonly x: number; readonly y: number }
-  // The place it has picked near you
+  // Where it means to be, if it has picked a place
   readonly goal: { readonly x: number; readonly y: number } | null
   readonly height: number
   readonly cheerful: boolean
@@ -55,7 +55,9 @@ const KEEPS: Record<NatureId, number> = { playful: 0, curious: 6, mischievous: 1
 const [FIRST, GAP] = [56, 44]
 // Where each one waits once the drifter stands still
 const AROUND: readonly Point[] = [[-60, -5], [66, 5], [-112, 20], [122, -13], [-166, -9], [176, 17], [-222, 8], [232, -4], [286, 14], [-276, -12]]
-const [ROOM, LEAST] = [40, 46]
+// Two of them never share this much ground
+const ROOM = { across: 46, along: 28 }
+const LEAST = 46
 const PACE: Record<Habit['gait'], number> = { hop: 104, trot: 120, glide: 100, heavy: 88 }
 const ANSWERS: Record<Reaction, { act: Act; lasts: number }> = {
   loved: { act: 'petted', lasts: 3 }, liked: { act: 'petted', lasts: 2.2 }, bored: { act: 'look', lasts: 2.4 }, shy: { act: 'shake', lasts: 1.4 }, disliked: { act: 'shake', lasts: 1.3 },
@@ -86,7 +88,7 @@ export class HarbourFamiliar implements CoveFamiliar {
   }
 
   get at() { return this.kin }
-  get goal() { return this.post && { x: this.post[0], y: this.post[1] } }
+  get goal() { return this.interest ?? (this.post && { x: this.post[0], y: this.post[1] }) }
   get cheerful() { return this.nature === 'playful' || this.nature === 'affectionate' || this.kin.act === 'petted' || this.kin.act === 'greet' }
 
   setInterest(spot: Haunt | null) {
@@ -161,9 +163,16 @@ export class HarbourFamiliar implements CoveFamiliar {
     return next !== undefined
   }
 
+  private isTaken(others: readonly CoveFamiliar[], x: number, y: number) {
+    return others.some((other) => {
+      const at = other.goal ?? other.at
+      return other !== this && Math.abs(at.x - x) < ROOM.across && Math.abs(at.y - y) < ROOM.along
+    })
+  }
+
   private roomBy({ drifter, others, isFree }: CoveWorld): Point {
     const { kin, place } = this
-    const taken = (x: number, y: number) => others.some((other) => other !== this && Math.hypot((other.goal ?? other.at).x - x, ((other.goal ?? other.at).y - y) * 1.6) < ROOM)
+    const taken = (x: number, y: number) => this.isTaken(others, x, y)
     if (Math.abs(kin.x - drifter.x) > LEAST && !taken(kin.x, kin.y)) return [kin.x, kin.y]
     const posts = AROUND.map(([dx, dy]): Point => [drifter.x + dx * drifter.side, drifter.y + dy])
     return [...posts.slice(place), ...posts.slice(0, place)].find(([x, y]) => isFree(x, y) && !taken(x, y)) ?? [kin.x, kin.y]
@@ -237,10 +246,12 @@ export class HarbourFamiliar implements CoveFamiliar {
     this.wait = 3 + this.random() * 6
   }
 
-  private wander({ haunts, others }: CoveWorld) {
+  private wander({ haunts, others, drifter }: CoveWorld) {
     const { kin, nature } = this
     this.wait = 2 + this.random() * 4
-    const free = haunts.filter(({ x, y, likes }) => likes.includes(nature) && Math.hypot(x - kin.x, y - kin.y) < 330 && !others.some((other) => other !== this && Math.hypot(other.at.x - x, other.at.y - y) < 44))
+    const near = haunts.filter(({ x, y, likes }) => likes.includes(nature) && Math.hypot(x - kin.x, y - kin.y) < 330)
+    // Never in front of the drifter
+    const free = near.filter(({ x, y }) => !this.isTaken(others, x, y) && (Math.abs(x - drifter.x) > LEAST || y < drifter.y - ROOM.along))
     if (!free.length || (++this.tries % 3 === 0 && this.random() < 0.5)) return this.play('quirk', 3 + this.random() * 2)
     this.setInterest(oneOf(this.random, free))
   }

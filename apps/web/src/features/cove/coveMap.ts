@@ -76,7 +76,7 @@ export const HEARTH = { x: 950, y: 384 }
 export interface Place { x: number; y: number; stand: Point }
 const at = (x: number, y: number, stand: Point): Place => ({ x, y, stand })
 export const SPOTS: Record<string, Place> = {
-  rockpool: at(1096, 388, [1096, 422]), driftwood: at(1236, 318, [1226, 350]), oldnet: at(1462, 316, [1452, 346]), mudflat: at(1580, 316, [1566, 344]),
+  rockpool: at(1096, 388, [1096, 422]), driftwood: at(1236, 318, [1212, 350]), oldnet: at(1462, 316, [1452, 346]), mudflat: at(1580, 316, [1566, 344]),
   hollowtree: at(316, 296, [322, 332]), bush: at(576, 290, [582, 322]), stonering: at(156, 372, [160, 374]),
   echopool: at(2030, 390, [2030, 418]), crystals: at(1878, 304, [1884, 344]), crabpot: at(2930, 312, [2930, 342]), lanternpost: at(3022, 310, [3004, 338]),
 }
@@ -86,6 +86,8 @@ export const LANDMARKS: Record<string, Place> = {
 export const SIGNS: Partial<Record<CornerId, Place>> = { grove: at(876, 340, [898, 368]), cave: at(1668, 352, [1646, 384]), jetty: at(2286, 352, [2264, 384]) }
 export const SHELF: Place = at(898, 296, [898, 332])
 export const STALL: Place = at(1300, 378, [1300, 402])
+// Counter and the person behind it
+export const STALL_SOLID = { x: 1300, y: 365, halfX: 66, halfY: 18 }
 
 // Where somebody lies down, and what draws which nature
 export interface Haunt { id: string; x: number; y: number; likes: readonly NatureId[]; does: 'sleep' | 'sit' | 'look' | 'nibble' | 'splash' | 'quirk' | 'hide'; side?: 1 | -1
@@ -104,7 +106,7 @@ export const HAUNTS: readonly Haunt[] = [
 
 // Where the three wait on the first morning, boldest first
 export const STRANDED: readonly Haunt[] = [
-  { ...haunt('runs up', 1150, 410, 'sit', 'playful'), stays: false }, { ...haunt('peeks', 1262, 318, 'hide', 'shy', -1), stays: true }, { ...haunt('lies there', 1352, 416, 'sleep', 'sleepy', -1), stays: true },
+  { ...haunt('runs up', 1150, 410, 'sit', 'playful'), stays: false }, { ...haunt('peeks', 1262, 318, 'hide', 'shy', -1), stays: true }, { ...haunt('lies there', 1312, 436, 'sleep', 'sleepy', -1), stays: true },
 ]
 
 export const LAMPS: readonly Lamp[] = [

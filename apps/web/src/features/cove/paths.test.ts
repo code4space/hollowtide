@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { SPOTS, START, STALL } from './coveMap'
+import { SPOTS, STALL, STALL_SOLID, START } from './coveMap'
 import { groundOf, isFree } from './ground'
 import type { Point } from './land'
 import { Paths } from './paths'
@@ -43,8 +43,8 @@ it('stops next to a solid thing somebody tapped', () => {
 })
 
 it('finds a way around the stall on market day', () => {
-  const market = groundOf(['shore'], [{ x: STALL.x, y: STALL.y - 4, halfX: 66, halfY: 9 }])
-  const path = new Paths(market).route([1300, 350], STALL.stand)!
+  const market = groundOf(['shore'], [STALL_SOLID])
+  const path = new Paths(market).route([1300, 336], STALL.stand)!
   expect(path.at(-1)).toEqual(STALL.stand)
   expect(path.length).toBeGreaterThan(1)
 })

@@ -3,11 +3,11 @@ import type { Ctx } from '../../hub/scene/canvas'
 import type { SceneData } from '../../hub/scene/data'
 import { habitOf } from '../../hub/crew/habits'
 import { seeded, seedOf } from '../../hub/scene/random'
-import { HAUNTS, HEARTH, LANDMARKS, SHELF, SIGNS, SPOTS, STALL, START, STRANDED } from '../coveMap'
+import { HAUNTS, HEARTH, LANDMARKS, SHELF, SIGNS, SPOTS, STALL, STALL_SOLID, START, STRANDED } from '../coveMap'
 import { groundOf, isFree, nearestFree, viewLimits, type Ground } from '../ground'
 import type { Point, Surface } from '../land'
 import { Paths } from '../paths'
-import { hitTarget, pickTarget, PULL, type Target } from '../targets'
+import { hitTarget, pickTarget, PULL, type Target, type TargetKind } from '../targets'
 import { Camera, lensFor } from './camera'
 import { Cat, Crabs, Flutters, SeaFolk, ShoreGulls } from './critters'
 import { beingOf, HarbourFamiliar, strangerOf, type CoveFamiliar, type CoveWorld, type Reaction } from './familiar'
@@ -42,11 +42,12 @@ export interface StageEvents {
 
 const [LONGEST, SLICE] = [0.12, 1 / 60]
 const BESIDE = 54
+// Where the prompt hangs, over the head of each kind
+const TALL: Partial<Record<TargetKind, number>> = { familiar: 84, stranger: 84, spot: 58, landmark: 58, stall: 104 }
 const TRAIL = 90
 const LEAVES = 7
 const NATURES: readonly NatureId[] = ['playful', 'shy', 'sleepy']
 const NOBODY: Heading = { x: 0, y: 0 }
-const STALL_SOLID = { x: STALL.x, y: STALL.y - 4, halfX: 66, halfY: 9 }
 
 // The Cove itself: who is where, and what they do
 export class CoveStage {
@@ -289,14 +290,16 @@ export class CoveStage {
   }
   hold(find: string | null) {
     this.holds = find
-    if (find) this.walker.perform('hold')
+    if (!find) return
+    this.walker.perform('hold')
+    for (let i = 0; i < 9; i++) this.painter.bits.mark('gleam', this.walker.x + Math.cos(i * 0.7) * 26, this.walker.y - 80 + Math.sin(i * 0.7) * 18)
   }
 
   // Over the head of a thing or a creature
   screenOf(id: string): Point | null {
     const target = this.find(id)
     if (!target) return null
-    const tall = target.kind === 'familiar' || target.kind === 'stranger' ? 84 : target.kind === 'spot' || target.kind === 'landmark' ? 58 : 46
+    const tall = TALL[target.kind] ?? 46
     return this.camera.toScreen(target.x, target.y - tall)
   }
 

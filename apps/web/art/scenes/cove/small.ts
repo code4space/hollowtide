@@ -1,7 +1,9 @@
+import { noise } from '../kit/chance.ts'
 import { mix, pick } from '../kit/color.ts'
 import { curve } from '../kit/layer.ts'
 import { cord, sprite } from '../home/kit.ts'
 import type { Layer } from '../kit/layer.ts'
+import { rock } from '../kit/nature.ts'
 import type { Mood } from '../home/moods.ts'
 import { borrowed } from './beach.ts'
 
@@ -60,15 +62,24 @@ const finds = [
 
 // Close to the lens, out of focus by colour only
 const nearRock = sprite('near-rock', 190, 84, [95, 84], (layer, mood) => {
-  layer.poly(curve([[0, 84], [12, 52], [44, 30], [84, 34], [112, 14], [150, 28], [178, 60], [190, 84]], 8), (x, y) => mix(pick(mood.stone, 0.4 - x / 700 - y / 500), mood.shade, 0.5))
-  layer.line(curve([[12, 52], [44, 30], [84, 34], [112, 14], [150, 28]], 8), mix(mood.stone[4]!, mood.shade, 0.3), 1)
+  const back = curve([[0, 84], [12, 52], [44, 30], [84, 34], [112, 14], [150, 28], [178, 60], [190, 84]], 8)
+  rock(layer, back, mood.stone.slice(0, 6), { seed: 71, grain: 15, cap: 0.26, rough: 0.24 })
+  layer.fill(0, 0, 189, 83, (x, y) => {
+    if (!layer.has(x, y)) return undefined
+    const wet = y > 62 - noise(x / 13, 1, 71) * 16
+    return mix(wet ? mix(layer.color(x, y), mood.weed[1]!, 0.55) : layer.color(x, y), mood.shade, 0.42)
+  })
 })
 const nearFern = sprite('near-leaves', 150, 92, [75, 92], (layer, mood) => {
-  const dark = mood.bush.slice(0, 4).map((color) => mix(color, mood.shade, 0.5))
-  for (let i = 0; i < 13; i++) {
+  const leafy = mood.bush.slice(0, 4).map((color) => mix(color, mood.shade, 0.26))
+  const order = [0, 12, 2, 10, 4, 8, 1, 11, 3, 9, 5, 7, 6]
+  for (const i of order) {
     const side = (i / 12) * 2 - 1
     const rib = curve([[75 + side * 30, 92], [75 + side * 50, 92 - 52 + Math.abs(side) * 14], [75 + side * 74, 92 - 60 + Math.abs(side) * 44]], 12)
-    layer.line(rib, pick(dark, 0.3 + ((i * 7) % 5) * 0.14), (t) => 1.5 + Math.sin(t * Math.PI) * 9)
+    const tone = 0.34 + ((i * 7) % 5) * 0.13
+    layer.line(rib, pick(leafy, tone - 0.3), (t) => 2.5 + Math.sin(t * Math.PI) * 10)
+    layer.line(rib, pick(leafy, tone), (t) => 1 + Math.sin(t * Math.PI) * 7.5)
+    layer.line(rib, pick(leafy, tone + 0.34), 1)
   }
 })
 
