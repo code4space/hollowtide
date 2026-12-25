@@ -284,24 +284,35 @@ type Lifecycle<T> = {
   queryFulfilled: PromiseLike<{ data: T }>
 }
 
+type Overview = 'getAdventure' | 'getTower' | 'getLobby' | 'getFriends'
+
+// An older answer still on its way must not win
+async function keep(dispatch: Lifecycle<unknown>['dispatch'], overview: Overview, write: () => unknown) {
+  const older = dispatch(api.util.getRunningQueryThunk(overview, undefined))
+  write()
+  if (!older) return
+  await older
+  write()
+}
+
 async function storeAdventure({ dispatch, queryFulfilled }: Lifecycle<AdventureStep>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getAdventure', undefined, result.data.adventure))
+  if (result) await keep(dispatch, 'getAdventure', () => dispatch(api.util.upsertQueryData('getAdventure', undefined, result.data.adventure)))
 }
 
 async function storeTower({ dispatch, queryFulfilled }: Lifecycle<TowerStep>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getTower', undefined, result.data.tower))
+  if (result) await keep(dispatch, 'getTower', () => dispatch(api.util.upsertQueryData('getTower', undefined, result.data.tower)))
 }
 
 async function storeLobby({ dispatch, queryFulfilled }: Lifecycle<DuelLobbyView>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getLobby', undefined, result.data))
+  if (result) await keep(dispatch, 'getLobby', () => dispatch(api.util.upsertQueryData('getLobby', undefined, result.data)))
 }
 
 async function storeFriends({ dispatch, queryFulfilled }: Lifecycle<FriendsView>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getFriends', undefined, result.data))
+  if (result) await keep(dispatch, 'getFriends', () => dispatch(api.util.upsertQueryData('getFriends', undefined, result.data)))
 }
 
 function keepCompanion(dispatch: Lifecycle<unknown>['dispatch'], companion: CompanionView) {
