@@ -89,3 +89,5 @@
   box-shadow: 0 0 0 2px var(--c-ink);
 }
 .quayplace[data-state='new'] .quayplace-port img + img { opacity: 1; }
+/* Clear of the ropes */
+@media (max-width: 767px) and (orientation: portrait) { .quayplace-new { top: -22px; right: auto; left: 50%; transform: translateX(-50%); } }
