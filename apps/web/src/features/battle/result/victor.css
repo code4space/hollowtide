@@ -16,10 +16,6 @@
 @keyframes victor-in { from { opacity: 0; transform: translateY(calc(14 * var(--u))); } }
 /* Feet rest on the edge of the card */
 .victor-body { position: relative; z-index: 1; margin-bottom: calc(-8px * var(--stand)); pointer-events: none; }
-.result[data-won='true'] .victor[data-down='false'] .victor-body { animation: victor-hop 700ms steps(10) calc(var(--nth) * -230ms) infinite; }
-.result[data-won='true'] .victor[data-down='false'] .creature-sprite { animation: victor-pose 700ms steps(1) calc(var(--nth) * -230ms) infinite; }
-@keyframes victor-hop { 0%, 55%, 100% { transform: none; } 14% { transform: translateY(calc(-7px * var(--stand))); } 27% { transform: translateY(calc(-10px * var(--stand))); } 41% { transform: translateY(calc(-6px * var(--stand))); } }
-@keyframes victor-pose { 0% { --column: 10; } 55% { --column: 0; } }
 .victor[data-down='true'] .victor-body { filter: saturate(0.4) brightness(0.8); }
 .result[data-won='false'] .victor-body { filter: brightness(0.7) saturate(0.6); }
 

@@ -181,6 +181,16 @@ export class Rig {
   }
 }
 
+// Alternate legs, both together, or none at all
+export type Gait = 'step' | 'hop' | 'drift'
+// Only what the kit should do differently for it
+export interface Manner {
+  gait?: Gait
+  // Times the usual length of a step, and bow of the head
+  stride?: number
+  nod?: number
+}
+
 export interface Creature {
   id: string
   // How much of the frame it fills, 0.55 tiny to 1 huge
@@ -188,7 +198,8 @@ export interface Creature {
   // Centre and half height of the head, for icons
   head: { at: V3; r: number }
   // How it gets about, stepping if nothing is said
-  gait?: 'step' | 'hop' | 'drift'
+  gait?: Gait
+  life?: Manner
   build: (rig: Rig, pose: Pose) => void
 }
 

@@ -1,7 +1,9 @@
-import type { CSSProperties } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import type { UnitView } from '@hollowtide/contracts'
+import { Familiar } from '../../../life/Familiar'
+import { whoFights } from '../../../life/who'
 import { CreatureImage } from '../../../ui/CreatureImage'
-import { CreatureSprite } from '../../../ui/CreatureSprite'
+import type { Condition } from './condition'
 import type { Placement } from './layout'
 import type { Staging } from './staging'
 
@@ -13,12 +15,29 @@ interface Props {
   active: boolean
   missing: boolean
   cracked: boolean
+  condition: Condition
 }
 
 const ALLIES_IN_FRONT = 500
 const STEPPED_OUT = 1040
 
-export function Actor({ unit, place, staging, index, active, missing, cracked }: Props) {
+// Thrown back again by every blow
+function useRecoil(hurtKey: string | undefined) {
+  const body = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = body.current
+    if (!box) return
+    box.classList.remove('hit')
+    if (!hurtKey) return
+    // Restarts the animation
+    void box.offsetWidth
+    box.classList.add('hit')
+  }, [hurtKey])
+  return body
+}
+
+export function Actor({ unit, place, staging, index, active, missing, cracked, condition: { scene, hold, react } }: Props) {
+  const recoil = useRecoil(staging.hurtKey)
   const { x, feet, size, scale, body } = place
   const view = unit.side === 0 ? 'back' : 'front'
   const moving = staging.dx !== 0 || staging.dy !== 0
@@ -33,8 +52,6 @@ export function Actor({ unit, place, staging, index, active, missing, cracked }:
     '--ground': `${ground - (feet - size)}px`,
     '--half': `${body.w / 2}px`,
     '--tall': `${body.h}px`,
-    // unsynced breathing
-    '--breath': `${-0.23 * index}s`,
     '--order': index,
   } as CSSProperties
   const width = body.w / scale
@@ -51,21 +68,24 @@ export function Actor({ unit, place, staging, index, active, missing, cracked }:
       data-taunting={unit.effects.taunting}
       data-active={active}
       data-shifting={staging.shifting}
-      data-sleeping={unit.status?.kind === 'sleep'}
       aria-hidden
     >
       <span className="ground-shadow" data-size={width > 74 ? 'large' : width > 54 ? 'middle' : 'small'} />
       {(active || unit.effects.taunting) && unit.hp > 0 && <span className="ground-ring" />}
       <div className="actor-body">
-        {/* remount restarts the recoil */}
-        <div key={staging.hurtKey} className={staging.hurtKey ? 'actor-hit hit' : 'actor-hit'}>
+        <div ref={recoil} className="actor-hit">
           {missing ? (
             <CreatureImage sprite={unit.sprite} name={unit.name} element={unit.elements[0]!} alt="" />
           ) : (
-            <>
-              <CreatureSprite sprite={unit.sprite} view={view} pose={staging.pose} />
-              {staging.hurtKey && <CreatureSprite sprite={unit.sprite} view={view} pose="hurt" className="flash" />}
-            </>
+            <Familiar
+              form={unit.sprite}
+              {...whoFights(unit)}
+              className="creature-sprite"
+              view={view}
+              hold={hold}
+              scene={scene}
+              react={react && { kind: react, key: unit.id }}
+            />
           )}
         </div>
         {unit.barrier > 0 && <span className="shell" style={{ width: body.w + 10 * scale, height: body.h + 6 * scale }} />}

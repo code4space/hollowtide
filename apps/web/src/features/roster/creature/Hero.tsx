@@ -1,5 +1,6 @@
+import { useMemo } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
-import { audio } from '../../../audio/AudioManager'
+import { useVoices } from '../../../audio/useVoices'
 import { roleIcon } from '../../../lib/art'
 import { Bar } from '../../../ui/Bar'
 import { Icon } from '../../../ui/Icon'
@@ -7,6 +8,8 @@ import { Medal } from '../../../ui/Medal'
 import { TypeBadge } from '../../../ui/TypeBadge'
 import { Diorama } from '../../diorama'
 import { StirringMark } from '../evolution/StirringMark'
+import type { Prompt } from '../../../life/Familiar'
+import { whoIs } from '../../../life/who'
 import { stirringOf } from '../evolution/needs'
 import { StarRow } from './StarRow'
 import { StarUp } from './StarUp'
@@ -15,6 +18,7 @@ import './hero.css'
 
 interface Props {
   creature: CreatureView
+  react: Prompt | null
   shards: number | undefined
   // Leads to its paths, null when they are open already
   onStir: (() => void) | null
@@ -30,18 +34,21 @@ function Growth({ creature: { exp, expToNext, level, levelCap } }: { creature: C
   )
 }
 
-export function Hero({ creature, shards, onStir }: Props) {
+export function Hero({ creature, react, shards, onStir }: Props) {
   const { species, level, star, maxStar, temperament } = creature
   const stirring = stirringOf(creature)
+  useVoices([{ form: species.sprite, own: creature.bond.look.voice }])
+  const who = useMemo(() => whoIs(creature), [creature])
   return (
     <section className="roost-kin-hero" aria-label={species.name}>
       <div className="roost-kin-window">
         <Diorama
           element={species.elements[0]!}
           sprite={species.sprite}
+          who={who}
+          react={react}
           label={`${species.name} at home`}
           greeting={`Greet ${species.name}`}
-          onGreet={() => audio.play('select', { pitch: 1.35 })}
         />
       </div>
       <div className="pixel night roost-kin-plate">

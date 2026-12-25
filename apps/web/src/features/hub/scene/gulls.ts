@@ -1,6 +1,6 @@
 import type { Atlas } from './atlas'
 import type { Ctx } from './canvas'
-import { oneOf, type Random } from './random'
+import { oneOf, type Random } from '../../../life/random'
 
 interface Gull { x: number; y: number; vx: number; goal: Perch | null; sits: number; beat: number; wait: number }
 interface Perch { x: number; y: number }

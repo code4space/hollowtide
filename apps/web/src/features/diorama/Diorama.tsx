@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
-import type { SpritePose } from '../../ui/CreatureSprite'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import type { Prompt } from '../../life/Familiar'
+import type { StagedPose } from '../../life/staged'
+import type { Who } from '../../life/who'
 import type { DioramaPlace } from './places'
 import { Theatre } from './theatre'
 import './diorama.css'
@@ -9,7 +11,10 @@ interface Props {
   element: DioramaPlace
   sprite?: string | null
   view?: 'front' | 'back'
-  pose?: SpritePose
+  pose?: StagedPose
+  // Its nature, mood and looks, for a friend
+  who?: Who
+  react?: Prompt | null
   // A dark shape instead of the driftkin
   unknown?: boolean
   // 'view' shows the landscape, for a wide and low picture
@@ -23,7 +28,9 @@ interface Props {
   children?: ReactNode
 }
 
-export function Diorama({ element, sprite = null, view = 'front', pose = 'idle', unknown = false, focus = 'kin', label, greeting, onGreet, onReady, className = '', children }: Props) {
+const STRANGER: Who = {}
+
+export function Diorama({ element, sprite = null, view = 'front', pose = 'idle', unknown = false, who = STRANGER, react, focus = 'kin', label, greeting, onGreet, onReady, className = '', children }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const theatre = useRef<Theatre | null>(null)
@@ -51,8 +58,11 @@ export function Diorama({ element, sprite = null, view = 'front', pose = 'idle',
   }, [element, focus])
 
   useEffect(() => {
-    theatre.current?.show({ sprite, back: view === 'back', pose, unknown })
-  }, [sprite, view, pose, unknown, element, focus])
+    theatre.current?.show({ sprite, back: view === 'back', pose, unknown, who })
+  }, [sprite, view, pose, unknown, who, element, focus])
+
+  const answer = useEffectEvent(() => { if (react) theatre.current?.react(react.kind) })
+  useEffect(() => answer(), [react?.kind, react?.key])
 
   const look = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse') return
@@ -60,7 +70,7 @@ export function Diorama({ element, sprite = null, view = 'front', pose = 'idle',
     theatre.current?.look(1 - ((event.clientX - left) / width) * 2)
   }
   const greet = () => {
-    theatre.current?.touch()
+    theatre.current?.react('greet')
     onGreet?.()
   }
 

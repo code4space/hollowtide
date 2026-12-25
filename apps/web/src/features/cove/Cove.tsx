@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import type { CoveView, PlayerView, SpeciesView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
+import { useVoices } from '../../audio/useVoices'
 import { useBack, useOwnArrows, useShortcuts } from '../../input'
 import { ErrorState } from '../../ui/states'
 import { useHush } from '../guide/hush'
@@ -61,6 +62,7 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
   const acts = useCoveActs({ stage, corners: cove.corners, refetch })
   const { panel, tale, tell, tellNext, readOn, answer, seen, searching, use, close } = acts
   const free = panel === null && !waking
+  useVoices([...cove.crew.map(({ species, bond }) => ({ form: species.sprite, own: bond.look.voice })), ...strangers.map(({ sprite }) => sprite)])
 
   const state = useMemo<CoveState>(() => ({
     corners: cove.corners, spots: cove.spots.map((spot) => (spot.id === searching ? { ...spot, searched: false } : spot)), finds: cove.finds.map(({ id }) => id),

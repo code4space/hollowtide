@@ -27,11 +27,11 @@ import './bond.css'
 // These come with the wishes
 const LATER: readonly CareAct[] = ['gift', 'practise']
 
-function Together({ companion, onReact, onCall }: { companion: CompanionView } & CareEvents) {
+function Together({ companion, onReact }: { companion: CompanionView } & CareEvents) {
   const { creature, nature, moodText, says, tastes, wishes, wishesEndAt, ladder, scenes, errand } = companion
   const { species, bond } = creature
   const wishing = useFeature('bonds')
-  const care = useCare(creature.id, { onReact, onCall })
+  const care = useCare(creature.id, { onReact })
   const [finish, finishing] = useFinishErrandMutation()
   const [watch, watching] = useWatchSceneMutation()
   const [picking, setPicking] = useState<'feed' | 'gift' | null>(null)
@@ -50,7 +50,7 @@ function Together({ companion, onReact, onCall }: { companion: CompanionView } &
   }
   async function grow(asked: Promise<{ data?: CompanionView }>) {
     const { data } = await asked
-    if (data && care.celebrate(data, bond.affinity)) onCall?.('grow')
+    if (data && care.celebrate(data, bond.affinity)) onReact?.(['levelUp'])
   }
 
   return (

@@ -1,43 +1,44 @@
 import type { Ctx } from '../../../stage/canvas'
-import { loadCreature, POSES, type CreatureArt } from '../../../stage/creature'
 import { drawShadow } from '../../../stage/glow'
+import { Performer, type Limelight } from '../../../stage/performer'
 
-const JUMP = 0.62
-export interface Stance { flip?: boolean; dark?: number; lift?: number }
-
-// One driftkin in a corner, breathing, sometimes jumping
+// One driftkin in a corner, restless in its own way
 export class Fighter {
-  private art: CreatureArt | null = null
-  private age: number
-  private jump = -1
+  private readonly performer: Performer
+  private waits = -1
 
-  constructor(readonly sprite: string, index: number) {
-    this.age = index * 0.83
-    void loadCreature(sprite).then((art) => { this.art = art }).catch(() => undefined)
+  // Pixels each second while it walks past
+  pace = 0
+
+  constructor(readonly sprite: string, index: number, hidden = false) {
+    this.performer = new Performer({ form: sprite, seed: `corner ${index}` }, { scene: { place: 'battle' }, ...(hidden && { onCall: () => undefined }) })
   }
 
+  // Something quick happens
   get jumping() {
-    return this.jump >= 0 && this.jump < JUMP
+    return this.performer.living.busy
   }
 
   cheer(delay = 0) {
-    this.jump = -delay - 0.001
+    this.waits = Math.max(delay, 0.001)
   }
 
   settle() {
-    this.jump = JUMP
-    this.age = 0
+    this.waits = -1
+    this.performer.settle()
   }
 
   step(dt: number) {
-    this.age += dt
-    if (this.jump < JUMP) this.jump += dt
+    const { living } = this.performer
+    if (this.waits > 0 && (this.waits -= dt) <= 0) living.perform('cheer')
+    if (this.pace && living.mayWalk()) living.travel(this.pace * dt)
+    this.performer.step(dt)
   }
 
-  draw(ctx: Ctx, x: number, y: number, { flip = false, dark = 0, lift = 0 }: Stance = {}) {
-    const air = this.jumping ? Math.sin((this.jump / JUMP) * Math.PI) * 13 : 0
-    const frame = this.jumping ? (dark ? 0 : POSES.cast) : this.age % 4.7 > 4.52 ? POSES.blink : Math.floor(this.age * 5) % 6
-    drawShadow(ctx, x, y, 25 - air * 0.6, 3, '#1c0f2c', 0.45)
-    this.art?.draw(ctx, x, y - air - lift, { frame, flip, dark })
+  draw(ctx: Ctx, x: number, y: number, { flip = false, dark = 0 }: Limelight = {}) {
+    const { living } = this.performer
+    living.face(flip ? 1 : -1)
+    drawShadow(ctx, x + living.shown.dx, y, 25 - living.shown.lift * 0.6, 3, '#1c0f2c', 0.45)
+    this.performer.draw(ctx, x, y, { dark })
   }
 }

@@ -3,6 +3,7 @@ import type { CareAct, CareResult, CornerView, FindView, Treat } from '@hollowti
 import { useCareMutation, useChooseStarterMutation, useLookAtLandmarkMutation, useSearchSpotMutation } from '../../api/endpoints'
 import { errorMessage } from '../../api/errors'
 import { audio } from '../../audio/AudioManager'
+import { answerTo } from '../../life/reactions'
 import type { CoveStage } from './scene/stage'
 import type { Target } from './targets'
 import type { Tale } from './hud/StoryBox'
@@ -101,9 +102,8 @@ export function useCoveActs({ stage, corners, refetch }: World) {
   }
 
   function play({ act, outcome, text, gained, companion, rankUp }: CareResult, id: string) {
-    stage?.react(id, outcome)
+    stage?.react(id, answerTo(act, outcome, rankUp !== null))
     if (outcome === 'loved') stage?.cheer(id)
-    audio.play(outcome === 'loved' ? 'heal' : outcome === 'liked' ? 'select' : 'weak', { pitch: outcome === 'liked' ? 1.4 : 1 })
     setAnswer({ id, key: Date.now(), text: act === 'talk' ? companion.says : text, gained, rankUp: rankUp?.name ?? null })
     if (rankUp) audio.play('levelUp', { delay: 500 })
   }

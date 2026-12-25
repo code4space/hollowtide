@@ -85,7 +85,6 @@
 .climbers > span::before { content: ''; position: absolute; bottom: calc(3 * var(--k)); width: 70%; height: calc(3 * var(--k)); background: rgb(23 20 46 / 0.42); box-shadow: calc(-1 * var(--k)) 0 0 calc(-1 * var(--k)) rgb(23 20 46 / 0.42); }
 .climbers .creature-sprite { position: relative; }
 .climbers > span[data-fainted='true'] { filter: grayscale(1) brightness(0.72); }
-.climbers > span[data-fainted='true'] .creature-sprite { rotate: 90deg; translate: 0 calc(8 * var(--k)); }
 .party-lights { position: absolute; z-index: 1; inset: calc(9 * var(--k)) calc(12 * var(--k)) auto; display: flex; justify-content: space-evenly; border-top: var(--k) solid #8a6232; animation: storey-carry 3s ease-in-out infinite alternate; transform-origin: top; }
 .party-lights img { width: calc(11 * var(--k)); height: calc(17 * var(--k)); image-rendering: pixelated; }
 @keyframes storey-carry { from { transform: rotate(-0.5deg); } to { transform: rotate(0.5deg); } }

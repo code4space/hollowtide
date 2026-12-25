@@ -23,14 +23,13 @@ afterEach(() => {
 
 describe('useCare', () => {
   it.each([
-    ['liked', 'rest', 34, 2, 'sleepy'], ['loved', 'rest', 36, 4, 'happy'], ['shy', 'pet', 33, 1, 'curious'], ['disliked', 'play', 32, 0, 'idle'], ['liked', 'talk', 60, 2, 'grow'],
-  ] as const)('passes on %s after %s', async (outcome, act_, affinity, gained, call) => {
+    ['liked', 'rest', 34, 2, ['rested', 'liked']], ['loved', 'feed', 36, 4, ['fed', 'loved']], ['shy', 'pet', 33, 1, ['shy']], ['disliked', 'play', 32, 0, ['disliked']], ['liked', 'talk', 60, 2, ['talked', 'liked', 'levelUp']],
+  ] as const)('passes on %s after %s', async (outcome, act_, affinity, gained, kinds) => {
     mockApi({ 'POST roster/c1/care': () => ({ body: answerAt(affinity, { act: act_, outcome: outcome as CareOutcome, gained }) }) })
-    const [onReact, onCall] = [vi.fn(), vi.fn()]
-    const { result } = renderHook(() => useCare('c1', { onReact, onCall }), inApp())
+    const onReact = vi.fn()
+    const { result } = renderHook(() => useCare('c1', { onReact }), inApp())
     await act(async () => void (await result.current.doAct(act_)))
-    expect(onReact).toHaveBeenCalledExactlyOnceWith(outcome, act_)
-    expect(onCall).toHaveBeenCalledExactlyOnceWith(call)
+    expect(onReact).toHaveBeenCalledExactlyOnceWith(kinds)
   })
 
   it('keeps an answer to the one who gave it', async () => {

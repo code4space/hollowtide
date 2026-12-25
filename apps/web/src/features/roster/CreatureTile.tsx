@@ -25,7 +25,7 @@ export function TileFace({ creature }: { creature: CreatureView }) {
   return (
     <>
       <span className="tile-art" data-place={species.elements[0]}>
-        <CreatureImage sprite={species.sprite} name={species.name} element={species.elements[0]!} alt="" />
+        <CreatureImage sprite={species.sprite} name={species.name} element={species.elements[0]!} alt="" look={creature.bond.look} alive={{ seed: creature.id, nature: creature.bond.nature }} />
       </span>
       <span className="tile-frame" aria-hidden />
       {bond.rank === 5 && <span className="tile-gold" data-testid="tile-gold" aria-hidden />}

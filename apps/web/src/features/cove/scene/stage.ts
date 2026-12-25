@@ -2,7 +2,10 @@ import type { CornerId, CoveSpotView, CreatureView, NatureId, SpeciesView, TideI
 import type { Ctx } from '../../hub/scene/canvas'
 import type { SceneData } from '../../hub/scene/data'
 import { habitOf } from '../../hub/crew/habits'
-import { seeded, seedOf } from '../../hub/scene/random'
+import type { Land } from '../../../life/ground'
+import { Pack, type Spot, type World } from '../../../life/pack'
+import { seeded, seedOf } from '../../../life/random'
+import type { Reactions } from '../../../life/reactions'
 import { HAUNTS, HEARTH, LANDMARKS, SHELF, SIGNS, SPOTS, STALL, STALL_SOLID, START, STRANDED } from '../coveMap'
 import { groundOf, isFree, nearestFree, viewLimits, type Ground } from '../ground'
 import type { Point, Surface } from '../land'
@@ -10,7 +13,7 @@ import { Paths } from '../paths'
 import { hitTarget, pickTarget, PULL, type Target, type TargetKind } from '../targets'
 import { Camera, lensFor } from './camera'
 import { Cat, Crabs, Flutters, SeaFolk, ShoreGulls } from './critters'
-import { beingOf, HarbourFamiliar, strangerOf, type CoveFamiliar, type CoveWorld, type Reaction } from './familiar'
+import { beingOf, enliven, spotOf, strangerOf, type Being, type CoveFamiliar } from './familiar'
 import type { Guest, Living, Sound, Tools } from './living'
 import { Painter } from './painter'
 import { hourOf, tideScene, type TideScene } from './tides'
@@ -44,10 +47,12 @@ const [LONGEST, SLICE] = [0.12, 1 / 60]
 const BESIDE = 54
 // Where the prompt hangs, over the head of each kind
 const TALL: Partial<Record<TargetKind, number>> = { familiar: 84, stranger: 84, spot: 58, landmark: 58, stall: 104 }
-const TRAIL = 90
 const LEAVES = 7
 const NATURES: readonly NatureId[] = ['playful', 'shy', 'sleepy']
 const NOBODY: Heading = { x: 0, y: 0 }
+const PLACES = HAUNTS.map(spotOf)
+const STANDS_STILL = 4
+const isStranger = ({ id }: { id: string }) => id.startsWith('stranger:')
 
 // The Cove itself: who is where, and what they do
 export class CoveStage {
@@ -69,21 +74,19 @@ export class CoveStage {
   private tide: TideScene | null = null
   private state: CoveState | null = null
   private ground: Ground = groundOf(['shore'])
-  private paths: Paths = new Paths(this.ground)
-  private familiars: CoveFamiliar[] = []
-  private strangers: CoveFamiliar[] = []
+  private land!: Land
+  private spots: readonly Spot[] = []
+  private readonly pack = new Pack<CoveFamiliar>()
   private leaving = 0
   private names = new Map<string, string>()
   private manners = new Map<string, NatureId>()
-  private trail: Point[] = [START]
   private time = 0
-  private still = 0
   private target: Target | null = null
   private called: string | null = null
   private attended: string | null = null
   private holds: string | null = null
   private goal: { x: number; y: number; age: number } | null = null
-  private invited = ''
+  private invitation = 0
 
   constructor(private readonly canvas: HTMLCanvasElement, data: SceneData, private readonly events: StageEvents) {
     this.ctx = canvas.getContext('2d')!
@@ -95,6 +98,7 @@ export class CoveStage {
     this.oddities = new Oddities(this.tools)
     this.cat = new Cat(this.tools)
     this.bottle = new Bottle(this.tools, false)
+    this.tread(this.ground)
   }
 
   get ready() { return this.state !== null && this.camera.lens.width > 1 }
@@ -122,10 +126,10 @@ export class CoveStage {
     const open = state.corners.filter((corner) => corner.open).map(({ id }) => id)
     const market = state.tide === 'marketDay'
     if (!before || open.join() !== this.ground.open.join() || state.tide !== before.tide) {
-      this.ground = groundOf(open, market ? [STALL_SOLID] : [])
-      this.paths = new Paths(this.ground)
+      this.tread(groundOf(open, market ? [STALL_SOLID] : []))
       ;[this.walker.x, this.walker.y] = nearestFree(this.ground, ...this.walker.at)
     }
+    for (const one of this.pack.members) one.living.set({ hour: state.hour })
     this.light()
     const morning = state.landmarks.length > 0
     if (!before || open.join() !== before.corners.filter((corner) => corner.open).map(({ id }) => id).join() || morning !== before.landmarks.length > 0) this.settle(open, morning)
@@ -133,6 +137,14 @@ export class CoveStage {
       const kit = { ...this.tools, isFree: (x: number, y: number) => isFree(this.ground, x, y), reach: [this.ground.left, this.ground.right] as const }
       this.tide = state.tide && tideScene(state.tide, kit)
     }
+  }
+
+  // Where everybody may go from now on
+  private tread(ground: Ground) {
+    const paths = new Paths(ground)
+    this.ground = ground
+    this.land = { solids: ground.solids, isFree: (x, y) => isFree(ground, x, y), near: (x, y) => nearestFree(ground, x, y), route: (from, to) => paths.route(from, to) }
+    this.spots = PLACES.filter(({ x, y }) => isFree(ground, x, y))
   }
 
   private settle(open: readonly CornerId[], morning: boolean) {
@@ -143,8 +155,18 @@ export class CoveStage {
     ]
   }
 
-  private get kit() { return { sheets: this.painter.sheets, bits: this.painter.bits, light: () => this.painter.light } }
-  private load = (sprite: string) => this.painter.sheets.load(sprite).catch(() => undefined)
+  private get familiars() { return this.pack.members.filter((one) => !isStranger(one)) }
+  private get strangers() { return this.pack.members.filter(isStranger) }
+  private panOf = (x: number) => Math.max(-1, Math.min(1, ((x - this.camera.left) / this.camera.lens.width) * 2 - 1))
+  private readonly dress = (beings: readonly Being[]) => Promise.all(beings.map((being) => this.painter.sheets.load(being).catch(() => undefined)))
+
+  private welcome(being: Being, at: Point): CoveFamiliar {
+    const { sheets, bits } = this.painter
+    const one = enliven(being, at, { sheets, bits, light: () => this.painter.light, panOf: this.panOf })
+    one.living.set({ hour: this.state?.hour })
+    this.pack.add(one)
+    return one
+  }
 
   // Asleep next to the boat, on the first morning
   sleep() { this.walker.perform('sit') }
@@ -153,36 +175,35 @@ export class CoveStage {
 
   // Everybody who lives here comes to look who it is
   async invite(crew: readonly CreatureView[]) {
-    const key = crew.map(({ id, species }) => id + species.sprite).join()
-    if (key === this.invited) return
-    this.invited = key
-    await Promise.all(crew.map(({ species }) => this.load(species.sprite)))
-    if (key !== this.invited) return
-    this.familiars = crew.map((creature, place) => {
-      const known = this.familiars.find(({ id }) => id === creature.id) ?? this.strangers.find(({ id }) => id === `stranger:${creature.species.id}`)
-      const [x, y] = known ? [known.at.x, known.at.y] : nearestFree(this.ground, this.walker.x + (place % 2 ? -1 : 1) * (70 + place * 34), this.walker.y + ((place * 23) % 50) - 14)
-      this.names.set(creature.id, creature.species.name)
-      const familiar = new HarbourFamiliar(beingOf(creature), place, [x, y], this.kit)
-      if (!known) familiar.react('greet')
-      return familiar
+    const beings = crew.map(beingOf)
+    const turn = ++this.invitation
+    await this.dress(beings)
+    if (turn !== this.invitation) return
+    for (const { id, species } of crew) this.names.set(id, species.name)
+    for (const { id, form } of this.familiars) if (!beings.some((being) => being.id === id && being.sprite === form)) this.pack.remove(id)
+    beings.forEach((being, place) => {
+      const known = this.pack.members.find(({ id }) => id === being.id)
+      if (known) return known.be(being.who)
+      const met = this.strangers.find(({ id }) => id === `stranger:${crew[place]!.species.id}`)
+      if (met) this.pack.remove(met.id)
+      const [x, y] = met ? [met.x, met.y] : nearestFree(this.ground, this.walker.x + (place % 2 ? -1 : 1) * (70 + place * 34), this.walker.y + ((place * 23) % 50) - 14)
+      this.welcome(being, [x, y]).react('greet')
     })
-    this.strangers = this.strangers.filter(({ id }) => !crew.some(({ species }) => id === `stranger:${species.id}`))
+    this.painter.sheets.keep(this.pack.members.map(({ id }) => id))
   }
 
   // The liveliest runs up, the quietest sleeps, the one between hides
   async strand(options: readonly SpeciesView[]) {
-    await Promise.all(options.map(({ sprite }) => this.load(sprite)))
+    const bold = [...options].sort((a, b) => habitOf(b.sprite).pep - habitOf(a.sprite).pep).slice(0, NATURES.length)
+    const beings = bold.map((species, i) => strangerOf(species, NATURES[i]!))
+    await this.dress(beings)
     if (this.strangers.length || this.leaving) return
-    const bold = [...options].sort((a, b) => habitOf(b.sprite).pep - habitOf(a.sprite).pep)
-    const natures = bold.length > 2 ? NATURES : NATURES.slice(0, bold.length)
-    const order = [bold[0], bold[1], bold[2]].filter((one) => one !== undefined)
-    this.strangers = order.map((species, i) => {
+    beings.forEach((being, i) => {
       const haunt = STRANDED[i]!
-      this.names.set(`stranger:${species.id}`, species.name)
-      this.manners.set(`stranger:${species.id}`, natures[i]!)
-      const one = new HarbourFamiliar(strangerOf(species, natures[i]!), i, [haunt.x, haunt.y], this.kit)
-      if (haunt.stays) one.setInterest(haunt)
-      return one
+      this.names.set(being.id, bold[i]!.name)
+      this.manners.set(being.id, NATURES[i]!)
+      const one = this.welcome(being, [haunt.x, haunt.y])
+      if (haunt.stays) one.visit(this.land, spotOf(haunt))
     })
   }
 
@@ -191,7 +212,11 @@ export class CoveStage {
   // The other two go to find their own way
   part(chosen: string) {
     this.leaving = LEAVES
-    this.strangers.forEach((one, i) => one.setInterest(one.id === chosen ? null : { id: 'away', x: 1690, y: 336 + i * 24, likes: [], does: 'look', stays: true }))
+    this.strangers.forEach((one, i) => {
+      if (one.id === chosen) return one.react('loved')
+      one.visit(this.land, { id: `away ${i}`, x: 1690, y: 336 + i * 24, acts: ['look'], stays: true })
+      one.mode = 'run'
+    })
   }
 
   private stepped(surface: Surface) {
@@ -228,7 +253,7 @@ export class CoveStage {
   }
 
   private personOf(one: CoveFamiliar, kind: 'familiar' | 'stranger'): Target {
-    const { x, y } = one.at
+    const { x, y } = one
     const side = this.walker.x < x ? -1 : 1
     return { id: `${kind}:${one.id}`, kind, name: this.names.get(one.id) ?? '', verb: kind === 'familiar' ? 'Be with' : 'Meet', x, y, stand: [x + side * BESIDE, y + 3], reach: 52 }
   }
@@ -237,7 +262,7 @@ export class CoveStage {
   listed = () => this.targets().sort((a, b) => PULL[b.kind] - PULL[a.kind])
 
   private find = (id: string) => this.targets().find((target) => target.id === id) ?? null
-  private being = (id: string) => [...this.familiars, ...this.strangers].find((one) => one.id === id) ?? null
+  private being = (id: string) => this.pack.members.find((one) => one.id === id) ?? null
 
   // Walks up to it, then turns to it
   goTo(id: string, arrived: (target: Target) => void) {
@@ -251,14 +276,14 @@ export class CoveStage {
     }
     this.called = target.kind === 'familiar' || target.kind === 'stranger' ? id.slice(id.indexOf(':') + 1) : null
     if (Math.hypot(target.stand[0] - this.walker.x, target.stand[1] - this.walker.y) < 12) return reached()
-    const path = this.paths.route(this.walker.at, target.stand)
+    const path = this.land.route(this.walker.at, target.stand)
     if (path) this.walker.walk(path, reached)
     else reached()
   }
 
   walkTo(x: number, y: number) {
     if (this.walker.busy) return
-    const path = this.paths.route(this.walker.at, [x, y])
+    const path = this.land.route(this.walker.at, [x, y])
     if (!path) return
     this.called = null
     this.walker.walk(path)
@@ -283,10 +308,10 @@ export class CoveStage {
   }
 
   attend(id: string | null) { this.attended = id }
-  react(id: string, kind: Reaction) { this.being(id)?.react(kind) }
+  react(id: string, kind: Reactions) { this.being(id)?.react(kind) }
   cheer(id: string, count = 4) {
     const one = this.being(id)
-    if (one) for (let i = 0; i < count; i++) this.painter.bits.mark('heart', one.at.x + (i - 1.5) * 9, one.at.y - one.height - (i % 2) * 8)
+    if (one) for (let i = 0; i < count; i++) this.painter.bits.mark('heart', one.x + (i - 1.5) * 9, one.y - one.living.height - (i % 2) * 8)
   }
   hold(find: string | null) {
     this.holds = find
@@ -317,8 +342,6 @@ export class CoveStage {
     if (this.goal && (this.goal.age += dt) > 0.7) this.goal = null
     walker.step(dt, this.ground, this.held)
     if (!walker.walking) this.called = null
-    this.still = walker.speed < 4 ? this.still + dt : 0
-    this.follow()
     this.meet()
     this.moveFamiliars(dt)
     if (!this.calm) {
@@ -327,44 +350,37 @@ export class CoveStage {
     }
     this.painter.step(this.calm ? 0 : dt, this.guests, this.state!.tideBack)
     const heading = this.calm ? 0 : Math.max(-1, Math.min(1, walker.vx / 122))
-    const focus = this.attended ? (this.being(this.attended)?.at.x ?? null) : null
+    const focus = this.attended ? (this.being(this.attended)?.x ?? null) : null
     this.camera.follow(walker.at, heading, viewLimits(this.ground), this.calm ? 1 : dt, focus === null ? null : (focus + walker.x) / 2)
-  }
-
-  private follow() {
-    const [last] = this.trail
-    if (last && Math.hypot(last[0] - this.walker.x, last[1] - this.walker.y) < 5) return
-    this.trail.unshift(this.walker.at)
-    if (this.trail.length > TRAIL) this.trail.pop()
   }
 
   private meet() {
     const { x, y, speed } = this.walker
-    const all = [...this.familiars, ...this.strangers]
+    const all = this.pack.members
     this.guests.length = all.length + 1
     this.guests[0] = { x, y, speed, cheerful: false, drifter: true }
     all.forEach((one, i) => {
       const old = this.guests[i + 1]
-      const moved = old ? Math.hypot(one.at.x - old.x, one.at.y - old.y) / SLICE : 0
-      this.guests[i + 1] = { x: one.at.x, y: one.at.y, speed: moved, cheerful: one.cheerful, drifter: false }
+      const moved = old ? Math.hypot(one.x - old.x, one.y - old.y) / SLICE : 0
+      this.guests[i + 1] = { x: one.x, y: one.y, speed: moved, cheerful: one.cheerful, drifter: false }
     })
   }
 
   private moveFamiliars(dt: number) {
-    const { walker, familiars, strangers } = this
-    const world: CoveWorld = {
-      time: this.time, night: this.painter.light.night > 0.5, drifter: { x: walker.x, y: walker.y, speed: walker.speed, still: this.still, side: walker.side }, trail: this.trail,
-      haunts: HAUNTS, others: strangers.length ? [...familiars, ...strangers] : familiars, wonder: this.tide?.wonder() ?? null,
-      route: (from, to) => this.paths.route(from, to), isFree: (x, y) => isFree(this.ground, x, y),
-    }
-    for (const one of world.others) {
+    const { x, y, side, speed } = this.walker
+    const wonder = this.tide?.wonder()
+    const world: World = { land: this.land, spots: this.spots, wonder: wonder && { x: wonder[0], y: wonder[1] } }
+    for (const one of this.pack.members) {
       one.held = one.id === this.attended || one.id === this.called
-      one.update(dt, world)
+      one.living.calm = this.calm
     }
+    this.pack.step(dt, world, { x, y, side, speed, moving: speed > STANDS_STILL })
     if (this.leaving && (this.leaving -= dt) <= 0) {
       this.leaving = 0
-      for (const { at } of this.strangers) this.painter.bits.mark('puff', at.x, at.y - 30)
-      this.strangers = []
+      for (const { id, x, y } of this.strangers) {
+        this.painter.bits.mark('puff', x, y - 30)
+        this.pack.remove(id)
+      }
     }
   }
 
@@ -377,9 +393,9 @@ export class CoveStage {
 
   draw() {
     if (!this.ready) return
-    const { camera, time, walker, familiars, strangers, living, seaFolk, oddities, tide, holds, goal, state } = this
+    const { camera, time, walker, living, seaFolk, oddities, tide, holds, goal, state } = this
     this.painter.draw(this.ctx, {
-      camera, time, walker, familiars: strangers.length ? [...familiars, ...strangers] : familiars, living, seaFolk, oddities, tide, holds, goal,
+      camera, time, walker, familiars: this.pack.members, living, seaFolk, oddities, tide, holds, goal,
       market: state!.tide === 'marketDay', tideBack: state!.tideBack, finds: state!.finds, searched: new Set(state!.spots.filter(({ searched }) => searched).map(({ id }) => id)),
     })
   }

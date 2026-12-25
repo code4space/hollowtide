@@ -1,6 +1,8 @@
 import type { Element } from '@hollowtide/contracts'
 import { css, makeSheet, type Ctx } from '../../diorama/canvas'
-import { COLUMNS, loadKin, type Kin, type Stance } from '../../diorama/kin'
+import { AT_REST, type Shown } from '../../../life/body'
+import { F } from '../../../life/frames'
+import { loadKin, type Kin } from '../../diorama/kin'
 import { drawHalo } from '../../diorama/light'
 import { paintDusk, paintPlace } from './backdrop'
 import type { RiteFrame } from './frame'
@@ -52,14 +54,14 @@ export class Rite {
     }
   }
 
-  private stanceAt({ t, after, wide, tall, lift }: Moment): Stance {
-    const rest = { back: false, lift: Math.round(lift), wide, tall, column: 0 }
-    if (after < 0) return { ...rest, column: t < 0.5 ? Math.floor(t * 4.6) % 6 : 0 }
+  private stanceAt({ t, after, wide, tall, lift }: Moment): Shown {
+    const rest = { ...AT_REST, lift: Math.round(lift), wide, tall }
+    if (after < 0) return { ...rest, frame: t < 0.5 ? Math.floor(t * 4.6) % 6 : 0 }
     if (after > PROUD.from && after < PROUD.to) {
       const hop = Math.sin(((after - PROUD.from) / 0.36) * Math.PI)
-      return { ...rest, column: COLUMNS.cast, lift: after < PROUD.from + 0.36 ? Math.round(hop * 7) : 0, wide: 1, tall: 1 }
+      return { ...rest, frame: F.joy, lift: after < PROUD.from + 0.36 ? Math.round(hop * 7) : 0, wide: 1, tall: 1 }
     }
-    return { ...rest, column: after < PROUD.to ? 0 : Math.floor(after * 4.6) % 6, ...(after > 1 ? { wide: 1, tall: 1 } : {}) }
+    return { ...rest, frame: after < PROUD.to ? 0 : Math.floor(after * 4.6) % 6, ...(after > 1 ? { wide: 1, tall: 1 } : {}) }
   }
 
   private drawBody(ctx: Ctx, moment: Moment) {
@@ -111,7 +113,6 @@ export class Rite {
     const { width, height, x, y } = this.frame
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.imageSmoothingEnabled = false
-    const still: Stance = { column: 0, back: false, lift: 0, wide: 1, tall: 1 }
     for (const [role, alpha] of [[this.old, 1], [this.young, form]] as const) {
       if (alpha <= 0) continue
       ctx.globalAlpha = alpha
@@ -123,9 +124,9 @@ export class Rite {
     ctx.drawImage(this.dusk, 0, 0)
     drawHalo(ctx, x, y - 34, 96, this.look.halo, 0.4)
     ctx.globalAlpha = 1 - form
-    if (form < 1) this.old.kin.draw(ctx, x, y, still)
+    if (form < 1) this.old.kin.draw(ctx, x, y, AT_REST)
     ctx.globalAlpha = form
-    if (form > 0) this.young.kin.draw(ctx, x, y, still)
+    if (form > 0) this.young.kin.draw(ctx, x, y, AT_REST)
     ctx.globalAlpha = 1
   }
 }

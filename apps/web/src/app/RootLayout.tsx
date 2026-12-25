@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { api, useGetPlayerQuery, useRestoreSessionMutation } from '../api/endpoints'
 import { checking } from '../api/session'
+import { useCalls } from '../audio/useVoices'
 import { LiveLink } from '../features/duel/LiveLink'
 import { Doorway } from '../features/guide/Doorway'
 import { GuideLayer } from '../features/guide/GuideLayer'
@@ -89,6 +90,7 @@ function Gate() {
 
 export function RootLayout() {
   useEffect(preloadArt, [])
+  useCalls()
   return (
     <>
       <Gate />

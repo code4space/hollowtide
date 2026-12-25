@@ -119,7 +119,7 @@ it('cares for a Familiar and lets it answer', async () => {
   expect((await screen.findAllByAltText('It wishes for this'))[0]!.closest('button')!.dataset.testid).toBe('care-pet')
   fireEvent.click(screen.getByTestId('care-pet'))
   await waitFor(() => expect(screen.getByTestId('cove-bubble').textContent).toContain('It leans in.+4'))
-  expect(stage.react).toHaveBeenCalledWith('c1', 'loved')
+  expect(stage.react).toHaveBeenCalledWith('c1', ['petted', 'loved'])
   expect(calls.find(({ key }) => key === 'POST roster/c1/care')!.body).toEqual({ act: 'pet' })
   expect(screen.getByTestId('care-page').getAttribute('href')).toBe('/collection/c1?page=bond')
 })

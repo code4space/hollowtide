@@ -1,7 +1,7 @@
 import { bayer, makeSheet, pack, paintPixels, type Ctx, type Sheet } from '../../hub/scene/canvas'
 import type { RGB } from '../../hub/scene/data'
 import { css, type Light } from '../../hub/scene/light'
-import { seeded } from '../../hub/scene/random'
+import { seeded } from '../../../life/random'
 import { COVE, CORNERS, LAND_ENDS, tideAt } from '../land'
 import type { Camera } from './camera'
 

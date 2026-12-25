@@ -1,19 +1,18 @@
 import { useRef, useState } from 'react'
-import type { CareAct, CareOutcome, CareResult, Treat } from '@hollowtide/contracts'
+import type { CareAct, CareResult, Treat } from '@hollowtide/contracts'
 import { useCareMutation } from '../../api/endpoints'
-import { callFor, type Call } from './calls'
+import { answerTo, type Reaction } from '../../life/reactions'
 import { useRankUps } from './useRankUps'
 
 export type CareAnswer = Pick<CareResult, 'act' | 'outcome' | 'text' | 'gained' | 'wish' | 'learned'> & { spent: boolean }
 export interface CareEvents {
-  // Lets the stage play the reaction
-  onReact?: (outcome: CareOutcome, act: CareAct) => void
-  onCall?: (call: Call) => void
+  // Lets the stage play the reaction, voice and all
+  onReact?: (kinds: readonly Reaction[]) => void
 }
 
 export const treatFor = (act: CareAct) => (act === 'feed' || act === 'gift' ? act : null)
 
-export function useCare(creatureId: string, { onReact, onCall }: CareEvents = {}) {
+export function useCare(creatureId: string, { onReact }: CareEvents = {}) {
   const [send, { error, reset }] = useCareMutation()
   const [doing, setDoing] = useState<CareAct | null>(null)
   const [answered, setAnswered] = useState<{ by: string; answer: CareAnswer } | null>(null)
@@ -35,8 +34,7 @@ export function useCare(creatureId: string, { onReact, onCall }: CareEvents = {}
     const { text, wish, learned } = data
     setAnswered({ by: creatureId, answer: { act, outcome, text, gained, wish, learned, spent: !gained && outcome !== 'disliked' } })
     const grew = celebrate(companion, companion.creature.bond.affinity - gained)
-    onReact?.(outcome, act)
-    onCall?.(grew ? 'grow' : callFor(outcome, act))
+    onReact?.(answerTo(act, outcome, grew))
     return data
   }
 

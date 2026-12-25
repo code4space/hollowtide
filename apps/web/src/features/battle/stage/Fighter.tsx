@@ -1,6 +1,7 @@
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
 import type { Frame } from '../frame'
 import { Actor } from './Actor'
+import { conditionOf } from './condition'
 import type { Placement } from './layout'
 import { Plate } from './Plate'
 import type { Staging } from './staging'
@@ -33,7 +34,7 @@ export function Fighter({ battle, unit, frame, place, staging, fieldHeight, prev
   const { body } = place
   return (
     <li className="unit" data-testid={`unit-${unit.id}`} data-active={active} data-fainted={unit.hp <= 0} data-side={unit.side} aria-current={active ? 'true' : undefined}>
-      <Actor unit={unit} place={place} staging={staging} index={battle.units.indexOf(unit)} active={active} missing={missing} cracked={frame?.crack === unit.id} />
+      <Actor unit={unit} place={place} staging={staging} index={battle.units.indexOf(unit)} active={active} missing={missing} cracked={frame?.crack === unit.id} condition={conditionOf(battle, unit, staging.pose)} />
       <Plate battle={battle} unit={unit} place={place} fieldHeight={fieldHeight} preview={preview} aimed={mark === 'main'} looked={looked} onClick={onPress} />
       {unit.hp > 0 && (
         <UnitButton

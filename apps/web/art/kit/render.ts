@@ -1,9 +1,9 @@
 import { hex, type RGB } from './color.ts'
-import { enliven, posture, studyLegs, type Build } from './living.ts'
+import { enliven, mannerOf, posture, studyLegs, type Build } from './living.ts'
 import { add, apply, clamp, dot, invert, mix, move, multiply, rotate, scale, stretch, turn, unit, type M34, type V3 } from './math.ts'
 import type { Layer, Outfit } from './outfit.ts'
 import { Canvas } from './png.ts'
-import { Rig, STILL, type Creature, type Eye, type Material, type Pose, type Prim } from './rig.ts'
+import { Rig, STILL, type Creature, type Eye, type Gait, type Material, type Pose, type Prim } from './rig.ts'
 
 const LIGHT = unit([-0.55, 0.8, 0.62])
 const HALF = unit(add(LIGHT, [0, 0, 1]))
@@ -18,13 +18,13 @@ interface Hit { depth: number; tone: number; material: Material; prim: number }
 export interface Shot { view: M34; zoom: number; centerX: number; baseline: number; width: number; height: number }
 
 // Leans and squashes the whole body, so every creature reacts
-function bodyMotion(pose: Pose): M34 {
-  const life = posture(pose)
+function bodyMotion(pose: Pose, gait?: Gait): M34 {
+  const life = posture(pose, gait)
   const lean = pose.strike * 16 - pose.wind * 9 - pose.hurt * 14 + life.lean
   const squash = pose.breath * 0.025 - pose.wind * 0.05 + pose.strike * 0.03 + pose.cast * 0.04 - pose.hurt * 0.05 + life.squash
   return multiply(move([0, life.lift, 0]), multiply(rotate([lean, 0, life.roll]), stretch([1 - squash * 0.6, 1 + squash, 1 - squash * 0.6])))
 }
-export const viewOf = (pose: Pose, yaw = YAW[pose.view]) => multiply(multiply(rotate([PITCH, 0, 0]), rotate([0, yaw, 0])), bodyMotion(pose))
+export const viewOf = (pose: Pose, yaw = YAW[pose.view], gait?: Gait) => multiply(multiply(rotate([PITCH, 0, 0]), rotate([0, yaw, 0])), bodyMotion(pose, gait))
 
 function distance({ shape }: Prim, [x, y, z]: V3): number {
   switch (shape.kind) {
@@ -263,12 +263,16 @@ const BORROWED: Record<number, Partial<Pose>> = { 0.5: { wind: 0.7, t: 0.2 }, 1:
 
 export interface Wardrobe { outfit?: Outfit; skin?: boolean; layer?: Layer }
 
-const builds = new WeakMap<Creature, Build>()
-const buildOf = (creature: Creature): Build => {
-  const known = builds.get(creature) ?? studyLegs(raw(creature, STILL))
-  builds.set(creature, known)
-  return known
+// Worked out once for each creature
+function remembered<T>(work: (creature: Creature) => T) {
+  const known = new WeakMap<Creature, T>()
+  return (creature: Creature): T => {
+    if (!known.has(creature)) known.set(creature, work(creature))
+    return known.get(creature)!
+  }
 }
+
+const buildOf = remembered((creature): Build => studyLegs(raw(creature, STILL)))
 function raw(creature: Creature, pose: Pose, { outfit, skin, layer }: Wardrobe = {}) {
   const wear = layer === 'worn' ? outfit?.wear : undefined
   const rig = new Rig({ swap: skin ? outfit?.skin ?? {} : undefined, worn: wear && ((k) => wear(k, pose)) })
@@ -289,7 +293,7 @@ const posesOf = (frames: Partial<Pose>[], view: Pose['view']) => frames.map((fra
 interface Fit { zoom: number; spots: { centerX: number; baseline: number }[] }
 const VIEWS = ['front', 'back'] as const
 // Set by the fighting frames of the plain body, so nothing ever changes size
-function fitOf(creature: Creature): Fit {
+const fitOf = remembered((creature): Fit => {
   const shots = VIEWS.map((view) => {
     const boxes = posesOf(FRAMES, view).map((pose) => bounds(sculpt(creature, pose), viewOf(pose)))
     return {
@@ -300,20 +304,60 @@ function fitOf(creature: Creature): Fit {
   const room = (FRAME - 4) * creature.size
   const zoom = Math.min(...shots.map((shot) => Math.min((FRAME - 4) / (shot.right - shot.left), room / (shot.top - shot.bottom), (room * 1.15) / (shot.right - shot.left))))
   return { zoom, spots: shots.map((shot) => ({ centerX: FRAME / 2 - ((shot.left + shot.right) / 2) * zoom, baseline: FRAME - 3 + shot.bottom * zoom })) }
-}
+})
 
-function drawSheet(creature: Creature, frames: Partial<Pose>[], wardrobe: Wardrobe = {}): Canvas {
+interface Room { width: number; height: number; margin: number }
+const CELL: Room = { width: FRAME, height: FRAME, margin: 0 }
+
+const poseIn = (frame: Partial<Pose>, row: number): Pose => ({ ...STILL, ...frame, view: VIEWS[row]! })
+const seenAs = (creature: Creature, pose: Pose) => viewOf(pose, YAW[pose.view], mannerOf(creature).gait)
+
+function drawFrame(creature: Creature, frame: Partial<Pose>, row: number, wardrobe: Wardrobe = {}, { width, height, margin }: Room = CELL): Canvas {
   const { zoom, spots } = fitOf(creature)
+  const { centerX, baseline } = spots[row]!
+  const pose = poseIn(frame, row)
+  return render(sculpt(creature, pose, wardrobe), { view: seenAs(creature, pose), zoom, width, height, centerX: centerX + margin, baseline: baseline + margin }, pose.blink, wardrobe.layer)
+}
+function drawSheet(creature: Creature, frames: Partial<Pose>[], wardrobe?: Wardrobe): Canvas {
   const sheet = new Canvas(FRAME * frames.length, FRAME * VIEWS.length)
-  VIEWS.forEach((view, row) => posesOf(frames, view).forEach((pose, column) => {
-    const image = render(sculpt(creature, pose, wardrobe), { view: viewOf(pose), zoom, width: FRAME, height: FRAME, ...spots[row]! }, pose.blink, wardrobe.layer)
-    sheet.paste(image, column * FRAME, row * FRAME)
-  }))
+  VIEWS.forEach((_, row) => frames.forEach((frame, column) => sheet.paste(drawFrame(creature, frame, row, wardrobe), column * FRAME, row * FRAME)))
   return sheet
 }
 export const renderSheet = (creature: Creature, wardrobe?: Wardrobe) => drawSheet(creature, FRAMES, wardrobe)
-export const renderLife = (creature: Creature, wardrobe?: Wardrobe) =>
-  drawSheet(creature, hasOwnMove(creature) ? LIFE : LIFE.map((frame) => BORROWED[frame.special ?? 0] ?? frame), wardrobe)
+
+const WIDER: Room = { width: FRAME + 2, height: FRAME + 2, margin: 1 }
+function isSurelyInside(creature: Creature, frame: Partial<Pose>, row: number): boolean {
+  const { zoom, spots } = fitOf(creature)
+  const { centerX, baseline } = spots[row]!
+  const pose = poseIn(frame, row)
+  const { left, right, top, bottom } = bounds(sculpt(creature, pose), seenAs(creature, pose))
+  return centerX + left * zoom > 0 && centerX + right * zoom < FRAME && baseline - top * zoom > 0 && baseline - bottom * zoom < FRAME
+}
+
+// Looks one pixel past every edge
+function isCut(creature: Creature, frame: Partial<Pose>, row: number): boolean {
+  if (isSurelyInside(creature, frame, row)) return false
+  const image = drawFrame(creature, frame, row, {}, WIDER)
+  const last = FRAME + 1
+  return Array.from({ length: FRAME + 2 }, (_, i) => i).some((i) => [[i, 0], [i, last], [0, i], [last, i]].some(([x, y]) => image.get(x!, y!)[3] > 0))
+}
+
+const GENTLER = [1, 0.8, 0.6, 0.4, 0.2, 0]
+const gentle = ({ t, breath, blink, ...moves }: Partial<Pose>, share: number): Partial<Pose> =>
+  ({ t, breath, blink, ...Object.fromEntries(Object.entries(moves).map(([name, value]) => [name, Number(value) * share])) })
+const defined = (frame: Partial<Pose>) => Object.fromEntries(Object.entries(frame).filter(([, value]) => value !== undefined)) as Partial<Pose>
+
+// What would leave the frame is done with less force, all frames of an act alike
+const lifeOf = remembered((creature): Partial<Pose>[] => {
+  const wanted = hasOwnMove(creature) ? LIFE : LIFE.map((frame) => BORROWED[frame.special ?? 0] ?? frame)
+  const acts = LIFE.map((frame) => Object.keys(frame)[0]!)
+  const shares = Object.fromEntries([...new Set(acts)].map((act) => {
+    const own = wanted.filter((_, column) => acts[column] === act)
+    return [act, GENTLER.find((share) => own.every((frame) => VIEWS.every((_, row) => !isCut(creature, defined(gentle(frame, share)), row))))!]
+  }))
+  return wanted.map((frame, column) => defined(gentle(frame, shares[acts[column]!]!)))
+})
+export const renderLife = (creature: Creature, wardrobe?: Wardrobe) => drawSheet(creature, lifeOf(creature), wardrobe)
 
 // A single larger still for cards
 export function renderPortrait(creature: Creature, size: number, wardrobe: Wardrobe = {}): Canvas {

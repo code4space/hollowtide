@@ -7,7 +7,7 @@ import { drawGlow, FIRELIGHT, flicker, warmthAt } from '../../hub/scene/glow'
 import { KinSheets } from '../../hub/scene/kinSheets'
 import { blendAt, css, lightAt, type Light } from '../../hub/scene/light'
 import { Particles } from '../../hub/scene/particles'
-import type { Random } from '../../hub/scene/random'
+import type { Random } from '../../../life/random'
 import { SPOTS, STALL, THINGS, type Thing } from '../coveMap'
 import { stands } from '../ground'
 import { CORNERS, COVE, surfaceAt, tideAt } from '../land'
@@ -156,7 +156,7 @@ export class Painter {
     if (this.open.includes('jetty')) oddities.drawBoard(ctx)
     this.drawPrints(ctx)
     this.floor.drawPools(ctx, time, (y) => {
-      for (const one of familiars) upsideDown(ctx, one.at.y, y, () => one.draw(ctx))
+      for (const one of familiars) upsideDown(ctx, one.y, y, () => one.draw(ctx, time))
       upsideDown(ctx, walker.y, y, () => this.drawDrifter(ctx, shot, false))
     })
     if (!goal) return
@@ -183,7 +183,7 @@ export class Painter {
       ...this.things.filter(near).map((thing): Drawn => ({ x: thing.x, y: thing.y, draw: (ctx) => this.drawThing(ctx, thing, time) })),
       ...living.flatMap((life) => life.items(time)).filter(near),
       ...(tide?.items(time) ?? []).filter(near),
-      ...familiars.map((one): Drawn => ({ x: one.at.x, y: one.at.y, draw: (ctx) => one.draw(ctx) })).filter(near),
+      ...familiars.map((one): Drawn => ({ x: one.x, y: one.y, draw: (ctx) => one.draw(ctx, time) })).filter(near),
       ...(near({ x: SHELF_X }) ? [this.findsOn(shot)] : []),
       ...(shot.market ? this.stallItems(time) : []),
       ...this.pegs(shot).filter(near),

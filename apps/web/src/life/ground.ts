@@ -1,6 +1,13 @@
 export type Step = readonly [x: number, y: number]
 export interface Solid { x: number; y: number; halfX: number; halfY: number }
 export interface Ground { left: number; right: number; back: number; front: number; solids: readonly Solid[]; folk?: readonly Step[] }
+// What walkers ask of a world, however crooked its shore
+export interface Land {
+  solids: readonly Solid[]
+  isFree: (x: number, y: number) => boolean
+  near: (x: number, y: number) => Step
+  route: (from: Step, to: Step) => Step[] | null
+}
 
 const [CELL_X, CELL_Y] = [10, 6]
 // Bodies are wider than their feet
@@ -55,3 +62,23 @@ export function route(ground: Ground, from: Step, to: Step): Step[] | null {
   }
   return path
 }
+
+function nearestFree(ground: Ground, x: number, y: number): Step {
+  const { left, right, back, front } = ground
+  const into = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
+  const at: Step = [into(x, left, right), into(y, back, front)]
+  if (!blocked(ground, ...at)) return at
+  for (let far = 12; far < 160; far += 12) for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]] as const) {
+    const near: Step = [into(at[0] + dx * far, left, right), into(at[1] + (dy * far) / 2, back, front)]
+    if (!blocked(ground, ...near)) return near
+  }
+  return at
+}
+
+// The land of a plain rectangle
+export const landOf = (ground: Ground): Land => ({
+  solids: ground.solids,
+  isFree: (x, y) => x >= ground.left && x <= ground.right && y >= ground.back && y <= ground.front && !blocked(ground, x, y),
+  near: (x, y) => nearestFree(ground, x, y),
+  route: (from, to) => route(ground, from, to),
+})

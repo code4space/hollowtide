@@ -8,6 +8,7 @@ export type Mood = 'none' | 'open' | 'search' | 'expected' | 'here'
 const STRANGERS = ['hollowulf', 'sporrow', 'cairnlet', 'jackafuse', 'pharoclaw', 'lampinch']
 const VISIT = 4.2
 const WALK = 0.9
+const PACE = 60
 
 // Rivals, or shapes until they come
 export class Challengers {
@@ -20,7 +21,7 @@ export class Challengers {
     if (mood === this.mood && names.join() === this.group.map(({ sprite }) => sprite).join()) return
     this.mood = mood
     this.time = 0
-    this.group = names.map((name, i) => new Fighter(name, i))
+    this.group = names.map((name, i) => new Fighter(name, i, mood !== 'here'))
     if (mood !== 'search') this.group.forEach((fighter, i) => fighter.cheer(0.2 + i * 0.15))
   }
 
@@ -30,7 +31,11 @@ export class Challengers {
 
   step(dt: number) {
     this.time += dt
-    this.group.forEach((fighter) => fighter.step(dt))
+    const t = this.time % VISIT
+    this.group.forEach((fighter) => {
+      fighter.pace = this.mood === 'search' && (t < WALK || t > VISIT - WALK) ? PACE : 0
+      fighter.step(dt)
+    })
   }
 
   settle() {
@@ -53,7 +58,6 @@ export class Challengers {
     const t = this.time - turn * VISIT
     const away = width - x + 60
     const [come, go] = [glide(clamp(t / WALK)), glide(clamp((t - VISIT + WALK) / WALK))]
-    const step = t < WALK || t > VISIT - WALK ? Math.abs(Math.sin(t * 14)) * 4 : 0
-    this.group[turn % this.group.length]!.draw(ctx, x + away * (1 - come + go), y, { flip: go > 0, dark: 1, lift: step })
+    this.group[turn % this.group.length]!.draw(ctx, x + away * (1 - come + go), y, { flip: go > 0, dark: 1 })
   }
 }
