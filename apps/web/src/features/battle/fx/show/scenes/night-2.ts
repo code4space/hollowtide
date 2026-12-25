@@ -154,7 +154,7 @@ export const LIGHT: Record<string, UltimateScene> = {
 
   // One punch, one colour. The seventh finishes the picture
   sevenColours: scene({
-    rise: 780, strike: 220, move: 'charge', dark: 0.7, shot: 60, shots: { rise: { on: 'caster', zoom: 1.06 }, strike: { on: 'target', zoom: 1.12 } },
+    rise: 780, strike: 260, move: 'charge', dark: 0.7, shot: 60, shots: { rise: { on: 'caster', zoom: 1.06 }, strike: { on: 'target', zoom: 1.12 } },
     onRise: (s) => {
       const hub = { x: s.me.x, y: s.me.y + 14 }
       RAINBOW.forEach((color, i) => s.paint(0.05 + i * 0.06, 0.8 - i * 0.06, (b, _, t) => {
