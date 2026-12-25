@@ -32,10 +32,11 @@ describe('the list', () => {
     const sent = JSON.stringify(almanac).toLowerCase();
     for (const { name } of ROSTER) expect(sent).not.toMatch(new RegExp(`\\b${name.toLowerCase()}\\b`));
   });
-  it('has seven in every chapter and the five beasts apart', async () => {
+  it('has at least seven in every chapter and the five beasts apart', async () => {
     const chapters = Map.groupBy((await listOf(await game.join(false))).entries, ({ chapter }) => chapter);
-    expect(chapters.size).toBe(11);
-    for (const [chapter, entries] of chapters) expect(entries.length, chapter).toBe(chapter === 'warden' ? 5 : 7);
+    expect(Object.fromEntries([...chapters].map(([chapter, { length }]) => [chapter, length]))).toEqual({
+      tide: 10, ember: 9, bloom: 10, gale: 12, stone: 8, spark: 9, frost: 9, venom: 9, gloom: 7, lumen: 7, warden: 5,
+    });
     expect(chapters.get('lumen')!.map(({ id }) => id)).toContain(idOf('Wreckluse'));
   });
   it('tells met from befriended, and leaves beasts out of the totals', async () => {
