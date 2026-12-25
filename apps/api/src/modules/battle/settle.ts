@@ -40,7 +40,7 @@ function tallyOf(mode: SoloMode, state: BattleState): Tally {
   return {
     ...always, battlesWon: 1, arenaWon: arena ? 1 : 0, highStakesWon: mode === 'highStakes' ? 1 : 0,
     elitesBeaten: !arena && grade === 'elite' ? 1 : 0, wardensBeaten: mode === 'adventure' && grade === 'boss' ? 1 : 0,
-    cleanWins: team.every((unit) => !unit.fainted) ? 1 : 0,
+    cleanWins: team.every(({ id, fainted }) => !fainted && !featsOf(state, id).falls) ? 1 : 0,
   };
 }
 // Won with a friend, or against a Warden beast

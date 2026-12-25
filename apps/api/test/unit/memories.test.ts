@@ -20,8 +20,8 @@ describe('what one unit did', () => {
   ];
   const state = withFeats(battle(), events);
   it('is counted for the one who did it', () => {
-    expect(featsOf(state, 'a1')).toEqual({ dealt: 35, taken: 23, healed: 1, shielded: 0, knockouts: 1, guards: 1, struck: 1, poisoned: 0, slept: 0, chilled: 0, reactions: 1 });
-    expect(featsOf(state, 'a2')).toEqual({ dealt: 3, taken: 11, healed: 11, shielded: 6, knockouts: 0, guards: 0, struck: 1, poisoned: 1, slept: 1, chilled: 0, reactions: 0 });
+    expect(featsOf(state, 'a1')).toEqual({ dealt: 35, taken: 23, healed: 1, shielded: 0, knockouts: 1, guards: 1, struck: 1, poisoned: 0, slept: 0, chilled: 0, reactions: 1, falls: 0 });
+    expect(featsOf(state, 'a2')).toEqual({ dealt: 3, taken: 11, healed: 11, shielded: 6, knockouts: 0, guards: 0, struck: 1, poisoned: 1, slept: 1, chilled: 0, reactions: 0, falls: 1 });
     expect(featsOf(state, 'b1')).toMatchObject({ dealt: 25, taken: 33, guards: 1, chilled: 1 });
   });
   it('adds up over the steps of a battle', () => {

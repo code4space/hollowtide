@@ -40,7 +40,8 @@ export async function win(game: Game, p: Player, step: AdventureStep): Promise<B
   const { battle } = step.battle!;
   await game.rig(battle.id, (unit) => {
     if (unit.side === 1) Object.assign(unit, { hp: 1, maxHp: 1, barrier: 0, atk: 1, def: 1 });
-    else Object.assign(unit, { atk: 9999, def: 9999 });
+    // Thorns would return a heavier blow
+    else Object.assign(unit, { atk: 50, def: 9999 });
   });
   const end = await game.playOut(p, battle);
   if (end.battle.winner !== 0) throw new Error('The rigged battle was lost');

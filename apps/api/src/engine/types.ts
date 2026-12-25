@@ -56,7 +56,7 @@ export interface Omen { rounds: number }
 export interface BossState { rule: BossRuleId; lead: string; phase: 1 | 2; count: number; flipped: boolean; pushed: boolean; wait: number; omen: Omen | null }
 export interface UnitFeats {
   dealt: number; taken: number; healed: number; shielded: number; knockouts: number; guards: number; struck: number;
-  poisoned: number; slept: number; chilled: number; reactions: number;
+  poisoned: number; slept: number; chilled: number; reactions: number; falls: number;
 }
 // Units only holds the player's side
 export interface Feats { guardsBroken: number; weaknessHits: number; healed: number; shielded: number; finishers: number; units?: Record<string, UnitFeats> }

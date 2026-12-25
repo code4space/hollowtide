@@ -8,7 +8,7 @@ import { amountOf, conditionOf, elementOf, foesOf, leads, mates } from '../rules
 import { bearer, canTip } from '../traits.js';
 import { counter, strike } from '../strike.js';
 import { PER_MOMENTUM } from '../foresight.js';
-import { dropBarrier, heal, loseHealth, MOMENTUM } from '../vitals.js';
+import { dropBarrier, heal, loseHealth, MOMENTUM, spendOpening } from '../vitals.js';
 import { missing, sum, type Cast, type EffectOf, type Plan, type Rule, type Worth } from './kinds.js';
 
 const splashOf = ({ weather }: Plan['state'], { splash = 0, splashInWeather }: HitEffect) => (splashInWeather && !weather ? 0 : splash);
@@ -28,8 +28,7 @@ function land(cast: Cast, effect: HitEffect) {
       struck = true;
       dealt += result.damage;
       if (result.weak) weaknessHit(scene, user);
-      // Only the first strike gets these
-      if (user.next) Object.assign(user.next, { crit: false, guard: 0 });
+      spendOpening(user);
     }
     if (struck && cast.skilled) addLink(scene, user, foe);
     if (struck) counter(scene, user, foe);
@@ -45,14 +44,14 @@ function land(cast: Cast, effect: HitEffect) {
 
 const PER_CHIP = 0.04;
 // Everything one hit is good for, beside its damage
-function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: number): number {
+export function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: number, strikes = 1): number {
   const others = foesOf(state, user).filter((other) => other !== foe);
   const reaction = reactionFor(foe, blow.element);
   let score = 0;
-  const chip = foe.broken ? 0 : chipOf(state, user, foe, blow);
+  const chip = foe.broken ? 0 : chipOf(state, user, foe, blow) * strikes;
   if (chip < foe.guard) score += chip * PER_CHIP;
   else if (chip) score += 0.12 + sight.output(foe) * 0.7 + (leads(state, foe) && state.boss?.omen ? 0.5 : 0);
-  if (isWeak(user, foe, blow)) score += MOMENTUM.weakHit * PER_MOMENTUM;
+  if (isWeak(user, foe, blow)) score += MOMENTUM.weakHit * PER_MOMENTUM * strikes;
   if (reaction) {
     score += REACTION_MOMENTUM * PER_MOMENTUM;
     if (reaction.id === 'wildfire') score += sum(others.filter(({ status }) => !status), (other) => sight.statusWorth(other, 'burn'));

@@ -24,7 +24,7 @@ export const BLOOM_KITS = {
     signature: grows(skill('sporeDive', 'Spore Dive', 'A 215% hit, 45% harder for each poisoned foe', ['enemy', 'melee', 3], 'bloom',
       { kind: 'hit', power: 2.15, perFoe: { status: 'poison', by: 0.45 } }),
     'Restores 8% HP for each poisoned foe', { kind: 'heal', share: 0, to: 'self', perFoe: { status: 'poison', by: 0.08 } }),
-    ultimate: ultimate('mushroomWeather', 'Mushroom Weather', 'Poison every foe, then let all of it ripen at once: everything the poison still had to do happens now. Then hit every foe for 55%', 'foes', 'venom',
+    ultimate: ultimate('mushroomWeather', 'Mushroom Weather', 'Poison every foe and let it ripen: 2 turns of poison hurt at once. Then hit every foe for 55%', 'foes', 'venom',
       { kind: 'status', status: 'poison', chance: 1, to: 'foes' }, { kind: 'ripen', status: 'poison' }, { kind: 'hit', power: 0.55, to: 'foes' }),
   },
   mangrave: {
@@ -40,8 +40,8 @@ export const BLOOM_KITS = {
       { kind: 'heal', share: 0.22, to: 'next' }, { kind: 'condition', id: 'atkUp', turns: 1, to: 'next', amount: 0.3 }, { kind: 'hurry', to: 'next' }),
     signature: grows(skill('parade', 'Parade', 'The team restores 14% HP. Everyone still to act goes right after you, one after another', ['team', 'support', 4], 'spark',
       { kind: 'heal', share: 0.14, to: 'team' }, { kind: 'hurry', to: 'team' }), 'Also raises team speed for 2 turns', { kind: 'condition', id: 'spdUp', turns: 2, to: 'team' }),
-    ultimate: ultimate('grandParade', 'Grand Parade', 'Everybody up: teammates still to act go next, all cooldowns drop by 2, and the team restores 12% HP and has 35% more attack for 1 turn', 'team', 'spark',
-      { kind: 'heal', share: 0.12, to: 'team' }, { kind: 'refresh', turns: 2, to: 'team' }, { kind: 'condition', id: 'atkUp', turns: 1, to: 'team', amount: 0.35 }, { kind: 'hurry', to: 'team' }),
+    ultimate: ultimate('grandParade', 'Grand Parade', 'Everybody up: teammates still to act go next, all cooldowns drop by 2, and the team restores 15% HP and has 40% more attack for 1 turn', 'team', 'spark',
+      { kind: 'heal', share: 0.15, to: 'team' }, { kind: 'refresh', turns: 2, to: 'team' }, { kind: 'condition', id: 'atkUp', turns: 1, to: 'team', amount: 0.4 }, { kind: 'hurry', to: 'team' }),
   },
   glasshush: {
     knack: skill('underGlass', 'Under Glass', 'For 3 turns your glass takes 45% of each hit on the team. It breaks once it has taken 55% of your HP', ['self', 'guard', 3], 'frost',

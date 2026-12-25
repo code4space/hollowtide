@@ -25,8 +25,8 @@ export const FROST_KITS = {
     signature: grows(skill('snowdrift', 'Snowdrift', 'Hit every foe for 30% and slow them for 2 turns. Raise a barrier', ['foes', 'area', 4], 'frost',
       { kind: 'hit', power: 0.3, to: 'foes' }, { kind: 'barrier', scale: 0.8, to: 'self' }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }),
     '30% chance to chill each foe', { kind: 'status', status: 'chill', chance: 0.3, to: 'foes' }),
-    ultimate: ultimate('wholeHerd', 'The Whole Herd', 'Everybody in: the team takes 45% less damage until your next turn, restores 18% HP and is cured. Every foe is slowed for 2 turns', 'team', 'frost',
-      { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.18, to: 'team' }, { kind: 'condition', id: 'guarded', turns: 0, to: 'team', amount: 0.45 }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }),
+    ultimate: ultimate('wholeHerd', 'The Whole Herd', 'Everybody in: the team takes 50% less damage until your next turn, restores 22% HP and is cured. Every foe is slowed for 2 turns', 'team', 'frost',
+      { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.22, to: 'team' }, { kind: 'condition', id: 'guarded', turns: 0, to: 'team', amount: 0.5 }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }),
   },
   borealynx: {
     knack: skill('stalk', 'Stalk', 'A 130% hit that Marks for 3 turns: the target takes 25% more damage, and can neither slip nor hide from you', ['enemy', 'ranged', 3], 'lumen',

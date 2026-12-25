@@ -46,8 +46,8 @@ export const GALE_KITS = {
       { kind: 'swallow' }, { kind: 'heal', share: 0.2, to: 'weakest' })),
     signature: skill('musicBox', 'Music Box', 'Heal the team by 12%, and 6% more for each effect you hold. Lets them all out', ['team', 'support', 3], 'lumen',
       { kind: 'heal', share: 0.12, to: 'team', perHeld: 0.06 }, { kind: 'release' }),
-    ultimate: ultimate('encoreEncore', 'Encore, Encore', 'The team restores 16% HP. Then each teammate repeats the last skill it used, at 75%', 'team', 'lumen',
-      { kind: 'heal', share: 0.16, to: 'team' }, { kind: 'encore', share: 0.75 }),
+    ultimate: ultimate('encoreEncore', 'Encore, Encore', 'The team restores 16% HP. Then each teammate repeats the last skill it used, at 85%', 'team', 'lumen',
+      { kind: 'heal', share: 0.16, to: 'team' }, { kind: 'encore', share: 0.85 }),
   },
   parasquall: {
     knack: skill('openUp', 'Open Up', 'A 150% hit. Brings a Thunderhead, or keeps the weather that is up for 2 more rounds', ['enemy', 'ranged', 2], 'gale',

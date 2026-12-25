@@ -3,9 +3,10 @@ import { unfolded } from '../../content/effects.js';
 import { skillsFor, ultimateOf } from '../../content/skills.js';
 import { speciesNamed, type Species } from '../../content/species.js';
 import { applyAction, createBattle } from '../../engine/battle.js';
+import { stampOf } from '../../engine/rules.js';
 import { unitSetup } from '../../engine/setup.js';
 import { creatureStats } from '../../engine/stats.js';
-import type { BattleState, Side, UnitSetup } from '../../engine/types.js';
+import type { BattleState, Side, Unit, UnitSetup } from '../../engine/types.js';
 import { battleView, eventsFor } from '../../engine/view.js';
 
 const LEVEL = 40;
@@ -29,14 +30,17 @@ export function rehearse(species: Species, { side = 0, skillId }: Options = {}):
   const foes = STRAW_MEN.map((name) => onStage(speciesNamed(name), 1, STURDY));
   const { state } = createBattle({ seed: SEED, teams: side === 0 ? [friends, foes] : [foes, friends], ai: [null, null] });
   const caster = state.units.find((unit) => unit.side === side)!;
-  const other = state.units.filter((unit) => unit.side === side)[2]!;
+  const [, mate, other] = state.units.filter((unit) => unit.side === side) as [Unit, Unit, Unit];
   const move = skillId ? skillsFor(species).find(({ id }) => id === skillId)! : ultimateOf(caster);
   if (skillId && !caster.skills.some(({ id }) => id === skillId)) caster.skills.push({ id: skillId, rank: 1, cooldown: 0 });
   if (unfolded(move.effects).some(({ kind }) => kind === 'revive')) Object.assign(other, { hp: 0, fainted: true });
 
+  // Hurt a moment ago, for moves that look back
+  for (const unit of state.units) if (unit.side === side && !unit.fainted) unit.wounds = [[stampOf(state), Math.round(unit.maxHp * (1 - FRIENDLY_HEALTH))]];
+
   state.momentum[side] = 100;
   Object.assign(state, { order: [caster.id, ...state.order.filter((id) => id !== caster.id)], turn: 0, turnStarted: true });
-  const target = move.target === 'enemy' ? state.units.find((unit) => unit.side !== side)! : caster;
+  const target = move.target === 'enemy' ? state.units.find((unit) => unit.side !== side)! : move.target === 'ally' ? mate : caster;
   const { state: after, events } = applyAction(state, side, skillId ? { type: 'skill', skillId, target: target.id } : { type: 'ultimate', target: target.id });
 
   // Computers show their hand, people do not

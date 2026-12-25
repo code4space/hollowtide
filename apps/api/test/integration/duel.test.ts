@@ -75,12 +75,12 @@ describe('a duel between two players', () => {
       expect(JSON.stringify(viewer.heard)).not.toContain(rival.id);
       for (const { duel, opening } of viewer.steps()) {
         for (const unit of [...duel.battle.units, ...(opening?.units ?? [])].filter(({ side }) => side === 1)) {
-          expect(unit).toMatchObject({ items: [], ultimate: null, intent: null });
+          expect(unit).toMatchObject({ ultimate: null, intent: null });
           for (const { name } of unit.skills) expect(used).toContain(name);
         }
       }
       const own = viewer.steps()[0]!.duel.battle.units.filter(({ side }) => side === 0);
-      expect(own.every(({ items, ultimate, skills }) => items.length && ultimate && skills.length)).toBe(true);
+      expect(own.every(({ ultimate, skills }) => ultimate && skills.length)).toBe(true);
     }
   });
 });

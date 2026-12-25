@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleEvent, BattleView } from '@hollowtide/contracts';
+import type { BattleAction, BattleEvent, BattleView, CommandId } from '@hollowtide/contracts';
+import { COMMANDS } from '../../src/content/captain.js';
 import { DUEL_ROUNDS, duelSetup } from '../../src/content/duels.js';
 import { ROSTER, type KitId } from '../../src/content/roster.js';
-import { FINISHERS, ITEMS, PASSIVES, skillsFor } from '../../src/content/skills.js';
+import { PASSIVES, skillsFor, ultimateOf } from '../../src/content/skills.js';
 import { getSpecies, SPECIES, type Species } from '../../src/content/species.js';
 import { TRAITS } from '../../src/content/traits.js';
-import { chooseIntent } from '../../src/engine/ai.js';
+import { chooseCommand, chooseIntent } from '../../src/engine/ai.js';
 import { applyAction, createBattle } from '../../src/engine/battle.js';
 import { activeUnit } from '../../src/engine/rules.js';
-import type { BattleState, Side } from '../../src/engine/types.js';
+import type { BattleState, Grade, Side } from '../../src/engine/types.js';
 import { battleView, eventsFor } from '../../src/engine/view.js';
-import { act, attack, average, battle, cast, defend, dummy, fighter, hitsOn, lastOf, unit, until } from './combat-kit.js';
+import { act, attack, average, battle, cast, defend, dummy, fighter, hitsOn, lastOf, unit, unleash, until } from './combat-kit.js';
 
 const card = { id: 'x', mode: 'duel' as const, version: 0, rewards: null, islandId: null };
 const see = (state: BattleState, viewer: Side = 0): BattleView => battleView(state, viewer, card);
 const lines = [...new Set(SPECIES.map(({ kit }) => kit))];
 const MATCHES = 18;
 const crew = (nth: number): Species[] => [0, 1, 2].map((i) => lastOf(lines[(nth * 3 + i) % lines.length] as KitId));
+const CAPTAINS: [CommandId[], CommandId[]] = [['press', 'brace', 'mend', 'gap'], ['toll', 'notYet', 'allHands', 'turnTide']];
 const duel = (nth: number, seed: number) =>
-  createBattle({ seed, teams: [crew(nth).map(duelSetup), crew(nth + 5).map(duelSetup)], ai: [null, null], roundLimit: DUEL_ROUNDS });
+  createBattle({ seed, teams: [crew(nth).map(duelSetup), crew(nth + 5).map(duelSetup)], ai: [null, null], roundLimit: DUEL_ROUNDS, commands: CAPTAINS });
+function nextMove(state: BattleState, grade: Grade): BattleAction {
+  const user = activeUnit(state)!;
+  const word = chooseCommand(state, user);
+  return word ? { type: 'command', commandId: word.id, target: word.target } : chooseIntent(state, user, grade, 0).action;
+}
 
 function leaves(value: unknown, path = ''): [path: string, value: unknown][] {
   if (value === null || typeof value !== 'object') return [[path, value]];
@@ -28,9 +35,9 @@ function leaves(value: unknown, path = ''): [path: string, value: unknown][] {
 const PUBLIC = new Set([
   'id', 'side', 'boss', 'name', 'level', 'elements[]', 'nature', 'rank', 'look', 'look.skin', 'look.accessory', 'look.voice', 'role', 'tier', 'sprite', 'hp', 'maxHp', 'barrier', 'guard', 'maxGuard', 'broken', 'stats.atk', 'stats.def', 'stats.spd',
   'weakTo[]', 'resists[]', 'status', 'status.kind', 'status.turns', 'conditions[].id', 'conditions[].name', 'conditions[].good', 'conditions[].turns', 'conditions[].description',
-  'effects.taunting', 'effects.anchored', 'effects.fogged', 'effects.brew', 'effects.extraTurn', 'effects.hidden', 'effects.coveredBy', 'effects.nextHit',
+  'effects.taunting', 'effects.anchored', 'effects.extraTurn', 'effects.hidden', 'effects.coveredBy', 'effects.nextHit', 'effects.chain',
   'trait', 'trait.name', 'trait.description', 'passive.name', 'passive.description', 'intent', 'ultimate',
-  ...['id', 'name', 'description', 'target', 'element', 'slot', 'signature', 'cooldown', 'cooldownLeft', 'anyone'].map((key) => `skills[].${key}`),
+  ...['id', 'name', 'description', 'target', 'element', 'slot', 'signature', 'cooldown', 'cooldownLeft', 'anyone', 'facts[].icon', 'facts[].text'].map((key) => `skills[].${key}`),
 ]);
 
 interface Known { traits: Set<string>; skills: Set<string>; covers: Set<string> }
@@ -38,12 +45,16 @@ function checkSecrets(state: BattleState, viewer: Side, known: Known) {
   const view = see(state, viewer);
   const mine = activeUnit(state)?.side === viewer && state.winner === null;
   expect(view.forecast.length > 0).toBe(mine);
+  // The Resolve of a rival is public, the commands are not
+  expect(view.rivalResolve).toBe(state.captains![viewer === 0 ? 1 : 0]!.resolve);
+  expect(view.captain!.commands.map(({ id }) => id)).toEqual(CAPTAINS[viewer]);
+  for (const id of CAPTAINS[viewer === 0 ? 1 : 0]) expect(JSON.stringify(view)).not.toContain(COMMANDS[id].description);
   for (const theirs of view.units.filter(({ side }) => side === 1)) {
     const truth = unit(state, theirs.id);
     const species = getSpecies(truth.speciesId);
     const paths = leaves(theirs).map(([path]) => path.replace(/^\./, ''));
-    for (const path of paths) if (!['items', 'skills'].includes(path)) expect(PUBLIC).toContain(path);
-    expect(theirs).toMatchObject({ side: 1, items: [], ultimate: null, intent: null, passive: PASSIVES[truth.role] });
+    for (const path of paths) expect(PUBLIC).toContain(path);
+    expect(theirs).toMatchObject({ side: 1, ultimate: null, intent: null, passive: PASSIVES[truth.role] });
     expect(theirs.effects.nextHit).toBeNull();
     expect(theirs.trait?.name ?? null).toBe(known.traits.has(theirs.id) ? TRAITS[truth.kit].name : null);
     expect(theirs.skills.map(({ id }) => id).sort()).toEqual([...known.skills].filter((key) => key.startsWith(theirs.id)).map((key) => key.split('/')[1]).sort());
@@ -53,7 +64,7 @@ function checkSecrets(state: BattleState, viewer: Side, known: Known) {
     const texts = JSON.stringify(theirs);
     if (!known.traits.has(theirs.id)) expect(texts).not.toContain(TRAITS[truth.kit].description);
     for (const skill of skillsFor(species)) if (!known.skills.has(`${theirs.id}/${skill.id}`)) expect(texts).not.toContain(skill.description);
-    for (const { description } of [...Object.values(ITEMS), FINISHERS[truth.role]]) expect(texts).not.toContain(description);
+    expect(texts).not.toContain(ultimateOf(truth).description);
   }
 }
 function learn(known: Known, events: BattleEvent[], state: BattleState) {
@@ -76,8 +87,7 @@ describe('the view of a duel', () => {
     learn(known, events, state);
     while (state.winner === null) {
       for (const viewer of [0, 1] as Side[]) checkSecrets(state, viewer, known);
-      const user = activeUnit(state)!;
-      ({ state, events } = applyAction(state, user.side, chooseIntent(state, user, 'trainer', 0).action));
+      ({ state, events } = applyAction(state, activeUnit(state)!.side, nextMove(state, 'trainer')));
       learn(known, events, state);
     }
   });
@@ -101,22 +111,25 @@ describe('the view of a duel', () => {
     const view = see(state, 1);
     expect(view.momentum).toEqual([70, 30]);
     expect(view.units.map(({ id, side }) => [id, side])).toEqual(state.units.map(({ id, side }) => [id, 1 - side]));
-    const events: BattleEvent[] = [{ t: 'momentum', side: 0, value: 5 }, { t: 'end', winner: 1 }, { t: 'order', unit: 'a0', change: 'hurried', order: ['a0'] }, { t: 'pressure', percent: 12 }];
+    const events: BattleEvent[] = [{ t: 'momentum', side: 0, value: 5 }, { t: 'end', winner: 1 }, { t: 'order', unit: 'a0', change: 'hurried', order: ['a0'] }, { t: 'pressure', percent: 12 },
+      { t: 'resolve', side: 1, value: 3 }, { t: 'command', side: 0, id: 'press', name: 'Press the Attack', unit: 'a0', target: null },
+      { t: 'summon', how: 'comes', summon: { id: 'b0:shade', kind: 'shade', name: 'Old Pack', description: '', side: 1, owner: 'b0', rounds: 3 } }];
     expect(eventsFor(events, 0)).toEqual(events);
-    expect(eventsFor(events, 1)).toEqual([{ t: 'momentum', side: 1, value: 5 }, { t: 'end', winner: 0 }, events[2], events[3]]);
+    expect(eventsFor(events, 1)).toEqual([
+      { t: 'momentum', side: 1, value: 5 }, { t: 'end', winner: 0 }, events[2], events[3], { t: 'resolve', side: 0, value: 3 }, { ...events[5], side: 1 }, { t: 'summon', how: 'comes', summon: expect.objectContaining({ id: 'b0:shade', side: 0 }) },
+    ]);
   });
   it('has no other event with a side in it', () => {
     const sided = new Set<string>();
     for (let nth = 0; nth < MATCHES; nth++) {
       let { state, events } = duel(nth, nth * 13 + 1);
       for (;;) {
-        for (const event of events) if ('side' in event || 'winner' in event) sided.add(event.t);
+        for (const event of events) if ('side' in event || 'winner' in event || ('summon' in event && 'side' in event.summon)) sided.add(event.t);
         if (state.winner !== null) break;
-        const user = activeUnit(state)!;
-        ({ state, events } = applyAction(state, user.side, chooseIntent(state, user, 'elite', 0).action));
+        ({ state, events } = applyAction(state, activeUnit(state)!.side, nextMove(state, 'elite')));
       }
     }
-    expect([...sided].sort()).toEqual(['end', 'momentum']);
+    expect([...sided].sort()).toEqual(['command', 'end', 'momentum', 'resolve', 'summon']);
   });
 });
 
@@ -129,6 +142,13 @@ describe('the forecast', () => {
       expect(Math.abs(average(real) / entry.damage - 1)).toBeLessThan(0.05);
     }
   });
+  it.each(['Stoatiletto', 'Borealynx', 'Kitelet'])('counts what the ultimate of %s does before it hits', (name) => {
+    const state = battle([fighter(name, { spd: 900 })], [dummy(1, { stats: { hp: 40000, atk: 60, def: 100, spd: 1 } })]);
+    state.momentum[0] = 100;
+    const entry = see(state).forecast.find(({ action }) => action === 'ultimate')!;
+    const real = Array.from({ length: 200 }, (_, i) => hitsOn(act({ ...state, rng: i * 7919 }, unleash()).events, 'b0').reduce((sum, { amount }) => sum + amount, 0));
+    expect(Math.abs(average(real) / entry.damage - 1)).toBeLessThan(0.2);
+  });
   it('names weakness, reaction, a break and a knockout', () => {
     const state = battle([dummy(900, { elements: ['spark'] })], [dummy(2), dummy(1)]);
     Object.assign(unit(state, 'b0'), { hp: 5, guard: 1 });
@@ -140,13 +160,18 @@ describe('the forecast', () => {
     expect(see(wet).forecast[0]!.reaction).toEqual({ id: 'conduct', name: 'Conduct' });
   });
   it('lists the ultimate when it is ready, and only targets that may be picked', () => {
-    let state = battle([dummy(1)], [fighter('Cairnlet', { spd: 900 }), dummy(800)]);
-    state = act(act(state, cast('stoneStare', 'b0')).state, defend).state;
-    state.momentum[0] = 100;
-    const { forecast } = see(state);
-    // Only the area hit reaches past the wall
-    expect([...new Set(forecast.filter(({ target }) => target === 'b1').map(({ action }) => action))]).toEqual(['openFlue']);
-    expect(forecast.map(({ action }) => action)).toContain('ultimate');
+    const forecastOf = (user: ReturnType<typeof dummy>) => {
+      const state = battle([user], [fighter('Cairnlet', { spd: 900 }), dummy(800)]);
+      const walled = act(act(state, cast('stoneStare', 'b0')).state, defend).state;
+      walled.momentum[0] = 100;
+      return see(walled).forecast;
+    };
+    const aimedAt = (id: string, entries: BattleView['forecast']) => [...new Set(entries.filter(({ target }) => target === id).map(({ action }) => action))].sort();
+    // Only area hits reach past the wall
+    expect(aimedAt('b1', forecastOf(dummy(1)))).toEqual(['openFlue', 'ultimate']);
+    const single = forecastOf(fighter('Slagbuck', { spd: 1 }));
+    expect(aimedAt('b0', single)).toContain('ultimate');
+    expect(aimedAt('b1', single)).toEqual([]);
   });
   it('is empty on the turn of somebody else, and after the end', () => {
     const state = battle([dummy(1)], [dummy(900)]);

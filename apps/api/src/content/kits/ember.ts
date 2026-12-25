@@ -7,8 +7,8 @@ export const EMBER_KITS = {
     signature: grows(skill('stoke', 'Stoke', 'A 155% hit, 80% harder on a burning target, and leaves it burning', ['enemy', 'melee', 3], 'ember',
       { kind: 'hit', power: 1.55, bonus: { when: 'burn', by: 0.8 } }, { kind: 'status', status: 'burn', chance: 1, to: 'target' }),
     'Also lowers its defence for 2 turns', { kind: 'condition', id: 'defDown', turns: 2, to: 'target' }),
-    ultimate: ultimate('redHotExit', 'Red Hot Exit', 'Straight through the wall: a 330% hit that burns and costs you 12% of your HP', 'enemy', 'ember',
-      { kind: 'hit', power: 3.3 }, { kind: 'status', status: 'burn', chance: 1, to: 'target' }, { kind: 'recoil', share: 0.12 }),
+    ultimate: ultimate('redHotExit', 'Red Hot Exit', 'Straight through the wall: a 365% hit that burns and costs you 12% of your HP', 'enemy', 'ember',
+      { kind: 'hit', power: 3.65 }, { kind: 'status', status: 'burn', chance: 1, to: 'target' }, { kind: 'recoil', share: 0.12 }),
   },
   blazehart: {
     knack: skill('wildfireRun', 'Wildfire Run', 'Hit every foe for 45%, with a 35% chance to burn. Then any burn among them spreads to all', ['foes', 'area', 2], 'ember',

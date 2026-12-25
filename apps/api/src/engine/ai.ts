@@ -1,6 +1,6 @@
 import type { SkillEffect } from '../content/effects.js';
 import { COMMANDS } from '../content/captain.js';
-import { RANK_BONUS, ultimateOf } from '../content/skills.js';
+import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
 import type { CommandId, Element } from '@hollowtide/contracts';
 import { blockedBy, captainOf, heardBy } from './captain.js';
 import { judge, type Worth } from './effects/index.js';
@@ -29,6 +29,8 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   const options: Option[] = [];
   // Whatever is not another roll ends it
   const stopping = sight.output(unit) * amountOf(unit, 'rolling') * 0.6;
+  // A full bar holds no more
+  const gathers = (momentum: number) => Math.min(momentum, ULTIMATE_COST - state.momentum[unit.side]) * PER_MOMENTUM;
   const consider = (action: TurnAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) => {
     const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost, sight, skilled: action.type !== 'attack' }, effects);
     options.push({ action, damage, score: score - (effects.some(({ kind }) => kind === 'roll') ? 0 : stopping) });
@@ -36,12 +38,12 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
 
   for (const foe of open) {
     consider({ type: 'attack', target: foe.id }, foe, plainAttack(unit));
-    if (sight.planning) options.at(-1)!.score += MOMENTUM.attack * PER_MOMENTUM;
+    if (sight.planning) options.at(-1)!.score += gathers(MOMENTUM.attack);
   }
   const planned = mates(state, unit).some((mate) => mate.intent?.action.type === 'ultimate');
   if (grade !== 'wild' && state.momentum[unit.side] >= ULTIMATE_COST && !planned) {
     const { target: aim, element: own, effects } = ultimateOf(unit);
-    for (const target of aim === 'enemy' ? open : [unit]) consider({ type: 'ultimate', target: target.id }, target, effects, own ?? element);
+    for (const target of aim === 'enemy' ? open : [unit]) consider({ type: 'ultimate', target: target.id }, target, effects, own ?? element, trainingOf(unit.skills));
   }
   if (!conditionOf(unit, 'muffled')) for (const slot of unit.skills) {
     if (slot.cooldown - cooldownOffset > 0) continue;
@@ -55,7 +57,7 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   }
   const shield = shieldWorth({ sight }, unit, barrierFor(state, unit) * (unit.role === 'Tanker' ? 1.6 : 1.2));
   const steadies = sight.planning && unit.guard === 1 && sight.hitsOn(unit) > 0.6 ? 0.06 : 0;
-  options.push({ action: { type: 'defend' }, damage: 0, score: shield + steadies - stopping + (sight.planning ? MOMENTUM.defend * PER_MOMENTUM : 0.01) });
+  options.push({ action: { type: 'defend' }, damage: 0, score: shield + steadies - stopping + (sight.planning ? gathers(MOMENTUM.defend) : 0.01) });
   return options;
 }
 

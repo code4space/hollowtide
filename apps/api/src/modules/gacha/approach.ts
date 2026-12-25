@@ -29,12 +29,17 @@ export function drawApproach(random: Random, charm: Charm, tier: Tier, nature: N
 export function judgeTouches({ rings }: Pick<ApproachView, 'rings'>, touches: number[]): Touch[] {
   const verdicts = rings.map(({ decoy }): Touch => (decoy ? 'ignored' : 'missed'));
   let at = 0;
+  // Went by with no touch so far
+  let passed: Pick<RingView, 'meets'> | null = null;
   for (const touch of [...touches].sort((a, b) => a - b)) {
-    while (at < rings.length && touch > rings[at]!.meets + rings[at]!.good) at += 1;
+    while (at < rings.length && touch > rings[at]!.meets + rings[at]!.good) { passed = rings[at]!; at += 1; }
     const ring = rings[at];
     if (!ring) break;
     const off = Math.abs(touch - ring.meets);
-    if (off > ring.good * EARLY) continue;
+    const late = passed && touch - passed.meets < off;
+    passed = null;
+    // Late for one ring is not early for the next
+    if (late || off > ring.good * EARLY) continue;
     if (ring.decoy) verdicts[at] = 'startled';
     else if (off <= ring.good) verdicts[at] = off <= ring.perfect ? 'perfect' : 'good';
     at += 1;
@@ -49,5 +54,6 @@ export function qualityOf(touches: Touch[], charm: Charm): number {
   if (!counted.length) return 1;
   const worth = { ...TOUCH_WORTH, ...(BAIT[charm].forgives && { missed: TOUCH_WORTH.good }) };
   const average = counted.reduce((sum, touch) => sum + worth[touch as keyof typeof TOUCH_WORTH], 0) / counted.length;
-  return Math.max(0, average - STARTLED * touches.filter((touch) => touch === 'startled').length);
+  const least = BAIT[charm].forgives ? TOUCH_WORTH.good : 0;
+  return Math.max(least, average - STARTLED * touches.filter((touch) => touch === 'startled').length);
 }

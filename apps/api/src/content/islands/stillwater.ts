@@ -83,7 +83,7 @@ export const STILLWATER: Island = {
         tell('The stair goes down into the foot of the wave. There is water on both sides, standing up, with slow fish in it. Nettie is on the bottom step.'),
         say('nettie', 'I slept for nine hours. I had no idea it was so good.'),
       ],
-      first: { draw: 2, reed: 4, dust: 25, shard: 11 },
+      first: { draw: 1, reed: 4, dust: 25, shard: 11 },
       choices: [
         { id: 'dark', label: 'Put out the lamp and wait', outcomes: [{ chance: 100, hint: 'Take the seal. The team recovers 40% HP', text: 'Dark. Then lights come on inside the wave, thousands of them. "They were always there," says Nettie. The seal opens by itself.', health: 0.4 }] },
         {
@@ -125,7 +125,7 @@ export const STILLWATER: Island = {
         tell('Juno turns the dial. A day, a month, a year. The moon drops one notch, and the seal opens.'),
       ],
       fight: { grade: 'trainer', level: 45, strength: 1.11, guard: 3, skillRank: 4, foes: [{ species: 'Stormanta' }, { species: 'Dolmenace' }, { species: 'Halcyora' }] },
-      first: { draw: 2, shell: 3, dust: 35, shard: 7 }, repeat: { dust: 16 },
+      first: { draw: 1, shell: 3, reed: 2, dust: 35, shard: 7 }, repeat: { dust: 14 },
     },
     {
       id: 'crest', name: 'The Crest Walk', kind: 'elite', x: 67, y: 14, exits: ['kettle'], sealed: true,
@@ -176,7 +176,7 @@ export const STILLWATER: Island = {
         grade: 'boss', level: 50, strength: 0.86, guard: 3, skillRank: 4, foes: [{ species: 'Thalassar' }, { species: 'Requimoth' }, { species: 'Pharoclaw' }],
         boss: { rule: 'heldTide', bulk: 4.2, guard: 5 },
       },
-      first: { draw: 5, moon: 1, shell: 6, pearl: 3, dust: 90, shard: 24 }, repeat: { dust: 40, shard: 3 },
+      first: { draw: 4, moon: 1, shell: 6, pearl: 3, dust: 90, shard: 21 }, repeat: { dust: 40, shard: 3 },
     },
     {
       id: 'lowtide', name: 'Low Tide', kind: 'hidden', x: 84, y: 51, exits: ['kettle'], epilogue: true,

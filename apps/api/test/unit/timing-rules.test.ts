@@ -5,7 +5,7 @@ import { speciesNamed } from '../../src/content/species.js';
 import { createBattle } from '../../src/engine/battle.js';
 import type { BattleState, Unit, UnitSetup } from '../../src/engine/types.js';
 import { battleView } from '../../src/engine/view.js';
-import { act, attack, average, battle, cast, condition, conditions, defend, dummy, effectOf, fighter, hitsOn, only, passRound, unit, until } from './combat-kit.js';
+import { act, attack, average, battle, cast, condition, conditions, defend, dummy, effectOf, fighter, hitsOn, only, passRound, say, unit, until } from './combat-kit.js';
 
 const wear = (of: Unit, ...worn: Unit['conditions']) => { of.conditions.push(...worn); };
 const lostBy = (events: BattleEvent[], id: string) => hitsOn(events, id).reduce((sum, { amount }) => sum + amount, 0);
@@ -183,7 +183,7 @@ describe('a late move', () => {
 describe('Roll', () => {
   const { by, upTo } = effectOf('tumbleslate', 0, 'roll');
   const rolling = (amount: number) => {
-    const state = battle([fighter('Tumbleslate', { spd: 900 })], [dummy(1)]);
+    const state = battle([fighter('Tumbleslate', { spd: 900 })], [dummy(1)], { commands: [['press'], null] });
     if (amount) wear(unit(state, 'a0'), condition('rolling', amount, 0));
     return state;
   };
@@ -199,12 +199,11 @@ describe('Roll', () => {
     expect(speeds.at(-1)).toBeCloseTo(upTo);
     expect(usual(rolling(upTo), cast('roll')) / usual(rolling(0), cast('roll'))).toBeCloseTo(1 + upTo, 0);
   });
-  it('ends with any other move, but not with an item', () => {
+  it('ends with any other move, but not with a command', () => {
     expect(conditions(unit(act(rolling(0.5), defend).state, 'a0'))).toEqual([]);
     expect(conditions(unit(act(rolling(0.5), attack()).state, 'a0'))).toEqual([]);
     const state = rolling(0.5);
-    const [itemId] = unit(state, 'a0').items;
-    expect(conditions(unit(act(state, { type: 'item', itemId: itemId! }).state, 'a0'))).toContain('rolling');
+    expect(conditions(unit(act(state, say('press')).state, 'a0'))).toEqual(['pressed', 'rolling']);
   });
   it('counts twice for Full Stop, which ends it', () => {
     const fast = usual(rolling(1), cast('fullStop')) / usual(rolling(0), cast('fullStop'));

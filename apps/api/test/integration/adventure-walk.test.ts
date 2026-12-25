@@ -36,7 +36,11 @@ async function travel(p: Player, island: Island, team: string[]) {
     if (response.body.error?.code === 'no_team') break;
     expect(response.status, JSON.stringify(response.body)).toBe(200);
     const next: AdventureStep = response.body;
-    if (next.battle) await win(game, p, next);
+    if (next.battle) {
+      // A Warden's rule can fell the tired before they strike
+      await game.rig(next.battle.battle.id, (unit) => { if (unit.side === 0 && unit.hp > 0) unit.hp = unit.maxHp; });
+      await win(game, p, next);
+    }
     view = next.battle ? await look(p) : next.adventure;
   }
   if (view.expedition) await p.call('post', `${path}/leave`);

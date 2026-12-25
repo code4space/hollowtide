@@ -9,6 +9,7 @@ import { SPECIES, speciesNamed, WARDEN_BEASTS } from '../../src/content/species.
 import { creatures, ledger } from '../../src/db/schema.js';
 import { count } from '../../src/modules/journal/counters.js';
 import type { Player } from './adventure-kit.js';
+import { tryFor } from './catching-kit.js';
 import { startGame, type Game } from './harness.js';
 
 let game: Game;
@@ -48,7 +49,8 @@ describe('the list', () => {
     expect(met).toMatchObject({ befriended: 1, met: 2, total: 90 });
     expect(met.entries.find(({ id }) => id === encounter.species.id)).toMatchObject({ state: 'met', knowledge: 1, species: encounter.species });
     expect(met.entries.find(({ id }) => id === idOf('Tollgrim'))).toMatchObject({ chapter: 'warden', state: 'met', species: { name: 'Tollgrim' } });
-    await p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' });
+    game.dice.next = null;
+    expect((await tryFor(game, p, 'yes', 'moon')).caught).toBe(true);
     expect(await listOf(p)).toMatchObject({ befriended: 2, met: 2 });
   });
 });

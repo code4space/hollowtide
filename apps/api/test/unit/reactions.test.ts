@@ -3,7 +3,7 @@ import { REACTION_MOMENTUM, REACTIONS, SPLASH_OF_CONDUCT } from '../../src/conte
 import { WEATHER_ROUNDS, WEATHERS, weatherKind } from '../../src/content/weather.js';
 import type { Element, StatusKind, WeatherId } from '@hollowtide/contracts';
 import { averageDamage, critChance, expectedDamage } from '../../src/engine/damage.js';
-import { act, attack, battle, begin, cast, conditions, defend, dummy, fighter, hitsOn, only, passRound, unit, until } from './combat-kit.js';
+import { act, attack, battle, begin, cast, conditions, defend, dummy, fighter, hitsOn, only, passRound, say, unit, until } from './combat-kit.js';
 
 const KINDS = Object.keys(REACTIONS) as StatusKind[];
 const striker = (element: Element) => dummy(900, { elements: [element] });
@@ -111,10 +111,10 @@ describe('weather', () => {
   });
   it('Overgrowth feeds healing and poison', () => {
     const [plain, lush] = [undefined, 'overgrowth' as const].map((weather) => {
-      const state = battle([fighter('Halcyora', { spd: 900 })], [dummy()], { weather });
+      const state = battle([fighter('Halcyora', { spd: 900 })], [dummy()], { weather, commands: [['mend'], null] });
       Object.assign(unit(state, 'a0'), { hp: 1000 });
       unit(state, 'b0').status = { kind: 'poison', turns: 3 };
-      const { events } = act(state, { type: 'item', itemId: 'balm' });
+      const { events } = act(state, say('mend', 'a0'));
       return [only(events, 'heal')[0]!.amount, only(act(act(state, defend).state, defend).events, 'tick').concat(only(act(state, defend).events, 'tick'))[0]!.amount];
     });
     expect(lush![0]! / plain![0]!).toBeCloseTo(1.3);

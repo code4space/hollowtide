@@ -108,7 +108,7 @@ export function averageOf(state: BattleState, attacker: Unit, target: Unit, hit:
   for (const power of strikesOf(attacker, target, hit)) {
     total += averageDamage(state, striker, struck, blowOf(hit, element, power * boost, skilled));
     const { streak, next } = striker;
-    striker = { ...striker, next: next && { ...next, crit: false, guard: 0 }, streak: { target: target.id, hits: streak?.target === target.id ? streak.hits + 1 : 1 } };
+    striker = { ...striker, next: next && { ...next, crit: false, guard: 0, seeks: false }, streak: { target: target.id, hits: streak?.target === target.id ? streak.hits + 1 : 1 } };
     if (reactionFor(struck, element)) struck = { ...struck, status: null };
   }
   return total;

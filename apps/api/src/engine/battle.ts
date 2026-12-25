@@ -1,6 +1,6 @@
 import type { BossRuleId } from '../content/bosses.js';
 import type { SkillEffect } from '../content/effects.js';
-import { RANK_BONUS, ultimateOf } from '../content/skills.js';
+import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
 import type { BattleAction, BattleEvent, CommandId, Element, WeatherId } from '@hollowtide/contracts';
 import { settle } from './aftermath.js';
 import { endConditions } from './ailments.js';
@@ -180,5 +180,5 @@ function useUltimate(scene: Scene, unit: Unit, targetId: string) {
     { t: 'momentum', side: unit.side, value: 0 },
     { t: 'move', unit: unit.id, id, name, target: target === unit ? null : target.id, style: 'ultimate', element },
   );
-  act(scene, unit, target, { id, name, element: element ?? undefined, skilled: true }, effects);
+  act(scene, unit, target, { id, name, element: element ?? undefined, boost: trainingOf(unit.skills), skilled: true }, effects);
 }

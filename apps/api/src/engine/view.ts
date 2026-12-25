@@ -3,7 +3,7 @@ import { natureOf } from '../content/companions.js';
 import { CONDITIONS } from '../content/conditions.js';
 import { defenceProfile } from '../content/elements.js';
 import { explain } from '../content/facts.js';
-import { PASSIVES, ultimateOf } from '../content/skills.js';
+import { PASSIVES, trainingOf, ultimateOf } from '../content/skills.js';
 import { getSpecies, spriteOf } from '../content/species.js';
 import { traitOf } from '../content/traits.js';
 import { describeAction } from './ai.js';
@@ -30,9 +30,9 @@ function nextHitText({ power, crit, guard, hits, burns, seeks }: NextHit): strin
   return parts.length ? `Next hit: ${parts.join(', ')}` : null;
 }
 
-export function ultimateView(unit: Pick<Unit, 'kit'>): UltimateView {
+export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[] = []): UltimateView {
   const { id, name, description, target, element, effects } = ultimateOf(unit);
-  return { id, name, description, target, element, facts: explain(effects) };
+  return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(skills) - 1) * 100) };
 }
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);
@@ -56,7 +56,7 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
       const { id, name, description, target, element, cooldown, slot, anyone, effects } = skillDef(unit, owned.id)!;
       return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown, facts: explain(effects), ...(anyone && { anyone }) };
     }),
-    ultimate: veiled ? null : ultimateView(unit),
+    ultimate: veiled ? null : ultimateView(unit, unit.skills),
     intent: action && danger ? { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger } : null,
   };
 }

@@ -1,5 +1,5 @@
 import type { ConditionId, FactIcon, FactView, WeatherId } from '@hollowtide/contracts';
-import { CONDITIONS, FUSE_GROWS } from './conditions.js';
+import { CONDITIONS, FUSE_GROWS, RIPENS } from './conditions.js';
 import type { ConditionEffect, EffectKind, HitEffect, Receiver, SkillEffect } from './effects.js';
 import { SUMMONS } from './summons.js';
 import { WEATHERS } from './weather.js';
@@ -52,7 +52,7 @@ const EXPLAIN: Explain = {
   status: ({ status, chance, to }) => [fact('status', `${chance < 1 ? `${percent(chance)} chance: ` : ''}${status}, ${WHO[to]}`)],
   spread: ({ status }) => [fact('status', `Spreads ${status} to every foe`)],
   douse: ({ status, power }) => [fact('damage', `Puts out every ${status}: ${percent(power)} damage each`)],
-  ripen: ({ status }) => [fact('damage', `All ${status} still to come hurts at once`)],
+  ripen: ({ status }) => [fact('damage', `${RIPENS} turns of ${status} hurt at once`)],
   pass: ({ to }) => [fact('special', `Everything bad on ${to ? 'the team' : 'the target'} goes to the healthiest foe`)],
   heal: ({ share, to, spills, perFoe, perHeld }) => [
     ...(share ? [fact('heal', `Restores ${percent(share)} HP, ${WHO[to]}`)] : []),
@@ -62,10 +62,13 @@ const EXPLAIN: Explain = {
   ],
   tie: ({ share, turns }) => [fact('buff', `Healing one heals the weakest other by ${percent(share)}, ${turnsText(turns)}`)],
   restore: ({ share, to }) => [fact('heal', `Gives back ${percent(share)} of the HP lost since its last turn, ${WHO[to]}`)],
-  revive: ({ share }) => [fact('special', `A fallen teammate stands up with ${percent(share)} HP`)],
+  revive: ({ share, otherwise }) => [
+    fact('special', `A fallen teammate stands up with ${percent(share)} HP`),
+    ...explain(otherwise).map(({ icon, text }) => fact(icon, `If nobody has fallen: ${text}`)),
+  ],
   barrier: ({ scale, to, perFoe }) => [fact('barrier', `${scale >= 2 ? 'Strong barrier' : scale < 1 ? 'Thin barrier' : 'Barrier'}, ${WHO[to]}${perFoe ? `, +${percent(perFoe.by)} for each foe with ${perFoe.status}` : ''}`)],
   give: ({ to }) => [fact('barrier', `Raises a barrier and gives it to ${to === 'team' ? 'every teammate' : 'the target'}`)],
-  glass: ({ share, turns }) => [fact('barrier', `Its glass takes ${percent(share)} of every hit on the team, ${turnsText(turns)}`)],
+  glass: ({ share, scale, turns }) => [fact('barrier', `Its glass takes ${percent(share)} of every hit on the team, ${turnsText(turns)}, and breaks at ${percent(scale)} of its HP`)],
   mend: ({ guard, to }) => [fact('guard', `Mends ${guard} Guard, ${WHO[to]}`)],
   chip: ({ guard }) => [fact('guard', `Chips ${guard} Guard`)],
   cure: ({ to }) => [fact('special', `Cures everything bad, ${WHO[to]}`)],

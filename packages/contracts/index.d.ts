@@ -47,7 +47,11 @@ export type SkillSlot = 'knack' | 'element' | 'signature';
 export type FactIcon =
   | 'damage' | 'heal' | 'barrier' | 'guard' | 'buff' | 'debuff' | 'status' | 'tempo' | 'momentum' | 'weather' | 'summon' | 'stance' | 'special';
 export interface FactView { icon: FactIcon; text: string }
-export interface UltimateView { id: string; name: string; description: string; target: SkillTarget; element: Element | null; facts: FactView[] }
+export interface UltimateView {
+  id: string; name: string; description: string; target: SkillTarget; element: Element | null; facts: FactView[];
+  // Percent that trained skills add
+  training: number;
+}
 export interface SkillView {
   id: string; name: string; description: string; rank: number; maxRank: number; slot: SkillSlot;
   cooldown: number; target: SkillTarget; anyone?: boolean; element: Element | null; signature: boolean; upgradeCost: number | null;

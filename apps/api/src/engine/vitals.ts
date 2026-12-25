@@ -82,6 +82,10 @@ export function addMomentum({ state, events }: Scene, side: Side, amount: number
   events.push({ t: 'momentum', side, value });
 }
 
+// Only the first strike gets these
+export function spendOpening({ next }: Unit) {
+  if (next) Object.assign(next, { crit: false, guard: 0, seeks: false });
+}
 export function store({ events }: Scene, unit: Unit, { power = 0, crit = false, guard = 0, hits = 0, burns = false, seeks = false }: Partial<NonNullable<Unit['next']>>, quiet = false) {
   const old = unit.next ?? { power: 0, crit: false, guard: 0, hits: 0 };
   unit.next = { power: old.power + power, crit: old.crit || crit, guard: old.guard + guard, hits: old.hits + hits, ...((old.burns || burns) && { burns: true }), ...((old.seeks || seeks) && { seeks: true }) };

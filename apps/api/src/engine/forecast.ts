@@ -1,8 +1,9 @@
 import type { HitEffect, SkillEffect } from '../content/effects.js';
-import { RANK_BONUS, ultimateOf } from '../content/skills.js';
+import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
 import type { Element, ForecastView } from '@hollowtide/contracts';
 import { averageOf, blowOf, chipOf, effectOn, reactionFor, sharedBy } from './damage.js';
-import { conditionOf, elementOf, ULTIMATE_COST, foesOf, skillDef } from './rules.js';
+import { runEffects } from './effects/index.js';
+import { conditionOf, elementOf, ULTIMATE_COST, foesOf, skillDef, unitOf } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
 import type { BattleState, Unit } from './types.js';
 import { canTip } from './traits.js';
@@ -15,7 +16,19 @@ function hitIn(effects: SkillEffect[], foes: number): HitEffect | undefined {
   }
 }
 
-function look(state: BattleState, unit: Unit, aimed: Unit, action: string, element: Element, hit: HitEffect, boost: number): ForecastView {
+const PREPARES: SkillEffect['kind'][] = ['ready', 'condition', 'weather', 'roll'];
+interface Aim { state: BattleState; unit: Unit; target: Unit }
+// The field as the hit will find it
+function prepared(aim: Aim, effects: SkillEffect[], element: Element, boost: number): Aim {
+  const first = effects.slice(0, effects.findIndex(({ kind }) => kind === 'hit' || kind === 'volley')).filter(({ kind }) => PREPARES.includes(kind));
+  if (!first.length) return aim;
+  const state = structuredClone(aim.state);
+  const [unit, target] = [unitOf(state, aim.unit.id)!, unitOf(state, aim.target.id)!];
+  runEffects({ scene: { state, events: [] }, user: unit, target, element, boost, name: '', dodged: false, skilled: true }, first);
+  return { state, unit, target };
+}
+
+function look({ state, unit, target: aimed }: Aim, action: string, element: Element, hit: HitEffect, boost: number): ForecastView {
   const target = (hit.to !== 'foes' && covererOf(state, aimed)) || aimed;
   const skilled = action !== 'attack';
   const blow = blowOf(hit, element, hit.power * boost, skilled);
@@ -31,7 +44,7 @@ function look(state: BattleState, unit: Unit, aimed: Unit, action: string, eleme
 export function forecastFor(state: BattleState, unit: Unit): ForecastView[] {
   const open = targetsFor(state, unit);
   const actions: [string, Element, SkillEffect[], number][] = [['attack', elementOf(unit), [{ kind: 'hit', power: 1 }], 1]];
-  if (state.momentum[unit.side] >= ULTIMATE_COST) actions.push(['ultimate', ultimateOf(unit).element ?? elementOf(unit), ultimateOf(unit).effects, 1]);
+  if (state.momentum[unit.side] >= ULTIMATE_COST) actions.push(['ultimate', ultimateOf(unit).element ?? elementOf(unit), ultimateOf(unit).effects, trainingOf(unit.skills)]);
   if (!conditionOf(unit, 'muffled')) for (const { id, rank, cooldown } of unit.skills) {
     const def = skillDef(unit, id);
     if (def && !cooldown) actions.push([id, def.element ?? elementOf(unit), def.effects, 1 + (rank - 1) * RANK_BONUS]);
@@ -39,6 +52,6 @@ export function forecastFor(state: BattleState, unit: Unit): ForecastView[] {
   const foes = foesOf(state, unit);
   return actions.flatMap(([action, element, effects, boost]) => {
     const hit = hitIn(effects, foes.length);
-    return hit ? (hit.to === 'foes' ? foes : open).map((target) => look(state, unit, target, action, element, hit, boost)) : [];
+    return hit ? (hit.to === 'foes' ? foes : open).map((target) => look(prepared({ state, unit, target }, effects, element, boost), action, element, hit, boost)) : [];
   });
 }

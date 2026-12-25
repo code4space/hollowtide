@@ -9,6 +9,9 @@ export interface SkillDef extends Skill { slot: SkillSlot; grows: string | null 
 
 export const MAX_SKILL_RANK = 5;
 export const RANK_BONUS = 0.08;
+// Each rank of any skill lifts the ultimate as well
+export const ULTIMATE_PER_RANK = 0.03;
+export const trainingOf = (skills: { rank: number }[]) => 1 + skills.reduce((sum, { rank }) => sum + rank - 1, 0) * ULTIMATE_PER_RANK;
 export const SIGNATURE_LEVEL = 5;
 
 const elemental = (id: string, element: Element, name: string, description: string, ...effects: SkillEffect[]): Skill =>

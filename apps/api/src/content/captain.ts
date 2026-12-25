@@ -15,7 +15,7 @@ export interface CommandDef {
 const COMMAND_LIST: CommandDef[] = [
   {
     id: 'press', name: 'Press the Attack', cost: 2, rest: 3, target: 'team', description: 'The whole team hits 25% harder, for one turn each',
-    effects: [{ kind: 'condition', id: 'pressed', turns: 0, to: 'team' }],
+    effects: [{ kind: 'condition', id: 'pressed', turns: 1, to: 'team' }],
   },
   {
     id: 'brace', name: 'Hold the Line', cost: 2, rest: 3, target: 'team', description: 'The whole team takes 35% less damage until this Familiar acts again',

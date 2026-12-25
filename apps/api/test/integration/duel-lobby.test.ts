@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DUEL_PRIZES } from '../../src/content/duels.js';
 import { duelInvites, duels, friendships, ledger, players } from '../../src/db/schema.js';
 import { tidy } from '../../src/db/tidy.js';
 import type { Challenger } from '../../src/modules/duel/match.js';
@@ -51,8 +52,8 @@ describe('rating and prizes', () => {
     const [a, b] = [await arena.enter(), await arena.enter()];
     expect(await arena.meet(a, b, 'ranked')).toMatchObject({ counted: true });
     const { won, lost } = await arena.finish(a, b);
-    expect(won).toMatchObject({ result: { ending: 'battle', ratingChange: 16 }, battle: { rewards: { balances: { draw: 2, shell: 2, pearl: 1, dust: 20 }, creatures: [], trainerExp: 0 } } });
-    expect(lost).toMatchObject({ result: { ratingChange: -16 }, battle: { rewards: { balances: { reed: 1, dust: 5 } } } });
+    expect(won).toMatchObject({ result: { ending: 'battle', ratingChange: 16 }, battle: { rewards: { balances: DUEL_PRIZES.win, creatures: [], trainerExp: 0 } } });
+    expect(lost).toMatchObject({ result: { ratingChange: -16 }, battle: { rewards: { balances: DUEL_PRIZES.loss } } });
     expect(await lobbyOf(a)).toMatchObject({ rating: 1016, record: { wins: 1, losses: 0 }, paidLeft: 4 });
     const purses = [await paidTo(a), await paidTo(b)];
 
@@ -74,7 +75,7 @@ describe('rating and prizes', () => {
     await arena.rig(id, (state) => { state.round = 6; });
     const { body } = await c.call('POST', `/duels/${id}/forfeit`);
     expect(body.duel).toMatchObject({ result: { ending: 'forfeit', ratingChange: -16 }, battle: { rewards: { balances: {} } } });
-    expect((await a.current())!.battle.rewards!.balances).toMatchObject({ draw: 2 });
+    expect((await a.current())!.battle.rewards!.balances).toEqual(DUEL_PRIZES.win);
   });
 
   it('stops paying after five paid duels in a day', async () => {
@@ -86,7 +87,7 @@ describe('rating and prizes', () => {
     await arena.meet(star, rival, 'ranked');
     const { won, lost } = await arena.finish(star, rival);
     expect(won).toMatchObject({ result: { ratingChange: 16 }, battle: { rewards: { balances: {} } } });
-    expect(lost.battle.rewards!.balances).toEqual({ reed: 1, dust: 5 });
+    expect(lost.battle.rewards!.balances).toEqual(DUEL_PRIZES.loss);
   });
 });
 

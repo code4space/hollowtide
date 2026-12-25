@@ -14,15 +14,15 @@ export const SPARK_KITS = {
       { kind: 'condition', id: 'fuse', turns: 1, to: 'target', amount: 1.9 }),
     signature: skill('burnTheCandle', 'Burn the Candle', 'A 235% hit that costs you 16% of your HP', ['enemy', 'melee', 3], 'gloom',
       { kind: 'hit', power: 2.35 }, { kind: 'recoil', share: 0.16 }),
-    ultimate: ultimate('burnItAll', 'Burn It All', 'Everything at once: a 430% hit that costs you 30% of your HP', 'enemy', 'gloom',
-      { kind: 'hit', power: 4.3 }, { kind: 'recoil', share: 0.3 }),
+    ultimate: ultimate('burnItAll', 'Burn It All', 'Everything at once: a 470% hit that costs you 25% of your HP', 'enemy', 'gloom',
+      { kind: 'hit', power: 4.7 }, { kind: 'recoil', share: 0.25 }),
   },
   filabee: {
     knack: skill('royalJelly', 'Royal Jelly', 'Take 2 turns off all cooldowns of a teammate, and heal it by 33%', ['ally', 'support', 2], 'spark',
       { kind: 'refresh', turns: 2, to: 'target' }, { kind: 'heal', share: 0.33, to: 'target' }),
     signature: grows(skill('overcharge', 'Overcharge', 'Raise the attack of a teammate by 60% for 3 turns and gain 25 Momentum', ['ally', 'support', 3], 'spark',
       { kind: 'condition', id: 'atkUp', turns: 3, to: 'target', amount: 0.6 }, { kind: 'momentum', amount: 25 }), 'Also raises its speed', { kind: 'condition', id: 'spdUp', turns: 3, to: 'target' }),
-    ultimate: ultimate('swarmSeason', 'Swarm Season', 'The team has 30% more attack for 2 turns. A Swarm joins for 3 rounds and stings random foes each round', 'team', 'spark',
+    ultimate: ultimate('swarmSeason', 'Swarm Season', 'The team restores 12% HP and has 30% more attack for 2 turns. A Swarm joins for 3 rounds and stings random foes each round', 'team', 'spark',
       { kind: 'heal', share: 0.12, to: 'team' }, { kind: 'condition', id: 'atkUp', turns: 2, to: 'team', amount: 0.3 }, { kind: 'summon', id: 'swarm', rounds: 3 }),
   },
   coilossus: {
@@ -40,7 +40,7 @@ export const SPARK_KITS = {
       { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 2, to: 'foes' }] }),
     'A Pinwheel spins until then', 'Light it now. At the start of your next turn it hits every foe for 200%, unless you faint first. A Pinwheel spits sparks for 2 rounds',
     [{ kind: 'summon', id: 'pinwheel', rounds: 2 }, { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 2, to: 'foes' }] }]),
-    ultimate: ultimate('lastOneTruly', 'The Last One, Truly', 'Hit every foe for 90%. It was not the last one: at the start of your next turn, every foe is hit for 130% more', 'foes', 'spark',
-      { kind: 'hit', power: 0.9, to: 'foes' }, { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 1.3, to: 'foes' }] }),
+    ultimate: ultimate('lastOneTruly', 'The Last One, Truly', 'Hit every foe for 100%. It was not the last one: at the start of your next turn, every foe is hit for 145% more', 'foes', 'spark',
+      { kind: 'hit', power: 1, to: 'foes' }, { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 1.45, to: 'foes' }] }),
   },
 } satisfies Record<string, Kit>;

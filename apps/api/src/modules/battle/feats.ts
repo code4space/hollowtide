@@ -2,7 +2,7 @@ import type { BattleEvent, DamageSource, StatusKind } from '@hollowtide/contract
 import type { BattleState, Feats, UnitFeats } from '../../engine/types.js';
 
 const NONE: Feats = { guardsBroken: 0, weaknessHits: 0, healed: 0, shielded: 0, finishers: 0 };
-const IDLE: UnitFeats = { dealt: 0, taken: 0, healed: 0, shielded: 0, knockouts: 0, guards: 0, struck: 0, poisoned: 0, slept: 0, chilled: 0, reactions: 0 };
+const IDLE: UnitFeats = { dealt: 0, taken: 0, healed: 0, shielded: 0, knockouts: 0, guards: 0, struck: 0, poisoned: 0, slept: 0, chilled: 0, reactions: 0, falls: 0 };
 const AILMENTS: Partial<Record<StatusKind, keyof UnitFeats>> = { poison: 'poisoned', sleep: 'slept', chill: 'chilled' };
 const BLOWS: DamageSource[] = ['hit', 'assist', 'counter'];
 
@@ -37,7 +37,10 @@ function countForUnits(credit: Credit, event: BattleEvent) {
     case 'barrier': credit(event.by ?? event.unit, 'shielded', event.amount); break;
     // Threads count once, as the healing they become
     case 'caught': if (byGlass(event)) credit(event.by, 'shielded', event.amount); break;
-    case 'faint': if (opposes(event.by, event.unit)) credit(event.by, 'knockouts'); break;
+    case 'faint':
+      credit(event.unit, 'falls');
+      if (opposes(event.by, event.unit)) credit(event.by, 'knockouts');
+      break;
     case 'break': if (opposes(event.by, event.unit)) credit(event.by, 'guards'); break;
     case 'reaction': credit(event.by, 'reactions'); break;
     case 'status': {

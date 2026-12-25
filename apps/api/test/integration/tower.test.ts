@@ -6,7 +6,7 @@ import type { BattleStep, Balances, LeaderboardView, TowerStep, TowerView } from
 import { speciesNamed } from '../../src/content/species.js';
 import { firstClear, MILESTONES, REST_AFTER_FLOOR, seasonClear, SKIPPED_FLOOR_ROUNDS, startKit, startPicks } from '../../src/content/tower.js';
 import { battles, counters, creatures, ledger, players, towerRecords, towerRuns } from '../../src/db/schema.js';
-import { grantReward } from '../../src/economy/ledger.js';
+import { combined, grantReward } from '../../src/economy/ledger.js';
 import { seenKey } from '../../src/modules/journal/counters.js';
 import { isClimbing } from '../../src/modules/tower/run.js';
 import { startGame, type Game } from './harness.js';
@@ -71,7 +71,7 @@ describe('entering the Spire', () => {
     expect(step).toMatchObject({ battle: null, tower: { best: 0, seasonBest: 0, checkpoints: [1] } });
     expect(step.tower.run).toMatchObject({ floor: 1, rounds: 0, inBattle: false, boons: [], offers: [], next: { floor: 1, kind: 'normal', level: 5, foes: { count: 3 }, bossRule: null } });
     expect(step.tower.run!.next.firstReward).toEqual(firstClear(1, 'normal'));
-    expect(step.tower.run!.team.every(({ health, items }) => health === 100 && items.length === 2)).toBe(true);
+    expect(step.tower.run!.team.every(({ health }) => health === 100)).toBe(true);
     expect(step.tower.milestones.every(({ reached }) => !reached)).toBe(true);
   });
   it('allows one climb, with your own creatures', async () => {
@@ -100,11 +100,10 @@ describe('a floor', () => {
     expect(await codeOf(leave())).toBe('battle_active');
     expect(await codeOf(p.call('post', '/battles', { mode: 'normal', creatureIds: [p.starterId] }))).toBe('battle_active');
   });
-  it('carries health and used items on, and offers three boons', async () => {
+  it('carries health on, and offers three boons', async () => {
     const entered = await enter();
     const { p, ally, climb } = entered;
     const step: TowerStep = (await climb()).body;
-    await game.rig(step.battle!.battle.id, (u) => { if (u.id === 'a1') u.items = u.items.slice(1); });
     await game.rig(step.battle!.battle.id, (u) => { if (u.side === 1) Object.assign(u, { hp: 1, maxHp: 1, barrier: 0, atk: 1, def: 1 }); else u.hp = Math.round(u.maxHp * 0.5); });
     const end = await game.playOut(p, step.battle!.battle);
     const run = (await look(p)).run!;
@@ -114,14 +113,12 @@ describe('a floor', () => {
     const { hp, maxHp } = end.battle.units.find(({ id }) => id === 'a1')!;
     expect(Math.abs(hurt.health - 100 * (hp / maxHp + REST_AFTER_FLOOR))).toBeLessThanOrEqual(1);
     expect(hurt.health).toBeLessThan(100);
-    expect(hurt.items).toHaveLength(1);
 
     await setRun(run.id, { offers: ['whetstone', 'lungs', 'coat'] });
     await entered.choose('whetstone');
     const next: TowerStep = (await climb()).body;
     const opened = next.battle!.opening!.units.find(({ id }) => id === 'a1')!;
     expect(opened.hp / opened.maxHp).toBeCloseTo(hurt.health / 100, 1);
-    expect(opened.items).toHaveLength(1);
   });
   it('leaves a fainted member behind until something wakes it', async () => {
     const entered = await enter();
@@ -152,7 +149,7 @@ describe('a floor', () => {
     expect(end.battle.rewards!.story[1]).toMatchObject({ portrait: 'moth' });
     expect(end.battle.rewards!.balances).toMatchObject({ moon: 1, draw: milestone!.reward.draw! + firstClear(10, 'boss').draw! + seasonClear('boss').draw! });
     const { run, milestones } = await look(entered.p);
-    expect(run!.team.every(({ health, items }) => health === 100 && items.length === 2)).toBe(true);
+    expect(run!.team.every(({ health }) => health === 100)).toBe(true);
     expect(milestones[0]!.reached).toBe(true);
   });
   it('ends the climb on a loss, by fight or forfeit, and keeps what was earned', async () => {
@@ -237,7 +234,7 @@ describe('rewards', () => {
     const all = await Promise.all(Array.from({ length: 5 }, strike));
     expect(all.filter(({ status }) => status === 200)).toHaveLength(1);
     const [first, week] = [firstClear(1, 'normal'), seasonClear('normal')];
-    expect(all.find(({ status }) => status === 200)!.body.battle.rewards.balances).toEqual({ ...first, ...week, dust: first.dust! + week.dust! });
+    expect(all.find(({ status }) => status === 200)!.body.battle.rewards.balances).toEqual(combined(first, week));
     const { season } = await look(p);
     expect(await paidFor(p, 'tower:first:1')).toHaveLength(Object.keys(first).length);
     expect(await paidFor(p, `tower:${season.id}:1`)).toHaveLength(Object.keys(week).length);

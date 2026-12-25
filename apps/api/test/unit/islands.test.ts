@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import type { BattleEvent, Wind } from '@hollowtide/contracts';
 import { BELL, BOSS_RULES } from '../../src/content/bosses.js';
 import { ISLANDS, type Island, type IslandNode } from '../../src/content/islands.js';
-import { ROLE_ITEMS } from '../../src/content/skills.js';
 import { speciesNamed } from '../../src/content/species.js';
 import { applyAction, createBattle, ROUND_LIMIT } from '../../src/engine/battle.js';
 import { buildFight, poolFor } from '../../src/engine/enemies.js';
@@ -96,9 +95,9 @@ describe('the tolling bell', () => {
 });
 
 describe('carried condition', () => {
-  it('starts hurt and without the items already used', () => {
-    const { opening, state } = createBattle({ seed: 3, teams: [[make(900, { health: 0.4, usedItems: ['fog'] })], [make(1)]], ai: [null, null] });
-    expect(unit(opening, 'a0')).toMatchObject({ hp: 1600, maxHp: 4000, items: ROLE_ITEMS.Combat.filter((id) => id !== 'fog') });
+  it('starts hurt', () => {
+    const { opening, state } = createBattle({ seed: 3, teams: [[make(900, { health: 0.4 })], [make(1)]], ai: [null, null] });
+    expect(unit(opening, 'a0')).toMatchObject({ hp: 1600, maxHp: 4000 });
     expect(opening.round).toBe(0);
     expect(state.round).toBe(1);
   });
@@ -354,7 +353,7 @@ describe('seals', () => {
 });
 
 describe('event damage', () => {
-  const member = (health: number) => ({ creatureId: 'c', health, usedItems: [] });
+  const member = (health: number) => ({ creatureId: 'c', health });
   it.each([[0.5, -0.15, 0.35], [0.1, -0.15, 0.05], [0.02, -0.15, 0.02], [0, 0.3, 0], [0.9, 0.3, 1]])('turns %d by %d into %d', (health, change, left) => {
     expect(shifted(member(health), change).health).toBeCloseTo(left);
   });

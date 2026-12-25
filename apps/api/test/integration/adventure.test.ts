@@ -96,13 +96,12 @@ describe('travel', () => {
 });
 
 describe('fights', () => {
-  it('carry health and used items to the next fight, then a camp restores both', async () => {
+  it('carry health to the next fight, then a camp restores it', async () => {
     const { p, ally, move, step: start } = await setOut();
     expect(start.adventure.expedition!.team.map((member) => member.health)).toEqual([100, 100]);
     const first: AdventureStep = (await move('landing')).body;
     const { battle } = first.battle!;
-    const member = battle.units.find((unit) => unit.id === 'a1')!;
-    await game.rig(battle.id, (u) => { if (u.id === 'a1') { u.hp = Math.round(u.maxHp * 0.3); u.items = u.items.slice(1); } });
+    await game.rig(battle.id, (u) => { if (u.id === 'a1') u.hp = Math.round(u.maxHp * 0.3); });
     const end = await win(p, first);
     const left = end.battle.units.find((unit) => unit.id === 'a1')!;
     const after = (await look(p)).expedition!;
@@ -110,18 +109,16 @@ describe('fights', () => {
     // Critical hits may heal it on the way
     expect(hurt.health).toBeLessThan(100);
     expect(hurt.health / 100).toBeCloseTo(left.hp / left.maxHp, 1);
-    expect(hurt.items.map((item) => item.id)).toEqual(member.items.slice(1).map((item) => item.id));
     expect(after.moves).toEqual(['tidepools', 'wreck']);
 
     const second: AdventureStep = (await move('tidepools')).body;
     const opened = second.battle!.opening!.units.find((unit) => unit.id === 'a1')!;
     expect(opened.hp / opened.maxHp).toBeCloseTo(hurt.health / 100, 1);
-    expect(opened.items).toHaveLength(1);
     await win(p, second);
 
     const camp: AdventureStep = (await move('hut')).body;
     expect(camp.result!.balances).toEqual({ reed: 3 });
-    expect(camp.adventure.expedition!.team.every((m) => m.health === 100 && m.items.length === 2)).toBe(true);
+    expect(camp.adventure.expedition!.team.every((m) => m.health === 100)).toBe(true);
     expect(camp.adventure.islands[0]!.camps).toEqual(['hut']);
   });
   it('leave fainted members behind until a camp', async () => {

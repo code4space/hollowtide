@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleAction } from '@hollowtide/contracts';
-import { CONDITIONS, FUSE_GROWS } from '../../src/content/conditions.js';
-import type { SkillEffect } from '../../src/content/effects.js';
 import { KITS } from '../../src/content/kits.js';
 import { ROSTER, type KitId } from '../../src/content/roster.js';
 import { ELEMENT_SKILLS, SIGNATURE_LEVEL, skillsFor } from '../../src/content/skills.js';
@@ -9,13 +7,12 @@ import { SPECIES, WARDEN_BEASTS } from '../../src/content/species.js';
 import { TRAITS, traitOf } from '../../src/content/traits.js';
 import { chooseIntent, resolveIntent } from '../../src/engine/ai.js';
 import { applyAction } from '../../src/engine/battle.js';
-import { SIDE_HIT } from '../../src/engine/damage.js';
 import { judge } from '../../src/engine/effects/index.js';
 import { Foresight } from '../../src/engine/foresight.js';
 import { activeUnit, elementOf } from '../../src/engine/rules.js';
 import { targetsFor } from '../../src/engine/targets.js';
-import type { Grade } from '../../src/engine/types.js';
-import { act, battle, condition, dummy, fighter, firstOf, lastOf, unit } from './combat-kit.js';
+import { busyField, checkSound, checkWords, visible } from './ability-kit.js';
+import { act, battle, dummy, fighter, firstOf, lastOf, unit } from './combat-kit.js';
 
 const KIT_IDS = Object.keys(KITS) as KitId[];
 const own = KIT_IDS.flatMap((kit) => [KITS[kit].knack, KITS[kit].signature]);
@@ -59,73 +56,17 @@ describe('every line', () => {
     const texts = [...own, ...Object.values(ELEMENT_SKILLS), ...grownOnes, ...Object.values(TRAITS)].map(({ description }) => description);
     for (const text of texts) {
       expect(text.length).toBeLessThan(135);
-      expect(text).not.toMatch(/—|\.$/);
+      expect(text).not.toMatch(/\u2014|\.$/);
     }
   });
 });
 
-const percent = (value: number) => Math.round(value * 100);
-interface Numbers { told: number[]; allowed: number[] }
-const exactly = (...values: number[]): Numbers => ({ told: values.map(percent), allowed: values.map(percent) });
-const within = (effects: SkillEffect[]): Numbers => {
-  const inner = effects.map(numbersIn);
-  return { told: inner.flatMap(({ told }) => told), allowed: inner.flatMap(({ allowed }) => allowed) };
-};
-// Told are the numbers a player must be able to read
-function numbersIn(effect: SkillEffect): Numbers {
-  switch (effect.kind) {
-    case 'hit': {
-      const told = [effect.power, effect.bonus?.by, effect.perFoe?.by, effect.perHeld, effect.drain, effect.ignoreDefence, effect.ignoresIfDrawn].flatMap((value) => (value ? [percent(value)] : []));
-      return { told, allowed: told };
-    }
-    case 'condition': {
-      const amount = percent(effect.amount ?? CONDITIONS[effect.id].amount);
-      const grows = effect.id === 'fuse' ? [percent(FUSE_GROWS)] : [];
-      return { told: [...(effect.amount && amount !== 100 ? [amount] : []), ...grows], allowed: [amount, ...grows] };
-    }
-    case 'heal': case 'restore': case 'recoil': {
-      const told = [effect.share, 'perFoe' in effect ? effect.perFoe?.by : 0, 'perHeld' in effect ? effect.perHeld : 0].flatMap((value) => (value ? [percent(value)] : []));
-      return { told, allowed: told };
-    }
-    case 'status': return { told: effect.chance < 1 ? [percent(effect.chance)] : [], allowed: [percent(effect.chance)] };
-    case 'assist': return { told: [percent(effect.power), percent(effect.ifMarked)], allowed: [percent(effect.power), percent(effect.ifMarked)] };
-    case 'douse': return { told: [percent(effect.power)], allowed: [percent(effect.power)] };
-    case 'barrier': return { told: effect.perFoe ? [percent(effect.perFoe.by)] : [], allowed: effect.perFoe ? [percent(effect.perFoe.by)] : [] };
-    case 'ready': return { told: effect.power && effect.power !== 1 ? [percent(effect.power)] : [], allowed: [percent(effect.power ?? 0), ...(effect.hits ? [percent(SIDE_HIT)] : [])] };
-    case 'tie': return exactly(effect.share);
-    case 'give': return exactly(...(effect.share < 1 ? [effect.share] : []));
-    case 'glass': return exactly(effect.share, effect.scale);
-    case 'roll': return exactly(effect.by, effect.upTo);
-    case 'storm': return exactly(effect.power);
-    case 'later': return within(effect.effects);
-    case 'snuff': return within(effect.gives);
-    default: return { told: [], allowed: [] };
-  }
-}
 describe('what the player reads', () => {
   it.each([...own, ...Object.values(ELEMENT_SKILLS), ...grownOnes])('$description', ({ description, effects }) => {
-    const written = [...description.matchAll(/(\d+)%/g)].map(([, value]) => Number(value));
-    const numbers = effects.map(numbersIn);
-    for (const value of written) expect(numbers.flatMap(({ allowed }) => allowed)).toContain(value);
-    for (const value of numbers.flatMap(({ told }) => told)) expect(written).toContain(value);
+    checkWords(description, effects);
     for (const effect of effects) if (effect.kind === 'momentum' || effect.kind === 'sap') expect(description).toContain(`${effect.amount} Momentum`);
   });
 });
-
-// Everything that could matter is on the field
-function busyField(kit: KitId, seed: number, side: 0 | 1 = 0, ai: Grade | null = null) {
-  const strong = (spd: number) => ({ stats: { hp: 1500, atk: 300, def: 250, spd } });
-  const team = [fighter(lastOf(kit), strong(900)), dummy(0, { ...strong(800), role: 'Support' }), dummy(0, { ...strong(700), role: 'Tanker' })];
-  const foes = [dummy(0, strong(3)), dummy(0, strong(2)), dummy(0, strong(1))];
-  const state = battle(side === 0 ? team : foes, side === 0 ? foes : team, { seed, ai });
-  const [mine, theirs] = side === 0 ? ['a', 'b'] : ['b', 'a'];
-  for (const each of state.units) each.hp = 1000;
-  Object.assign(unit(state, `${mine}1`), { status: { kind: 'poison', turns: 3 }, conditions: [condition('defDown', 0.3)], wounds: [[101, 900]], guard: 1 });
-  Object.assign(unit(state, `${theirs}0`), { status: { kind: 'burn', turns: 3 }, conditions: [condition('atkUp', 0.3)], barrier: 300, barrierRound: 9 });
-  unit(state, `${theirs}1`).status = { kind: 'poison', turns: 3 };
-  state.momentum = [40, 40];
-  return state;
-}
 
 describe('every ability', () => {
   const cases = KIT_IDS.flatMap((kit) => ([0, 1, 2] as const).map((slot) => [kit, slot] as const));
@@ -135,9 +76,8 @@ describe('every ability', () => {
       const state = busyField(kit, seed * 97);
       const { events, state: after } = act(state, { type: 'skill', skillId: skill.id, target: skill.target === 'enemy' ? 'b0' : skill.target === 'ally' ? 'a1' : 'a0' });
       expect(events[0]).toMatchObject({ t: 'move', unit: 'a0', name: skill.name, style: skill.style });
-      const quiet = ['move', 'turn', 'round', 'tick', 'skip', 'recover'];
-      expect(events.filter(({ t }) => !quiet.includes(t)).length).toBeGreaterThan(0);
-      expect(after.units.every(({ hp, maxHp, barrier, guard, maxGuard, conditions }) => [hp, barrier, guard, ...conditions.map(({ stock = 0 }) => stock)].every(Number.isInteger) && hp >= 0 && hp <= maxHp && guard <= maxGuard)).toBe(true);
+      expect(visible(events)).not.toEqual([]);
+      checkSound(after, events);
     }
   });
   it.each(cases)('%s, slot %i is understood by the AI', (kit, slot) => {
@@ -145,7 +85,7 @@ describe('every ability', () => {
     const user = activeUnit(state)!;
     const skill = skillsFor(lastOf(kit))[slot];
     const targets = skill.anyone ? state.units : skill.target === 'enemy' ? targetsFor(state, user) : skill.target === 'ally' ? state.units.filter(({ side }) => side === 0) : [user];
-    const plans = targets.map((target) => judge({ state, user, target, element: skill.element ?? elementOf(user), boost: 1, sight: new Foresight(state, user, true) }, skill.effects));
+    const plans = targets.map((target) => judge({ state, user, target, element: skill.element ?? elementOf(user), boost: 1, sight: new Foresight(state, user, true), skilled: true }, skill.effects));
     for (const { score, damage } of plans) expect(Number.isFinite(score) && Number.isFinite(damage)).toBe(true);
     expect(Math.max(...plans.map(({ score }) => score))).toBeGreaterThan(0);
     const before = structuredClone(state);

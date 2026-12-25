@@ -68,15 +68,16 @@ describe('battle rules', () => {
     expect(unit(applyAction(state, 0, { type: 'defend' }).state, 'a0').next).not.toBeNull();
     expect(unit(applyAction(state, 0, { type: 'attack', target: 'b0' }).state, 'a0').next).toBeNull();
   });
-  it('keeps the turn after an item and grants one extra action from Second Wind', () => {
-    let { state } = duel({}, {});
-    state = applyAction(state, 0, { type: 'item', itemId: 'secondWind' }).state;
+  it('keeps the turn after a command, and gives one extra action just once', () => {
+    let { state } = createBattle({ seed: 7, teams: [[setup('Slagbuck', { stats: fast })], [setup('Kitelet', { stats: slow })]], ai: [null, null], commands: [['press'], null] });
+    state = applyAction(state, 0, { type: 'command', commandId: 'press' }).state;
     expect(activeUnit(state)!.id).toBe('a0');
+    unit(state, 'a0').extraTurn = true;
     state = applyAction(state, 0, { type: 'attack', target: 'b0' }).state;
     expect(activeUnit(state)!.id).toBe('a0');
     state = applyAction(state, 0, { type: 'attack', target: 'b0' }).state;
     expect(activeUnit(state)!.id).toBe('b0');
-    expect(() => applyAction(duel({}, {}).state, 0, { type: 'item', itemId: 'anchor' })).toThrow(IllegalAction);
+    expect(() => applyAction(duel({}, {}).state, 0, { type: 'command', commandId: 'press' })).toThrow(IllegalAction);
   });
   it('forces attacks into a taunting unit', () => {
     const { state } = createBattle({ seed: 3, teams: [[setup('Slagbuck', { stats: slow })], [setup('Cairnox', { stats: fast }), setup('Kitelet', { stats: { ...fast, spd: 500 } })]], ai: [null, null] });
@@ -85,11 +86,12 @@ describe('battle rules', () => {
     expect(() => applyAction(next, 0, { type: 'attack', target: 'b1' })).toThrow(/taunting/);
     expect(() => applyAction(next, 0, { type: 'attack', target: 'b0' })).not.toThrow();
   });
-  it('lets Anchor Cord survive a lethal hit', () => {
-    let { state } = duel({ role: 'Tanker', stats: { ...fast, hp: 10 } }, { stats: { ...slow, atk: 9999 } });
-    state = applyAction(state, 0, { type: 'item', itemId: 'anchor' }).state;
-    state = applyAction(state, 0, { type: 'defend' }).state;
-    expect(unit(applyAction(state, 1, { type: 'attack', target: 'a0' }).state, 'a0').hp).toBe(1);
+  it('lets Nobody Sinks Today survive a lethal hit', () => {
+    let { state } = createBattle({ seed: 7, teams: [[setup('Buoyant', { stats: fast }), setup('Slagbuck', { stats: { ...slow, hp: 10 } })], [setup('Kitelet', { stats: { ...slow, spd: 9, atk: 9999 } })]], ai: [null, null] });
+    state.momentum[0] = 100;
+    for (const each of state.units) each.anchored = false;
+    state = applyAction(state, 0, { type: 'ultimate', target: 'b0' }).state;
+    expect(unit(applyAction(state, 1, { type: 'attack', target: 'a1' }).state, 'a1').hp).toBe(1);
   });
   it('requires full momentum for an ultimate and empties it', () => {
     const { state } = duel({}, {});

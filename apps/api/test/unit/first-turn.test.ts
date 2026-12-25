@@ -7,7 +7,7 @@ import { forecastFor } from '../../src/engine/forecast.js';
 import { pick } from '../../src/engine/rng.js';
 import { activeUnit } from '../../src/engine/rules.js';
 import { battleView } from '../../src/engine/view.js';
-import { act, attack, battle, begin, defend, dummy, fighter, only, unit, until } from './combat-kit.js';
+import { act, attack, battle, begin, defend, dummy, fighter, only, unit, unleash, until } from './combat-kit.js';
 
 const killer = (spd: number) => dummy(spd, { stats: { hp: 4000, atk: 90_000, def: 100, spd } });
 
@@ -70,10 +70,12 @@ describe('before its first turn', () => {
       }
     }
   });
-  it('an Anchor Cord still works on that very turn', () => {
-    const { state } = begin([fighter('Bellowhale', { spd: 900 })], [killer(5)], { fresh: true });
-    const held = applyAction(state, 0, { type: 'item', itemId: 'anchor' }).state;
-    const { state: after } = act(act(held, defend).state, attack('a0'));
-    expect(unit(after, 'a0').hp).toBeGreaterThan(0);
+  it('Nobody Sinks Today still works on that very turn', () => {
+    const { state } = begin([fighter('Buoyant', { spd: 900 }), dummy(950)], [killer(5)], { fresh: true });
+    const mine = act(state, defend).state;
+    expect(mine.units.map(({ anchored }) => anchored)).toEqual([false, false, true]);
+    mine.momentum[0] = 100;
+    const held = act(mine, unleash()).state;
+    for (const id of ['a0', 'a1']) expect(unit(act(held, attack(id)).state, id)).toMatchObject({ hp: 1, fainted: false });
   });
 });

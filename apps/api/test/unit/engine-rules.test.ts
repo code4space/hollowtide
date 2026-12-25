@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleAction, BattleEvent, ItemId, Role } from '@hollowtide/contracts';
+import type { BattleAction, BattleEvent, Role } from '@hollowtide/contracts';
 import { KITS } from '../../src/content/kits.js';
+import type { KitId } from '../../src/content/roster.js';
 import { ELEMENT_SKILLS } from '../../src/content/skills.js';
 import { speciesNamed } from '../../src/content/species.js';
 import { applyAction, createBattle, ROUND_LIMIT } from '../../src/engine/battle.js';
@@ -19,7 +20,6 @@ const make = (role: Role, spd: number, over: Partial<UnitSetup> = {}): UnitSetup
 const battle = (mine: UnitSetup[], theirs: UnitSetup[], ai: Grade | null = null) => createBattle({ seed: 11, teams: [mine, theirs], ai: [null, ai] }).state;
 const unit = (state: BattleState, id: string) => state.units.find((u) => u.id === id)!;
 const act = (state: BattleState, action: BattleAction) => applyAction(state, activeUnit(state)!.side, action);
-const item = (itemId: ItemId): BattleAction => ({ type: 'item', itemId });
 const defend: BattleAction = { type: 'defend' };
 const attack = (target: string): BattleAction => ({ type: 'attack', target });
 const damageIn = (events: BattleEvent[]) => events.flatMap((e) => (e.t === 'damage' ? [e.amount] : []))[0] ?? 0;
@@ -117,8 +117,8 @@ describe('timed effects', () => {
     expect(unit(state, 'a0').barrier).toBe(0);
   });
   it('keep a shield from a teammate through the owner turn that follows', () => {
-    let state = battle([make('Support', 900), make('Combat', 800)], [make('Combat', 1)]);
-    state = act(act(state, item('ward')).state, defend).state;
+    let state = battle([make('Support', 900, { kit: 'cumulamb' }), make('Combat', 800)], [make('Combat', 1)]);
+    state = act(state, { type: 'skill', skillId: KITS.cumulamb.signature.id, target: 'a1' }).state;
     expect(activeUnit(state)!.id).toBe('a1');
     const shield = unit(state, 'a1').barrier;
     expect(shield).toBeGreaterThan(0);
@@ -129,19 +129,11 @@ describe('timed effects', () => {
     state = act(act(state, defend).state, defend).state;
     expect(unit(state, 'a1').barrier).toBe(0);
   });
-  it('return Reckless Brew stats after two rounds', () => {
-    let state = battle([make('Tanker', 900)], [make('Combat', 1)]);
-    const { atk, def } = unit(state, 'a0');
-    state = act(state, item('brew')).state;
-    expect(unit(state, 'a0').atk).toBeGreaterThan(atk);
-    for (let i = 0; i < 4; i++) state = act(state, defend).state;
-    expect(unit(state, 'a0')).toMatchObject({ atk, def, brew: null });
-  });
-  it('dodge about half of the hits behind a Fog Jar', () => {
+  it('dodge about half of the hits behind an evasion of 50%', () => {
     let missed = 0;
     for (let seed = 1; seed <= 400; seed++) {
-      let { state } = createBattle({ seed: seed * 101, teams: [[make('Combat', 900)], [make('Combat', 1)]], ai: [null, null] });
-      state = act(act(state, item('fog')).state, defend).state;
+      let { state } = createBattle({ seed: seed * 101, teams: [[make('Combat', 900, { kit: 'buccanotter' })], [make('Combat', 1)]], ai: [null, null] });
+      state = act(state, { type: 'skill', skillId: KITS.buccanotter.knack.id, target: 'a0' }).state;
       if (act(state, attack('a0')).events.some((e) => e.t === 'miss')) missed++;
     }
     expect(missed / 400).toBeGreaterThan(0.4);
@@ -150,23 +142,22 @@ describe('timed effects', () => {
 });
 
 describe('team effects', () => {
-  const team = () => battle([make('Support', 900), make('Tanker', 2)], [make('Combat', 1)]);
-  const hurt = (state: BattleState) => { for (const id of ['a0', 'a1']) unit(state, id).hp = 1000; return state; };
-  const each = (state: BattleState, check: (u: Unit) => void) => ['a0', 'a1'].forEach((id) => check(unit(state, id)));
-  it('heal everyone with Saltbalm', () => each(act(hurt(team()), item('balm')).state, (u) => expect(u.hp).toBe(1000 + Math.round(u.maxHp * 0.15))));
-  it('shield everyone with Coral Ward', () => each(act(team(), item('ward')).state, (u) => expect(u.barrier).toBeGreaterThan(0)));
-  it('heal and cure everyone with Second Dawn', () => {
-    const state = hurt(team());
+  const team = (kit: KitId, role: Role) => {
+    const state = battle([make(role, 900, { kit }), make('Tanker', 2)], [make('Combat', 1)]);
+    for (const id of ['a0', 'a1']) unit(state, id).hp = 1000;
     state.momentum[0] = 100;
+    return state;
+  };
+  const each = (state: BattleState, check: (u: Unit) => void) => ['a0', 'a1'].forEach((id) => check(unit(state, id)));
+  it('heal and cure everyone with The Long Pour', () => {
+    const state = team('kettlewren', 'Support');
     unit(state, 'a1').status = { kind: 'chill', turns: 3 };
     const next = act(state, { type: 'ultimate', target: 'a0' }).state;
-    each(next, (u) => expect(u.hp).toBe(1000 + Math.round(u.maxHp * 0.3)));
+    each(next, (u) => expect(u.hp).toBe(1000 + Math.round(u.maxHp * 0.2)));
     expect(unit(next, 'a1').status).toBeNull();
   });
-  it('chip two Guard and shield the team with Bulwark Slam', () => {
-    const state = battle([make('Tanker', 900), make('Support', 2)], [make('Combat', 1)]);
-    state.momentum[0] = 100;
-    const next = act(state, { type: 'ultimate', target: 'b0' }).state;
+  it('chip two Guard and shield the team with The Door Opens', () => {
+    const next = act(team('cairnlet', 'Tanker'), { type: 'ultimate', target: 'b0' }).state;
     expect(unit(next, 'b0').guard).toBe(1);
     each(next, (u) => expect(u.barrier).toBeGreaterThan(0));
   });

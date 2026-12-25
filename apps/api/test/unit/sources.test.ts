@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { ALMANAC_MILESTONES } from '../../src/content/almanac.js';
+import { TIERS } from '../../src/content/capture.js';
 import { EVOLUTIONS } from '../../src/content/evolutions.js';
 import { GOALS } from '../../src/content/goals.js';
 import { ISLANDS } from '../../src/content/islands.js';
 import { getSpecies, RIVAL_SPECIES, SPECIES, SPECIES_BY_TIER, WILD_SPECIES } from '../../src/content/species.js';
 import { buildEnemies, buildFight, poolFor } from '../../src/engine/enemies.js';
 import type { Facts } from '../../src/content/goals.js';
-import { rollEncounter, TIERS } from '../../src/modules/gacha/odds.js';
+import { rollEncounter } from '../../src/modules/gacha/odds.js';
 import { starterOptions } from '../../src/modules/player/service.js';
 import { floorPlan } from '../../src/modules/tower/floors.js';
 
@@ -24,7 +25,7 @@ describe('a form from a mission', () => {
   it('is never drawn, not even when a rare one is due', () => {
     const met = new Set<number>();
     const random = seeded(5);
-    for (let i = 0; i < 60_000; i++) met.add(rollEncounter(random, i % 80).species.id);
+    for (let i = 0; i < 60_000; i++) met.add(rollEncounter(random, { drawsSinceRare: i % 80, kinds: 40, favoured: [], trails: [] }).species.id);
     expect(sourcesOf(met)).toEqual(['wild']);
     expect(met.size).toBe(WILD_SPECIES.length);
   });

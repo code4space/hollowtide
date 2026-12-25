@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleAction, BattleEvent, WeatherId } from '@hollowtide/contracts';
-import { CONDITIONS } from '../../src/content/conditions.js';
+import type { BattleAction, WeatherId } from '@hollowtide/contracts';
+import { COMMAND_IDS, COMMANDS } from '../../src/content/captain.js';
 import { DUEL_ROUNDS, duelSetup } from '../../src/content/duels.js';
 import { SPECIES } from '../../src/content/species.js';
 import { WEATHERS } from '../../src/content/weather.js';
 import { optionsFor } from '../../src/engine/ai.js';
 import { applyAction, createBattle } from '../../src/engine/battle.js';
+import { blockedBy, heardBy } from '../../src/engine/captain.js';
 import { pick, type RngHolder } from '../../src/engine/rng.js';
 import { activeUnit } from '../../src/engine/rules.js';
 import type { BattleState } from '../../src/engine/types.js';
+import { checkSound } from './ability-kit.js';
 import { lastOf } from './combat-kit.js';
 
 const KITS = [...new Set(SPECIES.map(({ kit }) => kit))];
@@ -17,30 +19,16 @@ type Options = { kits: number[]; seed: number; weather?: WeatherId; roundLimit?:
 
 const open = ({ kits, seed, weather, roundLimit }: Options): BattleState => {
   const team = (numbers: number[]) => numbers.map((nth) => duelSetup(lastOf(KITS[nth % KITS.length]!)));
-  return createBattle({ seed, teams: [team(kits.slice(0, 3)), team(kits.slice(3))], ai: [null, null], weather, roundLimit }).state;
+  return createBattle({ seed, teams: [team(kits.slice(0, 3)), team(kits.slice(3))], ai: [null, null], weather, roundLimit, commands: [COMMAND_IDS, COMMAND_IDS] }).state;
 };
 // Anything a person could press, wise or not
 function anyMove(state: BattleState, dice: RngHolder): BattleAction {
   const unit = activeUnit(state)!;
-  const items: BattleAction[] = unit.items.map((itemId) => ({ type: 'item', itemId }));
-  return pick(dice, [...optionsFor(state, unit, 'elite').map(({ action }) => action), { type: 'defend' }, ...items]);
+  const words = COMMAND_IDS.filter((id) => !blockedBy(state, unit.side, id))
+    .flatMap((commandId) => heardBy(state, unit, COMMANDS[commandId]).map(({ id }): BattleAction => ({ type: 'command', commandId, target: id })));
+  return pick(dice, [...optionsFor(state, unit, 'elite').map(({ action }) => action), { type: 'defend' }, ...words]);
 }
 
-const numbersOf = (event: BattleEvent) => Object.values(event).filter((value): value is number => typeof value === 'number');
-function checkSound(state: BattleState, events: BattleEvent[]) {
-  for (const event of events) for (const value of numbersOf(event)) expect(value, JSON.stringify(event)).toBeGreaterThanOrEqual(0);
-  for (const unit of state.units) {
-    for (const value of [unit.hp, unit.barrier, unit.guard, unit.atk, unit.def, unit.spd]) expect(Number.isFinite(value) && value >= 0, `${unit.name} ${JSON.stringify(unit)}`).toBe(true);
-    expect(unit.hp).toBeLessThanOrEqual(unit.maxHp);
-    expect(Number.isInteger(unit.hp) && Number.isInteger(unit.barrier), unit.name).toBe(true);
-    if (unit.fainted) expect([unit.hp, unit.conditions, unit.late ?? []]).toEqual([0, [], []]);
-    for (const { id, turns, stock = 0, tied } of unit.conditions) {
-      expect(CONDITIONS[id].lasts ? turns === 0 : turns > 0, `${unit.name} ${id} ${turns}`).toBe(true);
-      expect(stock).toBeGreaterThanOrEqual(0);
-      if (tied) expect(state.units.find((other) => other.id === tied)!.conditions.some((other) => other.id === id && other.tied === unit.id)).toBe(true);
-    }
-  }
-}
 function playOut(start: BattleState, dice: RngHolder, step: (state: BattleState) => BattleState = (state) => state): BattleState {
   let state = start;
   for (let i = 0; state.winner === null; i++) {

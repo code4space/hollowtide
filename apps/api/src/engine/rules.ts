@@ -43,6 +43,11 @@ export const pressureOf = ({ round }: BattleState) => Math.max(0, round - PRESSU
 export const placeOf = ({ order }: BattleState, unit: Unit) => order.indexOf(unit.id);
 export const hasActed = (state: BattleState, unit: Unit) => placeOf(state, unit) < state.turn;
 export const willAct = (state: BattleState, unit: Unit) => placeOf(state, unit) > state.turn;
+// Whoever has acted waits for the next round
+export const lastToAct = (state: BattleState, units: Unit[]): Unit | undefined => {
+  const wait = (unit: Unit) => placeOf(state, unit) + (willAct(state, unit) ? 0 : state.order.length);
+  return units.reduce<Unit | undefined>((last, unit) => (!last || wait(unit) > wait(last) ? unit : last), undefined);
+};
 // Teammates with a turn left after this one, in order
 export const matesToCome = (state: BattleState, unit: Unit) =>
   mates(state, unit).filter((mate) => placeOf(state, mate) > Math.max(state.turn, placeOf(state, unit))).sort((a, b) => placeOf(state, a) - placeOf(state, b));

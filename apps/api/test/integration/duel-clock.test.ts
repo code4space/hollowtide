@@ -38,11 +38,10 @@ describe('the turn clock', () => {
     expect(loser).toMatchObject({ missesLeft: 0, result: { ratingChange: -16 }, battle: { rewards: { balances: {} } } });
   });
 
-  it('gives less time after an item, never more than a full turn', async () => {
-    const { a, b } = await duelOn({ turn: 3000, afterItem: 1000 });
+  it('gives less time after a command, never more than was left', async () => {
+    const { a, b } = await duelOn({ turn: 3000, afterCommand: 1000 });
     const { player, duel } = await arena.turnOf(a, b);
-    const { items } = duel.battle.units.find(({ id }) => id === duel.battle.activeUnit)!;
-    const { status, body } = await player.act(duel, { type: 'item', itemId: items[0]!.id });
+    const { status, body } = await player.act(duel, { type: 'command', commandId: 'press' });
     expect(status).toBe(200);
     expect(body.duel.battle.activeUnit).toBe(duel.battle.activeUnit);
     expect(body.duel.turnLeft).toBeLessThanOrEqual(duel.turnLeft!);

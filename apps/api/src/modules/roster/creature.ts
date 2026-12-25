@@ -38,7 +38,7 @@ export function creatureView(row: CreatureRow, deeds: Deeds): CreatureView {
     expToNext: row.level < cap ? expToNext(row.level) : null,
     star: row.star, maxStar: MAX_STAR, starUpCost: row.star < MAX_STAR ? starUpCost(row.star) : null,
     temperament: { id: row.temperament, ...TEMPERAMENTS[row.temperament] },
-    stats, power: powerRating(stats), skills, ultimate: ultimateView(species), passive: PASSIVES[species.role], trait: traitOf(species),
+    stats, power: powerRating(stats), skills, ultimate: ultimateView(species, skills), passive: PASSIVES[species.role], trait: traitOf(species),
     evolutions: evolutionViews(row, deeds), wins: row.memories.wins ?? 0, bond: bondBrief(row),
   };
 }

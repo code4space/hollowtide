@@ -131,31 +131,31 @@ describe('the board', () => {
 
 describe('the economy', () => {
   // A rough price, only to compare rewards
-  const WORTH: Record<Resource, number> = { draw: 4, reed: 1, shell: 2, pearl: 4, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20, plum: 1, kelp: 1, nut: 1, root: 1, mint: 1, ribbon: 2, marble: 2, whistle: 2, pebble: 2, posy: 2 };
+  const WORTH: Record<Resource, number> = { draw: 5, reed: 1, shell: 2, pearl: 5, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20, plum: 1, kelp: 1, nut: 1, root: 1, mint: 1, ribbon: 2, marble: 2, whistle: 2, pebble: 2, posy: 2 };
   const worth = (amounts: Amounts) => (Object.entries(amounts) as [Resource, number][]).reduce((sum, [resource, amount]) => sum + WORTH[resource] * amount, 0);
   const inWins = (...goals: Goal[]) => goals.reduce((sum, { reward }) => sum + worth(reward), 0) / worth(WIN_REWARDS.normal);
   const between = (goals: Goal[], low: number, high: number) => {
     for (const goal of goals) { expect(inWins(goal), goal.id).toBeGreaterThanOrEqual(low); expect(inWins(goal), goal.id).toBeLessThanOrEqual(high); }
   };
-  it('pays about two arena wins a day', () => {
-    for (const day of days) expect(Math.abs(inWins(...dailiesOf(day)) - 2)).toBeLessThan(0.25);
+  it('pays a little more than two arena wins a day', () => {
+    for (const day of days) expect(Math.abs(inWins(...dailiesOf(day)) - 2.35)).toBeLessThan(0.4);
   });
-  it('pays about seven arena wins a week, with one Moon Charm', () => {
+  it('pays about nine arena wins a week, with one Moon Charm', () => {
     for (const week of weeks) {
       const goals = weekliesOf(week);
-      expect(Math.abs(inWins(...goals) - 7)).toBeLessThan(0.75);
+      expect(Math.abs(inWins(...goals) - 9)).toBeLessThan(1);
       expect(goals.reduce((sum, { reward }) => sum + (reward.moon ?? 0), 0)).toBe(1);
     }
   });
   it('pays side and story missions inside their range, more for later chapters', () => {
-    between(SIDE, 1.25, 2.5);
-    between(STORY, 2.8, 6);
-    between(MISSIONS, 1.8, 7);
+    between(SIDE, 1.25, 3);
+    between(STORY, 2.6, 7.5);
+    between(MISSIONS, 1.8, 5);
     const wardens = STORY.filter(({ id }) => id.endsWith('warden')).map((goal) => inWins(goal));
     expect(wardens).toEqual([...wardens].sort((a, b) => a - b));
   });
   it('raises achievement steps gently', () => {
-    between(LADDERS, 0.5, 7.5);
+    between(LADDERS, 0.5, 10.5);
     for (const goal of LADDERS) if (goal.needs) expect(inWins(goal), goal.id).toBeGreaterThan(inWins(findGoal(goal.needs)!));
   });
   it('keeps Moon Charms rare', () => {

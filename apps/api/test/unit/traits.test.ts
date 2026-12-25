@@ -5,7 +5,7 @@ import { averageDamage, critChance, expectedDamage } from '../../src/engine/dama
 import { barrierFor } from '../../src/engine/rules.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { MOMENTUM } from '../../src/engine/vitals.js';
-import { act, attack, battle, begin, cast, condition, defend, dummy, effectOf, fighter, firstOf, hitsOn, lastOf, only, passRound, unit, until } from './combat-kit.js';
+import { act, attack, battle, begin, cast, condition, defend, dummy, effectOf, fighter, hitsOn, lastOf, only, passRound, STURDY, unit, until } from './combat-kit.js';
 
 const blow = { element: 'gale' as const, power: 1 };
 const damage = (state: BattleState, from = 'a0', to = 'b0') => expectedDamage(state, unit(state, from), unit(state, to), blow);
@@ -229,10 +229,18 @@ describe('traits for the team', () => {
     expect(barrierLeft('Bellowhale')).toBe(true);
     expect(barrierLeft('Slagbuck')).toBe(false);
   });
-  it('carries one more bottle', () => {
-    const state = battle([fighter('Tonicat', { spd: 900 }), fighter(firstOf('tonicat'), { usedItems: ['balm'] })], [dummy()]);
-    expect(unit(state, 'a0').items).toEqual(['balm', 'ward', 'balm']);
-    expect(unit(state, 'a1').items).toEqual(['ward', 'balm']);
+  it('opens the spare bottle for the first teammate below 35%, once', () => {
+    const state = battle([fighter('Tonicat', { spd: 900 }), dummy(3), dummy(2)], [dummy(800, { stats: { ...STURDY, spd: 800 } })]);
+    for (const id of ['a1', 'a2']) unit(state, id).hp = 1405;
+    const bottled = (step: ReturnType<typeof act>, id: string) => only(step.events, 'heal').filter(({ unit: healed }) => healed === id).map(({ amount }) => amount);
+    const first = act(act(state, defend).state, attack('a1'));
+    expect(bottled(first, 'a1')).toEqual([Math.round(4000 * TRAITS.tonicat.rules.bottle!)]);
+    expect(shown(first.events)).toContainEqual(['a0', named('tonicat')]);
+    const later = until(first.state, 'b0').state;
+    unit(later, 'a2').barrier = 0;
+    const second = act(later, attack('a2'));
+    expect(unit(second.state, 'a2').hp).toBeLessThan(1400);
+    expect(bottled(second, 'a2')).toEqual([]);
   });
 });
 

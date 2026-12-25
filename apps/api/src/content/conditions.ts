@@ -1,10 +1,12 @@
 import type { ConditionId, StatusKind } from '@hollowtide/contracts';
 
-// Bound ones cannot be taken or cured, lasting ones have no turns
-interface ConditionDef { name: string; good: boolean; amount: number; describe: (percent: number, stock: number) => string; bound?: true; lasts?: true }
+// Bound ones cannot be taken or cured, lasting ones have no turns, prompt ones count the turn they came in
+interface ConditionDef { name: string; good: boolean; amount: number; describe: (percent: number, stock: number) => string; bound?: true; lasts?: true; prompt?: true }
 
 // What every hit adds to a fuse
 export const FUSE_GROWS = 0.4;
+// Turns of a status that ripen at once, more would melt anyone
+export const RIPENS = 2;
 // What attackers may get from them
 export const COATS: Partial<Record<ConditionId, StatusKind>> = { cinders: 'burn', static: 'shock', cloak: 'chill', toxin: 'poison' };
 
@@ -41,7 +43,7 @@ export const CONDITIONS: Record<ConditionId, ConditionDef> = {
   echoes: { name: 'Echoes', good: true, amount: 0, bound: true, lasts: true, describe: (_, held) => `Holds ${held} swallowed ${held === 1 ? 'effect' : 'effects'}` },
   lit: { name: 'Lit', good: true, amount: 0, bound: true, lasts: true, describe: () => 'Something goes off at the start of its next turn, unless it faints first' },
   storm: { name: 'Storm Warning', good: true, amount: 1, bound: true, lasts: true, describe: (n) => `Whoever acts first next round is struck for ${n}%, as long as it stands` },
-  pressed: { name: 'Pressing', good: true, amount: 0.25, bound: true, describe: (n) => `Hits ${n}% harder on the captain's word` },
+  pressed: { name: 'Pressing', good: true, amount: 0.25, bound: true, prompt: true, describe: (n) => `Hits ${n}% harder on the captain's word` },
   braced: { name: 'Bracing', good: true, amount: 0.35, bound: true, describe: (n) => `Takes ${n}% less damage on the captain's word` },
   tipped: { name: 'Tipped Over', good: false, amount: 0, bound: true, lasts: true, describe: () => 'Comes back up on its next turn, unless somebody finishes it first' },
 };

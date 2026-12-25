@@ -23,8 +23,8 @@ export const LUMEN_KITS = {
       { kind: 'ready', hits: 3 }, { kind: 'condition', id: 'guarded', turns: 0, to: 'self', amount: 0.3 }),
     signature: becomes(skill('rainbowJab', 'Rainbow Jab', 'Three quick hits of 66%', ['enemy', 'melee', 3], 'lumen', { kind: 'hit', power: 0.66, hits: 3 }),
       'Four hits', 'Four quick hits of 45%', [{ kind: 'hit', power: 0.45, hits: 4 }]),
-    ultimate: ultimate('sevenColours', 'Seven Colours', 'Seven punches of 38%, all on the same foe, each harder than the last', 'enemy', 'lumen',
-      { kind: 'hit', power: 0.38, hits: 7 }),
+    ultimate: ultimate('sevenColours', 'Seven Colours', 'Seven punches of 42%, all on the same foe, each harder than the last', 'enemy', 'lumen',
+      { kind: 'hit', power: 0.42, hits: 7 }),
   },
   halcyora: {
     knack: skill('halcyonDays', 'Halcyon Days', 'Clear the weather, heal a teammate by 15% and cure it', ['ally', 'support', 1], 'gale',

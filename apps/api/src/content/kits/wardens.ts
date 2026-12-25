@@ -6,8 +6,8 @@ export const WARDEN_KITS = {
       { kind: 'hit', power: 0.8 }, { kind: 'condition', id: 'muffled', turns: 1, to: 'target' }),
     signature: skill('clapper', 'Clapper', 'Hit every foe for 70% and lower their defence for 2 turns', ['foes', 'area', 3], 'stone',
       { kind: 'hit', power: 0.7, to: 'foes' }, { kind: 'condition', id: 'defDown', turns: 2, to: 'foes' }),
-    ultimate: ultimate('lastBell', 'The Last Bell', 'Hit every foe for 85%. None of them can use skills on its next turn', 'foes', 'stone',
-      { kind: 'hit', power: 0.85, to: 'foes' }, { kind: 'condition', id: 'muffled', turns: 1, to: 'foes' }),
+    ultimate: ultimate('lastBell', 'The Last Bell', 'Hit every foe for 95%. None of them can use skills on its next turn', 'foes', 'stone',
+      { kind: 'hit', power: 0.95, to: 'foes' }, { kind: 'condition', id: 'muffled', turns: 1, to: 'foes' }),
   },
   murkmother: {
     knack: skill('wetSeeds', 'Wet Seeds', 'A 70% hit that seeds the target for 3 turns', ['enemy', 'ranged', 2], 'bloom',

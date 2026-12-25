@@ -41,7 +41,7 @@ export const VANE: Island = {
       before: [tell('Forty kites on forty strings, each with a little cup and a dial. At least six of them are alive.')],
       after: [tell('You untangle the strings. One dial has read zero for a week, and somebody has drawn a small frown on it.')],
       fight: { weather: 'thunderhead', grade: 'wild', level: 31, strength: 1.12, guard: 3, skillRank: 3, foes: [{ elements: ['spark'], tiers: [3, 6] }, { elements: ['gale'], tiers: [4, 6] }, { elements: ['spark', 'lumen'], tiers: [3, 5] }] },
-      first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 13 },
+      first: { draw: 1, shell: 3, dust: 30 }, repeat: { dust: 13 },
     },
     {
       id: 'larder', name: 'The Rain Larder', kind: 'event', x: 36, y: 35, exits: ['perch'],
@@ -105,7 +105,7 @@ export const VANE: Island = {
     {
       id: 'eye', name: 'The Place With No Dials', kind: 'hidden', x: 79, y: 53, exits: ['letters'], hidden: true,
       before: [tell('The ladder swings over once, and you jump. At the top, the wind simply stops. There is a chair here, and a blanket, and nothing to read.')],
-      first: { draw: 2, reed: 4, dust: 25, shard: 14 },
+      first: { draw: 3, reed: 4, dust: 25, shard: 17 },
       choices: [
         { id: 'sit', label: 'Sit for a while', outcomes: [{ chance: 100, hint: 'The team recovers 35% HP', text: 'You can hear yourself breathe. It must be the only thing up here that she never wrote down.', health: 0.35 }] },
         {

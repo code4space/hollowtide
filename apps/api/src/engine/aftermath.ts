@@ -2,7 +2,7 @@ import { applyCondition, endConditions, endPromises } from './ailments.js';
 import { bossFalls, bossPhase } from './bosses.js';
 import { addResolve } from './captain.js';
 import { expectedDamage } from './damage.js';
-import { alive, conditionOf, elementOf, foeOf, foesOf, mates, stampOf } from './rules.js';
+import { alive, conditionOf, elementOf, foeOf, foesOf, lastToAct, mates, stampOf } from './rules.js';
 import { dismiss } from './summons.js';
 import { bearer, rulesOf, tipsNow, traitWorks } from './traits.js';
 import type { Scene, Side, Unit } from './types.js';
@@ -33,8 +33,8 @@ function tipOver(scene: Scene, unit: Unit) {
 
 // The captain's word outlives whoever heard it first
 function passWord({ state }: Scene, unit: Unit) {
-  const heir = alive(state, unit.side)[0];
-  if (heir) for (const mate of state.units) for (const condition of mate.conditions) if (condition.until === unit.id && (condition.id === 'pressed' || condition.id === 'braced')) condition.until = heir.id;
+  const heir = lastToAct(state, alive(state, unit.side));
+  if (heir) for (const { conditions } of state.units) for (const condition of conditions) if (condition.id === 'braced' && condition.until === unit.id) condition.until = heir.id;
 }
 function faint(scene: Scene, unit: Unit) {
   const { state, events } = scene;

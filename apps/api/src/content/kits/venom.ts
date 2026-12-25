@@ -41,7 +41,7 @@ export const VENOM_KITS = {
       { kind: 'heal', share: 0.25, to: 'target' }, { kind: 'condition', id: 'threads', turns: 0, to: 'target', amount: 0.4 }),
     signature: grows(skill('morningLoom', 'Morning Loom', 'For 2 turns, threads catch 34% of each hit on the team, and hand it back as healing when they end', ['team', 'support', 4], 'lumen',
       { kind: 'condition', id: 'threads', turns: 2, to: 'team', amount: 0.34 }), 'Also heals the team by 10%', { kind: 'heal', share: 0.1, to: 'team' }),
-    ultimate: ultimate('unpickTheDay', 'Unpick the Day', 'Undo it: the team gets back 80% of the HP it lost since your last turn, and 10% more. Threads catch 30% of each hit on it for 2 turns', 'team', 'lumen',
-      { kind: 'restore', share: 0.8, to: 'team' }, { kind: 'heal', share: 0.1, to: 'team' }, { kind: 'condition', id: 'threads', turns: 2, to: 'team', amount: 0.3 }),
+    ultimate: ultimate('unpickTheDay', 'Unpick the Day', 'Undo it: the team gets back 80% of the HP it lost since your last turn, and 15% more. Threads catch 35% of each hit on it for 2 turns', 'team', 'lumen',
+      { kind: 'restore', share: 0.8, to: 'team' }, { kind: 'heal', share: 0.15, to: 'team' }, { kind: 'condition', id: 'threads', turns: 2, to: 'team', amount: 0.35 }),
   },
 } satisfies Record<string, Kit>;

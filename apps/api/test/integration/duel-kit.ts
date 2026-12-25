@@ -12,7 +12,7 @@ import { createLive } from '../../src/live/live.js';
 import { attackWeakest, startGame, type Game } from './harness.js';
 
 // Long enough that only a test ends a turn
-export const PATIENT: DuelClock = { turn: 60_000, afterItem: 20_000, comeBack: 60_000, lateness: 0 };
+export const PATIENT: DuelClock = { turn: 60_000, afterCommand: 20_000, comeBack: 60_000, lateness: 0 };
 const BLIP = 40;
 const TRIO = ['Brinepup', 'Dewmote', 'Slagbuck'];
 
@@ -110,7 +110,7 @@ export async function openArena(clock: DuelClock = PATIENT) {
       const last = state.order.find((unitId) => !mine.has(unitId));
       for (const unit of state.units) {
         if (mine.has(unit.id)) unit.hp = unit.maxHp;
-        else Object.assign(unit, { hp: unit.id === last ? 1 : 0, fainted: unit.id !== last, items: [] });
+        else Object.assign(unit, { hp: unit.id === last ? 1 : 0, fainted: unit.id !== last });
       }
       state.order = state.order.filter((unitId) => mine.has(unitId) || unitId === last);
       Object.assign(state, { turn: 0, turnStarted: true });

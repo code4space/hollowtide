@@ -60,7 +60,7 @@ export const KILN: Island = {
       before: [tell('A garden of blown glass, made by somebody with very large hands and a great deal of patience. Something is grazing on it.')],
       after: [tell('Two roses broken. You leave the pieces where he will find them, so he will not think you hid it.')],
       fight: { grade: 'wild', level: 21, strength: 1.09, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [3, 6] }, { elements: ['ember', 'stone'], tiers: [3, 5] }, { elements: ['lumen'], tiers: [3, 5] }] },
-      first: { draw: 1, reed: 2, dust: 20 }, repeat: { dust: 11 },
+      first: { draw: 1, reed: 2, dust: 20 }, repeat: { dust: 10 },
     },
     {
       id: 'annealer', name: 'The Annealing House', kind: 'camp', x: 46, y: 24, exits: ['rim'],

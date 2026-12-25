@@ -1,0 +1,1250 @@
+[
+  {
+    "name": "every ring met exactly",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2000,
+      3100,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 1
+  },
+  {
+    "name": "the last moment of Perfect, early and late",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1910,
+      3190,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 1
+  },
+  {
+    "name": "just beyond Perfect, early and late",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1909,
+      3191,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "good",
+      "good",
+      "perfect"
+    ],
+    "quality": 0.6666666666666666
+  },
+  {
+    "name": "the last moment of Good, early and late",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1760,
+      3340,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "good",
+      "good",
+      "perfect"
+    ],
+    "quality": 0.6666666666666666
+  },
+  {
+    "name": "a little too early uses the ring up",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1759,
+      2000,
+      3100,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 0.6666666666666666
+  },
+  {
+    "name": "far too early is not meant for the ring",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1519,
+      2000,
+      3100,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 1
+  },
+  {
+    "name": "the first moment that is meant for the ring",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1520,
+      2000,
+      3100,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 0.6666666666666666
+  },
+  {
+    "name": "too late misses the ring, and leaves the next one alone",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2241,
+      3100,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 0.6666666666666666
+  },
+  {
+    "name": "too late for one ring does not cost the next",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1300,
+        "meets": 2500,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 2400,
+        "meets": 3600,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2241,
+      2500,
+      3600
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 0.6666666666666666
+  },
+  {
+    "name": "nobody touches anything",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "missed",
+      "missed"
+    ],
+    "quality": 0
+  },
+  {
+    "name": "nobody touches anything, with a Shell",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [],
+    "charm": "shell",
+    "verdicts": [
+      "missed",
+      "missed",
+      "missed"
+    ],
+    "quality": 0
+  },
+  {
+    "name": "nobody touches anything, with a Pearl",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [],
+    "charm": "pearl",
+    "verdicts": [
+      "missed",
+      "missed",
+      "missed"
+    ],
+    "quality": 0.5
+  },
+  {
+    "name": "a Pearl forgives a miss, but adds nothing to a Good",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2000,
+      3300
+    ],
+    "charm": "pearl",
+    "verdicts": [
+      "perfect",
+      "good",
+      "missed"
+    ],
+    "quality": 0.6666666666666666
+  },
+  {
+    "name": "hammering uses up every ring",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      0,
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000,
+      1100,
+      1200,
+      1300,
+      1400,
+      1500,
+      1600,
+      1700,
+      1800,
+      1900,
+      2000,
+      2100,
+      2200,
+      2300,
+      2400,
+      2500,
+      2600,
+      2700,
+      2800,
+      2900,
+      3000,
+      3100,
+      3200,
+      3300,
+      3400,
+      3500,
+      3600,
+      3700,
+      3800,
+      3900,
+      4000,
+      4100,
+      4200,
+      4300,
+      4400,
+      4500,
+      4600,
+      4700,
+      4800,
+      4900,
+      5000
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "missed",
+      "missed"
+    ],
+    "quality": 0
+  },
+  {
+    "name": "two taps on one ring count once",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2000,
+      2050,
+      3100,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 1
+  },
+  {
+    "name": "the order of the list does not matter",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      4200,
+      2000,
+      3300
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "good",
+      "perfect"
+    ],
+    "quality": 0.8333333333333334
+  },
+  {
+    "name": "touches after the last ring",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2000,
+      3100,
+      4200,
+      4900,
+      60000
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 1
+  },
+  {
+    "name": "decoys left alone cost nothing",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 4100,
+        "meets": 5300,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      }
+    ],
+    "touches": [
+      2000,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "ignored",
+      "perfect",
+      "ignored"
+    ],
+    "quality": 1
+  },
+  {
+    "name": "a touched decoy startles",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 4100,
+        "meets": 5300,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      }
+    ],
+    "touches": [
+      2000,
+      3100,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "startled",
+      "perfect",
+      "ignored"
+    ],
+    "quality": 0.75
+  },
+  {
+    "name": "a decoy startles when touched too early as well",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 4100,
+        "meets": 5300,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      }
+    ],
+    "touches": [
+      2000,
+      2650,
+      4200
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "startled",
+      "perfect",
+      "ignored"
+    ],
+    "quality": 0.75
+  },
+  {
+    "name": "two startled and nothing met never go below nothing",
+    "rings": [
+      {
+        "opens": 800,
+        "meets": 2000,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1900,
+        "meets": 3100,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 3000,
+        "meets": 4200,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 4100,
+        "meets": 5300,
+        "perfect": 90,
+        "good": 240,
+        "pace": "even",
+        "decoy": true
+      }
+    ],
+    "touches": [
+      3100,
+      5300
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "startled",
+      "missed",
+      "startled"
+    ],
+    "quality": 0
+  },
+  {
+    "name": "nothing to do for a Moon",
+    "rings": [],
+    "touches": [],
+    "charm": "moon",
+    "verdicts": [],
+    "quality": 1
+  },
+  {
+    "name": "touches without any ring",
+    "rings": [],
+    "touches": [
+      500,
+      900
+    ],
+    "charm": "moon",
+    "verdicts": [],
+    "quality": 1
+  },
+  {
+    "name": "a sleepy guest, with one ring missed",
+    "rings": [
+      {
+        "opens": 700,
+        "meets": 2600,
+        "perfect": 100,
+        "good": 258,
+        "pace": "linger",
+        "decoy": false
+      },
+      {
+        "opens": 2266,
+        "meets": 4166,
+        "perfect": 100,
+        "good": 258,
+        "pace": "linger",
+        "decoy": false
+      },
+      {
+        "opens": 3628,
+        "meets": 5528,
+        "perfect": 100,
+        "good": 258,
+        "pace": "linger",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2600,
+      5786
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "missed",
+      "good"
+    ],
+    "quality": 0.5
+  },
+  {
+    "name": "a playful guest and the wide glow of a Shell",
+    "rings": [
+      {
+        "opens": 700,
+        "meets": 1750,
+        "perfect": 116,
+        "good": 303,
+        "pace": "rush",
+        "decoy": false
+      },
+      {
+        "opens": 1771,
+        "meets": 2821,
+        "perfect": 116,
+        "good": 303,
+        "pace": "rush",
+        "decoy": false
+      },
+      {
+        "opens": 2673,
+        "meets": 3723,
+        "perfect": 116,
+        "good": 303,
+        "pace": "rush",
+        "decoy": false
+      },
+      {
+        "opens": 3544,
+        "meets": 4594,
+        "perfect": 116,
+        "good": 303,
+        "pace": "rush",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1634,
+      2938,
+      3607,
+      4711
+    ],
+    "charm": "shell",
+    "verdicts": [
+      "perfect",
+      "good",
+      "perfect",
+      "good"
+    ],
+    "quality": 0.75
+  },
+  {
+    "name": "a mischievous guest seen through",
+    "rings": [
+      {
+        "opens": 700,
+        "meets": 1900,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1666,
+        "meets": 2866,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 2799,
+        "meets": 3999,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3884,
+        "meets": 5084,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 4913,
+        "meets": 6113,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 6097,
+        "meets": 7297,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 7037,
+        "meets": 8237,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      1900,
+      3999,
+      5084,
+      7297,
+      8237
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "perfect",
+      "ignored",
+      "perfect",
+      "perfect",
+      "ignored",
+      "perfect",
+      "perfect"
+    ],
+    "quality": 1
+  },
+  {
+    "name": "a mischievous guest that fools everybody",
+    "rings": [
+      {
+        "opens": 700,
+        "meets": 1900,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1666,
+        "meets": 2866,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 2799,
+        "meets": 3999,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 3884,
+        "meets": 5084,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 4913,
+        "meets": 6113,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": true
+      },
+      {
+        "opens": 6097,
+        "meets": 7297,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 7037,
+        "meets": 8237,
+        "perfect": 75,
+        "good": 198,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2000,
+      2966,
+      4099,
+      5184,
+      6213,
+      7397,
+      8337
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "good",
+      "startled",
+      "good",
+      "good",
+      "startled",
+      "good",
+      "good"
+    ],
+    "quality": 0
+  },
+  {
+    "name": "hammering after a late touch still spends the next ring",
+    "rings": [
+      {
+        "opens": 700,
+        "meets": 1900,
+        "perfect": 80,
+        "good": 200,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 1500,
+        "meets": 2700,
+        "perfect": 80,
+        "good": 200,
+        "pace": "even",
+        "decoy": false
+      },
+      {
+        "opens": 2300,
+        "meets": 3500,
+        "perfect": 80,
+        "good": 200,
+        "pace": "even",
+        "decoy": false
+      }
+    ],
+    "touches": [
+      2110,
+      2310,
+      2330,
+      2700
+    ],
+    "charm": "reed",
+    "verdicts": [
+      "missed",
+      "missed",
+      "missed"
+    ],
+    "quality": 0
+  }
+]

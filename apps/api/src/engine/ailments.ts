@@ -10,6 +10,7 @@ import { byOf, heal } from './vitals.js';
 export const STATUS_TURNS: Record<StatusKind, number> = { burn: 3, poison: 4, chill: 3, shock: 3, sleep: 2 };
 const TICK: Partial<Record<StatusKind, number>> = { burn: 0.05, poison: 0.08 };
 const SLEEP_WARD_ROUNDS = 4;
+const BEFORE = -1;
 
 const isBound = ({ id }: Condition) => Boolean(CONDITIONS[id].bound);
 // What others can take, wash away or cure
@@ -47,7 +48,7 @@ export function applyCondition(scene: Scene, unit: Unit, { id, turns, amount = C
   // Without turns it ends when the giver acts again
   const timing = CONDITIONS[id].lasts ? { turns: 0 } : turns ? { turns: Math.max(turns, old?.until ? 0 : old?.turns ?? 0) } : old && !old.until ? { turns: old.turns } : { turns: 1, until: by.id };
   const next: Condition = {
-    id, ...timing, amount: Math.max(amount * boost, old?.amount ?? 0), since: stampOf(state), by: by.id,
+    id, ...timing, amount: Math.max(amount * boost, old?.amount ?? 0), since: CONDITIONS[id].prompt ? BEFORE : stampOf(state), by: by.id,
     ...(slows && { slows }), ...(readies && { readies }), ...(keen && { keen }), ...(tied && { tied }),
   };
   const held = Math.max(stock, old?.stock ?? 0);

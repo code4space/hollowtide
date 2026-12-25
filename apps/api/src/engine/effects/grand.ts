@@ -1,3 +1,4 @@
+import { RIPENS } from '../../content/conditions.js';
 import { SUMMONS } from '../../content/summons.js';
 import { RANK_BONUS } from '../../content/skills.js';
 import { applyCondition, cure, endConditions, isBoon, isBurden, takeBoon, tickAmount } from '../ailments.js';
@@ -9,8 +10,10 @@ import { alive, elementOf, foesOf, mates, skillDef, stockOf, weakestOf } from '.
 import { counter, chipGuard, strike } from '../strike.js';
 import { summon } from '../summons.js';
 import { targetsFor } from '../targets.js';
+import { tipsNow } from '../traits.js';
 import type { BattleState, Unit } from '../types.js';
-import { loseHealth } from '../vitals.js';
+import { loseHealth, spendOpening } from '../vitals.js';
+import { sideWorth } from './hits.js';
 import { judge, runEffects } from './index.js';
 import { reached, receivers, sum, type Cast, type EffectOf, type Rule } from './kinds.js';
 
@@ -31,7 +34,7 @@ export const volleyRule: Rule<'volley'> = {
       if (!open.length || user.hp <= 0) break;
       const foe = shot === 0 && target.side !== user.side && target.hp > 0 ? target : pick(scene.state, open);
       const result = strike(scene, user, foe, { ...shotOf(cast, effect), ...(skilled && !struck.has(foe) && { opens: true }) }, source ? { source, answered: false } : {});
-      if (!source && user.next) Object.assign(user.next, { crit: false, guard: 0 });
+      if (!source) spendOpening(user);
       if (!result) continue;
       struck.add(foe);
       if (result.weak) weaknessHit(scene, user);
@@ -50,9 +53,12 @@ export const volleyRule: Rule<'volley'> = {
     let [score, damage] = [0, 0];
     for (const foe of open) {
       const aimed = foe === target ? 1 + (effect.shots - 1) / open.length : (effect.shots - Number(target.side !== user.side)) / open.length;
-      const expected = averageDamage(state, user, foe, shotOf(plan, effect)) * aimed * (1 - slipChance(user, foe));
+      const lands = aimed * (1 - slipChance(user, foe));
+      const expected = averageDamage(state, user, foe, shotOf(plan, effect)) * lands;
       damage += expected;
-      score += sight.share(foe, Math.min(expected, foe.hp + foe.barrier)) + (expected >= foe.hp + foe.barrier ? 0.1 + sight.output(foe) * 0.5 : 0);
+      score += sight.share(foe, Math.min(expected, foe.hp + foe.barrier));
+      if (expected >= foe.hp + foe.barrier) score += 0.1 + sight.output(foe) * (sight.planning ? 1.2 : 0.5);
+      else if (sight.planning) score += sideWorth(plan, foe, shotOf(plan, effect), expected, lands);
     }
     return { score, damage };
   },
@@ -125,8 +131,6 @@ export const feastRule: Rule<'feast'> = {
   worth: ({ state, user }) => PER_MORSEL * (foesOf(state, user).filter(({ conditions }) => conditions.some(isBoon)).length + sum(alive(state, user.side), badOn)),
 };
 
-// More than this would melt anyone
-const RIPENS = 2;
 const ripe = (state: BattleState, unit: Unit, status: 'poison' | 'burn') => (unit.status?.kind === status ? Math.min(RIPENS, unit.status.turns) * tickAmount(state, unit, status) : 0);
 export const ripenRule: Rule<'ripen'> = {
   apply: ({ scene, user, boost }, { status }) => {
@@ -144,7 +148,7 @@ export const ripenRule: Rule<'ripen'> = {
 
 export const againRule: Rule<'again'> = {
   apply: ({ scene, user, target }) => {
-    if (target.hp > 0 || user.extraTurn) return;
+    if (target.hp > 0 || tipsNow(target) || user.extraTurn) return;
     user.extraTurn = true;
     scene.events.push({ t: 'effect', unit: user.id, name: 'extraTurn' });
   },

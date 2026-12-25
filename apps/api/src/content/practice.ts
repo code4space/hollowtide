@@ -13,7 +13,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'elements', title: 'The Soft Spot', text: 'Find what a foe is weak to, and break its Guard.', feature: 'harbour', reward: { reed: 2, dust: 15 },
-    fight: { team: ['Buccanotter', 'Kitelet'], foes: ['Cinderkid', 'Mangrave'], level: 12, foeLevel: 10 },
+    fight: { team: ['Buccanotter', 'Kitelet'], foes: ['Cinderkid', 'Mangrave'], level: 12, foeLevel: 7 },
   },
   {
     id: 'together', title: 'One After Another', text: 'Leave a status, set it off, and build a Chain.', feature: 'encounter', reward: { shell: 1, dust: 20 },

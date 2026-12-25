@@ -35,7 +35,8 @@ export function rareChance({ drawsSinceRare, kinds, lure }: Pick<Search, 'drawsS
 export function rollEncounter(random: Random, search: Search): Found {
   const after = (species: Species) => (isRare(species.tier) ? 0 : search.drawsSinceRare + 1);
   const favoured = ({ elements }: Species) => elements.some((element) => search.favoured.includes(element));
-  if (search.trails.length && random() < TRAIL_CHANCE) {
+  // A promised rare guest comes before any trail
+  if (search.trails.length && rareChance(search) < 1 && random() < TRAIL_CHANCE) {
     const species = getSpecies(pick(random, search.trails));
     return { species, trail: true, favoured: favoured(species), drawsSinceRare: after(species) };
   }
@@ -71,7 +72,7 @@ export const chancesFor = (meet: Meet) => Object.fromEntries(CHARMS.map((charm):
 // Before trust, standing and company
 const plainChances = (tier: Tier) => {
   const plain = (charm: Charm, quality: number) => (BAIT[charm].sure ? 100 : Math.round(BASE_CHANCE[tier] * BAIT[charm].factor * (1 + APPROACH_BONUS * quality) * 10) / 10);
-  return Object.fromEntries(CHARMS.map((charm) => [charm, { least: plain(charm, BAIT[charm].forgives ? TOUCH_WORTH.good : 0), best: Math.min(CHANCE_CAP, plain(charm, 1)) }])) as Record<Charm, ChanceView>;
+  return Object.fromEntries(CHARMS.map((charm) => [charm, { least: plain(charm, BAIT[charm].forgives ? TOUCH_WORTH.good : 0), best: BAIT[charm].sure ? 100 : Math.min(CHANCE_CAP, plain(charm, 1)) }])) as Record<Charm, ChanceView>;
 };
 export const publishedOdds = (): OddsResponse => ({
   encounter: TIERS.map((tier) => ({ tier, chance: ENCOUNTER_WEIGHTS[tier], speciesCount: SPECIES_BY_TIER.get(tier)!.length, kindsNeeded: KINDS_NEEDED[tier] })),
