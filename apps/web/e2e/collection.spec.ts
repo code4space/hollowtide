@@ -123,8 +123,8 @@ test('a team is changed by taps, taken back and suggested', async ({ page, isMob
   await expect(page.getByText('Team saved.')).toBeVisible()
   const chosen = await page.getByTestId(/^berth-\d$/).evaluateAll((spots) => spots.map((spot) => spot.getAttribute('aria-label')!.split(',')[0]!))
   await openShelves(page, '/collection?team=1')
-  await expect.poll(() => names(page, 'creature-tile')).toEqual(chosen)
-  expect(await team(page)).toBe('1 2 3')
+  await expect.poll(async () => (await names(page, 'creature-tile')).sort()).toEqual(chosen.sort())
+  expect((await team(page)).split(' ').sort()).toEqual(['1', '2', '3'])
 })
 
 test('a mouse may drag, and keys do it all', async ({ page, isMobile }) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Intent, TurnAction } from '../../src/engine/types.js';
 import { battleView } from '../../src/engine/view.js';
-import { act, battle, condition, defend, dummy, only, unit } from './combat-kit.js';
+import { act, battle, cast, condition, defend, dummy, fighter, only, passRound, unit } from './combat-kit.js';
 
 const row = { id: 'x', mode: 'normal' as const, version: 1, rewards: null, islandId: null };
 const plan = (action: TurnAction): Intent => ({ action, danger: 'high' });
@@ -12,6 +12,32 @@ function planned(action: TurnAction = { type: 'attack', target: 'a1' }) {
   return state;
 }
 const signOf = (state: ReturnType<typeof planned>) => battleView(state, 0, row).units.find(({ id }) => id === 'b0')!.intent;
+
+describe('the rope of the next round', () => {
+  const nextOf = (state: ReturnType<typeof planned>) => battleView(state, 0, row).nextOrder;
+  it('puts whoever goes first next round in front at once, and keeps its word', () => {
+    const start = battle([fighter('Hopfuse', { spd: 500 }), dummy(900)], [dummy(1)]);
+    const { state } = act(act(start, defend).state, cast('boltDash'));
+    expect(nextOf(start)).toEqual(['a1', 'a0', 'b0']);
+    expect(nextOf(state)).toEqual(['a0', 'a1', 'b0']);
+    expect(passRound(state).state.order).toEqual(['a0', 'a1', 'b0']);
+  });
+  it('lets a chilled one fall behind and leaves the fallen out', () => {
+    const state = battle([dummy(100)], [dummy(120), dummy(1)]);
+    expect(nextOf(state)).toEqual(['b0', 'a0', 'b1']);
+    unit(state, 'b0').status = { kind: 'chill', turns: 3 };
+    Object.assign(unit(state, 'b1'), { hp: 0, fainted: true });
+    expect(nextOf(state)).toEqual(['a0', 'b0']);
+  });
+  it('is what happens whenever nobody changes anything', () => {
+    let state = battle([dummy(90), dummy(80)], [dummy(90), dummy(80)]);
+    for (let round = 0; round < 5; round++) {
+      const told = nextOf(state);
+      state = passRound(state).state;
+      expect(state.order).toEqual(told);
+    }
+  });
+});
 
 describe('the sign above a foe', () => {
   it('shows the plan while nothing stands in its way', () => {

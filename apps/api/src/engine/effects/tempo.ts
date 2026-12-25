@@ -3,7 +3,7 @@ import { WEATHER_ROUNDS, WEATHERS } from '../../content/weather.js';
 import { PER_MOMENTUM } from '../foresight.js';
 import { applyCondition, canSuffer } from '../ailments.js';
 import { averageDamage } from '../damage.js';
-import { canDelay, delay, firstNextRound, hurry, hurryNext, hurryTeam } from '../order.js';
+import { canDelay, delay, hurry, hurryNext, hurryTeam, nextRound } from '../order.js';
 import { alive, amountOf, elementOf, ULTIMATE_COST, foeOf, foesOf, mates, matesToCome, nextMate, placeOf, skillDef, willAct } from '../rules.js';
 import { rulesOf } from '../traits.js';
 import type { BattleState, Side, Unit } from '../types.js';
@@ -91,7 +91,7 @@ export const rollRule: Rule<'roll'> = {
 export const stormRule: Rule<'storm'> = {
   apply: ({ scene, user, boost }, { power }) => applyCondition(scene, user, { id: 'storm', turns: 0, amount: power }, user, boost),
   worth: ({ state, user, boost, sight }, { power }) => {
-    const struck = firstNextRound(state);
+    const struck = nextRound(state)[0]!;
     const damage = averageDamage(state, user, struck, { element: elementOf(user), power: power * boost, borrowed: true, inside: true });
     const hurt = sight.share(struck, Math.min(struck.hp, damage));
     return struck.side === user.side ? -hurt * (damage >= struck.hp ? 2 : 1) : hurt * 0.8;

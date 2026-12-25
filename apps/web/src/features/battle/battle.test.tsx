@@ -38,6 +38,14 @@ describe('the sign above a foe', () => {
   })
 })
 
+describe('the rope of turns', () => {
+  const beads = () => [...document.querySelectorAll('.turn-rope li')].map((bead) => bead.getAttribute('title'))
+  it('shows the next round as it will be, with as many beads as fighters', async () => {
+    await enterBattle(makeBattle({ order: ['foe', 'hero', 'tank'], nextOrder: ['tank', 'foe', 'hero'] }))
+    expect(beads()).toEqual(['hero', 'tank', 'Round 2', 'tank'])
+  })
+})
+
 describe('battle by keyboard', () => {
   it('walks over cards and targets and attacks', async () => {
     const sent = await enterBattle()

@@ -375,6 +375,8 @@ export interface BattleRewards {
 }
 export interface BattleView {
   id: string; mode: BattleMode; version: number; round: number; activeUnit: string | null; order: string[];
+  // As far as anyone can tell now
+  nextOrder: string[];
   units: UnitView[]; momentum: [number, number]; teamBonuses: string[]; winner: 0 | 1 | null; rewards: BattleRewards | null;
   boss: BossView | null; islandId: string | null;
   // Set in practice fights

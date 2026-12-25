@@ -11,6 +11,7 @@ import { bossView } from './bosses.js';
 import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
 import { forecastFor } from './forecast.js';
+import { nextRound } from './order.js';
 import { activeUnit, pressureOf, skillDef, standing } from './rules.js';
 import { summonView } from './summons.js';
 import { covererOf } from './targets.js';
@@ -81,6 +82,7 @@ interface Card { id: string; mode: BattleMode; version: number; rewards: BattleR
 export function battleView(state: BattleState, viewer: Side, { id, mode, version, rewards, islandId, lesson = null }: Card): BattleView {
   return {
     id, mode, version, rewards, islandId, lesson, round: state.round, activeUnit: state.winner === null ? activeUnit(state)?.id ?? null : null, order: state.order,
+    nextOrder: state.winner === null ? nextRound(state).map((unit) => unit.id) : [],
     units: state.units.map((unit) => unitView(state, unit, viewer)),
     momentum: viewer === 0 ? state.momentum : [state.momentum[1], state.momentum[0]],
     teamBonuses: state.bonuses[viewer], winner: state.winner === null ? null : relative(state.winner, viewer),

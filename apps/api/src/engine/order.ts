@@ -1,3 +1,4 @@
+import { slowestFirst } from './bosses.js';
 import { leads, matesToCome, nextMate, placeOf, speedOf, willAct } from './rules.js';
 import { rulesOf, traitWorks } from './traits.js';
 import type { BattleState, Scene, Side, Unit } from './types.js';
@@ -8,19 +9,19 @@ const GROUP = { first: 0, last: 2 };
 // Between equals, speed ties take turns
 const tiesGoTo = ({ ai, round, tiesFrom = 0 }: BattleState): Side => (Boolean(ai[0]) === Boolean(ai[1]) ? ((round - 1 + tiesFrom) % 2) as Side : 0);
 
-function lineUp(state: BattleState, slowestFirst = false): Unit[] {
-  const direction = slowestFirst ? -1 : 1;
+function lineUp(state: BattleState, isReversed: boolean): Unit[] {
+  const direction = isReversed ? -1 : 1;
   const favoured = tiesGoTo(state);
   const groupOf = ({ place }: Unit) => (place ? GROUP[place] : 1);
   return state.units.filter((u) => u.hp > 0).sort((a, b) =>
     groupOf(a) - groupOf(b) || direction * (speedOf(b) - speedOf(a)) || Number(b.side === favoured) - Number(a.side === favoured) || a.id.localeCompare(b.id));
 }
-export function setOrder(state: BattleState, slowestFirst: boolean) {
-  state.order = lineUp(state, slowestFirst).map((u) => u.id);
+export function setOrder(state: BattleState, isReversed: boolean) {
+  state.order = lineUp(state, isReversed).map((u) => u.id);
   for (const unit of state.units) unit.place = null;
 }
 // As far as anyone can tell now
-export const firstNextRound = (state: BattleState): Unit => lineUp({ ...state, round: state.round + 1 })[0]!;
+export const nextRound = (state: BattleState): Unit[] => lineUp({ ...state, round: state.round + 1 }, slowestFirst(state, true));
 
 function move({ state, events }: Scene, unit: Unit, to: number, change: 'hurried' | 'delayed') {
   if (willAct(state, unit)) {

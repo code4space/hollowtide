@@ -72,7 +72,7 @@ export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {})
 
 export function makeBattle(patch: Partial<BattleView> = {}): BattleView {
   return {
-    id: 'b1', mode: 'normal', version: 1, round: 1, activeUnit: 'hero', order: ['hero', 'foe', 'tank'],
+    id: 'b1', mode: 'normal', version: 1, round: 1, activeUnit: 'hero', order: ['hero', 'foe', 'tank'], nextOrder: ['hero', 'foe', 'tank'],
     units: [
       makeUnit('hero', 0),
       makeUnit('foe', 1, { intent: { label: 'Strike', targetId: 'hero', danger: 'high' } }),

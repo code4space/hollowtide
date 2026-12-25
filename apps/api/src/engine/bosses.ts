@@ -169,4 +169,9 @@ export function poisonTicked(scene: Scene, unit: Unit, amount: number) {
   const { boss } = scene.state;
   if (boss?.rule === 'creepingSpores' && unit.side === 0) heal(scene, unitOf(scene.state, boss.lead)!, amount);
 }
-export const slowestFirst = ({ state }: Scene) => state.boss?.rule === 'turningWind' && state.boss.flipped && standing(state, state.boss.lead);
+export function slowestFirst(state: BattleState, isNextRound = false): boolean {
+  const { boss } = state;
+  if (boss?.rule !== 'turningWind' || !standing(state, boss.lead)) return false;
+  const turns = isNextRound && boss.count <= 1;
+  return turns ? !boss.flipped : boss.flipped;
+}

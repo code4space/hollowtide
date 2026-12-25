@@ -11,7 +11,9 @@ const Bead = ({ unit, active }: { unit: UnitView; active: boolean }) => (
 export function TurnRope({ battle }: { battle: BattleView }) {
   const start = Math.max(0, battle.order.indexOf(battle.activeUnit ?? ''))
   const standing = (ids: string[]) => ids.map((id) => battle.units.find((unit) => unit.id === id)).filter((unit): unit is UnitView => Boolean(unit && unit.hp > 0))
-  const [now, next] = [standing(battle.order.slice(start)), standing(battle.order.slice(0, start))]
+  const now = standing(battle.order.slice(start))
+  // Always as many beads as there are fighters
+  const next = standing(battle.nextOrder).slice(0, standing(battle.order).length - now.length)
   return (
     <ol className="turn-rope" aria-label="Turn order" data-guide="turn-order">
       {now.map((unit) => <Bead key={unit.id} unit={unit} active={unit.id === battle.activeUnit} />)}

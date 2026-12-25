@@ -44,7 +44,7 @@ export function startRound(scene: Scene): boolean {
   settle(scene);
   state.turn = 0;
   if (state.winner !== null) return false;
-  setOrder(state, slowestFirst(scene));
+  setOrder(state, slowestFirst(state));
   for (const unit of state.units) {
     if (unit.sleepWard > 0) unit.sleepWard -= 1;
     const grade = state.ai[unit.side];

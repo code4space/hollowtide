@@ -66,9 +66,11 @@ export async function playRings(page: Page, rings: readonly RingView[]) {
     // The first ring opens after a breath of three beats
     const BREATH = 1260
     const stage = document.querySelector<HTMLElement>('[data-testid="approach-stage"]')!
-    const [counting] = document.querySelector('.approach-count')?.getAnimations() ?? []
-    const beaten = 3 - Number(document.querySelector('.approach-count')?.textContent ?? 0)
-    const start = performance.now() - beaten * (BREATH / 3) - Number(counting?.currentTime ?? 0)
+    const beatsLeft = () => Number(document.querySelector('.approach-count')?.textContent ?? 0)
+    // The beat that begins right now is the only one with a known age
+    const seen = beatsLeft()
+    while (seen && beatsLeft() === seen) await new Promise(requestAnimationFrame)
+    const start = performance.now() - (3 - beatsLeft()) * (BREATH / 3)
     for (const meets of moments) {
       await new Promise((touch) => setTimeout(touch, start + BREATH + meets - performance.now()))
       stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
