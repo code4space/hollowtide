@@ -26,8 +26,10 @@ export async function lookAt(page: Page, landmark: string) {
 }
 
 export async function kneelBy(page: Page) {
-  if (!(await page.getByTestId('cove-wheel').isVisible())) await goTo(page, 'familiar:')
-  await expect(page.getByTestId('cove-wheel')).toBeVisible()
+  // The wheel itself has no size, its buttons do
+  const wheel = page.getByTestId('care-close')
+  if (!(await wheel.isVisible())) await goTo(page, 'familiar:')
+  await expect(wheel).toBeVisible()
 }
 
 export async function careFor(page: Page, act: string) {

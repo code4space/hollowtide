@@ -4,7 +4,7 @@ import type { Land, Step } from './ground'
 import type { Living, Side } from './living'
 import { seeded, seedOf, type Random } from './random'
 import type { Reactions } from './reactions'
-import { ELBOW, farOf, Walker } from './walker'
+import { farOf, Walker } from './walker'
 
 // Something to do somewhere. Only one at a time
 export interface Spot {
@@ -60,6 +60,11 @@ const MANNERS: Record<NatureId, Manner> = {
 const [THINKS_EVERY, STILL_FOR, SIGHT] = [0.45, 4, 190]
 // Turns its back to see what is up there
 const WAY_UP = 30
+// Bodies are wider than their feet
+const ROOM = { across: 50, deep: 15 }
+// Nobody stands before the one you care for
+const STAGE = { across: 88, deep: 44 }
+const [ALONG, ASIDE, RINGS] = [26, 17, 9]
 const FAR_TOO_FAR = 420
 const CATCHES_UP = 1.12
 
@@ -122,6 +127,7 @@ export class Follower extends Walker {
   }
 
   private think(world: World, leader: Leader, pack: Pack) {
+    if (pack.members.some(({ held }) => held) && !this.going && !this.fits([this.x, this.y], leader, pack)) return this.makeWay(world, leader, pack)
     if (this.living.busy) return
     if (this.errand.kind === 'spot' && this.errand.spot.stays) return void (this.wish = null)
     if (this.wish) return this.grant(world, leader, this.wish)
@@ -135,11 +141,20 @@ export class Follower extends Walker {
     this.keepUp(world, leader, far, pack)
   }
 
+  // Whatever it was doing can wait
+  private makeWay(world: World, leader: Leader, pack: Pack) {
+    this.wish = null
+    this.errand = { kind: 'follow' }
+    this.living.hold(null)
+    this.living.perform()
+    this.goTo(world.land, this.roomAt(world, leader, pack, [this.x, this.y]))
+  }
+
   private keepUp(world: World, leader: Leader, far: number, pack: Pack) {
     const { slack, haste, slow, naps } = this.manner
     const place = this.placeBy(world, leader, pack)
     const off = farOf(this, { x: place[0], y: place[1] })
-    if (off <= slack && !(this.crowded(pack) && !this.going)) {
+    if (off <= slack && (this.going || this.fits([this.x, this.y], leader, pack))) {
       this.noticed = 0
       if (this.going) return
       if (naps && pack.stillFor > STILL_FOR && !this.living.asleep) this.living.hold('sleep')
@@ -154,16 +169,31 @@ export class Follower extends Walker {
     this.goTo(world.land, place, far > FAR_TOO_FAR ? 'fly' : off > haste ? 'run' : 'walk')
   }
 
-  private crowded = (pack: Pack) => pack.members.some((other) => other !== this && !other.going && other.id < this.id && farOf(this, other) < ELBOW)
+  // Where it stands, or is about to
+  private get post(): Step {
+    return this.target ?? [this.x, this.y]
+  }
 
-  private placeBy({ land }: World, leader: Leader, pack: Pack): Step {
+  private fits([x, y]: Step, leader: Leader, pack: Pack): boolean {
+    const isClear = ([ox, oy]: Step, { across, deep } = ROOM) => Math.abs(x - ox) >= across || Math.abs(y - oy) >= deep
+    // The first in line keeps its place
+    return isClear([leader.x, leader.y]) && pack.members.every((other) => other === this || (!other.held && other.id > this.id) || isClear(other.post, other.held ? STAGE : ROOM))
+  }
+
+  private roomAt({ land }: World, leader: Leader, pack: Pack, [x, y]: Step): Step {
+    const away = x < leader.x ? -1 : 1
+    for (let ring = 0; ring < RINGS; ring++) for (const deep of [0, ASIDE, -ASIDE]) {
+      const place = land.near(x + away * ring * ALONG, y + deep)
+      if (this.fits(place, leader, pack)) return place
+    }
+    return land.near(x, y)
+  }
+
+  private placeBy(world: World, leader: Leader, pack: Pack): Step {
     const { behind, hides } = this.manner
-    const cover = hides && this.cover(land, leader)
-    if (cover) return cover
-    const row = pack.members.filter((other) => other.id < this.id && Math.abs(MANNERS[other.living.temper.nature].behind - behind) < ELBOW).length
-    // Next to each other, not on top
-    const aside = (row % 2 ? 1 : -1) * Math.ceil(row / 2) * 17 + (row ? 0 : 5)
-    return land.near(leader.x - leader.side * (behind + row * 12), leader.y + aside)
+    const cover = hides && this.cover(world.land, leader)
+    if (cover && this.fits(cover, leader, pack)) return cover
+    return this.roomAt(world, leader, pack, [leader.x - leader.side * behind, leader.y + 5])
   }
 
   // Something to look out from behind of
@@ -178,7 +208,7 @@ export class Follower extends Walker {
 
   private stray({ land, spots = [] }: World, leader: Leader, pack: Pack): boolean {
     const { nature } = this.living.temper
-    const open = spots.filter((spot) => (spot.likes?.includes(nature) ?? true) && farOf(leader, spot) < SIGHT && !pack.isTaken(spot, this))
+    const open = spots.filter((spot) => (spot.likes?.includes(nature) ?? true) && farOf(leader, spot) < SIGHT && !pack.isTaken(spot, this) && this.fits([spot.x, spot.y], leader, pack))
     const spot = open[Math.floor(this.random() * open.length)]
     return spot !== undefined && this.visit(land, spot)
   }
@@ -208,6 +238,8 @@ export class Follower extends Walker {
 export class Pack<Member extends Follower = Follower> {
   readonly members: Member[] = []
   stillFor = 0
+  // Nobody runs round you because you look about
+  private side: Side | null = null
 
   add(member: Member) {
     this.members.push(member)
@@ -222,9 +254,11 @@ export class Pack<Member extends Follower = Follower> {
 
   step(dt: number, world: World, leader: Leader) {
     this.stillFor = leader.moving ? 0 : this.stillFor + dt
+    if (leader.moving || !this.side) this.side = leader.side
+    const settled = { ...leader, side: this.side }
     for (const member of this.members) {
       member.living.set({ place: farOf(member, leader) < 70 ? 'player' : 'standing' })
-      member.follow(dt, world, leader, this)
+      member.follow(dt, world, settled, this)
     }
   }
 }

@@ -179,3 +179,36 @@ describe('a pack', () => {
     expect(farthest).toBeGreaterThan(130)
   })
 })
+
+describe('six at once', () => {
+  const crowd = () => {
+    const pack = new Pack()
+    NATURES.slice(0, 6).forEach((nature, i) => pack.add(follower(nature, 'brinepup', 500 + i * 4)))
+    return pack
+  }
+  const overlaps = ({ members }: Pack) => members.flatMap((a, i) => members.slice(i + 1).filter((b) => !a.going && !b.going && Math.abs(a.x - b.x) < 44 && Math.abs(a.y - b.y) < 12))
+
+  it('find a place of their own once you stand still', () => {
+    const pack = crowd()
+    wait(pack, leaderAt(560), 14, undefined, { land: LAND })
+    expect(overlaps(pack)).toEqual([])
+  })
+
+  it('leave the stage to the one you care for', () => {
+    const pack = crowd()
+    wait(pack, leaderAt(560), 14, undefined, { land: LAND })
+    const star = pack.members.reduce((near, one) => (farOf(one, leaderAt(560)) < farOf(near, leaderAt(560)) ? one : near))
+    star.held = true
+    wait(pack, leaderAt(560), 14, undefined, { land: LAND })
+    const before = pack.members.filter((one) => one !== star && one.y > star.y && Math.abs(one.x - star.x) < 60 && one.y - star.y < 40)
+    expect(before).toEqual([])
+  })
+
+  it('stay where they are while you only look about', () => {
+    const pack = crowd()
+    wait(pack, leaderAt(560), 14, undefined, { land: LAND })
+    const places = pack.members.map(({ x }) => x)
+    wait(pack, { ...leaderAt(560), side: -1 }, 3, undefined, { land: LAND })
+    pack.members.forEach(({ x }, i) => expect(Math.abs(x - places[i]!)).toBeLessThan(80))
+  })
+})

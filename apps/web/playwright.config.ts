@@ -13,7 +13,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build -- --outDir ${BUILD} && npm run preview -- --outDir ${BUILD} --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
+    // For quick runs against your own preview
+    reuseExistingServer: Boolean(process.env.E2E_REUSE),
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

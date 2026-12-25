@@ -54,6 +54,7 @@ async function playTheFirstFourSteps(page: Page) {
   await page.reload()
   await goTo(page, 'stranger:')
   await page.getByTestId('cove-choose').click()
+  await expect(page.getByTestId('cove-story')).toContainText('that is that')
   await readOn(page)
 
   await hear(page, 'Looking after a Familiar')
