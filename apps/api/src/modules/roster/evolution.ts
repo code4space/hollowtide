@@ -1,6 +1,8 @@
 import type { Balances, EvolutionNeedView, EvolutionPathView, PassiveView, Resource } from '@hollowtide/contracts';
 import { KEEPSAKES } from '../../content/economy.js';
 import { pathsOf, type EvolutionNeed, type EvolutionPath } from '../../content/evolutions.js';
+import { RANKS, rankOf } from '../../content/affinity.js';
+import { findNamed } from '../../content/finds.js';
 import type { Facts } from '../../content/goals.js';
 import { findIsland } from '../../content/islands.js';
 import { MEMORY_TEXT } from '../../content/memories.js';
@@ -14,7 +16,7 @@ import { creatureStats } from '../../engine/stats.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 
 // What a player did, as far as evolutions care
-export type Deeds = Pick<Facts, 'kin' | 'owned' | 'met' | 'towerBest' | 'secrets' | 'finished' | 'familiarity'> & { balances: Balances };
+export type Deeds = Pick<Facts, 'kin' | 'owned' | 'met' | 'towerBest' | 'secrets' | 'finished' | 'knowledge' | 'found'> & { balances: Balances };
 export const loadDeeds = async (db: Db | Tx, playerId: string): Promise<Deeds> =>
   ({ ...(await loadSnapshot(db, playerId)).facts, balances: await readBalances(db, playerId) });
 
@@ -37,6 +39,9 @@ function progressOf(need: EvolutionNeed, row: CreatureRow, deeds: Deeds): number
     case 'island': return Number(deeds.finished(need.island));
     case 'secrets': return deeds.secrets;
     case 'tower': return deeds.towerBest;
+    case 'bond': return rankOf(row.affinity);
+    case 'fed': return row.care.fed?.[need.taste] ?? 0;
+    case 'find': return Number(deeds.found(need.find));
   }
 }
 
@@ -60,6 +65,9 @@ export function textOf(need: EvolutionNeed): string {
     case 'island': return `Finish ${findIsland(need.island)!.name}`;
     case 'secrets': return `Reach ${amount} hidden places`;
     case 'tower': return `Beat floor ${amount} of the Spire`;
+    case 'bond': return `Become ${RANKS[need.target]!.name} with it`;
+    case 'fed': return `Feed it something ${need.taste} ${amount} times`;
+    case 'find': return `Bring it: ${findNamed(need.find)!.name}`;
   }
 }
 

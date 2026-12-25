@@ -2,16 +2,16 @@ import type { AlmanacPage } from '@hollowtide/contracts'
 import { Bar } from '../../../ui/Bar'
 import { STEPS } from '../chapters'
 
-export function Familiarity({ level, next }: AlmanacPage['familiarity']) {
+export function Knowledge({ level, next }: AlmanacPage['knowledge']) {
   return (
-    <section className="passage familiarity" data-testid="almanac-familiarity">
+    <section className="passage knowledge" data-testid="almanac-knowledge">
       <h3>How well you know each other</h3>
       <ol className="steps">
         {STEPS.map((name, i) => <li key={name} data-on={i < level} aria-current={i + 1 === level ? 'step' : undefined}><span aria-hidden />{name}</li>)}
       </ol>
       {next
         ? (
-            <div className="familiarity-next">
+            <div className="knowledge-next">
               <p>To be <strong>{next.name}</strong>:</p>
               {next.needs.map(({ text, progress, target }) => (
                 <div key={text} className="need">

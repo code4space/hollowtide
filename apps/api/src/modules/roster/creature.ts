@@ -1,4 +1,5 @@
 import type { CreatureView, SkillView } from '@hollowtide/contracts';
+import { rankOf } from '../../content/affinity.js';
 import { skillUpgradeCost, starUpCost } from '../../content/economy.js';
 import { MAX_SKILL_RANK, PASSIVES, RANK_BONUS, SIGNATURE_LEVEL, skillsFor } from '../../content/skills.js';
 import { getSpecies, speciesView, type Species } from '../../content/species.js';
@@ -7,6 +8,7 @@ import { traitOf } from '../../content/traits.js';
 import type { CreatureRow } from '../../db/schema.js';
 import { creatureStats, expToNext, levelCap, MAX_STAR, powerRating } from '../../engine/stats.js';
 import type { UnitSetup } from '../../engine/types.js';
+import { bondBrief, lookOf } from '../bond/view.js';
 import { evolutionViews, type Deeds } from './evolution.js';
 
 // Same order as skillsFor
@@ -35,7 +37,7 @@ export function creatureView(row: CreatureRow, deeds: Deeds): CreatureView {
     star: row.star, maxStar: MAX_STAR, starUpCost: row.star < MAX_STAR ? starUpCost(row.star) : null,
     temperament: { id: row.temperament, ...TEMPERAMENTS[row.temperament] },
     stats, power: powerRating(stats), skills, passive: PASSIVES[species.role], trait: traitOf(species),
-    evolutions: evolutionViews(row, deeds), wins: row.memories.wins ?? 0,
+    evolutions: evolutionViews(row, deeds), wins: row.memories.wins ?? 0, bond: bondBrief(row),
   };
 }
 
@@ -44,6 +46,7 @@ export function battleSetup(row: CreatureRow): UnitSetup {
   return {
     creatureId: row.id, speciesId: species.id, name: species.name, level: row.level, role: species.role, elements: species.elements, tier: species.tier, kit: species.kit, grown: species.grown,
     stats: creatureStats(species, row.level, row.star, row.temperament),
+    look: lookOf(row), rank: rankOf(row.affinity),
     skillRanks: Object.fromEntries(skillsFor(species).map((skill, i) => [skill.id, row[RANK_FIELDS[i]!]])),
   };
 }

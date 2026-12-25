@@ -28,7 +28,7 @@ describe('the list', () => {
     const almanac = await listOf(p);
     expect(almanac.entries.map(({ id }) => id)).toEqual([...SPECIES, ...WARDEN_BEASTS].map(({ id }) => id));
     expect(almanac).toMatchObject({ befriended: 0, met: 0, total: 70 });
-    expect(almanac.entries.every((entry) => entry.state === 'unknown' && entry.species === null && entry.epithet === null && entry.familiarity === 0 && entry.rumour.length > 0)).toBe(true);
+    expect(almanac.entries.every((entry) => entry.state === 'unknown' && entry.species === null && entry.epithet === null && entry.knowledge === 0 && entry.rumour.length > 0)).toBe(true);
     const sent = JSON.stringify(almanac).toLowerCase();
     for (const { name } of ROSTER) expect(sent).not.toMatch(new RegExp(`\\b${name.toLowerCase()}\\b`));
   });
@@ -45,7 +45,7 @@ describe('the list', () => {
     await tally(p, { [`seen:${idOf('Tollgrim')}`]: 1 });
     const met = await listOf(p);
     expect(met).toMatchObject({ befriended: 1, met: 2, total: 70 });
-    expect(met.entries.find(({ id }) => id === encounter.species.id)).toMatchObject({ state: 'met', familiarity: 1, species: encounter.species });
+    expect(met.entries.find(({ id }) => id === encounter.species.id)).toMatchObject({ state: 'met', knowledge: 1, species: encounter.species });
     expect(met.entries.find(({ id }) => id === idOf('Tollgrim'))).toMatchObject({ chapter: 'warden', state: 'met', species: { name: 'Tollgrim' } });
     await p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' });
     expect(await listOf(p)).toMatchObject({ befriended: 2, met: 2 });
@@ -70,8 +70,8 @@ describe('a page', () => {
     const p = await game.join(false);
     await reach(p);
     const page = await pageOf(p, 'Brinepup');
-    expect(page.familiarity).toMatchObject({ level, name });
-    expect(page.familiarity.next === null).toBe(level === 4);
+    expect(page.knowledge).toMatchObject({ level, name });
+    expect(page.knowledge.next === null).toBe(level === 4);
     const sent = JSON.stringify(page);
     for (const [text, opens] of OPENS) expect(sent.includes(JSON.stringify(text)), `${opens}: ${text}`).toBe(level >= opens);
     expect([page.skills === null, page.trait === null, page.passive === null]).toEqual([level < 2, level < 2, level < 1]);
@@ -92,17 +92,17 @@ describe('a page', () => {
     const p = await game.join(false);
     const kid = await game.give(p.id, 'Cinderkid', { level: 40, star: 3 });
     await game.stock(p.id, { dust: 500 });
-    expect((await pageOf(p, 'Cinderkid')).familiarity.level).toBe(4);
+    expect((await pageOf(p, 'Cinderkid')).knowledge.level).toBe(4);
     expect((await p.call('post', `/roster/${kid.id}/evolve`, { targetSpeciesId: idOf('Slagbuck') })).status).toBe(200);
-    expect(await pageOf(p, 'Cinderkid')).toMatchObject({ familiarity: { level: 4 }, entry: { state: 'befriended' }, creatureId: null });
-    expect(await pageOf(p, 'Slagbuck')).toMatchObject({ familiarity: { level: 4 }, creatureId: kid.id });
+    expect(await pageOf(p, 'Cinderkid')).toMatchObject({ knowledge: { level: 4 }, entry: { state: 'befriended' }, creatureId: null });
+    expect(await pageOf(p, 'Slagbuck')).toMatchObject({ knowledge: { level: 4 }, creatureId: kid.id });
   });
   it('of a Warden beast opens by facing and beating it', async () => {
     const p = await game.join(false);
-    expect(await pageOf(p, 'Tollgrim')).toMatchObject({ habitat: null, skills: null, family: [], familiarity: { level: 0 } });
+    expect(await pageOf(p, 'Tollgrim')).toMatchObject({ habitat: null, skills: null, family: [], knowledge: { level: 0 } });
     await tally(p, { [`seen:${idOf('Tollgrim')}`]: 1, [`wins:${idOf('Tollgrim')}`]: 1 });
     const page = await pageOf(p, 'Tollgrim');
-    expect(page).toMatchObject({ familiarity: { level: 2, name: 'Beaten' }, entry: { chapter: 'warden', state: 'met' }, gift: null });
+    expect(page).toMatchObject({ knowledge: { level: 2, name: 'Beaten' }, entry: { chapter: 'warden', state: 'met' }, gift: null });
     expect(page.origin).toBe(loreOf(speciesNamed('Tollgrim')).origin);
   });
   it('does not exist for an invented id', async () => {

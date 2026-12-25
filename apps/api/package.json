@@ -19,7 +19,8 @@
     "sim:tower": "tsx scripts/simulate-tower.ts",
     "smoke": "tsx scripts/smoke.ts",
     "seed": "tsx scripts/seed.ts",
-    "bots": "tsx scripts/bots/play.ts"
+    "bots": "tsx scripts/bots/play.ts",
+    "skip-guide": "tsx scripts/skip-guide.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

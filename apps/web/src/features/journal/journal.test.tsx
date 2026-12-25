@@ -10,7 +10,7 @@ import { senderOf, sketchOf, stampColumn } from './journalArt'
 
 const goal = (id: string, patch: Partial<GoalView> = {}): GoalView => ({
   id, kind: 'side', topic: 'combat', title: `Goal ${id}`, text: 'Do it.', progress: 1, target: 3, reward: { dust: 20 },
-  titleReward: null, state: 'active', step: null, ...patch,
+  titleReward: null, state: 'active', step: null, familiar: null, ...patch,
 })
 const journal = (goals: GoalView[]): JournalView => ({
   goals, dailyEndsAt: '2030-01-02T00:00:00.000Z', weeklyEndsAt: '2030-01-07T00:00:00.000Z', titles: [], titleId: null,

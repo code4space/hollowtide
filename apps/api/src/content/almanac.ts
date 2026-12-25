@@ -1,12 +1,12 @@
 import type { AlmanacMilestone } from '@hollowtide/contracts';
 
 // What the server keeps about one kind
-export interface Bond { met: number; befriended: number; wins: number; level: number; star: number }
-export interface Condition { text: string; of: keyof Bond; target: number }
+export interface Standing { met: number; befriended: number; wins: number; level: number; star: number }
+export interface Condition { text: string; of: keyof Standing; target: number }
 // Any one way is enough
 export interface Rung { name: string; ways: Condition[][] }
 
-const once = (text: string, of: keyof Bond): Condition[][] => [[{ text, of, target: 1 }]];
+const once = (text: string, of: keyof Standing): Condition[][] => [[{ text, of, target: 1 }]];
 const together = (target: number): Condition[] => [{ text: 'Win battles together', of: 'wins', target }];
 const against = (target: number): Condition[] => [{ text: 'Win against it, here or in the Spire', of: 'wins', target }];
 

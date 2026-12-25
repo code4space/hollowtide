@@ -1,5 +1,6 @@
 import type { GoalTopic } from '@hollowtide/contracts';
 import type { Amounts } from '../../economy/ledger.js';
+import { CLOSE, SOULBOUND } from '../affinity.js';
 import type { Goal, Measure } from '../goals.js';
 import type { TitleId } from '../titles.js';
 
@@ -12,6 +13,9 @@ const PURSES: Record<GoalTopic, [Amounts, Amounts, Amounts, Amounts]> = {
   ],
   collect: [
     { reed: 4, shell: 3, dust: 25 }, { shell: 5, pearl: 2, dust: 40, shard: 10 }, { shell: 6, pearl: 4, dust: 80, shard: 20 }, { pearl: 8, dust: 150, shard: 45 },
+  ],
+  bond: [
+    { plum: 3, ribbon: 2, dust: 20 }, { draw: 2, nut: 3, marble: 2, dust: 40 }, { draw: 4, pearl: 3, posy: 3, dust: 80 }, { draw: 6, pearl: 5, posy: 5, dust: 140 },
   ],
   tower: [
     { shell: 3, dust: 20 }, { draw: 3, pearl: 2, dust: 40 }, { draw: 4, pearl: 4, dust: 80, shard: 10 }, { draw: 6, pearl: 5, dust: 130, shard: 25 },
@@ -79,12 +83,28 @@ const LADDER_LIST: Ladder[] = [
     text: (n) => `Evolve driftkin ${n} times.`, titleReward: 'remembers-them-small',
   },
   {
-    id: 'trusted', topic: 'collect', title: 'Known by Heart', measure: ({ kin, familiarity }) => kin.filter((species) => familiarity(species) >= 3).length, targets: [3, 12, 30],
+    id: 'trusted', topic: 'collect', title: 'Known by Heart', measure: ({ kin, knowledge }) => kin.filter((species) => knowledge(species) >= 3).length, targets: [3, 12, 30],
     text: (n) => `Become Trusted with ${n} kinds of driftkin. The Almanac keeps count.`,
   },
   {
     id: 'skills', topic: 'collect', title: 'The Same Thing, Better', measure: 'skillsRaised', targets: [5, 30, 100],
     text: (n) => `Raise skills ${n} times.`,
+  },
+  {
+    id: 'wishes', topic: 'bond', title: 'Three a Day', measure: 'wishesGranted', targets: [5, 40, 150],
+    text: (n) => `Grant ${n} wishes of your Familiars.`,
+  },
+  {
+    id: 'close', topic: 'bond', title: 'Good Company', measure: ({ bonds }) => bonds(CLOSE), targets: [1, 5, 15],
+    text: (n) => `Become Close with this many Familiars: ${n}.`, titleReward: 'good-company',
+  },
+  {
+    id: 'soulbound', topic: 'bond', title: 'Two of a Kind', measure: ({ bonds }) => bonds(SOULBOUND), targets: [1, 3, 10],
+    text: (n) => `Become Soulbound with this many Familiars: ${n}.`, titleReward: 'spoken-for', lastExtra: { moon: 1 },
+  },
+  {
+    id: 'errands', topic: 'bond', title: 'Anything You Need', measure: 'errandsDone', targets: [1, 5, 15],
+    text: (n) => `Finish this many errands for your Familiars: ${n}.`,
   },
   {
     id: 'climb', topic: 'tower', title: 'How High Is That?', measure: ({ towerBest }) => towerBest, targets: [5, 15, 25, 40],

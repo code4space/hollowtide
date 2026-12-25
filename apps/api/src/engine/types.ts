@@ -1,7 +1,7 @@
 import type { BossRuleId } from '../content/bosses.js';
 import type { KitId } from '../content/roster.js';
 import type { SetUp } from '../content/set-up.js';
-import type { BattleAction, BattleEvent, ConditionId, Element, ItemId, Role, StatusKind, Stats, Tier, WeatherId } from '@hollowtide/contracts';
+import type { AffinityRank, BattleAction, BattleEvent, ConditionId, Element, ItemId, Look, Role, StatusKind, Stats, Tier, WeatherId } from '@hollowtide/contracts';
 
 export type Side = 0 | 1;
 export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
@@ -9,6 +9,8 @@ export interface UnitSetup {
   creatureId: string | null; speciesId: number; name: string; level: number; role: Role; elements: Element[]; tier: Tier; kit: KitId; grown: boolean;
   stats: Stats; skillRanks: Record<string, number>; maxGuard?: number;
   health?: number; usedItems?: ItemId[];
+  // Only for show
+  look?: Look; rank?: AffinityRank;
   // Equal stats need no help for the young
   even?: boolean;
 }
@@ -31,6 +33,7 @@ export interface Unit {
   // For traits and skills that look back
   hitIn: number; wounds: [at: number, amount: number][]; actedAt: number; streak: { target: string; hits: number } | null;
   hurtBy: string | null; spent: string[]; traitShown: boolean;
+  look?: Look; rank?: AffinityRank;
   // Only set while a forecast leaves its trait out
   masked?: boolean;
   brew: { turns: number; amount: number } | null;

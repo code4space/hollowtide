@@ -9,11 +9,11 @@ import { pathsOf } from '../../content/evolutions.js';
 import { getSpecies } from '../../content/species.js';
 import { TEMPERAMENT_IDS } from '../../content/temperaments.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
-import { creatures, expeditions, type CreatureRow } from '../../db/schema.js';
+import { creatures, expeditions, players, type CreatureRow } from '../../db/schema.js';
 import { grantReward, spend, spendAll } from '../../economy/ledger.js';
 import { MAX_STAR } from '../../engine/stats.js';
 import { notFound, rejected } from '../../http/errors.js';
-import { bondKey, count, kinKey, raiseTo, seenKey } from '../journal/counters.js';
+import { knowledgeKey, count, kinKey, raiseTo, seenKey } from '../journal/counters.js';
 import { isClimbing } from '../tower/run.js';
 import { battleSetup, creatureView, rankFieldOf } from './creature.js';
 import { isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
@@ -49,6 +49,15 @@ export async function ownedCreature(db: Db | Tx, playerId: string, id: string): 
   const [row] = await db.select().from(creatures).where(and(owned(playerId), eq(creatures.id, id)));
   if (!row) throw notFound('That creature is not in your collection');
   return row;
+}
+
+// Whoever fights with the player first, then whoever is closest
+export async function bondedCrew(db: Db | Tx, playerId: string, room: number): Promise<CreatureView[]> {
+  const rows = await db.select().from(creatures).where(owned(playerId)).orderBy(desc(creatures.affinity), desc(creatures.caughtAt), creatures.id);
+  const [player] = await db.select({ loadout: players.loadout }).from(players).where(eq(players.id, playerId));
+  const team = player!.loadout.flatMap((id) => rows.filter((row) => row.id === id));
+  const deeds = await loadDeeds(db, playerId);
+  return [...new Set([...team, ...rows])].slice(0, room).map((row) => creatureView(row, deeds));
 }
 
 export const viewOf = async (db: Db | Tx, row: CreatureRow) => creatureView(row, await loadDeeds(db, row.playerId));
@@ -106,7 +115,7 @@ export const evolve = (db: Db, playerId: string, id: string, targetSpeciesId: nu
   await count(tx, playerId, { evolved: 1, [kinKey(targetSpeciesId)]: 1, [seenKey(targetSpeciesId)]: 1 });
   // The page of the old form stays open
   await raiseTo(tx, playerId, kinKey(species.id), 1);
-  await raiseTo(tx, playerId, bondKey(species.id), before.familiarity(species));
+  await raiseTo(tx, playerId, knowledgeKey(species.id), before.knowledge(species));
   const after = await loadDeeds(tx, playerId);
   const { species: oldForm, stats, power } = creatureView(row, before);
   return { creature: creatureView(await update(tx, id, { speciesId: targetSpeciesId }), after), from: { species: oldForm, stats, power }, balances: after.balances };

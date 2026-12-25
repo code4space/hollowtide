@@ -1,8 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { START_RATING } from '../content/duels.js';
+import type { CareLog } from '../content/affinity.js';
 import type { Memories } from '../content/memories.js';
-import type { BattleRewards, DuelEnding, DuelKind, ItemId, Resource, SoloMode, TemperamentId, Wind } from '@hollowtide/contracts';
+import type { BattleRewards, DuelEnding, DuelKind, ItemId, Look, Resource, SoloMode, TemperamentId, Wind } from '@hollowtide/contracts';
 import type { BattleState, Side } from '../engine/types.js';
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
@@ -24,6 +25,8 @@ export const players = pgTable('players', {
   rating: integer().notNull().default(START_RATING),
   duelsWon: integer('duels_won').notNull().default(0),
   duelsLost: integer('duels_lost').notNull().default(0),
+  // Steps of the guide behind the player
+  journeyStep: integer('journey_step').notNull().default(0),
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('players_username_unique').on(sql`lower(${t.username})`)]);
 
@@ -65,12 +68,16 @@ export const creatures = pgTable('creatures', {
   signatureSkillRank: integer('signature_skill_rank').notNull().default(1),
   // What it did beside the player
   memories: jsonb().$type<Memories>().notNull().default({}),
+  affinity: integer().notNull().default(0),
+  care: jsonb().$type<CareLog>().notNull().default({}),
+  look: jsonb().$type<Partial<Look>>().notNull().default({}),
   caughtAt: moment('caught_at').notNull().defaultNow(),
   exiledAt: moment('exiled_at'),
 }, (t) => [
   index('creatures_owner_idx').on(t.playerId).where(sql`${t.exiledAt} is null`),
   check('creatures_star_range', sql`${t.star} between 1 and 5`),
   check('creatures_level_cap', sql`${t.level} between 1 and ${t.star} * 30`),
+  check('creatures_affinity_not_negative', sql`${t.affinity} >= 0`),
 ]);
 
 export const encounters = pgTable('encounters', {
@@ -84,7 +91,7 @@ export const encounters = pgTable('encounters', {
 
 export interface ExpeditionMember { creatureId: string; health: number; usedItems: ItemId[] }
 // Each island uses only what its rule needs
-export interface Travel { heat?: number; wind?: Wind; walked?: string[] }
+export interface Travel { heat?: number; wind?: Wind; walked?: string[]; knackSpent?: boolean }
 export const expeditions = pgTable('expeditions', {
   id: uuid().primaryKey().defaultRandom(),
   playerId: owner(),

@@ -20,7 +20,7 @@ async function ready(mode: 'normal' | 'highStakes' = 'normal') {
   expect(response.status).toBe(201);
   return { p, ally, battle: (response.body as BattleStep).battle };
 }
-const rigWin = (id: string) => game.rig(id, (u) => { if (u.side === 1) { u.hp = 1; u.barrier = 0; } });
+const rigWin = (id: string) => game.rig(id, (u) => { if (u.side === 1) Object.assign(u, { hp: 1, maxHp: 1, barrier: 0, atk: 1 }); });
 const rigLoss = (id: string) => game.rig(id, (u) => { if (u.side === 0) { u.hp = 1; u.atk = 1; } else u.atk = 9999; });
 
 describe('battles', () => {

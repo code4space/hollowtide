@@ -18,6 +18,8 @@ const look = async (p: Player): Promise<AdventureView> => (await p.call('get', '
 
 async function setOut(campId: string | null = null, cleared: string[] = []) {
   const p = await game.join();
+  // An affectionate lead changes nothing on the road
+  p.starterId = (await game.give(p.id, 'Yaklet')).id;
   const ally = await game.give(p.id, 'Borealynx', { level: 20 });
   if (cleared.length) await game.db.insert(islandProgress).values({ playerId: p.id, islandId: 'drybell', cleared, revealed: [] });
   const team = [p.starterId, ally.id];

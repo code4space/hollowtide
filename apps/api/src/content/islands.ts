@@ -2,6 +2,7 @@ import type { Element, NodeKind, StoryLine, Tier, WeatherId, Wind } from '@hollo
 import type { Amounts } from '../economy/ledger.js';
 import type { Grade } from '../engine/types.js';
 import type { BossRuleId } from './bosses.js';
+import type { IslandId } from './companions.js';
 import { DRYBELL } from './islands/drybell.js';
 import { KILN } from './islands/kiln.js';
 import { LANTERNMIRE } from './islands/lanternmire.js';
@@ -31,7 +32,7 @@ export type TravelRule = { name: string; text: string } & (
   | { kind: 'wind'; start: Wind }
   | { kind: 'seals'; needed: number }
 );
-export interface Island { id: string; name: string; tagline: string; aftermath: string; levels: [number, number]; start: string; travel?: TravelRule; nodes: IslandNode[] }
+export interface Island { id: IslandId; name: string; tagline: string; aftermath: string; levels: [number, number]; start: string; travel?: TravelRule; nodes: IslandNode[] }
 
 // Each island opens when the one before is finished
 export const ISLANDS: Island[] = [DRYBELL, LANTERNMIRE, KILN, VANE, STILLWATER];

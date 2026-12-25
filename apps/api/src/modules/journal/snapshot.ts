@@ -1,6 +1,8 @@
 import { and, eq, inArray, sql, type GetColumnData, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
-import type { Bond } from '../../content/almanac.js';
+import type { Standing } from '../../content/almanac.js';
+import { rankOf } from '../../content/affinity.js';
+import { LANDMARKS } from '../../content/cove.js';
 import type { Facts } from '../../content/goals.js';
 import { findIsland, ISLANDS } from '../../content/islands.js';
 import { ROSTER } from '../../content/roster.js';
@@ -9,10 +11,12 @@ import type { Db, Tx } from '../../db/client.js';
 import { counters, creatures, goalClaims, islandProgress, players } from '../../db/schema.js';
 import { unauthorized } from '../../http/errors.js';
 import { dayOf, weekOf, type Period } from './calendar.js';
-import { bondKey, kinKey, seenKey, winsKey } from './counters.js';
-import { familiarityOf } from './familiarity.js';
+import { careKey, findKey, kinKey, knowledgeKey, landmarkKey, seenKey, winsKey } from './counters.js';
+import { knowledgeOf } from './knowledge.js';
 
-export interface Snapshot { bondWith: (species: Species) => Bond; now: Date; day: Period; week: Period; titleId: string | null; facts: Facts; counts: Map<string, number>; claimed: Set<string> }
+export interface Snapshot {
+  journeyStep: number; standingWith: (species: Species) => Standing; now: Date; day: Period; week: Period; titleId: string | null; facts: Facts; counts: Map<string, number>; claimed: Set<string>;
+}
 export const inPeriod = (id: string, period: string) => `${id}@${period}`;
 
 // Everything in one round trip
@@ -20,21 +24,21 @@ export async function loadSnapshot(db: Db | Tx, playerId: string, now = new Date
   const [day, week] = [dayOf(now), weekOf(now)];
   const periods = ['', day.id, week.id];
   const [player] = await db.select({
-    titleId: players.titleId, towerBest: players.towerBest,
+    titleId: players.titleId, towerBest: players.towerBest, journeyStep: players.journeyStep,
     counts: rowsOf(counters, { key: counters.key, period: counters.period, value: counters.value }, and(eq(counters.playerId, playerId), inArray(counters.period, periods))),
     claims: rowsOf(goalClaims, { goalId: goalClaims.goalId, period: goalClaims.period }, and(eq(goalClaims.playerId, playerId), inArray(goalClaims.period, periods))),
     islands: rowsOf(islandProgress, { id: islandProgress.islandId, cleared: islandProgress.cleared, completed: islandProgress.completed }, eq(islandProgress.playerId, playerId)),
     creatures: rowsOf(
-      creatures, { speciesId: creatures.speciesId, level: creatures.level, star: creatures.star, signatureRank: creatures.signatureSkillRank, exiledAt: creatures.exiledAt },
+      creatures, { speciesId: creatures.speciesId, level: creatures.level, star: creatures.star, signatureRank: creatures.signatureSkillRank, affinity: creatures.affinity, exiledAt: creatures.exiledAt },
       eq(creatures.playerId, playerId),
     ),
   }).from(players).where(eq(players.id, playerId));
   if (!player) throw unauthorized();
   const counts = new Map(player.counts.map(({ key, period, value }) => [inPeriod(key, period), value]));
   const lifetime = (key: string) => counts.get(inPeriod(key, '')) ?? 0;
-  const bondWith = bondsFrom(player.creatures, lifetime);
+  const standingWith = standingsFrom(player.creatures, lifetime);
   return {
-    now, day, week, titleId: player.titleId, counts, bondWith, facts: factsFrom(player, bondWith, lifetime),
+    now, day, week, journeyStep: player.journeyStep, titleId: player.titleId, counts, standingWith, facts: factsFrom(player, standingWith, lifetime),
     claimed: new Set(player.claims.map(({ goalId, period }) => inPeriod(goalId, period))),
   };
 }
@@ -47,14 +51,14 @@ function rowsOf<C extends Record<string, PgColumn>>(table: PgTable, columns: C, 
 interface Records {
   towerBest: number;
   islands: { id: string; cleared: string[]; completed: boolean }[];
-  creatures: { speciesId: number; level: number; star: number; signatureRank: number; exiledAt: unknown }[];
+  creatures: { speciesId: number; level: number; star: number; signatureRank: number; affinity: number; exiledAt: unknown }[];
 }
 type Lifetime = (key: string) => number;
 const highest = (values: number[]) => Math.max(0, ...values);
 
 // Exiled friends still count as known
-function bondsFrom(creatures: Records['creatures'], lifetime: Lifetime) {
-  return ({ id }: Species): Bond => {
+function standingsFrom(creatures: Records['creatures'], lifetime: Lifetime) {
+  return ({ id }: Species): Standing => {
     const own = creatures.filter(({ speciesId }) => speciesId === id);
     const befriended = Number(own.length > 0 || lifetime(kinKey(id)) > 0);
     return {
@@ -64,7 +68,7 @@ function bondsFrom(creatures: Records['creatures'], lifetime: Lifetime) {
   };
 }
 
-function factsFrom({ towerBest, islands, creatures }: Records, bondWith: Snapshot['bondWith'], lifetime: Lifetime): Facts {
+function factsFrom({ towerBest, islands, creatures }: Records, standingWith: Snapshot['standingWith'], lifetime: Lifetime): Facts {
   const owned = creatures.filter(({ exiledAt }) => exiledAt === null);
   const ownedSpecies = new Set(owned.map(({ speciesId }) => speciesId));
   const clearedOn = (islandId: string) => {
@@ -72,12 +76,14 @@ function factsFrom({ towerBest, islands, creatures }: Records, bondWith: Snapsho
     return findIsland(islandId)?.nodes.filter(({ id }) => cleared.includes(id)) ?? [];
   };
   return {
-    towerBest,
+    towerBest, tally: lifetime, cared: (act) => lifetime(careKey(act)), found: (id) => lifetime(findKey(id)) > 0,
+    landmarks: Object.keys(LANDMARKS).filter((id) => lifetime(landmarkKey(id)) > 0).length,
+    bonds: (rank) => creatures.filter(({ affinity }) => rankOf(affinity) >= rank).length,
     // Old saves have creatures without a counter
-    kin: SPECIES.filter((species) => bondWith(species).befriended),
+    kin: SPECIES.filter((species) => standingWith(species).befriended),
     owned: SPECIES.filter(({ id }) => ownedSpecies.has(id)),
-    met: new Set(ROSTER.filter((species) => bondWith(species).met).map(({ id }) => id)),
-    familiarity: (species) => familiarityOf(species, bondWith(species), lifetime(bondKey(species.id))),
+    met: new Set(ROSTER.filter((species) => standingWith(species).met).map(({ id }) => id)),
+    knowledge: (species) => knowledgeOf(species, standingWith(species), lifetime(knowledgeKey(species.id))),
     topLevel: highest(owned.map(({ level }) => level)),
     topStar: highest(owned.map(({ star }) => star)),
     topSignature: highest(owned.map(({ signatureRank }) => signatureRank)),

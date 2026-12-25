@@ -1,6 +1,7 @@
-import type { FamiliarityLevel, GoalKind, GoalTopic } from '@hollowtide/contracts';
+import type { AffinityRank, CareAct, GoalKind, GoalTopic, KnowledgeLevel } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 import type { Counter } from '../modules/journal/counters.js';
+import type { FindId } from './finds.js';
 import { LADDERS } from './goals/ladders.js';
 import { DAILY, DAILY_EASY, WEEKLY, WEEKLY_BIG } from './goals/rotating.js';
 import { SIDE } from './goals/side.js';
@@ -11,8 +12,12 @@ import type { TitleId } from './titles.js';
 // What a goal can look at besides counters
 export interface Facts {
   // Kin was befriended once, met includes Warden beasts
-  kin: Species[]; owned: Species[]; met: ReadonlySet<number>; familiarity: (species: Species) => FamiliarityLevel;
+  kin: Species[]; owned: Species[]; met: ReadonlySet<number>; knowledge: (species: Species) => KnowledgeLevel;
   topLevel: number; topStar: number; topSignature: number; towerBest: number; secrets: number;
+  // Lifetime counts
+  tally: (counter: Counter) => number; cared: (act: CareAct) => number; landmarks: number; found: (id: FindId) => boolean;
+  // Familiars that have ever been this close
+  bonds: (rank: AffinityRank) => number;
   places: (islandId: string) => number; camps: (islandId: string) => number; finished: (islandId: string) => boolean;
 }
 // Counters follow the period of the goal
@@ -22,6 +27,8 @@ export interface Goal {
   // Hidden until this goal is claimed
   needs?: string;
   titleReward?: TitleId; step?: { at: number; of: number };
+  // Name of the species that joins when it is claimed
+  familiar?: string;
 }
 
 export const LASTING: Goal[] = [...STORY, ...SIDE, ...LADDERS];

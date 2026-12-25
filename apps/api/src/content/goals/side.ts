@@ -2,6 +2,12 @@ import type { Goal } from '../goals.js';
 
 const REQUESTS: Omit<Goal, 'kind'>[] = [
   {
+    // Always ready when the guide opens the Journal
+    id: 'side-perrin-second', topic: 'collect', title: 'A Second Bowl', measure: ({ kin }) => kin.length, target: 2,
+    text: 'Perrin has put out a second bowl and will not say who it is for. Have 2 kinds of driftkin with you.',
+    reward: { draw: 3, reed: 4, shell: 3, dust: 25, plum: 1, kelp: 1 },
+  },
+  {
     id: 'side-perrin-umbrella', topic: 'combat', title: 'The Good Umbrella', measure: 'shielded', target: 300,
     text: 'Perrin says the trick with an umbrella is to open it before the wave. Defend, or use a skill that shields, until your barriers add up to 300.',
     reward: { draw: 2, shell: 3, pearl: 1, dust: 35, shard: 3 },

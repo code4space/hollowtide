@@ -78,10 +78,11 @@ describe('the catalogue', () => {
 
 describe('what can be reached', () => {
   const everything: Facts = {
-    kin: SPECIES, owned: SPECIES, met: new Set(SPECIES.map(({ id }) => id)), familiarity: () => 4, topLevel: 150, topStar: 5, topSignature: 5, towerBest: 100, secrets: ISLANDS.flatMap(({ nodes }) => nodes).filter(({ hidden }) => hidden).length,
+    kin: SPECIES, owned: SPECIES, met: new Set(SPECIES.map(({ id }) => id)), knowledge: () => 4, topLevel: 150, topStar: 5, topSignature: 5, towerBest: 100, secrets: ISLANDS.flatMap(({ nodes }) => nodes).filter(({ hidden }) => hidden).length,
     places: (id) => ISLANDS.find((island) => island.id === id)?.nodes.length ?? 0,
     camps: (id) => ISLANDS.find((island) => island.id === id)?.nodes.filter(({ kind }) => kind === 'camp').length ?? 0,
     finished: (id) => ISLANDS.some((island) => island.id === id),
+    tally: () => Infinity, cared: () => Infinity, landmarks: 4, found: () => true, bonds: () => SPECIES.length,
   };
   const byFacts = LASTING.filter(({ measure }) => typeof measure === 'function');
   const reached = ({ measure, target }: Goal) => typeof measure === 'function' && measure(everything) >= target;
@@ -128,7 +129,7 @@ describe('the board', () => {
 
 describe('the economy', () => {
   // A rough price, only to compare rewards
-  const WORTH: Record<Resource, number> = { draw: 4, reed: 1, shell: 2, pearl: 4, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20 };
+  const WORTH: Record<Resource, number> = { draw: 4, reed: 1, shell: 2, pearl: 4, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20, plum: 1, kelp: 1, nut: 1, root: 1, mint: 1, ribbon: 2, marble: 2, whistle: 2, pebble: 2, posy: 2 };
   const worth = (amounts: Amounts) => (Object.entries(amounts) as [Resource, number][]).reduce((sum, [resource, amount]) => sum + WORTH[resource] * amount, 0);
   const inWins = (...goals: Goal[]) => goals.reduce((sum, { reward }) => sum + worth(reward), 0) / worth(WIN_REWARDS.normal);
   const between = (goals: Goal[], low: number, high: number) => {
@@ -158,6 +159,6 @@ describe('the economy', () => {
     expect(MOON_CHARM_CHANCE.normal).toBe(0);
     const giving = LASTING.filter(({ reward }) => reward.moon);
     expect(giving.every(({ step }) => step && step.at === step.of)).toBe(true);
-    expect(giving.reduce((sum, { reward }) => sum + reward.moon!, 0)).toBe(5);
+    expect(giving.reduce((sum, { reward }) => sum + reward.moon!, 0)).toBe(6);
   });
 });

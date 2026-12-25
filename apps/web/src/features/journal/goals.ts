@@ -9,7 +9,7 @@ export const PAGES: readonly Page[] = [
   { id: 'errands', kinds: ['daily', 'weekly'], label: 'Errands', empty: 'No errands today. Come back after the reset.' },
   { id: 'achievement', kinds: ['achievement'], label: 'Stamps', empty: 'Nothing here yet. Go and be remarkable.' },
 ]
-export const TOPICS: Record<GoalTopic, string> = { combat: 'Combat', explore: 'Explore', collect: 'Collect', tower: 'Tower' }
+export const TOPICS: Record<GoalTopic, string> = { combat: 'Combat', explore: 'Explore', collect: 'Collect', tower: 'Tower', bond: 'Bond' }
 
 const holds = ({ id, kinds }: Page, name: string | null) => id === name || kinds.some((kind) => kind === name)
 // Links name a page or a kind

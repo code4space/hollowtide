@@ -7,11 +7,15 @@ export type Species = RosterEntry;
 const byId = new Map(ROSTER.map((species) => [species.id, species]));
 const byName = new Map(ROSTER.map((species) => [species.name.toLowerCase(), species]));
 
-// Warden beasts are never offered to players
-export const SPECIES: Species[] = ROSTER.filter((species) => !species.warden);
-export const WARDEN_BEASTS: Species[] = ROSTER.filter((species) => species.warden);
-// Hidden forms are only reached by evolving
-export const WILD_SPECIES: Species[] = SPECIES.filter((species) => species.wild);
+const from = (...sources: Species['source'][]) => ROSTER.filter(({ source }) => sources.includes(source));
+
+export const WARDEN_BEASTS: Species[] = from('warden');
+// Everyone who can become a Familiar
+export const SPECIES: Species[] = from('wild', 'branch', 'mission');
+// Drawn at the shore, met on islands, offered as partners
+export const WILD_SPECIES: Species[] = from('wild');
+// Fought in the arena and the Spire once a team is strong
+export const RIVAL_SPECIES: Species[] = from('wild', 'branch');
 export const SPECIES_BY_TIER = Map.groupBy(WILD_SPECIES, (species): Tier => species.tier);
 
 export function getSpecies(id: number): Species {

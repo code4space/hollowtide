@@ -8,7 +8,8 @@ import type { Amounts } from '../../src/economy/ledger.js';
 import { dayOf, weekOf } from '../../src/modules/journal/calendar.js';
 import { count, type Tally } from '../../src/modules/journal/counters.js';
 import { dailiesOf, weekliesOf } from '../../src/modules/journal/rota.js';
-import { journalBadge } from '../../src/modules/journal/service.js';
+import { loadSnapshot } from '../../src/modules/journal/snapshot.js';
+import { goalsReady } from '../../src/modules/journal/service.js';
 import { startGame, type Game } from './harness.js';
 
 let game: Game;
@@ -244,7 +245,7 @@ describe('the badge', () => {
     const ready = goals.filter(({ state }) => state === 'ready').length;
     expect(ready).toBeGreaterThanOrEqual(2);
     const queries = vi.spyOn((game.db as unknown as { $client: { query: () => unknown } }).$client, 'query');
-    expect(await journalBadge(game.db, p.id, null)).toEqual({ title: null, goalsReady: ready });
+    expect(goalsReady(await loadSnapshot(game.db, p.id))).toBe(ready);
     expect(queries).toHaveBeenCalledTimes(1);
     queries.mockRestore();
     await claim(p, 'ladder-wins-1');

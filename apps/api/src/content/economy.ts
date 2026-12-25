@@ -1,6 +1,8 @@
 import type { ArenaMode, Charm, Keepsake, Tier } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 
+// Enough to find out what a first partner likes
+export const STARTER_PANTRY: Amounts = { plum: 2, kelp: 2, nut: 2, root: 2, mint: 2 };
 export const WELCOME: Amounts = { draw: 10, reed: 8, shell: 6, pearl: 4, moon: 1, dust: 40 };
 
 export const ENCOUNTER_WEIGHTS: Record<Tier, number> = { 1: 14, 2: 30, 3: 14, 4: 24, 5: 10, 6: 5.5, 7: 2, 8: 0.5 };

@@ -1,10 +1,13 @@
-import type { Element, Keepsake } from '@hollowtide/contracts';
+import type { Element, Keepsake, Taste } from '@hollowtide/contracts';
+import type { FindId } from './finds.js';
 import type { MemoryKey } from './memories.js';
 import { getSpecies, speciesNamed, type Species } from './species.js';
 
 // Hint is all a player reads until the need is known
 export type EvolutionNeed = { target: number; hint: string } & (
-  | { kind: 'level' | 'dust' | 'secrets' | 'tower' | 'star' | 'rank' }
+  | { kind: 'level' | 'dust' | 'secrets' | 'tower' | 'star' | 'rank' | 'bond' }
+  | { kind: 'fed'; taste: Taste }
+  | { kind: 'find'; find: FindId }
   | { kind: 'keepsake'; keepsake: Keepsake }
   | { kind: 'memory'; memory: MemoryKey }
   | { kind: 'kinds'; element: Element }

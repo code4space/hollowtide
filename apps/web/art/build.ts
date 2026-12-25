@@ -6,7 +6,8 @@ import { isMainThread, Worker, workerData } from 'node:worker_threads'
 import { CREATURES } from './creatures/index.ts'
 import { PEOPLE } from './people/cast.ts'
 import { encodePng, type Canvas } from './kit/png.ts'
-import { renderIcon, renderPortrait, renderSheet } from './kit/render.ts'
+import { renderIcon, renderLife, renderPortrait, renderSheet } from './kit/render.ts'
+import { outfitOf } from './outfits/index.ts'
 
 const PUBLIC = path.join(import.meta.dirname, '../public')
 const save = (file: string, image: Canvas) => {
@@ -34,5 +35,21 @@ if (isMainThread) {
     save(`creatures/${id}/sheet.png`, renderSheet(creature))
     save(`creatures/${id}/portrait.png`, renderPortrait(creature, 144))
     save(`creatures/${id}/icon.png`, renderIcon(creature, 48))
+    save(`creatures/${id}/life.png`, renderLife(creature))
+    const outfit = outfitOf(id)
+    if (outfit?.skin) {
+      const skin = { outfit, skin: true }
+      save(`creatures/${id}/skin/sheet.png`, renderSheet(creature, skin))
+      save(`creatures/${id}/skin/life.png`, renderLife(creature, skin))
+      save(`creatures/${id}/skin/portrait.png`, renderPortrait(creature, 144, skin))
+      save(`creatures/${id}/skin/icon.png`, renderIcon(creature, 48, skin))
+    }
+    if (outfit?.wear) {
+      const worn = { outfit, layer: 'worn' as const }
+      save(`creatures/${id}/wear/sheet.png`, renderSheet(creature, worn))
+      save(`creatures/${id}/wear/life.png`, renderLife(creature, worn))
+      save(`creatures/${id}/wear/portrait.png`, renderPortrait(creature, 144, worn))
+      save(`creatures/${id}/wear/icon.png`, renderIcon(creature, 48, worn))
+    }
   }
 }

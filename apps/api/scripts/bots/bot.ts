@@ -5,6 +5,7 @@ import type {
 } from '@hollowtide/contracts';
 import { battles } from '../../src/db/schema.js';
 import type { Policy } from '../policies.js';
+import { finishGuide } from '../seed/guide.js';
 import { findEarlyPages, findNamedStrangers, findRiddlesSolved, findSecrets, findSpoilers } from './leaks.js';
 import type { World } from './world.js';
 
@@ -39,6 +40,7 @@ export class Bot {
     const { accessToken, player } = await this.call<AuthResponse>('POST', '/auth/register', { username: this.name, password: 'bot-password-1' });
     this.token = accessToken;
     this.playerId = player.id;
+    await finishGuide(this.world.db, player.id);
     const { options } = await this.call<StarterResponse>('GET', '/starter');
     await this.call('POST', '/starter', { speciesId: options[Math.floor(Math.random() * options.length)]!.id });
     while (this.fights.length < this.budget) {

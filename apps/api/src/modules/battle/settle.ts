@@ -4,14 +4,18 @@ import { enemyExp, GROWING_EXP_BONUS, LOSS_EXP_SHARE, LOSS_MIN_ROUNDS, LOSS_REWA
 import { canGrow } from '../../content/evolutions.js';
 import { getSpecies } from '../../content/species.js';
 import type { Tx } from '../../db/client.js';
-import { creatures, players, type BattleRow, type CreatureRow, type PlayerRow } from '../../db/schema.js';
+import { creatures, expeditions, players, type BattleRow, type CreatureRow, type PlayerRow } from '../../db/schema.js';
 import { combined, grantReward, type Amounts } from '../../economy/ledger.js';
 import { gainExp } from '../../engine/stats.js';
 import type { BattleState } from '../../engine/types.js';
 import { conflict } from '../../http/errors.js';
 import { settleExpeditionBattle } from '../adventure/progress.js';
+import { WALKS_CLOSE } from '../../content/affinity.js';
+import { natureOf } from '../../content/companions.js';
+import { afterFight, countRank, rankName } from '../bond/grow.js';
 import type { Random } from '../gacha/odds.js';
 import { count, winsKey, type Tally } from '../journal/counters.js';
+import { companions } from '../journey/team.js';
 import { gainTrainerExp } from '../player/service.js';
 import { canEvolve, loadDeeds } from '../roster/evolution.js';
 import { settleTowerBattle } from '../tower/progress.js';
@@ -40,7 +44,7 @@ function tallyOf(mode: SoloMode, state: BattleState): Tally {
 }
 // Won with a friend, or against a Warden beast
 const winsOf = ({ units }: BattleState) => Object.fromEntries(units
-  .filter(({ side, speciesId }) => side === 0 || getSpecies(speciesId).warden).map(({ speciesId }) => [winsKey(speciesId), 1]));
+  .filter(({ side, speciesId }) => side === 0 || getSpecies(speciesId).source === 'warden').map(({ speciesId }) => [winsKey(speciesId), 1]));
 
 const roster = (tx: Tx, playerId: string) => tx.select().from(creatures).where(and(eq(creatures.playerId, playerId), isNull(creatures.exiledAt)));
 async function readyIn(tx: Tx, playerId: string): Promise<CreatureRow[]> {
@@ -61,7 +65,7 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
   if (won) await count(tx, player.id, winsOf(state));
   const foes = state.units.filter((unit) => unit.side === 1);
   const expGained = foes.reduce((sum, foe) => sum + enemyExp(foe.level), 0) * (won ? 1 : consoled ? LOSS_EXP_SHARE : 0);
-  const team = await growTeam(tx, player.id, row, state, { expGained, forfeited });
+  const team = await growTeam(tx, player.id, row, state, { expGained, forfeited, boost: await boostOf(tx, row) });
 
   const trainerExp = won ? 20 + Math.round(expGained / 10) : 0;
   const trainer = await gainTrainerExp(tx, player, trainerExp);
@@ -74,8 +78,15 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
   return { balances: combined(amounts, place.balances), story: place.story, trainerExp, ...team, summary: summaryOf(state), stirring };
 }
 
-interface Outcome { expGained: number; forfeited: boolean }
-async function growTeam(tx: Tx, playerId: string, row: BattleRow, state: BattleState, { expGained, forfeited }: Outcome): Promise<Pick<BattleRewards, 'creatures' | 'exiled'>> {
+interface Outcome { expGained: number; forfeited: boolean; boost: number }
+// An affectionate one at the front draws everybody closer
+async function boostOf(tx: Tx, { expeditionId }: BattleRow): Promise<number> {
+  if (!expeditionId) return 1;
+  const [trip] = await tx.select({ team: expeditions.team }).from(expeditions).where(eq(expeditions.id, expeditionId));
+  const [lead] = await companions(tx, trip!.team.slice(0, 1));
+  return lead && natureOf(getSpecies(lead.row.speciesId)) === 'affectionate' ? WALKS_CLOSE : 1;
+}
+async function growTeam(tx: Tx, playerId: string, row: BattleRow, state: BattleState, { expGained, forfeited, boost }: Outcome): Promise<Pick<BattleRewards, 'creatures' | 'exiled'>> {
   const owned = await roster(tx, playerId);
   const weather = state.weather?.id ?? null;
   const result: Pick<BattleRewards, 'creatures' | 'exiled'> = { creatures: [], exiled: null };
@@ -87,9 +98,11 @@ async function growTeam(tx: Tx, playerId: string, row: BattleRow, state: BattleS
     // Whoever can still grow learns faster
     const gained = isLost ? 0 : Math.round(expGained * (canGrow(creature.speciesId) ? 1 + GROWING_EXP_BONUS : 1));
     const next = gainExp(creature.level, creature.exp, creature.star, gained);
-    await tx.update(creatures).set({ memories, ...(gained ? next : {}), ...(isLost ? { exiledAt: new Date() } : {}) }).where(eq(creatures.id, creature.id));
+    const bond = afterFight({ ...creature, memories }, state.winner === 0, boost);
+    await countRank(tx, playerId, creature.affinity, bond.values.affinity);
+    await tx.update(creatures).set({ memories, ...bond.values, ...(gained ? next : {}), ...(isLost ? { exiledAt: new Date() } : {}) }).where(eq(creatures.id, creature.id));
     if (isLost) result.exiled = { id: creature.id, name: unit.name };
-    else result.creatures.push({ id: creature.id, name: unit.name, expGained: gained, levelBefore: creature.level, levelAfter: next.level });
+    else result.creatures.push({ id: creature.id, name: unit.name, expGained: gained, levelBefore: creature.level, levelAfter: next.level, affinity: bond.gained, rankUp: rankName(bond.reached) });
   }
   return result;
 }

@@ -1,4 +1,4 @@
-import type { Element, Role, Stats, Tier } from '@hollowtide/contracts';
+import type { Element, Role, SpeciesSource, Stats, Tier } from '@hollowtide/contracts';
 
 // A kit is named after the youngest form that has it
 export type KitId =
@@ -10,9 +10,7 @@ export type KitId =
   | 'tollgrim' | 'murkmother' | 'slagmaw' | 'vanegloria' | 'thalassar';
 export interface RosterEntry {
   id: number; name: string; elements: Element[]; role: Role; tier: Tier; base: Stats; kit: KitId;
-  evolvesTo: number[]; evolvesFrom: number | null; warden: boolean;
-  // False for forms that are never drawn
-  wild: boolean;
+  evolvesTo: number[]; evolvesFrom: number | null; source: SpeciesSource;
   // The last form of a line that grows
   grown: boolean;
 }
@@ -33,15 +31,15 @@ function line(first: number, role: Role, stages: Stage[], spread = SPREAD[role])
   const kit = stages[0]![0].toLowerCase() as KitId;
   return stages.map(([name, tier, elements], i) => ({
     id: first + i, name, elements, role, tier, base: spreadStats(tier, spread), kit,
-    evolvesTo: [], evolvesFrom: i ? first + i - 1 : null, warden: false,
-    wild: true, grown: i > 0 && i + 1 === stages.length,
+    evolvesTo: [], evolvesFrom: i ? first + i - 1 : null, source: 'wild',
+    grown: i > 0 && i + 1 === stages.length,
   }));
 }
 // A second way to grow, with a kit of its own
 const branch = (id: number, evolvesFrom: number, role: Role, stage: Stage, spread: Spread): RosterEntry[] =>
-  line(id, role, [stage], spread).map((entry) => ({ ...entry, evolvesFrom, wild: false }));
+  line(id, role, [stage], spread).map((entry) => ({ ...entry, evolvesFrom, source: 'branch' }));
 const warden = (id: number, name: string, elements: Element[], role: Role, spread: Spread): RosterEntry[] =>
-  line(id, role, [[name, 7, elements]], spread).map((entry) => ({ ...entry, warden: true }));
+  line(id, role, [[name, 7, elements]], spread).map((entry) => ({ ...entry, source: 'warden' }));
 
 const ENTRIES: RosterEntry[] = [
   ...line(2101, 'Tanker', [['Brinepup', 2, ['tide']], ['Brinehelm', 4, ['tide']], ['Maelshield', 6, ['tide', 'stone']]]),

@@ -14,7 +14,7 @@ describe('chapters', () => {
     const [family] = familiesOf(entries, 'ember')
     expect(ids(family!.members)).toEqual([2201, 2202, 2203])
     expect(family!.torn?.id).toBe(2207)
-    const strangers = [entry(2201), entry(2207, { wild: false })]
+    const strangers = [entry(2201), entry(2207, { source: 'branch' })]
     expect(familiesOf(strangers, 'ember')[0]!.torn).toBeNull()
     expect(isHeardOf(strangers, 2207)).toBe(false)
     expect(isHeardOf(entries, 2207)).toBe(true)

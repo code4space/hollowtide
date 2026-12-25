@@ -7,6 +7,7 @@ import { weatherKind } from '../../content/weather.js';
 import type { CreatureRow, ExpeditionMember, ExpeditionRow } from '../../db/schema.js';
 import { combined } from '../../economy/ledger.js';
 import { firstKeepsake } from './keepsakes.js';
+import { knackView } from './knacks.js';
 import { gaugeOf, isFound, neighbours, pathsFrom, tripOf, windOf, type Journey, type Progress } from './travel.js';
 
 const islandHeader = ({ id, name, tagline, levels }: Island) => ({ id, name, tagline, levels });
@@ -14,9 +15,9 @@ const islandHeader = ({ id, name, tagline, levels }: Island) => ({ id, name, tag
 export const lockedIslandView = (island: Island, lockedBy: Island): IslandView =>
   ({ ...islandHeader(island), travelRule: null, unlocked: false, lockedBy: lockedBy.name, nodes: [], camps: [], completed: false });
 
-export function islandView(island: Island, progress: Progress, expedition: Journey | null): IslandView {
+export function islandView(island: Island, progress: Progress, expedition: Journey | null, ahead: string[] = []): IslandView {
   const { travel } = island;
-  const near = new Set([expedition?.nodeId, ...neighbours(expedition ?? { islandId: island.id, nodeId: null }, progress).map(({ id }) => id)]);
+  const near = new Set([expedition?.nodeId, ...neighbours(expedition ?? { islandId: island.id, nodeId: null }, progress).map(({ id }) => id), ...ahead]);
   const found = island.nodes.filter((node) => isFound(node, progress));
   // The written order would hint at the route
   const shown = travel?.kind === 'fog' ? found.toSorted((a, b) => a.id.localeCompare(b.id)) : found;
@@ -59,7 +60,7 @@ export function expeditionView(expedition: ExpeditionRow, progress: Progress, te
     id, islandId, nodeId, inBattle: !resolved && Boolean(node?.fight),
     moves: paths.filter(({ barrier }) => barrier === null).map((path) => path.node.id),
     blocked: paths.flatMap((path) => (path.barrier === null ? [] : [{ nodeId: path.node.id, reason: path.barrier }])),
-    wind: windOf(findIsland(islandId)!, tripOf(expedition)), gauge: gaugeOf(expedition, progress),
+    wind: windOf(findIsland(islandId)!, tripOf(expedition)), gauge: gaugeOf(expedition, progress), knack: knackView(team, expedition, progress),
     choices: resolved ? [] : (node?.choices ?? []).map(({ id: choiceId, label, outcomes }) =>
       ({ id: choiceId, label, outcomes: outcomes.map(({ chance, hint }) => ({ chance, hint })) })),
     team: team.map(({ member, row }) => {

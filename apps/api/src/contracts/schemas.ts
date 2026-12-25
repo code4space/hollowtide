@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { CODE_PATTERN, DUEL_TEAM } from '../content/duels.js';
 import type {
-  AddFriendBody, BattleActionBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, InviteToDuelBody, JoinDuelBody, LoadoutBody, MoveExpeditionBody, StartBattleBody,
-  StartExpeditionBody, StartTowerBody, ThrowBody, TitleBody, UpgradeSkillBody,
+  AddFriendBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, SceneBody, StartBattleBody,
+  StartExpeditionBody, StartTowerBody, SwapBody, ThrowBody, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
 const id = z.uuid();
@@ -55,5 +55,12 @@ export const rosterQuerySchema = z.object({
   search: z.string().trim().max(30).optional(),
   ready: z.literal('true').optional(),
 });
+const treat = z.enum(['plum', 'kelp', 'nut', 'root', 'mint', 'ribbon', 'marble', 'whistle', 'pebble', 'posy']);
+export const careSchema = z.strictObject({ act: z.enum(['pet', 'feed', 'play', 'talk', 'rest', 'gift', 'practise']), item: treat.optional() }) satisfies z.ZodType<CareBody>;
+export const lookSchema = z.strictObject({ skin: z.boolean().optional(), accessory: z.boolean().optional(), voice: z.boolean().optional() }) satisfies z.ZodType<LookBody>;
+export const sceneSchema = z.strictObject({ sceneId: contentId }) satisfies z.ZodType<SceneBody>;
+export const landmarkSchema = z.strictObject({ landmarkId: contentId }) satisfies z.ZodType<LandmarkBody>;
+export const swapSchema = z.strictObject({ give: treat, take: treat }) satisfies z.ZodType<SwapBody>;
+export const spotParam = z.object({ spotId: contentId });
 export const teamQuerySchema = z.object({ ids: z.string().max(120).transform((ids) => ids.split(',')).pipe(z.array(id).min(1).max(3)) });
 export const idParam = z.object({ id });

@@ -25,7 +25,7 @@ function leaves(value: unknown, path = ''): [path: string, value: unknown][] {
 }
 // Everything about a person's unit that the other person may read
 const PUBLIC = new Set([
-  'id', 'side', 'boss', 'name', 'level', 'elements[]', 'role', 'tier', 'sprite', 'hp', 'maxHp', 'barrier', 'guard', 'maxGuard', 'broken', 'stats.atk', 'stats.def', 'stats.spd',
+  'id', 'side', 'boss', 'name', 'level', 'elements[]', 'nature', 'rank', 'look', 'look.skin', 'look.accessory', 'look.voice', 'role', 'tier', 'sprite', 'hp', 'maxHp', 'barrier', 'guard', 'maxGuard', 'broken', 'stats.atk', 'stats.def', 'stats.spd',
   'weakTo[]', 'resists[]', 'status', 'status.kind', 'status.turns', 'conditions[].id', 'conditions[].name', 'conditions[].good', 'conditions[].turns', 'conditions[].description',
   'effects.taunting', 'effects.anchored', 'effects.fogged', 'effects.brew', 'effects.extraTurn', 'effects.hidden', 'effects.coveredBy', 'effects.nextHit',
   'trait', 'trait.name', 'trait.description', 'passive.name', 'passive.description', 'intent', 'finisher',

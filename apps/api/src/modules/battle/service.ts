@@ -12,6 +12,7 @@ import type { BattleState, Grade, UnitSetup } from '../../engine/types.js';
 import { battleView } from '../../engine/view.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
 import type { Random } from '../gacha/odds.js';
+import { requireFeature } from '../guide/progress.js';
 import { count as tallyUp, seenKey } from '../journal/counters.js';
 import { battleSetup } from '../roster/creature.js';
 import { ownedTeam } from '../roster/service.js';
@@ -36,6 +37,7 @@ export const startBattle = (db: Db, random: Random, playerId: string, { mode, cr
   const rivals = setups.map((setup, i) => ({ ...setup, star: team[i]!.star }));
   if (mode === 'normal' && wagerId) throw rejected('no_wager', 'Normal battles have no wager');
   if (mode === 'highStakes') {
+    await requireFeature(tx, playerId, 'highStakes');
     if (!wagerId || !creatureIds.includes(wagerId)) throw rejected('wager_needed', 'Choose which team member you are wagering');
     const [total] = await tx.select({ value: count() }).from(creatures).where(and(eq(creatures.playerId, playerId), isNull(creatures.exiledAt)));
     if (total!.value < 2) throw rejected('last_creature', 'You cannot wager your only creature');

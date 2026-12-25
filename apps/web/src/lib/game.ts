@@ -1,4 +1,4 @@
-import type { BattleMode, Charm, Element, Keepsake, Resource, Role } from '@hollowtide/contracts'
+import type { BattleMode, Charm, Element, Food, Gift, Keepsake, Resource, Role, Treat } from '@hollowtide/contracts'
 
 export const ELEMENTS: Element[] = ['tide', 'ember', 'bloom', 'gale', 'stone', 'spark', 'frost', 'venom', 'gloom', 'lumen']
 export const ROLES: Role[] = ['Tanker', 'Combat', 'Support']
@@ -6,12 +6,19 @@ export const CHARMS: Charm[] = ['reed', 'shell', 'pearl', 'moon']
 export const KEEPSAKES: Keepsake[] = ['bell', 'wick', 'glass', 'feather', 'drop']
 export const isKeepsake = (resource: Resource): resource is Keepsake => KEEPSAKES.some((keepsake) => keepsake === resource)
 
+export const FOODS: Food[] = ['plum', 'kelp', 'nut', 'root', 'mint']
+export const GIFTS: Gift[] = ['ribbon', 'marble', 'whistle', 'pebble', 'posy']
+export const TREATS: Treat[] = [...FOODS, ...GIFTS]
+export const isTreat = (resource: Resource): resource is Treat => TREATS.some((treat) => treat === resource)
+
 export const TEAM_SIZE = 3
 
 export const MODE_NAMES: Record<BattleMode, string> = { normal: 'Normal', highStakes: 'High Stakes', adventure: 'Adventure', tower: 'Tower', duel: 'Duel' }
 export const RESOURCE_NAMES: Record<Resource, string> = {
   draw: 'Draws', reed: 'Reed Charm', shell: 'Shell Charm', pearl: 'Pearl Charm', moon: 'Moon Charm', dust: 'Dust', shard: 'Shards',
   bell: 'Bell Shard', wick: 'Unburnt Wick', glass: 'Kiln Glass', feather: 'Vane Feather', drop: 'Still Drop',
+  plum: 'Dew Plum', kelp: 'Kelp Cracker', nut: 'Ember Nut', root: 'Grumble Root', mint: 'Frost Mint',
+  ribbon: 'Sail Ribbon', marble: 'Tide Marble', whistle: 'Reed Whistle', pebble: 'Warm Pebble', posy: 'Shore Posy',
 }
 
 // server sends percent, 0 to 100

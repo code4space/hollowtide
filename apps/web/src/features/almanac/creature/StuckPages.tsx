@@ -2,7 +2,7 @@ import type { AlmanacPage } from '@hollowtide/contracts'
 import { uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 
-interface Props { title: string; next: AlmanacPage['familiarity']['next']; small?: boolean }
+interface Props { title: string; next: AlmanacPage['knowledge']['next']; small?: boolean }
 
 export function StuckPages({ title, next, small = false }: Props) {
   return (

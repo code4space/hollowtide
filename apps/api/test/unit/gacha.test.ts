@@ -54,16 +54,16 @@ describe('content pack', () => {
     for (const s of SPECIES) for (const next of s.evolvesTo.map(getSpecies)) {
       expect(next.evolvesFrom).toBe(s.id);
       expect(next.tier).toBeGreaterThan(s.tier);
-      if (next.wild) expect(next).toMatchObject({ role: s.role, kit: s.kit });
+      if (next.source === 'wild') expect(next).toMatchObject({ role: s.role, kit: s.kit });
       else expect(next.kit).not.toBe(s.kit);
     }
   });
   it('draws every wild form, and never a hidden one', () => {
     const random = seeded(11), drawn = new Set(Array.from({ length: 40_000 }, () => rollEncounter(random, 0).species));
-    expect(SPECIES.filter(({ wild }) => !wild)).toHaveLength(10);
+    expect(SPECIES.filter(({ source }) => source === 'branch')).toHaveLength(10);
     expect(new Set(WILD_SPECIES)).toEqual(drawn);
   });
-  it('never offers a Warden beast', () => expect(SPECIES.some((s) => s.warden)).toBe(false));
+  it('never offers a Warden beast', () => expect(SPECIES.some((s) => s.source === 'warden')).toBe(false));
 });
 describe('elements', () => {
   it('each beat two and lose to two', () => {

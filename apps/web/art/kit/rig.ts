@@ -1,13 +1,21 @@
 import { blend, hex, ramp, type RGB } from './color.ts'
 import { add, apply, IDENTITY, move, multiply, rotate, scale, stretch, sub, turn, unit, type M34, type V2, type V3 } from './math.ts'
 
-export interface Material { tones: RGB[]; gloss: number; glow: boolean; grain: number; mark?: (u: V3) => Material | null }
+export interface Material { color: string; look: Look; tones: RGB[]; gloss: number; glow: boolean; grain: number; mark?: (u: V3) => Material | null }
 export interface Look { gloss?: number; glow?: boolean; grain?: number; shade?: string; light?: string; contrast?: number }
 
 // A coloured surface. Mark paints patterns from local coordinates
 export const paint = (color: string, look: Look = {}, mark?: Material['mark']): Material => ({
-  tones: ramp(color, look), gloss: look.gloss ?? 0, glow: look.glow ?? false, grain: look.grain ?? 0, mark,
+  color, look, tones: ramp(color, look), gloss: look.gloss ?? 0, glow: look.glow ?? false, grain: look.grain ?? 0, mark,
 })
+// Trades some colours for others, patterns included
+export type Swap = Record<string, string>
+function dyed(material: Material, swap: Swap): Material {
+  const { color, look, mark } = material
+  const paired = mark && ((u: V3) => { const found = mark(u); return found && dyed(found, swap) })
+  return !swap[color] && !paired ? material : paint(swap[color] ?? color, look, paired)
+}
+
 export const tint = (a: string, b: string, t: number) => blend(a, b, t)
 
 type Shape =
@@ -16,11 +24,11 @@ type Shape =
   | { kind: 'box'; half: V3; round: number }
   | { kind: 'ring'; radius: number; tube: number }
   | { kind: 'plate'; points: V2[]; half: number; round: number }
-export interface Prim { shape: Shape; matrix: M34; material: Material; group: number; blend: number }
+export interface Prim { shape: Shape; matrix: M34; material: Material; group: number; blend: number; worn: boolean }
 
 export type EyeStyle = 'round' | 'bold' | 'angry' | 'calm' | 'sleepy' | 'sly' | 'dot' | 'glow' | 'hollow'
-export interface Eye { at: V3; right: V3; up: V3; iris: RGB; white: RGB; dark: RGB; style: EyeStyle; look: V2 }
-export interface Mark { points: V3[]; color: RGB; width: number; normal: V3 }
+export interface Eye { at: V3; right: V3; up: V3; iris: RGB; white: RGB; dark: RGB; style: EyeStyle; look: V2; worn: boolean }
+export interface Mark { points: V3[]; color: RGB; width: number; normal: V3; worn: boolean }
 
 // Every number is 0 when the creature stands still
 export interface Pose {
@@ -33,8 +41,18 @@ export interface Pose {
   cast: number
   hurt: number
   blink: boolean
+  // Only in the life sheet. The kit moves the whole body for each,
+  // so a sculpture adds what is its own
+  walk: number
+  sleep: number
+  eat: number
+  joy: number
+  sad: number
+  rest: number
+  // One move that nobody else has, half way and at its height
+  special: number
 }
-export const STILL: Pose = { view: 'front', t: 0, breath: 0, wind: 0, strike: 0, cast: 0, hurt: 0, blink: false }
+export const STILL: Pose = { view: 'front', t: 0, breath: 0, wind: 0, strike: 0, cast: 0, hurt: 0, blink: false, walk: 0, sleep: 0, eat: 0, joy: 0, sad: 0, rest: 0, special: 0 }
 export const wave = (pose: Pose, amount: number, delay = 0) => Math.sin((pose.t - delay) * Math.PI * 2) * amount
 
 const axisFrame = (from: V3, to: V3): M34 => {
@@ -45,6 +63,8 @@ const axisFrame = (from: V3, to: V3): M34 => {
   return [x[0], y[0], z[0], from[0], x[1], y[1], z[1], from[1], x[2], y[2], z[2], from[2]]
 }
 
+interface Worn { swap?: Swap; worn?: (rig: Rig) => void }
+
 export class Rig {
   readonly prims: Prim[] = []
   readonly eyes: Eye[] = []
@@ -53,9 +73,39 @@ export class Rig {
   private groups = 0
   private group = 0
   private softness = 0
+  private wearing = false
+  // Where the head is, once the sculpture has said so
+  head: M34 | null = null
+
+  private readonly outfit: Worn
+
+  constructor(outfit: Worn = {}) {
+    this.outfit = outfit
+  }
+
+  // For parts that belong to the Soulbound look only
+  get skin() {
+    return this.outfit.swap !== undefined
+  }
+
+  // Call it once, inside the head: its centre and radius. Accessories are
+  // sculpted around a head of radius 1
+  wear(center: V3, radius: number | V3, rot: V3 = [0, 0, 0]) {
+    this.at({ pos: center, rot, scale: radius }, () => {
+      this.head = this.matrix
+      if (!this.outfit.worn) return
+      this.wearing = true
+      this.outfit.worn(this)
+      this.wearing = false
+    })
+  }
 
   private put(shape: Shape, local: M34, material: Material) {
-    this.prims.push({ shape, matrix: multiply(this.matrix, local), material, group: this.group || -this.prims.length - 1, blend: this.softness })
+    const { swap } = this.outfit
+    this.prims.push({
+      shape, matrix: multiply(this.matrix, local), material: swap && !this.wearing ? dyed(material, swap) : material,
+      group: this.group || -this.prims.length - 1, blend: this.softness, worn: this.wearing,
+    })
   }
 
   // Everything inside is moved, rotated in degrees, then scaled
@@ -122,12 +172,12 @@ export class Rig {
     const flipped = this.matrix[0]! * (this.matrix[5]! * this.matrix[10]! - this.matrix[6]! * this.matrix[9]!) < 0
     this.eyes.push({
       at: apply(this.matrix, at), right: turn(this.matrix, scale(right, flipped ? -w : w)), up: turn(this.matrix, scale(top, h)),
-      iris: hex(iris), white: hex(white), dark: hex(dark), style, look: [flipped ? look[0] : look[0], look[1]],
+      iris: hex(iris), white: hex(white), dark: hex(dark), style, look: [flipped ? look[0] : look[0], look[1]], worn: this.wearing,
     })
   }
   // A drawn line on the surface, for mouths, scars and seams
   line(points: V3[], color: string, facing: V3 = [0, 0, 1], width = 1) {
-    this.marks.push({ points: points.map((p) => apply(this.matrix, p)), color: hex(color), width, normal: unit(turn(this.matrix, facing)) })
+    this.marks.push({ points: points.map((p) => apply(this.matrix, p)), color: hex(color), width, normal: unit(turn(this.matrix, facing)), worn: this.wearing })
   }
 }
 
@@ -137,6 +187,8 @@ export interface Creature {
   size: number
   // Centre and half height of the head, for icons
   head: { at: V3; r: number }
+  // How it gets about, stepping if nothing is said
+  gait?: 'step' | 'hop' | 'drift'
   build: (rig: Rig, pose: Pose) => void
 }
 

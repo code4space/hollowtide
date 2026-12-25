@@ -7,21 +7,25 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, battleActionSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, loadoutSchema, loginSchema, milestoneSchema, moveExpeditionSchema, registerSchema,
-  rosterQuerySchema, speciesParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, teamQuerySchema, throwSchema, titleSchema, upgradeSkillSchema,
+  addFriendSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, registerSchema,
+  rosterQuerySchema, sceneSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, swapSchema, teamQuerySchema, throwSchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
+import { guideGate } from './http/gates.js';
 import { handleErrors, parse, playerIdOf, requirePlayer } from './http/middleware.js';
 import type { Live } from './live/live.js';
 import { liveStream } from './live/stream.js';
 import * as adventure from './modules/adventure/service.js';
 import * as auth from './modules/auth/service.js';
 import * as battle from './modules/battle/service.js';
+import * as bond from './modules/bond/service.js';
+import * as cove from './modules/cove/service.js';
 import * as lobby from './modules/duel/lobby.js';
 import * as friends from './modules/friends/service.js';
 import { publishedOdds, type Random } from './modules/gacha/odds.js';
 import * as gacha from './modules/gacha/service.js';
+import * as guide from './modules/guide/service.js';
 import * as almanac from './modules/journal/almanac.js';
 import * as journal from './modules/journal/service.js';
 import * as player from './modules/player/service.js';
@@ -54,7 +58,7 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
   ];
   app.use('/api', authRoutes(db, config, limiter(limits.auth), guessLimits));
   app.get('/api/gacha/odds', (_request, response) => void response.json(publishedOdds()));
-  app.use('/api', requirePlayer(config.jwtSecret), limiter(limits.game, { keyGenerator: playerIdOf }), gameRoutes(db, random), liveRoutes(db, live));
+  app.use('/api', requirePlayer(config.jwtSecret), limiter(limits.game, { keyGenerator: playerIdOf }), guideGate(db), gameRoutes(db, random), liveRoutes(db, live));
   app.use(() => { throw notFound('Nothing here'); });
   app.use(handleErrors(logger));
   return app;
@@ -111,6 +115,18 @@ function gameRoutes(db: Db, random: Random) {
   routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));
   routes.post('/roster/:id/star', async (request, response) => void response.json(await roster.starUp(db, playerIdOf(request), id(request.params))));
   routes.post('/roster/:id/skill', async (request, response) => void response.json(await roster.upgradeSkill(db, playerIdOf(request), id(request.params), parse(upgradeSkillSchema, request.body).skillId)));
+
+  routes.get('/roster/:id/bond', async (request, response) => void response.json(await bond.readCompanion(db, playerIdOf(request), id(request.params))));
+  routes.post('/roster/:id/care', async (request, response) => void response.json(await bond.care(db, playerIdOf(request), id(request.params), parse(careSchema, request.body))));
+  routes.put('/roster/:id/look', async (request, response) => void response.json(await bond.wear(db, playerIdOf(request), id(request.params), parse(lookSchema, request.body))));
+  routes.post('/roster/:id/scenes', async (request, response) => void response.json(await bond.watchScene(db, playerIdOf(request), id(request.params), parse(sceneSchema, request.body).sceneId)));
+  routes.post('/roster/:id/errand', async (request, response) => void response.json(await bond.finishErrand(db, playerIdOf(request), id(request.params))));
+
+  routes.get('/guide', async (request, response) => void response.json(await guide.guideView(db, playerIdOf(request))));
+  routes.post('/guide/landmarks', async (request, response) => void response.json(await guide.lookAt(db, playerIdOf(request), parse(landmarkSchema, request.body).landmarkId)));
+  routes.get('/cove', async (request, response) => void response.json(await cove.coveView(db, playerIdOf(request))));
+  routes.post('/cove/spots/:spotId', async (request, response) => void response.json(await cove.searchSpot(db, playerIdOf(request), parse(spotParam, request.params).spotId)));
+  routes.post('/cove/swaps', async (request, response) => void response.json(await cove.swapTreats(db, playerIdOf(request), parse(swapSchema, request.body))));
 
   routes.get('/battles/active', async (request, response) => void response.json(await battle.activeBattle(db, playerIdOf(request))));
   routes.post('/battles', async (request, response) => void response.status(201).json(await battle.startBattle(db, random, playerIdOf(request), parse(startBattleSchema, request.body))));

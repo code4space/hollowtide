@@ -6,7 +6,7 @@ import { renderApp } from '../../../test/renderApp'
 import { teamSent } from '../battleSlice'
 
 const rewards = (patch: Partial<BattleRewards> = {}): BattleRewards => ({
-  balances: { dust: 40 }, trainerExp: 12, creatures: [{ id: 'c1', name: 'hero', expGained: 30, levelBefore: 10, levelAfter: 11 }],
+  balances: { dust: 40 }, trainerExp: 12, creatures: [{ id: 'c1', name: 'hero', expGained: 30, levelBefore: 10, levelAfter: 11, affinity: 3, rankUp: null }],
   exiled: null, story: [], summary: [], stirring: [], ...patch,
 })
 

@@ -2,8 +2,8 @@ import { createApi } from '@reduxjs/toolkit/query/react'
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
-  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleActionBody, BattleStep, ClaimResult, CreatureView, Credentials, CurrentDuelResponse,
-  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, InviteToDuelBody, JoinDuelBody, JournalView, LeaderboardView, MilestoneResult, OddsResponse, PlayerView, Role, RosterPage, RosterSort, TeamView,
+  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleActionBody, BattleStep, CareBody, CareResult, ClaimResult, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
+  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, PlayerView, Role, RosterPage, RosterSort, SearchResult, SwapBody, TeamView,
   StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, ThrowBody, ThrowResult, TowerStep, TowerView,
 } from '@hollowtide/contracts'
 import { signedIn, signedOut } from './session'
@@ -30,6 +30,12 @@ const afterClimb = {
   invalidatesTags: (_result: unknown, error: unknown): ('Tower' | 'Battle' | 'Player' | 'Gacha')[] => (error ? ['Tower', 'Battle'] : ['Player', 'Gacha']),
 }
 
+const afterBonding = {
+  onQueryStarted: (_arg: unknown, lifecycle: Lifecycle<CompanionView>) => storeCompanion(lifecycle),
+  invalidatesTags: (_result: unknown, error: unknown, { id }: { id: string }): ({ type: 'Bond'; id: string } | 'Roster' | 'Cove' | 'Player')[] =>
+    (error ? [{ type: 'Bond', id }] : ['Roster', 'Cove', 'Player']),
+}
+
 // Someone else may have changed it first
 const inLobby = {
   onQueryStarted: (_arg: unknown, lifecycle: Lifecycle<DuelLobbyView>) => storeLobby(lifecycle),
@@ -44,7 +50,7 @@ const amongFriends = {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends'],
+  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends', 'Bond', 'Cove', 'Guide'],
   endpoints: (build) => ({
     restoreSession: build.mutation<PlayerView | null, void>({
       async queryFn(_arg, queryApi) {
@@ -135,6 +141,42 @@ export const api = createApi({
       query: ({ id, skillId }) => ({ url: `roster/${id}/skill`, method: 'POST', body: { skillId } }),
       onQueryStarted: (_arg, lifecycle) => storeCreature(lifecycle),
       invalidatesTags: ['Player', 'Roster'],
+    }),
+
+    getCompanion: build.query<CompanionView, string>({
+      query: (id) => `roster/${encodeURIComponent(id)}/bond`,
+      providesTags: (_result, _error, id) => [{ type: 'Bond', id }],
+      // Moods and wishes move with the clock
+      keepUnusedDataFor: 0,
+    }),
+    care: build.mutation<CareResult, CareBody & { id: string }>({
+      query: ({ id, ...body }) => ({ url: `roster/${id}/care`, method: 'POST', body }),
+      onQueryStarted: (_arg, lifecycle) => storeCare(lifecycle),
+      invalidatesTags: (_result, error, { id }) => (error ? [{ type: 'Bond', id }, 'Player'] : ['Player', 'Roster', 'Cove']),
+    }),
+    wear: build.mutation<CompanionView, LookBody & { id: string }>({
+      query: ({ id, ...body }) => ({ url: `roster/${id}/look`, method: 'PUT', body }), ...afterBonding,
+    }),
+    watchScene: build.mutation<CompanionView, { id: string; sceneId: string }>({
+      query: ({ id, sceneId }) => ({ url: `roster/${id}/scenes`, method: 'POST', body: { sceneId } }), ...afterBonding,
+    }),
+    finishErrand: build.mutation<CompanionView, { id: string }>({ query: ({ id }) => ({ url: `roster/${id}/errand`, method: 'POST' }), ...afterBonding }),
+
+    getGuide: build.query<GuideView, void>({ query: () => 'guide', providesTags: ['Guide'], keepUnusedDataFor: 0 }),
+    lookAtLandmark: build.mutation<LandmarkResult, string>({
+      query: (landmarkId) => ({ url: 'guide/landmarks', method: 'POST', body: { landmarkId } }),
+      invalidatesTags: ['Player', 'Guide'],
+    }),
+    getCove: build.query<CoveView, void>({ query: () => 'cove', providesTags: ['Cove'], keepUnusedDataFor: 0 }),
+    searchSpot: build.mutation<SearchResult, string>({
+      query: (spotId) => ({ url: `cove/spots/${spotId}`, method: 'POST' }),
+      onQueryStarted: (_arg, lifecycle) => storeSearch(lifecycle),
+      invalidatesTags: (_result, error) => (error ? ['Cove'] : ['Player']),
+    }),
+    swapTreats: build.mutation<CoveView, SwapBody>({
+      query: (body) => ({ url: 'cove/swaps', method: 'POST', body }),
+      onQueryStarted: (_arg, lifecycle) => storeCove(lifecycle),
+      invalidatesTags: (_result, error) => (error ? ['Cove'] : ['Player']),
     }),
 
     getActiveBattle: build.query<ActiveBattleResponse, void>({
@@ -262,6 +304,27 @@ async function storeFriends({ dispatch, queryFulfilled }: Lifecycle<FriendsView>
   if (result) dispatch(api.util.upsertQueryData('getFriends', undefined, result.data))
 }
 
+function keepCompanion(dispatch: Lifecycle<unknown>['dispatch'], companion: CompanionView) {
+  dispatch(api.util.upsertQueryData('getCompanion', companion.creature.id, companion))
+  dispatch(api.util.upsertQueryData('getCreature', companion.creature.id, companion.creature))
+}
+async function storeCompanion({ dispatch, queryFulfilled }: Lifecycle<CompanionView>) {
+  const result = await Promise.resolve(queryFulfilled).catch(() => null)
+  if (result) keepCompanion(dispatch, result.data)
+}
+async function storeCare({ dispatch, queryFulfilled }: Lifecycle<CareResult>) {
+  const result = await Promise.resolve(queryFulfilled).catch(() => null)
+  if (result) keepCompanion(dispatch, result.data.companion)
+}
+async function storeCove({ dispatch, queryFulfilled }: Lifecycle<CoveView>) {
+  const result = await Promise.resolve(queryFulfilled).catch(() => null)
+  if (result) dispatch(api.util.upsertQueryData('getCove', undefined, result.data))
+}
+async function storeSearch({ dispatch, queryFulfilled }: Lifecycle<SearchResult>) {
+  const result = await Promise.resolve(queryFulfilled).catch(() => null)
+  if (result) dispatch(api.util.upsertQueryData('getCove', undefined, result.data.cove))
+}
+
 async function startSession({ dispatch, queryFulfilled }: Lifecycle<AuthResponse>) {
   try {
     const { data } = await queryFulfilled
@@ -286,6 +349,8 @@ export const {
   useGetPlayerQuery, useSaveLoadoutMutation, useGetStarterQuery, useChooseStarterMutation,
   useGetGachaQuery, useGetOddsQuery, useDrawMutation, useThrowCharmMutation,
   useGetRosterQuery, useGetCreatureQuery, useGetTeamQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
+  useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
+  useGetGuideQuery, useLookAtLandmarkMutation, useGetCoveQuery, useSearchSpotMutation, useSwapTreatsMutation,
   useGetActiveBattleQuery, useStartBattleMutation, useBattleActionMutation, useForfeitBattleMutation,
   useGetAdventureQuery, useStartExpeditionMutation, useMoveExpeditionMutation, useChooseOptionMutation, useLeaveExpeditionMutation,
   useGetJournalQuery, useClaimGoalMutation, useSetTitleMutation, useGetAlmanacQuery, useGetAlmanacPageQuery, useClaimMilestoneMutation,

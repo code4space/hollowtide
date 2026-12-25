@@ -1,4 +1,5 @@
 import type { BattleEvent, BattleMode, BattleRewards, BattleView, UnitView } from '@hollowtide/contracts';
+import { natureOf } from '../content/companions.js';
 import { CONDITIONS } from '../content/conditions.js';
 import { defenceProfile } from '../content/elements.js';
 import { FINISHERS, ITEMS, PASSIVES } from '../content/skills.js';
@@ -29,7 +30,7 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const { action, danger } = unit.intent ?? {};
   return {
     id: unit.id, side: relative(unit.side, viewer), boss: unit.id === state.boss?.lead, name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
-    sprite: spriteOf(getSpecies(unit.speciesId)), hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
+    sprite: spriteOf(getSpecies(unit.speciesId)), nature: natureOf(getSpecies(unit.speciesId)), look: unit.look ?? null, rank: unit.rank ?? 0, hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
     broken: unit.broken, stats: { atk: unit.atk, def: unit.def, spd: unit.spd }, ...defenceProfile(unit.elements),
     status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },
     conditions: unit.conditions.map(({ id, turns, amount }) => {

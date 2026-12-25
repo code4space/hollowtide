@@ -36,7 +36,7 @@ describe('pickCall', () => {
   })
 
   it('remembers where the crew went ashore', () => {
-    const expedition = { id: 'e', islandId: 'kiln', nodeId: 'Landing', moves: [], choices: [], inBattle: false, team: [], wind: null, blocked: [], gauge: null }
+    const expedition = { id: 'e', islandId: 'kiln', nodeId: 'Landing', moves: [], choices: [], inBattle: false, team: [], wind: null, blocked: [], gauge: null, knack: null }
     expect(pickCall({ player, adventure: { ...adventure, expedition } })).toMatchObject({ title: 'Kiln Row', text: 'Waiting at Landing', action: 'Carry on' })
   })
 

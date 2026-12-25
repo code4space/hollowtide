@@ -1,5 +1,5 @@
 import type { ConditionId, Element, ItemId, Keepsake, NodeKind, ReactionId, Resource, Role, StatusKind, UnitView, WeatherId } from '@hollowtide/contracts'
-import { CHARMS, isKeepsake } from './game'
+import { CHARMS, isKeepsake, isTreat } from './game'
 
 // Every picture is built by art/ into public/
 const file = (path: string) => `/${path}.png`
@@ -13,6 +13,7 @@ export const spireArt = (name: string) => file(`spire/${name}`)
 
 function folderOf(resource: Resource) {
   if (isKeepsake(resource)) return 'keepsake'
+  if (isTreat(resource)) return 'treat'
   return CHARMS.some((charm) => charm === resource) ? 'charm' : 'resource'
 }
 export const resourceIcon = (resource: Resource) => file(`icons/${folderOf(resource)}/${resource}`)
