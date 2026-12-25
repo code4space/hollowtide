@@ -410,9 +410,9 @@ const crowd: Caller[] = [
 ]
 const doll = paint('#fff2b8', { glow: true })
 const dollLow = paint('#c9a88a')
-// Where they lean in to hear the end of it
+// Leaning in to hear the end
 const HUDDLE: V3[] = [[0.02, 1.86, 0.62], [0.27, 1.94, 0.42], [-0.26, 1.9, 0.44], [0.16, 2.12, 0.18], [-0.14, 2.14, 0.2], [0.42, 1.84, 0.16], [-0.42, 1.82, 0.18]]
-// The yellow one and the pink one step aside
+// Two of them step aside
 const MAKES_ROOM: Record<number, number> = { 0: 0.22, 2: -0.12 }
 // There was always a gap here
 const NEWCOMER: V3 = [-0.24, 2.6, 0.5]

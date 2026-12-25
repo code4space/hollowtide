@@ -25,12 +25,12 @@ export const toward = (home: V3, ...goals: Goal<V3>[]): V3 =>
   goals.reduce<V3>((spot, [strength, goal]) => [0, 1, 2].map((i) => spot[i]! + (goal[i]! - home[i]!) * strength) as V3, home)
 export const along = (home: V3[], ...goals: Goal<V3[]>[]): V3[] =>
   home.map((point, i) => toward(point, ...goals.map(([strength, path]): Goal<V3> => [strength, path[i]!])))
-export const tilted = (k: Rig, [x, y, z]: V3, rot: V3, build: () => void) => k.at({ pos: [x, y, z], rot }, () => k.at({ pos: [-x, -y, -z] }, build))
+const tilted = (k: Rig, [x, y, z]: V3, rot: V3, build: () => void) => k.at({ pos: [x, y, z], rot }, () => k.at({ pos: [-x, -y, -z] }, build))
 const slant = (degrees: number) => Math.sin((degrees / 360) * TAU)
-// Tilts a head about its neck. Exact when nothing tilts
+// Exact when nothing tilts
 export const bowed = (k: Rig, neck: number, rot: V3, sink: number, build: () => void) =>
   k.at({ pos: [neck * slant(rot[2]), neck * slant(rot[0] / 2) ** 2 * 2 - sink, -neck * slant(rot[0])], rot }, build)
-// Half way and at the height of its own move
+// Half way, then the height
 export const beats = (p: Pose) => [p.special === 0.5 ? 1 : 0, p.special === 1 ? 1 : 0] as const
 // Swing and lift of one foot
 export const stride = (p: Pose, delay: number) => {
@@ -47,7 +47,7 @@ function kitNod(self: Creature, p: Pose): M34 {
   enliven(rig, self, p, unbuilt)
   return multiply(rig.prims[0]!.matrix, invert(before))
 }
-// Cancels the kit nod, for bodies that bow in their own way
+// Undoes the nod for bodies that bow themselves
 export const ownBow = (self: Creature): Creature => ({
   ...self,
   build(k, p) {
@@ -55,7 +55,7 @@ export const ownBow = (self: Creature): Creature => ({
     if (!p.sleep && !p.eat && !p.sad && !p.joy) return
     const still = { ...p, walk: 0 }
     const undo = invert(kitNod(self, still))
-    // The kit bends all that is worn, but only part of the rest
+    // The kit bends everything worn
     const dressed = k.prims.some((prim) => prim.worn)
     const worn = !dressed
     const [prims, eyes, marks] = [
@@ -753,7 +753,7 @@ const guestHood = paint('#6d5cb8')
 const guestHem = paint('#c9b9f2')
 const guestFace = paint('#f1e6f8')
 const guestWing = paint('#8d7ccc', {}, ([x, y]) => (Math.hypot(x - 0.3, y + 0.05) < 0.1 ? mote : null))
-// The Mopewing it once put back, a little damp
+// The Mopewing, a little damp
 const guest = (k: Rig, pos: V3, flutter: number) => k.at({ pos, rot: [0, 14, 0], scale: 1.05 }, () => {
   k.both(() => k.plate([[0, 0.06], [0.36, 0.26], [0.52, 0.04], [0.38, -0.2], [0.08, -0.1]], 0.04, guestWing, { pos: [0.1, 0.16, -0.08], rot: [0, 18, flutter], round: 0.03 }))
   k.ball([0, 0.1, 0], [0.16, 0.16, 0.15], guestHem)

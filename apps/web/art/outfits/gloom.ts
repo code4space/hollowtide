@@ -10,7 +10,7 @@ const scarfEnd = (k: Rig, length: number) => {
   for (const x of [-0.17, -0.06, 0.06, 0.17]) k.limb([x, -length, 0], [x * 1.15, -length - 0.18, 0], 0.045, 0.03, woolPale)
 }
 const knitted = paint('#9aa0ad', { grain: 0.22 }, ([, y]) => (Math.floor(y * 5 + 20) % 3 === 0 ? woolDark : Math.floor(y * 5 + 20) % 3 === 1 ? null : woolPale))
-// Four times round, and still an end left over
+// Four times round, with an end left over
 const longScarf = (k: Rig, p: Pose) => {
   for (const [y, radius, x, z, yarn] of LOOPS) k.ring([0, y, 0.02], radius, 0.13, yarn, [x, 0, z])
   k.at({ pos: [-0.36, -1.08, 0.94], rot: [-12 - p.sleep * 62 - p.rest * 40 - p.sad * 30 + wave(p, 3), -18, -5 + wave(p, 4, 0.2)] }, () => scarfEnd(k, 0.88 - (p.sleep + p.sad) * 0.2 - p.strike * 0.12))

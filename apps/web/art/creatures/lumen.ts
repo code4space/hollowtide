@@ -30,15 +30,15 @@ export const icicle = (k: Rig, [x, y, z]: V3, length: number) => k.cone([x, y, z
 export const snowCap = (k: Rig, pos: V3, reach: V3) => k.ball(pos, reach, snowdrift)
 
 // Claw that points along z and opens like a beak
-export function pincer(k: Rig, open: number, skin: Material, tip: Material) {
+function pincer(k: Rig, open: number, skin: Material, tip: Material) {
   k.ball([0, 0, 0.08], [0.27, 0.32, 0.32], skin)
   k.at({ pos: [0, 0.08, 0.22], rot: [-open, 0, 0] }, () => k.tube([[0, 0.1, 0], [0, 0.18, 0.24], [0, 0.06, 0.5]], 0.19, 0.05, tip))
   k.at({ pos: [0, -0.12, 0.22], rot: [open * 0.6, 0, 0] }, () => k.tube([[0, -0.04, 0], [0, -0.08, 0.22], [0, 0.04, 0.42]], 0.14, 0.045, tip))
 }
-// Keeps a joint with the claw that has moved
+// Keeps a joint with its claw
 export const follow = ([x, y, z]: V3, home: V3, now: V3): V3 => [x + (now[0] - home[0]), y + (now[1] - home[1]), z + (now[2] - home[2])]
-// Bites get smaller, the ribbon does not get longer
-export const kelpSnack = (k: Rig, pos: V3, left: number) => k.at({ pos }, () => {
+// Shorter with every bite
+const kelpSnack = (k: Rig, pos: V3, left: number) => k.at({ pos }, () => {
   k.plate(smooth([[-0.09, -0.1], [0.09, -0.1], [0.13, 0.14], [0.06, 0.3 * left + 0.1], [0.12, 0.5 * left], [-0.04, 0.6 * left], [-0.1, 0.32 * left], [-0.05, 0.14]]), 0.05, kelp, { rot: [0, 10, -14] })
 })
 
@@ -196,7 +196,7 @@ const beam = paint('#fffbe0', { glow: true })
 const paleBeam = paint('#ffe48a', { glow: true })
 const frostBeam = paint('#ff9d90', { glow: true })
 
-// Too small for the winter, and up far too late
+// Too small for the winter
 const lodger = (k: Rig, pos: V3, turn: number, p: Pose) => k.at({ pos, rot: [0, turn, wave(p, 6, turn / 100)], scale: 0.3 }, () => {
   k.box([0, 0.1, 0], [0.5, 0.1, 0.5], 0.06, brass)
   k.box([0, 0.6, 0], [0.42, 0.42, 0.42], 0.08, k.skin ? frosted : flame)
@@ -318,7 +318,7 @@ const clearGlass = paint('#dff5ff', { gloss: 0.95 }, ([x, y]) => (Math.abs(x + y
 const glint = paint('#ffffff', { glow: true })
 const glassEdge = paint('#a8d4ec', { gloss: 0.5 })
 const moves = (p: Pose) => p.walk + p.wind + p.strike + p.cast + p.joy + (p.special === 1 ? 1 : 0) > 0.3
-// Violet, until it moves. At rest a little green runs along it
+// Violet until it moves, with a green gleam
 const shifting = (p: Pose, at: number, belly = -0.35): Material => {
   const [body, under] = moves(p) ? [namelessGreen, paleGreen] : [nameless, paleViolet]
   const gleam = (((p.t - at) % 1) + 1) % 1 < 0.17 && !p.sleep
@@ -327,7 +327,7 @@ const shifting = (p: Pose, at: number, belly = -0.35): Material => {
 
 const shard = paint('#cfeeff', { gloss: 0.9 }, ([x, y]) => (Math.abs(x - y * 0.4) < 0.045 ? glint : null))
 const SHARD: V2[] = [[-0.16, -0.18], [0.08, -0.24], [0.2, 0.02], [0.1, 0.26], [-0.12, 0.16]]
-// One particular piece. It checks if you kept it
+// It checks if you kept it
 const pieceOfGlass = (k: Rig, pos: V3, turn: number) => k.at({ pos, rot: [0, -14, turn], scale: 1.15 }, () => k.plate(SHARD, 0.07, shard, { round: 0.02 }))
 const smallRainbow = (k: Rig, [x, y, z]: V3) => {
   for (const [i, color] of spectrum.entries()) {
