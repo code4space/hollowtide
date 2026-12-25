@@ -34,6 +34,8 @@ export function SearchPlate({ draws, waiting, small = false, onPress }: Props) {
   )
 }
 
+const whole = (chance: number) => `${Math.round(chance)}%`
+
 interface LureProps { lure: LureView; index: number; stock: number; onPress: () => void }
 
 // Bait that calls instead of a search
@@ -50,7 +52,7 @@ export function LurePlate({ lure: { charm, cost, text, shift }, index, stock, on
       <span className="lure-words">
         <strong>{cost} {name}</strong>
         <span className="lure-text">{text}</span>
-        {change && <span className="lure-shift">{change}</span>}
+        {shift && <span className="lure-shift">{whole(shift.from)} → {whole(shift.to)}</span>}
         {short && <span className="lure-stock">You have {stock}</span>}
       </span>
       <KeyHint name={String(index + 1)} />
