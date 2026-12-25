@@ -7,6 +7,11 @@ import { ease, luck, mix, range, span, type Kit, type Layer } from '../kit'
 const TURN = Math.PI * 2
 // Not over the edge of the stage
 export const inside = (s: Kit, x: number, half: number) => (s.width < half * 2 ? s.width / 2 : Math.max(half, Math.min(s.width - half, x)))
+// Beside the caster, never behind it. Room is half of what is put there
+export const clearOf = ({ me, ahead }: Kit, x: number, room: number) => {
+  const edge = me.x + ahead * (me.w / 2 + room)
+  return ahead > 0 ? Math.max(x, edge) : Math.min(x, edge)
+}
 export interface Light extends Point { radius: number }
 
 // Covers everybody. Light cuts soft holes into it

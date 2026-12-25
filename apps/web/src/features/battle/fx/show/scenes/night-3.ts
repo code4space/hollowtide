@@ -5,7 +5,7 @@ import type { Brush } from '../brush'
 import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { cracks, lightning, shock, sky, smoke, starfield } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
-import { halfHoop } from './night-pieces'
+import { clearOf, halfHoop } from './night-pieces'
 
 const TURN = Math.PI * 2
 const PAPER = ['#f2664f', '#ffcf5a', '#3f6fd0', '#6fd9c0', '#fff3dc', '#ff8ab0'] as const
@@ -32,8 +32,12 @@ const beesOf = (s: Kit, count: number): Bee[] => range(count).map((i) => ({
   on: 0.1 + 0.82 * Math.sqrt(i / count),
   seed: i,
 }))
-// Over the shoulder of the team, so that no face is behind it
-const swarmHome = (s: Kit) => ({ x: s.teamMid.x + s.ahead * s.teamMid.w * 0.24, y: s.cast.wide ? 30 : s.teamMid.top - 14 })
+// Where no face and no plate is. Plates of the far side hang above it
+const swarmHome = ({ cast, teamMid, ahead, width }: Kit) => {
+  const over = teamMid.x + ahead * teamMid.w * 0.24
+  if (cast.wide) return { x: ahead > 0 ? over : width / 2 - 46, y: 32 }
+  return { x: over, y: ahead > 0 ? teamMid.top - 14 : teamMid.feet + 8 }
+}
 
 // Where a bee is on its way, and whether it is on the near side
 function flight(s: Kit, { home, seed }: Bee, t: number) {
@@ -265,7 +269,7 @@ export const SPARK: Record<string, UltimateScene> = {
   }),
 }
 
-const drumAt = (s: Kit) => (s.cast.wide ? { x: s.width / 2, y: s.teamMid.feet - 6, feet: s.teamMid.feet - 6 } : { x: s.width / 2, y: 0, feet: mix(s.teamMid.top, s.foeMid.feet, 0.5) + 30 })
+const drumAt = (s: Kit) => (s.cast.wide ? { x: clearOf(s, s.width / 2, 18), y: s.teamMid.feet - 6, feet: s.teamMid.feet - 6 } : { x: s.width / 2, y: 0, feet: mix(s.teamMid.top, s.foeMid.feet, 0.5) + 30 })
 const shellsOf = (s: Kit) => range(4).map((i) => ({ x: s.foeMid.x + (i - 1.5) * Math.max(38, s.foeMid.w * 0.27), y: Math.max(24, s.foeMid.top - 2) + (i % 2) * 20 }))
 
 function domeOfLight(b: Brush, { x, y }: Point, reach: number, alpha: number) {

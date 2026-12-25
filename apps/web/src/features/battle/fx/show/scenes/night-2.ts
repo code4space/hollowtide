@@ -5,7 +5,7 @@ import type { Body } from '../cast'
 import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { shine, shock, sky } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
-import { arch, blob, darkness, inside } from './night-pieces'
+import { arch, blob, clearOf, darkness, inside } from './night-pieces'
 
 const TURN = Math.PI * 2
 const LAMPS = ['#ff8ab0', '#ffe27a', '#7fd8ff', '#c3a8ff', '#ffab6a'] as const
@@ -71,7 +71,7 @@ function needle(b: Brush, from: { x: number; y: number }, turn: number, long: nu
 function hung(s: Kit) {
   const { teamMid, foeMid, ahead } = s
   if (!s.cast.wide) return { x: s.width / 2, y: mix(foeMid.feet, teamMid.top, 0.5) }
-  return { x: mix(teamMid.x + (ahead * teamMid.w) / 2, foeMid.x - (ahead * foeMid.w) / 2, 0.5), y: Math.max(66, teamMid.top + 14) }
+  return { x: clearOf(s, mix(teamMid.x + (ahead * teamMid.w) / 2, foeMid.x - (ahead * foeMid.w) / 2, 0.5), 20), y: Math.max(66, teamMid.top + 14) }
 }
 // Turns of the long hand, with a changed mind in between
 const forward = (t: number) => Math.floor(span(t, 0.3, 0.72) * 5) / 12
@@ -186,7 +186,7 @@ export const LIGHT: Record<string, UltimateScene> = {
       const last = count >= 7
       const [from, to] = s.ahead > 0 ? [0, 1] : [1, 0]
       s.paint(0, 0.2, (b, k) => arch(b, foot, 100 - band * 8, 8, color, { from: Math.min(from, mix(from, to, ease.out(k))), to: Math.max(from, mix(from, to, ease.out(k))) }), 'back', true)
-      s.burst(0, at, rose('star', 3 + count, { count: 14 + count * 4, radius: 34 + count * 5 }), [color, '#ffffff'])
+      s.burst(0, at, rose('star', 3 + count, { count: 10 + count * 2, radius: 46 + count * 5 }), [color, '#ffffff'])
       s.shake(0, last ? 'big' : 'small')
       if (!last) return
       s.paint(0.2, 0.5, (b, k) => RAINBOW.forEach((one, i) => arch(b, foot, 100 - i * 8, 8, Math.floor(k * 9) % 2 ? one : '#ffffff', { alpha: 0.9 * (1 - k) })), 'back')

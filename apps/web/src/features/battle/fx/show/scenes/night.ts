@@ -58,7 +58,7 @@ export const DARK: Record<string, UltimateScene> = {
       const blink = (k: number) => Math.min(ease.out(span(k, 0, 0.3)), 1 - span(k, 0.82, 1))
       s.paint(0, 0.06, (b, k) => eyes(b, { x: me.x, y: me.top + 22 }, 9, { open: 1 - k }))
       s.paint(0.09, 0.12, (b, k) => eyes(b, halfway, 20, { open: blink(k) }))
-      s.paint(0.23, 0.22, (b, k) => eyes(b, { x: inside(s, target.x, 70), y: s.height * 0.42 }, 56 + k * 8, { open: ease.out(span(k, 0, 0.24)) * (1 - span(k, 0.9, 1) * 0.5) }))
+      s.paint(0.23, 0.22, (b, k) => eyes(b, { x: inside(s, target.x, 92), y: s.height * 0.42 }, 56 + k * 8, { open: ease.out(span(k, 0, 0.24)) * (1 - span(k, 0.9, 1) * 0.5) }))
       const rise = s.ahead * s.height * 0.34
       const line = (at: number) => target.y - ((at - target.x) / s.width) * rise * 2
       tornOpen(s, 0.46, s.ahead > 0 ? { x: 0, y: line(0) } : { x: s.width, y: line(s.width) }, s.ahead > 0 ? { x: s.width, y: line(s.width) } : { x: 0, y: line(0) })
@@ -122,7 +122,9 @@ export const DARK: Record<string, UltimateScene> = {
   bottomless: scene({
     rise: 1100, strike: 760, move: 'hiccup', dark: 0.6, shots: { rise: { on: 'all', zoom: 1.03 }, strike: { on: 'all', zoom: 1.03 } },
     onRise: (s) => {
-      const hole = { x: s.cast.wide ? mix(s.me.x, s.width / 2, 0.7) : s.width / 2, y: 40 }
+      // Never hidden by the swelling eater
+      const aside = Math.max(100, Math.abs(s.width / 2 - s.me.x) * 0.7)
+      const hole = { x: s.cast.wide ? s.me.x + s.ahead * aside : s.width / 2, y: 40 }
       const throat = { x: s.me.x, y: s.me.top + 6 }
       const place = (t: number) => between(hole, throat, ease.in(span(t, 0.84, 1.08)))
       const wide = (t: number) => ease.back(span(t, 0, 0.3)) * (1 - ease.in(span(t, 0.84, 1.08))) * 74
@@ -158,16 +160,18 @@ export const DARK: Record<string, UltimateScene> = {
       s.shake(0.1)
       // Everybody's colours come back, head over heels
       const everybody = [...s.foes, ...s.team.filter(({ id }) => id !== s.me.id)]
+      // Whoever stands high has little sky above
+      const room = Math.min(1, mouth.y / 70)
       range(9).forEach((i) => {
         const foe = s.foes[i % s.foes.length]!
         const land = { x: foe.x + (luck(i + 2) - 0.5) * 30, y: foe.feet - 6 }
         s.echo(0.32 + i * 0.03, 0.36, (k) => ({
-          ...between(mouth, land, k, 30 + luck(i) * 34), turn: s.ahead * (k * 1.1 + luck(i + 7)), size: 1, wide: 0.45 + k * 0.5, tall: 0.45 + k * 0.5, alpha: 0.9 * (1 - span(k, 0.86, 1)),
+          ...between(mouth, land, k, (30 + luck(i) * 34) * room), turn: s.ahead * (k * 1.1 + luck(i + 7)), size: 1, wide: 0.45 + k * 0.5, tall: 0.45 + k * 0.5, alpha: 0.9 * (1 - span(k, 0.86, 1)),
         }), { of: everybody[i % everybody.length], frame: F.hurt, tint: SCRAPS[i % SCRAPS.length] })
       })
       range(90).forEach((i) => s.paint(0.32 + luck(i) * 0.26, 0.36, (b, k) => {
         const foe = s.foes[i % s.foes.length]!
-        const spot = between(mouth, { x: foe.x + (luck(i + 5) - 0.5) * 66, y: foe.feet - luck(i + 8) * 50 }, ease.both(k), 26 + luck(i + 2) * 54)
+        const spot = between(mouth, { x: foe.x + (luck(i + 5) - 0.5) * 66, y: foe.feet - luck(i + 8) * 50 }, ease.both(k), (26 + luck(i + 2) * 54) * room)
         const size = 2 + (i % 4)
         b.rect(spot.x, spot.y, size, size, SCRAPS[i % SCRAPS.length]!)
       }))

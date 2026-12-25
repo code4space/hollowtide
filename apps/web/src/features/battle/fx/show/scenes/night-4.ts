@@ -23,7 +23,7 @@ export const HUNT: Record<string, UltimateScene> = {
       const { target } = s
       s.paint(0, 0.56, (b, k, t) => lureLight(s, b, t + 1.08, 1 - span(k, 0.74, 1), 1 + span(k, 0, 0.3) * 0.5))
       const bite = (t: number) => (t < 0.24 ? ease.in(span(t, 0.05, 0.24)) : 1 - ease.in(span(t, 0.38, 0.6)))
-      const x = inside(s, target.x, 128)
+      const x = inside(s, target.x, 84)
       s.paint(0, 0.62, (b, _, t) => {
         const shut = bite(t)
         const jolt = t > 0.24 && t < 0.32 ? Math.sin(t * 160) * 2 : 0
