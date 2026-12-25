@@ -122,6 +122,7 @@
 @media (min-width: 1000px) {
   .cutin-face { width: 192px; height: 192px; }
   .cutin strong { font-size: 4.25rem; white-space: nowrap; }
+  .cutin strong[data-long] { font-size: 3.5rem; }
   .cutin ul { font-size: var(--text-md); }
 }
 

@@ -1,10 +1,15 @@
 import type { UnitView } from '@hollowtide/contracts'
 import { factIcon } from '../../../lib/art'
 import { CreatureImage } from '../../../ui/CreatureImage'
+import { partsOf } from '../../../ui/factParts'
 
 const SHOWN = 4
+const LONG_NAME = 20
 // Details are in the ability sheet
-const inShort = (text: string) => text.split(': ')[0]!
+function inShort(text: string) {
+  const { head, reach } = partsOf(text)
+  return head + reach
+}
 
 // Whose moment it is, and what is about to happen
 export function CutIn({ unit, name }: { unit: UnitView; name: string }) {
@@ -17,7 +22,7 @@ export function CutIn({ unit, name }: { unit: UnitView; name: string }) {
         </span>
         <div className="cutin-words">
           <small>{unit.name}</small>
-          <strong>{name}</strong>
+          <strong data-long={name.length > LONG_NAME || undefined}>{name}</strong>
           {facts.length > 0 && (
             <ul>
               {facts.map(({ icon, text }) => (

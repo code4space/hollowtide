@@ -14,6 +14,7 @@ const lines = () => screen.getAllByRole('listitem').map(({ textContent }) => tex
 describe('facts', () => {
   it('splits a name from its reach and its meaning', () => {
     expect(partsOf(FACTS[1]!.text)).toEqual({ head: 'Marked', reach: ', target, 2 turns', note: ': Takes 25% more damage from hits' })
+    expect(partsOf('If nobody has fallen: Attack Up, whole team, 2 turns: Attack is 35% higher')).toEqual({ head: 'If nobody has fallen: Attack Up', reach: ', whole team, 2 turns', note: ': Attack is 35% higher' })
     expect(partsOf('Next hit: 85% harder')).toEqual({ head: 'Next hit: 85% harder', reach: '', note: '' })
     expect(partsOf('50% chance of shock, every foe')).toEqual({ head: '50% chance of shock', reach: ', every foe', note: '' })
   })
