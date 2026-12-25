@@ -102,11 +102,14 @@ describe('fights', () => {
     const first: AdventureStep = (await move('landing')).body;
     const { battle } = first.battle!;
     const member = battle.units.find((unit) => unit.id === 'a1')!;
-    await game.rig(battle.id, (u) => { if (u.id === 'a1') { u.hp = Math.round(u.maxHp * 0.5); u.items = u.items.slice(1); } });
-    await win(p, first);
+    await game.rig(battle.id, (u) => { if (u.id === 'a1') { u.hp = Math.round(u.maxHp * 0.3); u.items = u.items.slice(1); } });
+    const end = await win(p, first);
+    const left = end.battle.units.find((unit) => unit.id === 'a1')!;
     const after = (await look(p)).expedition!;
     const hurt = after.team.find((m) => m.creatureId === ally.id)!;
-    expect(hurt.health).toBeLessThan(60);
+    // Critical hits may heal it on the way
+    expect(hurt.health).toBeLessThan(100);
+    expect(hurt.health / 100).toBeCloseTo(left.hp / left.maxHp, 1);
     expect(hurt.items.map((item) => item.id)).toEqual(member.items.slice(1).map((item) => item.id));
     expect(after.moves).toEqual(['tidepools', 'wreck']);
 

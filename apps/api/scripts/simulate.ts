@@ -13,9 +13,9 @@ import { creatureStats, powerRating } from '../src/engine/stats.js';
 import type { BattleState, UnitSetup } from '../src/engine/types.js';
 import { attackOnly, sensible, type Policy } from './policies.js';
 
-// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island]
+// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island] [place]
 // npm run sim -- [lines|forms|abilities|leanings|synergy|company] [runs] lives in simulate-kits.ts
-const [scope = 'arena', runs = '600', only] = process.argv.slice(2);
+const [scope = 'arena', runs = '600', only, place] = process.argv.slice(2);
 const RUNS = Number(runs);
 
 const POLICIES = [['attack only', attackOnly], ['sensible', sensible]] as const;
@@ -133,7 +133,7 @@ function fightNode(seed: number, { id }: Island, { fight }: IslandNode, offset: 
 function islands() {
   for (const island of ISLANDS.filter(({ id }) => !only || id === only)) {
     console.log(`\n${island.name}`);
-    for (const node of island.nodes.filter(({ fight }) => fight)) {
+    for (const node of island.nodes.filter(({ id, fight }) => fight && (!place || id === place))) {
       const cells = POLICIES.flatMap(([, policy]) => [-1, 1].map((offset) => String(repeat((seed) => fightNode(seed, island, node, offset, policy)))));
       console.log(`  ${node.id.padEnd(12)} L${String(node.fight!.level).padEnd(3)} attack -1/+1: ${cells[0]!.padEnd(10)} ${cells[1]!.padEnd(12)} sensible -1/+1: ${cells[2]!.padEnd(10)} ${cells[3]}`);
     }
