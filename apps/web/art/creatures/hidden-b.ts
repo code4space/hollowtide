@@ -1,5 +1,6 @@
 import type { V2, V3 } from '../kit/math.ts'
 import { paint, smooth, wave, type Creature, type Material, type Pose, type Rig } from '../kit/rig.ts'
+import { beats, lids, ownBow, stallLantern, stride, toward } from './venom.ts'
 
 const phaseOf = (p: Pose, delay: number) => (p.t + delay) % 1
 
@@ -246,8 +247,35 @@ const flag = (length: number, tall: number, phase: number): V2[] => {
   return [...line.map(([x, y]): V2 => [x, y + tall]), [length * 0.72, line[4]![1] + tall * 0.5], ...line.reverse().map(([x, y]): V2 => [x, y])]
 }
 
+const spray = paint('#dff6ff', { glow: true })
+const lodgerEye = (k: Rig, x: number, y: number, z: number) => k.eye([x, y, z], [0.56, 0.1, 0.83], [0.07, 0.1], { style: 'round', iris: '#33205c' })
+// Up in the air, and used to it
+const tossedLodger = (k: Rig, pos: V3) => k.at({ pos, rot: [0, 20, -16] }, () => {
+  k.ball([0, 0, 0], [0.22, 0.17, 0.19], fist)
+  k.both(() => {
+    k.tube([[0.18, 0.04, 0.04], [0.34, 0.12, 0.06], [0.36, 0.26, 0.06]], 0.05, 0.05, fist)
+    k.ball([0.37, 0.34, 0.06], [0.1, 0.12, 0.08], fist)
+    for (const drop of [-0.04, -0.12]) k.limb([0.16, drop, 0.02], [0.34, drop - 0.12, 0.04], 0.035, 0.025, fist)
+    k.ball([0.08, 0.18, 0.12], 0.07, fist)
+  })
+  lodgerEye(k, -0.07, 0.2, 0.2)
+  lodgerEye(k, 0.11, 0.2, 0.18)
+})
+const AWNING: V2[] = [[-0.5, 0], [0.5, 0], [0.62, -0.42], [0.46, -0.5], [0.31, -0.42], [0.155, -0.5], [0, -0.42], [-0.155, -0.5], [-0.31, -0.42], [-0.46, -0.5], [-0.62, -0.42]]
+const awningCloth = paint('#ff9430', {}, ([x]) => (Math.floor(x * 5 + 20) % 2 ? stallStripe : null))
+const stallStripe = paint('#fff0d6')
+// Open late, on every side
+const nightStall = (k: Rig, p: Pose) => {
+  k.at({ pos: [0.28, 0.72, 0.62], rot: [-52, 16, 0], scale: 0.86 }, () => k.plate(AWNING, 0.06, awningCloth, { round: 0.02 }))
+  k.at({ pos: [0.04, 0.86, -0.72], rot: [-52, 180, 0], scale: 0.9 }, () => k.plate(AWNING, 0.06, awningCloth, { round: 0.02 }))
+  const strand: V3[] = [[-0.36, 1.34, 0.14], [-0.02, 1.16, 0.42], [0.36, 1.12, 0.42], [0.72, 1.16, 0.26], [0.96, 1.0, -0.04]]
+  k.tube(strand, 0.022, 0.022, night)
+  strand.slice(1, 4).forEach((pos, i) => stallLantern(k, pos, 0.56, wave(p, 7, i * 0.21)))
+}
+
 const reefFort = (k: Rig, p: Pose) => {
-  const window = (i: number) => (p.wind || p.hurt ? dark : p.cast || p.strike ? lit : (Math.round(p.t * 6) + i) % 5 === 0 ? litDeep : lit)
+  const [warning, sneeze] = beats(p)
+  const window = (i: number) => (p.sleep ? (i % 4 === 1 ? litDeep : dark) : p.wind || p.hurt || p.sad || warning ? dark : p.cast || p.strike ? lit : (Math.round(p.t * 6) + i) % 5 === 0 ? litDeep : lit)
   k.box([0, 0.12, 0], [0.92, 0.26, 0.86], 0.22, reef, [0, 12, 0])
   k.box([0.1, 0.24, 0.3], [0.66, 0.24, 0.56], 0.18, reef, [0, -16, 3])
   const tower = (x: number, z: number, radius: number, base: number, top: number, teeth: number) => {
@@ -261,9 +289,13 @@ const reefFort = (k: Rig, p: Pose) => {
     k.limb([x, 0.1, z], [x * 1.08 + sway, tall, z], radius * 0.85, radius, sponge)
     k.ring([x * 1.08 + sway, tall + radius * 0.75, z], radius * 0.72, 0.045, sponge)
     k.ball([x * 1.08 + sway, tall + radius * 0.86, z], [radius * 0.62, 0.04 + p.cast * 0.12, radius * 0.62], window(3))
+    if (sneeze) {
+      k.limb([x * 1.08, tall + radius, z], [x * 1.3, tall + 0.46, z + 0.06], radius * 0.5, radius * 0.95, spray)
+      ring(4, (angle) => k.ball([x * 1.36 + Math.sin(angle) * 0.2, tall + 0.62 + (angle % 7) * 0.03, z + 0.06 + Math.cos(angle) * 0.2], 0.06, spray), x * 200)
+    }
   }
   tower(0.62, 0.02, 0.28, 0.3, 0.84, 6)
-  k.at({ pos: [0, 1.46, -0.18], rot: [6, 30, 10 + wave(p, 1.5)] }, () => {
+  k.at({ pos: [0, 1.46 + sneeze * 0.12, -0.18], rot: [6, 30, 10 + wave(p, 1.5) + p.joy * wave(p, 14) - sneeze * 34 + p.sad * 8] }, () => {
     k.ring([0, -0.06, 0], 0.32, 0.06, bellBrass)
     k.limb([0, 0, 0], [0, 0.3, 0], 0.31, 0.2, bellBrass)
     k.ball([0, 0.54, 0], 0.08, sun)
@@ -278,9 +310,10 @@ const reefFort = (k: Rig, p: Pose) => {
     k.box([0, 0.02, -0.02], [0.2, 0.3, 0.04], 0.03, night)
     for (const x of [-0.08, 0.1]) k.eye([x, 0.02, 0.05], [0, 0, 1], [0.055, 0.075], { style: 'glow', iris: '#ffb52e', white: '#ffe98a' })
   })
-  const peek = Math.max(0, wave(p, 1, 0.08)) * (1 - p.hurt)
-  k.ball([0.62, 0.92 + peek * 0.48, 0.06], [0.18, 0.16, 0.18], fist)
-  if (peek > 0.5) for (const x of [0.65, 0.79]) k.eye([x, 1.0 + peek * 0.46, 0.24 - (x - 0.65) * 0.65], [0.56, 0.1, 0.83], [0.05, 0.07], { style: 'dot' })
+  const peek = Math.max(0, wave(p, 1, 0.08)) * (1 - p.hurt) * (1 - p.sleep) * (1 - p.sad) * (1 - warning)
+  if (sneeze) tossedLodger(k, [1.02, 1.6, -0.04])
+  else k.ball([0.62, 0.92 + peek * 0.48, 0.06], [0.18, 0.16, 0.18], fist)
+  if (peek > 0.5 && !sneeze) for (const x of [0.65, 0.79]) k.eye([x, 1.0 + peek * 0.46, 0.24 - (x - 0.65) * 0.65], [0.56, 0.1, 0.83], [0.05, 0.07], { style: 'dot' })
   const branch = (x: number, y: number, z: number, lean: number, size: number) => k.at({ pos: [x, y, z], rot: [0, 0, lean], scale: size }, () => {
     k.tube([[0, 0, 0], [0.02, 0.3, 0], [-0.1, 0.62, 0.03]], 0.09, 0.05, coral)
     k.tube([[0.02, 0.26, 0], [0.2, 0.42, 0.04], [0.22, 0.62, 0]], 0.07, 0.045, coral)
@@ -295,45 +328,66 @@ const reefFort = (k: Rig, p: Pose) => {
   }
   banner(-0.78, 1.16, 0.0, 0.5, sun, 0.76, 0)
   banner(0.6, 0.94, -0.18, 1.02, fist, 1.0, 0.3)
-  banner(0.02, 1.9, -0.22, 0.42, squall, 0.8, 0.6)
+  // Small and blue: get behind something
+  banner(0.02, 1.9, -0.22, 0.42, squall, 0.8 + warning * 0.75, 0.6)
+  if (k.skin) nightStall(k, p)
 }
 
 // Sea slug under a whole reef fort, lights on for the lodgers
-const nudibastion: Creature = {
-  id: 'nudibastion', size: 1, head: { at: [0, 1.15, 1.0], r: 0.95 },
+const lateHem = paint('#6a3cb8', {}, ([, y]) => (y > 0.7 ? hearthOrange : null))
+const hearthOrange = paint('#ff9430', { glow: true })
+const maw = paint('#2a1240')
+const soupBowl = paint('#8d5a3c', { grain: 0.12 })
+const nudibastion: Creature = ownBow({
+  id: 'nudibastion', size: 1, gait: 'drift', head: { at: [0, 1.15, 1.0], r: 0.95 },
   build(k, p) {
     const [hit, load] = [p.strike, p.wind]
-    const breath = wave(p, 0.025)
-    k.at({ pos: [0, hit * 0.12, hit * 0.1], rot: [-hit * 22, 0, 0] }, () => {
+    const [filling, sneeze] = beats(p)
+    const low = p.sleep * 0.24 + p.sad * 0.14 + p.rest * 0.1 + p.eat * 0.12 - sneeze * 0.06
+    const breath = wave(p, 0.025) - low + filling * 0.12 + p.joy * 0.06 + p.walk * wave(p, 0.04, 0.2)
+    k.at({ pos: [0, hit * 0.12 - p.joy * 0.12 - p.walk * 0.03, hit * 0.1], rot: [-hit * 22 - filling * 7 + sneeze * 2, 0, p.walk * wave(p, 1.5) + p.joy * wave(p, 4)] }, () => {
       k.soft(0.24, () => {
         k.ball([0, 0.6, -0.4], [1.0, 0.62, 1.15], flank)
-        k.ball([0, 0.76, 0.6], [0.74, 0.52, 0.6], slug)
+        k.ball([0, 0.76, 0.6], [0.74 + filling * 0.1, 0.52 + filling * 0.08, 0.6], slug)
         k.ball([0, 1.12 + breath, 0.98], [0.5, 0.38, 0.42], slug)
-        k.ball([0, 0.94 + breath, 1.12], [0.52, 0.28, 0.36], slug)
+        k.ball([0, 0.94 + breath, 1.12], [0.52 + filling * 0.08, 0.28, 0.36], slug)
       })
+      k.wear([0, 1.12 + breath, 0.98], [0.5, 0.38, 0.42])
       k.ball([0, 0.56, 1.0], [0.42, 0.36, 0.3], belly)
       k.soft(0.1, () => ring(30, (angle, i) => {
         const h = (angle * Math.PI) / 180
-        const fold = Math.sin(i * 1.9 + p.t * Math.PI * 2) * 0.07
-        k.limb([Math.sin(h) * 0.86, 0.42, Math.cos(h) * 1.0 - 0.35], [Math.sin(h) * (1.24 + fold), 0.12 + Math.abs(fold), Math.cos(h) * (1.4 + fold) - 0.35], 0.12, 0.13, slugHem)
+        const fold = Math.sin(i * 1.9 + p.t * Math.PI * 2) * (0.07 + p.walk * 0.03)
+        k.limb([Math.sin(h) * 0.86, 0.42, Math.cos(h) * 1.0 - 0.35], [Math.sin(h) * (1.24 + fold), 0.12 + Math.abs(fold), Math.cos(h) * (1.4 + fold) - 0.35], 0.12, 0.13, k.skin ? lateHem : slugHem)
       }, 42, 276))
       k.both((side) => {
         const jab = side === -1 ? hit : hit * 0.2
-        const plant: V3 = [0.98 - jab * 0.16, 0.32 + jab * 0.66 + p.cast * 0.25, 1.18 + jab * 0.66 - load * 0.24]
+        const [ahead, up] = stride(p, side === 1 ? 0 : 0.5)
+        const plant = toward([0.98 - jab * 0.16, 0.32 + jab * 0.66 + p.cast * 0.25 + up * 0.2 + p.walk * 0.07, 1.18 + jab * 0.66 - load * 0.24 + (ahead - p.walk) * 0.1],
+          [p.sleep, [0.6, 0.3, 1.3]], [p.joy, [1.1, side === 1 ? 1.24 : 0.9, 1.0]], [p.eat, side === 1 ? [0.44, 0.62 + p.eat * 0.12, 1.5] : [0.98, 0.32, 1.18]], [filling, [1.04, 0.36, 1.0]], [sneeze, [1.02, 0.44, 1.12]])
         k.soft(0.12, () => k.tube([[0.66, 0.92, 0.5], [1.14, 0.78 + jab * 0.1, 0.78], plant], 0.32, 0.24, slug))
         for (const [x, y, z, size] of [[0.8, 1.16, 0.56, 0.11], [0.98, 1.05, 0.4, 0.09], [0.62, 1.18, 0.34, 0.09]] as const) k.ball([x, y, z], size, sun)
         k.ball(plant, [0.36, 0.33, 0.35], fist)
         k.ball([plant[0] - 0.22, plant[1] + 0.12, plant[2] + 0.12], [0.13, 0.15, 0.14], fist)
         for (const [x, y, z] of [[0.02, 0.28, 0.12], [0.2, 0.22, 0], [-0.1, 0.3, -0.08]] as const) k.cone([plant[0] + x, plant[1] + y - 0.05, plant[2] + z], [plant[0] + x * 1.3, plant[1] + y + 0.12, plant[2] + z * 1.3], 0.09, merlon)
-        k.at({ pos: [0.3, 1.38 + breath, 0.9], rot: [-20 - p.hurt * 24 + wave(p, 4, side * 0.1), 0, -34] }, () => k.tube([[0, 0, 0], [0, 0.3, 0], [-0.06, 0.56, 0.12]], 0.13, 0.05, feeler))
-        k.eye([0.23, 1.16 + breath, 1.35], [0.45, 0, 1], [0.16, 0.155], { style: 'calm', iris: '#ffb52e' })
+        k.at({ pos: [0.3, 1.38 + breath, 0.9], rot: [-20 - p.hurt * 24 + wave(p, 4, side * 0.1) + p.sad * 70 - sneeze * 40 + p.sleep * 30, 0, -34 - p.sad * 30 - p.sleep * 24 - filling * 14] }, () => k.tube([[0, 0, 0], [0, 0.3, 0], [-0.06, 0.56, 0.12]], 0.13, 0.05, feeler))
+        if (sneeze) k.line([[0.12, 1.25 + breath, 1.42], [0.29, 1.17 + breath, 1.38], [0.12, 1.1 + breath, 1.44]], k.skin ? '#d6ee8e' : '#1f0d3d', [0.4, 0, 1], 2)
+        else k.eye([0.23, 1.16 + breath, 1.35], [0.45, 0, 1], [0.16, 0.155], { style: p.sad ? 'sleepy' : 'calm', iris: '#ffb52e', look: [0, filling * 0.8 - p.sad * 0.5], ...lids(k, p) })
       })
-      k.tube([[-0.38, 0.86 + breath, 1.32], [0, 0.88 + breath, 1.48], [0.38, 0.86 + breath, 1.32]], 0.11, 0.11, lip)
-      k.line([[-0.3, 0.94 + breath, 1.46], [0, 0.98 + breath, 1.58], [0.3, 0.94 + breath, 1.46]], '#1f0d3d')
+      if (sneeze || filling) {
+        k.ball([0, 0.84 + breath, 1.46], [0.14 + sneeze * 0.16, 0.08 + sneeze * 0.1, 0.12], maw)
+        if (sneeze) for (const [x, y, z, size] of [[-0.02, 0.76, 1.7, 0.13], [-0.16, 0.66, 1.92, 0.1], [0.18, 0.62, 1.9, 0.11], [0.0, 0.5, 2.06, 0.08], [0.42, 0.78, 1.78, 0.06], [-0.44, 0.8, 1.78, 0.06], [0.3, 0.42, 2.0, 0.05]] as const) k.ball([x, y, z], size, spray)
+      }
+      if (p.eat) {
+        k.limb([0.06, 0.62 + p.eat * 0.12, 1.66], [0.06, 0.78 + p.eat * 0.12, 1.66], 0.11, 0.17, soupBowl)
+        k.ball([0.06, 0.93 + p.eat * 0.12, 1.66], [0.15, 0.04, 0.15], hearth)
+      }
+      const gape = sneeze * 0.2
+      k.tube([[-0.38, 0.86 + breath, 1.32], [0, 0.88 + breath + gape * 0.6, 1.48], [0.38, 0.86 + breath, 1.32]], 0.11, 0.11, lip)
+      if (!sneeze && !filling) k.line([[-0.3, 0.94 + breath, 1.46], [0, 0.98 + breath, 1.58], [0.3, 0.94 + breath, 1.46]], '#1f0d3d')
       k.at({ pos: [0, 1.0 + breath * 0.5, -0.5], rot: [-4 + hit * 4, 0, 0] }, () => reefFort(k, p))
     })
   },
-}
+})
 
 const dusk = ['#3d3a8c', '#6a55b8', '#b070c0', '#f0a0a0', '#ffd9a0'].map((color) => paint(color))
 const lid = paint('#5c52b0')
