@@ -29,7 +29,8 @@ function lunge(unit: UnitView, frame: Frame | undefined, places: Places, reach: 
   const stepsOut = action && action.unit === unit.id && (action.style === 'melee' || action.style === 'ultimate')
   const own = places[unit.id]!
   const target = stepsOut ? places[action.targets[0]!] : undefined
-  if (!target || target === own || reach === 'stay' || action!.phase === 'ready') return { dx: 0, dy: 0 }
+  // Struck down out there, it is thrown back
+  if (!target || target === own || unit.hp <= 0 || reach === 'stay' || action!.phase === 'ready') return { dx: 0, dy: 0 }
   const near = unit.side === 0 ? 1 : -1
   if (reach === 'before') return { dx: Math.round(middleOf(target) - middleOf(own)), dy: Math.round(target.feet - own.feet + near * DEPTH * target.body.h) }
   return { dx: meet(own, target, near === 1 ? -1 : 1), dy: Math.round(target.feet - own.feet + near * 4 * own.scale) }

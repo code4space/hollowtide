@@ -1,8 +1,8 @@
 import { F } from '../../../../../life/frames'
-import { drift, geyser, gust, jaws, rainfall, rose, twinkle } from '../../parts'
+import { drift, geyser, gust, rainfall, rose, twinkle } from '../../parts'
 import { between, ease, luck, mix, range, span } from '../kit'
 import { lightning, shine, shock, smoke, splash } from '../pieces'
-import { carry, shell, dare, swallow, cut, over, GOLD, type Sketch } from './shared'
+import { bite, carry, shell, dare, swallow, cut, over, GOLD, type Sketch } from './shared'
 
 export const SHORE: Record<string, Sketch> = {
   // Water
@@ -49,7 +49,10 @@ export const SHORE: Record<string, Sketch> = {
     b.stroke(dome, '#ffffff', 3, 3, alpha)
     b.stroke(dome.slice(5, 9).map(({ x, y }) => ({ x: x + 10, y: y + 9 })), '#ffffff', 5, 2, alpha)
   }),
-  rimebite: (s) => s.burst(0, s.target, [jaws({ size: 3 }), rose('crystal', 6, { delay: 0.14, size: 2 }), drift('flake', { count: 12, delay: 0.1 })]),
+  rimebite: (s) => {
+    bite(s, 0, ['#ffffff', '#4a86c8'])
+    s.burst(0.12, s.target, [rose('crystal', 6, { size: 2 }), drift('flake', { count: 12 })])
+  },
   coldShoulder: (s) => {
     s.paint(0, 0.36, (b, k) => b.poly([{ x: s.target.x - 34, y: s.target.feet }, ...range(9).map((i) => ({ x: s.target.x - 34 + i * 8.5, y: s.target.feet - (i % 2 ? 36 : 18) * ease.out(span(k, 0, 0.5)) - luck(i) * 8 })), { x: s.target.x + 34, y: s.target.feet }], '#bfe8ff', 0.9 * (1 - span(k, 0.7, 1))))
     s.burst(0.1, s.target, drift('flake', { count: 14 }))

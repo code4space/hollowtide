@@ -1,7 +1,7 @@
-import { chorus, dome, drift, geyser, jaws, pillars, rainfall, rose, twinkle } from '../../parts'
+import { chorus, dome, drift, geyser, pillars, rainfall, rose, twinkle } from '../../parts'
 import { between, ease, luck, mix, range, span } from '../kit'
 import { cracks, reachOut, rush, shine, shock, smoke } from '../pieces'
-import { carry, shell, dare, swallow, steal, cut, over, type Sketch } from './shared'
+import { bite, carry, shell, dare, swallow, steal, cut, over, type Sketch } from './shared'
 
 export const LAND: Record<string, Sketch> = {
   // Leaf
@@ -94,7 +94,10 @@ export const LAND: Record<string, Sketch> = {
     s.paint(0, 0.2, (b, k) => b.poly([{ x: s.target.x, y: mix(s.target.top - 60, s.target.top - 12, ease.in(k)) }, { x: s.target.x + 26, y: mix(s.target.top - 14, s.target.y + 14, ease.in(k)) }, { x: s.target.x - 26, y: mix(s.target.top - 14, s.target.y + 14, ease.in(k)) }], '#2b2440'))
     smoke(s, 0.18, s.target, { count: 9, reach: 30, size: 11, lasts: 0.5 })
   },
-  glassTeeth: (s) => s.burst(0, s.target, [jaws({ size: 4 }), rose('crystal', 5, { delay: 0.14 })], ['#ffb04a', '#fff0b8', '#ff7a2a']),
+  glassTeeth: (s) => {
+    bite(s, 0, ['#ffd58a', '#c2541a'], { teeth: 6 })
+    s.burst(0.14, s.target, rose('crystal', 5), ['#ffb04a', '#fff0b8', '#ff7a2a'])
+  },
 
   // Stone
   screeFall: (s) => {
@@ -149,7 +152,7 @@ export const LAND: Record<string, Sketch> = {
     s.burst(0.18, s.target, geyser('bubble', { count: 10 }))
   },
   bitterTaste: (s) => {
-    s.burst(0, s.target, jaws({ size: 3 }))
+    bite(s, 0, ['#f1e4ff', '#5d2a78'], { teeth: 4, wide: 52, long: 18 })
     s.paint(0.14, 0.36, (b, k) => {
       const { x, y } = over(s.target, 14)
       const alpha = 1 - span(k, 0.8, 1)
@@ -165,7 +168,7 @@ export const LAND: Record<string, Sketch> = {
   },
   gulp: (s) => {
     steal(s)
-    s.burst(0.16, s.target, jaws({ size: 4, color: 0 }))
+    bite(s, 0.14, ['#fff4dc', '#4a2f5c'], { teeth: 4, wide: 84, long: 32 })
   },
   toxicDare: (s) => {
     dare(s, s.colors[0])

@@ -56,6 +56,8 @@ interface Props {
   onField: () => void
 }
 
+const HOME = { dx: 0, dy: 0 }
+
 function panOf(frame: Frame | undefined, battle: BattleView) {
   const actor = battle.units.find((unit) => unit.id === frame?.action?.unit)
   if (!actor || frame?.action?.phase === 'ready') return 0
@@ -69,7 +71,6 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const flash = useFlash(light)
   const jolt = useCallback((power: 'small' | 'big') => shake(world.current, power), [])
   const signals = useMemo(() => ({ shake: jolt, flash }), [jolt, flash])
-  const popups = usePopups(frame)
   useShake(world, frame)
 
   const wide = size.width >= WIDE_FROM
@@ -84,9 +85,14 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   // Callouts sit where no face is
   const calloutTop = wide ? Math.max(70, Math.min(size.height * 0.3, heads(0) - 50)) : (farFeet + heads(0)) / 2 + 10
   const beat = `${battle.version}-${frame?.message}-${battle.units.map((unit) => unit.hp).join()}`
+  const stagings = new Map(battle.units.map((unit) => [unit.id, stagingOf(unit, frame, places, beat, still ? 'stay' : wide ? 'beside' : 'before')]))
+  // Whoever has arrived somewhere is hit there
+  const shiftOf = (id: string) => (frame?.action?.phase === 'impact' && stagings.get(id)) || HOME
+  const popups = usePopups(frame, shiftOf)
   const centre = (id: string) => {
     const place = places[id]
-    return place && { x: place.body.x + place.body.w / 2, y: place.body.y + place.body.h * 0.52 }
+    const { dx, dy } = shiftOf(id)
+    return place && { x: place.body.x + dx + place.body.w / 2, y: place.body.y + dy + place.body.h * 0.52 }
   }
   const caster = frame?.cutIn ? battle.units.find((unit) => unit.id === frame.action?.unit) : undefined
   const outcome = battle.winner === null ? undefined : battle.winner === 0 ? 'won' : 'lost'
@@ -145,7 +151,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
                   unit={unit}
                   frame={frame}
                   place={places[unit.id]!}
-                  staging={stagingOf(unit, frame, places, beat, still ? 'stay' : wide ? 'beside' : 'before')}
+                  staging={stagings.get(unit.id)!}
                   fieldHeight={size.height}
                   preview={aiming.forecast.get(unit.id)}
                   mark={markOf(unit)}

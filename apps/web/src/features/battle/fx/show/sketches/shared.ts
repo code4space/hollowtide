@@ -47,6 +47,22 @@ export function steal(s: Kit) {
   s.paint(0, 0.18, (b, k) => b.hoop(s.target.x, s.target.y, mix(40, 26, k), '#a5dcff', 3))
   range(8).forEach((i) => carry(s, s.target, s.me, ({ x, y }, _k, b) => b.rect(x + Math.cos(i) * 10, y + Math.sin(i * 2) * 12, 5, 5, i % 2 ? '#a5dcff' : '#ffffff'), { start: 0.1 + i * 0.012, lasts: 0.24, arc: 18 }))
 }
+// Two rows of teeth close on it
+export function bite(s: Kit, at: number, [tooth, edge]: readonly [string, string], { teeth = 5, wide = 74, long = 26 } = {}) {
+  s.paint(at, 0.4, (b, k) => {
+    const gap = mix(46, 0, ease.in(span(k, 0, 0.35))) + 26 * ease.out(span(k, 0.62, 1))
+    const alpha = span(k, 0, 0.12) * (1 - span(k, 0.7, 1))
+    const step = wide / teeth
+    for (const way of [-1, 1] as const)
+      for (let i = 0; i < teeth; i++) {
+        const x = s.target.x - wide / 2 + step * (i + 0.5) + (way === 1 ? step / 2 : 0)
+        const root = s.target.y + way * (gap + long * 0.62)
+        const tall = long * (i === 0 || i === teeth - 1 ? 0.72 : 1)
+        b.poly([{ x: x - step / 2 - 2, y: root + way * 3 }, { x: x + step / 2 + 2, y: root + way * 3 }, { x, y: root - way * (tall + 4) }], edge, alpha)
+        b.poly([{ x: x - step / 2 + 1, y: root }, { x: x + step / 2 - 1, y: root }, { x, y: root - way * tall }], tooth, alpha)
+      }
+  })
+}
 export const tilted = (s: Kit, turn: number, reach: number) => [{ x: s.target.x - Math.cos(turn) * reach, y: s.target.y - Math.sin(turn) * reach }, { x: s.target.x + Math.cos(turn) * reach, y: s.target.y + Math.sin(turn) * reach }] as const
 export function cut(s: Kit, at: number, turn: number, color = '#ffffff', reach = 46, thick = 5) {
   const [a, z] = tilted(s, turn * s.ahead, reach)

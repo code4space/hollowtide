@@ -15,6 +15,11 @@
 @media (min-width: 1100px) {
   .prepare { grid-template-columns: minmax(400px, 34%) minmax(0, 1fr); align-items: start; }
   .prepare-side { position: sticky; top: calc(26 * var(--u)); max-height: calc(100dvh - 26 * var(--u)); margin: calc(-2 * var(--u)); padding: calc(2 * var(--u)); overflow-y: auto; scrollbar-width: thin; }
+  /* The way into the fight never scrolls out of sight */
+  .prepare-side > .modes { position: sticky; z-index: 1; bottom: 0; }
+  .prepare-side .roost-preview { min-height: 48px; }
+  .prepare-side > .command-strip { flex-wrap: nowrap; }
+  .prepare-side > .command-strip > .icon { display: none; }
 }
 @media (max-width: 1099px) { .prepare { --dock-room: calc(84px + 7 * var(--u)); padding-bottom: 170px; } }
 

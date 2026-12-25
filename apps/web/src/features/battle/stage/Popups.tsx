@@ -11,12 +11,12 @@ const sizeOf = (weight = 0) => (weight >= 0.4 ? 'huge' : weight >= 0.2 ? 'large'
 export function Popups({ popups, places }: { popups: LivePopup[]; places: Places }) {
   return (
     <div className="popups" aria-hidden>
-      {popups.map(({ key, unit, text, tone, label, icon, match, lane, weight }) => {
+      {popups.map(({ key, unit, text, tone, label, icon, match, lane, weight, shift }) => {
         const place = places[unit]
         if (!place) return null
         const [dx, dy] = LANES[lane % LANES.length]!
         const { body } = place
-        const style = { left: Math.round(body.x + body.w * (0.5 + dx)), top: Math.round(body.y + body.h * (0.42 + dy)) } as CSSProperties
+        const style = { left: Math.round(body.x + shift.dx + body.w * (0.5 + dx)), top: Math.round(body.y + shift.dy + body.h * (0.42 + dy)) } as CSSProperties
         return (
           <p key={key} className="popup" data-tone={tone} data-size={weight === undefined ? undefined : sizeOf(weight)} style={style}>
             {label && <small>{label}</small>}
