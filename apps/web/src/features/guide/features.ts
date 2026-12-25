@@ -24,7 +24,7 @@ export const FEATURE_NEWS: Record<Feature, FeatureNews> = {
   care: { name: 'Looking after a Familiar', line: 'A hand held out flat, and a snack in the other one.', to: '/cove', icon: uiIcon('heart') },
   harbour: { name: 'The harbour', line: 'Everything starts from this quay. So do most arguments.', to: '/', icon: uiIcon('flag') },
   adventure: { name: 'Adventure', line: 'Five islands, and a sea that has gone missing.', to: '/adventure', ...placed('adventure') },
-  captain: { name: 'Your commands', line: 'They have started to listen. Now you need something to shout.', to: '/prepare', icon: uiIcon('flag') },
+  captain: { name: 'Your commands', line: 'They have started to listen. Now you need something to shout.', to: '/practice', icon: uiIcon('flag') },
   encounter: { name: 'Encounter', line: 'Somebody is always rustling in the reeds.', to: '/encounter', ...placed('encounter') },
   collection: { name: 'Collection', line: 'Everybody who came along, in one room.', to: '/collection', ...placed('collection') },
   almanac: { name: 'The Almanac', line: 'A field guide that fills up as you meet them.', to: '/almanac', ...placed('almanac') },

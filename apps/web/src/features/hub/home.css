@@ -19,7 +19,7 @@
   height: auto;
   image-rendering: pixelated;
   opacity: 0;
-  transition: opacity 320ms steps(5);
+  transition: opacity var(--motion-med) steps(5);
 }
 .home-scene > canvas[data-ready='true'] { opacity: 1; }
 
@@ -35,6 +35,7 @@
 }
 /* Hang from the plate on two short ropes */
 .home-cove::after,
+.home-practice::after,
 .home-team::after {
   content: '';
   position: absolute;
@@ -66,7 +67,9 @@
   .home-top { right: var(--space-3); }
   .home-team { position: absolute; bottom: 0; right: 0; width: 44px; min-height: 36px; padding: 0 0 var(--u); font-size: 0; }
   .home-cove { position: absolute; top: calc(100% + var(--space-2)); right: 0; width: 44px; min-height: 36px; padding: 0 0 var(--u); font-size: 0; }
+  .home-practice { position: absolute; top: calc(100% + var(--space-3) + 44px); right: 0; width: 44px; min-height: 36px; padding: 0 0 var(--u); font-size: 0; }
   .home-cove::after,
+  .home-practice::after,
   .home-team::after { content: none; }
 }
 /* Beside the pouch, Perrin needs the other corner */

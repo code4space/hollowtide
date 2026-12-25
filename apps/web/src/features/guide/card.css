@@ -10,7 +10,7 @@
   max-width: 640px;
   margin-inline: auto;
   padding: 6px var(--space-3);
-  animation: guide-in 260ms var(--ease-out);
+  animation: guide-in var(--motion-panel) var(--ease-out);
 }
 @keyframes guide-in { from { opacity: 0; transform: translateX(calc(-10 * var(--u))); } }
 .guide-card > img,
@@ -42,7 +42,7 @@
   font-weight: 800;
   line-height: 1.1;
   cursor: pointer;
-  animation: guide-in 260ms var(--ease-out);
+  animation: guide-in var(--motion-panel) var(--ease-out);
 }
 .guide-token:hover { background: var(--c-white); }
 .guide-token img { width: 32px; height: 32px; }

@@ -398,6 +398,7 @@ export const {
   useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery,
   useGetRosterQuery, useGetCreatureQuery, useGetTeamQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
   useGetRehearsalQuery, useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
+  useGetPracticeQuery, useStartPracticeMutation, useFinishPracticeMutation,
   useGetGuideQuery, useLookAtLandmarkMutation, useGetCoveQuery, useSearchSpotMutation, useSwapTreatsMutation,
   useGetActiveBattleQuery, useStartBattleMutation, useBattleActionMutation, useForfeitBattleMutation,
   useGetAdventureQuery, useStartExpeditionMutation, useMoveExpeditionMutation, useChooseOptionMutation, useLeaveExpeditionMutation,

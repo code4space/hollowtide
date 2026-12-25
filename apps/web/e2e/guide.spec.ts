@@ -13,6 +13,7 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(problems).toEqual([]))
 
 const guideOf = (page: Page) => page.getByTestId('guide-card').or(page.getByTestId('guide-token'))
+const offer = (page: Page) => page.getByTestId('lesson-offer')
 const expectTask = (page: Page, task: string | RegExp) => expect(guideOf(page)).toContainText(task)
 const expectHint = (page: Page, hint: string) => expect(page.getByTestId('coach-mark')).toHaveAttribute('data-hint', hint)
 
@@ -93,6 +94,19 @@ async function playTheFirstFourSteps(page: Page) {
 
   await hear(page, 'Encounter', 'Collection', 'Your commands')
   await expectTask(page, 'befriend another driftkin')
+
+  // Asked once where it matters, and no is an answer
+  await page.goto('/adventure')
+  await expect(offer(page)).toHaveAttribute('data-lesson', 'captain')
+  await expectToFit(page)
+  await page.getByTestId('offer-no').click()
+  await page.reload()
+  await expectTask(page, 'befriend another driftkin')
+  await expect(offer(page)).toHaveCount(0)
+  await page.goto('/encounter')
+  await expect(offer(page)).toHaveAttribute('data-lesson', 'catching')
+  await page.getByTestId('offer-yes').click()
+  await expect(page.getByTestId('screen-catching-lesson')).toBeVisible()
 }
 
 test('a new account learns to look, choose, care and fight', async ({ page }) => playTheFirstFourSteps(page))
@@ -145,6 +159,8 @@ test('a third friend, and a win in the Arena', async ({ page }) => {
   await page.reload()
   await page.getByTestId('news-go').click()
   await expect(page.getByTestId('screen-prepare')).toBeVisible()
+  await expect(offer(page)).toHaveAttribute('data-lesson', 'turns')
+  await page.getByTestId('offer-no').click()
   await expectTask(page, 'Win a practice fight')
   await page.reload()
   await winInTheArena(page)

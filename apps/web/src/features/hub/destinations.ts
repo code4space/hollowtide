@@ -9,22 +9,24 @@ export interface Destination {
   testId: string
   // New until the first visit
   state: 'open' | 'new' | 'locked'
+  // Its news has been told, the porthole may open
+  told?: boolean
   // What has to be done first
   opensWith?: string
   badge?: { count: number; label: string }
 }
 export interface Mooring { name: string; places: Destination[] }
 
-interface Harbour { callers?: number; visited?: readonly string[]; locks?: GuideView['locks'] }
-type Sight = Omit<Destination, 'state' | 'opensWith'>
+interface Harbour { callers?: number; visited?: readonly string[]; seen?: readonly string[]; locks?: GuideView['locks'] }
+type Sight = Omit<Destination, 'state' | 'told' | 'opensWith'>
 
 const NOTHING_DONE = 'Follow the guide a little further'
 
-export function destinationsFor(player: PlayerView, { callers = 0, visited, locks = [] }: Harbour = {}): Mooring[] {
+export function destinationsFor(player: PlayerView, { callers = 0, visited, seen, locks = [] }: Harbour = {}): Mooring[] {
   const { balances, towerBest, creatureCount, goalsReady, journey } = player
 
   function berth(sight: Sight): Destination {
-    if (journey.open.includes(sight.place)) return { ...sight, state: visited && !visited.includes(sight.place) ? 'new' : 'open' }
+    if (journey.open.includes(sight.place)) return { ...sight, state: visited && !visited.includes(sight.place) ? 'new' : 'open', told: !seen || seen.includes(sight.place) }
     const opensWith = locks.find(({ feature }) => feature === sight.place)?.opensWith ?? NOTHING_DONE
     return { ...sight, state: 'locked', opensWith, note: opensWith === journey.step?.task ? 'Opens next' : 'Opens later', badge: undefined }
   }

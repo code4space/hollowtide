@@ -1,0 +1,38 @@
+.shallows-greeting { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); align-self: center; max-width: 760px; }
+.shallows-greeting img { flex: none; image-rendering: pixelated; }
+.shallows-greeting strong { color: var(--c-tide); }
+.shallows-count { margin-top: 2px; color: var(--c-coral); font-family: var(--font-pixel); font-size: var(--pixel-sm); line-height: 1.2; }
+
+.slates { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-3); }
+.slate { --sprite-size: 96px; display: flex; flex: 0 1 250px; flex-direction: column; align-items: center; min-width: 0; --from: calc(4 * var(--u)); animation: rise var(--motion-panel) var(--ease-out) backwards; animation-delay: calc(var(--i) * var(--motion-stagger)); }
+/* Feet on the upper edge of the slate */
+.slate-familiar { z-index: 1; margin-bottom: calc(-4 * var(--u)); }
+.slate[data-state='locked'] .slate-familiar { filter: brightness(0.6) saturate(0.5); }
+
+.slate-board { display: grid; grid-template-rows: auto 1fr auto auto; flex: 1; align-content: start; gap: var(--space-2); width: calc(100% - 6 * var(--u)); padding: var(--space-3) var(--space-4); text-align: center; }
+.slate-board h2 { line-height: 1.1; }
+.slate[data-next='true'] .slate-board h2 { color: var(--c-brass); }
+.slate-text { font-size: var(--text-sm); line-height: 1.4; }
+.slate[data-state='locked'] :is(h2, .slate-text) { opacity: 0.72; }
+.slate-pay { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-3); min-height: 28px; font-size: var(--text-xs); font-weight: 700; }
+.slate-pay > span:first-child { color: var(--c-night-muted); }
+.slate-pay .num { display: inline-flex; align-items: center; gap: 2px; font-size: var(--pixel-sm); }
+.slate-pay img { image-rendering: pixelated; }
+.slate-done { display: flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 28px; color: #9ed68c; font-family: var(--font-pixel); font-size: var(--pixel-sm); }
+.slate-lock { display: flex; align-items: start; gap: var(--space-2); font-size: var(--text-xs); font-weight: 700; line-height: 1.4; text-align: left; }
+.slate-lock .icon { margin-top: 1px; }
+.slate-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); }
+.slate-wheel { --btn-ink: var(--c-white); }
+
+/* On a phone they sit beside their slate */
+@media (max-width: 599px) {
+  .shallows-greeting { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); }
+  .shallows-greeting img { width: 48px; height: 48px; align-self: start; }
+  .slates { gap: var(--space-3); }
+  .slate { flex: 1 1 100%; flex-direction: row; align-items: end; }
+  .slate-familiar { flex: none; margin: 0 calc(-6 * var(--u)) calc(4 * var(--u)) calc(-6 * var(--u)); }
+  .slate-board { justify-items: start; gap: var(--space-1); min-width: 0; padding: var(--space-2) var(--space-3); text-align: left; }
+  .slate-pay,
+  .slate-done,
+  .slate-answers { justify-content: start; }
+}

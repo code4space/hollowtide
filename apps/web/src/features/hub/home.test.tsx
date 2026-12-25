@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { creature, mockApi, player, signedInHandlers } from '../../test/fixtures'
+import { creature, guideFor, learner, mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
 
 const open = (patch: Partial<typeof player> = {}) => {
@@ -17,6 +17,22 @@ describe('the home', () => {
     const board = await screen.findByRole('navigation', { name: 'Places' })
     expect(within(board).getAllByRole('link')).toHaveLength(8)
     expect(within(board).getAllByRole('list').map((list) => list.getAttribute('aria-label'))).toEqual(['Go out', 'Crew', 'You'])
+  })
+
+  it('opens a porthole once its news has been told, and shines where something waits', async () => {
+    localStorage.setItem('hollowtide.guide.p1', JSON.stringify({ seen: ['cove', 'harbour', 'adventure'], visited: ['cove', 'harbour', 'adventure'], hints: [], offered: [], told: null, folded: false, goodbye: false }))
+    const someone = learner(['cove', 'harbour', 'adventure', 'encounter'])
+    mockApi({ ...signedInHandlers, 'POST auth/refresh': () => ({ body: { accessToken: 't', player: someone } }), 'GET player': () => ({ body: someone }), 'GET guide': () => ({ body: guideFor(someone) }) })
+    renderApp('/')
+    const port = (id: string) => screen.getByTestId(id).querySelector<HTMLElement>('.porthole')!
+    await screen.findByTestId('hub-encounter')
+    expect(port('hub-tower').dataset.lid).toBe('shut')
+    expect(port('hub-encounter').dataset.lid).toBe('shut')
+    fireEvent.click(await screen.findByTestId('news-later'))
+    await waitFor(() => expect(port('hub-encounter').dataset.lid).toBe('opens'))
+    expect(port('hub-encounter').querySelector('.porthole-beacon')).toBeTruthy()
+    expect(port('hub-tower').querySelector('.porthole-beacon')).toBeNull()
+    localStorage.clear()
   })
 
   it('counts wins and losses properly', async () => {

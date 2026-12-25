@@ -1,12 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { JourneyStepView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
 import { personOf, uiIcon } from '../../lib/art'
+import { pressed } from '../../ui/feel'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
 import type { GuideMemory } from './memory'
 import { StepProgress } from './StepProgress'
+import { useRoom } from './useRoom'
 import './card.css'
 
 interface Props {
@@ -19,22 +21,6 @@ interface Props {
   floats: boolean
   memory: GuideMemory
   remember: (change: () => Partial<GuideMemory>) => void
-}
-
-// The page moves down by this much
-function useRoom<T extends HTMLElement>() {
-  const card = useRef<T>(null)
-  useLayoutEffect(() => {
-    if (!card.current || typeof ResizeObserver === 'undefined') return
-    const { style } = document.documentElement
-    const observer = new ResizeObserver(([entry]) => style.setProperty('--guide-room', `${entry!.target.clientHeight}px`))
-    observer.observe(card.current)
-    return () => {
-      observer.disconnect()
-      style.removeProperty('--guide-room')
-    }
-  }, [])
-  return card
 }
 
 const Perrin = () => <img src={personOf('perrin')} alt="" width={48} height={48} draggable={false} />
@@ -80,7 +66,7 @@ function Card({ step, here, floats, onFold }: Pick<Props, 'step' | 'here' | 'flo
         <StepProgress step={step} />
       </div>
       <div className="guide-answers">
-        {!here && <Link className="btn btn-yellow" to={step.to} onClick={() => audio.play('click')} data-testid="guide-go">Take me there</Link>}
+        {!here && <Link className="btn btn-yellow" to={step.to} onClick={pressed} data-testid="guide-go">Take me there</Link>}
         <Button className="btn-icon" tone="white" aria-label="Fold away" aria-expanded onClick={onFold} data-testid="guide-fold">
           <Icon src={uiIcon('minus')} />
         </Button>

@@ -48,6 +48,9 @@ export function featureIcon(feature: Feature) {
 export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'encounter' | 'collection' | 'almanac' | 'journal'
 // 32 pixel portholes, drawn at the size of --u
 export const emblemOf = (place: Place, lit = false) => file(`icons/emblem/${place}${lit ? '-lit' : ''}`)
+// Four poses side by side, the first is the still one
+export const emblemLife = (place: Place, lit = false) => file(`icons/emblem/${place}-life${lit ? '-lit' : ''}`)
+export const emblemPart = (part: 'lid' | 'beacon') => file(`icons/emblem/${part}`)
 export const weatherIcon = (id: WeatherId) => file(`icons/weather/${id}`)
 export const reactionIcon = (id: ReactionId) => file(`icons/reaction/${id}`)
 // 24 pixels, or 48 as a treasure

@@ -23,5 +23,4 @@
 }
 .landmarks > span:hover { z-index: 1; }
 .landmarks > span:hover .landmark-sign { opacity: 1; }
-.landmark-new { --u: 2px; font-size: var(--pixel-sm); animation: landmark-wave 1.4s steps(4) infinite alternate; }
-@keyframes landmark-wave { to { translate: -50% -4px; } }
+.landmark-new { --u: 2px; font-size: var(--pixel-sm); animation: beckon 1.6s steps(3) infinite; }

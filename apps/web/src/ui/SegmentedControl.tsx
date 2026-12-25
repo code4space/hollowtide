@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { audio } from '../audio/AudioManager'
+import { pressed } from './feel'
 import { Icon } from './Icon'
 import './controls.css'
 
@@ -33,7 +33,7 @@ export function SegmentedControl<Value extends string>({ label, options, value, 
               checked={option.value === value}
               disabled={option.disabled}
               onChange={() => {
-                audio.play('click')
+                pressed()
                 onChange(option.value)
               }}
               data-testid={option.testId}

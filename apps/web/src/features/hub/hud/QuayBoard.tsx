@@ -1,12 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { audio } from '../../../audio/AudioManager'
 import { useShortcuts } from '../../../input/shortcuts'
-import { emblemOf, uiIcon, type Place } from '../../../lib/art'
-import { Icon } from '../../../ui/Icon'
+import type { Place } from '../../../lib/art'
+import { hovered, pressed } from '../../../ui/feel'
+import { Porthole } from '../../../ui/Porthole'
 import { Tooltip } from '../../../ui/Tooltip'
 import type { Call } from '../call'
 import type { Destination, Mooring } from '../destinations'
 import './board.css'
+
+// Whose turn it is to move, so that no two neighbours follow each other
+const TURNS = [0, 3, 6, 1, 4, 7, 2, 5]
 
 interface Props {
   moorings: Mooring[]
@@ -19,11 +22,12 @@ interface Props {
 export function QuayBoard({ moorings, call, lit, onLight }: Props) {
   const navigate = useNavigate()
   const all = moorings.flatMap(({ places }) => places)
-  const keyOf = ({ place }: Destination) => String(all.findIndex((other) => other.place === place) + 1)
+  const seatOf = ({ place }: Destination) => all.findIndex((other) => other.place === place)
+  const keyOf = (destination: Destination) => String(seatOf(destination) + 1)
   useShortcuts(Object.fromEntries(all.map((destination) => [keyOf(destination), {
     label: destination.label,
     run: () => {
-      audio.play('click')
+      pressed()
       void navigate(destination.to)
     },
   }])), { title: 'Places' })
@@ -35,7 +39,7 @@ export function QuayBoard({ moorings, call, lit, onLight }: Props) {
           <ul key={name} aria-label={name} style={{ flexGrow: places.length }}>
             {places.map((destination) => (
               <li key={destination.place}>
-                <BoardPlace destination={destination} hint={keyOf(destination)} call={call} lit={lit === destination.place} onLight={onLight} />
+                <BoardPlace destination={destination} hint={keyOf(destination)} turn={TURNS[seatOf(destination)]!} call={call} lit={lit === destination.place} onLight={onLight} />
               </li>
             ))}
           </ul>
@@ -45,11 +49,14 @@ export function QuayBoard({ moorings, call, lit, onLight }: Props) {
   )
 }
 
-interface PlaceProps { destination: Destination; hint: string; call: Call; lit: boolean; onLight: Props['onLight'] }
+const lidOf = ({ state, told }: Destination) => (state === 'locked' || (state === 'new' && !told) ? 'shut' : state === 'new' ? 'opens' : null)
 
-function BoardPlace({ destination, hint, call, lit, onLight }: PlaceProps) {
+interface PlaceProps { destination: Destination; hint: string; turn: number; call: Call; lit: boolean; onLight: Props['onLight'] }
+
+function BoardPlace({ destination, hint, turn, call, lit, onLight }: PlaceProps) {
   const { place, to, label, note, testId, badge, state, opensWith } = destination
   const called = call.place === place
+  const lid = lidOf(destination)
   const [on, off] = [() => onLight(place), () => onLight(null)]
   const link = (
     <Link
@@ -60,16 +67,14 @@ function BoardPlace({ destination, hint, call, lit, onLight }: PlaceProps) {
       data-called={called}
       // The call carries the id while it leads here
       data-testid={call.testId === testId ? undefined : testId}
-      onClick={() => audio.play('click')}
-      onPointerEnter={on}
+      onClick={pressed}
+      onPointerEnter={(event) => { hovered(event); on() }}
       onPointerLeave={off}
       onFocus={on}
       onBlur={off}
     >
       <span className="quayplace-port">
-        <img src={emblemOf(place)} alt="" draggable={false} />
-        <img src={emblemOf(place, true)} alt="" draggable={false} />
-        {state === 'locked' && <Icon src={uiIcon('lock')} />}
+        <Porthole place={place} lid={lid} locked={state === 'locked'} waits={lid === 'opens' || !!badge?.count} turn={turn} />
       </span>
       <strong>{label}</strong>
       {state === 'locked' && <span className="sr-only">, locked. </span>}

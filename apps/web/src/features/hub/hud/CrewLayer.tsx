@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { CreatureView } from '@hollowtide/contracts'
-import { audio } from '../../../audio/AudioManager'
 import { useVoices } from '../../../audio/useVoices'
+import { pressed } from '../../../ui/feel'
 import { CreatureSprite } from '../../../ui/CreatureSprite'
 import { habitOf } from '../crew/habits'
 import type { CrewPlace } from '../crew/useCrew'
@@ -80,7 +80,7 @@ export function CrewLayer({ stage, failed, crew, empty, spareTo }: Props) {
               <div className="pixel night kin-tag">
                 <p className="kin-name"><strong>{species.name}</strong> <span className="num">Lv.{level}</span></p>
                 <p className="kin-doing">{doing[id] ?? 'Settling in'}</p>
-                <Link to={`/collection/${id}`} onClick={() => audio.play('click')}>Visit</Link>
+                <Link to={`/collection/${id}`} onClick={pressed}>Visit</Link>
               </div>
             </li>
           )

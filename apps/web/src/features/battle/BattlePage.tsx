@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorAlert, ErrorState, Skeleton } from '../../ui/states'
+import { CoachLayer } from '../practice/coach/CoachLayer'
+import { LessonResult } from '../practice/end/LessonResult'
 import { Arena } from './Arena'
 import { ResultView } from './result/ResultView'
 import { useBattle } from './useBattle'
@@ -28,25 +30,28 @@ export default function BattlePage() {
     )
   }
 
-  if (!playing && final.winner !== null) return <ResultView battle={final} />
+  if (!playing && final.winner !== null) return final.lesson ? <LessonResult battle={final} /> : <ResultView battle={final} />
 
   return (
-    <Arena
-      battle={shown}
-      frame={frame}
-      sheets={sheets}
-      log={log}
-      busy={busy}
-      playing={playing}
-      act={act}
-      forfeit={forfeit}
-      skipAhead={skipAhead}
-      status={
-        <>
-          {notice && <p className="alert" role="status">{notice}</p>}
-          <ErrorAlert error={error} />
-        </>
-      }
-    />
+    <>
+      <Arena
+        battle={shown}
+        frame={frame}
+        sheets={sheets}
+        log={log}
+        busy={busy}
+        playing={playing}
+        act={act}
+        forfeit={forfeit}
+        skipAhead={skipAhead}
+        status={
+          <>
+            {notice && <p className="alert" role="status">{notice}</p>}
+            <ErrorAlert error={error} />
+          </>
+        }
+      />
+      {final.lesson && <CoachLayer battle={final} busy={busy} />}
+    </>
   )
 }

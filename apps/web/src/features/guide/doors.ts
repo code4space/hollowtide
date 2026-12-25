@@ -12,6 +12,10 @@ export const DOORS: Record<string, Door> = {
   '/encounter': 'encounter',
   '/collection': 'collection',
   '/collection/:id': 'collection',
+  '/practice': 'harbour',
+  '/practice/evolution': 'evolution',
+  '/practice/catching': 'encounter',
+  '/practice/:id': 'harbour',
   '/prepare': 'arena',
   // A fight has passed the door it began at
   '/battle': 'open',

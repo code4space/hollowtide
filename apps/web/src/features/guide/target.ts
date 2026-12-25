@@ -9,6 +9,14 @@ export function targetOf(key: string): HTMLElement | null {
   return all.find((element) => !element.closest('[data-guide-wait]') && (element.checkVisibility?.() ?? true)) ?? null
 }
 
+// Close enough for the arrow to touch
+const NEAR = 12
+// Stands over all buttons, even if the one it means is further down
+export function overShelf(area: Area, shelf: number | null) {
+  const points = shelf === null || area.top - shelf < NEAR
+  return { points, area: points ? area : { ...area, top: shelf, height: area.top + area.height - shelf } }
+}
+
 // What is out of view is pointed at from the edge
 export function intoView({ left, top, width, height }: Area, view: { width: number; height: number }) {
   const [first, last] = [clamp(top, EDGE, view.height - EDGE), clamp(top + height, EDGE, view.height - EDGE)]

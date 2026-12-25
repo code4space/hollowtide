@@ -5,6 +5,7 @@ import { sessionSlice } from '../api/session'
 import { battleSlice } from '../features/battle/battleSlice'
 import { duelSlice } from '../features/duel/duelSlice'
 import { hearLocks } from '../features/guide/hearLocks'
+import { practiceSlice } from '../features/practice/practiceSlice'
 import { settingsSlice } from '../features/settings/settingsSlice'
 
 const reducer = combineReducers({
@@ -13,6 +14,7 @@ const reducer = combineReducers({
   settings: settingsSlice.reducer,
   battle: battleSlice.reducer,
   duel: duelSlice.reducer,
+  practice: practiceSlice.reducer,
 })
 
 export function createStore() {

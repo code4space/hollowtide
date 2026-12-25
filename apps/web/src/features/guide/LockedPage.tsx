@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import type { Feature, JourneyView } from '@hollowtide/contracts'
 import { api, useGetGuideQuery } from '../../api/endpoints'
 import { useAppDispatch } from '../../app/store'
-import { audio } from '../../audio/AudioManager'
 import { emblemOf, uiIcon } from '../../lib/art'
+import { pressed } from '../../ui/feel'
 import { Icon } from '../../ui/Icon'
 import { Screen } from '../../ui/Screen'
 import { ErrorState, Skeleton } from '../../ui/states'
@@ -47,7 +47,7 @@ export function LockedPage({ feature, journey }: { feature: Feature; journey: Jo
           </div>
         )}
         {step && opensWith && !isNext && <p className="muted">Right now: {step.task}</p>}
-        <Link className="btn btn-yellow btn-big" to={step?.to ?? '/'} onClick={() => audio.play('click')} data-focus-first data-testid="locked-go">
+        <Link className="btn btn-yellow btn-big" to={step?.to ?? '/'} onClick={pressed} data-focus-first data-testid="locked-go">
           Take me there
         </Link>
         {feature === 'arena' && open.includes('collection') && <p className="muted">Only here for your team? <Link to="/collection">Change it in the Collection</Link></p>}

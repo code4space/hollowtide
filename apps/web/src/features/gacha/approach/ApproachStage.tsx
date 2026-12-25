@@ -18,6 +18,8 @@ interface Props extends Handlers {
   // Paints this guest. Leave it out where a scene behind shows one already
   sprite?: string
   name?: string
+  // Said in place of what its nature does to the rings
+  hint?: string
   // Ground below the guest, in pixels from the upper left corner. The middle without it
   spot?: Spot
   // Stands beside the marks at the foot
@@ -43,7 +45,7 @@ const Marks = ({ rings, told }: { rings: readonly RingView[]; told: readonly Ste
 )
 
 // The minigame. It fills its parent and knows no server
-export function ApproachStage({ rings, nature, sprite, name = 'the guest', spot, onStep, onAgain, onDone, children }: Props) {
+export function ApproachStage({ rings, nature, sprite, name = 'the guest', hint, spot, onStep, onAgain, onDone, children }: Props) {
   const box = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [place, setPlace] = useState<{ x: number; y: number; glow: number } | null>(null)
@@ -105,7 +107,7 @@ export function ApproachStage({ rings, nature, sprite, name = 'the guest', spot,
       <div className="approach-foot">
         <p className="approach-hint">
           {nature && <Icon src={natureIcon(nature)} />}
-          {again && beat !== null ? <span>You looked away, so the rings begin again.</span> : <span>{nature && <strong>{NATURE_NAMES[nature]}. </strong>}{hintOf(nature)}</span>}
+          {again && beat !== null ? <span>You looked away, so the rings begin again.</span> : hint ? <span>{hint}</span> : <span>{nature && <strong>{NATURE_NAMES[nature]}. </strong>}{hintOf(nature)}</span>}
         </p>
         <Marks rings={rings} told={told} />
         {children}
