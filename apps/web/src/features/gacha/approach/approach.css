@@ -1,0 +1,81 @@
+/* The whole stage is the button */
+.approach { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.approach-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--c-night-text);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.approach-stage:focus { outline: none; }
+.approach-stage canvas { position: absolute; left: 0; top: 0; max-width: none; image-rendering: pixelated; }
+.approach-count, .approach-word {
+  position: absolute;
+  left: var(--x);
+  top: calc(var(--y) - var(--glow) - 14px);
+  translate: -50% -100%;
+  font-family: var(--font-pixel);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 var(--u) 0 #120d26, var(--u) 0 0 #120d26, calc(-1 * var(--u)) 0 0 #120d26, 0 calc(-1 * var(--u)) 0 #120d26;
+}
+.approach-count { font-size: calc(var(--pixel-xl) * 1.2); color: #fff3b0; animation: approach-beat 380ms steps(6) both; }
+.approach-word { font-size: var(--pixel-lg); animation: approach-word 700ms steps(10) both; }
+.approach-word[data-verdict='perfect'] { font-size: calc(var(--pixel-lg) * 1.35); color: #fff3b0; }
+.approach-word[data-verdict='good'] { color: #ffd98a; }
+.approach-word[data-verdict='missed'] { color: var(--c-night-muted); }
+.approach-word[data-verdict='startled'] { color: #ff9ab4; }
+.approach-word[data-verdict='ignored'] { font-size: var(--pixel-md); color: #bfe6da; }
+@keyframes approach-beat { from { scale: 1.5; opacity: 0; } 35% { scale: 1; opacity: 1; } 80% { opacity: 1; } to { opacity: 0.2; } }
+@keyframes approach-word { from { transform: translateY(8px); opacity: 0; } 14% { transform: translateY(-4px); opacity: 1; } 28% { transform: none; } 78% { opacity: 1; } to { transform: translateY(-10px); opacity: 0; } }
+
+.approach-foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) max(var(--space-4), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.approach-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(46ch, 100%);
+  padding: 2px var(--space-3) 4px;
+  background: var(--c-night);
+  color: var(--c-night-text);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  image-rendering: pixelated;
+  border-image: url('/ui/pill.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+.approach-hint .icon { flex: none; }
+
+/* One socket for each ring. Every verdict has a shape of its own */
+.approach-marks { list-style: none; margin: 0; padding: 0; display: flex; gap: calc(2 * var(--u)); }
+.approach-marks li {
+  --size: calc(13 * var(--u));
+  width: var(--size);
+  height: var(--size);
+  background: url('/scenes/glade/marks.png') 0 0 / calc(5 * var(--size)) var(--size);
+  image-rendering: pixelated;
+}
+.approach-marks li[data-verdict='perfect'] { background-position-x: calc(-1 * var(--size)); }
+.approach-marks li[data-verdict='good'] { background-position-x: calc(-2 * var(--size)); }
+.approach-marks li[data-verdict='missed'] { background-position-x: calc(-3 * var(--size)); }
+.approach-marks li[data-verdict='startled'] { background-position-x: calc(-4 * var(--size)); }
+.approach-marks li[data-verdict] { animation: approach-mark 200ms steps(4); }
+@keyframes approach-mark { from { scale: 1.8; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .approach :is(.approach-count, .approach-word, .approach-marks li) { animation: none; } }
+:root[data-motion='reduced'] .approach :is(.approach-count, .approach-word, .approach-marks li) { animation: none; }
