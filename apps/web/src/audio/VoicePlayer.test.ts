@@ -43,7 +43,7 @@ describe('voices', () => {
     const [source] = heard()
     expect(voiceJobs()).toEqual([{ kind: 'voice', form: 'brinepup', call: 'happy', variant: 0, own: true }])
     expect((gainOf(source!).targets[0] as FakePanner).pan.value).toBe(-1)
-    expect(gainOf(source!).gain.value).toBeCloseTo(0.35)
+    expect(gainOf(source!).gain.value).toBeCloseTo(0.5)
   })
 
   it('ignores creatures it does not know', async () => {

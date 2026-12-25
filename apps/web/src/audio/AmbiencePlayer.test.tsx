@@ -80,9 +80,9 @@ describe('ambience', () => {
     const fader = loops()[0]!.targets[0]!
     const bus = fader.targets[0] as FakeGain
     audio.configure({ ...LOUD, ambienceVolume: 25 })
-    expect(bus.gain.last![1]).toBeCloseTo(0.7 * 0.125)
+    expect(bus.gain.last![1]).toBeCloseTo(0.55 * 0.125)
     audio.configure({ ...LOUD, musicVolume: 0, sfxVolume: 0 })
-    expect(bus.gain.last![1]).toBeCloseTo(0.7)
+    expect(bus.gain.last![1]).toBeCloseTo(0.55)
   })
 
   it('lets small things happen, and cleans up after them', async () => {

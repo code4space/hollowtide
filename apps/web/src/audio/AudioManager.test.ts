@@ -96,6 +96,20 @@ describe('AudioManager', () => {
     expect(fake.context.sources).toHaveLength(count)
   })
 
+  it('holds an effect until it is let go', async () => {
+    const audio = await playing(null)
+    const wired = fake.context.wired
+    const letGo = audio.hold('purr')
+    expect(loops()).toHaveLength(1)
+    expect(loops()[0]!.stopped).toBeNull()
+    letGo()
+    fake.context.pass(1)
+    expect(fake.context.wired).toBe(wired)
+    audio.configure({ ...LOUD, sfxVolume: 0 })
+    audio.hold('purr')()
+    expect(loops()).toHaveLength(1)
+  })
+
   it('ducks the music for a jingle and restores it', async () => {
     const audio = await playing('harbor')
     const fader = loops()[0]!.targets[0]!

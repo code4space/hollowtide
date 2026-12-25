@@ -42,7 +42,7 @@ interface Playback {
 const CROSSFADE = 1.2
 const MUSIC_GAIN = 0.62
 const SFX_GAIN = 1
-const AMBIENCE_GAIN = 0.7
+const AMBIENCE_GAIN = 0.55
 const DUCKED = 0.14
 // jingle tail left after music returns
 const RING_OUT = 1.8

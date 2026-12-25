@@ -40,14 +40,14 @@ interface Manner {
   patience: number
 }
 const MANNERS: Record<Call, Manner> = {
-  idle: { rank: 0, level: 0.5, patience: 2 },
-  sleepy: { rank: 0, level: 0.42, patience: 2 },
-  curious: { rank: 1, level: 0.6, patience: 1 },
-  happy: { rank: 2, level: 0.7, patience: 0.6 },
-  grow: { rank: 3, level: 0.85, patience: 1 },
-  skill: { rank: 3, level: 0.85, patience: 0.4 },
-  hurt: { rank: 4, level: 0.7, patience: 0.3 },
-  attack: { rank: 4, level: 0.8, patience: 0.3 },
+  idle: { rank: 0, level: 0.75, patience: 2 },
+  sleepy: { rank: 0, level: 0.6, patience: 2 },
+  curious: { rank: 1, level: 0.85, patience: 1 },
+  happy: { rank: 2, level: 1, patience: 0.6 },
+  grow: { rank: 3, level: 1, patience: 1 },
+  skill: { rank: 3, level: 1, patience: 0.4 },
+  hurt: { rank: 4, level: 0.85, patience: 0.3 },
+  attack: { rank: 4, level: 1, patience: 0.3 },
 }
 const RESTING = 0
 const LOUD = 3
