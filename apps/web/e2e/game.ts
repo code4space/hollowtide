@@ -95,6 +95,7 @@ export async function attack(page: Page) {
 export async function fillDeck(page: Page) {
   await expect(page.getByTestId('start-battle')).toBeVisible()
   const tiles = page.getByTestId('pick-tile')
+  await expect(tiles.first()).toBeVisible()
   const [picked, free] = ['true', 'false'].map((pressed) => tiles.and(page.locator(`[aria-pressed="${pressed}"]`)))
   while (await picked!.count() < Math.min(3, await tiles.count())) {
     const before = await picked!.count()
