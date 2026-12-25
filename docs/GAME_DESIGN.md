@@ -15,9 +15,10 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 - Speed decides the turn order each round. The order is shown, and some abilities change it.
 - Foes show their next move. Guard, Taunt, Hide, Fog Jar and moving first are answers to it. A Broken or sleeping foe shows none, and if it wakes early it acts without warning.
 - **Nobody falls before a first turn.** Until then a hit that would end them leaves 1 HP, and an anchor on the plate says so. The order of the first round must not decide the fight.
-- **Captain commands** do not end the turn. They cost Resolve, which the whole team shares: 2 at the start, 1 more each round, up to 5. Each command has a cooldown, and only one is given per turn. A captain brings four of nine, chosen before the fight.
-- **Openings**: each family line has a skill that does more under one condition, such as against a chilled foe, or as the last one standing. Two skills in a row that fit each other make a **chain**.
-- **Helpers**: some abilities call somebody who stays three rounds and acts at the end of each.
+- **Captain commands** do not end the turn. They cost Resolve, which the whole team shares: 2 at the start, 1 more each round and whenever a teammate falls, up to 5. Each command has a cooldown, and only one is given per round. A captain brings four of nine, chosen before the fight.
+- **Openings**: each family line has a skill that does more under one condition, such as against a chilled foe, or as the last one standing.
+- **Chain**: a skill on a foe that another teammate hit with a skill in the same round adds a link, and each link before it adds 12% damage. Plain attacks take no part.
+- **Helpers**: some abilities call somebody who stays a few rounds and acts at the start of each.
 - **Pressure**: from round 8 on, every hit deals 12% more, and again each round. It ends standstills, on both sides alike.
 - Round 30 ends the fight in favour of the healthier side. A tie goes to the player. A Warden still standing wins, because outlasting it is not beating it.
 
@@ -25,7 +26,7 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 
 - **Elements**: ten, each strong against two (1.5x) and resisted by two (0.67x). Nobody is ever immune, so no team is locked out of a fight.
 - **Guard gauge**: weakness hits chip it. At zero the target is Broken, loses its next turn and takes 40% more damage.
-- **Momentum**: attacks, guarding, weakness hits, breaks, reactions, knockouts and a fallen teammate fill it. At 100 any creature can use its ultimate. Some abilities feed or drain it.
+- **Momentum**: every fight begins at 40 of 100, on both sides. Attacks, guarding, weakness hits, breaks, reactions, knockouts and a fallen teammate fill it. At 100 any creature can use its ultimate. Some abilities feed or drain it.
 - **Barrier** lasts until the owner's turn in the next round, so shielding a teammate who has yet to act still works.
 - **Statuses**: burn, poison, chill, shock, sleep. One at a time. Sleep cannot be chained.
 - **Conditions** last a few turns. Besides attack, defence and speed: Regrowth, Thorns, Evasion, Guarded, Mirror, Counter, Linked, five coats that mark or infect attackers, and against foes Marked, Seeded, Muffled, Withered and the Lit Fuse.
@@ -251,7 +252,7 @@ A finished island gets a new line on the sea chart. After Thalassar the harbour 
 Missions read counters the server keeps while you play. Every claim pays once.
 
 - **Story** (16) and **side** (15) missions, given by the people of the islands.
-- **Daily**: three of ten a day, worth about two arena wins. **Weekly**: three of nine a week, worth about seven, always with one Moon Charm.
+- **Daily**: three of ten a day, worth a little more than two arena wins. **Weekly**: three of nine a week, worth about nine, always with one Moon Charm.
 - **Achievements**: 16 ladders in combat, exploration, collection and the Spire. The last step of a ladder can give a title, 15 in all, shown on your plate and the leaderboard.
 
 ## The Drowned Spire

@@ -28,6 +28,7 @@ The brief behind `feature/gameplay-overhaul`: what was wrong, what replaces it, 
 
 - Each family has its own `ultimate` in its kit, beside `knack` and `signature`: 57 in all, each with its own name, mechanics, staging and sound.
 - They still cost the full Momentum bar of the team, so the question is whose moment it is.
+- Every fight begins with 40 of 100 Momentum on both sides. Before, only 61 to 69% of arena fights lasted long enough for one ultimate, and the first came in round 4 or 5. Now 86 to 92% have one, it comes about round 3, and who wins changed by no more than 3 points.
 - Every rank of a skill makes the ultimate 3% stronger, so training the rest of the kit is never wasted.
 - The server sends `facts` for every skill, ultimate and command: short lines with an icon, built from the effects themselves, so a text can never disagree with the rules.
 
