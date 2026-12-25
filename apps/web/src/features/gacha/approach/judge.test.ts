@@ -1,6 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { expect, it } from 'vitest'
 import type { Charm, RingView, Touch } from '@hollowtide/contracts'
+import shared from '../../../../../../packages/contracts/fixtures/approach.json'
 import { judgeTouches, qualityOf } from './judge'
 
 const ring = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 1000, meets, perfect: 100, good: 250, pace: 'even', decoy: false, ...patch })
@@ -19,6 +19,8 @@ const CASES: Case[] = [
   { name: 'a decoy that was left alone', rings: withDecoy, touches: [1700, 3900], charm: 'reed', verdicts: ['perfect', 'ignored', 'perfect'], quality: 1 },
   { name: 'a decoy that was touched', rings: withDecoy, touches: [1700, 2750, 3900], charm: 'reed', verdicts: ['perfect', 'startled', 'perfect'], quality: 0.75 },
   { name: 'never below nothing', rings: withDecoy, touches: [2800], charm: 'reed', verdicts: ['missed', 'startled', 'missed'], quality: 0 },
+  { name: 'startled, but a pearl still forgives', rings: withDecoy, touches: [2800], charm: 'pearl', verdicts: ['missed', 'startled', 'missed'], quality: 0.5 },
+  { name: 'late for one is not early for the next', rings: [ring(1700), ring(2300)], touches: [1960, 2300], charm: 'reed', verdicts: ['missed', 'perfect'], quality: 0.5 },
   { name: 'touches out of order', rings: three, touches: [3900, 1700, 2800], charm: 'reed', verdicts: ['perfect', 'perfect', 'perfect'], quality: 1 },
   { name: 'no rings at all', rings: [], touches: [100], charm: 'moon', verdicts: [], quality: 1 },
 ]
@@ -33,12 +35,8 @@ it('does not reward hammering', () => {
   expect(qualityOf(judgeTouches(three, hammered), 'reed')).toBeLessThan(0.5)
 })
 
-// Written by the server, as soon as it is there
-const SHARED = new URL('../../../../../../packages/contracts/fixtures/approach.json', import.meta.url)
-const shared = existsSync(SHARED) ? (JSON.parse(readFileSync(SHARED, 'utf8')) as Case[]) : []
-describe.skipIf(!shared.length)('the vectors of the server', () => {
-  it.each(shared)('$name', ({ rings, touches, charm, verdicts, quality }) => {
-    expect(judgeTouches(rings, touches)).toEqual(verdicts)
-    expect(qualityOf(verdicts, charm)).toBeCloseTo(quality, 6)
-  })
+// The server is tested with the very same cases
+it.each(shared as unknown as Case[])('agrees with the server: $name', ({ rings, touches, charm, verdicts, quality }) => {
+  expect(judgeTouches(rings, touches)).toEqual(verdicts)
+  expect(qualityOf(verdicts, charm)).toBeCloseTo(quality, 10)
 })

@@ -54,6 +54,22 @@ describe('an approach in time', () => {
     expect(steps[0]).toMatchObject({ verdict: 'missed', off: -400 })
   })
 
+  it('forgives the next ring a touch that came too late, but only once', () => {
+    const rings = [ring(1700), ring(2300), ring(3700)]
+    const late = begun(rings)
+    late.round.touch(late.at(1960))
+    expect(late.steps).toEqual([{ ring: 0, verdict: 'missed', off: 260 }])
+    late.round.touch(late.at(2300))
+    expect(late.steps.at(-1)).toMatchObject({ ring: 1, verdict: 'perfect' })
+    expect(late.round.result.touches).toEqual([1960, 2300])
+
+    const hasty = begun(rings)
+    hasty.round.touch(hasty.at(1960))
+    hasty.round.touch(hasty.at(1980))
+    expect(hasty.steps.at(-1)).toMatchObject({ ring: 1, verdict: 'missed', off: -320 })
+    expect(judgeTouches(rings, hasty.round.result.touches)).toEqual(['missed', 'missed', 'missed'])
+  })
+
   it('starts over with nothing against the player', () => {
     const { round, at } = begun()
     round.touch(at(2700))
@@ -68,7 +84,9 @@ describe('an approach in time', () => {
     const random = seeded(7)
     for (let game = 0; game < 300; game++) {
       let meets = 1200
-      const rings = Array.from({ length: 5 }, (_, i) => ring((meets += 800 + random() * 700), { decoy: i > 0 && random() < 0.3 }))
+      // Close ones too, where late and early are easily confused
+      const gap = game % 2 ? 450 : 800
+      const rings = Array.from({ length: 5 }, (_, i) => ring((meets += gap + random() * 700), { decoy: i > 0 && random() < 0.3 }))
       const { round, steps, at } = begun(rings)
       const taps = Array.from({ length: Math.floor(random() * 14) }, () => random() * (meets + 500)).sort((a, b) => a - b)
       for (let t = 0; t < meets + 600; t += 16) {
@@ -78,7 +96,7 @@ describe('an approach in time', () => {
       const { touches, verdicts } = round.result
       expect(steps.map(({ verdict }) => verdict)).toEqual(verdicts)
       expect(judgeTouches(rings, touches)).toEqual(verdicts)
-      expect(touches.length).toBeLessThanOrEqual(rings.length)
+      expect(touches.length).toBeLessThanOrEqual(rings.length * 2)
     }
   })
 })

@@ -1,5 +1,5 @@
 import type { RingView, Touch } from '@hollowtide/contracts'
-import { closesAt, judgeTouches, verdictOn } from './judge'
+import { closesAt, isLateFor, judgeTouches, verdictOn } from './judge'
 
 export const BEATS = 3
 export const BEAT = 420
@@ -17,12 +17,14 @@ export interface Step {
 
 // One approach in time. Moments come from performance.now()
 export class Round {
-  // Only those that were meant for a ring
+  // Only those that change what the server will find
   private touches: number[] = []
   private steps: Step[] = []
   private zero = 0
   // Until here everything has been told
   private settled = -1
+  // Went by with no touch so far
+  private passed: RingView | null = null
 
   constructor(readonly rings: readonly RingView[], private readonly onStep: (step: Step) => void) {}
 
@@ -31,6 +33,7 @@ export class Round {
     this.touches = []
     this.steps = []
     this.settled = -1
+    this.passed = null
   }
 
   // Milliseconds since the start, below 0 while everybody breathes in
@@ -47,11 +50,14 @@ export class Round {
     this.onStep(step)
   }
 
-  // Rings that went by without a touch
-  private pass(t: number) {
+  // Rings that went by without a touch, or with one that came too late
+  private pass(t: number, touch?: number) {
     for (let ring = this.next; ring && t > closesAt(ring); ring = this.next) {
+      const after = this.rings[this.steps.length + 1]
+      const late = touch !== undefined && !ring.decoy && (!after || isLateFor(ring, after, touch))
       this.settled = closesAt(ring)
-      this.tell(ring.decoy ? 'ignored' : 'missed', null)
+      this.passed = ring
+      this.tell(ring.decoy ? 'ignored' : 'missed', late ? touch - ring.meets : null)
     }
   }
   tick(now: number) {
@@ -63,11 +69,15 @@ export class Round {
     // Whole numbers, so both sides judge the same moment
     const t = Math.round(this.timeAt(now))
     if (t < 0 || t <= this.settled) return false
-    this.pass(t)
+    this.pass(t, t)
     const ring = this.next
-    const verdict = ring && verdictOn(ring, t)
+    if (!ring) return false
+    const late = this.passed !== null && isLateFor(this.passed, ring, t)
+    this.passed = null
+    const verdict = late ? null : verdictOn(ring, t)
+    // A late one is used up as well, and the server has to know
+    if (late || verdict) this.touches.push(t)
     if (!verdict) return false
-    this.touches.push(t)
     this.tell(verdict, t - ring.meets)
     return true
   }
