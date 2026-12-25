@@ -1,5 +1,7 @@
 import type { V2, V3 } from '../kit/math.ts'
 import { paint, tint, wave, type Creature, type Material, type Pose, type Rig } from '../kit/rig.ts'
+import { lifebuoy } from '../outfits/tide.ts'
+import { drawn, early, late } from './tide.ts'
 
 const TAU = Math.PI * 2
 const steps = (count: number) => Array.from({ length: count + 1 }, (_, i) => i / count)
@@ -83,30 +85,43 @@ function sleeve(k: Rig, shoulder: V3, elbow: V3, hand: V3) {
   k.ball(hand, 0.13, otterPelt)
 }
 
+const cardFace = paint('#fff8e6', {}, ([x, y]) => (Math.abs(x) + Math.abs(y) * 0.8 < 0.07 ? cardInk : null))
+const cardInk = paint('#d5452f')
+const card = (k: Rig, pos: V3, rot: V3) => k.plate([[-0.11, -0.16], [0.11, -0.16], [0.11, 0.16], [-0.11, 0.16]], 0.03, cardFace, { pos, rot, round: 0.015 })
+const throat = paint('#7a2f4a')
+
 const buccanotter: Creature = {
   id: 'buccanotter', size: 1, head: { at: [0, 2.48, 0.2], r: 0.88 },
   build(k, p) {
     const sway = wave(p, 0.1)
     const doff = p.cast
+    const [bluff, shuffle] = [early(p), late(p)]
+    const sit = Math.max(p.sleep, p.rest)
+    const drop: V3 = [0, -sit * 0.74, 0]
+    const bare = doff || p.sad || p.joy
     k.soft(0.1, () => {
-      k.ball([0, 1.1, -0.02], [0.25, 0.25, 0.22], otterPelt)
-      k.limb([0, 1.1, 0], [0, 1.6, 0.02], 0.21, 0.24, otterPelt)
+      k.at({ pos: drop }, () => {
+        k.ball([0, 1.1, -0.02], [0.25, 0.25, 0.22], otterPelt)
+        k.limb([0, 1.1, 0], [0, 1.6, 0.02], 0.21, 0.24, otterPelt)
+      })
       k.both((side) => {
         const stride = side * (0.16 + p.strike * 0.32) + p.wind * -0.06
         const out = side === 1 ? 0.36 : 0.26
-        const lift = side === 1 ? p.strike * 0.14 : 0
-        k.tube([[0.15, 1.05, 0], [0.24, 0.62, 0.08 + stride * 0.7], [out, 0.16 + lift, stride]], 0.18, 0.095, otterPelt)
-        k.limb([out, 0.09 + lift, stride], [out + 0.08, 0.07 + lift, stride + 0.28], 0.1, 0.12, otterPelt)
+        const lift = side === 1 ? p.strike * 0.14 + p.joy * 0.42 : 0
+        const foot = drawn([out, 0.16 + lift, stride + (side === 1 ? p.joy * 0.3 : 0)], [sit, [0.38, 0.14, 0.78]])
+        k.tube([drawn([0.15, 1.05, 0], [sit, [0.15, 0.3, 0]]), drawn([0.24, 0.62, 0.08 + stride * 0.7], [side === 1 ? p.joy : 0, [0.4, 0.82, 0.42]], [sit, [0.32, side === 1 ? 0.62 : 0.3, 0.42]]), foot], 0.18, 0.095, otterPelt)
+        k.limb([foot[0], foot[1] - 0.07, foot[2]], drawn([foot[0] + 0.08, foot[1] - 0.09, foot[2] + 0.28], [sit, [0.44, 0.36, 0.9]]), 0.1, 0.12, otterPelt)
       })
-      k.tube([[0, 1.0, -0.18], [0.12, 0.6, -0.5], [0.16 + sway, 0.4, -0.9], [0.16 + sway * 2, 0.62, -1.16]], 0.16, 0.08, otterPelt)
+      k.tube([drawn([0, 1.0, -0.18], [sit, [0, 0.3, -0.18]]), drawn([0.12, 0.6, -0.5], [sit, [0.24, 0.2, -0.46]]), drawn([0.16 + sway, 0.4, -0.9], [sit, [0.5, 0.16, -0.42]], [p.sad, [0.1, 0.17, -0.7]]), drawn([0.16 + sway * 2, 0.62, -1.16], [sit, [0.66, 0.16, -0.14]], [p.sad, [-0.04, 0.17, -0.84]])], 0.16, 0.08, otterPelt)
     })
-    k.plate([[0, 0], [0.32, 0.2], [0.27, 0.52], [0, 0.36], [-0.27, 0.52], [-0.32, 0.2]], 0.06, tailFin, { pos: [0.16 + sway * 2, 0.62, -1.16], rot: [-18, 0, 0] })
+    k.plate([[0, 0], [0.32, 0.2], [0.27, 0.52], [0, 0.36], [-0.27, 0.52], [-0.32, 0.2]], 0.06, tailFin, { pos: drawn([0.16 + sway * 2, 0.62, -1.16], [sit, [0.68, 0.16, -0.1]], [p.sad, [-0.05, 0.17, -0.84]]), rot: [-18 + sit * 98 - p.sad * 62, 0, 0] })
+    k.at({ pos: drop }, () => {
     k.ball([0, 1.62, 0], [0.33, 0.42, 0.29], coatBody)
     const PANELS = 9
     for (let i = 0; i < PANELS; i++) if (i !== 4) {
       const heading = 58 + (250 * i) / (PANELS - 1) + (i === 3 ? 5 : i === 5 ? -5 : 0)
       const leeward = Math.cos(((heading - 130) * Math.PI) / 180)
-      const flare = 17 + leeward * 12 + wave(p, 6, i / PANELS) * (1.2 + leeward) + p.strike * 14 + p.cast * 20 - p.wind * 6
+      const flare = 17 + leeward * 12 + wave(p, 6, i / PANELS) * (1.2 + leeward) + p.strike * 14 + p.cast * 20 - p.wind * 6 + sit * 48 + (p.joy + shuffle) * 16
       k.at({ rot: [0, heading, 0] }, () => k.plate([[-0.09, 0.02], [0.09, 0.02], [0.19, -0.92], [0.05, -1.0], [-0.19, -0.9]], 0.05, i % 2 ? tails : tailsFold, { pos: [0, 1.34, 0.19], rot: [-flare, 0, 0] }))
     }
     k.ring([0, 1.29, 0], 0.235, 0.075, tailFin, [4, 0, -5])
@@ -114,18 +129,33 @@ const buccanotter: Creature = {
     for (const [turn, long] of [[14, 0.5], [-8, 0.36]] as const) k.plate([[-0.05, 0], [0.05, 0], [0.09, -long], [-0.04, -long * 0.9]], 0.03, tailFin, { pos: [0.17, 1.23, 0.27], rot: [-16 - p.strike * 20, 20, turn + wave(p, 9, 0.2)] })
     for (let i = 0; i < 7; i++) k.at({ pos: [0, 1.9, 0], rot: [0, 78 + i * 34, 0] }, () => k.plate([[-0.1, 0], [0.1, 0], [0.16, 0.26], [-0.16, 0.26]], 0.05, i % 2 ? wine : wineDark, { pos: [0, 0, 0.19], rot: [30, 0, 0] }))
     k.both((side) => { for (const [y, z] of [[1.78, 0.25], [1.6, 0.28], [1.42, 0.26]] as const) if (side === 1 || y !== 1.42) k.ball([0.19, y, z], 0.045, brassy) })
+    if (k.skin) k.at({ pos: [0.36, 1.02, 0.12], rot: [0, 62, 0] }, () => lifebuoy(k, 0.24, 0.085))
 
-    const sword: V3 = [-0.8 + p.wind * 1.16 + p.strike * 0.2, 1.34 + p.wind * 0.3 + p.strike * 0.2 - doff * 0.1, 0.5 + p.wind * 0.12 + p.strike * 0.45 - doff * 0.2]
-    sleeve(k, [-0.28, 1.8, 0], [-0.62 + p.wind * 0.36, 1.52 - p.wind * 0.06 + p.strike * 0.16, 0.1 + p.wind * 0.3 + p.strike * 0.36], sword)
-    k.at({ pos: [sword[0], sword[1] + 0.02, sword[2] + 0.06], rot: [8 + p.strike * 60, p.wind * 20, 14 + wave(p, 3, 0.1) - p.wind * 74 - p.strike * 6 + doff * 22] }, () => k.at({ rot: [0, p.strike * 78, 0] }, () => cutlass(k)))
-    sleeve(k, [0.28, 1.8, 0], [0.66, 1.5 + doff * 0.12, -0.08 + doff * 0.2], [0.36 + doff * 0.62, 1.26 + doff * 0.36, 0.24 + doff * 0.2])
+    const guard: V3 = [-0.8 + p.wind * 1.16 + p.strike * 0.2, 1.34 + p.wind * 0.3 + p.strike * 0.2 - doff * 0.1, 0.5 + p.wind * 0.12 + p.strike * 0.45 - doff * 0.2]
+    const stuck = sit || bluff || shuffle
+    const hilt: V3 = stuck ? [-0.98 + sit * 0.04, 1.42 + sit * 0.74, 0.1 + sit * 0.3] : drawn(guard, [p.eat + p.sad, [-0.66, 1.06, 0.26]], [p.joy, [-0.84, 1.5, 0.5]])
+    const left = drawn(hilt, [bluff, [-0.16, 1.74, 0.72]], [shuffle, [-0.62, 1.2, 0.62]], [p.sleep, [-0.3, 1.2, 0.34]])
+    sleeve(k, [-0.28, 1.8, 0], drawn([-0.62 + p.wind * 0.36, 1.52 - p.wind * 0.06 + p.strike * 0.16, 0.1 + p.wind * 0.3 + p.strike * 0.36], [p.eat + p.sad, [-0.56, 1.42, 0.02]], [bluff, [-0.6, 1.46, 0.3]], [shuffle, [-0.66, 1.52, 0.2]], [p.sleep, [-0.54, 1.4, 0.1]]), left)
+    const slope: V3 = stuck ? [0, 14, 180 - sit * 4] : [8 + p.strike * 60 + (p.eat + p.sad) * 132, p.wind * 20, 14 + wave(p, 3, 0.1) - p.wind * 74 - p.strike * 6 + doff * 22 + p.joy * 20]
+    k.at({ pos: [hilt[0], hilt[1] + 0.02, hilt[2] + 0.06], rot: slope }, () => k.at({ rot: [0, p.strike * 78, 0] }, () => cutlass(k)))
+    const right = drawn([0.36 + doff * 0.62, 1.26 + doff * 0.36, 0.24 + doff * 0.2], [p.eat, [0.26, 2.0, 0.66]], [p.joy, [0.74, 2.06, 0.4]], [p.sad, [0.12, 1.5, 0.5]], [p.rest, [0.6, 1.44, 0.6]], [p.sleep, [0.1, 1.2, 0.42]], [bluff, [0.24, 1.7, 0.76]], [shuffle, [0.8, 1.72, 0.52]])
+    sleeve(k, [0.28, 1.8, 0], drawn([0.66, 1.5 + doff * 0.12, -0.08 + doff * 0.2], [p.eat, [0.66, 1.62, 0.34]], [p.joy, [0.7, 1.78, 0.06]], [p.sad + p.sleep, [0.6, 1.46, 0.16]], [bluff, [0.66, 1.5, 0.3]], [shuffle, [0.7, 1.5, 0.14]]), right)
     if (doff) k.at({ pos: [1.16, 1.86, 0.44], rot: [-6, 6, -52], scale: 0.95 }, () => hat(k))
+    if (p.joy) k.at({ pos: [0.78, 2.24, 0.5], rot: [-6, 6, -20 + wave(p, 16)], scale: 0.72 }, () => hat(k))
+    if (p.sad) k.at({ pos: [0.06, 1.44, 0.62], rot: [-14, 0, -8], scale: 0.8 }, () => hat(k))
+    if (p.eat && p.eat < 1) k.at({ pos: [0.14, 2.12, 0.72], rot: [-60, 0, 0], scale: 0.3 }, () => hat(k))
+    if (bluff) for (let i = 0; i < 5; i++) k.at({ pos: [0.04, 1.66, 0.88 + i * 0.012], rot: [-8, 0, (2 - i) * 21] }, () => card(k, [0, 0.26, 0], [0, 0, 0]))
+    if (shuffle) {
+      for (let i = 0; i < 7; i++) k.at({ pos: [0.82, 1.7, 0.6 + i * 0.012], rot: [-6, 4, 66 - i * 27], scale: 1.25 }, () => card(k, [0, 0.36, 0], [0, 0, 0]))
+      // Out of the other sleeve
+      for (const [x, y, z, roll] of [[-0.44, 0.98, 0.76, 24], [-0.6, 0.62, 0.86, -38], [-0.3, 0.3, 0.98, 70]] as const) card(k, [x, y, z], [-14, 8, roll])
+    }
 
-    k.at({ pos: [0, 2.28, 0.12], rot: [p.strike * -6 - p.wind * 6 + doff * 10 + wave(p, 1.5), p.view === 'front' ? 4 : -10, 5 - p.hurt * 12 + doff * 6], scale: 1.22 }, () => {
+    k.at({ pos: [0, 2.28, 0.12], rot: [p.strike * -6 - p.wind * 6 + doff * 10 + wave(p, 1.5) + p.sleep * 6, p.view === 'front' ? 4 : -10, 5 - p.hurt * 12 + doff * 6 + p.sleep * 8 - p.joy * 6], scale: 1.22 }, () => {
       k.soft(0.1, () => {
         k.limb([0, -0.36, -0.06], [0, 0, 0], 0.15, 0.2, otterPelt)
         k.ball([0, 0.06, 0.02], [0.37, 0.32, 0.34], otterPelt)
-        if (doff) k.both(() => k.cone([0.05, 0.34, 0.1], [0.12, 0.5, 0.02], 0.09, otterPelt))
+        if (bare) k.both(() => k.cone([0.05, 0.34, 0.1], [0.12, 0.5, 0.02], 0.09, otterPelt))
       })
       const wink = p.blink && !p.hurt
       k.both((side) => {
@@ -134,13 +164,17 @@ const buccanotter: Creature = {
         if (wink && side === -1) {
           k.eye([0.18, 0.11, 0.32], [0.45, 0.04, 1], [0.11, 0.13], { style: 'glow', iris: '#fff8e8', white: '#1b1330' })
         } else k.eye([0.18, 0.11, 0.32], [0.45, 0.04, 1], [0.12, 0.14], { style: 'sly', iris: '#2f9ad0', tilt: 4 })
-        if (side === 1) k.plate([[0, -0.12], [0.14, -0.18], [0.29, -0.13], [0.36, -0.01], [0.2, 0.03], [0.34, 0.13], [0.26, 0.26], [0.08, 0.28], [-0.02, 0.14]], 0.07, earSkin, { pos: [0.33, 0.08, 0.0], rot: [0, 4, -6 + wave(p, 5, 0.3) - p.hurt * 20], round: 0.025 })
+        if (side === 1) k.plate([[0, -0.12], [0.14, -0.18], [0.29, -0.13], [0.36, -0.01], [0.2, 0.03], [0.34, 0.13], [0.26, 0.26], [0.08, 0.28], [-0.02, 0.14]], 0.07, earSkin, { pos: [0.33, 0.08, 0.0], rot: [0, 4, -6 + wave(p, 5, 0.3) - p.hurt * 20 - p.sad * 26], round: 0.025 })
         else k.ball([0.41, 0.13, -0.02], [0.13, 0.15, 0.08], otterPelt)
       })
       k.ball([0.52, -0.14, 0.02], 0.055, brassy)
       k.ball([0, 0.02, 0.41], [0.085, 0.06, 0.06], otterNose)
       k.line([[-0.04, -0.13, 0.42], [0.08, -0.13, 0.41], [0.19, -0.06, 0.36]], '#3a2040')
-      if (!doff) k.at({ pos: [0, 0.42, 0.12], rot: [-16, 0, -10], scale: 0.86 }, () => hat(k))
+      if (p.joy || shuffle || (p.eat && p.eat < 1)) k.ball([0.04, -0.15, 0.36], [0.11, 0.08, 0.06], throat)
+      const low = p.sleep + bluff * 0.45
+      if (!bare) k.at({ pos: [0, 0.42 - low * 0.16, 0.12 + low * 0.12], rot: [-16 + low * 34, 0, -10], scale: 0.86 }, () => hat(k))
+      k.wear([0, 0.06, 0], 0.37)
+    })
     })
   },
 }
