@@ -28,6 +28,7 @@ export function FinisherCard({ card, momentum, live, on, armed, onPress, onPoint
       data-on={on}
       data-armed={armed}
       data-full={full}
+      data-guide={full ? 'momentum' : undefined}
       aria-disabled={!live || !full || undefined}
       aria-keyshortcuts="F"
       data-testid={live && full ? 'command-finisher' : undefined}

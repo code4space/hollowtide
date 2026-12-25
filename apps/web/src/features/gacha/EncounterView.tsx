@@ -4,6 +4,7 @@ import type { GachaState } from '@hollowtide/contracts'
 import { useShortcuts } from '../../input'
 import { CHARMS, RESOURCE_NAMES } from '../../lib/game'
 import { ErrorAlert } from '../../ui/states'
+import { useHush } from '../guide/hush'
 import { CatchNote } from './CatchNote'
 import { CharmBelt } from './CharmBelt'
 import { LanternRow } from './LanternRow'
@@ -29,6 +30,7 @@ export function EncounterView({ state, glade }: { state: GachaState; glade: Enco
   const { balances, encounter } = state
   const pity = useHeld(state.pity, secret)
   const caught = moment.phase === 'result' && moment.result.caught
+  useHush(busy)
   const outOfCharms = CHARMS.every((charm) => balances[charm] < 1)
 
   useShortcuts(Object.fromEntries([

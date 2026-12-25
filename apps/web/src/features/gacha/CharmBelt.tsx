@@ -23,7 +23,7 @@ const Pocket = ({ charm, chance, left }: { charm: Charm; chance: string; left: n
 export function CharmBelt({ encounter, balances, disabled, onThrow }: Props) {
   const first = CHARMS.find((charm) => balances[charm] > 0)
   return (
-    <ul className="charm-belt" aria-label={encounter ? 'Offer a charm' : 'Your charms'}>
+    <ul className="charm-belt" data-guide={encounter && !disabled ? 'charm' : undefined} aria-label={encounter ? 'Offer a charm' : 'Your charms'}>
       {CHARMS.map((charm, i) => {
         const left = balances[charm]
         if (!encounter) return <li key={charm} className="charm-pocket"><Pocket charm={charm} chance="?" left={left} /></li>

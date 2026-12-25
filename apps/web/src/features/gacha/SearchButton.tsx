@@ -40,6 +40,7 @@ export function SearchButton({ draws, guest, rareTier, searching, disabled, onSe
         onClick={press}
         onBlur={() => setSure(null)}
         data-focus-first={!guest || undefined}
+        data-guide={!guest && !disabled && draws > 0 ? 'draw' : undefined}
         data-testid="draw-next"
       >
         {text}

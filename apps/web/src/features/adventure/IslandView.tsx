@@ -5,6 +5,7 @@ import { useShortcuts } from '../../input/shortcuts'
 import { prefersReducedMotion } from '../../lib/motion'
 import { ErrorAlert } from '../../ui/states'
 import { ResumeBattle } from '../battle/ResumeBattle'
+import { useHush } from '../guide/hush'
 import type { BattleMode } from '@hollowtide/contracts'
 import { LeaveSheet } from './LeaveSheet'
 import { IslandMap } from './map/IslandMap'
@@ -30,6 +31,7 @@ export function IslandView({ latest, fighting }: Props) {
   const paper = useRef<HTMLDivElement>(null)
   const steps = useExpeditionSteps(latest, () => setPicked(null))
   const { island, expedition } = steps
+  useHush(steps.busy)
   const changes = useChanges(island, expedition)
 
   const nodeOf = (id: string | null | undefined) => island.nodes.find((node) => node.id === id)
