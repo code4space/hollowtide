@@ -9,6 +9,8 @@ import type {
 import { signedIn, signedOut } from './session'
 
 export interface RosterQuery {
+  // Only these, with commas
+  ids?: string
   page: number
   sort: RosterSort
   way?: SortWay

@@ -103,7 +103,7 @@ export class Kit {
 
   // The caster once more, or somebody else, wherever you like
   echo(from: number, lasts: number, path: Path, { frame = F.strike, of = this.me, view = of.side === 0 ? 'back' : 'front', layer = 'front', stays = false, tint }: EchoLook = {}) {
-    const sheets = this.cast.sheetOf(of.sprite)
+    const sheets = this.cast.sheetOf(of)
     if (!sheets) return
     let picture: HTMLCanvasElement | null = null
     this.paint(from, lasts, (brush, share, seconds) => {

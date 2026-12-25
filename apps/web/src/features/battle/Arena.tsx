@@ -15,6 +15,7 @@ import { ForfeitSheet } from './sheets/ForfeitSheet'
 import { HelpSheet } from './sheets/HelpSheet'
 import { MenuSheet } from './sheets/MenuSheet'
 import { SightSheet } from './sheets/SightSheet'
+import { Pace, paceOf } from './pace'
 import { Stage } from './stage/Stage'
 import { useStageSize } from './stage/useStageSize'
 import { useBattleKeys } from './useBattleKeys'
@@ -74,19 +75,21 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
           )}
         </header>
 
-        <Stage
-          battle={battle}
-          frame={frame}
-          stage={stage}
-          sheets={sheets}
-          aiming={deck.aiming}
-          lookedAt={deck.look?.id ?? null}
-          onPress={deck.press}
-          onHold={(unit) => setSightId(unit.id)}
-          onPoint={deck.pointAt}
-          onLeave={deck.unlook}
-          onField={() => playing && skipAhead?.()}
-        />
+        <Pace value={paceOf(speed)}>
+          <Stage
+            battle={battle}
+            frame={frame}
+            stage={stage}
+            sheets={sheets}
+            aiming={deck.aiming}
+            lookedAt={deck.look?.id ?? null}
+            onPress={deck.press}
+            onHold={(unit) => setSightId(unit.id)}
+            onPoint={deck.pointAt}
+            onLeave={deck.unlook}
+            onField={() => playing && skipAhead?.()}
+          />
+        </Pace>
 
         <CommandDeck battle={battle} deck={deck} playing={playing} message={log.at(-1) ?? ''} waiting={waiting} status={status} onSkip={skipAhead} />
         <div className="sr-only" role="log" aria-live="polite" data-testid="battle-log">

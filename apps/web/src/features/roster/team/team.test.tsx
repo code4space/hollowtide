@@ -10,7 +10,7 @@ const kin = (id: string, name: string, role: Role, power: number, number: number
 const crowd = [kin('a', 'Ash', 'Combat', 500, 1), kin('b', 'Bay', 'Combat', 400, 2), kin('c', 'Cob', 'Support', 300, 3), kin('d', 'Dell', 'Tanker', 450, 4), kin('b2', 'Bay', 'Combat', 420, 2)]
 const fullCrew = (ids: string[]) => new Set(crowd.filter(({ id }) => ids.includes(id)).map(({ species }) => species.role)).size === 3
 
-function prepare(path = '/prepare', loadout = ['a', 'b', 'c']) {
+function prepare(path = '/prepare', loadout = ['a', 'b', 'c'], more: Parameters<typeof mockApi>[0] = {}) {
   const me = { ...player, loadout, creatureCount: crowd.length }
   const asked: URLSearchParams[] = []
   const calls = mockApi({
@@ -22,13 +22,15 @@ function prepare(path = '/prepare', loadout = ['a', 'b', 'c']) {
     'GET roster': (_body, request) => {
       const params = new URL(request.url).searchParams
       asked.push(params)
-      const creatures = crowd.filter(({ species }) => !params.get('role') || species.role === params.get('role')).sort((x, y) => y.power - x.power)
+      const [role, ids] = [params.get('role'), params.get('ids')?.split(',')]
+      const creatures = crowd.filter(({ id, species }) => (!role || species.role === role) && (!ids || ids.includes(id))).sort((x, y) => (params.get('way') === 'up' ? x.power - y.power : y.power - x.power))
       return { body: { creatures, total: creatures.length, page: 1, pageCount: 1 } }
     },
     'GET roster/team': (_body, request) => {
       const ids = new URL(request.url).searchParams.get('ids')!.split(',')
       return { body: { bonuses: fullCrew(ids) ? ['Full Crew: all stats +8%'] : [], bonds: [], gap: null } }
     },
+    ...more,
   })
   renderApp(path)
   return { calls, asked }
@@ -37,7 +39,7 @@ const tile = async (name: RegExp) => screen.findByRole('button', { name })
 const pick = async (name: RegExp) => fireEvent.click(await tile(name))
 const click = async (id: string) => fireEvent.click(await screen.findByTestId(id))
 const preview = () => screen.getByTestId('team-preview').textContent
-const placed = () => screen.getAllByTestId('tile-place').map((sign) => [sign.textContent, sign.closest('button')?.getAttribute('aria-label')?.split(',')[0]])
+const placed = () => screen.getAllByTestId('tile-place').map((sign) => [sign.textContent, sign.closest('button, a')?.getAttribute('aria-label')?.split(',')[0]])
 
 beforeEach(() => localStorage.clear())
 
@@ -97,6 +99,16 @@ describe('choosing a team', () => {
     await waitFor(() => expect(placed().map(([, name]) => name).sort()).toEqual(['Ash', 'Bay', 'Cob']))
   })
 
+  it('never lets a late suggestion undo what the player did meanwhile', async () => {
+    prepare('/collection')
+    await click('change-team')
+    await screen.findByTestId('suggest-team')
+    fireEvent.click(screen.getByTestId('suggest-team'))
+    fireEvent.click(screen.getByTestId('cancel-team'))
+    await act(() => new Promise((pass) => { setTimeout(pass, 300) }))
+    expect(placed().map(([, name]) => name).sort()).toEqual(['Ash', 'Bay', 'Cob'])
+  })
+
   it('works with keys alone: place, newcomer, and back', async () => {
     prepare()
     await tile(/^Ash, place 1 in/)
@@ -124,14 +136,17 @@ describe('changing the team in the collection', () => {
 })
 
 describe('looking for somebody', () => {
-  it('shows only the team, in its order, and says how many', async () => {
-    prepare('/collection')
+  it('shows only the team, in the chosen order, and says how many', async () => {
+    const { asked } = prepare('/collection')
     await click('roster-filter')
     await click('roster-team')
     await click('filter-sheet-done')
     await waitFor(() => expect(screen.getAllByTestId('creature-tile')).toHaveLength(3))
     expect(screen.getAllByTestId('creature-tile').map((link) => link.getAttribute('aria-label')!.split(',')[0])).toEqual(['Ash', 'Bay', 'Cob'])
     expect(screen.getByTestId('roster-count').textContent).toBe('3 of 5')
+    expect(asked.at(-1)?.get('ids')).toBe('a,b,c')
+    await click('roster-way')
+    await waitFor(() => expect(screen.getAllByTestId('creature-tile').map((link) => link.getAttribute('aria-label')!.split(',')[0])).toEqual(['Cob', 'Bay', 'Ash']))
   })
 
   it('takes one filter away at its chip', async () => {

@@ -1,5 +1,5 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
-import type { Sheets } from '../../../../life/sheets'
+import type { Dress, Sheets } from '../../../../life/sheets'
 import type { Places } from '../../stage/layout'
 import type { Point } from '../elements'
 
@@ -12,6 +12,7 @@ export interface Body extends Point {
   w: number
   h: number
   sprite: string
+  look: Dress | null
 }
 
 export interface Cast {
@@ -31,14 +32,14 @@ export interface Cast {
   wide: boolean
   width: number
   height: number
-  sheetOf: (sprite: string) => Sheets | undefined
+  sheetOf: (body: Pick<Body, 'sprite' | 'look'>) => Sheets | undefined
 }
 
 export function bodyOn(unit: UnitView, places: Places, scale: number): Body {
   const { body } = places[unit.id]!
   const [w, h] = [body.w / scale, body.h / scale]
   const [x, top] = [body.x / scale + w / 2, body.y / scale]
-  return { id: unit.id, side: unit.side, sprite: unit.sprite, x, y: top + h * 0.52, top, feet: top + h, w, h }
+  return { id: unit.id, side: unit.side, sprite: unit.sprite, look: unit.look, x, y: top + h * 0.52, top, feet: top + h, w, h }
 }
 
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length

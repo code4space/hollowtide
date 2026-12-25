@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { useAppSelector } from '../../../../app/store'
 import { prefersReducedMotion } from '../../../../lib/motion'
 import { F } from '../../../../life/frames'
 import { borrow, type Dress, type Sheets } from '../../../../life/sheets'
+import { usePace } from '../../pace'
 import { drawFall, emptyBoard } from './falls'
 import { BOARD, bodyFrom, FIELD, painter, type PixelBody } from './pixels'
 import type { DefeatStyle } from './styles'
@@ -33,7 +33,7 @@ const mirrored = (body: PixelBody): PixelBody => ({ ...body, x: body.x.map((x) =
 
 export function Fallen({ form, dress: { skin = false, accessory = false }, back, style, seconds, way }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const pace = useAppSelector((state) => (state.settings.battleSpeed === '2x' ? 2 : 1))
+  const pace = usePace()
   const length = useRef(seconds)
   useEffect(() => {
     length.current = (seconds * 1000) / pace

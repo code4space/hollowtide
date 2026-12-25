@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { useAppSelector } from '../../../app/store'
 import { borrow, type Sheets } from '../../../life/sheets'
 import { prefersReducedMotion } from '../../../lib/motion'
 import type { Frame, ShowCue } from '../frame'
+import { usePace } from '../pace'
 import type { Places } from '../stage/layout'
 import { LOOKS, type Point } from './elements'
 import { drawParticle } from './glyphs'
 import { createPool, step } from './particles'
 import { emit } from './recipes'
-import { bodyOn, castOf } from './show/cast'
+import { bodyOn, castOf, type Body } from './show/cast'
 import { Kit, type Signals } from './show/kit'
 import { loadProps } from './show/props'
 import { sceneOf } from './show/scenes'
@@ -31,13 +31,16 @@ interface Props {
 const SLOW = 0.32
 const LONGEST_STEP = 0.05
 
+type Dressed = Pick<Body, 'sprite' | 'look'>
+const keyOf = ({ sprite, look }: Dressed) => `${sprite} ${look?.skin ?? false} ${look?.accessory ?? false}`
+
 function useSheetsOf(frame: Frame | undefined) {
   const shelf = useRef(new Map<string, { sheets: Sheets; giveBack: () => void }>())
-  const wanted = [...new Set(frame?.battle.units.map(({ sprite }) => sprite) ?? [])].sort().join()
+  const units = frame?.battle.units
   useEffect(() => {
     const own = shelf.current
-    for (const sprite of wanted.split(',').filter(Boolean)) if (!own.has(sprite)) own.set(sprite, borrow(sprite))
-  }, [wanted])
+    for (const unit of units ?? []) if (!own.has(keyOf(unit))) own.set(keyOf(unit), borrow(unit.sprite, { skin: unit.look?.skin, accessory: unit.look?.accessory }))
+  }, [units])
   useEffect(() => {
     const own = shelf.current
     void loadProps()
@@ -46,7 +49,7 @@ function useSheetsOf(frame: Frame | undefined) {
       own.clear()
     }
   }, [])
-  return (sprite: string) => shelf.current.get(sprite)?.sheets
+  return (body: Dressed) => shelf.current.get(keyOf(body))?.sheets
 }
 
 // Two small canvases, before and behind the creatures, idle when empty
@@ -54,11 +57,12 @@ export function FxLayer({ frame, width, height, scale, wide, places, centre, sig
   const front = useRef<HTMLCanvasElement>(null)
   const back = useRef<HTMLCanvasElement>(null)
   const engine = useRef({ pool: createPool(), show: null as Kit | null, shown: '' as string | null | undefined, request: 0, last: 0, hold: 0, slow: 0 })
-  const pace = useAppSelector((state) => (state.settings.battleSpeed === '2x' ? 2 : 1))
+  const pace = usePace()
   const sheetOf = useSheetsOf(frame)
-  const world = useRef({ centre, signals, places, wide, sheetOf })
+  // A new speed or size never starts a scene again
+  const world = useRef({ centre, signals, places, wide, sheetOf, scale, width, height, pace })
   useEffect(() => {
-    world.current = { centre, signals, places, wide, sheetOf }
+    world.current = { centre, signals, places, wide, sheetOf, scale, width, height, pace }
   })
 
   useEffect(() => {
@@ -67,19 +71,20 @@ export function FxLayer({ frame, width, height, scale, wide, places, centre, sig
     if (!ahead || !behind || prefersReducedMotion()) return
 
     const at = (id: string) => {
-      const point = world.current.centre(id)
-      return point && { x: point.x / scale, y: point.y / scale }
+      const { centre: centreOf, scale: size } = world.current
+      const point = centreOf(id)
+      return point && { x: point.x / size, y: point.y / size }
     }
     const play = ({ id, element, caster, target, phase, at: struck, count = 1 }: ShowCue, battle: Frame['battle']) => {
       const staged = sceneOf(id)
       if (phase === 'rise' || phase === 'sketch' || !state.show) {
-        const cast = castOf(battle, caster, target, { ...world.current, scale, width, height })
+        const cast = castOf(battle, caster, target, world.current)
         if (!cast) return
         state.show = new Kit(cast, LOOKS[element ?? 'lumen'].colors, state.pool, { shake: (power) => world.current.signals.shake(power), flash: (color, strength) => world.current.signals.flash(color, strength) }, phase === 'sketch')
       }
       const { show } = state
       const unit = battle.units.find((one) => one.id === struck)
-      const body = unit && world.current.places[unit.id] ? bodyOn(unit, world.current.places, scale) : show.target
+      const body = unit && world.current.places[unit.id] ? bodyOn(unit, world.current.places, world.current.scale) : show.target
       show.begin((kit) => {
         if (phase === 'sketch') sketchOf(id)?.(kit)
         if (phase === 'rise') staged.onRise?.(kit)
@@ -95,14 +100,14 @@ export function FxLayer({ frame, width, height, scale, wide, places, centre, sig
       play(frame.show, frame.battle)
     }
     for (const effect of frame?.effects ?? []) emit(state.pool, effect, at)
-    state.hold = performance.now() + (frame?.stop ?? 0) / pace
-    state.slow = frame?.finale ? performance.now() + frame.duration / pace : 0
+    state.hold = performance.now() + (frame?.stop ?? 0) / world.current.pace
+    state.slow = frame?.finale ? performance.now() + frame.duration / world.current.pace : 0
     if (state.request || (!state.show && !frame?.effects?.length)) return
 
     const draw = (now: number) => {
       // everything hangs at the moment of contact
       const flow = now < state.hold ? 0 : now < state.slow ? SLOW : 1
-      const seconds = Math.min(LONGEST_STEP, Math.max(0, now - state.last) / 1000) * pace * flow
+      const seconds = Math.min(LONGEST_STEP, Math.max(0, now - state.last) / 1000) * world.current.pace * flow
       state.last = now
       state.show?.step(seconds)
       const live = step(state.pool, seconds)
@@ -122,7 +127,7 @@ export function FxLayer({ frame, width, height, scale, wide, places, centre, sig
     }
     state.last = performance.now()
     state.request = requestAnimationFrame(draw)
-  }, [frame, scale, pace, width, height])
+  }, [frame])
 
   useEffect(() => {
     const state = engine.current

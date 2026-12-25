@@ -34,7 +34,7 @@ const comparators: Record<RosterSort, (a: CreatureView, b: CreatureView) => numb
 };
 
 export async function listRoster(db: Db, playerId: string, query: z.output<typeof rosterQuerySchema>): Promise<RosterPage> {
-  const rows = await db.select().from(creatures).where(owned(playerId)).orderBy(desc(creatures.caughtAt), creatures.id);
+  const rows = await db.select().from(creatures).where(and(owned(playerId), query.ids && inArray(creatures.id, query.ids))).orderBy(desc(creatures.caughtAt), creatures.id);
   const deeds = await loadDeeds(db, playerId);
   const search = query.search?.toLowerCase();
   const matches = rows.map((row) => creatureView(row, deeds)).filter(({ species, evolutions }) =>

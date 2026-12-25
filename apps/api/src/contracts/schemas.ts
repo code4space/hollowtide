@@ -57,7 +57,9 @@ export const duelTeamSchema = z.strictObject({ creatureIds: duelTeam }) satisfie
 export const inviteToDuelSchema = z.strictObject({ creatureIds: duelTeam, friendshipId: id.nullable() }) satisfies z.ZodType<InviteToDuelBody>;
 export const joinDuelSchema = z.strictObject({ creatureIds: duelTeam, code: z.string().trim().toUpperCase().regex(CODE_PATTERN, 'That is not a duel code') }) satisfies z.ZodType<JoinDuelBody>;
 export const addFriendSchema = z.strictObject({ username }) satisfies z.ZodType<AddFriendBody>;
+const teamIds = z.string().max(120).transform((ids) => ids.split(',')).pipe(z.array(id).min(1).max(TEAM_SIZE));
 export const rosterQuerySchema = z.object({
+  ids: teamIds.optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
   sort: z.enum(['newest', 'power', 'level', 'tier', 'element', 'affinity', 'name']).default('newest'),
   way: z.enum(['down', 'up']).default('down'),
@@ -75,5 +77,5 @@ export const sceneSchema = z.strictObject({ sceneId: contentId }) satisfies z.Zo
 export const landmarkSchema = z.strictObject({ landmarkId: contentId }) satisfies z.ZodType<LandmarkBody>;
 export const swapSchema = z.strictObject({ give: treat, take: treat }) satisfies z.ZodType<SwapBody>;
 export const spotParam = z.object({ spotId: contentId });
-export const teamQuerySchema = z.object({ ids: z.string().max(120).transform((ids) => ids.split(',')).pipe(z.array(id).min(1).max(TEAM_SIZE)) });
+export const teamQuerySchema = z.object({ ids: teamIds });
 export const idParam = z.object({ id });

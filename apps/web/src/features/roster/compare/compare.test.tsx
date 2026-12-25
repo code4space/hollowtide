@@ -7,7 +7,7 @@ import { sidesOf } from './sides'
 
 const other: CreatureView = { ...creature, id: 'c2', power: 300, stats: { hp: 160, atk: 80, def: 40, spd: 75 }, species: { ...creature.species, id: 9, name: 'Otherkin' } }
 
-function open(path: string) {
+function open(path: string, more: Parameters<typeof mockApi>[0] = {}) {
   const me = { ...player, loadout: ['c1', 'c2'] }
   mockApi({
     ...signedInHandlers,
@@ -15,6 +15,7 @@ function open(path: string) {
     'GET player': () => ({ body: me }),
     'GET roster/c2': () => ({ body: other }),
     'GET roster': () => ({ body: { creatures: [creature, other], total: 2, page: 1, pageCount: 1 } }),
+    ...more,
   })
   renderApp(path)
 }
@@ -41,6 +42,18 @@ describe('comparing', () => {
     expect(sheet.getAllByText('Nova')).toHaveLength(2)
     fireEvent.click(sheet.getByTestId('modal-close'))
     await waitFor(() => expect(screen.getAllByTestId('creature-tile')).toHaveLength(2))
+  })
+
+  it('says when somebody could not be fetched, and tries again', async () => {
+    let works = false
+    open('/collection', { 'GET roster/c2': () => (works ? { body: other } : { status: 500, body: { error: { code: 'internal', message: 'The roost did not answer' } } }) })
+    await click('roster-compare')
+    for (const tile of await screen.findAllByTestId('compare-tile')) fireEvent.click(tile)
+    const sheet = within(await screen.findByTestId('compare-sheet'))
+    expect(await sheet.findByText('The roost did not answer')).toBeTruthy()
+    works = true
+    fireEvent.click(sheet.getByTestId('retry'))
+    expect(await sheet.findByRole('heading', { name: 'Otherkin' })).toBeTruthy()
   })
 
   it('starts from a creature with the team at hand', async () => {

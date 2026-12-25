@@ -6,6 +6,7 @@ import { CreatureImage } from '../../../ui/CreatureImage'
 import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Modal } from '../../../ui/Modal'
+import { ErrorState } from '../../../ui/states'
 import { STAT_NAMES } from '../creature/temperament'
 import { RarityMark } from '../RarityMark'
 import { useTeam } from '../team/useTeam'
@@ -99,7 +100,9 @@ export function CompareSheet({ first, onClose }: { first: readonly string[]; onC
   // The place being filled, null while all are chosen
   const [filling, setFilling] = useState<number | null>(null)
   const ids = picked.slice(0, room)
-  const creatures = useTeam(ids).flatMap(({ data }) => data ?? [])
+  const members = useTeam(ids)
+  const creatures = members.flatMap(({ data }) => data ?? [])
+  const lost = members.filter(({ data, error }) => !data && error)
   const seat = filling ?? (ids.length < 2 ? ids.length : null)
 
   function pick(id: string) {
@@ -116,7 +119,8 @@ export function CompareSheet({ first, onClose }: { first: readonly string[]; onC
             <button type="button" className="roost-compare-more" onClick={() => setFilling(ids.length)} data-testid="compare-more"><Icon src={uiIcon('plus')} />A third</button>
           )}
         </div>
-        {seat !== null ? <Finder without={ids} onPick={pick} /> : creatures.length === ids.length && <Sheet creatures={creatures} />}
+        {seat !== null ? <Finder without={ids} onPick={pick} /> : creatures.length === ids.length ? <Sheet creatures={creatures} />
+          : lost.length > 0 && <ErrorState error={lost[0]!.error} onRetry={() => lost.forEach(({ retry }) => retry?.())} />}
       </div>
     </Modal>
   )

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { skipToken } from '@reduxjs/toolkit/query'
 import type { CreatureView, Role } from '@hollowtide/contracts'
 import { useGetCreatureQuery, useGetTeamQuery } from '../../../api/endpoints'
@@ -6,7 +7,7 @@ import { TEAM_SIZE } from '../../../lib/game'
 import { Icon } from '../../../ui/Icon'
 import { changeBetween, placeFor, powerOf, warningsOf } from './insight'
 import { seat } from './lineupState'
-import { usePeek } from './peek'
+import { endPeek, usePeek } from './peek'
 import type { Lineup } from './useLineup'
 import { twinIn, type Member } from './useTeam'
 import './preview.css'
@@ -78,6 +79,8 @@ function PlanLine({ plan: { team: next, joins, leaves }, team, members, asking }
 // One strip of steady height: what a pick would change, or what to mind
 export function TeamPreview({ lineup, members, onSeek, asks = false }: Props) {
   const plan = usePlan(lineup, members)
+  // A tile that is gone never tells that it lost the focus
+  useEffect(() => endPeek, [])
   const { team, open, incoming, note, send } = lineup
   const known = members.flatMap(({ data }) => data ?? [])
   const warnings = warningsOf(known)

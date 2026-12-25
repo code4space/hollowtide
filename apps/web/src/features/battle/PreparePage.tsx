@@ -43,7 +43,7 @@ function Prepare({ loadout, activeBattle }: { loadout: string[]; activeBattle: B
   const [comparing, setComparing] = useState(false)
   const { update } = useRosterParams()
   const members = useTeam(team)
-  const suggestion = useSuggestion(team, send)
+  const suggestion = useSuggestion(lineup)
   const draggable = useFinePointer()
   const roomy = useMediaQuery(ROOMY)
   const offstage = useOffstage(stage)

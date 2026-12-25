@@ -133,6 +133,11 @@ describe('roster', () => {
     expect([first.creatures.length, second.creatures.length, first.pageCount]).toEqual([40, 5, 2]);
     const levels = [...first.creatures, ...second.creatures].map((c) => c.level);
     expect(levels).toEqual([...levels].sort((a, b) => b - a));
+    const three = first.creatures.slice(2, 5) as { id: string; species: { name: string } }[];
+    const few = await p.call('get', `/roster?sort=name&ids=${three.map(({ id }) => id).join()}`);
+    expect(few.body.creatures.map(({ species }: { species: { name: string } }) => species.name)).toEqual(three.map(({ species }) => species.name).sort((a, b) => a.localeCompare(b)));
+    expect((await (await game.join()).call('get', `/roster?ids=${three[0]!.id}`)).body.total).toBe(0);
+    expect((await p.call('get', '/roster?ids=nobody')).status).toBe(400);
     const ember = (await p.call('get', '/roster?element=ember')).body.creatures;
     expect(ember.length).toBeGreaterThan(0);
     expect(ember.every((c: { species: { elements: string[] } }) => c.species.elements.includes('ember'))).toBe(true);

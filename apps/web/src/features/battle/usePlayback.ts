@@ -6,6 +6,7 @@ import { speak } from '../../life/calls'
 import type { BattleSpeed } from '../settings/settingsSlice'
 import { celebrate } from './celebrate'
 import { criesOf } from './cries'
+import { paceOf } from './pace'
 import { buildFrames, openingFrames, type Frame } from './timeline'
 import { playScore } from './score'
 import { useSheets } from './useSheets'
@@ -22,7 +23,7 @@ const empty: Playback = { final: null, frames: [], index: 0, history: [] }
 export function usePlayback(speed: BattleSpeed) {
   const [state, setState] = useState<Playback>(empty)
   const { final, frames, index } = state
-  const pace = speed === '2x' ? 2 : 1
+  const pace = paceOf(speed)
   const sheets = useSheets(final?.units.map((unit) => unit.sprite) ?? [])
   useVoices(final?.units.map(({ sprite, look }) => ({ form: sprite, own: look?.voice ?? false })) ?? [])
   const scores = (final?.units.flatMap(({ ultimate }) => ultimate?.id ?? []) ?? []).join()
@@ -47,17 +48,24 @@ export function usePlayback(speed: BattleSpeed) {
     if (frame.sound) audio.play(frame.sound)
     criesOf(frame).forEach(speak)
     if (frame.finale) audio.slow()
-    if (frame.ending && final) celebrate(final)
+  }, [frame])
+  useEffect(() => {
+    if (frame?.ending && final) celebrate(final)
   }, [frame, final])
 
   // Runs on through later beats, unless they are skipped
   const breakOff = useRef(() => {})
+  const paceNow = useRef(pace)
+  useEffect(() => { paceNow.current = pace }, [pace])
   useEffect(() => {
     if (!frame?.score) return
     breakOff.current()
-    breakOff.current = playScore(frame, pace)
-  }, [frame, pace])
-  useEffect(() => () => breakOff.current(), [])
+    breakOff.current = playScore(frame, paceNow.current)
+  }, [frame])
+  const replaced = frames.length === 0
+  useEffect(() => { if (replaced || speed === 'skip') breakOff.current() }, [replaced, speed])
+  // Another fight, or none
+  useEffect(() => () => breakOff.current(), [final?.id])
 
   // replaces everything
   const reset = useCallback((battle: BattleView) => setState({ ...empty, final: battle }), [])

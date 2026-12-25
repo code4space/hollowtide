@@ -15,7 +15,7 @@ export function paper() {
   return { context: context as unknown as CanvasRenderingContext2D, calls }
 }
 
-const body = (id: string, side: 0 | 1, x: number, feet: number): Body => ({ id, side, x, feet, y: feet - 34, top: feet - 70, w: 60, h: 70, sprite: 'brinepup' })
+const body = (id: string, side: 0 | 1, x: number, feet: number): Body => ({ id, side, x, feet, y: feet - 34, top: feet - 70, w: 60, h: 70, look: null, sprite: 'brinepup' })
 export function castAt(side: 0 | 1, wide: boolean, alone = false): Cast {
   const row = (own: 0 | 1) => [0, 1, 2].slice(0, alone ? 1 : 3).map((i) => body(`${own}${i}`, own, (own === 0 || !wide ? 50 : 300) + i * 70, own === 0 && !wide ? 260 : 150 + i * 4))
   const [team, foes] = [row(side), row(side === 0 ? 1 : 0)]
