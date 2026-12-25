@@ -181,7 +181,7 @@ export const FROST: Record<string, Companion> = {
     idle: { name: 'Checking the Edges', text: 'Walks all the way round the ice, and pats the corner that worries it.' },
     greeting: { name: 'Kept Your Place', text: 'Stands next to an empty bit of ice, and glares at a gull that had ideas.' },
     accessory: { name: 'Bobble Hat', text: 'Blue and white wool. You may pat the bobble, if you are on the ice, and have asked.' },
-    skin: { name: 'Warm Current', text: 'Coral and turquoise with a soft gold front, like water that has come up from the south.' },
+    skin: { name: 'Warm Current', text: 'Coral pink on a floe of turquoise, with a starfish that came along for the ride.' },
     voice: { name: 'Lake at Night', text: 'A low knock, and a long note after it, from somewhere under the ice.' },
     errand: {
       title: 'One Piece of Road', need: { visit: 'vane', target: 1 },

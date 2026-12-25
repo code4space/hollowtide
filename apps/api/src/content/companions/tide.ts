@@ -175,7 +175,7 @@ export const TIDE: Record<string, Companion> = {
     idle: { name: 'Checking the Post', text: 'Reads an envelope, sighs, and moves it to the top of the pile.' },
     greeting: { name: 'Special Delivery', text: 'Hops over with both arms out, as if you were the parcel.' },
     accessory: { name: 'Postmaster\'s Cap', text: 'Red, with a brass badge, and slightly too large. Nobody can find out who appointed it.' },
-    skin: { name: 'Moonlit Post', text: 'Midnight blue glass and silver leaves, with a heart like a lamp that was left on.' },
+    skin: { name: 'Moonlit Post', text: 'Pale blue glass and night blue wings with stars on them, a silver bow, and a heart like a lamp that was left on.' },
     voice: { name: 'Read Aloud', text: 'Slow and clear, like somebody reading you a letter that they did not write.' },
     errand: {
       title: 'To the Wave, With Care', need: { visit: 'stillwater', target: 1 },
@@ -229,7 +229,7 @@ export const TIDE: Record<string, Companion> = {
     idle: { name: 'Nothing to Report', text: 'Looks along the whole horizon from left to right, and gives one small ring.' },
     greeting: { name: 'Welcome In', text: 'Rings you in from the gate, and tells you which side is deep.' },
     accessory: { name: 'Captain\'s Cap', text: 'White top, black peak, gold braid. A captain ought to have a ship, and nobody is going to tell him.' },
-    skin: { name: 'Fresh Paint', text: 'Bright red and clean white, two coats, with the lettering done by hand, slightly uphill.' },
+    skin: { name: 'Fresh Paint', text: 'Harbour yellow under one very generous coat of white. The brush is still in, and nobody has told him about the drips.' },
     voice: { name: 'Across the Water', text: 'The same bell, as you hear it from a boat that has just seen the harbour.' },
     errand: {
       title: 'The Harbour Log', need: { memory: 'wins', target: 12 },

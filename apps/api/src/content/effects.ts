@@ -63,6 +63,9 @@ export type SkillEffect =
   | { kind: 'weather'; id: WeatherId | null; keeps?: number }
   | { kind: 'taunt' } | { kind: 'lure' } | { kind: 'hide' } | { kind: 'cover' };
 export type EffectKind = SkillEffect['kind'];
+// Some effects hold others until later
+export const unfolded = (effects: SkillEffect[]): SkillEffect[] =>
+  effects.flatMap((effect) => [effect, ...unfolded(effect.kind === 'later' ? effect.effects : effect.kind === 'snuff' ? effect.gives : [])]);
 
 export interface Skill {
   id: string; name: string; description: string; target: SkillTarget; cooldown: number; style: MoveStyle; element: Element | null; effects: SkillEffect[];

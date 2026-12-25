@@ -180,7 +180,7 @@ export const BLOOM: Record<string, Companion> = {
     idle: { name: 'Bee in the Bell', text: 'Tips its trunk up, lets a bee out, and tells it how sorry it is.' },
     greeting: { name: 'Played In', text: 'Is at the gate before you are, with its chest full of air and one foot tapping.' },
     accessory: { name: 'Bandleader\'s Plume', text: 'White, and nearly as long as your arm. It nods on the beat, and also between the beats.' },
-    skin: { name: 'Winter Parade', text: 'Snow white and holly green, with frost on the petals and a shine of brass underneath.' },
+    skin: { name: 'Winter Parade', text: 'Snow white and holly red, wrapped up warm, because the band plays outdoors.' },
     voice: { name: 'Two Streets Away', text: 'Small and golden, like a band that is just about to come round the corner.' },
     errand: {
       title: 'Six Kilns, No Band', need: { visit: 'kiln', target: 1 },
@@ -233,7 +233,7 @@ export const BLOOM: Record<string, Companion> = {
     idle: { name: 'Half an Inch', text: 'Sets out for somewhere, thinks better of the speed, and goes slower.' },
     greeting: { name: 'Set Out Early', text: 'Is halfway to the door. It started while you were still on the ferry.' },
     accessory: { name: 'Cork Stopper', text: 'From a very good bottle. It keeps the winter in, or the draught out. Nobody has liked to pull it and see.' },
-    skin: { name: 'Midsummer Globe', text: 'Meadow green and buttercup, with fireflies in the glass where the snow should be.' },
+    skin: { name: 'Midsummer Globe', text: 'Apricot shell, a garden of sunflowers, and fireflies in the glass where the snow should be.' },
     voice: { name: 'Snow on a Roof', text: 'So soft that you hear the quiet all round it first.' },
     errand: {
       title: 'A Minute of Snow', need: { memory: 'long', target: 4 },

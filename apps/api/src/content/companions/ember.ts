@@ -179,7 +179,7 @@ export const EMBER: Record<string, Companion> = {
     idle: { name: 'A Good Year', text: 'Takes out a bit of old smoke, sniffs it, and remembers a very nice party.' },
     greeting: { name: 'Out of Thin Smoke', text: 'A curl of smoke comes under the door, looks round, and is a fox.' },
     accessory: { name: 'Lamplighter\'s Hat', text: 'Tall, black and slightly singed. It won it from a lamplighter, who had bet on the lamp.' },
-    skin: { name: 'Last Candle', text: 'Wax white and honey gold, in pale smoke, with one red spark that it left in.' },
+    skin: { name: 'Last Candle', text: 'Wax white, with candle ends for ears and wine red socks, and a flame that somebody forgot to put out.' },
     voice: { name: 'After Hours', text: 'Hushed and close, as if there were somebody asleep upstairs.' },
     errand: {
       title: 'A Professional Visit', need: { visit: 'lanternmire', target: 1 },

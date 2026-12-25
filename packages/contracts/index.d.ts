@@ -41,7 +41,7 @@ export interface SpeciesView {
 export type SkillSlot = 'knack' | 'element' | 'signature';
 export interface SkillView {
   id: string; name: string; description: string; rank: number; maxRank: number; slot: SkillSlot;
-  cooldown: number; target: SkillTarget; element: Element | null; signature: boolean; upgradeCost: number | null;
+  cooldown: number; target: SkillTarget; anyone?: boolean; element: Element | null; signature: boolean; upgradeCost: number | null;
   // Percent of its first strength that each rank adds
   rankBonus: number;
   // What the last form of the line adds, null when it already has it
@@ -390,7 +390,7 @@ export interface AlmanacPage {
   origin: string | null; nature: string | null; gift: string | null; growth: string | null;
   note: { name: string; portrait: string; text: string } | null;
   secrets: AlmanacSecret[];
-  skills: { slot: SkillSlot; name: string; description: string; element: Element | null; target: SkillTarget; cooldown: number }[] | null;
+  skills: { slot: SkillSlot; name: string; description: string; element: Element | null; target: SkillTarget; anyone?: boolean; cooldown: number }[] | null;
   trait: PassiveView | null; passive: PassiveView | null;
   family: AlmanacBranch[];
   // Id of the one the player owns, if any

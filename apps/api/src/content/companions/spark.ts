@@ -180,7 +180,7 @@ export const SPARK: Record<string, Companion> = {
     idle: { name: 'Where Is the Fuse', text: 'Goes round after its own fuse, finds it, and wishes that it had not.' },
     greeting: { name: 'It Has Started', text: 'Sees you, gives off three sparks, and says that those were not it.' },
     accessory: { name: 'Safety Bucket', text: 'Red tin, worn upside down. It was full of sand until somebody saw what a good hat it was.' },
-    skin: { name: 'Grand Finale', text: 'Gold and peacock green, with sparks that hang in the air for a moment to be admired.' },
+    skin: { name: 'Grand Finale', text: 'Midnight blue, candy pink and gold stars, saved up for the last minute of the show.' },
     voice: { name: 'Whistle, No Bang', text: 'It goes up, and up, and up, and then it says excuse me.' },
     errand: {
       title: 'Seats at the Back', need: { memory: 'knockouts', target: 10 },

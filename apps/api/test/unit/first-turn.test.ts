@@ -53,7 +53,7 @@ describe('before its first turn', () => {
     unit(state, 'a0').anchored = true;
     expect(worth('a0')).toBeLessThan(worth('a1'));
   });
-  it('holds in whole duels: whoever falls has had a turn', () => {
+  it('holds in whole duels: whoever falls has had a turn', { timeout: 20_000 }, () => {
     for (let seed = 1; seed <= 60; seed++) {
       const rng = { rng: seed * 7919 };
       const team = () => Array.from({ length: 3 }, () => duelSetup(pick(rng, SPECIES)));

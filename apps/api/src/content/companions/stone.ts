@@ -179,7 +179,7 @@ export const STONE: Record<string, Companion> = {
     idle: { name: 'Eyeing the Slope', text: 'Puts a pebble down to see which way it rolls, and looks hopeful.' },
     greeting: { name: 'Cannot Stop', text: 'Comes at you very fast, says so, goes past, and walks back.' },
     accessory: { name: 'Chimney Pot', text: 'Red clay, a little chipped. It came off the same roof, and is still getting over it.' },
-    skin: { name: 'Wet Slate', text: 'Blue black and shining, with a line of green moss, like a roof after the rain.' },
+    skin: { name: 'Wet Slate', text: 'Dark green and shining, with moss in the seams, like a roof just after the rain.' },
     voice: { name: 'Loose Tiles', text: 'A dry rattle that runs right along the roof and ends in a laugh.' },
     errand: {
       title: 'Room for Two', need: { care: 'play', target: 5 },

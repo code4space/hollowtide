@@ -27,7 +27,7 @@ export function creatureView(row: CreatureRow, deeds: Deeds): CreatureView {
     const signature = skill.slot === 'signature';
     const known = !signature || row.level >= SIGNATURE_LEVEL;
     return {
-      id: skill.id, name: skill.name, description: skill.description, cooldown: skill.cooldown, target: skill.target, element: skill.element,
+      id: skill.id, name: skill.name, description: skill.description, cooldown: skill.cooldown, target: skill.target, anyone: skill.anyone, element: skill.element,
       slot: skill.slot, rankBonus: Math.round(RANK_BONUS * 100), grows: skill.grows, signature, rank, maxRank: MAX_SKILL_RANK, upgradeCost: known && rank < MAX_SKILL_RANK ? skillUpgradeCost(rank) : null, unlocksAt: known ? null : SIGNATURE_LEVEL,
     };
   });

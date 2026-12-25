@@ -12,13 +12,13 @@ export function Abilities({ skills, trait, passive }: Pick<AlmanacPage, 'skills'
     <section className="passage" data-testid="almanac-abilities">
       <h3>Abilities</h3>
       <ul className="book-abilities">
-        {skills?.map(({ slot, name, description, element, target, cooldown }) => (
+        {skills?.map(({ slot, name, description, element, target, anyone, cooldown }) => (
           <li key={slot} className="book-ability" data-element={element ?? undefined}>
             <span className="book-ability-mark"><Icon src={element ? elementIcon(element) : uiIcon('paw')} label={element ?? ''} /></span>
             <div>
               <h4>{name} <small>{SLOTS[slot]}</small></h4>
               <p>{description}</p>
-              <p className="book-ability-facts"><span><Icon src={uiIcon('target')} /> {TARGETS[target]}</span><span><Icon src={uiIcon('clock')} /> {cooldown > 0 ? `Rests ${cooldown} ${cooldown === 1 ? 'round' : 'rounds'}` : 'No rest needed'}</span></p>
+              <p className="book-ability-facts"><span><Icon src={uiIcon('target')} /> {anyone ? 'Anyone' : TARGETS[target]}</span><span><Icon src={uiIcon('clock')} /> {cooldown > 0 ? `Rests ${cooldown} ${cooldown === 1 ? 'round' : 'rounds'}` : 'No rest needed'}</span></p>
             </div>
           </li>
         ))}

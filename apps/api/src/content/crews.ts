@@ -1,5 +1,5 @@
 import type { Role, StatusKind } from '@hollowtide/contracts';
-import type { SkillEffect } from './effects.js';
+import { unfolded, type SkillEffect } from './effects.js';
 import { REACTIONS } from './reactions.js';
 import type { KitId } from './roster.js';
 import { leaves, likes, uses, type Cue } from './set-up.js';
@@ -11,7 +11,7 @@ export type Wanted = (species: Species) => boolean;
 export const role = (...roles: Role[]): Wanted => (species) => roles.includes(species.role);
 export const line = (...kits: KitId[]): Wanted => (species) => kits.includes(species.kit);
 export const swift: Wanted = ({ base }) => base.spd >= (base.hp + base.atk + base.def + base.spd) * 0.275;
-const does = (test: (effect: SkillEffect) => boolean): Wanted => (species) => skillsFor(species).some(({ effects }) => effects.some(test));
+const does = (test: (effect: SkillEffect) => boolean): Wanted => (species) => skillsFor(species).some(({ effects }) => unfolded(effects).some(test));
 
 export const statusOf = (species: Species) => skillsFor(species)[1].effects.flatMap((effect) => (effect.kind === 'status' ? [effect.status] : []))[0];
 export const causes = (cue: Cue): Wanted => does(leaves(cue));

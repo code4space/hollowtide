@@ -181,7 +181,7 @@ export const GALE: Record<string, Companion> = {
     idle: { name: 'Something Repeating', text: 'Hiccups, and a door slams that is not in this house.' },
     greeting: { name: 'Saved You Some', text: 'Opens wide when it sees you, and out comes your own laugh from last week.' },
     accessory: { name: 'Soup Lid', text: 'Tin, with a knob on top. It was only borrowed. The soup is being very good about it.' },
-    skin: { name: 'Midnight Snack', text: 'Dark plum and custard yellow, with silver crumbs round the mouth, and no regrets.' },
+    skin: { name: 'Midnight Snack', text: 'Night blue cloth and red cord, with chopsticks behind one ear, and no regrets.' },
     voice: { name: 'From the Bottom', text: 'The same gulp, from a long way down. There is no echo. You know why.' },
     errand: {
       title: 'Fifteen Good Thumps', need: { memory: 'struck', target: 15 },
@@ -235,7 +235,7 @@ export const GALE: Record<string, Companion> = {
     idle: { name: 'Only Looking', text: 'Lets one arm wander off by itself, and is surprised at what it brings back.' },
     greeting: { name: 'Chance of Showers', text: 'Drifts in, drips on you, and asks what is in the bag.' },
     accessory: { name: 'Very Small Umbrella', text: 'In case of rain. You have told it that it does not need one. It asked who told you that.' },
-    skin: { name: 'Clear Skies', text: 'Morning blue with small white clouds, and a lining like the end of a sunset.' },
+    skin: { name: 'Clear Skies', text: 'Sunny yellow under a morning blue brim, with small white clouds that it has been told are staying.' },
     voice: { name: 'Wet Whistle', text: 'Quick and bubbling, like three questions asked through a mouthful of rain.' },
     errand: {
       title: 'A List of Rains', need: { memory: 'rains', target: 3 },

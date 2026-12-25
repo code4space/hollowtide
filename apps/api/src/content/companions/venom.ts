@@ -180,7 +180,7 @@ export const VENOM: Record<string, Companion> = {
     idle: { name: 'Dropped Stitch', text: 'Stops, counts back, finds the place, and goes on as if nobody had seen.' },
     greeting: { name: 'By a Thread', text: 'Winds itself in along a thread that it had tied to you this morning.' },
     accessory: { name: 'Thimble Helmet', text: 'Silver, with one dent. It is for protection against people who mean well.' },
-    skin: { name: 'Dawn Silk', text: 'Rose and apricot, with legs like fine gold wire, and a web the colour of six o\'clock.' },
+    skin: { name: 'Dawn Silk', text: 'Rose and pearl, with a silk bow, and thread the colour of six o\'clock.' },
     voice: { name: 'Fine Stitches', text: 'Tiny, quick and even, with a small knot at the end.' },
     errand: {
       title: 'Three Threads Short', need: { care: 'gift', target: 3 },

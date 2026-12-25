@@ -45,11 +45,11 @@ export const THEMES: Theme[] = [
   { id: 'glass', name: 'All Teeth', text: 'Hits hard, breaks easily', slots: thrice(role('Combat')) },
   { id: 'crew', name: 'A Full Crew', text: 'One of each role', slots: [role('Tanker'), role('Combat'), role('Support')] },
   { id: 'rush', name: 'Late for Something', text: 'Very fast, all three, under a Thunderhead', slots: thrice(swift), weather: 'thunderhead' },
-  { id: 'chorus', name: 'The Chorus', text: 'Two supports behind one striker', slots: [role('Combat'), line('filabee', 'kettlewren', 'mopewing', 'halcyora'), role('Support')] },
-  { id: 'bramble', name: 'Mind the Thorns', text: 'Barriers and coats that hit back', slots: thrice(line('brinepup', 'erminkle', 'coilossus', 'kilnadillo', 'cairnlet', 'yaklet', 'briarmour', 'nudibastion', 'wreckluse', 'lampinch')) },
+  { id: 'chorus', name: 'The Chorus', text: 'Two supports behind one striker', slots: [role('Combat'), line('filabee', 'kettlewren', 'mopewing', 'halcyora', 'nyamelody', 'trumpetal'), role('Support')] },
+  { id: 'bramble', name: 'Mind the Thorns', text: 'Barriers and coats that hit back', slots: thrice(line('brinepup', 'erminkle', 'coilossus', 'kilnadillo', 'cairnlet', 'yaklet', 'briarmour', 'nudibastion', 'wreckluse', 'lampinch', 'floeling', 'glasshush')) },
   { id: 'pack', name: 'The Pack', text: 'They mark and weaken one target', slots: thrice(line('nudibrat', 'lampinch', 'quarrat', 'hollowulf', 'cinderkid', 'borealynx')) },
-  { id: 'garden', name: 'The Garden', text: 'Poison and seeds in the Overgrowth', slots: thrice(line('sporrow', 'nudibrat', 'briarmour', 'mangrave', 'nudibastion', 'bogre', 'tonicat')), weather: 'overgrowth' },
-  { id: 'forge', name: 'Left the Oven On', text: 'Fire and stone in Kiln Heat', slots: thrice(line('cinderkid', 'blazehart', 'kilnadillo', 'kettlewren', 'quarrat', 'cairnlet')), weather: 'kilnHeat' },
+  { id: 'garden', name: 'The Garden', text: 'Poison and seeds in the Overgrowth', slots: thrice(line('sporrow', 'nudibrat', 'briarmour', 'mangrave', 'nudibastion', 'bogre', 'tonicat', 'trumpetal')), weather: 'overgrowth' },
+  { id: 'forge', name: 'Left the Oven On', text: 'Fire and stone in Kiln Heat', slots: thrice(line('cinderkid', 'blazehart', 'kilnadillo', 'kettlewren', 'quarrat', 'cairnlet', 'fizzard', 'tumbleslate')), weather: 'kilnHeat' },
 ];
 
 // Gentle rules get a sturdier beast
