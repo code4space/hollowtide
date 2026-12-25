@@ -45,7 +45,7 @@ const Marks = ({ rings, told }: { rings: readonly RingView[]; told: readonly Ste
 )
 
 // The minigame. It fills its parent and knows no server
-export function ApproachStage({ rings, nature, sprite, name = 'the guest', hint, spot, onStep, onAgain, onDone, children }: Props) {
+export function ApproachStage({ rings, nature, sprite, name = 'the guest', hint, spot, onStep, onAgain, onSealed, onDone, children }: Props) {
   const box = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [place, setPlace] = useState<{ x: number; y: number; glow: number } | null>(null)
@@ -54,7 +54,7 @@ export function ApproachStage({ rings, nature, sprite, name = 'the guest', hint,
   // A key or finger also sends a click afterwards
   const pressed = useRef(false)
 
-  useLayoutEffect(() => playing.answer({ onStep, onAgain, onDone }))
+  useLayoutEffect(() => playing.answer({ onStep, onAgain, onSealed, onDone }))
 
   const [left, top] = spot ?? []
   useLayoutEffect(() => {

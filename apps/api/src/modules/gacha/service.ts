@@ -1,5 +1,5 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
-import type { ApproachBody, DrawBody, GachaState, OfferBody, OfferResult } from '@hollowtide/contracts';
+import type { ApproachBody, Charm, DrawBody, GachaState, OfferBody, OfferResult } from '@hollowtide/contracts';
 import { BAIT, ESCAPE_COMFORT, favouredOn, KINDS_NEEDED, LURES, NEWCOMER, RARE_GUARANTEE, RARE_TIER, TIERS } from '../../content/capture.js';
 import { natureOf } from '../../content/companions.js';
 import { getSpecies, speciesView } from '../../content/species.js';
@@ -13,7 +13,7 @@ import { loadSnapshot } from '../journal/snapshot.js';
 import { addCreature, viewOf } from '../roster/service.js';
 import { drawApproach, judgeTouches, qualityOf, steadyTouches } from './approach.js';
 import { attemptsOf, guestsOf, guestView, meetingWith, meetOf } from './guests.js';
-import { accepts, offerChance, openTiers, rareChance, rollEncounter, type Random } from './odds.js';
+import { accepts, chanceOfTiers, offerChance, openTiers, RARE_TIERS, rollEncounter, tierShares, type Random } from './odds.js';
 
 export { visitorsPage } from './visitors.js';
 
@@ -31,12 +31,15 @@ export async function gachaState(db: Db | Tx, playerId: string): Promise<GachaSt
   const [guests, kinds, day] = [await guestsOf(db, playerId), await kindsOf(db, playerId), dayOf()];
   const [guest] = guests;
   const { drawsSinceRare } = player;
+  const lost = await trailsOf(db, playerId);
+  const sharesWith = (lure?: Charm) => tierShares({ drawsSinceRare, kinds, lure, trails: lost.map(({ speciesId }) => speciesId) });
+  const plain = sharesWith();
   return {
     encounter: guest ? guestView(guest, await meetOf(db, player, guest, kinds), await meetingWith(db, playerId, guest, guests)) : null,
     balances: await readBalances(db, playerId), waiting: Math.max(0, guests.length - 1),
-    pity: { drawsSinceRare, guaranteedAt: RARE_GUARANTEE, rareTier: RARE_TIER, chance: Math.round(rareChance({ drawsSinceRare, kinds }) * 1000) / 10 },
-    lures: LURES.map(({ charm, cost, text }) => ({ charm, cost, text })),
-    trails: (await trailsOf(db, playerId)).map(({ speciesId, escapes }) => ({ species: speciesView(getSpecies(speciesId)), escapes })),
+    pity: { drawsSinceRare, guaranteedAt: RARE_GUARANTEE, rareTier: RARE_TIER, chance: chanceOfTiers(plain, RARE_TIERS) },
+    lures: LURES.map(({ charm, cost, text, tiers }) => ({ charm, cost, text, shift: tiers.length ? { from: chanceOfTiers(plain, tiers), to: chanceOfTiers(sharesWith(charm), tiers) } : null })),
+    trails: lost.map(({ speciesId, escapes }) => ({ species: speciesView(getSpecies(speciesId)), escapes })),
     favoured: { elements: favouredOn(day.index), endsAt: day.endsAt }, standing: standingOf(kinds),
   };
 }

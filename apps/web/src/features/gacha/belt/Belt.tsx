@@ -74,11 +74,13 @@ export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, l
   useEffect(() => keepFocus(box.current), [inside])
 
   const active = rests && !question
+  // Somebody of an old party stands behind the answer
+  const follows = answer !== null && state.encounter !== null
   // The full panel offers all of it already
-  const scatter = canScatter && (inside === 'guest' || inside === 'answer') ? chooseBait : null
+  const scatter = canScatter && !follows && (inside === 'guest' || inside === 'answer') ? chooseBait : null
   const letsDo = open?.meeting === 'crew' && lead ? () => onEntrust(open, open.approach!.charm) : null
   useShortcuts({
-    ...(!open && { r: { label: waiting ? 'Next guest' : 'Search', run: () => search(null) } }),
+    ...(!open && { r: { label: waiting || follows ? 'Next guest' : 'Search', run: follows ? onNext : () => search(null) } }),
     ...(scatter && { b: { label: 'Scatter bait instead', run: scatter } }),
     ...(letsDo && { f: { label: `Let ${lead} do it`, run: letsDo } }),
   }, { active })
@@ -97,8 +99,7 @@ export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, l
     }
     if (answer) {
       const Result = answer.result.caught ? Joined : Escaped
-      const more = waiting > 0 || state.encounter !== null
-      return <><Result key={answer.guest.id} guest={answer.guest} result={answer.result} more={more} onNext={onNext} />{!state.encounter && side}</>
+      return <><Result key={answer.guest.id} guest={answer.guest} result={answer.result} more={waiting > 0 || follows} onNext={onNext} />{!follows && side}</>
     }
     if (open) return <BaitOut guest={open} unheard={trouble.unheard} lead={lead} onGoOn={() => onBait(open, open.approach!.charm)} onAsk={onRetry} onEntrust={letsDo} />
     return (

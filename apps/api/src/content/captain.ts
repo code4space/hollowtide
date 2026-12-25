@@ -38,7 +38,7 @@ const COMMAND_LIST: CommandDef[] = [
     effects: [{ kind: 'revive', share: 0.3, otherwise: [] }],
   },
   {
-    id: 'allHands', name: 'All Hands', cost: 3, rest: 4, target: 'enemy', description: 'Everyone still standing strikes one foe for 55%, at once', taughtBy: 'kiln',
+    id: 'allHands', name: 'All Hands', cost: 3, rest: 4, target: 'enemy', description: 'Everyone who can still act strikes one foe for 55%, at once', taughtBy: 'kiln',
     effects: [{ kind: 'muster', power: 0.55 }],
   },
   {
@@ -52,7 +52,6 @@ const COMMAND_LIST: CommandDef[] = [
 ];
 export const COMMANDS = Object.fromEntries(COMMAND_LIST.map((command) => [command.id, command])) as Record<CommandId, CommandDef>;
 export const COMMAND_IDS = COMMAND_LIST.map(({ id }) => id);
-export const isCommand = (id: string): id is CommandId => id in COMMANDS;
 // Rivals on High Stakes have a captain of their own
 export const RIVAL_COMMANDS: CommandId[] = ['press', 'brace', 'mend'];
 export const FIRST_COMMANDS = COMMAND_LIST.filter(({ taughtBy }) => !taughtBy).map(({ id }) => id);

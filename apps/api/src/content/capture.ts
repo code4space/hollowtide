@@ -22,8 +22,8 @@ export interface Lure { charm: Charm; cost: number; text: string; tiers: Tier[] 
 export const LURE_FACTOR = 2;
 export const LURES: Lure[] = [
   { charm: 'reed', cost: 4, text: 'Calls anybody', tiers: [] },
-  { charm: 'shell', cost: 3, text: 'Tiers 3 to 5 are twice as likely', tiers: [3, 4, 5] },
-  { charm: 'pearl', cost: 3, text: 'Tier 5 and up is twice as likely', tiers: [5, 6, 7, 8] },
+  { charm: 'shell', cost: 3, text: 'More of tiers 3 to 5, fewer rare ones', tiers: [3, 4, 5] },
+  { charm: 'pearl', cost: 3, text: 'More of tier 5 and up', tiers: [5, 6, 7, 8] },
 ];
 
 // Two elements a day, the same for everybody

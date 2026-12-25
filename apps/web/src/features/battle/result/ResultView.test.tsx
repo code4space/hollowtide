@@ -18,6 +18,7 @@ async function finish(patch: Partial<BattleView>, team?: string[]) {
     'GET battles/active': () => ({ body: { battle } }),
     'POST battles/b1/actions': () => ({ body: { battle: { ...battle, version: 2, ...patch }, events: [{ t: 'end', winner: patch.winner }] } }),
     'POST battles': () => ({ body: { battle: makeBattle({ id: 'b2' }), events: [] } }),
+    'GET practice': () => ({ body: { lessons: [{ id: 'elements', title: 'The Soft Spot', text: '', feature: 'harbour', reward: {}, battle: true, open: true, done: false }] } }),
   })
   const app = renderApp('/battle')
   await screen.findByTestId('command-attack')
@@ -45,6 +46,13 @@ describe('result screen', () => {
     fireEvent.click(document.activeElement!)
     await screen.findByTestId('command-attack')
     expect(calls.find(({ key }) => key === 'POST battles')?.body).toEqual({ mode: 'normal', creatureIds: ['c1'] })
+  })
+
+  it('shows where to practise what went wrong', async () => {
+    await finish({ winner: 1, rewards: rewards(), units: [makeUnit('hero', 0, { hp: 0 }), makeUnit('foe', 1, { weakTo: ['tide'] })] })
+    const room = await screen.findByTestId('result-practice')
+    expect(room.textContent).toContain('The Soft Spot')
+    expect(room.getAttribute('href')).toBe('/practice/elements')
   })
 
   it('never offers a rematch where a creature was lost', async () => {

@@ -6,7 +6,7 @@ import { weaknessHit } from '../bosses.js';
 import { addLink } from '../chain.js';
 import { averageDamage, slipChance, type Blow } from '../damage.js';
 import { pick } from '../rng.js';
-import { alive, elementOf, foesOf, mates, skillDef, stockOf, weakestOf } from '../rules.js';
+import { alive, conditionOf, elementOf, foesOf, mates, skillDef, stockOf, weakestOf } from '../rules.js';
 import { counter, chipGuard, strike } from '../strike.js';
 import { summon } from '../summons.js';
 import { targetsFor } from '../targets.js';
@@ -79,7 +79,7 @@ function aimOf(state: BattleState, mate: Unit, id: string): Unit | undefined {
   if (def.target === 'enemy') return targetsFor(state, mate).reduce<Unit | undefined>((low, foe) => (!low || foe.hp < low.hp ? foe : low), undefined);
   return def.target === 'ally' ? weakestOf(alive(state, mate.side)) : mate;
 }
-const ready = (unit: Unit) => unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep' && unit.lastSkill !== undefined && skillDef(unit, unit.lastSkill) !== undefined;
+const ready = (unit: Unit) => unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep' && !conditionOf(unit, 'muffled') && !conditionOf(unit, 'tipped') && unit.lastSkill !== undefined && skillDef(unit, unit.lastSkill) !== undefined;
 const strengthOf = (mate: Unit) => 1 + ((mate.skills.find(({ id }) => id === mate.lastSkill)?.rank ?? 1) - 1) * RANK_BONUS;
 export const encoreRule: Rule<'encore'> = {
   apply: ({ scene, user, boost }, { share }) => {
@@ -167,16 +167,17 @@ export const chipRule: Rule<'chip'> = {
   apply: ({ scene, user, target }, { guard }) => chipGuard(scene, user, target, guard),
   worth: ({ target, sight }, { guard }) => (target.broken ? 0 : guard >= target.guard ? 0.12 + sight.output(target) * 0.7 : guard * 0.04),
 };
+const canStrike = (mate: Unit) => mate.status?.kind !== 'sleep' && !mate.broken && !conditionOf(mate, 'tipped');
 export const musterRule: Rule<'muster'> = {
   apply: ({ scene, user, target, boost }, { power }) => {
     for (const mate of alive(scene.state, user.side)) {
       if (target.hp <= 0) return;
-      if (mate.status?.kind === 'sleep' || mate.broken) continue;
+      if (!canStrike(mate)) continue;
       strike(scene, mate, target, { element: elementOf(mate), power: power * boost, borrowed: true }, { source: 'command', answered: false });
     }
   },
   worth: ({ state, user, target, boost, sight }, { power }) => {
-    const damage = sum(alive(state, user.side), (mate) => averageDamage(state, mate, target, { element: elementOf(mate), power: power * boost, borrowed: true }));
+    const damage = sum(alive(state, user.side).filter(canStrike), (mate) => averageDamage(state, mate, target, { element: elementOf(mate), power: power * boost, borrowed: true }));
     return { damage, score: sight.share(target, Math.min(damage, target.hp)) + (damage >= target.hp + target.barrier ? 0.12 + sight.output(target) * 1.1 : 0) };
   },
 };

@@ -1,7 +1,7 @@
 import type { LureView } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
 import { resourceIcon } from '../../../lib/art'
-import { RESOURCE_NAMES } from '../../../lib/game'
+import { formatChance, RESOURCE_NAMES } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
 import { KeyHint } from '../../../ui/KeyCap'
@@ -37,18 +37,20 @@ export function SearchPlate({ draws, waiting, small = false, onPress }: Props) {
 interface LureProps { lure: LureView; index: number; stock: number; onPress: () => void }
 
 // Bait that calls instead of a search
-export function LurePlate({ lure: { charm, cost, text }, index, stock, onPress }: LureProps) {
+export function LurePlate({ lure: { charm, cost, text, shift }, index, stock, onPress }: LureProps) {
   const short = stock < cost
   const name = RESOURCE_NAMES[charm].replace(' Charm', '')
+  const change = shift && `${formatChance(shift.to)} instead of ${formatChance(shift.from)}`
   return (
     <button
       type="button" className="lure-plate" disabled={short} onClick={() => { audio.play('click'); onPress() }} aria-keyshortcuts={String(index + 1)} data-testid={`lure-${charm}`}
-      aria-label={`Scatter ${cost} ${name} Charms. ${text}. You have ${stock}${short ? ', not enough' : ''}`}
+      aria-label={`Scatter ${cost} ${name} Charms. ${text}${change ? `, ${change}` : ''}. You have ${stock}${short ? ', not enough' : ''}`}
     >
       <img src={resourceIcon(charm)} alt="" width={32} height={32} draggable={false} />
       <span className="lure-words">
         <strong>{cost} {name}</strong>
         <span className="lure-text">{text}</span>
+        {change && <span className="lure-shift">{change}</span>}
         {short && <span className="lure-stock">You have {stock}</span>}
       </span>
       <KeyHint name={String(index + 1)} />

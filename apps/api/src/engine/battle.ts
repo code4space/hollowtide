@@ -63,6 +63,13 @@ export function applyAction(previous: BattleState, side: Side, action: BattleAct
   return scene;
 }
 
+// False when it cannot act this turn
+function startTurn(scene: Scene, unit: Unit): boolean {
+  scene.state.turnStarted = true;
+  const canAct = beginTurn(scene, unit);
+  settle(scene);
+  return canAct && unit.hp > 0 && !conditionOf(unit, 'tipped');
+}
 function advance(scene: Scene) {
   const { state } = scene;
   while (state.winner === null) {
@@ -72,22 +79,22 @@ function advance(scene: Scene) {
       continue;
     }
     if (unit.hp <= 0) { state.turn += 1; state.turnStarted = false; continue; }
-    if (!state.turnStarted) {
-      state.turnStarted = true;
-      const canAct = beginTurn(scene, unit);
-      settle(scene);
-      if (state.winner !== null) return;
-      if (!canAct || unit.hp <= 0 || conditionOf(unit, 'tipped')) {
-        unit.extraTurn = false;
-        unit.intent = null;
-        endTurn(scene, unit);
-        continue;
-      }
+    // A command may have tipped over whoever acts
+    const canAct = state.turnStarted ? !conditionOf(unit, 'tipped') : startTurn(scene, unit);
+    if (state.winner !== null) return;
+    if (!canAct) {
+      unit.extraTurn = false;
+      unit.intent = null;
+      endTurn(scene, unit);
+      continue;
     }
     if (!state.ai[unit.side]) return;
     const word = chooseCommand(state, unit);
-    if (word) command(scene, unit, word.id, word.target);
-    if (state.winner !== null) return;
+    if (word) {
+      command(scene, unit, word.id, word.target);
+      // It may not be standing any more
+      continue;
+    }
     perform(scene, unit, resolveIntent(state, unit, state.ai[unit.side]!));
     unit.intent = null;
     finishTurn(scene, unit);

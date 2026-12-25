@@ -86,7 +86,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
 
       {act.kind === 'approach' && act.guest.approach && (
         <div className="glade-approach">
-          <ApproachStage rings={act.guest.approach.rings} nature={act.guest.nature} name={act.guest.species.name} spot={feetOf(view)} onStep={(_, told) => visit.director.heed(told)} onAgain={() => visit.director.heed([])} onDone={(touches) => void visit.finish(touches)}>
+          <ApproachStage rings={act.guest.approach.rings} nature={act.guest.nature} name={act.guest.species.name} spot={feetOf(view)} onStep={(_, told) => visit.director.heed(told)} onAgain={() => visit.director.heed([])} onSealed={visit.seal} onDone={(touches) => void visit.finish(touches)}>
             <ChanceMeter guest={act.guest} charm={act.charm} verdicts={verdicts} rules={odds} />
           </ApproachStage>
         </div>

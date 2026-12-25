@@ -56,7 +56,7 @@ export function WhoComes({ state: { standing, pity, favoured, lures } }: { state
             <dt>The tide of the day</dt>
             <dd className="rules-tide">{favoured.elements.map((element) => <TypeBadge key={element} element={element} />)} <span>Within a tier, these come {favouredFactor} times as often today.</span></dd>
             <dt>Scattered bait</dt>
-            <dd>{lures.map(({ charm, cost, text }) => `${cost} ${RESOURCE_NAMES[charm]}s: ${text.charAt(0).toLowerCase()}${text.slice(1)}`).join('. ')}.</dd>
+            <dd>{lures.map(({ charm, cost, text, shift }) => `${cost} ${RESOURCE_NAMES[charm]}s: ${text.charAt(0).toLowerCase()}${text.slice(1)}${shift ? ` (${formatChance(shift.to)} instead of ${formatChance(shift.from)})` : ''}`).join('. ')}.</dd>
           </dl>
         </>
       )}

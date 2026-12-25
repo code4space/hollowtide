@@ -203,6 +203,11 @@ export class Visit {
     await this.ask({ guest: waiting, charm: laid, touches: laid === 'moon' ? [] : null }, true)
   }
 
+  // Whoever leaves now finds these touches sent
+  seal = (touches: number[]) => {
+    const { act } = this.director
+    if (act.kind === 'approach') markOffer({ guest: act.guest, charm: act.charm, touches })
+  }
   finish = (touches: number[]) => {
     const { act } = this.director
     return act.kind === 'approach' ? this.ask({ guest: act.guest, charm: act.charm, touches }) : undefined

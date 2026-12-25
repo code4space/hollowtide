@@ -109,6 +109,7 @@ export function describeAction(unit: Unit, action: TurnAction): string {
     case 'defend': return 'Guard';
     case 'skill': return skillDef(unit, action.skillId)?.name ?? 'Skill';
     case 'ultimate': return ultimateOf(unit).name;
-
+    // Plans of older battles
+    default: return 'Something';
   }
 }

@@ -333,11 +333,12 @@ describe('a known face', () => {
 })
 
 // The touches were sent already, so the answer comes by itself
+let heard: ReturnType<typeof open>
 async function hear(guest: EncounterView, result: OfferResult) {
   const waiting = baited(guest)
   markOffer({ guest: waiting, charm: 'reed', touches: [700, 1500] })
   answer = result
-  open(waiting)
+  heard = open(waiting)
   renderApp('/encounter')
   return screen.findByTestId('throw-result', undefined, LONG)
 }
@@ -371,6 +372,17 @@ describe('an answer', () => {
     await rested()
     press('next-guest')
     await waitFor(() => expect(card()).toContain('Testkin 2'))
+  })
+
+  it('never sends the next guest away unseen, whatever key is pressed', async () => {
+    await hear(makeGuest(3), makeAnswer(true, makeGlade(makeGuest(7)), { creature }))
+    await rested()
+    expect(screen.queryByTestId('scatter')).toBeNull()
+    key('b')
+    key('2')
+    key('r')
+    await waitFor(() => expect(card()).toContain('Testkin 7'))
+    expect(heard.posts('draw')).toHaveLength(0)
   })
 
   it('warns before the last try', async () => {
@@ -407,6 +419,21 @@ describe('leaving the page', () => {
   })
 })
 
+it('sends the touches of a finished approach, even when somebody walks out on it', async () => {
+  const guest = quickly(makeGuest(3))
+  const { posts } = open(guest)
+  answer = makeAnswer(false, makeGlade(refusedOnce(guest)))
+  const { router } = renderApp('/encounter')
+  fireEvent.click(await screen.findByTestId('go-on'))
+  await waitFor(() => expect(screen.getByTestId('approach-marks').querySelector('[data-verdict]')).toBeTruthy(), LONG)
+  await act(() => router.navigate('/settings'))
+  await screen.findByTestId('screen-settings')
+  expect(posts('offer')).toHaveLength(0)
+  await act(() => router.navigate('/encounter'))
+  expect((await screen.findByTestId('throw-result', undefined, LONG)).getAttribute('data-caught')).toBe('false')
+  expect(posts('offer')).toHaveLength(1)
+})
+
 describe('the book of the glade', () => {
   it('opens from the keyboard and closes again', async () => {
     open(makeGuest(3))
@@ -426,7 +453,7 @@ describe('the book of the glade', () => {
     expect(row.textContent).toContain('from 14 kinds')
     expect(row.getAttribute('data-closed')).toBe('true')
     const sheet = screen.getByTestId('odds-sheet').textContent
-    for (const words of ['From search 15', 'search 30 is certain', 'Right now it is 6%', '20% of all searches follow a trail', '2 times as often today', '3 Shell Charms: tiers 3 to 5']) expect(sheet).toContain(words)
+    for (const words of ['From search 15', 'search 30 is certain', 'Right now it is 6%', '20% of all searches follow a trail', '2 times as often today', '3 Shell Charms: more of tiers 3 to 5, fewer rare ones (62% instead of 45%)']) expect(sheet).toContain(words)
   })
 
   it('says who stays, from least to best and with every rule', async () => {

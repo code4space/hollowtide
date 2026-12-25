@@ -169,6 +169,26 @@ describe('what they do', () => {
     const plain = dealt(field());
     expect(dealt(field(), say('allHands', 'b0')) / plain).toBeCloseTo(effectIn('allHands', 'muster').power, 1);
   });
+  it('All Hands leaves those alone who cannot act', () => {
+    for (const over of [{ status: { kind: 'sleep' as const, turns: 2 } }, { broken: true, guard: 0 }, { conditions: [condition('tipped', 0)] }]) {
+      const state = field();
+      Object.assign(unit(state, 'a1'), over);
+      expect(hitsOn(act(state, say('allHands', 'b0')).events, 'b0').map(({ by }) => by)).toEqual(['a0', 'a2']);
+    }
+  });
+  it('All Hands on a foe with a Last Spark can cost the one who acts its turn', () => {
+    const start = (hp: number) => {
+      const state = battle([fighter('TBoy', { spd: 900 }), dummy(800)], [fighter('Shortfuse', { spd: 2 }), dummy(1)], { commands: [['allHands'], null], ahead: FULL });
+      unit(state, 'a0').hp = hp;
+      unit(state, 'b0').hp = 1;
+      return act(state, say('allHands', 'b0'));
+    };
+    const down = start(1);
+    expect(only(down.events, 'tip')).toMatchObject([{ unit: 'a0', up: false }]);
+    expect(down.state.order[down.state.turn]).toBe('a1');
+    expect(conditions(unit(down.state, 'a0'))).toContain('tipped');
+    expect(start(4000).state.order[0]).toBe('a0');
+  });
   it('All Hands can end the battle, and then no turn is left', () => {
     const state = battle(trio(), [dummy(1)], { commands: [['allHands'], null], ahead: FULL });
     unit(state, 'b0').hp = 1;

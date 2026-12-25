@@ -121,13 +121,13 @@ describe('an encore', () => {
     expect(unit(after, 'a1').skills.every(({ cooldown }) => cooldown === 0)).toBe(true);
     expect(() => act(after, cast(brand))).not.toThrow();
   });
-  it('skips whoever is asleep, Broken, down, or has not used a skill yet', () => {
+  it('skips whoever is asleep, Broken, Muffled, tipped over, down, or has not used a skill yet', () => {
     const state = singer([partner(), partner({ spd: 700 })]);
     const movers = (each: BattleState) => only(act(each, unleash('a0')).events, 'move').filter(({ id }) => id === brand).map(({ unit: id }) => id);
     expect(movers(state)).toEqual([]);
     unit(state, 'a1').lastSkill = unit(state, 'a2').lastSkill = brand;
     expect(movers(state)).toEqual(['a1', 'a2']);
-    for (const over of [{ status: { kind: 'sleep' as const, turns: 2 } }, { broken: true, guard: 0 }, { hp: 0, fainted: true }]) {
+    for (const over of [{ status: { kind: 'sleep' as const, turns: 2 } }, { broken: true, guard: 0 }, { hp: 0, fainted: true }, { conditions: [condition('muffled', 0)] }, { conditions: [condition('tipped', 0)] }]) {
       const some = structuredClone(state);
       Object.assign(unit(some, 'a1'), over);
       expect(movers(some)).toEqual(['a2']);

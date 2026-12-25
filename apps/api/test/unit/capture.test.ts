@@ -7,7 +7,7 @@ import {
 import { ELEMENTS } from '../../src/content/elements.js';
 import { getSpecies, SPECIES_BY_TIER, speciesNamed } from '../../src/content/species.js';
 import { roll } from '../../src/engine/rng.js';
-import { chancesFor, offerChance, openTiers, partsOf, publishedOdds, rareChance, rollEncounter, type Found, type Meet, type Search } from '../../src/modules/gacha/odds.js';
+import { chancesFor, offerChance, openTiers, partsOf, publishedOdds, rareChance, rollEncounter, tierShares, type Found, type Meet, type Search } from '../../src/modules/gacha/odds.js';
 
 const seeded = (seed: number) => { const holder = { rng: seed }; return () => roll(holder); };
 const search = (over: Partial<Search> = {}): Search => ({ drawsSinceRare: 0, kinds: 40, favoured: [], trails: [], ...over });
@@ -102,6 +102,16 @@ describe('a trail', () => {
   });
 });
 
+it('publishes the share of each tier that really comes', () => {
+  const [common, rare] = [speciesNamed('Dewmote').id, SPECIES_BY_TIER.get(6)![0]!.id];
+  const cases: Partial<Search>[] = [{}, { kinds: 0 }, { kinds: 8, drawsSinceRare: 24, trails: [common] }, { drawsSinceRare: 20, trails: [common, rare], lure: 'pearl' }, { kinds: 20, lure: 'shell' }, { drawsSinceRare: 29, trails: [common] }, { kinds: 2, drawsSinceRare: 40, trails: [common] }];
+  for (const over of cases) {
+    const [shares, found] = [tierShares(search(over)), drawn(over, 30_000)];
+    expect(TIERS.reduce((sum, tier) => sum + shares[tier], 0)).toBeCloseTo(1);
+    for (const tier of TIERS) expect(Math.abs(share(found, tierIs(tier)) - shares[tier]), `${JSON.stringify(over)} tier ${tier}`).toBeLessThan(0.012);
+  }
+});
+
 describe('a lure', () => {
   it.each(LURES)('of $charm does what it says: $text', ({ charm, tiers }) => {
     const found = drawn({ lure: charm });
@@ -117,6 +127,11 @@ describe('a lure', () => {
       if (charm === 'pearl') expect(chance).toBeGreaterThanOrEqual(rareChance({ drawsSinceRare, kinds: 40 }));
       if (drawsSinceRare === RARE_GUARANTEE - 1) expect(chance).toBe(1);
     }
+  });
+  it('of Shell and Pearl always brings more of what it names', () => {
+    const chance = (over: Partial<Search>, tiers: Tier[]) => tiers.reduce((sum, tier) => sum + tierShares(search(over))[tier], 0);
+    for (const { charm, tiers } of LURES.slice(1)) for (const kinds of [0, 6, 14, 24]) expect(chance({ kinds, lure: charm }, tiers)).toBeGreaterThan(chance({ kinds }, tiers) * 1.3);
+    expect(chance({ lure: 'shell' }, [6, 7, 8])).toBeLessThan(chance({}, [6, 7, 8]));
   });
   it('is never a Moon Charm', () => expect(LURES.map(({ charm }) => charm)).toEqual(['reed', 'shell', 'pearl']));
 });

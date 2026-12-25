@@ -70,6 +70,7 @@ describe('a battle from before the overhaul', () => {
   });
   it('has a foe that planned an item do something else', () => {
     const state = aged(battle([dummy(900)], [dummy(2), dummy(1)], { ai: 'trainer' }), { type: 'item', itemId: 'balm' });
+    expect(battleView(state, 0, row).units.find(({ side }) => side === 1)!.intent!.label).toBe('Something');
     const { events, state: after } = act(state, defend);
     expect(only(events, 'move').filter(({ unit: id }) => id.startsWith('b')).length).toBeGreaterThan(0);
     expect(after.round).toBe(2);

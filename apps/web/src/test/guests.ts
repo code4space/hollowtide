@@ -14,7 +14,7 @@ export const baited = (guest: EncounterView, charm: Charm = 'reed'): EncounterVi
 
 export const makeGlade = (guest: EncounterView | null, patch: Partial<GachaState> = {}): GachaState => ({
   encounter: guest, balances: player.balances, waiting: 0, pity: { drawsSinceRare: 3, guaranteedAt: 30, rareTier: 6, chance: 6 },
-  lures: [{ charm: 'reed', cost: 4, text: 'Calls anybody' }, { charm: 'shell', cost: 3, text: 'Tiers 3 to 5 are twice as likely' }, { charm: 'pearl', cost: 3, text: 'Tier 5 and up is twice as likely' }],
+  lures: [{ charm: 'reed', cost: 4, text: 'Calls anybody', shift: null }, { charm: 'shell', cost: 3, text: 'More of tiers 3 to 5, fewer rare ones', shift: { from: 45, to: 62 } }, { charm: 'pearl', cost: 3, text: 'More of tier 5 and up', shift: { from: 12, to: 22 } }],
   trails: [], favoured: { elements: ['ember', 'frost'], endsAt: '2099-01-01T00:00:00Z' }, standing: { kinds: 9, tier: 6, next: { tier: 7, at: 14 }, newcomer: 0 }, ...patch,
 })
 

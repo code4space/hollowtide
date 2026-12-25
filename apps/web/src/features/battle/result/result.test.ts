@@ -62,7 +62,7 @@ describe('lessonOf', () => {
   })
 
   it('names an element the team lacked', () => {
-    expect(lessonOf(lost())).toEqual({ text: 'Foe is weak to Tide. Nobody in your team could use that.', elements: ['tide'] })
+    expect(lessonOf(lost())).toEqual({ text: 'Foe is weak to Tide. Nobody in your team could use that.', elements: ['tide'], practice: 'elements' })
   })
 
   it('names who could have used a weakness', () => {
@@ -74,6 +74,14 @@ describe('lessonOf', () => {
     const wave = makeUnit('Wave', 0, { elements: ['tide'], hp: 0 })
     const summary = [feats('Hero', { taken: 80 }), feats('Wave', { taken: 20, healed: 5 }), feats('Foe')]
     expect(lessonOf(lost({ units: [hero, wave, foe], rewards: rewards({ summary }) }))?.text).toContain('Hero took 80% of the damage')
+  })
+
+  it('mentions a full wave and commands that were never given', () => {
+    const wave = makeUnit('Wave', 0, { elements: ['tide'], hp: 0 })
+    const captain = (resolve: number) => ({ resolve, most: 5, commands: [], spoken: false })
+    expect(lessonOf(lost({ momentum: [100, 0] }))).toMatchObject({ practice: 'ultimates' })
+    expect(lessonOf(lost({ units: [hero, wave, foe], captain: captain(5) }))).toMatchObject({ practice: 'captain', text: expect.stringContaining('5 Resolve') })
+    expect(lessonOf(lost({ units: [hero, wave, foe], captain: captain(1) }))).toMatchObject({ practice: 'elements' })
   })
 
   it('explains the countdown of a Warden first', () => {

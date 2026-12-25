@@ -30,6 +30,8 @@ const SCALE = [1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888, 2]
 export interface Handlers {
   onStep?: (step: Step, verdicts: Touch[]) => void
   onAgain?: () => void
+  // The last ring is over, leaving changes nothing any more
+  onSealed?: (touches: number[]) => void
   onDone: (touches: number[], verdicts: Touch[]) => void
 }
 export interface Snapshot {
@@ -177,10 +179,13 @@ export class Playing {
 
   private finish(now: number) {
     if (!this.round.over || this.done) return
-    this.overAt ||= now
+    const { touches, verdicts } = this.round.result
+    if (!this.overAt) {
+      this.overAt = now
+      this.handlers?.onSealed?.(touches)
+    }
     if (now - this.overAt < TAIL) return
     this.done = true
-    const { touches, verdicts } = this.round.result
     this.handlers?.onDone(touches, verdicts)
   }
 

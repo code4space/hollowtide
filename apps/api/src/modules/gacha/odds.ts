@@ -32,6 +32,20 @@ export function rareChance({ drawsSinceRare, kinds, lure }: Pick<Search, 'drawsS
   if (at >= RARE_GUARANTEE) return 1;
   return Math.min(1, rare / total(tiers) + Math.max(0, at - RARE_GROWS.from + 1) * (RARE_GROWS.by / 100));
 }
+// Chance from 0 to 1 of each tier, trails included
+export function tierShares({ trails, ...search }: Omit<Search, 'favoured'>): Record<Tier, number> {
+  const [rare, open, weight] = [rareChance(search), openTiers(search.kinds), weightOf(search.lure)];
+  const onTrail = trails.length && rare < 1 ? TRAIL_CHANCE : 0;
+  return Object.fromEntries(TIERS.map((tier) => {
+    const peers = open.filter((each) => isRare(each) === isRare(tier));
+    const fresh = open.includes(tier) ? ((isRare(tier) ? rare : 1 - rare) * weight(tier)) / peers.reduce((sum, each) => sum + weight(each), 0) : 0;
+    const followed = onTrail && trails.filter((id) => getSpecies(id).tier === tier).length / trails.length;
+    return [tier, (1 - onTrail) * fresh + onTrail * followed];
+  })) as Record<Tier, number>;
+}
+export const chanceOfTiers = (shares: Record<Tier, number>, tiers: readonly Tier[]) => Math.round(tiers.reduce((sum, tier) => sum + shares[tier], 0) * 1000) / 10;
+export const RARE_TIERS = TIERS.filter(isRare);
+
 export function rollEncounter(random: Random, search: Search): Found {
   const after = (species: Species) => (isRare(species.tier) ? 0 : search.drawsSinceRare + 1);
   const favoured = ({ elements }: Species) => elements.some((element) => search.favoured.includes(element));

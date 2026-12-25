@@ -187,7 +187,8 @@ export interface EncounterView {
   // It got away before, or the tide of the day brought it
   trail: boolean; favoured: boolean;
 }
-export interface LureView { charm: Charm; cost: number; text: string }
+// Shift is the chance of the tiers it favours, for a plain search and with this bait
+export interface LureView { charm: Charm; cost: number; text: string; shift: { from: number; to: number } | null }
 export interface TrailView { species: SpeciesView; escapes: number }
 export interface GachaState {
   encounter: EncounterView | null; balances: Balances;

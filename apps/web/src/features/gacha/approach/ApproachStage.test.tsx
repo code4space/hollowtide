@@ -9,6 +9,7 @@ const RINGS = [ring(1700), ring(2800, { decoy: true }), ring(3900)]
 
 let start: number
 const done = vi.fn<(touches: number[], verdicts: Touch[]) => void>()
+const sealed = vi.fn<(touches: number[]) => void>()
 const pass = (to: number) => act(() => { vi.advanceTimersByTime(Math.max(0, start + BREATH + to - performance.now())) })
 const stage = () => screen.getByTestId('approach-stage')
 
@@ -18,7 +19,7 @@ function send(kind: 'pointerDown' | 'keyDown', t: number, init = {}) {
   Object.defineProperty(event, 'timeStamp', { value: start + BREATH + t })
   fireEvent(stage(), event)
 }
-const open = () => render(<ApproachStage rings={RINGS} nature="mischievous" name="Testkin" onDone={done} />)
+const open = () => render(<ApproachStage rings={RINGS} nature="mischievous" name="Testkin" onSealed={sealed} onDone={done} />)
 const marks = () => [...screen.getByTestId('approach-marks').children].map((mark) => mark.getAttribute('data-verdict'))
 
 beforeEach(() => {
@@ -27,6 +28,7 @@ beforeEach(() => {
   vi.advanceTimersByTime(60_000)
   start = performance.now()
   done.mockClear()
+  sealed.mockClear()
 })
 afterEach(() => { vi.useRealTimers() })
 
@@ -43,6 +45,7 @@ it('counts in, takes touches and keys, and hands over what the server needs', ()
   send('keyDown', 3750)
   expect(marks()).toEqual(['perfect', 'good'])
   pass(3900)
+  expect(sealed).toHaveBeenCalledExactlyOnceWith([1690, 3750])
   expect(done).not.toHaveBeenCalled()
   pass(4600)
   expect(done).toHaveBeenCalledExactlyOnceWith([1690, 3750], ['perfect', 'ignored', 'good'])
