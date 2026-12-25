@@ -27,7 +27,7 @@ interface Props {
 }
 
 const outlookOf = (row: ForecastView | undefined) =>
-  row ? `, ${row.damage} damage${row.effect === 'weak' ? ', weak' : row.effect === 'resist' ? ', resists' : ''}${row.breaks ? ', breaks guard' : ''}${row.fells ? ', fells' : ''}` : ''
+  row ? `, ${row.damage} damage${row.effect === 'weak' ? ', weak' : row.effect === 'resist' ? ', resists' : ''}${row.breaks ? ', breaks guard' : ''}${row.fells ? ', fells' : ''}${row.holds ? ', cannot fall yet' : ''}` : ''
 
 // One creature with its plate and its button
 export function Fighter({ battle, unit, frame, place, staging, fieldHeight, preview, mark, friendly, looked, lit, missing, onPress, onHold, onPoint, onLeave }: Props) {

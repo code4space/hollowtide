@@ -44,7 +44,14 @@ describe('ability cards', () => {
     expect(offer([row('attack', 'foe', 30), row('attack', 'tank', 12, { fells: true })])).toBe('tank')
     expect(offer([row('attack', 'foe', 30), row('attack', 'tank', 12)])).toBe('foe')
     expect(offer([row('attack', 'foe', 30), row('attack', 'tank', 12)], 'tank')).toBe('tank')
+    const scarred = { ...battle, units: [hero, makeUnit('foe', 1, { hp: 4, barrier: 1 }), makeUnit('tank', 1)], forecast: [row('attack', 'foe', 90, { holds: true }), row('attack', 'tank', 40)] }
+    expect(firstTarget(targetsOf(scarred, hero, card('attack')), card('attack'), forecastOf(scarred, card('attack')), null)).toBe('tank')
     expect(firstTarget(targetsOf(battle, hero, card('knack')), card('knack'), new Map(), null)).toBe('pal')
+  })
+
+  it('says when enough is not enough yet', () => {
+    const from = { ...battle, forecast: [row('attack', 'foe', 900, { holds: true })] }
+    expect(lineOf(from, card('attack'), { ...FRESH, step: 'target', target: 'foe' } as never).text).toBe('about 900 damage, but it cannot fall yet')
   })
 
   it('lets an ability for anyone reach both sides, whoever has the most first', () => {

@@ -6,7 +6,7 @@ import { withFeats } from '../../src/modules/battle/feats.js';
 import { findIsland, ISLANDS } from '../../src/content/islands.js';
 import { JOURNEY } from '../../src/content/journey.js';
 import { battles, counters, islandProgress, players, towerRuns } from '../../src/db/schema.js';
-import { depart, type Player } from './adventure-kit.js';
+import { depart, setOut, win, type Player } from './adventure-kit.js';
 import { openArena, until, type Arena, type Entrant } from './duel-kit.js';
 import { attackWeakest, type Game } from './harness.js';
 
@@ -44,6 +44,15 @@ describe('the commands of a player', () => {
       expect(known).toContain(COMMAND_IDS.find((command) => COMMANDS[command].taughtBy === id));
       expect(known.length).toBeGreaterThanOrEqual(FIRST_COMMANDS.length + i + 1);
     }
+  });
+  it('are announced by the Warden who teaches them, only the first time', async () => {
+    const { p, move, ally } = await setOut(game, 'drybell', 'bellfoot');
+    const { battle } = await win(game, p, (await move('warden')).body);
+    const { id, name, description } = COMMANDS.toll;
+    expect(battle.rewards!.learned).toEqual({ id, name, description });
+    expect((await sheet(p)).commands.find((command) => command.id === id)!.known).toBe(true);
+    const again = await depart(p, 'drybell', 'bellfoot', [p.starterId, ally.id]);
+    expect((await win(game, p, (await again.move('warden')).body)).battle.rewards!.learned).toBeUndefined();
   });
   it('are chosen, at most four, each once, and only learned ones', async () => {
     const p = await game.join();

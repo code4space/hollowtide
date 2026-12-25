@@ -69,6 +69,7 @@
 .outlook { gap: 3px; overflow: hidden; }
 .outlook b { padding: 0 4px; font-family: var(--font-pixel); font-weight: 400; font-size: 15px; line-height: 18px; color: #17142e; white-space: nowrap; }
 .outlook [data-kind='fells'] { background: #ff9a84; }
+.outlook [data-kind='holds'] { background: #cfe3ff; }
 .outlook [data-kind='breaks'] { background: var(--c-brass); }
 .outlook [data-kind='weak'] { background: #ffd35c; }
 .outlook [data-kind='resist'] { background: #b9aed6; }

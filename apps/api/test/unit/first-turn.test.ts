@@ -18,6 +18,7 @@ describe('before its first turn', () => {
     expect(battleView(opening, 0, card).units.map(({ effects }) => effects.anchored)).toEqual([true, true, true]);
     expect(battleView(state, 0, card).units.map(({ effects }) => effects.anchored)).toEqual([false, true, true]);
     expect(forecastFor(state, unit(state, 'a0')).some(({ fells }) => fells)).toBe(false);
+    expect(forecastFor(state, unit(state, 'a0')).some(({ holds }) => holds)).toBe(true);
     const { state: after, events } = act(state, attack());
     expect(unit(after, 'b0')).toMatchObject({ hp: 1, fainted: false });
     expect(only(events, 'effect')).toContainEqual({ t: 'effect', unit: 'b0', name: 'endured' });

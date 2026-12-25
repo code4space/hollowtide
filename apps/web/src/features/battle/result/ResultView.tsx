@@ -6,6 +6,7 @@ import { Button } from '../../../ui/Button'
 import { Scene } from '../../../ui/Scene'
 import { Story } from '../../../ui/Story'
 import { celebrate } from '../celebrate'
+import { NewCommand } from '../prepare/NewCommand'
 import { sceneFor } from '../stage/sceneFor'
 import '../stage/verdict.css'
 import { Confetti } from './Confetti'
@@ -62,6 +63,7 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
       <div className="result-notes">
         {children && <div className="pixel panel">{children}</div>}
         {rewards && <Spoils balances={rewards.balances} trainerExp={rewards.trainerExp} settled={settled} />}
+        {rewards?.learned && <NewCommand command={rewards.learned} settled={settled} />}
         {!rewards && !children && <p className="pill">No rewards this time.</p>}
         {mode === 'adventure' && !won && (
           <p className="pill result-line">The expedition ends here. Everyone gets home safely, and the places you cleared stay cleared.</p>

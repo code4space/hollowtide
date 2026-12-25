@@ -69,7 +69,7 @@ function Places({ sheet: { slots, commands }, choice: { chosen, incoming, leave 
   )
 }
 
-function ChoiceSheet({ sheet, choice, onClose }: { sheet: CaptainSheet; choice: Choice; onClose: () => void }) {
+export function ChoiceSheet({ sheet, choice, onClose }: { sheet: CaptainSheet; choice: Choice; onClose: () => void }) {
   const incoming = sheet.commands.find(({ id }) => id === choice.incoming)
   const known = sheet.commands.filter((command) => command.known)
   const unknown = sheet.commands.filter((command) => !command.known)

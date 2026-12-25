@@ -35,9 +35,11 @@ function look({ state, unit, target: aimed }: Aim, action: string, element: Elem
   const damage = Math.max(1, Math.round(averageOf(state, unit, target, hit, element, boost, skilled) * sharedBy(state, target).share));
   const effect = effectOn(unit, target, { element });
   const reaction = reactionFor(target, element);
+  const enough = damage >= target.hp + (hit.piercing ? 0 : target.barrier);
+  const holds = target.anchored || canTip(target);
   return {
     action, target: aimed.id, damage, effect: effect > 1.05 ? 'weak' : effect < 0.95 ? 'resist' : 'normal', reaction: reaction && { id: reaction.id, name: reaction.name },
-    breaks: !target.broken && chipOf(state, unit, target, blow) >= target.guard, fells: !target.anchored && !canTip(target) && damage >= target.hp + (hit.piercing ? 0 : target.barrier),
+    breaks: !target.broken && chipOf(state, unit, target, blow) >= target.guard, fells: enough && !holds, ...(enough && holds && { holds }),
   };
 }
 // What the acting unit would do on average

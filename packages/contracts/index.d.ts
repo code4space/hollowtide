@@ -312,6 +312,8 @@ export interface WeatherView extends WeatherKind { roundsLeft: number }
 export interface ForecastView {
   action: string; target: string; damage: number; effect: 'normal' | 'weak' | 'resist';
   reaction: { id: ReactionId; name: string } | null; breaks: boolean; fells: boolean;
+  // Enough to fell it, but it cannot fall yet
+  holds?: true;
 }
 // Tells the screen how to stage an action
 export type MoveStyle = 'melee' | 'ranged' | 'area' | 'support' | 'guard' | 'ultimate';
@@ -372,6 +374,8 @@ export interface BattleRewards {
   summary: UnitSummary[];
   // Who can evolve since this battle
   stirring: { id: string; name: string }[];
+  // A Warden teaches one, the first time
+  learned?: Pick<CommandInfo, 'id' | 'name' | 'description'>;
 }
 export interface BattleView {
   id: string; mode: BattleMode; version: number; round: number; activeUnit: string | null; order: string[];

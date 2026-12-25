@@ -54,4 +54,5 @@ export const COMMANDS = Object.fromEntries(COMMAND_LIST.map((command) => [comman
 export const COMMAND_IDS = COMMAND_LIST.map(({ id }) => id);
 // Rivals on High Stakes have a captain of their own
 export const RIVAL_COMMANDS: CommandId[] = ['press', 'brace', 'mend'];
+export const commandTaughtBy = (islandId: string) => COMMAND_LIST.find(({ taughtBy }) => taughtBy === islandId);
 export const FIRST_COMMANDS = COMMAND_LIST.filter(({ taughtBy }) => !taughtBy).map(({ id }) => id);

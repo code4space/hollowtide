@@ -10,7 +10,7 @@ import { gainExp } from '../../engine/stats.js';
 import type { BattleState } from '../../engine/types.js';
 import { conflict } from '../../http/errors.js';
 import { leadOf } from '../adventure/knacks.js';
-import { settleExpeditionBattle } from '../adventure/progress.js';
+import { settleExpeditionBattle, type NodeResult } from '../adventure/progress.js';
 import { WALKS_CLOSE } from '../../content/affinity.js';
 import { afterFight, countRank, rankName } from '../bond/grow.js';
 import type { Random } from '../gacha/odds.js';
@@ -62,7 +62,7 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
   if (!(await grantReward(tx, player.id, amounts, 'battle', `battle:${row.id}`))) throw conflict('already_rewarded', 'This battle was already settled');
 
   const boost = await boostOf(tx, row);
-  const place = row.expeditionId ? await settleExpeditionBattle(tx, row.expeditionId, state)
+  const place: NodeResult = row.expeditionId ? await settleExpeditionBattle(tx, row.expeditionId, state)
     : row.towerRunId ? await settleTowerBattle(tx, row.towerRunId, state) : { balances: {}, story: [] };
   if (!forfeited) await count(tx, player.id, tallyOf(row.mode, state));
   if (won) await count(tx, player.id, winsOf(state));
@@ -78,7 +78,8 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
     loadout: current!.loadout.filter((id) => id !== team.exiled?.id),
   }).where(eq(players.id, player.id));
   const stirring = (await readyIn(tx, player.id)).filter(({ id }) => !readyBefore.has(id)).map(({ id, speciesId }) => ({ id, name: getSpecies(speciesId).name }));
-  return { balances: combined(amounts, place.balances), story: place.story, trainerExp, ...team, summary: summaryOf(state), stirring };
+  const { balances, ...found } = place;
+  return { balances: combined(amounts, balances), ...found, trainerExp, ...team, summary: summaryOf(state), stirring };
 }
 
 // Nobody grows, and nothing is counted

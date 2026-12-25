@@ -101,7 +101,8 @@ export function firstTarget(targets: UnitView[], card: Card, forecast: Map<strin
   if (card.aim === 'anyone') return richest(targets)
   if (card.aim === 'ally') return [...targets].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]?.id ?? null
   if (card.call) return [...targets].sort((a, b) => dangerOf(b) - dangerOf(a))[0]?.id ?? null
-  const worth = ({ id }: UnitView) => (forecast.get(id)?.fells ? 1e6 : 0) + (forecast.get(id)?.damage ?? 0)
+  // More than it has left is wasted
+  const worth = ({ id, hp, barrier }: UnitView) => (forecast.get(id)?.fells ? 1e6 : 0) + Math.min(forecast.get(id)?.damage ?? 0, hp + barrier)
   return [...targets].sort((a, b) => worth(b) - worth(a))[0]?.id ?? null
 }
 

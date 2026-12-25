@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { BattleRewards, BattleView } from '@hollowtide/contracts'
-import { makeBattle, makeUnit, mockApi, signedInHandlers } from '../../../test/fixtures'
+import type { BattleRewards, BattleView, CommandId } from '@hollowtide/contracts'
+import { makeBattle, makeCaptainSheet, makeUnit, mockApi, signedInHandlers } from '../../../test/fixtures'
 import { renderApp } from '../../../test/renderApp'
 import { teamSent } from '../battleSlice'
 
@@ -18,6 +18,7 @@ async function finish(patch: Partial<BattleView>, team?: string[]) {
     'GET battles/active': () => ({ body: { battle } }),
     'POST battles/b1/actions': () => ({ body: { battle: { ...battle, version: 2, ...patch }, events: [{ t: 'end', winner: patch.winner }] } }),
     'POST battles': () => ({ body: { battle: makeBattle({ id: 'b2' }), events: [] } }),
+    'PUT captain': (body) => ({ body: makeCaptainSheet((body as { commandIds: CommandId[] }).commandIds) }),
     'GET practice': () => ({ body: { lessons: [{ id: 'elements', title: 'The Soft Spot', text: '', feature: 'harbour', reward: {}, battle: true, open: true, done: false }] } }),
   })
   const app = renderApp('/battle')
@@ -38,6 +39,22 @@ describe('result screen', () => {
     expect(screen.queryByTestId('result-rematch')).toBeNull()
     fireEvent.click(document.activeElement!)
     await waitFor(() => expect(router.state.location.pathname).toBe('/prepare'))
+  })
+
+  it('announces what a Warden teaches, and lets it be taken along at once', async () => {
+    const learned = { id: 'toll' as const, name: 'Sound the Bell', description: 'A startled foe loses 1 Guard' }
+    const { calls } = await finish({ mode: 'adventure', winner: 0, rewards: rewards({ learned }) })
+    expect(screen.getByTestId('new-command').textContent).toContain('Sound the Bell')
+    fireEvent.click(await screen.findByTestId('take-command'))
+    expect(screen.getByText('Sound the Bell', { selector: '.command-note b' })).toBeTruthy()
+    fireEvent.click(screen.getByTestId('place-2'))
+    await waitFor(() => expect(calls.find(({ key }) => key === 'PUT captain')?.body).toEqual({ commandIds: ['press', 'mend', 'gap', 'toll'] }))
+    expect(screen.getByTestId('take-command').textContent).toBe('Your commands')
+  })
+
+  it('says nothing of a command when none was learned', async () => {
+    await finish({ mode: 'adventure', winner: 0, rewards: rewards() })
+    expect(screen.queryByTestId('new-command')).toBeNull()
   })
 
   it('starts again with the same team after a loss', async () => {
