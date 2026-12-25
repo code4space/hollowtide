@@ -5,7 +5,7 @@ import { STEPS } from '../chapters'
 export function Knowledge({ level, next }: AlmanacPage['knowledge']) {
   return (
     <section className="passage knowledge" data-testid="almanac-knowledge">
-      <h3>How well you know each other</h3>
+      <h3>Your knowledge of it</h3>
       <ol className="steps">
         {STEPS.map((name, i) => <li key={name} data-on={i < level} aria-current={i + 1 === level ? 'step' : undefined}><span aria-hidden />{name}</li>)}
       </ol>
@@ -22,7 +22,7 @@ export function Knowledge({ level, next }: AlmanacPage['knowledge']) {
               ))}
             </div>
           )
-        : <p>There is nothing left to write down. The rest is between the two of you.</p>}
+        : <p>There is nothing left to study. What it makes of you is another matter, and kept elsewhere.</p>}
     </section>
   )
 }

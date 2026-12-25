@@ -82,6 +82,12 @@
   text-align: center;
   white-space: nowrap;
 }
+/* How close it is, and what it is like */
+.tile-bond { top: calc(9 * var(--u)); left: calc(4 * var(--u)); display: grid; gap: 1px; padding: 1px var(--u) var(--u) 1px; background: var(--c-ink); }
+.tile-bond .icon { width: 16px; height: 16px; }
+.tile-gold { inset: calc(-2 * var(--u)); background: url('/icons/bond/tileFrame.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+.tile-wish { top: calc(-2 * var(--u)); left: calc(-2 * var(--u)); width: calc(5 * var(--u)); height: calc(5 * var(--u)); background: var(--c-coral-light); box-shadow: 0 0 0 var(--u) var(--c-ink), inset var(--u) var(--u) 0 #ffd0c0; }
+@media (min-width: 768px) { .tile-bond .icon { width: 24px; height: 24px; } }
 @media (min-width: 768px) { .tile-name { font-size: var(--pixel-md); } .tile-level { font-size: var(--pixel-sm); } }
 .tile > .evo-mark { top: calc(1 * var(--u)); right: calc(-4 * var(--u)); }
 

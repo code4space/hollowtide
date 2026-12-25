@@ -8,6 +8,7 @@ import { STEPS } from '../chapters'
 import { Abilities } from './Abilities'
 import { FamilyTree } from './FamilyTree'
 import { Knowledge } from './Knowledge'
+import { LastPage } from './LastPage'
 import { Note } from './Note'
 import { Passage } from './Passage'
 import { Secrets } from './Secrets'
@@ -72,6 +73,7 @@ export function Words({ entry, page, family }: Props) {
       {secrets.length > 0 && <Secrets id={entry.id} secrets={secrets} />}
       {family.length > 1 && <FamilyTree family={family} />}
       <Knowledge {...knowledge} />
+      {page.bondPage && <LastPage {...page.bondPage} />}
     </article>
   )
 }
