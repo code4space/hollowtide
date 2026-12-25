@@ -2,7 +2,7 @@ import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { DUEL_ROUNDS, duelSetup } from '../src/content/duels.js';
 import { ENCOUNTER_WEIGHTS } from '../src/content/economy.js';
 import { ISLANDS, type Island, type IslandNode } from '../src/content/islands.js';
-import { SPECIES, SPECIES_BY_TIER, type Species } from '../src/content/species.js';
+import { SPECIES, SPECIES_BY_TIER, WILD_SPECIES, type Species } from '../src/content/species.js';
 import { chooseIntent } from '../src/engine/ai.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
 import { buildEnemies, buildFight, DIFFICULTY } from '../src/engine/enemies.js';
@@ -142,8 +142,8 @@ function islands() {
 
 // A starter alone, then with first catches
 function newcomers() {
-  const starters = SPECIES.filter((s) => s.tier === 2 && s.evolvesFrom === null && s.evolvesTo.length > 0);
-  const early = SPECIES.filter((s) => s.tier <= 4);
+  const starters = WILD_SPECIES.filter((s) => s.tier === 2 && s.evolvesFrom === null && s.evolvesTo.length > 0);
+  const early = WILD_SPECIES.filter((s) => s.tier <= 4);
   const firstFights = ISLANDS[0]!.nodes.filter(({ fight }) => fight).slice(0, 2);
   for (const { id, fight } of firstFights) for (const friends of [0, 1, 2]) {
     const cells = ROLES.flatMap((role) => POLICIES.map(([name, policy]) => `${SHORT[role]} ${name} ${repeat((seed) => {

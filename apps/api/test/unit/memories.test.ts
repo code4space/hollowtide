@@ -28,6 +28,15 @@ describe('what one unit did', () => {
     expect(featsOf(withFeats(state, events), 'a1')).toMatchObject({ dealt: 70, knockouts: 2 });
     expect(withFeats(state, events).feats).toMatchObject({ guardsBroken: 2, healed: 24 });
   });
+  it('counts what glass took as shielding, and threads only as the healing they become', () => {
+    const caught = (how: string, amount: number) => event({ t: 'caught', unit: 'a1', by: 'a2', how, amount, left: 3 });
+    const { feats } = withFeats(battle(), [caught('glass', 8), caught('threads', 5), event({ t: 'heal', by: 'a2', unit: 'a1', amount: 5, via: 'threads' })]);
+    expect(feats).toMatchObject({ shielded: 8, healed: 5, units: { a2: { shielded: 8, healed: 5 } } });
+  });
+  it('credits a storm only when it strikes a foe', () => {
+    const struck = (target: string) => featsOf(withFeats(battle(), [damage('a1', target, 20, 'storm')]), 'a1').dealt;
+    expect([struck('b1'), struck('a2'), struck('a1')]).toEqual([20, 0, 0]);
+  });
   it('is zero for a battle stored before the update', () => {
     const old = battle({ feats: { guardsBroken: 4, weaknessHits: 0, healed: 0, shielded: 0, finishers: 0 } });
     expect(featsOf(old, 'a1').dealt).toBe(0);

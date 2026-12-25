@@ -129,11 +129,11 @@ function company(own: Species[]): CompanyRow[] {
   });
 }
 
-interface TeamRow { name: string; wins: number; count: number; reactions: number }
+interface TeamRow { name: string; wins: number; count: number; late: number; reactions: number }
 // Equal power on both sides, only the idea differs
 function synergy(own: Archetype[]): TeamRow[] {
   return own.map(({ name, slots }) => {
-    let [wins, seen] = [0, 0];
+    let [wins, late, seen] = [0, 0, 0];
     for (let seed = 1; seed <= RUNS; seed++) {
       const rng = { rng: seed * 7919 };
       const chosen: Species[] = [];
@@ -144,11 +144,13 @@ function synergy(own: Archetype[]): TeamRow[] {
       for (const role of roles) rivals.push(other(rng, role, rivals));
       const side = (seed % 2) as Side;
       const [mine, theirs] = [chosen.map(duelSetup), rivals.map(duelSetup)];
-      wins += Number(play({ seed, teams: side === 0 ? [mine, theirs] : [theirs, mine] }).winner === side);
+      const end = play({ seed, teams: side === 0 ? [mine, theirs] : [theirs, mine] });
+      wins += Number(end.winner === side);
+      late += Number(ranOut(end));
       seen += reactions[side];
       reactions = [0, 0];
     }
-    return { name, wins, count: RUNS, reactions: seen };
+    return { name, wins, count: RUNS, late, reactions: seen };
   });
 }
 
@@ -182,7 +184,7 @@ async function main() {
     for (const { name, beside, against, count } of rows ?? []) console.log(name.padEnd(12), `team with it ${share(beside, count)}`.padEnd(20), `same team without it ${share(against, count)}`);
   } else {
     const rows = await sharded(args, part, (shard) => synergy(mine(ARCHETYPES)(shard)));
-    for (const { name, wins, count, reactions: seen } of rows ?? []) console.log(name.padEnd(42), `wins ${share(wins, count)}`.padEnd(10), `reactions ${(seen / count).toFixed(1)}`);
+    for (const { name, wins, count, late, reactions: seen } of rows ?? []) console.log(name.padEnd(42), `wins ${share(wins, count)}`.padEnd(10), `late ${share(late, count)}`.padEnd(9), `reactions ${(seen / count).toFixed(1)}`);
   }
 }
 await main();
