@@ -7,6 +7,8 @@ const PER_OCTAVE = 6
 const BANDS = 42
 // quieter than this below the peak is silence
 const FLOOR = 40
+/** Two takes of one recipe are closer than this. */
+export const SAME = 0.07
 const PACES = [0.8, 0.84, 0.89, 0.94, 1, 1.06, 1.12, 1.19, 1.25]
 
 /** What stays in the ear: loudness from 0 to 1 per moment and band, row by row. */
@@ -76,7 +78,7 @@ function gap(a: Portrait, b: Portrait, shift: number, pace: number) {
 
 /**
  * How unlike two sounds are, from 0 to 1. The best fit within an octave and a quarter of the pace
- * counts, so the same recipe in another key stays below 0.06.
+ * counts, so the same recipe in another key stays below SAME.
  */
 export function unlike(a: Portrait, b: Portrait) {
   let best = { apart: Infinity, shift: 0, pace: 0 }

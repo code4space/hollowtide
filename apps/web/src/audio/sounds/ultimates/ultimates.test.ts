@@ -2,13 +2,11 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { RATE } from '../../engine/dsp'
 import { CEILING, shortLoudness } from '../../engine/master'
 import { mean, peak } from '../../testing/ear'
-import { closest, copyOf, lasting, mono, portrait, unlike, type Portrait } from '../../testing/portrait'
+import { closest, copyOf, lasting, mono, portrait, SAME, unlike, type Portrait } from '../../testing/portrait'
 import { BEATS, ULTIMATES, type Part, type UltimateId } from './beats'
 import { renderUltimate } from './index'
 
 const PARTS = ['rise', 'strike'] as const
-// a copy in another key or at another pace stays below this
-const COPY = 0.07
 const APART = { rise: 0.08, strike: 0.09, whole: 0.13 }
 const LOUDNESS = { rise: [-21, -15], strike: [-15, -8] } as const
 
@@ -83,7 +81,7 @@ describe('sounds of the ultimates', () => {
     it('would notice the same recipe in another key', () => {
       for (const id of ULTIMATES) {
         const strike = sounds[id].strike
-        for (const pace of [0.84, 1.122]) expect(unlike(portrait(strike), portrait(strike.map((side) => copyOf(side, pace)))), id).toBeLessThan(COPY)
+        for (const pace of [0.84, 1.122]) expect(unlike(portrait(strike), portrait(strike.map((side) => copyOf(side, pace)))), id).toBeLessThan(SAME)
       }
     })
   })
