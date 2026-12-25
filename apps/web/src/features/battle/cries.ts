@@ -12,7 +12,7 @@ function cryOf({ units }: Pick<BattleView, 'units'>, id: string, call: Voice['ca
 
 // Who calls out in this beat
 export function criesOf({ battle, action, hurt }: Pick<Frame, 'battle' | 'action' | 'hurt'>): Voice[] {
-  const acts = action?.phase === 'ready' && action.style !== 'item' && action.style !== 'guard'
+  const acts = action?.phase === 'ready' && action.style !== 'guard'
   return [
     ...(acts ? cryOf(battle, action.unit, action.style === 'melee' && !action.signature ? 'attack' : 'skill') : []),
     ...(hurt ? cryOf(battle, hurt, 'hurt') : []),

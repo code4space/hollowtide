@@ -9,7 +9,7 @@ import { counted } from '../../lib/counted'
 
 const run = (patch: Partial<TowerRunView> = {}): TowerRunView => ({
   id: 'r1', floor: 4, rounds: 12, inBattle: false, boons: [], offers: [], picksLeft: 0,
-  team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 12, health: 80, items: [] }],
+  team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 12, health: 80 }],
   next: { floor: 4, kind: 'normal', theme: { name: 'All Teeth', text: 'Hits hard' }, level: 8, foes: { count: 3, elements: ['tide'] }, bossRule: null, firstReward: null },
   ...patch,
 })

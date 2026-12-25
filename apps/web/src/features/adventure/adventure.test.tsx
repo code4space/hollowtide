@@ -16,7 +16,7 @@ const view = (expedition: Partial<ExpeditionView> | null, camps: string[] = []):
   islands: [{ id: 'isle', name: 'Test Isle', tagline: 'It is quiet.', levels: [1, 9], travelRule: null, unlocked: true, lockedBy: null, nodes, camps, completed: false }],
   expedition: expedition && {
     id: 'x1', islandId: 'isle', nodeId: 'pier', moves: ['wreck'], choices: [], inBattle: false, wind: null, blocked: [], gauge: null, knack: null,
-    team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 2, health: 40, items: [] }],
+    team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 2, health: 40 }],
     ...expedition,
   },
 })

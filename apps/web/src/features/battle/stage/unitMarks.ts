@@ -1,5 +1,5 @@
 import type { UnitView } from '@hollowtide/contracts'
-import { conditionIcon, itemIcon } from '../../../lib/art'
+import { conditionIcon } from '../../../lib/art'
 
 export interface Mark {
   key: string
@@ -26,8 +26,6 @@ export function marksOf({ status, broken, conditions, effects }: UnitView): Mark
     ...flag(effects.hidden, 'hidden', 'Hidden', 'Cannot be aimed at while others stand.', conditionIcon('hidden')),
     ...flag(effects.coveredBy !== null, 'covered', 'Covered', 'A teammate takes its hits.', conditionIcon('covered')),
     ...flag(effects.anchored, 'anchored', 'Anchored', 'Cannot fall before its next turn.', conditionIcon('anchored')),
-    ...flag(effects.fogged, 'fogged', 'In the fog', 'Hard to hit until its next turn.', conditionIcon('fogged')),
-    ...flag(effects.brew > 0, 'brew', 'Reckless Brew', 'More attack, less defence.', itemIcon('brew')),
-    ...flag(effects.extraTurn, 'extraTurn', 'Extra turn', 'Acts again after this turn.', itemIcon('secondWind')),
+    ...flag(effects.extraTurn, 'extraTurn', 'Extra turn', 'Acts again after this turn.', conditionIcon('extraTurn')),
   ]
 }

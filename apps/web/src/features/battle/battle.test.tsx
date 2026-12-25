@@ -51,14 +51,6 @@ describe('battle by keyboard', () => {
     await waitFor(() => expect(sent()).toEqual({ version: 1, action: { type: 'defend' } }))
   })
 
-  it('uses an item from the tray', async () => {
-    const sent = await enterBattle()
-    press('t')
-    expect(await screen.findByTestId('command-item-brew')).toBeTruthy()
-    press('Enter')
-    await waitFor(() => expect(sent()).toEqual({ version: 1, action: { type: 'item', itemId: 'brew' } }))
-  })
-
   it('reads about anyone without spending the turn', async () => {
     const sent = await enterBattle()
     press('e')

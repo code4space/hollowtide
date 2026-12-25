@@ -7,16 +7,14 @@ export const CONDITION_NAMES: Record<ConditionId, string> = {
   regen: 'Regrowth', thorns: 'Thorns', cinders: 'Cinder Coat', static: 'Static Coat', cloak: 'Frost Cloak', toxin: 'Toxic Coat', glare: 'Glare',
   marked: 'Marked', evasion: 'Evasion', guarded: 'Guarded', mirror: 'Mirror', counter: 'Counter', seeded: 'Seeded', fuse: 'Lit Fuse',
   muffled: 'Muffled', withered: 'Withered', linked: 'Linked', heartstring: 'Heartstring', smitten: 'Smitten', threads: 'Threads', glass: 'Under Glass',
-  rolling: 'Rolling', echoes: 'Echoes', lit: 'Lit', storm: 'Storm Warning', tipped: 'Tipped Over',
+  rolling: 'Rolling', echoes: 'Echoes', lit: 'Lit', storm: 'Storm Warning', tipped: 'Tipped Over', pressed: 'Pressing', braced: 'Braced',
 }
 export const HARMFUL: ConditionId[] = ['atkDown', 'defDown', 'spdDown', 'marked', 'seeded', 'fuse', 'muffled', 'withered', 'smitten', 'tipped']
 
 export const EFFECT_TEXT: Record<EffectName, string> = {
   focus: 'gathers strength for its next hit',
   taunt: 'dares everyone to come closer',
-  anchor: 'ties on an Anchor Cord',
-  fog: 'hides in fog',
-  brew: 'is powered up',
+  anchor: 'cannot fall before its next turn',
   extraTurn: 'gains an extra turn',
   endured: 'endured the hit',
   hidden: 'slips out of sight',
@@ -39,8 +37,6 @@ function applyEffect({ effects }: UnitView, name: EffectName, by: string | null)
     case 'focus': return { ...effects, nextHit: effects.nextHit ?? 'Next hit: stronger' }
     case 'taunt': return { ...effects, taunting: true, hidden: false }
     case 'anchor': return { ...effects, anchored: true }
-    case 'fog': return { ...effects, fogged: true }
-    case 'brew': return { ...effects, brew: Math.max(1, effects.brew) }
     case 'extraTurn': return { ...effects, extraTurn: true }
     case 'hidden': return { ...effects, hidden: true, taunting: false }
     case 'cover': return { ...effects, coveredBy: by }
@@ -54,7 +50,7 @@ function startTurn(battle: BattleView, id: string): BattleView {
   return patchUnits({ ...battle, activeUnit: id }, (unit) => {
     if (unit.id === id) {
       const skills = unit.skills.map((skill) => ({ ...skill, cooldownLeft: Math.max(0, skill.cooldownLeft - 1) }))
-      return { ...unit, skills, effects: { ...unit.effects, taunting: false, anchored: false, fogged: false, hidden: false } }
+      return { ...unit, skills, effects: { ...unit.effects, taunting: false, anchored: false, hidden: false } }
     }
     return unit.effects.coveredBy === id ? { ...unit, effects: { ...unit.effects, coveredBy: null } } : unit
   })
@@ -63,11 +59,24 @@ function startTurn(battle: BattleView, id: string): BattleView {
 // No event counts the weather down
 const oneRoundOn = (weather: BattleView['weather']) => weather && { ...weather, roundsLeft: Math.max(1, weather.roundsLeft - 1) }
 
+// Chains end with the round, helpers have one round less
+function newRound(battle: BattleView, round: number): BattleView {
+  const { captain } = battle
+  return {
+    ...patchUnits(battle, (unit) => (unit.effects.chain ? { ...unit, effects: { ...unit.effects, chain: 0 } } : unit)),
+    round, weather: oneRoundOn(battle.weather), summons: battle.summons.map((summon) => ({ ...summon, rounds: Math.max(0, summon.rounds - 1) })),
+    captain: captain && { ...captain, spoken: false, commands: captain.commands.map((command) => ({ ...command, restLeft: Math.max(0, command.restLeft - 1) })) },
+  }
+}
+
+const withResolve = (battle: BattleView, side: 0 | 1, value: number): BattleView =>
+  side === 1 ? { ...battle, rivalResolve: value } : { ...battle, captain: battle.captain && { ...battle.captain, resolve: value } }
+
 // By is the unit whose move is playing
 export function applyEvent(battle: BattleView, event: BattleEvent, by: string | null = null): BattleView {
   switch (event.t) {
     case 'round':
-      return { ...battle, round: event.round, weather: oneRoundOn(battle.weather) }
+      return newRound(battle, event.round)
     case 'turn':
       return startTurn(battle, event.unit)
     case 'damage':
@@ -112,12 +121,22 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
       return { ...battle, order: event.order }
     case 'faint':
       return patchUnit(battle, event.unit, () => ({ hp: 0, barrier: 0, status: null, conditions: [], intent: null }))
+    case 'revive':
+      return patchUnit(battle, event.unit, () => ({ hp: event.hp }))
+    case 'chain':
+      return patchUnit(battle, event.unit, ({ effects }) => ({ effects: { ...effects, chain: event.links } }))
+    case 'summon':
+      return { ...battle, summons: [...battle.summons.filter(({ id }) => id !== event.summon.id), ...(event.how === 'leaves' ? [] : [event.summon])] }
+    case 'resolve':
+      return withResolve(battle, event.side, event.value)
+    case 'command':
+      return { ...battle, captain: event.side === 0 && battle.captain ? { ...battle.captain, spoken: true } : battle.captain }
     case 'boss':
       return { ...battle, boss: event.boss }
     case 'end':
       return { ...battle, winner: event.winner, activeUnit: null }
     case 'move':
-      return patchUnit(battle, event.unit, ({ skills }) => ({ intent: null, skills: skills.map((skill) => (skill.name === event.name ? { ...skill, cooldownLeft: skill.cooldown + 1 } : skill)) }))
+      return patchUnit(battle, event.unit, ({ skills }) => ({ intent: null, skills: skills.map((skill) => (skill.id === event.id ? { ...skill, cooldownLeft: skill.cooldown + 1 } : skill)) }))
     case 'miss':
     case 'caught':
     case 'skip':

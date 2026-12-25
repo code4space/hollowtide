@@ -21,23 +21,11 @@ function Seat({ sprite, name, level, children, fainted = false, testId }: { spri
 
 const FAINTED = 'Fainted. A camp will wake it.'
 
-// Phones only count the items
-function Condition({ health, items }: Pick<ExpeditionMemberView, 'health' | 'items'>) {
-  if (health === 0) return <p className="seat-note">{FAINTED}</p>
-  return (
-    <p className="seat-note">
-      {health}% HP
-      <span className="seat-items">. {items.length ? items.map(({ name }) => name).join(', ') : 'No items left'}</span>
-      <span className="seat-count">{items.length} item{items.length === 1 ? '' : 's'}</span>
-    </p>
-  )
-}
-
-function Walker({ member: { name, sprite, level, health, items } }: { member: ExpeditionMemberView }) {
+function Walker({ member: { name, sprite, level, health } }: { member: ExpeditionMemberView }) {
   return (
     <Seat sprite={sprite} name={name} level={level} fainted={health === 0} testId="travel-member">
       <Bar label={`${name} HP percent`} value={health} max={100} color="var(--c-hp)" size="small" />
-      <Condition health={health} items={items} />
+      <p className="seat-note">{health === 0 ? FAINTED : `${health}% HP`}</p>
     </Seat>
   )
 }

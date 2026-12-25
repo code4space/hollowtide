@@ -72,10 +72,6 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
       return dispatch({ type: 'point', card: id, unit: actor.id })
     }
     if (again) return confirm()
-    if (id === 'items') {
-      audio.play('select')
-      return dispatch({ type: 'open', item: actor.items[0]?.id ?? null })
-    }
     if (isAimed(chosen)) {
       audio.play('select')
       const legal = targetsOf(battle, actor, chosen)
@@ -90,15 +86,9 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
   function confirm() {
     if (playing) return skipAhead?.()
     if (!live) return
-    if (state.step === 'items') return spend(state.target)
     if (state.step === 'target') return fire(card, state.target)
     if (state.armed) return fire(card, null)
     choose(card.id, 'click')
-  }
-
-  const spend = (id: string | null) => {
-    const item = actor.items.find((one) => one.id === id)
-    if (item) submit({ type: 'item', itemId: item.id })
   }
 
   function steer(step: 1 | -1) {
@@ -110,8 +100,7 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
       const next = neighbour(cards.map(({ id }) => id), card.id, step)
       return dispatch({ type: 'point', card: next!, unit: actor.id })
     }
-    const list = state.step === 'items' ? actor.items.map(({ id }) => id) : inOrder(root.current, targets.map(({ id }) => id))
-    const next = neighbour<string>(list, state.target, step)
+    const next = neighbour<string>(inOrder(root.current, targets.map(({ id }) => id)), state.target, step)
     if (next) dispatch({ type: 'target', target: next })
   }
 
@@ -176,9 +165,8 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
     live, looking, actor, cards, card, state, aiming, look,
     sight: look?.id ?? (state.step === 'target' ? state.target : null) ?? actor.id,
     point: (id: CardId) => live && dispatch({ type: 'point', card: id, unit: actor.id }),
-    pointItem: (id: string) => dispatch({ type: 'target', target: id }),
     unlook: () => setLook(null),
-    choose, confirm, steer, climb, survey, back, press, pointAt, spend, refocus,
+    choose, confirm, steer, climb, survey, back, press, pointAt, refocus,
   }
 }
 

@@ -64,7 +64,7 @@ export function Actor({ unit, place, staging, index, active, missing, cracked, c
       // falls after the blow lands
       data-fainted={unit.hp <= 0 && !staging.hurtKey}
       data-broken={unit.broken}
-      data-fogged={unit.effects.fogged || unit.effects.hidden}
+      data-fogged={unit.effects.hidden}
       data-taunting={unit.effects.taunting}
       data-active={active}
       data-shifting={staging.shifting}

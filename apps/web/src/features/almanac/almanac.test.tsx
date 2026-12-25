@@ -98,7 +98,7 @@ describe('a page of the book', () => {
     open('/almanac/2201', [makePage(cinderkid!, {
       size: '0.5 m, 6 kg', origin: 'It came out of an oven.', nature: 'Stubborn.', creatureId: 'c1',
       secrets: [{ hint: 'Look under the horns.', text: 'There is a biscuit.', opensAt: 3 }, { hint: 'Ask it twice.', text: null, opensAt: 4 }],
-      skills: [slam], trait: { name: 'Fever', description: 'Fights harder.' }, passive: { name: 'Critical', description: 'Hits harder.' },
+      skills: [{ ...slam, facts: [] }], trait: { name: 'Fever', description: 'Fights harder.' }, passive: { name: 'Critical', description: 'Hits harder.' },
       family: [branch(2201, null, { current: true, state: 'befriended', species }), branch(2202, 2201, { state: 'met', species: slagbuck!.species }), branch(2203, 2202, { whisper: 'It gets louder.' })],
     })])
     expect((await screen.findByTestId('almanac-abilities')).textContent).toContain('Kiln Slam')

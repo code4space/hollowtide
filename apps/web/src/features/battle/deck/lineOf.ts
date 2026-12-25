@@ -23,11 +23,7 @@ function targetText(battle: BattleView, card: Card, id: string): string {
 }
 
 // One line that explains whatever is chosen
-export function lineOf(battle: BattleView, card: Card, { step, target, armed }: DeckState, items: { id: string; name: string; description: string }[]): Line {
-  if (step === 'items') {
-    const item = items.find(({ id }) => id === target)
-    return { title: item?.name ?? 'Items', text: item?.description ?? '', aim: 'Free' }
-  }
+export function lineOf(battle: BattleView, card: Card, { step, target, armed }: DeckState): Line {
   if (step === 'target' && target) {
     const unit = battle.units.find((one) => one.id === target)
     return { title: `${card.name}: ${unit?.name}`, text: targetText(battle, card, target) }

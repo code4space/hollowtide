@@ -1,5 +1,5 @@
 import type {
-  AffinityRank, BondGiftKind, CareAct, ConditionId, Element, Feature, ItemId, Keepsake, MoodId, NatureId, NodeKind, ReactionId, Resource, Role, StatusKind, TideId, UnitView, WeatherId,
+  AffinityRank, BondGiftKind, CareAct, CommandId, ConditionId, Element, FactIcon, Feature, Keepsake, MoodId, NatureId, NodeKind, ReactionId, Resource, Role, StatusKind, SummonId, TideId, UnitView, WeatherId,
 } from '@hollowtide/contracts'
 import { CHARMS, isKeepsake, isTreat } from './game'
 
@@ -21,10 +21,12 @@ function folderOf(resource: Resource) {
 export const resourceIcon = (resource: Resource) => file(`icons/${folderOf(resource)}/${resource}`)
 export const elementIcon = (element: Element) => file(`icons/element/${element}`)
 export const roleIcon = (role: Role) => file(`icons/role/${role.toLowerCase()}`)
-export const itemIcon = (item: ItemId) => file(`icons/item/${item}`)
+export const commandIcon = (id: CommandId) => file(`icons/command/${id}`)
+export const summonIcon = (id: SummonId) => file(`icons/summon/${id}`)
+export const factIcon = (icon: FactIcon) => file(`icons/fact/${icon}`)
 export const nodeIcon = (kind: NodeKind) => file(`icons/node/${kind}`)
 export const statIcon = (stat: 'hp' | 'atk' | 'def' | 'spd' | 'power' | 'star') => file(`icons/stat/${stat}`)
-type EffectName = Exclude<keyof UnitView['effects'], 'coveredBy' | 'nextHit'>
+type EffectName = Exclude<keyof UnitView['effects'], 'coveredBy' | 'nextHit' | 'chain'>
 export const conditionIcon = (id: ConditionId | StatusKind | EffectName | 'covered') => file(`icons/condition/${id}`)
 export const menuIcon = (name: string) => file(`icons/menu/${name}`)
 export const uiIcon = (name: string) => file(`icons/ui/${name}`)

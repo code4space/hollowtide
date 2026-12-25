@@ -42,7 +42,8 @@ export const creature: CreatureView = {
   id: 'c1', species, level: 12, exp: 30, expToNext: 100, levelCap: 30, star: 1, maxStar: 5, starUpCost: 20,
   temperament: { id: 'fierce', name: 'Fierce', up: 'atk', down: 'def' },
   stats: { hp: 120, atk: 80, def: 60, spd: 75 }, power: 335,
-  skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 100 }],
+  skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 100, facts: [{ icon: 'damage', text: '100% damage' }] }],
+  ultimate: { id: 'nova', name: 'Nova', description: 'A huge strike.', target: 'enemy', element: 'ember', facts: [{ icon: 'damage', text: '240% damage' }] },
   passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
   trait: { name: 'Fever', description: 'Fights harder when hurt.' }, wins: 6,
   bond: { affinity: 32, rank: 1, rankName: 'Curious', from: 20, next: 60, nature: 'playful', mood: 'content', look: { skin: false, accessory: false, voice: false } },
@@ -61,10 +62,9 @@ export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {})
     hp: 100, maxHp: 100, barrier: 0, guard: 2, maxGuard: 3,
     broken: false, stats: { atk: 50, def: 40, spd: 60 }, weakTo: ['tide'], resists: [], status: null, conditions: [],
     trait: { name: 'Fever', description: 'Fights harder when hurt.' }, passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
-    effects: { taunting: false, anchored: false, fogged: false, brew: 0, extraTurn: false, hidden: false, coveredBy: null, nextHit: null },
-    skills: [{ id: 'ember', name: 'Ember', description: 'Burns a foe.', target: 'enemy', element: 'ember', slot: 'element', signature: false, cooldown: 2, cooldownLeft: 0 }],
-    items: [{ id: 'brew', name: 'Reckless Brew', description: 'Power up.' }],
-    ultimate: { name: 'Nova', description: 'A huge strike.' },
+    effects: { taunting: false, anchored: false, extraTurn: false, hidden: false, coveredBy: null, nextHit: null, chain: 0 },
+    skills: [{ id: 'ember', name: 'Ember', description: 'Burns a foe.', target: 'enemy', element: 'ember', slot: 'element', signature: false, cooldown: 2, cooldownLeft: 0, facts: [{ icon: 'damage', text: '100% damage' }] }],
+    ultimate: { id: 'nova', name: 'Nova', description: 'A huge strike.', target: 'enemy', element: 'ember', facts: [{ icon: 'damage', text: '240% damage' }] },
     intent: null,
     ...patch,
   }
@@ -78,7 +78,7 @@ export function makeBattle(patch: Partial<BattleView> = {}): BattleView {
       makeUnit('foe', 1, { intent: { label: 'Strike', targetId: 'hero', danger: 'high' } }),
       makeUnit('tank', 1),
     ],
-    momentum: [0, 20], teamBonuses: [], winner: null, rewards: null, boss: null, islandId: null, weather: null, pressure: 0, forecast: [],
+    momentum: [0, 20], teamBonuses: [], winner: null, rewards: null, boss: null, islandId: null, weather: null, pressure: 0, forecast: [], lesson: null, captain: null, rivalResolve: null, summons: [],
     ...patch,
   }
 }
@@ -94,7 +94,7 @@ export function makeDuel(patch: Partial<DuelView> = {}, battle: Partial<BattleVi
     id: 'd1', kind: 'ranked', counted: true, roundLimit: 15, turnLeft: 45_000, missesLeft: 3, opponentAway: null, result: null,
     you: { username: 'Marlow', title: null, rating: 1016 }, opponent: { username: 'Rowan', title: null, rating: 990 },
     battle: makeBattle({
-      id: 'd1', mode: 'duel', version: 0, units: [makeUnit('hero', 0), makeUnit('rival', 1, { items: [], skills: [], ultimate: null })], order: ['hero', 'rival'], ...battle,
+      id: 'd1', mode: 'duel', version: 0, units: [makeUnit('hero', 0), makeUnit('rival', 1, { skills: [], ultimate: null })], order: ['hero', 'rival'], ...battle,
     }),
     ...patch,
   }

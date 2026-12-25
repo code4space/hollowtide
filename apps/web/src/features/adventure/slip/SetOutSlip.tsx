@@ -27,7 +27,7 @@ export function SetOutSlip({ island, teamSize, teamPage, busy, onSetOut }: Props
         <Drawn name="ferry" />
         <div>
           <h2>Set out</h2>
-          <p className="muted">HP and used items carry over between fights. Camps restore everything.</p>
+          <p className="muted">HP carries over between fights. Camps restore everything.</p>
         </div>
       </header>
       {starts.length > 1 && (

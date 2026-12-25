@@ -2,15 +2,16 @@ import { createApi } from '@reduxjs/toolkit/query/react'
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
-  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleActionBody, BattleStep, CareBody, CareResult, ClaimResult, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
-  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, PlayerView, Role, RosterPage, RosterSort, SearchResult, SwapBody, TeamView,
-  StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, ThrowBody, ThrowResult, TowerStep, TowerView, VisitorsPage,
+  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
+  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult, PlayerView, PracticeBoard, PracticeId, PracticeResult, Role, RosterPage, RosterSort, SearchResult, SortWay, SwapBody, TeamView,
+  StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, TowerStep, TowerView, VisitorsPage,
 } from '@hollowtide/contracts'
 import { signedIn, signedOut } from './session'
 
 export interface RosterQuery {
   page: number
   sort: RosterSort
+  way?: SortWay
   role?: Role
   element?: Element
   search?: string
@@ -50,7 +51,7 @@ const amongFriends = {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends', 'Bond', 'Cove', 'Guide'],
+  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends', 'Bond', 'Cove', 'Guide', 'Captain', 'Practice'],
   endpoints: (build) => ({
     restoreSession: build.mutation<PlayerView | null, void>({
       async queryFn(_arg, queryApi) {
@@ -101,13 +102,46 @@ export const api = createApi({
       },
       invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player']),
     }),
-    throwCharm: build.mutation<ThrowResult, ThrowBody>({
-      query: (body) => ({ url: 'gacha/throw', method: 'POST', body }),
+    // Spends the bait and answers with the rings
+    approach: build.mutation<GachaState, ApproachBody>({
+      query: (body) => ({ url: 'gacha/approach', method: 'POST', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (result) dispatch(api.util.upsertQueryData('getGacha', undefined, result.data))
+      },
+      invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player']),
+    }),
+    offer: build.mutation<OfferResult, OfferBody>({
+      query: (body) => ({ url: 'gacha/offer', method: 'POST', body }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         const result = await queryFulfilled.catch(() => null)
         if (result) dispatch(api.util.upsertQueryData('getGacha', undefined, result.data.state))
       },
       invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player', 'Roster', 'Creature']),
+    }),
+
+    getCaptain: build.query<CaptainSheet, void>({ query: () => 'captain', providesTags: ['Captain'], keepUnusedDataFor: 0 }),
+    saveCommands: build.mutation<CaptainSheet, CommandsBody>({
+      query: (body) => ({ url: 'captain', method: 'PUT', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (result) dispatch(api.util.upsertQueryData('getCaptain', undefined, result.data))
+      },
+      invalidatesTags: (_result, error) => (error ? ['Captain'] : []),
+    }),
+
+    getPractice: build.query<PracticeBoard, void>({ query: () => 'practice', providesTags: ['Practice'], keepUnusedDataFor: 0 }),
+    startPractice: build.mutation<BattleStep, PracticeId>({
+      query: (id) => ({ url: `practice/${id}/start`, method: 'POST' }),
+      invalidatesTags: (_result, error) => (error ? ['Battle'] : []),
+    }),
+    finishPractice: build.mutation<PracticeResult, PracticeId>({
+      query: (id) => ({ url: `practice/${id}/finish`, method: 'POST' }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (result) dispatch(api.util.upsertQueryData('getPractice', undefined, result.data.board))
+      },
+      invalidatesTags: ['Player'],
     }),
 
     getRoster: build.query<RosterPage, RosterQuery>({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BattleView, MoveStyle } from '@hollowtide/contracts'
+import type { BattleView } from '@hollowtide/contracts'
 import { criesOf } from './cries'
 import type { Action } from './frame'
 
@@ -13,8 +13,8 @@ describe('cries in a fight', () => {
     expect(criesOf({ battle, action: action({ phase: 'strike' }) })).toEqual([])
   })
 
-  it('stays silent for a potion or a guard', () => {
-    for (const style of ['item', 'guard'] satisfies MoveStyle[]) expect(criesOf({ battle, action: action({ style }) })).toEqual([])
+  it('stays silent for a guard', () => {
+    expect(criesOf({ battle, action: action({ style: 'guard' }) })).toEqual([])
   })
 
   it('lets the one who is hit cry from its side', () => {

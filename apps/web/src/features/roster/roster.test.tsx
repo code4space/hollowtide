@@ -13,7 +13,7 @@ const ready: CreatureView = {
   evolutions: [{
     speciesId: 5, species: grownSpecies, whisper: 'The horns are winning.', ready: true,
     needs: [{ kind: 'dust', text: '100 dust', known: true, met: true, progress: 100, target: 100, cost: 'dust' }],
-    changes: { stats: { hp: 150, atk: 95, def: 58, spd: 80 }, role: 'Combat', knack: creature.skills[0]!, element: { name: 'scree name', description: 'Chips.' }, signature: { name: 'stoke name', description: 'Burns twice.' }, trait: creature.trait, passive: creature.passive },
+    changes: { stats: { hp: 150, atk: 95, def: 58, spd: 80 }, role: 'Combat', knack: creature.skills[0]!, element: { name: 'scree name', description: 'Chips.' }, signature: { name: 'stoke name', description: 'Burns twice.' }, ultimate: creature.ultimate, trait: creature.trait, passive: creature.passive },
   }],
 }
 const grown: CreatureView = {

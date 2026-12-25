@@ -11,7 +11,8 @@ export function HelpSheet({ mode, onClose }: { mode: BattleMode; onClose: () => 
       <p><b>Above every foe</b> you see its next move and whom it means.</p>
       <p><b>Reactions:</b> hit a burned, chilled, shocked, poisoned or sleeping foe with the right element. The forecast names it.</p>
       <p><b>Ultimate:</b> your wave fills with every blow. At 100 it is ready.</p>
-      <p><b>Items</b> do not end your turn.</p>
+      <p><b>Commands</b> are your own voice. They cost Resolve and do not end the turn.</p>
+      <p><b>Chain:</b> when teammates hit the same foe with abilities in one round, each hits harder than the last.</p>
       {mode === 'duel' && (
         <>
           <p><b>Clock:</b> when your time runs out, your Familiar defends. Three silent turns in a row lose the duel.</p>

@@ -19,12 +19,12 @@ function reached(events: BattleEvent[]) {
 }
 
 export function actionOf(battle: BattleView, move: Move, rest: BattleEvent[]): Action {
-  const skill = battle.units.find((unit) => unit.id === move.unit)?.skills.find(({ name }) => name === move.name)
+  const skill = battle.units.find((unit) => unit.id === move.unit)?.skills.find(({ id }) => id === move.id)
   const targets = move.style === 'area' || !move.target ? reached(rest) : [move.target]
   return {
     unit: move.unit,
     name: move.name,
-    skillId: skill?.id ?? null,
+    skillId: skill?.id ?? (move.style === 'ultimate' ? move.id : null),
     style: move.style,
     element: move.element,
     targets: targets.length ? targets : [move.unit],
@@ -34,7 +34,7 @@ export function actionOf(battle: BattleView, move: Move, rest: BattleEvent[]): A
 }
 
 const PLAIN_EFFECT: Record<MoveStyle, Effect['kind'] | null> = {
-  melee: null, ranged: 'travel', area: 'wave', support: 'glow', item: 'glow', guard: 'shield', ultimate: 'travel',
+  melee: null, ranged: 'travel', area: 'wave', support: 'glow', guard: 'shield', ultimate: 'travel',
 }
 
 function strikeEffects({ unit, style, element, targets, signature, skillId }: Action): Effect[] {
@@ -47,7 +47,7 @@ function strikeEffects({ unit, style, element, targets, signature, skillId }: Ac
   ]
 }
 
-const STRIKE_TIME: Record<MoveStyle, number> = { melee: 170, ranged: 230, area: 280, support: 200, guard: 120, item: 160, ultimate: 260 }
+const STRIKE_TIME: Record<MoveStyle, number> = { melee: 170, ranged: 230, area: 280, support: 200, guard: 120, ultimate: 260 }
 const READY_TIME = { plain: 170, signature: 460, ultimate: 800 }
 
 function moveSound({ style, element }: Action): SoundName {

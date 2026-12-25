@@ -43,7 +43,7 @@ export function StartSlip({ checkpoints, floor, team, busy, onFloor, onTeam, onS
       <Button weight="primary" size="big" hint="g" disabled={stuck} onClick={onStart} data-focus-first data-testid="start-climb">
         {busy ? 'Opening the gate...' : `Climb from floor ${floor}`}
       </Button>
-      <p className="permit-small">Health and used items carry from floor to floor. After each floor you pick a boon that lasts the whole climb.</p>
+      <p className="permit-small">Health carries from floor to floor. After each floor you pick a boon that lasts the whole climb.</p>
     </section>
   )
 }

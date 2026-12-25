@@ -5,7 +5,6 @@ import { ActorPanel } from './ActorPanel'
 import type { Card } from './cards'
 import { DeckLine } from './DeckLine'
 import { UltimateCard } from './UltimateCard'
-import { ItemTray } from './ItemTray'
 import type { Deck, Press } from './useDeck'
 import './deck.css'
 import './card.css'
@@ -53,10 +52,9 @@ export function CommandDeck({ battle, deck, playing, message, waiting, status, o
         <div className="hand">
           {cards.map((card) => (card.id === 'ultimate'
             ? <UltimateCard key={card.id} momentum={battle.momentum[0]} {...propsOf(card)} />
-            : <ActionCard key={card.id} count={actor.items.length} {...propsOf(card)} />))}
+            : <ActionCard key={card.id} {...propsOf(card)} />))}
         </div>
       </div>
-      {live && state.step === 'items' && <ItemTray items={actor.items} deck={deck} />}
     </section>
   )
 }

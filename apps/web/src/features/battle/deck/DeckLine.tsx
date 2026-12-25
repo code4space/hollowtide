@@ -18,7 +18,7 @@ interface Props {
 }
 
 export function DeckLine({ battle, deck, playing, message, waiting, status, onSkip }: Props) {
-  const { live, card, state, actor } = deck
+  const { live, card, state } = deck
   if (!live) {
     return (
       <div className="deck-line" data-waiting="true">
@@ -28,7 +28,7 @@ export function DeckLine({ battle, deck, playing, message, waiting, status, onSk
       </div>
     )
   }
-  const { title, aim, text } = lineOf(battle, card, state, actor.items)
+  const { title, aim, text } = lineOf(battle, card, state)
   const deeper = state.step !== 'cards' || state.armed
   return (
     <div className="deck-line" aria-live="polite">

@@ -103,7 +103,7 @@ describe('staging', () => {
 
   it('winds up, strikes, then keeps the attacker forward for the impact', () => {
     const frames = buildFrames(makeBattle(), [
-      { t: 'move', unit: 'hero', name: 'Attack', target: 'foe', style: 'melee', element: 'ember' },
+      { t: 'move', unit: 'hero', id: 'attack', name: 'Attack', target: 'foe', style: 'melee', element: 'ember' },
       hit('foe', 90),
       { t: 'turn', unit: 'foe' },
     ])
@@ -114,7 +114,7 @@ describe('staging', () => {
 
   it('sweeps an area move over everyone it reaches, overlapping the hits', () => {
     const [, strike, first, , second] = buildFrames(makeBattle(), [
-      { t: 'move', unit: 'hero', name: 'Wave', target: null, style: 'area', element: 'tide' },
+      { t: 'move', unit: 'hero', id: 'wave', name: 'Wave', target: null, style: 'area', element: 'tide' },
       hit('foe', 90),
       { t: 'guard', unit: 'foe', guard: 1 },
       hit('tank', 90),
@@ -125,7 +125,7 @@ describe('staging', () => {
 
   it('cuts in for an ultimate and shatters a spent barrier', () => {
     const frames = buildFrames(makeBattle(), [
-      { t: 'move', unit: 'hero', name: 'Nova', target: 'foe', style: 'ultimate', element: 'ember' },
+      { t: 'move', unit: 'hero', id: 'nova', name: 'Nova', target: 'foe', style: 'ultimate', element: 'ember' },
       { ...hit('foe', 95), absorbed: 5 },
     ])
     expect(frames[0]!.cutIn).toBe(true)
@@ -135,7 +135,7 @@ describe('staging', () => {
   it.each(['melee', 'ranged', 'area'] as const)('plays a full %s enemy round in under 4 seconds', (style) => {
     const round = ['foe', 'tank', 'foe'].flatMap((id) => [
       { t: 'turn', unit: id } as const,
-      { t: 'move', unit: id, name: 'Attack', target: 'hero', style, element: 'ember' } as const,
+      { t: 'move', unit: id, id: 'attack', name: 'Attack', target: 'hero', style, element: 'ember' } as const,
       { t: 'momentum', side: 1, value: 25 } as const,
       hit('hero', 90),
       { t: 'guard', unit: 'hero', guard: 1 } as const,

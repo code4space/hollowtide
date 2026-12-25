@@ -1,11 +1,10 @@
 import type { CardId } from './cards'
 
-export type Step = 'cards' | 'target' | 'items'
+export type Step = 'cards' | 'target'
 
 export interface DeckState {
   step: Step
   card: CardId
-  // A creature, or an item in the tray
   target: string | null
   // The next press confirms it
   armed: boolean
@@ -18,7 +17,6 @@ export type DeckEvent =
   | { type: 'point'; card: CardId; unit: string }
   | { type: 'arm'; card: CardId; unit: string }
   | { type: 'aim'; card: CardId; unit: string; target: string | null }
-  | { type: 'open'; item: string | null }
   | { type: 'target'; target: string }
   | { type: 'back' }
   | { type: 'done' }
@@ -41,8 +39,6 @@ export function deckReducer(state: DeckState, event: DeckEvent): DeckState {
       return { ...state, ...RESTING, armed: true, card: event.card, cardOf: remember(state, event.unit, event.card) }
     case 'aim':
       return { ...state, step: 'target', armed: false, card: event.card, target: event.target, cardOf: remember(state, event.unit, event.card) }
-    case 'open':
-      return { ...state, step: 'items', armed: false, card: 'items', target: event.item }
     case 'target':
       return state.step === 'cards' || state.target === event.target ? state : { ...state, target: event.target }
     case 'back':

@@ -88,7 +88,7 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'skip':
       return { message: `${name} cannot act (${event.reason}).`, popup: popup(SKIP_WORD[event.reason], 'miss'), duration: MEDIUM }
     case 'effect': {
-      const sound: SoundName = event.name === 'taunt' ? 'roar' : event.name === 'focus' || event.name === 'brew' ? 'grow' : 'buff'
+      const sound: SoundName = event.name === 'taunt' ? 'roar' : event.name === 'focus' ? 'grow' : 'buff'
       return { message: `${name} ${EFFECT_TEXT[event.name]}.`, sound, effects: at('rise'), duration: 240 }
     }
     case 'reaction':
@@ -112,7 +112,19 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
       return { message: sooner ? `${name} acts sooner.` : `${name} is held back.`, popup: popup(sooner ? 'Sooner' : 'Later', sooner ? 'buff' : 'debuff'), duration: 180 }
     }
     case 'momentum':
+    case 'resolve':
       return { message: '', duration: 0 }
+    case 'command':
+      return {
+        message: `${event.side === 0 ? 'You call' : 'The other captain calls'}: ${event.name}.`, callout: { kind: 'signature', text: event.name, detail: event.side === 0 ? 'Captain' : 'Rival captain' },
+        sound: 'bell', effects: [{ kind: 'glow', to: [event.target ?? event.unit] }], duration: 520,
+      }
+    case 'chain':
+      return { message: `Chain of ${event.links} on ${name}.`, popup: popup(`Chain x${event.links}`, 'buff'), duration: 160 }
+    case 'summon':
+      return summonBeat(event, battle)
+    case 'revive':
+      return { message: `${name} stands up again with ${event.hp} HP.`, popup: popup('Back up', 'heal'), sound: 'grow', effects: at('rise'), duration: 620 }
     case 'faint':
       return { message: `${name} fainted.`, sound: 'faint', effects: at('faint'), duration: LONG + 60 }
     case 'boss':
@@ -120,6 +132,12 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'end':
       return { message: event.winner === 0 ? 'You win the battle!' : 'You lost the battle.', duration: 700 }
   }
+}
+
+function summonBeat({ how, summon }: Extract<BattleEvent, { t: 'summon' }>, battle: BattleView): Beat {
+  if (how === 'comes') return { message: `${unitName(battle, summon.owner)} calls ${summon.name}. ${summon.description}.`, callout: { kind: 'plain', text: summon.name, detail: summon.description }, sound: 'grow', duration: 560 }
+  if (how === 'acts') return { message: `${summon.name} joins in.`, duration: 200 }
+  return { message: `${summon.name} leaves.`, duration: 120 }
 }
 
 function weatherBeat(weather: Extract<BattleEvent, { t: 'weather' }>['weather']): Beat {

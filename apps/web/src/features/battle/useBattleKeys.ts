@@ -26,8 +26,6 @@ export function useBattleKeys({ deck, onMenu, onSight }: Options) {
     '3': { label: 'Element ability', run: () => choose('element', 'key') },
     '4': { label: 'Signature', run: () => choose('signature', 'key') },
     '5': { label: 'Guard', run: () => choose('guard', 'key') },
-    '6': { label: 'Items', run: () => choose('items', 'key') },
-    t: { label: 'Items', run: () => choose('items', 'key') },
     f: { label: 'Ultimate', run: () => choose('ultimate', 'key') },
     q: { label: 'Look at the one before', run: () => survey(-1) },
     e: { label: 'Look at the next one', run: () => survey(1) },

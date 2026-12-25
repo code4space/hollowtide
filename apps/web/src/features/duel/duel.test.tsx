@@ -208,11 +208,11 @@ describe('anywhere in the game', () => {
 describe('a duel on screen', () => {
   const running = (duel: DuelView, handlers: Handlers = {}) => open('/duel/battle', { 'GET duels/current': () => ({ body: { duel } }), ...handlers })
   const strike: BattleEvent[] = [
-    { t: 'move', unit: 'hero', name: 'Attack', target: 'rival', style: 'melee', element: null },
+    { t: 'move', unit: 'hero', id: 'attack', name: 'Attack', target: 'rival', style: 'melee', element: null },
     { t: 'damage', unit: 'rival', amount: 30, hp: 70, barrier: 0, absorbed: 0, crit: false, effect: 'normal', source: 'hit' } as unknown as BattleEvent,
     { t: 'turn', unit: 'rival' },
   ]
-  const after = (patch: Partial<DuelView> = {}) => makeDuel(patch, { version: 1, activeUnit: 'rival', units: [makeUnit('hero', 0), makeUnit('rival', 1, { hp: 70, items: [], skills: [], ultimate: null })] })
+  const after = (patch: Partial<DuelView> = {}) => makeDuel(patch, { version: 1, activeUnit: 'rival', units: [makeUnit('hero', 0), makeUnit('rival', 1, { hp: 70, skills: [], ultimate: null })] })
 
   it('sends only the choice, and plays an answer once although it arrives twice', async () => {
     const step = makeStep(after(), { events: strike })
