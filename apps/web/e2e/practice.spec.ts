@@ -25,6 +25,12 @@ const buttonInTheRing = (page: Page) => page.evaluate(() => {
   return under.map((one) => one.closest<HTMLElement>('button[data-testid]')).find((one) => one && !one.closest('.coach-mark'))?.dataset.testid ?? null
 })
 
+// Wrong moves are allowed, so every card stays within reach
+const coveredCards = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.deck [data-card]')].filter((card) => {
+  const { x, y, width, height } = card.getBoundingClientRect()
+  return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.coach-mark')
+}).map((card) => card.dataset.card))
+
 // Does what the coach points at, and hits something when nobody speaks
 async function followTheCoach(page: Page) {
   await page.getByTestId('speed-skip').click()
@@ -38,6 +44,7 @@ async function followTheCoach(page: Page) {
       await next.click()
       continue
     }
+    await expect.poll(() => coveredCards(page)).toEqual([])
     const wanted = await buttonInTheRing(page)
     const answered = page.waitForResponse((response) => response.url().includes('/actions'))
     await (wanted ? page.getByTestId(wanted) : command).click()
@@ -159,7 +166,8 @@ test.describe('with motion turned down', () => {
     await page.goto('/practice/elements')
     await page.getByTestId('match-weak').click()
     await expect(page.getByText('60 instead of 40')).toBeVisible()
-    await page.goto('/practice')
+    await page.getByTestId('nav-back').click()
+    await expect(page.getByTestId('swell')).toHaveCount(0)
     await page.getByTestId('practice-start-turns').click()
     await followTheCoach(page)
     await expect(end(page)).toBeVisible()

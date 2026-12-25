@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react'
 import { placeTip } from '../../ui/placeTip'
-import { intoView } from './target'
+import { intoView, overShelf } from './target'
 import './coach.css'
 
 interface Props {
@@ -8,6 +8,8 @@ interface Props {
   find: () => Element | null
   // Where to stand without one
   rest?: () => Element | null
+  // Upper edge of what must stay free, seen from the thing
+  shelf?: (target: Element) => number | null
   label: string
   testId: string
   hint?: string
@@ -18,12 +20,13 @@ interface Props {
 const viewSize = () => ({ width: document.documentElement.clientWidth, height: window.innerHeight })
 const middleOf = ({ width, height }: ReturnType<typeof viewSize>) => ({ left: width / 2, top: height * 0.7, width: 0, height: 0 })
 
-function place(target: Element | null, anchor: Element | null, bubble: HTMLElement, ring: HTMLElement) {
+function place(target: Element | null, anchor: Element | null, shelf: number | null, bubble: HTMLElement, ring: HTMLElement) {
   const view = viewSize()
   const box = (target ?? anchor)?.getBoundingClientRect() ?? middleOf(view)
   const { area, inView } = intoView(box, view)
-  const { left, top, side, point } = placeTip(area, { width: bubble.offsetWidth, height: bubble.offsetHeight }, view)
-  bubble.dataset.side = target ? side : 'none'
+  const stand = overShelf(area, shelf)
+  const { left, top, side, point } = placeTip(stand.area, { width: bubble.offsetWidth, height: bubble.offsetHeight }, view)
+  bubble.dataset.side = target && stand.points ? side : 'none'
   bubble.style.transform = `translate(${left}px, ${top}px)`
   bubble.style.setProperty('--point', `${point}px`)
   ring.hidden = !target || !inView
@@ -31,12 +34,12 @@ function place(target: Element | null, anchor: Element | null, bubble: HTMLEleme
 }
 
 // A bubble that follows its thing while anything scrolls, resizes or moves
-export function Pointer({ find, rest, label, testId, hint, wide, children }: Props) {
+export function Pointer({ find, rest, shelf, label, testId, hint, wide, children }: Props) {
   const bubble = useRef<HTMLDivElement>(null)
   const ring = useRef<HTMLSpanElement>(null)
   const settle = useEffectEvent(() => {
     const target = find()
-    if (bubble.current && ring.current && (target || rest)) place(target, rest?.() ?? null, bubble.current, ring.current)
+    if (bubble.current && ring.current && (target || rest)) place(target, rest?.() ?? null, (target && shelf?.(target)) ?? null, bubble.current, ring.current)
   })
 
   useEffect(() => {

@@ -11,7 +11,7 @@ import { Pointer } from '../../guide/Pointer'
 import { coachCalled, coachSilenced, wentOn } from '../practiceSlice'
 import { isLook, taskOf } from './coach'
 import { keep, recall } from './notes'
-import { backToCards, deckPlace, placeOf } from './places'
+import { backToCards, deckPlace, placeOf, shelfOf } from './places'
 import { scriptOf } from './scripts'
 import type { Reply, Task } from './types'
 import { UltimateCompare } from './UltimateCompare'
@@ -79,7 +79,7 @@ function Speech({ speech, battle, step, isPraise, onNext, onEnough }: SpeechProp
   return (
     <>
       <p className="sr-only" role="status">{`${title}. ${text}`}</p>
-      <Pointer find={() => (at ? placeOf(at) : null)} rest={deckPlace} label="Perrin" testId="coach" hint={title} wide={compares}>
+      <Pointer find={() => (at ? placeOf(at) : null)} rest={deckPlace} shelf={shelfOf} label="Perrin" testId="coach" hint={title} wide={compares}>
         <div className="drill-head">
           <img src={personOf('perrin')} alt="" width={32} height={32} draggable={false} />
           <strong data-praise={isPraise}>{title}</strong>

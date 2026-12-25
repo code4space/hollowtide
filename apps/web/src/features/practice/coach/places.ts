@@ -28,6 +28,11 @@ export function placeOf(place: Place): HTMLElement | null {
   }
 }
 export const deckPlace = () => look('.deck')
+// No button of the hand may ever be covered
+export function shelfOf(target: Element) {
+  const buttons = target.closest('.deck')?.querySelectorAll('[data-card], [data-command]')
+  return buttons?.length ? Math.min(...[...buttons].map((button) => button.getBoundingClientRect().top)) : null
+}
 
 export function backToCards() {
   if (document.activeElement === document.body) look('[data-card][data-on="true"]')?.focus({ preventScroll: true })
