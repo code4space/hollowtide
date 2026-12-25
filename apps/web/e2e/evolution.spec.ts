@@ -1,18 +1,12 @@
-import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { promisify } from 'node:util'
 import { expect, test, type Page } from '@playwright/test'
-import { PASSWORD } from './game'
+import { newName, PASSWORD, runInApi } from './accounts'
 
-const API = resolve(process.env.API_DIR ?? '../api')
-const TSX = 'node_modules/tsx/dist/cli.mjs'
 const LEVEL = '60'
 
 // A player with everybody, strong enough that some can change today
 async function seedPlayer() {
-  const username = `evo${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`
-  await promisify(execFile)(process.execPath, [TSX, 'scripts/seed.ts', username, PASSWORD, LEVEL], { cwd: API, env: process.env })
+  const username = newName()
+  await runInApi('seed', username, PASSWORD, LEVEL)
   return username
 }
 
@@ -32,10 +26,6 @@ async function pressByKey(page: Page, id: RegExp) {
   expect(await isThere()).toBe(true)
   await page.keyboard.press('Enter')
 }
-
-test.skip(!existsSync(resolve(API, TSX)), 'needs the API folder to seed a player')
-// Never seed another server's database
-test.skip(Boolean(process.env.API_URL) && !process.env.LOCAL_DB_PORT, 'API_URL needs its LOCAL_DB_PORT')
 
 test('evolves a driftkin by keyboard and keeps the new form', async ({ page }) => {
   const problems: string[] = []

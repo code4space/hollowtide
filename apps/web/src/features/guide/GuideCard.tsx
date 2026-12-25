@@ -15,7 +15,8 @@ interface Props {
   here: boolean
   // Somebody else is speaking
   aside: boolean
-  spot: 'strip' | 'corner'
+  // Takes no room on wide screens
+  floats: boolean
   memory: GuideMemory
   remember: (change: () => Partial<GuideMemory>) => void
 }
@@ -38,7 +39,7 @@ function useRoom<T extends HTMLElement>() {
 
 const Perrin = () => <img src={personOf('perrin')} alt="" width={48} height={48} draggable={false} />
 
-export function GuideCard({ step, here, aside, spot, memory, remember }: Props) {
+export function GuideCard({ step, here, aside, floats, memory, remember }: Props) {
   const isNew = memory.told !== step.id
   const [open, setOpen] = useState(!memory.folded && (isNew || !here))
   const shown = open && !aside
@@ -53,14 +54,14 @@ export function GuideCard({ step, here, aside, spot, memory, remember }: Props) 
     remember(() => ({ folded }))
   }
 
-  if (shown) return <Card step={step} here={here} spot={spot} onFold={() => fold(true)} />
-  return <Token step={step} isNew={isNew} onOpen={() => fold(false)} />
+  if (shown) return <Card step={step} here={here} floats={floats} onFold={() => fold(true)} />
+  return <Token step={step} floats={floats} isNew={isNew} onOpen={() => fold(false)} />
 }
 
-function Token({ step, isNew, onOpen }: { step: JourneyStepView; isNew: boolean; onOpen: () => void }) {
+function Token({ step, floats, isNew, onOpen }: Pick<Props, 'step' | 'floats'> & { isNew: boolean; onOpen: () => void }) {
   const token = useRoom<HTMLButtonElement>()
   return (
-    <button ref={token} type="button" className="guide-token" data-new={isNew} aria-expanded={false} aria-label={`Next step: ${step.task}`} onClick={onOpen} data-testid="guide-token">
+    <button ref={token} type="button" className="guide-token" data-floats={floats} data-new={isNew} aria-expanded={false} aria-label={`Next step: ${step.task}`} onClick={onOpen} data-testid="guide-token">
       <Perrin />
       <span className="guide-token-task">{step.task}</span>
       {step.target > 1 && <span className="num">{step.progress}/{step.target}</span>}
@@ -68,10 +69,10 @@ function Token({ step, isNew, onOpen }: { step: JourneyStepView; isNew: boolean;
   )
 }
 
-function Card({ step, here, spot, onFold }: Pick<Props, 'step' | 'here' | 'spot'> & { onFold: () => void }) {
+function Card({ step, here, floats, onFold }: Pick<Props, 'step' | 'here' | 'floats'> & { onFold: () => void }) {
   const card = useRoom<HTMLElement>()
   return (
-    <aside ref={card} className="pixel guide-card" data-spot={spot} aria-label="Next step" data-testid="guide-card">
+    <aside ref={card} className="pixel guide-card" data-floats={floats} aria-label="Next step" data-testid="guide-card">
       <Perrin />
       <div className="guide-words">
         <p className="guide-tip"><strong>Perrin</strong> {step.tip}</p>

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { catchWithMoonCharm, joinWithStarter, PASSWORD, playToTheEnd, playWithKeys, register, startBattle } from './game'
+import { PASSWORD } from './accounts'
+import { catchWithMoonCharm, joinWithStarter, playToTheEnd, playWithKeys, register, startBattle } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {

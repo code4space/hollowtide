@@ -69,19 +69,12 @@
 @media (max-width: 1099px) {
   :root:has(.guide-card, .guide-token) [data-guide-below] { margin-top: var(--guide-room, 0px); }
 }
-/* Wide screens have corners to spare */
+/* Wide screens have a corner to spare, maps the sea on top */
 @media (min-width: 1100px) {
-  :root:has(.guide-token, .guide-card[data-spot='corner']) .screen > .screen-body { margin-top: 0; }
-  .pixel.guide-card[data-spot='corner'] {
-    inset: 74px auto auto var(--space-3);
-    grid-template-columns: auto 1fr;
-    width: 316px;
-    margin-inline: calc(3 * var(--u));
-    padding-bottom: var(--space-3);
-  }
-  .guide-card[data-spot='corner'] .guide-answers { grid-column: 1 / -1; }
-  .guide-card[data-spot='corner'] .guide-answers > a { flex: 1; }
-  .guide-token {
+  :root:has(.guide-token, .guide-card[data-floats='true']) .screen > .screen-body { margin-top: 0; }
+  .pixel.guide-card[data-floats='true'],
+  .guide-token[data-floats='true'] { top: 78px; max-width: clamp(400px, calc(100vw - 800px), 640px); }
+  .guide-token[data-floats='false'] {
     inset: auto auto var(--space-4) 0;
     grid-template-columns: auto;
     justify-items: center;
@@ -91,6 +84,6 @@
     padding: 2px 6px 4px 4px;
     font-size: var(--text-xs);
   }
-  .guide-token img { width: 48px; height: 48px; }
-  .guide-token-task { display: none; }
+  .guide-token[data-floats='false'] img { width: 48px; height: 48px; }
+  .guide-token[data-floats='false'] .guide-token-task { display: none; }
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { catchWithMoonCharm, joinWithStarter, playToTheEnd } from './game'
+import { catchWithMoonCharm, joinWithStarter, winTheLanding } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -15,23 +15,6 @@ async function joinWithTeam(page: Page) {
   await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
   await page.getByTestId('save-team').click()
   await expect(page.getByText('Team saved.')).toBeVisible()
-}
-
-// Losses teach, so a new team gets there
-async function winTheLanding(page: Page) {
-  for (let attempt = 0; attempt < 6; attempt++) {
-    await page.goto('/adventure')
-    await page.getByTestId('set-out').click()
-    await page.getByTestId('node-go').click()
-    await expect(page.getByTestId('screen-battle')).toBeVisible()
-    await playToTheEnd(page)
-    const won = await page.getByRole('heading', { name: 'YOU WIN' }).isVisible()
-    if (!won) await expect(page.getByText('The expedition ends here')).toBeVisible()
-    await page.getByTestId('result-map').click()
-    if (won) return
-    await expect(page.getByTestId('set-out')).toBeVisible()
-  }
-  throw new Error('The landing was never won')
 }
 
 test('a new team lands, explores the wreck, finds the secret and rests', async ({ page }) => {

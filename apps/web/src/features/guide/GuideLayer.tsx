@@ -15,7 +15,7 @@ import { wordsOf } from './words'
 // Nobody talks across these
 const SCENES = ['/battle', '/duel/battle', '/starter']
 const HARBOUR = '/'
-// Maps fill the page, so the card keeps to a corner
+// Maps fill the page and have sea to spare
 const MAPS = ['/adventure']
 
 // These show the task themselves
@@ -63,7 +63,7 @@ export function GuideLayer({ player }: { player: PlayerView }) {
           step={step}
           here={step.to === pathname}
           aside={shown !== null}
-          spot={MAPS.includes(pathname) ? 'corner' : 'strip'}
+          floats={MAPS.includes(pathname)}
           memory={memory}
           remember={remember}
         />
