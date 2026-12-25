@@ -216,7 +216,7 @@ The meeting may be as grand as it likes, but it never lies:
 
 Replaces Extreme mode. The player wagers one team member before the fight. A loss, forfeit included, exiles it. Enemies are stronger and play smarter.
 
-Two rules keep the risk real. Enemies match your **strongest** member's level, and the wager needs at least 80% of your strongest member's power. Without them, a level 90 creature carrying a level 1 wager won 91% of fights by pressing Attack. Pressing only Attack now wins 0 to 7%.
+Two rules keep the risk real. Enemies match your **strongest** member's level, and the wager needs at least 80% of your strongest member's power. Without them, a level 90 creature carrying a level 1 wager won 91% of fights by pressing Attack. Pressing only Attack now wins 0 to 1%.
 
 A Familiar that joined through a mission can fight there, but never be the wager. It cannot be drawn again, so losing it would close a story for good.
 
@@ -268,14 +268,14 @@ An endless tower in weekly seasons. Everyone climbs the same floors that week, s
 
 | Team level | 10 | 20 | 40 | 60 | 100 | 150 |
 |---|---|---|---|---|---|---|
-| Median floor, sensible | 6 | 17 | 33 | 49 | 80 | 111 |
-| Median floor, attack only | 1 | 4 | 16 | 25 | 39 | 64 |
+| Median floor, sensible | 9 | 19 | 38 | 55 | 89 | 119 |
+| Median floor, attack only | 1 | 3 | 13 | 19 | 36 | 56 |
 
 ## Duels
 
 Live 3v3 against another player, with the same rules as every other battle.
 
-- **Everyone is equal.** All driftkin fight at level 50, skill rank 1, one star, plain temperament, and every species is scaled to the same total strength. Forms that can still evolve usually get 4% more, because their signatures are simpler. Thirteen of them get their own measured amount, from 4% less (Gustray) to 15% more (Lampincer), so that every form is worth picking. Levels, stars and rarity give nothing. The choice of three, and the turns, decide.
+- **Everyone is equal.** All driftkin fight at level 50, skill rank 1, one star, plain temperament, and every species is scaled to the same total strength. Forms that can still evolve usually get 4% more, because their signatures are simpler. Twenty of them get their own measured amount, from 7% less (Tonicat) to 25% more (Yaklet), so that every form is worth picking. Levels, stars and rarity give nothing. The choice of three, and the turns, decide.
 - **What you see of the other side**: health, guard, conditions, element, role and the skills already used. Unused skills, chosen commands and the next move stay hidden.
 - **Clock**: 45 seconds a turn. After a command at least 20 seconds remain. When time runs out the driftkin defends, and three missed turns in a row lose the duel.
 - **Round 15** ends it in favour of the healthier side. Speed ties go to each side in turn, round by round.
@@ -290,91 +290,95 @@ Prizes: a win pays a Search, 2 Shell and 25 dust. A loss that was fought to the 
 
 ## Economy
 
-One draw per fight won in the story, two in the arena, the rest from missions and milestones. Measured with bots that play the whole game (`npm run bots`):
+Two searches for an arena win, one or two at a place seen for the first time, the rest from missions and milestones. Bait comes at about 1.75 for each search. Measured with bots that play the whole game (`npm run bots -- 8 130`):
 
 | After fights | Team level | Kinds befriended |
 |---|---|---|
-| 0 | 1 | 10 of 90 |
-| 10 to 19 | 18 | 44 |
-| 30 to 39 | 26 | 56 |
-| 50 to 59 | 41 | 62 |
-| 90 to 99 | 50 | 69 |
-| About 125 | 64 | 74 |
+| 0 to 9 | 1 | 8 of 90 |
+| 10 to 19 | 17 | 42 |
+| 30 to 39 | 30 | 56 |
+| 50 to 59 | 43 | 63 |
+| 100 to 109 | 60 | 69 |
+| 120 to 129 | 64 | 71 |
 
 The main team has almost three stars in Lanternmire, four on the Vane Stacks and all five in the Spire. Eleven kinds come only from evolving and three only from missions, so nobody fills the Almanac by drawing.
 
-Six bots finished every island after about 70 fights each and then climbed the Spire up to floor 56. They won 93% of 783 fights and 92% in the arena, and needed one to three tries for a Warden.
+Eight bots finished every island and then climbed the Spire up to floor 68. They won 92% of 1078 fights and 91% in the arena, and beat the Wardens in 62 to 89% of tries. At the end, after about 410 searches, a player who scatters spare bait has 14 left, one who never does 130. In the old game it was 261, with no way to use them.
 
 ## Balance
 
 Measured with `npm run sim`. Targets: normal fights last 5 to 7 rounds and Wardens 7 to 9, sensible play wins 85% or more of normal fights and 55 to 75% against Wardens and in High Stakes, pressing only Attack fails where it matters.
 
+Three kinds of player are simulated. **Attack only** never uses anything else. **Biggest number** takes the ability with the most damage and gives no commands. **Sensible** sees what is coming and answers it. The distance between the last two is what thinking is worth.
+
 Arena, `npm run sim -- growth 600`, one of each role. "Best" is a team of the three strongest of each role:
 
-| Mode | Team | Attack only | Sensible | Rounds | Sensible, best | Rounds |
-|---|---|---|---|---|---|---|
-| Normal | Level 8, new | 30% | 95% | 6.0 | 97% | 5.4 |
-| Normal | Level 20, 2 stars | 21% | 95% | 5.8 | 96% | 5.4 |
-| Normal | Level 35, 3 stars | 13% | 94% | 5.8 | 95% | 5.4 |
-| Normal | Level 60, 5 stars | 6% | 91% | 6.0 | 94% | 5.6 |
-| High Stakes | Level 8, new | 3% | 68% | 8.0 | 76% | 7.3 |
-| High Stakes | Level 20, 2 stars | 2% | 74% | 7.6 | 81% | 7.2 |
-| High Stakes | Level 35, 3 stars | 1% | 76% | 7.3 | 81% | 7.0 |
-| High Stakes | Level 60, 5 stars | 0% | 70% | 7.0 | 78% | 6.9 |
+| Mode | Team | Attack only | Biggest number | Sensible | Rounds | Sensible, best | Rounds |
+|---|---|---|---|---|---|---|---|
+| Normal | Level 8, new | 20% | 79% | 95% | 5.8 | 99% | 5.2 |
+| Normal | Level 20, 2 stars | 13% | 75% | 95% | 5.8 | 98% | 5.2 |
+| Normal | Level 35, 3 stars | 7% | 68% | 94% | 6.0 | 98% | 5.3 |
+| Normal | Level 60, 5 stars | 3% | 62% | 91% | 6.0 | 96% | 5.6 |
+| High Stakes | Level 8, new | 1% | 20% | 64% | 8.8 | 73% | 8.5 |
+| High Stakes | Level 20, 2 stars | 0% | 25% | 69% | 8.5 | 79% | 8.0 |
+| High Stakes | Level 35, 3 stars | 0% | 25% | 68% | 8.2 | 80% | 8.0 |
+| High Stakes | Level 60, 5 stars | 0% | 18% | 62% | 8.1 | 72% | 7.9 |
 
-The strongest three win only 1 to 8% more than any three. A plan is worth more. `npm run sim -- synergy 5000` sends teams built around one idea against equal teams without one:
+The strongest three win only 3 to 12% more than any three. A plan is worth more. `npm run sim -- synergy 2400` sends teams built around one idea against equal teams without one:
 
 | Idea | Wins | Reactions a fight |
 |---|---|---|
-| Wildfire | 52 to 58% | 1.0 to 1.5 |
-| Shatter | 57% | 2.0 |
-| Conduct | 60 to 61% | 1.1 |
-| Flashpoint | 53 to 54% | 1.3 |
-| Rude Awakening | 55% | 0.9 |
-| Shield and glass: one draws the foes, one hits hard | 62% | 1.1 |
-| Kiln Heat, Long Dusk | 58%, 58% | 1.1, 1.2 |
-| Thunderhead, Spring Tide | 57%, 54% | 0.4, 0.3 |
-| Poison garden, pack hunters | 58%, 57% | none |
-| One held breath: echoes and weather that stays | 57% | 0.3 |
-| First and last, a wall | 51%, 52% | 0.4, 0.6 |
+| Wildfire | 51 to 57% | 1.2 to 1.8 |
+| Shatter | 56% | 2.4 |
+| Conduct | 60 to 62% | 1.2 to 1.3 |
+| Flashpoint | 54% | 1.4 to 1.5 |
+| Rude Awakening | 53 to 54% | 0.8 to 1.0 |
+| Poison garden | 63% | none |
+| Shield and glass: one draws the foes, one hits hard | 60% | 1.1 |
+| Kiln Heat, Long Dusk | 61%, 60% | 1.2, 1.4 |
+| Thunderhead, Spring Tide | 61%, 52% | 0.5, 0.3 |
+| One held breath: echoes and weather that stays | 56% | 0.4 |
+| First and last, a wall, pack hunters | 52%, 51%, 50% | 0.5, 0.6, none |
+| A marching band | 49% | 0.9 |
 | Two on a string: Cupidkodok and somebody worth healing | 48% | 0.5 |
-| Fire put out twice, a marching band | 47%, 46% | 0.5, 0.7 |
-| Nothing gets through: glass, threads and somebody who will not fall | 43% | 1.1 |
+| Fire put out twice | 45% | 0.5 |
+| Nothing gets through: glass, threads and somebody who will not fall | 42% | 1.2 |
 
 The last four are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would.
 
 Islands, `npm run sim -- islands 400`, a team one level under the fight, grown as far as bots are by then:
 
-| Island | Wild fights, sensible | Rival and elite, sensible | Warden, sensible | Warden, attack only |
-|---|---|---|---|---|
-| Drybell Cay | 97 to 100%, 3 to 7 rounds | 83 to 91%, 5 to 8 | 73%, 9 rounds | 6% |
-| Lanternmire | 94 to 97%, 4 to 5 | 88 to 91%, 6 to 7 | 61%, 7 | 0% |
-| Kiln Atoll | 86 to 97%, 5 to 6 | 80 to 83%, 5 to 7 | 56%, 8 | 0% |
-| The Vane Stacks | 87 to 97%, 4 to 7 | 74 to 83%, 5 to 7 | 60%, 8 | 0% |
-| The Standing Sea | 93 to 97%, 5 to 6 | 83 to 84%, 5 to 7 | 68%, 9 | 0% |
+| Island | Wild fights, sensible | Rival and elite, sensible | Warden, sensible | Warden, biggest number | Warden, attack only |
+|---|---|---|---|---|---|
+| Drybell Cay | 100%, 3 to 6 rounds | 81 to 93%, 5 to 7 | 77%, 9 rounds | 45% | 2% |
+| Lanternmire | 97 to 98%, 5 | 90 to 94%, 7 | 59%, 9 | 16% | 0% |
+| Kiln Atoll | 91 to 98%, 5 to 6 | 83 to 85%, 6 to 7 | 60%, 8 | 14% | 1% |
+| The Vane Stacks | 89 to 97%, 5 to 7 | 76 to 85%, 6 to 8 | 64%, 8 | 21% | 0% |
+| The Standing Sea | 80 to 99%, 5 to 7 | 86%, 7 | 76%, 9 | 8% | 0% |
 
-First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 99 to 100% of the first two fights in 3 to 11 rounds. With two friends the second fight is harder, 91 to 94%, because the foes come in threes too.
+First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 95 to 100% of the very first fight and 92 to 100% of the second, in 4 to 12 rounds. With two friends the second fight is harder, 88 to 91%, because the foes come in threes too.
 
 Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play well and hide their plans:
 
 | Teams | First side wins | Rounds | Decided by the round limit |
 |---|---|---|---|
-| The same team twice | 49% | 10.3 | 19% |
-| Any teams | 51% | 8.6 | 7% |
-| Tier 6 and up against tier 1 to 3 | 51% | 8.9 | 7% |
+| The same team twice | 51% | 10.4 | 20% |
+| Any teams | 48% | 9.1 | 10% |
+| Tier 6 and up against tier 1 to 3 | 49% | 9.5 | 12% |
 
-Over 1200 duels each, all 90 forms win 44 to 57% against other families (`npm run sim -- forms 1200`). The strongest four were measured again over 5000 duels and win 54 or 55%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 86% of duels, Stormanta beats Kitelet in 89% and Hopfuse beats Thunderjack in 75%, mostly because of their elements.
+Over 1200 duels each, all 90 forms win 45 to 57% against other families (`npm run sim -- forms 1200`). Lowest are Cumulamb, Krakenopy and Lampinch, highest Requimoth and Thunderjack. Two forms of one family can still counter each other: Sporrow beats Toadstork in 85% of duels and Stormanta beats Kitelet in 80%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
 
-Every signature and family ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show. Music Box (Nyamelody) adds the least: 49% without it over 3000 duels.
+Every ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show (up to 52%).
 
 "Sensible" is a bot that sees everything and rarely errs. People will win less.
 
 **Open points**
 - The first fight of Drybell is short and easy, on purpose, for new players.
 - Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
-- A driftkin alone in the arena wins 62 to 76% with good play. The harbour sends new players to find a friend first.
+- A driftkin alone in the arena meets one foe, and wins 77 to 88% with good play.
 - Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
-- Some traits make no difference that bots can show: those of Rimeregent, Toadstork, Lullamoth, Loominous and Cupidkodok win 50% with and without. People may find more in them.
+- Some gifts make no difference that bots can show: Halcyora, Tumbleslate, Thunderjack, Cupidkodok, Vixtinguish and Nyumbra win 50 to 52% without theirs. People may find more in them.
+- About one duel in ten ends by the round limit, one in five between two equal teams.
 - Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.
 - Someone with many accounts can still collect five prizes a day by beating each of them once.
 

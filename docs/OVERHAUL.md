@@ -32,6 +32,8 @@ The brief behind `feature/gameplay-overhaul`: what was wrong, what replaces it, 
 - Every rank of a skill makes the ultimate 3% stronger, so training the rest of the kit is never wasted.
 - The server sends `facts` for every skill, ultimate and command: short lines with an icon, built from the effects themselves, so a text can never disagree with the rules.
 
+- 57 different ultimates moved the forms apart in duels: 38 to 59% wins. The weak kits (Bloom, the frost guards, the bog) got better numbers and twenty early forms a measured share of help, so all 90 win 45 to 57% again.
+
 ### Chain
 
 - A skill or ultimate that hits a foe which **another** teammate hit with a skill in the same round adds a link. Each link before it adds 12% damage. From the third link on it also chips 1 more Guard and gives 6 Momentum.
@@ -172,8 +174,8 @@ Measured with bots that play about 130 fights and 400 searches (`npm run bots`).
 | Bait in hand at the end | Reed | Shell | Pearl | Together |
 |---|---|---|---|---|
 | Old game | 10 | 138 | 113 | 261 |
-| Now, somebody who never scatters | 59 | 20 | 43 | 122 |
-| Now, somebody who scatters what is spare | 6 | 1 | 6 | 13 |
+| Now, somebody who never scatters | 59 | 29 | 42 | 130 |
+| Now, somebody who scatters what is spare | 6 | 3 | 5 | 14 |
 
 The table of all sources before and after is at the end of this file.
 
