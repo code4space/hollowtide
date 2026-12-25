@@ -288,7 +288,7 @@ const dewmote: Creature = {
         if (awake || peeks) k.eye([0.26, 0.68, 0.56], [0.42, 0.08, 1], [0.15 + popped * 0.02, 0.17 + popped * 0.03], { style: p.sad || peeks ? 'calm' : 'round', iris: '#3d66a8', white: '#f4fdff', look: [0, p.sad * -0.6] })
         else k.line([[0.12, 0.7, 0.62], [0.19, 0.63, 0.61], [0.31, 0.63, 0.57], [0.4, 0.71, 0.51]], k.skin ? '#e4ecff' : '#2c4a80', [0.42, 0, 1], 2)
         k.ball([0.42, 0.47, 0.44], [0.09, 0.05, 0.05], blush, [0, 40, 0])
-        k.plate(ribbon(0.9, 0.12, 0.13, p.t * TAU + side), 0.04, satin, { pos: [0.54, 0.64, 0], rot: [0, -32 + p.wind * 40 - p.strike * 48 - p.eat * 50, wave(p, 6, 0.1) + 10 + p.cast * 45 - p.hurt * 30 + (p.joy + popped) * 46 - (p.sleep + p.rest) * 14] })
+        k.plate(ribbon(0.9 - p.sleep * 0.14, 0.12, 0.13, p.t * TAU + side), 0.04, satin, { pos: [0.54, 0.64, 0], rot: [0, -32 + p.wind * 40 - p.strike * 48 - p.eat * 50, wave(p, 6, 0.1) + 10 + p.cast * 45 - p.hurt * 30 + (p.joy + popped) * 46 - p.rest * 14 - p.sleep * 21] })
         if (p.sad) k.ball([0.33, 0.4, 0.58], [0.05, 0.08, 0.04], bubble)
       })
       k.ball([0, 0.46, 0.58], awake ? [0.07 + popped * 0.02, 0.08 + popped * 0.04, 0.05] : p.eat ? [0.09, 0.07, 0.05] : [0.05, 0.035, 0.04], nose)

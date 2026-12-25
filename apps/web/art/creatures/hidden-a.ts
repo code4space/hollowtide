@@ -118,65 +118,65 @@ const buccanotter: Creature = {
     })
     k.plate([[0, 0], [0.32, 0.2], [0.27, 0.52], [0, 0.36], [-0.27, 0.52], [-0.32, 0.2]], 0.06, tailFin, { pos: drawn([0.16 + sway * 2, 0.62, -1.16], [sit, [0.68, 0.16, -0.1]], [p.sad, [-0.05, 0.17, -0.84]]), rot: [-18 + sit * 98 - p.sad * 62, 0, 0] })
     k.at({ pos: drop }, () => {
-    k.ball([0, 1.62, 0], [0.33, 0.42, 0.29], coatBody)
-    const PANELS = 9
-    for (let i = 0; i < PANELS; i++) if (i !== 4) {
-      const heading = 58 + (250 * i) / (PANELS - 1) + (i === 3 ? 5 : i === 5 ? -5 : 0)
-      const leeward = Math.cos(((heading - 130) * Math.PI) / 180)
-      const flare = 17 + leeward * 12 + wave(p, 6, i / PANELS) * (1.2 + leeward) + p.strike * 14 + p.cast * 20 - p.wind * 6 + sit * 48 + (p.joy + shuffle) * 16
-      k.at({ rot: [0, heading, 0] }, () => k.plate([[-0.09, 0.02], [0.09, 0.02], [0.19, -0.92], [0.05, -1.0], [-0.19, -0.9]], 0.05, i % 2 ? tails : tailsFold, { pos: [0, 1.34, 0.19], rot: [-flare, 0, 0] }))
-    }
-    k.ring([0, 1.29, 0], 0.235, 0.075, tailFin, [4, 0, -5])
-    k.ball([0.16, 1.25, 0.23], [0.09, 0.09, 0.06], tailFin)
-    for (const [turn, long] of [[14, 0.5], [-8, 0.36]] as const) k.plate([[-0.05, 0], [0.05, 0], [0.09, -long], [-0.04, -long * 0.9]], 0.03, tailFin, { pos: [0.17, 1.23, 0.27], rot: [-16 - p.strike * 20, 20, turn + wave(p, 9, 0.2)] })
-    for (let i = 0; i < 7; i++) k.at({ pos: [0, 1.9, 0], rot: [0, 78 + i * 34, 0] }, () => k.plate([[-0.1, 0], [0.1, 0], [0.16, 0.26], [-0.16, 0.26]], 0.05, i % 2 ? wine : wineDark, { pos: [0, 0, 0.19], rot: [30, 0, 0] }))
-    k.both((side) => { for (const [y, z] of [[1.78, 0.25], [1.6, 0.28], [1.42, 0.26]] as const) if (side === 1 || y !== 1.42) k.ball([0.19, y, z], 0.045, brassy) })
-    if (k.skin) k.at({ pos: [0.36, 1.02, 0.12], rot: [0, 62, 0] }, () => lifebuoy(k, 0.24, 0.085))
+      k.ball([0, 1.62, 0], [0.33, 0.42, 0.29], coatBody)
+      const PANELS = 9
+      for (let i = 0; i < PANELS; i++) if (i !== 4) {
+        const heading = 58 + (250 * i) / (PANELS - 1) + (i === 3 ? 5 : i === 5 ? -5 : 0)
+        const leeward = Math.cos(((heading - 130) * Math.PI) / 180)
+        const flare = 17 + leeward * 12 + wave(p, 6, i / PANELS) * (1.2 + leeward) + p.strike * 14 + p.cast * 20 - p.wind * 6 + sit * 48 + p.sleep * 7 + (p.joy + shuffle) * 16
+        k.at({ rot: [0, heading, 0] }, () => k.plate([[-0.09, 0.02], [0.09, 0.02], [0.19, -0.92], [0.05, -1.0], [-0.19, -0.9]], 0.05, i % 2 ? tails : tailsFold, { pos: [0, 1.34, 0.19], rot: [-flare, 0, 0] }))
+      }
+      k.ring([0, 1.29, 0], 0.235, 0.075, tailFin, [4, 0, -5])
+      k.ball([0.16, 1.25, 0.23], [0.09, 0.09, 0.06], tailFin)
+      for (const [turn, long] of [[14, 0.5], [-8, 0.36]] as const) k.plate([[-0.05, 0], [0.05, 0], [0.09, -long], [-0.04, -long * 0.9]], 0.03, tailFin, { pos: [0.17, 1.23, 0.27], rot: [-16 - p.strike * 20, 20, turn + wave(p, 9, 0.2)] })
+      for (let i = 0; i < 7; i++) k.at({ pos: [0, 1.9, 0], rot: [0, 78 + i * 34, 0] }, () => k.plate([[-0.1, 0], [0.1, 0], [0.16, 0.26], [-0.16, 0.26]], 0.05, i % 2 ? wine : wineDark, { pos: [0, 0, 0.19], rot: [30, 0, 0] }))
+      k.both((side) => { for (const [y, z] of [[1.78, 0.25], [1.6, 0.28], [1.42, 0.26]] as const) if (side === 1 || y !== 1.42) k.ball([0.19, y, z], 0.045, brassy) })
+      if (k.skin) k.at({ pos: [0.36, 1.02, 0.12], rot: [0, 62, 0] }, () => lifebuoy(k, 0.24, 0.085))
 
-    const guard: V3 = [-0.8 + p.wind * 1.16 + p.strike * 0.2, 1.34 + p.wind * 0.3 + p.strike * 0.2 - doff * 0.1, 0.5 + p.wind * 0.12 + p.strike * 0.45 - doff * 0.2]
-    const stuck = sit || bluff || shuffle
-    const hilt: V3 = stuck ? [-0.98 + sit * 0.04, 1.42 + sit * 0.74, 0.1 + sit * 0.3] : drawn(guard, [p.eat + p.sad, [-0.66, 1.06, 0.26]], [p.joy, [-0.84, 1.5, 0.5]])
-    const left = drawn(hilt, [bluff, [-0.16, 1.74, 0.72]], [shuffle, [-0.62, 1.2, 0.62]], [p.sleep, [-0.3, 1.2, 0.34]])
-    sleeve(k, [-0.28, 1.8, 0], drawn([-0.62 + p.wind * 0.36, 1.52 - p.wind * 0.06 + p.strike * 0.16, 0.1 + p.wind * 0.3 + p.strike * 0.36], [p.eat + p.sad, [-0.56, 1.42, 0.02]], [bluff, [-0.6, 1.46, 0.3]], [shuffle, [-0.66, 1.52, 0.2]], [p.sleep, [-0.54, 1.4, 0.1]]), left)
-    const slope: V3 = stuck ? [0, 14, 180 - sit * 4] : [8 + p.strike * 60 + (p.eat + p.sad) * 132, p.wind * 20, 14 + wave(p, 3, 0.1) - p.wind * 74 - p.strike * 6 + doff * 22 + p.joy * 20]
-    k.at({ pos: [hilt[0], hilt[1] + 0.02, hilt[2] + 0.06], rot: slope }, () => k.at({ rot: [0, p.strike * 78, 0] }, () => cutlass(k)))
-    const right = drawn([0.36 + doff * 0.62, 1.26 + doff * 0.36, 0.24 + doff * 0.2], [p.eat, [0.26, 2.0, 0.66]], [p.joy, [0.74, 2.06, 0.4]], [p.sad, [0.12, 1.5, 0.5]], [p.rest, [0.6, 1.44, 0.6]], [p.sleep, [0.1, 1.2, 0.42]], [bluff, [0.24, 1.7, 0.76]], [shuffle, [0.8, 1.72, 0.52]])
-    sleeve(k, [0.28, 1.8, 0], drawn([0.66, 1.5 + doff * 0.12, -0.08 + doff * 0.2], [p.eat, [0.66, 1.62, 0.34]], [p.joy, [0.7, 1.78, 0.06]], [p.sad + p.sleep, [0.6, 1.46, 0.16]], [bluff, [0.66, 1.5, 0.3]], [shuffle, [0.7, 1.5, 0.14]]), right)
-    if (doff) k.at({ pos: [1.16, 1.86, 0.44], rot: [-6, 6, -52], scale: 0.95 }, () => hat(k))
-    if (p.joy) k.at({ pos: [0.78, 2.24, 0.5], rot: [-6, 6, -20 + wave(p, 16)], scale: 0.72 }, () => hat(k))
-    if (p.sad) k.at({ pos: [0.06, 1.44, 0.62], rot: [-14, 0, -8], scale: 0.8 }, () => hat(k))
-    if (p.eat && p.eat < 1) k.at({ pos: [0.14, 2.12, 0.72], rot: [-60, 0, 0], scale: 0.3 }, () => hat(k))
-    if (bluff) for (let i = 0; i < 5; i++) k.at({ pos: [0.04, 1.66, 0.88 + i * 0.012], rot: [-8, 0, (2 - i) * 21] }, () => card(k, [0, 0.26, 0], [0, 0, 0]))
-    if (shuffle) {
-      for (let i = 0; i < 7; i++) k.at({ pos: [0.82, 1.7, 0.6 + i * 0.012], rot: [-6, 4, 66 - i * 27], scale: 1.25 }, () => card(k, [0, 0.36, 0], [0, 0, 0]))
-      // Out of the other sleeve
-      for (const [x, y, z, roll] of [[-0.44, 0.98, 0.76, 24], [-0.6, 0.62, 0.86, -38], [-0.3, 0.3, 0.98, 70]] as const) card(k, [x, y, z], [-14, 8, roll])
-    }
+      const guard: V3 = [-0.8 + p.wind * 1.16 + p.strike * 0.2, 1.34 + p.wind * 0.3 + p.strike * 0.2 - doff * 0.1, 0.5 + p.wind * 0.12 + p.strike * 0.45 - doff * 0.2]
+      const stuck = sit || bluff || shuffle
+      const hilt: V3 = stuck ? [-0.98 + sit * 0.04, 1.42 + sit * 0.74, 0.1 + sit * 0.3] : drawn(guard, [p.eat + p.sad, [-0.66, 1.06, 0.26]], [p.joy, [-0.84, 1.5, 0.5]])
+      const left = drawn(hilt, [bluff, [-0.16, 1.74, 0.72]], [shuffle, [-0.62, 1.2, 0.62]], [p.sleep, [-0.3, 1.2, 0.34]])
+      sleeve(k, [-0.28, 1.8, 0], drawn([-0.62 + p.wind * 0.36, 1.52 - p.wind * 0.06 + p.strike * 0.16, 0.1 + p.wind * 0.3 + p.strike * 0.36], [p.eat + p.sad, [-0.56, 1.42, 0.02]], [bluff, [-0.6, 1.46, 0.3]], [shuffle, [-0.66, 1.52, 0.2]], [p.sleep, [-0.54, 1.4, 0.1]]), left)
+      const slope: V3 = stuck ? [0, 14, 180 - sit * 4] : [8 + p.strike * 60 + (p.eat + p.sad) * 132, p.wind * 20, 14 + wave(p, 3, 0.1) - p.wind * 74 - p.strike * 6 + doff * 22 + p.joy * 20]
+      k.at({ pos: [hilt[0], hilt[1] + 0.02, hilt[2] + 0.06], rot: slope }, () => k.at({ rot: [0, p.strike * 78, 0] }, () => cutlass(k)))
+      const right = drawn([0.36 + doff * 0.62, 1.26 + doff * 0.36, 0.24 + doff * 0.2], [p.eat, [0.26, 2.0, 0.66]], [p.joy, [0.74, 2.06, 0.4]], [p.sad, [0.12, 1.5, 0.5]], [p.rest, [0.6, 1.44, 0.6]], [p.sleep, [0.1, 1.2, 0.42]], [bluff, [0.24, 1.7, 0.76]], [shuffle, [0.8, 1.72, 0.52]])
+      sleeve(k, [0.28, 1.8, 0], drawn([0.66, 1.5 + doff * 0.12, -0.08 + doff * 0.2], [p.eat, [0.66, 1.62, 0.34]], [p.joy, [0.7, 1.78, 0.06]], [p.sad + p.sleep, [0.6, 1.46, 0.16]], [bluff, [0.66, 1.5, 0.3]], [shuffle, [0.7, 1.5, 0.14]]), right)
+      if (doff) k.at({ pos: [1.16, 1.86, 0.44], rot: [-6, 6, -52], scale: 0.95 }, () => hat(k))
+      if (p.joy) k.at({ pos: [0.78, 2.24, 0.5], rot: [-6, 6, -20 + wave(p, 16)], scale: 0.72 }, () => hat(k))
+      if (p.sad) k.at({ pos: [0.06, 1.44, 0.62], rot: [-14, 0, -8], scale: 0.8 }, () => hat(k))
+      if (p.eat && p.eat < 1) k.at({ pos: [0.14, 2.12, 0.72], rot: [-60, 0, 0], scale: 0.3 }, () => hat(k))
+      if (bluff) for (let i = 0; i < 5; i++) k.at({ pos: [0.04, 1.66, 0.88 + i * 0.012], rot: [-8, 0, (2 - i) * 21] }, () => card(k, [0, 0.26, 0], [0, 0, 0]))
+      if (shuffle) {
+        for (let i = 0; i < 7; i++) k.at({ pos: [0.82, 1.7, 0.6 + i * 0.012], rot: [-6, 4, 66 - i * 27], scale: 1.25 }, () => card(k, [0, 0.36, 0], [0, 0, 0]))
+        // Out of the other sleeve
+        for (const [x, y, z, roll] of [[-0.44, 0.98, 0.76, 24], [-0.6, 0.62, 0.86, -38], [-0.3, 0.3, 0.98, 70]] as const) card(k, [x, y, z], [-14, 8, roll])
+      }
 
-    k.at({ pos: [0, 2.28, 0.12], rot: [p.strike * -6 - p.wind * 6 + doff * 10 + wave(p, 1.5) + p.sleep * 6, p.view === 'front' ? 4 : -10, 5 - p.hurt * 12 + doff * 6 + p.sleep * 8 - p.joy * 6], scale: 1.22 }, () => {
-      k.soft(0.1, () => {
-        k.limb([0, -0.36, -0.06], [0, 0, 0], 0.15, 0.2, otterPelt)
-        k.ball([0, 0.06, 0.02], [0.37, 0.32, 0.34], otterPelt)
-        if (bare) k.both(() => k.cone([0.05, 0.34, 0.1], [0.12, 0.5, 0.02], 0.09, otterPelt))
+      k.at({ pos: [0, 2.28, 0.12], rot: [p.strike * -6 - p.wind * 6 + doff * 10 + wave(p, 1.5) + p.sleep * 6, p.view === 'front' ? 4 : -10, 5 - p.hurt * 12 + doff * 6 + p.sleep * 8 - p.joy * 6], scale: 1.22 }, () => {
+        k.soft(0.1, () => {
+          k.limb([0, -0.36, -0.06], [0, 0, 0], 0.15, 0.2, otterPelt)
+          k.ball([0, 0.06, 0.02], [0.37, 0.32, 0.34], otterPelt)
+          if (bare) k.both(() => k.cone([0.05, 0.34, 0.1], [0.12, 0.5, 0.02], 0.09, otterPelt))
+        })
+        const wink = p.blink && !p.hurt
+        k.both((side) => {
+          k.ball([0.1, -0.07, 0.32], [0.14, 0.1, 0.1], bib)
+          k.limb([0.09, 0.27, 0.3], [0.25, 0.27 + (side === 1 ? 0.05 : 0), 0.22], 0.035, 0.03, bib)
+          if (wink && side === -1) {
+            k.eye([0.18, 0.11, 0.32], [0.45, 0.04, 1], [0.11, 0.13], { style: 'glow', iris: '#fff8e8', white: '#1b1330' })
+          } else k.eye([0.18, 0.11, 0.32], [0.45, 0.04, 1], [0.12, 0.14], { style: 'sly', iris: '#2f9ad0', tilt: 4 })
+          if (side === 1) k.plate([[0, -0.12], [0.14, -0.18], [0.29, -0.13], [0.36, -0.01], [0.2, 0.03], [0.34, 0.13], [0.26, 0.26], [0.08, 0.28], [-0.02, 0.14]], 0.07, earSkin, { pos: [0.33, 0.08, 0.0], rot: [0, 4, -6 + wave(p, 5, 0.3) - p.hurt * 20 - p.sad * 26], round: 0.025 })
+          else k.ball([0.41, 0.13, -0.02], [0.13, 0.15, 0.08], otterPelt)
+        })
+        k.ball([0.52, -0.14, 0.02], 0.055, brassy)
+        k.ball([0, 0.02, 0.41], [0.085, 0.06, 0.06], otterNose)
+        k.line([[-0.04, -0.13, 0.42], [0.08, -0.13, 0.41], [0.19, -0.06, 0.36]], '#3a2040')
+        if (p.joy || shuffle || (p.eat && p.eat < 1)) k.ball([0.04, -0.15, 0.36], [0.11, 0.08, 0.06], throat)
+        const low = p.sleep + bluff * 0.45
+        if (!bare) k.at({ pos: [0, 0.42 - low * 0.16, 0.12 + low * 0.12], rot: [-16 + low * 34, 0, -10], scale: 0.86 }, () => hat(k))
+        k.wear([0, 0.06, 0], 0.37)
       })
-      const wink = p.blink && !p.hurt
-      k.both((side) => {
-        k.ball([0.1, -0.07, 0.32], [0.14, 0.1, 0.1], bib)
-        k.limb([0.09, 0.27, 0.3], [0.25, 0.27 + (side === 1 ? 0.05 : 0), 0.22], 0.035, 0.03, bib)
-        if (wink && side === -1) {
-          k.eye([0.18, 0.11, 0.32], [0.45, 0.04, 1], [0.11, 0.13], { style: 'glow', iris: '#fff8e8', white: '#1b1330' })
-        } else k.eye([0.18, 0.11, 0.32], [0.45, 0.04, 1], [0.12, 0.14], { style: 'sly', iris: '#2f9ad0', tilt: 4 })
-        if (side === 1) k.plate([[0, -0.12], [0.14, -0.18], [0.29, -0.13], [0.36, -0.01], [0.2, 0.03], [0.34, 0.13], [0.26, 0.26], [0.08, 0.28], [-0.02, 0.14]], 0.07, earSkin, { pos: [0.33, 0.08, 0.0], rot: [0, 4, -6 + wave(p, 5, 0.3) - p.hurt * 20 - p.sad * 26], round: 0.025 })
-        else k.ball([0.41, 0.13, -0.02], [0.13, 0.15, 0.08], otterPelt)
-      })
-      k.ball([0.52, -0.14, 0.02], 0.055, brassy)
-      k.ball([0, 0.02, 0.41], [0.085, 0.06, 0.06], otterNose)
-      k.line([[-0.04, -0.13, 0.42], [0.08, -0.13, 0.41], [0.19, -0.06, 0.36]], '#3a2040')
-      if (p.joy || shuffle || (p.eat && p.eat < 1)) k.ball([0.04, -0.15, 0.36], [0.11, 0.08, 0.06], throat)
-      const low = p.sleep + bluff * 0.45
-      if (!bare) k.at({ pos: [0, 0.42 - low * 0.16, 0.12 + low * 0.12], rot: [-16 + low * 34, 0, -10], scale: 0.86 }, () => hat(k))
-      k.wear([0, 0.06, 0], 0.37)
-    })
     })
   },
 }
@@ -245,7 +245,7 @@ const blazehart: Creature = {
     const gather = p.wind
     const [holds, bursts] = [early(p), late(p)]
     const rear = p.cast + p.joy * 0.3 + bursts * 0.35
-    cancelLean(k, p, () => k.at({ rot: [0, p.view === 'front' ? -22 : -16, 0], pos: [0, run * 0.05 - gather * 0.02 - p.joy * 0.02, run * 0.1] }, () => k.at({ pos: [0, 0, -0.8], rot: [run * 3 - rear * 11 - gather * 2 - p.hurt * 5, 0, 0] }, () => k.at({ pos: [0, 0, 0.8] }, () => {
+    cancelLean(k, p, () => k.at({ rot: [0, p.view === 'front' ? -22 : -16, 0], pos: [0, run * 0.05 - gather * 0.02 - p.joy * 0.02 + p.walk * 0.13, run * 0.1] }, () => k.at({ pos: [0, 0, -0.8], rot: [run * 3 - rear * 11 - gather * 2 - p.hurt * 5, 0, 0] }, () => k.at({ pos: [0, 0, 0.8] }, () => {
       k.soft(0.16, () => {
         k.ball([0, 1.52, 0.4], [0.26, 0.36, 0.34], chest)
         k.ball([0, 1.56, -0.08], [0.21, 0.23, 0.52], skin)
@@ -338,7 +338,7 @@ function thorn(k: Rig, root: V3, tip: V3, radius: number) {
   const at = (t: number) => root.map((v, i) => v + (tip[i]! - v) * t) as V3
   k.limb(root, tip, radius, radius * 0.1, lance)
   k.limb(root, at(0.1), radius * 1.6, radius * 1.25, cane)
-  if (k.skin) bead(k, tip, 0.03 + radius * 0.55)
+  if (k.skin) bead(k, at(0.9), 0.03 + radius * 0.5)
 }
 function pinkBlossom(k: Rig, pos: V3, rot: V3, size: number) {
   k.at({ pos, rot, scale: size }, () => {
@@ -402,65 +402,65 @@ const briarmour: Creature = {
     const swell = 1 + wave(p, 0.014) + p.cast * 0.05 - p.wind * 0.03 + braced * 0.03
     const charge = p.strike * 0.16 - p.wind * 0.12
     const warm = opened ? paint('#ff8fc4', { glow: true }) : p.sleep || p.sad ? paint('#4d2344') : paint(tint('#6b2650', '#e873ac', 0.5 + wave(p, 0.4)), { glow: true })
-    k.at({ pos: [0, -lying * 0.12, 0], rot: [0, p.sad * 34, 0] }, () => {
-    k.soft(0.12, () => LUMPS.forEach((lump) => k.ball(lump.center, lump.reach.map((v) => v * swell) as V3, basket(lump, warm, opened ? warm : weaveGap))))
-    for (const rim of RIMS) k.tube(Array.from({ length: 11 }, (_, i) => onShell(-1.4 + (i * 2.8) / 10, rim, swell * 1.02)), 0.066, 0.066, cane)
-    const LANCES = [
-      [0, 0, 0.74, 0.11], [1, 0.62, 0.62, 0.1], [2, 0.26, 0.86, 0.115], [2, 0.86, 0.5, 0.09], [3, 0, 0.72, 0.1], [3, 0.55, 0.56, 0.09], [4, 0.3, 0.36, 0.08], [4, 0.85, 0.34, 0.08],
-    ] as const
-    for (const [row, side, long, radius] of LANCES) for (const flip of side ? [1, -1] : [1]) {
-      const root = onShell(side * flip, RIMS[row]!, swell)
-      const reach = long * (1 + wave(p, 0.07, row / 5) + p.cast * 0.14 - p.wind * 0.14 + bristle)
-      const away = root.map((v, i) => v - HUB[i]!) as V3
-      const size = Math.hypot(...away)
-      thorn(k, root, [root[0] + (away[0] / size) * reach, root[1] + (away[1] / size) * reach * 0.94 + 0.06, root[2] + (away[2] / size - 0.42 + p.strike * 0.4) * reach], radius)
-    }
-    k.both((side) => {
-      const step = p.strike * 0.16 * side
-      // Round shield over the axle
-      k.ball([0.95 * swell, 0.62, -0.1], [0.13, 0.34, 0.36], helmet)
-      k.ring([0.97 * swell, 0.62, -0.1], 0.33, 0.06, cane, [0, 0, 90])
-      thorn(k, [1.0 * swell, 0.64, -0.1], [1.52, 0.72, -0.2 + p.strike * 0.3], 0.1)
-      thorn(k, [0.66, 1.08, 0.36], [0.96 - p.strike * 0.2 - p.sleep * 0.16 - p.eat * 0.14, 1.52 - p.strike * 0.45 + p.wind * 0.15, 1.14 + p.strike * 0.2 - p.wind * 0.3 - p.sleep * 0.3 - p.eat * 0.24], 0.13)
-      const sunk = lying * 0.12
-      k.limb([0.44, 0.42, 0.46], [0.48, 0.15 + sunk, 0.56 + step], 0.2, 0.18, helmet)
-      k.limb([0.48, 0.42, -0.66], [0.52, 0.15 + sunk, -0.66 - step], 0.22, 0.19, helmet)
-      for (const z of [0.7 + step, -0.5 - step]) for (const x of [-0.11, 0.02, 0.15]) k.ball([0.49 + x, 0.07 + sunk, z], [0.065, 0.07, 0.11], bramblePaw)
-      berries(k, [0.8, 1.04, 0.54], 0.85, wave(p, 8, side * 0.2))
-      k.plate([[0, 0], [0.14, 0.1], [0.12, 0.3], [0, 0.4], [-0.12, 0.26]], 0.04, leaf, { pos: [0.76, 1.12, 0.52], rot: [-20, 30, -70] })
-    })
-    // Helm with a visor of thorns
-    k.at({ pos: [0, 0.96 + wave(p, 0.015) - p.sleep * 0.12 - braced * 0.08, 0.74 + charge - braced * 0.16 - p.sleep * 0.08], rot: [p.strike * 12 - p.wind * 10 + braced * 16 - trusts * 6, p.view === 'front' ? 8 : -12, 0], scale: 1.2 }, () => {
-      k.ball([0, 0.06, 0], [0.5, 0.48, 0.48], helmet)
-      k.soft(0.08, () => {
-        k.ball([0, -0.16, 0.26], [0.36, 0.2, 0.24], brambleCream)
-        k.limb([0, -0.16, 0.36], [0, -0.13, 0.68], 0.2, 0.09, brambleCream)
-      })
-      k.ball([0, -0.1 + wave(p, 0.014, 0.3), 0.77], [0.1, 0.09, 0.08], brambleNose)
-      k.ball([0, 0.08, 0.2], [0.4, 0.23, 0.33], opened ? brambleCream : helmDark)
-      k.tube([[-0.42, -0.14, 0.24], [-0.42, 0.12, 0.3], [-0.24, 0.31, 0.38], [0, 0.36, 0.42], [0.24, 0.31, 0.38], [0.42, 0.12, 0.3], [0.42, -0.14, 0.24]], 0.075, 0.075, cane)
-      for (const x of [-0.27, -0.09, 0.09, 0.27]) k.cone([x, 0.33 - Math.abs(x) * 0.25, 0.42 - Math.abs(x) * 0.15], [x * (0.95 + opened * 0.3), -0.02 + Math.abs(x) * 0.1 + opened * 0.62 - braced * 0.1, 0.58 - Math.abs(x) * 0.3 + opened * 0.06], 0.07, lance)
+    k.at({ pos: [0, -lying * 0.12, 0], rot: [0, p.sad * 20, 0] }, () => {
+      k.soft(0.12, () => LUMPS.forEach((lump) => k.ball(lump.center, lump.reach.map((v) => v * swell) as V3, basket(lump, warm, opened ? warm : weaveGap))))
+      for (const rim of RIMS) k.tube(Array.from({ length: 11 }, (_, i) => onShell(-1.4 + (i * 2.8) / 10, rim, swell * 1.02)), 0.066, 0.066, cane)
+      const LANCES = [
+        [0, 0, 0.74, 0.11], [1, 0.62, 0.62, 0.1], [2, 0.26, 0.86, 0.115], [2, 0.86, 0.5, 0.09], [3, 0, 0.72, 0.1], [3, 0.55, 0.56, 0.09], [4, 0.3, 0.36, 0.08], [4, 0.85, 0.34, 0.08],
+      ] as const
+      for (const [row, side, long, radius] of LANCES) for (const flip of side ? [1, -1] : [1]) {
+        const root = onShell(side * flip, RIMS[row]!, swell)
+        const reach = long * (1 + wave(p, 0.07, row / 5) + p.cast * 0.14 - p.wind * 0.14 + bristle)
+        const away = root.map((v, i) => v - HUB[i]!) as V3
+        const size = Math.hypot(...away)
+        thorn(k, root, [root[0] + (away[0] / size) * reach, root[1] + (away[1] / size) * reach * 0.94 + 0.06, root[2] + (away[2] / size - 0.42 + p.strike * 0.4) * reach], radius)
+      }
       k.both((side) => {
-        if (p.blink) k.line([[0.08, 0.06, 0.55], [0.26, 0.08, 0.5]], '#8fbf4a')
-        else if (opened) k.eye([0.18, 0.1, 0.5], [0.45, 0.04, 1], [0.11, 0.13], { style: 'bold', iris: '#6a8f2e' })
-        else if (p.sad) k.line([[0.08, 0.1, 0.55], [0.18, 0.05, 0.53], [0.27, 0.05, 0.49]], '#8fbf4a')
-        else k.eye([0.17, 0.08, 0.52], [0.35, 0, 1], [0.105, 0.09], { style: 'glow', iris: '#9ade4e', white: '#f6ffd0', tilt: 12 })
-        k.limb([0.44, 0.0, 0.02], [0.4 + side * 0, -0.3, 0.3], 0.13, 0.05, helmet)
+        const step = p.strike * 0.16 * side
+        // Round shield over the axle
+        k.ball([0.95 * swell, 0.62, -0.1], [0.13, 0.34, 0.36], helmet)
+        k.ring([0.97 * swell, 0.62, -0.1], 0.33, 0.06, cane, [0, 0, 90])
+        thorn(k, [1.0 * swell, 0.64, -0.1], [1.52, 0.72, -0.2 + p.strike * 0.3], 0.1)
+        thorn(k, [0.66, 1.08, 0.36], [0.96 - p.strike * 0.2 - p.sleep * 0.16 - p.eat * 0.14, 1.52 - p.strike * 0.45 + p.wind * 0.15, 1.14 + p.strike * 0.2 - p.wind * 0.3 - p.sleep * 0.3 - p.eat * 0.24], 0.13)
+        const sunk = lying * 0.12
+        k.limb([0.44, 0.42, 0.46], [0.48, 0.15 + sunk, 0.56 + step], 0.2, 0.18, helmet)
+        k.limb([0.48, 0.42, -0.66], [0.52, 0.15 + sunk, -0.66 - step], 0.22, 0.19, helmet)
+        for (const z of [0.7 + step, -0.5 - step]) for (const x of [-0.11, 0.02, 0.15]) k.ball([0.49 + x, 0.07 + sunk, z], [0.065, 0.07, 0.11], bramblePaw)
+        berries(k, [0.8, 1.04, 0.54], 0.85, wave(p, 8, side * 0.2))
+        k.plate([[0, 0], [0.14, 0.1], [0.12, 0.3], [0, 0.4], [-0.12, 0.26]], 0.04, leaf, { pos: [0.76, 1.12, 0.52], rot: [-20, 30, -70] })
       })
-      if (p.eat) k.plate([[0, -0.2], [0.1, -0.1], [0.07, -0.02], [0.13, 0.08], [0.07, 0.14], [0, 0.3], [-0.07, 0.14], [-0.13, 0.08], [-0.07, -0.02], [-0.1, -0.1]], 0.05, nettle, { pos: [0, -0.3 - (1 - p.eat) * 0.06, 0.72], rot: [0, 34, 70] })
-      if (trusts) dryWick(k, p)
-      k.wear([0, 0.0, 0.06], 0.52, [64, 0, 0])
-      k.tube([[0, 0.34, 0.36], [0, 0.56, 0.06], [0, 0.44, -0.3]], 0.07, 0.07, cane)
-      k.tube([[0, 0.52, 0.02], [0, 0.78, -0.08], [0.04, 0.94, -0.26], [0.08, 0.9 + wave(p, 0.03), -0.48]], 0.065, 0.045, cane)
-      berries(k, [0.08, 0.86 + wave(p, 0.03), -0.5], 0.95, wave(p, 8))
-      k.both(() => k.plate([[0, 0], [0.12, 0.1], [0.1, 0.28], [0, 0.36], [-0.1, 0.24]], 0.04, leaf, { pos: [0.02, 0.84, -0.12], rot: [-30, 30, -60] }))
-    })
-    if (opened) for (const [x, y, z, size] of [[0.72, 1.34, 0.5, 0.26], [-0.66, 1.36, 0.5, 0.24], [0.92, 0.72, 0.56, 0.24], [-0.88, 0.62, 0.62, 0.22]] as const) pinkBlossom(k, [x, y, z], [-16, x * 40, 0], size)
-    if (p.rest) pinkBlossom(k, [0.72, 1.34, 0.5], [-16, 29, 0], 0.24)
-    if (opened) for (const [row, side, size] of [[1, 0.24, 0.24], [1, -0.3, 0.2], [2, 0.6, 0.24], [2, -0.6, 0.22], [2, 0, 0.2], [3, 0.28, 0.24], [3, -0.32, 0.22], [0, 0.9, 0.22], [4, 0.02, 0.24], [4, 0.6, 0.2], [4, -0.6, 0.22]] as const) {
-      const turn = RIMS[row]! + 0.18
-      pinkBlossom(k, onShell(side, turn, swell * 1.05), [-90 - (turn * 180) / Math.PI, 0, 0], size)
-    }
+      // Helm with a visor of thorns
+      k.at({ pos: [0, 0.96 + wave(p, 0.015) - p.sleep * 0.12 - braced * 0.08, 0.74 + charge - braced * 0.16 - p.sleep * 0.08], rot: [p.strike * 12 - p.wind * 10 + braced * 16 - trusts * 6, p.view === 'front' ? 8 : -12, 0], scale: 1.2 }, () => {
+        k.ball([0, 0.06, 0], [0.5, 0.48, 0.48], helmet)
+        k.soft(0.08, () => {
+          k.ball([0, -0.16, 0.26], [0.36, 0.2, 0.24], brambleCream)
+          k.limb([0, -0.16, 0.36], [0, -0.13, 0.68], 0.2, 0.09, brambleCream)
+        })
+        k.ball([0, -0.1 + wave(p, 0.014, 0.3), 0.77], [0.1, 0.09, 0.08], brambleNose)
+        k.ball([0, 0.08, 0.2], [0.4, 0.23, 0.33], opened ? brambleCream : helmDark)
+        k.tube([[-0.42, -0.14, 0.24], [-0.42, 0.12, 0.3], [-0.24, 0.31, 0.38], [0, 0.36, 0.42], [0.24, 0.31, 0.38], [0.42, 0.12, 0.3], [0.42, -0.14, 0.24]], 0.075, 0.075, cane)
+        for (const x of [-0.27, -0.09, 0.09, 0.27]) k.cone([x, 0.33 - Math.abs(x) * 0.25, 0.42 - Math.abs(x) * 0.15], [x * (0.95 + opened * 0.3), -0.02 + Math.abs(x) * 0.1 + opened * 0.62 - braced * 0.1, 0.58 - Math.abs(x) * 0.3 + opened * 0.06], 0.07, lance)
+        k.both((side) => {
+          if (p.blink) k.line([[0.08, 0.06, 0.55], [0.26, 0.08, 0.5]], '#8fbf4a')
+          else if (opened) k.eye([0.18, 0.1, 0.5], [0.45, 0.04, 1], [0.11, 0.13], { style: 'bold', iris: '#6a8f2e' })
+          else if (p.sad) k.line([[0.08, 0.1, 0.55], [0.18, 0.05, 0.53], [0.27, 0.05, 0.49]], '#8fbf4a')
+          else k.eye([0.17, 0.08, 0.52], [0.35, 0, 1], [0.105, 0.09], { style: 'glow', iris: '#9ade4e', white: '#f6ffd0', tilt: 12 })
+          k.limb([0.44, 0.0, 0.02], [0.4 + side * 0, -0.3, 0.3], 0.13, 0.05, helmet)
+        })
+        if (p.eat) k.plate([[0, -0.2], [0.1, -0.1], [0.07, -0.02], [0.13, 0.08], [0.07, 0.14], [0, 0.3], [-0.07, 0.14], [-0.13, 0.08], [-0.07, -0.02], [-0.1, -0.1]], 0.05, nettle, { pos: [0, -0.3 - (1 - p.eat) * 0.06, 0.72], rot: [0, 34, 70] })
+        if (trusts) dryWick(k, p)
+        k.wear([0, 0.0, 0.06], 0.52, [64, 0, 0])
+        k.tube([[0, 0.34, 0.36], [0, 0.56, 0.06], [0, 0.44, -0.3]], 0.07, 0.07, cane)
+        k.tube([[0, 0.52, 0.02], [0, 0.78, -0.08], [0.04, 0.94, -0.26], [0.08, 0.9 + wave(p, 0.03), -0.48]], 0.065, 0.045, cane)
+        berries(k, [0.08, 0.86 + wave(p, 0.03), -0.5], 0.95, wave(p, 8))
+        k.both(() => k.plate([[0, 0], [0.12, 0.1], [0.1, 0.28], [0, 0.36], [-0.1, 0.24]], 0.04, leaf, { pos: [0.02, 0.84, -0.12], rot: [-30, 30, -60] }))
+      })
+      if (opened) for (const [x, y, z, size] of [[0.72, 1.34, 0.5, 0.26], [-0.66, 1.36, 0.5, 0.24], [0.92, 0.72, 0.56, 0.24], [-0.88, 0.62, 0.62, 0.22]] as const) pinkBlossom(k, [x, y, z], [-16, x * 40, 0], size)
+      if (p.rest) pinkBlossom(k, [0.72, 1.34, 0.5], [-16, 29, 0], 0.24)
+      if (opened) for (const [row, side, size] of [[1, 0.24, 0.24], [1, -0.3, 0.2], [2, 0.6, 0.24], [2, -0.6, 0.22], [2, 0, 0.2], [3, 0.28, 0.24], [3, -0.32, 0.22], [0, 0.9, 0.22], [4, 0.02, 0.24], [4, 0.6, 0.2], [4, -0.6, 0.22]] as const) {
+        const turn = RIMS[row]! + 0.18
+        pinkBlossom(k, onShell(side, turn, swell * 1.05), [-90 - (turn * 180) / Math.PI, 0, 0], size)
+      }
     })
   },
 }
