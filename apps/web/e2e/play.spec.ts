@@ -168,7 +168,7 @@ test('stays playable when every outside host is down', async ({ page }) => {
   await page.route((url) => url.hostname !== 'localhost', (route) => route.abort())
   await joinWithStarter(page)
   await catchWithMoonCharm(page)
-  await startBattle(page)
+  await startBattle(page, 2)
   await playToTheEnd(page)
 })
 

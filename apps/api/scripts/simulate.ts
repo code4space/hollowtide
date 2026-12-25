@@ -13,7 +13,7 @@ import { creatureStats, powerRating } from '../src/engine/stats.js';
 import type { BattleState, UnitSetup } from '../src/engine/types.js';
 import { attackOnly, sensible, type Policy } from './policies.js';
 
-// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island] [place]
+// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island or mode] [place or level]
 // npm run sim -- [lines|forms|abilities|leanings|synergy|company] [runs] lives in simulate-kits.ts
 const [scope = 'arena', runs = '600', only, place] = process.argv.slice(2);
 const RUNS = Number(runs);
@@ -55,6 +55,7 @@ const strongest = (role: Role, howMany: number) => SPECIES.filter((s) => s.role 
 // Teams as real players grow them
 function growth() {
   for (const mode of ['normal', 'highStakes'] as ArenaMode[]) for (const [level, star, rank] of [[8, 1, 1], [20, 2, 2], [35, 3, 3], [60, 5, 5]] as const) {
+    if ((only && only !== mode) || (place && Number(place) !== level)) continue;
     const cells = POLICIES.flatMap(([name, policy]) => [30, 3].map((howMany) => `${name}${howMany === 3 ? ', best' : ''} ${repeat((seed) => {
       const rng = { rng: seed * 7919 };
       const team = FULL_CREW.map((role) => ({ ...member(pick(rng, strongest(role, howMany)), level, star, rank), star }));

@@ -112,7 +112,7 @@ Three promises, and the game says them out loud:
 | Devoted | 240 | A greeting, another voice, an errand of its own |
 | Soulbound | 400 | A skin, the last scene, the last page of the Almanac, a gold frame |
 
-**Ways to grow it.** Seven acts: pet, feed, play, talk, rest, give a present, practise. Up to three wishes a day, worth three times a plain act. Fights won together (the first five of a day count for more), landing on its home island, its errand, and each scene once.
+**Ways to grow it.** Seven acts: pet, feed, play, talk, rest, give a present, practise. Up to three wishes a day, worth three times a plain act. Fights won together (the first five of a day count for more), landing on its home island, its errand, and each scene once. An errand that asks for a kind of care counts one act a day, so it is done over several days and never in one sitting.
 
 **Tastes.** Every family has a favourite food and present, an act it loves and one it cannot stand. The player finds these out by trying, and they are written down.
 
@@ -211,6 +211,8 @@ The meeting may be as grand as it likes, but it never lies:
 Replaces Extreme mode. The player wagers one team member before the fight. A loss, forfeit included, exiles it. Enemies are stronger and play smarter.
 
 Two rules keep the risk real. Enemies match your **strongest** member's level, and the wager needs at least 80% of your strongest member's power. Without them, a level 90 creature carrying a level 1 wager won 91% of fights by pressing Attack. Pressing only Attack now wins 0 to 7%.
+
+A Familiar that joined through a mission can fight there, but never be the wager. It cannot be drawn again, so losing it would close a story for good.
 
 ## Adventure
 

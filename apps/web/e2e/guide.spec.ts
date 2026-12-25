@@ -17,9 +17,10 @@ const expectTask = (page: Page, task: string | RegExp) => expect(guideOf(page)).
 const expectHint = (page: Page, hint: string) => expect(page.getByTestId('coach-mark')).toHaveAttribute('data-hint', hint)
 
 // Cards come one after another, in this order
+// News waits until the last words have been read
 async function hear(page: Page, ...names: string[]) {
   for (const name of names) {
-    await expect(page.getByTestId('news-card')).toContainText(name)
+    await expect(page.getByTestId('news-card')).toContainText(name, { timeout: 15_000 })
     await page.getByTestId('news-later').click()
   }
 }
@@ -176,6 +177,7 @@ test('the last camp, one goodbye, and then no guide at all', async ({ page }) =>
   await playToTheEnd(page, attackWell)
   await page.getByTestId('result-map').click()
   await travelTo(page, 'sedge')
+  await expect(page.getByTestId('node-sedge')).toHaveAttribute('data-state', 'here')
   await page.reload()
   await travelTo(page, 'osier')
   await page.getByTestId('choice-listen').click()
