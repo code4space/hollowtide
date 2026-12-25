@@ -158,4 +158,110 @@ export const BLOOM: Record<string, Companion> = {
       text: 'I asked if it minds, living so long, with everybody going. It took until spring to answer. Then it moved one root, and under it were a child\'s shoe, a blue cup, a pipe, and a bare patch, swept clean, about as wide as my two hands. So it does not mind. It makes room. I have not decided what to put there. It says that there is no hurry.',
     },
   },
+  trumpetal: {
+    nature: 'affectionate', food: 'nut', gift: 'posy', loves: 'pet', dislikes: 'practise', home: 'drybell',
+    acts: {
+      pet: 'You rub it behind the ear. It plays one long note, which gets lower and lower, until it has sat down.',
+      feed: 'It announces the snack. It announces you, who brought it. By now the gulls know all about the snack.',
+      play: 'You march round the yard. There are only two of you, so each of you has to be several people.',
+      talk: 'You tell it something good, and the whole harbour knows. You tell it something sad, and it plays that very low, for you.',
+      rest: 'It lies down beside you and snores in tune. People stop outside the window, and some of them take off their hats.',
+      gift: 'It plays you out, so that it can play you in again with the present. These things are worth doing properly.',
+      practise: 'It plays the target in, with full honours. After that it does not feel right to hit it.',
+    },
+    refuses: 'It has looked at the scales. Nobody ever danced to a scale. It goes off to find somebody to welcome.',
+    talk: [
+      'It played you in. It plays everybody in. It was very nice, all the same.',
+      'There is an extra bit in your tune now, just before the end. It sounds like somebody putting a kettle on.',
+      'It played you in this morning, when you had only been out for milk. It seemed to have been worried.',
+      'It did not play when you came in. It put its trunk round you, and that was the tune.',
+    ],
+    emote: { name: 'And Now, You', text: 'Blows three notes, sweeps its trunk towards you, and leads the applause.' },
+    idle: { name: 'Bee in the Bell', text: 'Tips its trunk up, lets a bee out, and tells it how sorry it is.' },
+    greeting: { name: 'Played In', text: 'Is at the gate before you are, with its chest full of air and one foot tapping.' },
+    accessory: { name: 'Bandleader\'s Plume', text: 'White, and nearly as long as your arm. It nods on the beat, and also between the beats.' },
+    skin: { name: 'Winter Parade', text: 'Snow white and holly green, with frost on the petals and a shine of brass underneath.' },
+    voice: { name: 'Two Streets Away', text: 'Small and golden, like a band that is just about to come round the corner.' },
+    errand: {
+      title: 'Six Kilns, No Band', need: { visit: 'kiln', target: 1 },
+      text: 'It has found out that there are people on Kiln Atoll who work all night and have never had a parade. Not one. It has not slept since. Take it there.',
+      done: 'It goes down Furnace Row with six apprentices behind it, then nineteen cats, and at the back a very large man, tapping two spoons together as softly as he can. "What is it for?" somebody shouts. It is for Tuesday.',
+    },
+    scenes: [
+      {
+        title: 'Over the Wall', lines: [
+          tell('You are late home, and would sooner that nobody knew. You come in over the wall, with your boots in your hand.'),
+          tell('It is asleep beside the gate. You go past it on your toes. You are nearly at the door.'),
+          tell('It opens its eyes. It is so glad to see you. It takes a very deep breath.'),
+          say('isolde', 'I am seventy. I was asleep. Somebody had better be getting married.'),
+          tell('You get the whole fanfare, in your socks, in the dark, while the windows light up one after another all along the street.'),
+        ],
+      },
+      {
+        title: 'The One Who Was Left Out', lines: [
+          tell('You lie awake. It has played in everybody, from the Warden to the whelks. There is something wrong with that, and you cannot think what.'),
+          tell('In the morning you are at the gate before it is, with a reed whistle and the lid of a saucepan. You have practised. It has not helped.'),
+          tell('It comes round the corner, sees you standing there all ready, and steps to one side at once, to let whoever it is go by.'),
+          tell('There is nobody else. You play it in. You miss most of the notes. It does not know where to put its feet.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Stand up straight before you turn over. Somebody is about to play.',
+      text: 'I came back to that harbour after ten years with no coat, no money, and a name that I was not proud of. I meant to slip through before it got light. Trumpetal was on the pier. It had never seen me in its life. It played me in as if I had won something, and all the windows opened. I have been trying to deserve it ever since.',
+    },
+  },
+  glasshush: {
+    nature: 'sleepy', food: 'mint', gift: 'posy', loves: 'talk', dislikes: 'play', home: 'vane',
+    acts: {
+      pet: 'Your hand leaves a warm patch on the glass. It takes all afternoon to fade, and nobody wipes it off.',
+      feed: 'It has made a start on the snack. So far the snack does not seem to have noticed.',
+      play: 'The game is to see who can keep still the longest. You lose. You lose again. It asks when the game begins.',
+      talk: 'You talk, and the glass mists over. When it clears, the cloud in there is one shade lighter.',
+      rest: 'You sit down and look in. There is a bench in the garden. You have the feeling that you have sat on it.',
+      gift: 'It sets your present down close to the glass, so that it can be seen from the little bench.',
+      practise: 'It advances on the target. You go and have lunch. When you come back, they are really quite close.',
+    },
+    refuses: 'It has pulled in its horns. Nobody plays catch near the globe. Nobody even says "catch".',
+    talk: [
+      'It has noticed you. You will be able to tell by about noon.',
+      'It was on its way over to you all morning. You had thought that it was only standing there.',
+      'You told it something sad. In the evening the frost had drawn one flower, on your side of the glass.',
+      'There is a cup on the little bench in the garden. It was not there before. It looks very like yours.',
+    ],
+    emote: { name: 'Any Moment Now', text: 'Holds perfectly still, until everybody has looked up.' },
+    idle: { name: 'Half an Inch', text: 'Sets out for somewhere, thinks better of the speed, and goes slower.' },
+    greeting: { name: 'Set Out Early', text: 'Is halfway to the door. It started while you were still on the ferry.' },
+    accessory: { name: 'Cork Stopper', text: 'From a very good bottle. It keeps the winter in, or the draught out. Nobody has liked to pull it and see.' },
+    skin: { name: 'Midsummer Globe', text: 'Meadow green and buttercup, with fireflies in the glass where the snow should be.' },
+    voice: { name: 'Snow on a Roof', text: 'So soft that you hear the quiet all round it first.' },
+    errand: {
+      title: 'A Minute of Snow', need: { memory: 'long', target: 4 },
+      text: 'It has been about to snow in there for longer than anybody knows. It would like to see that happen, once, and it will not be hurried. Win 4 battles that reach round 8.',
+      done: 'It comes at dusk, when you have both stopped looking. One flake, and then the whole garden, without a sound, for about a minute. Then it is only about to snow again, and it lets out its breath.',
+    },
+    scenes: [
+      {
+        title: 'Ten Past Four', lines: [
+          tell('It is crossing the road. A cart has stopped to let it by, and there are two more carts behind that one, and a goat.'),
+          say('orla', 'One hour and fifty minutes. I have measured it. Going round takes four. I notice that nobody is going round.'),
+          tell('Somebody sits down on the wall. Somebody else has bread. Two men who have not spoken since the spring are sharing a knife for the cheese.'),
+          tell('At ten past four the road is clear. Nobody moves. After a while one of them asks if it would mind going back.'),
+        ],
+      },
+      {
+        title: 'The First Time It Ran', lines: [
+          tell('Somebody shouts. A cart has come loose at the top of the slope, and you are standing in the way, looking at something else.'),
+          tell('It runs. It has never run, and it is bad at it. Behind the glass the bench goes over, and the tree, and the whole sky comes down.'),
+          tell('There is a crash, and then no sound at all. It is between you and the wheel, with its eyes shut.'),
+          tell('In there it is a blizzard. You put both arms round the glass, and hold it steady, until the last flake has found somewhere to lie.'),
+          tell('It looks at the white garden for a long time, and then at you. It would do that again, it seems to think. But not soon.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Turn over slowly. There is something asleep under this page.',
+      text: 'I met it on the path when I was a girl, in a great hurry to be somewhere. I met it again on my wedding day, a little further up. I took my daughter to see it. Last week I climbed the path with a stick, and at last we were going at the same speed. Glasshush looked round at me. I believe it had been waiting for me to catch up.',
+    },
+  },
 };

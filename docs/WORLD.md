@@ -81,7 +81,7 @@ Large driftkin that stand with their Warden. They cannot be befriended.
 
 ## Roster
 
-Seventy driftkin. Sixty can be met, six to an element: a line of three (A), a line of two (B) and one alone (C). Ten more are never drawn: each is a second path for the middle form of a line of three, and a player has to earn it. Ids are the lower case names.
+Ninety driftkin. The first sixty can be met, six to an element: a line of three (A), a line of two (B) and one alone (C). Sixteen later arrivals can be met too. Eleven are hidden forms, a second path that a player has to earn. Three come only with a mission. Ids are the lower case names.
 
 The full page of every creature (story, home, temper, secrets) is in `src/content/lore`, one file per element.
 
@@ -162,3 +162,20 @@ The full page of every creature (story, home, temper, secrets) is in `src/conten
 | Nudibastion | Nudibrute | Venom, Stone | Tanker | 6 | Sea slug with boxing fists and a coral castle on its back, flags flying |
 | Lullamoth | Dolemoth | Gloom, Lumen | Support | 6 | Plump moth in a nightcap, closed eyes drawn on its wings, a quilt of stars |
 | Wreckluse | Lampincer | Gloom, Tide | Combat | 6 | Red hermit crab in half a shipwreck, an anchor for a claw, a false light at the mast |
+| Nyamelody | Nyaminyut | Gale, Lumen | Support | 5 | Music box with a lid of petals and a singing tongue. Sweet food leads here, bitter food to Nyumbra |
+
+### Later arrivals
+
+| Family | Elements | Role | Tier | Look |
+|---|---|---|---|---|
+| Cupidkodok (mission) | Tide, Lumen | Support | 7 | Glass frog with its heart in plain view, lily leaf wings, a reed bow with drops for arrows. Delivers what people could not say |
+| TBoy, Buoyant (mission) | Tide, Spark | Combat | 3, 5 | Harbour buoy marked T BUOY that lost its U. Tips over, comes back up, salutes every ship |
+| Snuffox, Vixtinguish | Ember, Gloom | Combat | 3, 5 | Dark fox with a brass candle snuffer on its tail, later three. Puts out lights and keeps the smoke |
+| Trumpetal, Elephanfare | Bloom, Spark | Support | 3, 5 | Elephant calf with a trumpet flower for a trunk, later a whole brass section. Plays everybody in |
+| Glasshush | Bloom, Frost | Tanker | 6 | Snail with a snow globe for a shell and a garden in it, always about to snow |
+| Nyaminyut, Nyumbra | Gale, Gloom | Tanker | 3, 5 | Soft drawstring pouch that eats echoes and swallowed the last sound of the sea, later a dark bag with stars in its throat |
+| Parasquall, Krakenopy | Gale, Venom | Combat | 3, 5 | Umbrella squid that looks into every bag, later the size of a bandstand with a lantern under its ribs |
+| Tumbleslate | Stone, Gale | Combat | 5 | Pangolin in roof slates. Rolls down the hill, walks up again |
+| Fizzard, Finalizard | Spark, Ember | Combat | 2, 4 | Lizard with a firework for a tail, later a fan of rockets. Saves the best for last |
+| Floeling, Floemperor | Frost, Tide | Tanker | 3, 5 | Penguin chick that pushes its own piece of ice, later a tall host in a cloak of icicles |
+| Threadle, Loominous | Venom, Lumen | Support | 1, 3 | Tiny spider that weaves light, later a loom with the dawn half finished |

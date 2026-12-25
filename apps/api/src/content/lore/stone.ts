@@ -155,4 +155,26 @@ export const STONE: Record<string, Lore> = {
     ],
     note: { by: 'orla', text: 'I asked for the count to four places. It said "yes". I have written down "yes".' },
   },
+  tumbleslate: {
+    epithet: 'Look Out Below',
+    size: '1.2 m, 85 kg',
+    diet: 'Ants, moss, grass from the way down',
+    habitat: 'The top of any hill, briefly. On the Vane Stacks it has the path below the Windbreak, and on Drybell the slope under the tower, once the hares are out of the way.',
+    rumour: 'The school roof on the Vane Stacks has lost some slates. They were last seen on the hill path, going past.',
+    origin: 'In a gale one autumn the school roof on the Vane Stacks lost a corner. The slates did not fall. They went off down the path in a ring, clattering, with a whoop, through a flower bed. At the bottom they unrolled, shook off the marigolds, and looked back up at the hill. It was still there.',
+    nature: 'It has one idea, and the idea is excellent. It rolls down the hill. Then it walks up again, which takes all morning, and says hello to everyone it nearly hit. People suppose that this is the dull half. It is the part where you look forward to it.',
+    gift: 'The first bump is nothing much. Do not let that comfort you. Round it comes again, faster, and then again, with more hill in it every time. What you have to do is stop it. Then it is only a surprised animal in a heap, and must start from the top.',
+    growth: 'It has never thought of a better shape. It did try rolling up a hill once, and that was a useful day. It has heard that one of the islands has a longer slope, and would like somebody to be more exact.',
+    secrets: [
+      {
+        hint: 'One of its slates has writing on it.',
+        text: 'That one is from the schoolroom and not from the roof. There is a sum on it in chalk, in a child\'s hand, and it folds it under when it rolls so that nothing is rubbed out. Orla has seen it. The answer is wrong. She was six. She has asked it to keep that one folded under.',
+      },
+      {
+        hint: 'It stopped once, on purpose.',
+        text: 'It was on its way down, and going beautifully, when it passed an old Cairnox stuck on the slope with a full cart. It stopped. That costs it more than you would think. It put its shoulder to the wheel and pushed until dark. When people ask about the best run it ever had, it tells them about that one.',
+      },
+    ],
+    note: { by: 'juno', text: 'It knocked over my tripod. It walked all the way back up to apologise. Then it knocked over my tripod.' },
+  },
 };

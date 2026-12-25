@@ -159,4 +159,58 @@ export const FROST: Record<string, Companion> = {
       text: 'I kept a list of everything that it ever did for me. It is a short list, because it never did anything. It happened to be lying across the door on the night of the storm. It happened to be on the path on the morning I was lost. In thirty years I have not once caught it being kind, and it has not once been anywhere else.',
     },
   },
+  floeling: {
+    nature: 'protective', food: 'mint', gift: 'pebble', loves: 'rest', dislikes: 'play', home: 'stillwater',
+    acts: {
+      pet: 'It allows this, with its chest out. You have both feet on the ice, so for the moment you are family.',
+      feed: 'It counts the passengers, finds that there are two of you, and cuts the snack exactly in half.',
+      play: 'You may slide, once, sitting down, and holding on to it. That was quite wild enough for one day.',
+      talk: 'It asks if you are cold. You say no. It asks again a bit later, in case you were being polite.',
+      rest: 'You lie side by side on the ice and look up. It points out which of the stars can be relied on.',
+      gift: 'It puts your present in the middle of the ice, where the best guests stand, and walks round it all evening.',
+      practise: 'It plants its feet. The target runs into it, slides all the way back, and is told to walk next time.',
+    },
+    refuses: 'There is no running on the ice. It once knew somebody who ran, and now he is a story.',
+    talk: [
+      'It stands in front of its ice and looks at your boots. It has not said no. It is only looking at your boots.',
+      'You may put one foot on. It has scratched a little line, to show how far.',
+      'It asked you to mind the ice for a minute. It was gone for nearly two, and it never once looked back.',
+      'It has always said "my ice". Today there was a guest, and it said "ours", and looked straight ahead.',
+    ],
+    emote: { name: 'Both Feet, Please', text: 'Moves up, sweeps a space, and holds out a flipper.' },
+    idle: { name: 'Checking the Edges', text: 'Walks all the way round the ice, and pats the corner that worries it.' },
+    greeting: { name: 'Kept Your Place', text: 'Stands next to an empty bit of ice, and glares at a gull that had ideas.' },
+    accessory: { name: 'Bobble Hat', text: 'Blue and white wool. You may pat the bobble, if you are on the ice, and have asked.' },
+    skin: { name: 'Warm Current', text: 'Coral and turquoise with a soft gold front, like water that has come up from the south.' },
+    voice: { name: 'Lake at Night', text: 'A low knock, and a long note after it, from somewhere under the ice.' },
+    errand: {
+      title: 'One Piece of Road', need: { visit: 'vane', target: 1 },
+      text: 'It has heard that there are travellers at the Frost Shelf, all packed, and no ice for them to walk on. It has some ice. Take it to the Vane Stacks, so that it can offer.',
+      done: 'It pushes its ice up against the shelf, and stands back. The road is one step long now. The smallest traveller walks out to the end of it, bows, comes back, and says that it is the best step they have ever had.',
+    },
+    scenes: [
+      {
+        title: 'The Competition', lines: [
+          tell('It is on the quay with its ice, letting people on, one at a time. Perrin has come over to have a look at the competition.'),
+          say('perrin', 'No charge? None at all? You will ruin us both.'),
+          tell('It walks round Perrin. It looks at the boots, and thinks. Then it sweeps a space at the front, where the view is.'),
+          tell('It pushes Perrin to the end of the quay and back. Perrin has carried everybody on these islands, and is not sure where to look.'),
+          tell('Afterwards there is a coin on the ice. It gives it back. In the morning the coin is there again.'),
+        ],
+      },
+      {
+        title: 'Room for One', lines: [
+          tell('It is the first warm night, and there is a crack in the ice, right across. It has seen it. It does not say anything.'),
+          tell('There is room for one now. It does the sum again, and then it steps off, and holds the edge steady, and looks at you.'),
+          tell('You do not get on. You sit down next to it on the wet stones, and the ice goes off by itself, turning a little, getting small.'),
+          tell('It looks at your boots, as it does. Then it moves over, until it is sitting on half of your coat.'),
+          tell('In the morning there is frost all round you, in a neat white ring. It is just big enough for two.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Somebody has swept a space for you on this page.',
+      text: 'I laughed at it for minding one piece of ice, with all that sand to stand on. Then I had a winter with nowhere to go. I stood about in the dark, and did not ask, because I have never been able to. Floeling looked at my boots, and moved up. I have had several houses since then. I have not been so properly let into any of them.',
+    },
+  },
 };

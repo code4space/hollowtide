@@ -158,4 +158,56 @@ export const VENOM: Record<string, Companion> = {
       text: 'Everything falls down in the end. Rain does, and keys, and people. I used to think that this was the sad part. Then one night I went through the boardwalk, in the dark, a long way from anybody, and landed on something warm. It said that it was sorry to be in the way. I have not been afraid of falling since.',
     },
   },
+  threadle: {
+    nature: 'shy', food: 'plum', gift: 'ribbon', loves: 'rest', dislikes: 'practise', home: 'lanternmire',
+    acts: {
+      pet: 'You hold out one finger and look at the wall. After a while somebody takes hold of it, and shakes it once.',
+      feed: 'It takes the crumb that you dropped. You drop another. You are both pretending that you are clumsy.',
+      play: 'It makes you a gate out of string, and a boat. Then it makes a small bright house, looks at you, and undoes it.',
+      talk: 'It will only answer if you are looking at something else. You have grown very fond of that window.',
+      rest: 'You fall asleep by the stove. When you wake up there is something over your knees, and it glows.',
+      gift: 'It takes hold of one loose end, and pulls, until there is no present, only a lot of lovely thread.',
+      practise: 'It throws one thread at the target, and says sorry. The target cannot get up, and does not seem to want to.',
+    },
+    refuses: 'It is in the corner, under something that shines. It hopes you will think that the corner is empty.',
+    talk: [
+      'You said good evening to an empty corner. The corner began to glow, and then tried to look as if it had not.',
+      'It let a thread down as far as your ear, and said something. You had to guess what. You guessed right.',
+      'It has started to work where you can see it. You have started not to say anything about that.',
+      'It came out into the middle of the floor, in broad daylight, and asked if you would hold the other end.',
+    ],
+    emote: { name: 'Nothing to See', text: 'Pulls something bright over its head, and is now much easier to find.' },
+    idle: { name: 'Dropped Stitch', text: 'Stops, counts back, finds the place, and goes on as if nobody had seen.' },
+    greeting: { name: 'By a Thread', text: 'Winds itself in along a thread that it had tied to you this morning.' },
+    accessory: { name: 'Thimble Helmet', text: 'Silver, with one dent. It is for protection against people who mean well.' },
+    skin: { name: 'Dawn Silk', text: 'Rose and apricot, with legs like fine gold wire, and a web the colour of six o\'clock.' },
+    voice: { name: 'Fine Stitches', text: 'Tiny, quick and even, with a small knot at the end.' },
+    errand: {
+      title: 'Three Threads Short', need: { care: 'gift', target: 3 },
+      text: 'It is making something, and it is three threads short. It would never ask. It has only hung up three empty pegs where you cannot help seeing them. Give it 3 presents.',
+      done: 'It is a scarf. All three of your presents are in it, if you know where to look. It is round your neck before you can say anything, and the corner by the stove is trying very hard to look empty.',
+    },
+    scenes: [
+      {
+        title: 'The Hole in the Pocket', lines: [
+          tell('Perrin has had a hole in the left pocket for as long as anybody can remember. This morning there is no hole, and the pocket glows.'),
+          say('perrin', 'I liked that hole. Everything I ever lost was in the lining. I knew where I was with it.'),
+          tell('Under the bench somebody hears this, and goes pale. So does the bench, which was being lit from below.'),
+          tell('Next morning the hole is back, in the same place, and just as big. All round the edge there is a fine gold stitch, so that it will never get any worse.'),
+        ],
+      },
+      {
+        title: 'All the Way to the End', lines: [
+          tell('It has finished something large. It has worked on it for months, behind a cloth, and you have been careful not to ask.'),
+          tell('It takes the cloth down. It is the whole year. There is the day on the ferry, and the rain, and the pie, and you, over and over, in gold.'),
+          tell('It stays exactly where it is, with all its knees shaking. It looks straight at you, and it waits.'),
+          tell('So you say it. You say it very quietly. It shuts its eyes, and stays where it is until you have got to the end.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Tilt this page towards the window. There is a thread in it.',
+      text: 'For years I thought that it did not care to be thanked. That is not it. A thank you is heavy, and somebody has to put it down gently. So I learned to go round. I would tell the stove that this was a lovely bit of work. I would mention it to the cat. And over in the corner Threadle would get a little brighter, and lose count.',
+    },
+  },
 };

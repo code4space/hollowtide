@@ -157,4 +157,57 @@ export const STONE: Record<string, Companion> = {
       text: 'I asked it the big question when I was young. It looked at me, and went on looking, and I lost patience, and went away and had a life. Last week I climbed up again to tell it not to trouble, since it did not matter to me any more. It nodded. It said that this was the answer, and that it had been hoping I would get there without help.',
     },
   },
+  tumbleslate: {
+    nature: 'playful', food: 'nut', gift: 'pebble', loves: 'play', dislikes: 'rest', home: 'vane',
+    acts: {
+      pet: 'You go with the slates, from the top down. Somebody once went against them, and now wears a glove.',
+      feed: 'It eats on the way up. The way down is no place for a snack, as you have both found out.',
+      play: 'Down it goes, with a whoop. You clap. It is already walking back up, so that you can clap again.',
+      talk: 'It tells you about the hill. You know the hill. You were there. It seems that you missed the best bits.',
+      rest: 'It lies down on a slope, so it lies down for about a second. You find it at the bottom, quite refreshed.',
+      gift: 'It takes your present up the hill with it. Something as good as this ought to have a turn.',
+      practise: 'The first hit is nothing much. By the fifth, people have begun to move the furniture.',
+    },
+    refuses: 'Stop? Now? It has only just got going. It comes past again, to show you what it means.',
+    talk: [
+      'It went by. It said something, but it was upside down at the time.',
+      'It went by twice. Both times it was looking at you.',
+      'It asked you to wait at the bottom. It goes better, it says, when there is somebody at the bottom.',
+      'It was going beautifully, and it stopped, because you had. It has never told anyone what that costs.',
+    ],
+    emote: { name: 'Whole Wheel', text: 'Goes once round you like a hoop, falls open, and waits to be told.' },
+    idle: { name: 'Eyeing the Slope', text: 'Puts a pebble down to see which way it rolls, and looks hopeful.' },
+    greeting: { name: 'Cannot Stop', text: 'Comes at you very fast, says so, goes past, and walks back.' },
+    accessory: { name: 'Chimney Pot', text: 'Red clay, a little chipped. It came off the same roof, and is still getting over it.' },
+    skin: { name: 'Wet Slate', text: 'Blue black and shining, with a line of green moss, like a roof after the rain.' },
+    voice: { name: 'Loose Tiles', text: 'A dry rattle that runs right along the roof and ends in a laugh.' },
+    errand: {
+      title: 'Room for Two', need: { care: 'play', target: 5 },
+      text: 'It has been down every hill there is, and always by itself. It wonders what that would be like with two. Play with it 5 times, and wear something old.',
+      done: 'The fifth time, you go too. It is dreadful. There is sky, there is grass, there is a gate that nobody had mentioned. You lie at the bottom with a marigold in one ear. Once more, says somebody. It was you.',
+    },
+    scenes: [
+      {
+        title: 'Very Good Sign', lines: [
+          tell('At the bottom of the hill there is a flower bed. There was one on Monday, at least. There has been one several times since.'),
+          say('moth', 'I put up a sign that says STOP. It told me that it is a very good sign. It read it on the way past.'),
+          tell('Next day it comes down with a sack on its back. It is being careful. It only goes through the fence.'),
+          tell('There are bulbs in the sack. It plants every one of them, in two neat halves, with a gap in the middle just as wide as itself.'),
+        ],
+      },
+      {
+        title: 'The Hard Half', lines: [
+          tell('You have had a bad fall, of the kind that does not show. You are at the bottom, and you cannot see the point of the hill.'),
+          tell('It sits down next to you. It does not roll anywhere all day. You can hear what that costs it, like a clock that has been asked to wait.'),
+          tell('Towards evening it gets up, takes one step, and looks round. You get up as well. It takes another.'),
+          tell('This part it knows. It has done it ten thousand times, and never once mentioned to anybody that it is the hard half.'),
+          tell('It is dark when you reach the top. It looks down the hill, and then at you. Only if you feel like it, it seems to say.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'This page has rolled all the way to the back of the book.',
+      text: 'I used to stand and watch it go down, and shout. Everybody does. Now that my knees are bad I have begun to watch the other part. There is no whoop, and nobody is looking. There is only Tumbleslate, on the path, with its head down, humming. I asked what there was to hum about. It was sorry for me, I think. "Hill," it said.',
+    },
+  },
 };

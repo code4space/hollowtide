@@ -155,4 +155,48 @@ export const SPARK: Record<string, Lore> = {
     ],
     note: { by: 'perrin', text: 'I asked it to hold my rope for a minute. That was in spring. My fault entirely.' },
   },
+  fizzard: {
+    epithet: 'Stand Back. No, Further',
+    size: '0.5 m, 3 kg',
+    diet: 'Peppercorns, dry biscuits, never soup',
+    habitat: 'The shelf at the back of the Pattern Shed on Kiln Atoll, as far as possible from the stove. It has been put there four times. It likes the stove.',
+    rumour: 'In the Pattern Shed on Kiln Atoll there is a firework that nobody ordered. It has asked twice what time it starts.',
+    origin: 'There was a box of fireworks left over from a feast, and one of them was a lizard. It had crept in for the warmth, and it came out with a rocket for a tail, still in its paper, with the fuse in the wrong place. "Stand back," said somebody, and everybody did. That was in spring.',
+    nature: 'It is about to go off. It crouches, it shuts its eyes, and the whole yard goes quiet. Then it tells you that this was only the rehearsal. It is proud of its paper. Rain it takes personally.',
+    gift: 'It lets you know about the big one a whole round in advance, and then everybody has to wait. That is the clever part. The other side spends the time ducking, or laughing, and neither is any use. Then it is noon in the yard. It comes down smoking and asks if you saw.',
+    growth: 'One rocket is hard on an artist. What if it is not the right evening? What it needs is a dark sky, somebody to show it to, and rather more nerve. Then it looks round to check on its tail, and there is a whole fan of them.',
+    secrets: [
+      {
+        hint: 'There is something written on the paper.',
+        text: 'It is in pencil, along the edge, under the stars: "For a good day. Do not waste." It cannot read, so it asks people what it says. They all tell it the same thing, and then they all have to go and see to the stove. It has known it by heart for months. It likes how they say it.',
+      },
+      {
+        hint: 'A little one did go off, once.',
+        text: 'It was the first night after the water stopped, when nobody on the atoll would go to bed, or say why. Something small and green went up as high as the chimneys, said pop, and came down in the Potters\' Cistern. They clapped for much longer than it deserved. It has always claimed that it tripped.',
+      },
+    ],
+    note: { by: 'tobin', text: 'I moved it away from the stove. I moved the stove away from it. It has followed the stove.' },
+  },
+  finalizard: {
+    epithet: 'And Now, the Last One',
+    size: '1.4 m, 26 kg',
+    diet: 'Pepper, smoked eel, oohs, and later aahs',
+    habitat: 'The end of the Slag Jetty on Kiln Atoll, where there is plenty of sky and water on three sides. The apprentices picked the spot. They were quite firm.',
+    rumour: 'If somebody on the Slag Jetty tells you that it is over, stay in your seat. It is never over.',
+    origin: 'It asked for silence, and got it. It sent up a red one, a gold one, and one that whistled and changed its mind. People clapped and began to fold their chairs. It waited until the first of them had reached the gate. Then it did the big one, and you could see every face on the jetty, looking up.',
+    nature: 'It is a perfectionist. It knows every rocket by name. Before a show it walks up and down, moving people half a step to the left. It always promises that the next one is the last, and this has not been true yet.',
+    gift: 'It lights the fuse, turns its back on you, and lets you worry. A round goes by. Then everything that it has been saving since the start goes up together. The end is always the best part, chiefly because it makes sure that there is not much after it.',
+    growth: 'When it was small it had one firework, and was frightened of being without it. It has let off hundreds since. There are always more, as long as you are not mean with them. After the finale, it says, you bow, and you stack the chairs.',
+    secrets: [
+      {
+        hint: 'Count them before the show, and after.',
+        text: 'There are nine rockets in the fan, and it only ever sends up eight. The ninth is damp, it will tell you. It is not damp. It is wrapped in old paper with some pencil on it, and it is still being kept for a good day. There have been several very good days. It has had to think hard.',
+      },
+      {
+        hint: 'It always puts out one chair too many.',
+        text: 'The chair is for a scorched hare who watches from the far end of the jetty, a long way from everybody, in case. For every show the Finalizard puts it one step nearer to the rest. Then it wets a claw, holds it up, and nods towards the hare. The wind is fine tonight. There are six steps left.',
+      },
+    ],
+    note: { by: 'moth', text: 'It said the next one was the last. That was nine last ones ago. I am not going home.' },
+  },
 };

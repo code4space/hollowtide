@@ -158,4 +158,56 @@ export const SPARK: Record<string, Companion> = {
       text: 'There were twelve notes, one for each figure. They say how tall, and how heavy, and what it is made of. At the bottom there is a space for anything else that the customer ought to know. On eleven of them it is empty. On the twelfth the mason has written: this one says good night to me. I have not told the office. Please say it back.',
     },
   },
+  fizzard: {
+    nature: 'playful', food: 'nut', gift: 'whistle', loves: 'practise', dislikes: 'gift', home: 'kiln',
+    acts: {
+      pet: 'You stroke it along the paper, in the direction of the stars. It ticks. You do it more slowly.',
+      feed: 'It eats, turns red, holds its breath, and lets out one very small spark. Everybody claps.',
+      play: 'It counts down from ten, and you run. That is the game. It has got to three. It always gets to three.',
+      talk: 'It asks what you thought of the show. There has not been a show. You say that you enjoyed the waiting.',
+      rest: 'It lies down, a sensible distance from the stove. It looks at the stove. It is a slightly less sensible distance now.',
+      gift: 'It asks you to open it, and not to tear the paper. It watches the whole thing from behind a chair.',
+      practise: 'Crouch, shut the eyes, breathe in, and wait. It does this forty times. The waiting is coming on beautifully.',
+    },
+    refuses: 'It looks at the wrapping, and at its own, and at your hands. It would sooner that nothing was opened.',
+    talk: [
+      'It asked you to stand back. You did. It asked you to stand back a little more.',
+      'It says that it will be tonight. It said so yesterday as well. You have started to bring a chair.',
+      'It is not sure that it will be any good. It has never told anybody that. It told your sleeve.',
+      'It knows now what it has been saving it for. It will not say. It keeps looking at you, and smoothing its paper.',
+    ],
+    emote: { name: 'Big Finish, Soon', text: 'Crouches, counts, jumps, and bows for something that is still to come.' },
+    idle: { name: 'Where Is the Fuse', text: 'Goes round after its own fuse, finds it, and wishes that it had not.' },
+    greeting: { name: 'It Has Started', text: 'Sees you, gives off three sparks, and says that those were not it.' },
+    accessory: { name: 'Safety Bucket', text: 'Red tin, worn upside down. It was full of sand until somebody saw what a good hat it was.' },
+    skin: { name: 'Grand Finale', text: 'Gold and peacock green, with sparks that hang in the air for a moment to be admired.' },
+    voice: { name: 'Whistle, No Bang', text: 'It goes up, and up, and up, and then it says excuse me.' },
+    errand: {
+      title: 'Seats at the Back', need: { memory: 'knockouts', target: 10 },
+      text: 'It wants the last row to be able to see, and for that, everybody in front has to be lying down. Knock out 10 foes, and it will show you something.',
+      done: 'You are given the chair. The lamps are turned down. It crouches, it counts, and one green spark goes up, quite slowly, and comes down on your knee. It asks if that was too much.',
+    },
+    scenes: [
+      {
+        title: 'To Begin at Nine', lines: [
+          tell('It has put up a notice, so half the atoll has come, with cushions. It is to begin at nine.'),
+          tell('At nine it crouches. At ten it is still crouching, and somebody passes round a pie. By eleven people are telling stories.'),
+          say('tobin', 'I have not sat next to my neighbour for six years. Tell it to take its time.'),
+          tell('At midnight it opens one eye, and says that perhaps it is not tonight. What a pity, says everybody. They will have to come again tomorrow.'),
+        ],
+      },
+      {
+        title: 'The Burnt Soup', lines: [
+          tell('It is no day in particular. It has rained, and you burnt the soup, and the two of you are laughing about the soup.'),
+          tell('It stops. It looks at you, and at the pot, and out at the dark. It looks like somebody who has just remembered a name.'),
+          tell('It does not ask you to stand back. It takes you by the sleeve, out on to the step, and shuts its eyes.'),
+          tell('It is gold. It goes up and up, and it lights the yard, and the gate, and your face. It is not looking at the sky.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Please do not bring a candle too close to this page.',
+      text: 'I had a cupboard of good things that I was keeping for best: a cloth, six glasses, a bottle. Best never came, and the moths got the cloth. I told Fizzard about it, and it went quite pale. That night it let off something small and pink in my kitchen, on a Wednesday, for no reason. We drank the bottle, out of the good glasses.',
+    },
+  },
 };
