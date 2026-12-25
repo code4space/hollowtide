@@ -21,9 +21,9 @@ export const GALE_KITS = {
   },
   bellowhale: {
     knack: skill('drawIn', 'Draw In', 'Foes must target you until your next turn. Raise a barrier and take 12 Momentum from them', ['self', 'guard', 1], 'gale',
-      { kind: 'taunt' }, { kind: 'barrier', scale: 1.6, to: 'self' }, { kind: 'sap', amount: 12 }),
-    signature: skill('deepBreath', 'Deep Breath', 'Restore 16% HP. Your next hit deals double damage', ['self', 'support', 4], 'tide',
-      { kind: 'heal', share: 0.16, to: 'self' }, { kind: 'ready', power: 1 }),
+      { kind: 'taunt' }, { kind: 'barrier', scale: 1.5, to: 'self' }, { kind: 'sap', amount: 12 }),
+    signature: skill('deepBreath', 'Deep Breath', 'Restore 13% HP. Your next hit deals double damage', ['self', 'support', 4], 'tide',
+      { kind: 'heal', share: 0.13, to: 'self' }, { kind: 'ready', power: 1 }),
   },
   nyaminyut: {
     knack: forAnyone(skill('nyam', 'Nyam', 'Swallow one effect from anyone on the field: the bad first from friends, the good first from foes. Raise a barrier', ['ally', 'support', 1], 'gloom',

@@ -59,7 +59,7 @@ describe('Never Stays Down', () => {
     expect(only(events, 'tick')).toHaveLength(1);
     expect(only(events, 'tip')).toMatchObject([{ unit: 'a1', up: false }]);
     expect(after.order[after.turn]).toBe('b0');
-    // Upright first, so the next tick does not finish it
+    // Upright first, then the tick
     const next = until(after, 'a1');
     expect(only(next.events, 'tip')).toMatchObject([{ up: true }]);
     expect(unit(next.state, 'a1').hp).toBeGreaterThan(1);
@@ -70,7 +70,7 @@ describe('Never Stays Down', () => {
     expect(state.winner).toBeNull();
   });
   it('keeps a duel open, and stays a secret until it happens', () => {
-    // Anyone with its kit, the view needs a known family
+    // The view needs a known family
     const { state } = createBattle({ seed: 4, teams: [[duelSetup(speciesNamed('Slagbuck'))], [{ ...duelSetup(speciesNamed('Brinepup')), kit: 'tboy' }]], ai: [null, null], roundLimit: DUEL_ROUNDS });
     const mine = until(state, 'a0').state;
     Object.assign(unit(mine, 'b0'), { hp: 1, barrier: 0, anchored: false });

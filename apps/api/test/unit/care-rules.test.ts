@@ -11,7 +11,7 @@ const lostBy = (events: BattleEvent[], id: string) => hitsOn(events, id).reduce(
 describe('a Heartstring', () => {
   const tie = effectOf('cupidkodok', 0, 'tie');
   const share = effectOf('cupidkodok', 0, 'heal').share;
-  // The archer ties a1 to a2, the weaker of the others
+  // Ties a1 to a2, the weaker one
   const tied = (prepare: (state: BattleState) => void = () => {}) => {
     const state = battle([fighter('Cupidkodok', { spd: 900 }), dummy(500), dummy(400), dummy(300)], [dummy(1)]);
     hurt(state, 'a1', 'a2');

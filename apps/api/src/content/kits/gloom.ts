@@ -2,8 +2,8 @@ import { grows, skill, type Kit } from '../effects.js';
 
 export const GLOOM_KITS = {
   mopewing: {
-    knack: skill('dirge', 'Dirge', 'A 110% hit. The target cannot use skills on its next turn', ['enemy', 'ranged', 2], 'gloom',
-      { kind: 'hit', power: 1.1 }, { kind: 'condition', id: 'muffled', turns: 1, to: 'target' }),
+    knack: skill('dirge', 'Dirge', 'A 125% hit. The target cannot use skills on its next turn', ['enemy', 'ranged', 2], 'gloom',
+      { kind: 'hit', power: 1.25 }, { kind: 'condition', id: 'muffled', turns: 1, to: 'target' }),
     signature: grows(skill('requiem', 'Requiem', 'Lower the attack of every foe by 12% for 2 turns', ['foes', 'area', 4], 'gloom',
       { kind: 'condition', id: 'atkDown', turns: 2, to: 'foes', amount: 0.12 }), 'Also hits them for 20%', { kind: 'hit', power: 0.2, to: 'foes' }),
   },
@@ -20,9 +20,9 @@ export const GLOOM_KITS = {
       { kind: 'hit', power: 1.5, drain: 0.55 }), 'Also takes over one helpful effect', { kind: 'steal', what: 'boon' }),
   },
   hollowulf: {
-    knack: skill('packCall', 'Pack Call', 'A 110% hit, and every teammate strikes the same target for 60%, or 120% if it is Marked', ['enemy', 'melee', 2], 'bloom',
-      { kind: 'hit', power: 1.1 }, { kind: 'assist', power: 0.6, ifMarked: 1.2 }),
-    signature: skill('hollowHowl', 'Hollow Howl', 'A 160% hit, 60% harder on a target below half HP', ['enemy', 'ranged', 3], 'gloom',
-      { kind: 'hit', power: 1.6, bonus: { when: 'wounded', by: 0.6 } }),
+    knack: skill('packCall', 'Pack Call', 'A 130% hit, and every teammate strikes the same target for 60%, or 120% if it is Marked', ['enemy', 'melee', 2], 'bloom',
+      { kind: 'hit', power: 1.3 }, { kind: 'assist', power: 0.6, ifMarked: 1.2 }),
+    signature: skill('hollowHowl', 'Hollow Howl', 'A 200% hit, 60% harder on a target below half HP', ['enemy', 'ranged', 3], 'gloom',
+      { kind: 'hit', power: 2, bonus: { when: 'wounded', by: 0.6 } }),
   },
 } satisfies Record<string, Kit>;

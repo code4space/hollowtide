@@ -17,8 +17,8 @@ export const BLOOM_KITS = {
   sporrow: {
     knack: skill('sporeCloud', 'Spore Cloud', 'A 140% hit that poisons. If the target is poisoned already, the poison spreads to all', ['enemy', 'ranged', 2], 'bloom',
       { kind: 'spread', status: 'poison', from: 'target' }, { kind: 'hit', power: 1.4 }, { kind: 'status', status: 'poison', chance: 1, to: 'target' }),
-    signature: grows(skill('sporeDive', 'Spore Dive', 'A 205% hit, 45% harder for each poisoned foe', ['enemy', 'melee', 3], 'bloom',
-      { kind: 'hit', power: 2.05, perFoe: { status: 'poison', by: 0.45 } }),
+    signature: grows(skill('sporeDive', 'Spore Dive', 'A 215% hit, 45% harder for each poisoned foe', ['enemy', 'melee', 3], 'bloom',
+      { kind: 'hit', power: 2.15, perFoe: { status: 'poison', by: 0.45 } }),
     'Restores 8% HP for each poisoned foe', { kind: 'heal', share: 0, to: 'self', perFoe: { status: 'poison', by: 0.08 } }),
   },
   mangrave: {

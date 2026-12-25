@@ -5,7 +5,7 @@ export type Receiver = 'target' | 'self' | 'team' | 'foes' | 'others' | 'next' |
 export interface PerFoe { status: StatusKind; by: number }
 export interface HitEffect {
   kind: 'hit'; power: number; to?: 'foes'; hits?: number; critBonus?: number; guardDamage?: number; ignoreDefence?: number; piercing?: boolean;
-  // Risen is a user that has tipped over and come back
+  // Risen means it tipped over before
   bonus?: { when: StatusKind | 'wounded' | 'drawn' | 'risen'; by: number }; perFoe?: PerFoe;
   // For each effect it has swallowed
   perHeld?: number;
@@ -46,7 +46,7 @@ export type SkillEffect =
   | { kind: 'swallow' } | { kind: 'release' }
   // Raises a barrier and hands all of it over
   | { kind: 'give'; scale: number; share: number; to: 'target' | 'team' }
-  // Scale is what the glass can take, in shares of its bearer's HP
+  // Scale is a share of max HP
   | { kind: 'glass'; share: number; scale: number; turns: number }
   | { kind: 'roll'; by: number; upTo: number }
   | { kind: 'storm'; power: number }
@@ -59,7 +59,7 @@ export type SkillEffect =
   | { kind: 'refresh'; turns: number; to: Receiver }
   | { kind: 'hurry'; to: 'target' | 'self' | 'next' | 'team' }
   | { kind: 'delay' }
-  // With keeps, a weather that is up stays longer instead
+  // Keeps only extends weather already up
   | { kind: 'weather'; id: WeatherId | null; keeps?: number }
   | { kind: 'taunt' } | { kind: 'lure' } | { kind: 'hide' } | { kind: 'cover' };
 export type EffectKind = SkillEffect['kind'];

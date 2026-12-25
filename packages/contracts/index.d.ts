@@ -233,7 +233,7 @@ export type BattleEvent =
   | { t: 'miss'; unit: string }
   // Via is what passed it on
   | { t: 'heal'; unit: string; amount: number; hp: number; by?: string; via?: 'heartstring' | 'threads' }
-  // Part of a hit on unit that never landed. Left is what the glass still takes, or what the threads hold
+  // Left is what remains, or is held
   | { t: 'caught'; unit: string; by: string; how: 'glass' | 'threads'; amount: number; left: number }
   // Tips over instead of fainting, and comes back up
   | { t: 'tip'; unit: string; up: boolean; hp: number }

@@ -67,7 +67,7 @@ export const TRAITS: Record<KitId, TraitDef> = {
   mopewing: trait('Mourner', 'When a teammate falls, the others hit 15% harder for 2 turns', { mourners: 0.15 }),
   lullamoth: trait('Sandman', 'Sleeping foes do not wake from the first hit', { deepSleep: true }),
   lurelet: trait('Ambush', 'Hits 25% harder against anyone who already acted this round', { dealsMore: { when: 'acted', by: 0.25 } }),
-  hollowulf: trait('Lone Winter', 'Hits 30% harder against anyone already hit this round. 25% more attack for each fallen teammate', { dealsMore: { when: 'struck', by: 0.3 }, mourning: 0.25 }),
+  hollowulf: trait('Lone Winter', 'Hits 35% harder against anyone already hit this round. 25% more attack for each fallen teammate', { dealsMore: { when: 'struck', by: 0.35 }, mourning: 0.25 }),
 
   lampinch: trait('Steady Light', 'Marked foes deal 25% less damage', { dampens: { foes: 'marked', by: 0.25 } }),
   wreckluse: trait('Salvage', 'Raises a barrier whenever a foe is Broken', { salvages: 1.5 }),
