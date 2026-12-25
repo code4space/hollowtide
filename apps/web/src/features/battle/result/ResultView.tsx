@@ -1,12 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { BattleView } from '@hollowtide/contracts'
-import { audio } from '../../../audio/AudioManager'
 import { sceneOf } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { Scene } from '../../../ui/Scene'
 import { Story } from '../../../ui/Story'
+import { celebrate } from '../celebrate'
 import { sceneFor } from '../stage/sceneFor'
+import '../stage/verdict.css'
 import { Confetti } from './Confetti'
 import { lessonOf } from './lesson'
 import { nextStep } from './nextStep'
@@ -33,10 +34,7 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
   const { settled, settle } = useSettled(SHOW)
   const actions = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    audio.setTrack(null)
-    if (!undecided) audio.jingle(won ? 'victory' : 'defeat')
-  }, [won, undecided])
+  useEffect(() => celebrate(battle), [battle])
   // From here on Enter leads onward
   useEffect(() => {
     if (settled) actions.current?.querySelector<HTMLElement>('[data-focus-first]')?.focus({ preventScroll: true })
@@ -46,6 +44,7 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
     <main className="result" data-won={won} data-settled={settled} onPointerDown={settled ? undefined : settle} data-testid="screen-result">
       <Scene src={sceneOf(sceneFor(battle))} clear={won} />
       {won ? <Confetti elements={victors.map(({ unit }) => unit.elements[0]!)} /> : <div className="deep-water" aria-hidden />}
+      <i className="tide" aria-hidden />
       <header className="result-head">
         <h1 className="sign">{undecided ? 'NO RESULT' : won ? 'YOU WIN' : 'YOU LOSE'}</h1>
         {!undecided && <p className="pill">{outcomeOf(battle)}</p>}

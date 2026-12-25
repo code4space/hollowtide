@@ -12,7 +12,7 @@ import { bodyOn, castOf } from './show/cast'
 import { Kit, type Signals } from './show/kit'
 import { loadProps } from './show/props'
 import { sceneOf } from './show/scenes'
-import { SKETCHES } from './show/sketches'
+import { sketchOf } from './show/sketches'
 
 interface Props {
   frame?: Frame
@@ -81,7 +81,7 @@ export function FxLayer({ frame, width, height, scale, wide, places, centre, sig
       const unit = battle.units.find((one) => one.id === struck)
       const body = unit && world.current.places[unit.id] ? bodyOn(unit, world.current.places, scale) : show.target
       show.begin((kit) => {
-        if (phase === 'sketch') SKETCHES[id]?.(kit)
+        if (phase === 'sketch') sketchOf(id)?.(kit)
         if (phase === 'rise') staged.onRise?.(kit)
         if (phase === 'strike') staged.onStrike?.(kit)
         if (phase === 'shot') staged.onShot?.(kit, body, count)

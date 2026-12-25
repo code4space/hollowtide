@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { conditionIcon } from '../../../lib/art'
+import { conditionIcon, elementIcon } from '../../../lib/art'
 import type { Places } from './layout'
 import type { LivePopup } from './usePopups'
 
@@ -11,7 +11,7 @@ const sizeOf = (weight = 0) => (weight >= 0.4 ? 'huge' : weight >= 0.2 ? 'large'
 export function Popups({ popups, places }: { popups: LivePopup[]; places: Places }) {
   return (
     <div className="popups" aria-hidden>
-      {popups.map(({ key, unit, text, tone, label, icon, lane, weight }) => {
+      {popups.map(({ key, unit, text, tone, label, icon, match, lane, weight }) => {
         const place = places[unit]
         if (!place) return null
         const [dx, dy] = LANES[lane % LANES.length]!
@@ -24,6 +24,12 @@ export function Popups({ popups, places }: { popups: LivePopup[]; places: Places
               {icon && <img src={conditionIcon(icon)} alt="" width={16} height={16} />}
               {text}
             </span>
+            {match && (
+              <em data-effect={match.effect}>
+                {match.element && <img src={elementIcon(match.element)} alt="" width={24} height={24} />}
+                {match.effect === 'weak' ? 'Weak' : 'Resists'}
+              </em>
+            )}
           </p>
         )
       })}

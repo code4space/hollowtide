@@ -2,6 +2,7 @@
 // Usage: node tools/theatre/shoot.ts <folder> <plays> [wide|phone] [moments]
 // OVERVIEW=<name> puts all plays on one sheet, a row each
 // Plays: Name, Name:1 (as a foe), Name:boss, Name:fall, Name@skillId, or all
+// Also Name:order=press, Name:helper=swarm and Name:end=won, or with 1 as in Name:1:order=press
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium, type Browser } from '@playwright/test'
@@ -22,8 +23,10 @@ const wanted = plays === 'all' ? ROSTER.map(({ name, source }) => (source === 'w
 
 function addressOf(play: string) {
   const [who = '', skill] = play.split('@')
-  const [name = '', way] = who.split(':')
-  const query = new URLSearchParams({ name, ...(skill && { skill }), ...(way === '1' && { side: '1' }), ...(way === 'boss' && { side: '1', boss: '' }), ...(way === 'fall' && { fall: '' }), ...(way === 'fall1' && { side: '1', fall: '' }) })
+  const [name = '', ...ways] = who.split(':')
+  const way = ways.find((one) => !one.includes('='))
+  const staged = Object.fromEntries(ways.filter((one) => one.includes('=')).map((one) => one.split('=')))
+  const query = new URLSearchParams({ name, ...staged, ...(skill && { skill }), ...(way === '1' && { side: '1' }), ...(way === 'boss' && { side: '1', boss: '' }), ...(way === 'fall' && { fall: '' }), ...(way === 'fall1' && { side: '1', fall: '' }) })
   return `http://localhost:${PORT}/tools/theatre/index.html?${query}`
 }
 
@@ -80,7 +83,7 @@ const rows = new Map<string, string[]>()
 async function shoot(browser: Browser, play: string) {
   const shots = await record(browser, play)
   if (OVERVIEW) rows.set(play, spread(shots, COLUMNS, 0.25, 0.85).map((shot) => pictureOf(shot, play)))
-  else await print(browser, play.replace(/[:@]/g, '-'), COLUMNS, spread(shots, Math.min(Number(moments), shots.length)).map((shot) => pictureOf(shot)))
+  else await print(browser, play.replace(/[:@=]/g, '-'), COLUMNS, spread(shots, Math.min(Number(moments), shots.length)).map((shot) => pictureOf(shot)))
 }
 
 mkdirSync(folder, { recursive: true })

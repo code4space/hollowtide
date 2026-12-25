@@ -1,4 +1,4 @@
-import type { BattleView, ConditionId, Element, MoveStyle, StatusKind, WeatherId } from '@hollowtide/contracts'
+import type { BattleView, ConditionId, Element, MoveStyle, StatusKind, SummonView, WeatherId } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
 import type { DefeatStyle } from './stage/defeat/styles'
 
@@ -9,6 +9,8 @@ export interface Popup {
   text: string
   tone: PopupTone
   label?: string
+  // How the element fared
+  match?: { effect: 'weak' | 'resist'; element?: Element }
   // Condition icon name
   icon?: ConditionId | StatusKind
   // 0 to 1, share of the whole health
@@ -92,6 +94,10 @@ export interface Frame {
   tally?: { unit: string; hits: number; total: number }
   // Boss enters its second phase
   shift?: boolean
+  // Somebody called for help comes, acts or leaves
+  helper?: { summon: SummonView; how: 'comes' | 'acts' | 'leaves'; to?: string }
+  // The fight is over, and the tide takes the stage
+  ending?: 'won' | 'lost'
   // Both teams step in
   entrance?: 'teams' | 'boss'
 }

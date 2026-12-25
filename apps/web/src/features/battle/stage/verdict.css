@@ -1,0 +1,30 @@
+/* The end of a fight: a word, then the tide */
+.verdict { position: absolute; inset: 0; z-index: 1400; display: grid; justify-items: center; align-content: start; padding-top: 16vh; overflow: hidden; pointer-events: none; }
+.verdict p { display: flex; margin: 0; font-family: var(--font-pixel); font-size: clamp(5rem, 17vw, 13rem); line-height: 0.8; }
+.verdict b {
+  font-weight: 400;
+  color: #ffe98c;
+  text-shadow: 0 calc(2 * var(--u)) 0 #d9822b, 0 calc(4 * var(--u)) 0 #7a3b12, calc(2 * var(--u)) 0 0 #0f0c22, calc(-2 * var(--u)) 0 0 #0f0c22, 0 calc(-2 * var(--u)) 0 #0f0c22, 0 calc(6 * var(--u)) 0 #0f0c22;
+  animation: verdict-won calc(420ms * var(--tempo)) steps(9) calc(var(--nth) * 45ms * var(--tempo)) backwards;
+}
+.verdict[data-ending='lost'] b {
+  color: #b9c4ea;
+  text-shadow: 0 calc(2 * var(--u)) 0 #56618f, calc(2 * var(--u)) 0 0 #0f0c22, calc(-2 * var(--u)) 0 0 #0f0c22, 0 calc(-2 * var(--u)) 0 #0f0c22, 0 calc(4 * var(--u)) 0 #0f0c22;
+  animation: verdict-lost calc(700ms * var(--tempo)) steps(14) calc(var(--nth) * 60ms * var(--tempo)) backwards;
+}
+@keyframes verdict-won {
+  0% { opacity: 0; transform: translateY(-60%) scale(1.6); }
+  55% { opacity: 1; transform: translateY(8%) scale(0.92, 1.08); }
+  78% { transform: translateY(-5%); }
+}
+@keyframes verdict-lost { from { opacity: 0; transform: translateY(-40%); } }
+.battle:has(.verdict) :is(.hud, .deck) { opacity: 0; transition: opacity calc(200ms * var(--tempo)) steps(5); }
+
+/* Rises over the stage, and sinks away on the next screen */
+.tide { position: absolute; inset: 0 0 calc(-40 * var(--u)); transform: translateY(110%); background: linear-gradient(transparent calc(40 * var(--u)), #1d5c9e 0, #12285c); animation: tide-rises calc(520ms * var(--tempo)) steps(16) calc(980ms * var(--tempo)) forwards; }
+.tide::before { content: ''; position: absolute; inset: 0 0 auto; height: calc(40 * var(--u)); background: url('/battle/water.png') 0 0 / calc(96 * var(--u)) calc(40 * var(--u)) repeat-x; image-rendering: pixelated; }
+@keyframes tide-rises { to { transform: translateY(calc(-40 * var(--u))); } }
+.result > .tide { position: fixed; z-index: 60; animation: tide-sinks 620ms steps(18); }
+@keyframes tide-sinks { from { transform: translateY(calc(-40 * var(--u))); } }
+[data-motion='reduced'] :is(.tide, .verdict b) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tide, .verdict b { animation: none; } }

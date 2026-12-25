@@ -4,6 +4,7 @@ import { audio } from '../../audio/AudioManager'
 import { useVoices } from '../../audio/useVoices'
 import { speak } from '../../life/calls'
 import type { BattleSpeed } from '../settings/settingsSlice'
+import { celebrate } from './celebrate'
 import { criesOf } from './cries'
 import { buildFrames, openingFrames, type Frame } from './timeline'
 import { useSheets } from './useSheets'
@@ -41,7 +42,8 @@ export function usePlayback(speed: BattleSpeed) {
     if (!frame) return
     if (frame.sound) audio.play(frame.sound)
     criesOf(frame).forEach(speak)
-  }, [frame])
+    if (frame.ending && final) celebrate(final)
+  }, [frame, final])
 
   // replaces everything
   const reset = useCallback((battle: BattleView) => setState({ ...empty, final: battle }), [])

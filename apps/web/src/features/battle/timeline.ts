@@ -1,4 +1,4 @@
-import type { BattleEvent, BattleView } from '@hollowtide/contracts'
+import type { BattleEvent, BattleView, SummonView } from '@hollowtide/contracts'
 import { describe } from './beats'
 import type { Action, Beat, Frame } from './frame'
 import { actionOf, moveBeats } from './move'
@@ -21,6 +21,9 @@ function cascades(event: BattleEvent, later: BattleEvent[]) {
 
 // A last blow does not linger
 const LAST_BLOW = 300
+// Nobody wants to watch a retreat
+const RETREAT = 400
+const HELPED = ['damage', 'heal', 'barrier', 'miss']
 const fells = (event: BattleEvent, later: BattleEvent[]) => {
   const next = later.find(({ t }) => !BOOKKEEPING.includes(t))
   return (event.t === 'damage' || event.t === 'tick') && next?.t === 'faint' && next.unit === event.unit
@@ -58,6 +61,7 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
   let action: Action | undefined
   let blows = 0
   let tallies = new Map<string, Tally>()
+  let helping: SummonView | undefined
   const frames = events.flatMap((event, index): Frame[] => {
     const later = events.slice(index + 1)
     if (event.t === 'move') {
@@ -70,7 +74,10 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
       return beats.map((beat) => ({ ...beat, battle }))
     }
     if (['turn', 'round', 'end', 'boss'].includes(event.t)) action = undefined
+    if (['turn', 'round', 'end', 'boss', 'summon'].includes(event.t)) helping = event.t === 'summon' && event.how === 'acts' ? event.summon : undefined
     const beat = describe(event, battle, action)
+    if (helping && HELPED.includes(event.t) && 'unit' in event) beat.helper = { summon: helping, how: 'acts', to: event.unit }
+    if (event.t === 'end' && events.length === 1) beat.duration = RETREAT
     battle = applyEvent(battle, event, action?.unit ?? null)
     if (event.t === 'round') battle = { ...battle, order: orderOf(later, battle, final) }
     if (isBlow(event) && event.t === 'damage') {

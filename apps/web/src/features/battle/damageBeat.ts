@@ -1,6 +1,5 @@
 import type { BattleEvent, BattleView, Element } from '@hollowtide/contracts'
-import type { Action, Popup } from './frame'
-import type { Beat } from './frame'
+import type { Action, Beat, Popup } from './frame'
 import { unitName } from './state'
 
 type Damage = Extract<BattleEvent, { t: 'damage' }>
@@ -25,10 +24,11 @@ export function damageBeat(event: Damage, battle: BattleView, action?: Action): 
   const ultimate = action?.style === 'ultimate'
   const heavy = crit || ultimate || source === 'boss' || share >= 0.3
   const element = SOURCE[source]?.element ?? action?.element ?? undefined
-  const label = crit ? 'Critical' : (effect === 'weak' ? 'Weak' : effect === 'resist' ? 'Resists' : SOURCE[source]?.label) || undefined
+  const label = crit ? 'Critical' : SOURCE[source]?.label || undefined
+  const match = effect === 'normal' ? undefined : { effect, element: action?.element ?? undefined }
   const popup: Popup = stopped
     ? { unit: id, text: `${amount}`, tone: 'barrier', label: 'Blocked', weight: share }
-    : { unit: id, text: `${amount}`, tone: crit ? 'crit' : effect, label, weight: share }
+    : { unit: id, text: `${amount}`, tone: crit ? 'crit' : effect, label, match, weight: share }
 
   return {
     message: `${unitName(battle, id)} takes ${amount} damage.${crit ? ' Critical hit!' : ''}${EFFECT_NOTE[effect]}${absorbed > 0 ? ` ${absorbed} absorbed by barrier.` : ''}`,
@@ -37,7 +37,7 @@ export function damageBeat(event: Damage, battle: BattleView, action?: Action): 
     stop: heavy ? STOP.heavy : STOP.light,
     sound: shattered ? 'shatter' : stopped ? 'barrier' : crit ? 'crit' : HIT_SOUND[effect],
     effects: [
-      { kind: 'burst', to: [id], element, strong: heavy || action?.signature },
+      { kind: 'burst', to: [id], element, strong: heavy || effect === 'weak' || action?.signature },
       ...(shattered ? [{ kind: 'shatter' as const, to: [id] }] : []),
     ],
     shake: heavy ? 'big' : share >= 0.12 ? 'small' : undefined,

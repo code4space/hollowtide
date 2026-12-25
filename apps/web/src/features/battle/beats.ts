@@ -1,10 +1,9 @@
-import type { BattleEvent, BattleView, Element, StatusKind } from '@hollowtide/contracts'
+import type { BattleEvent, BattleView, CommandId, Element, StatusKind } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
 import { commandIcon, reactionIcon, uiIcon, weatherIcon } from '../../lib/art'
 import { damageBeat } from './damageBeat'
 import { defeatOf, defeatSound, fallTime } from './stage/defeat/styles'
-import type { Action, EffectKind, Popup, PopupTone } from './frame'
-import type { Beat } from './frame'
+import type { Action, Beat, EffectKind, Popup, PopupTone } from './frame'
 import { CONDITION_NAMES, EFFECT_TEXT, HARMFUL, unitName } from './state'
 
 const SHORT = 30
@@ -14,6 +13,9 @@ const LONG = 420
 const STATUS_ELEMENT: Record<StatusKind, Element> = { burn: 'ember', poison: 'venom', chill: 'frost', shock: 'spark', sleep: 'gloom' }
 const STATUS_WORD: Record<StatusKind, string> = { burn: 'Burn', poison: 'Poison', chill: 'Chill', shock: 'Shock', sleep: 'Sleep' }
 const HEALED_BY = { heartstring: ' along the string', threads: ' from the threads' } as const
+const CHAIN_SOUND: Record<number, SoundName> = { 2: 'chain2', 3: 'chain3' }
+// Your own horn sounds when you press the button
+const ORDER_SOUND: Partial<Record<CommandId, SoundName>> = { toll: 'bell', comeAbout: 'wind', turnTide: 'wave' }
 const SKIP_WORD = { broken: 'Reeling', sleep: 'Asleep', shock: 'Shocked' } as const
 
 export function describe(event: BattleEvent, battle: BattleView, action?: Action): Beat {
@@ -118,10 +120,11 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'command':
       return {
         message: `${event.side === 0 ? 'You call' : 'The other captain calls'}: ${event.name}.`, callout: { kind: 'command', text: event.name, detail: event.side === 0 ? 'You give the word' : 'Their captain gives the word', icon: commandIcon(event.id) },
-        sound: 'command', effects: [{ kind: 'glow', to: [event.target ?? event.unit] }], duration: 520,
+        sound: ORDER_SOUND[event.id] ?? (event.side === 0 ? undefined : 'command'), duration: 660,
+        show: { id: event.id, element: null, caster: event.unit, target: event.target ?? undefined, phase: 'sketch' },
       }
     case 'chain':
-      return { message: `Chain of ${event.links} on ${name}.`, popup: popup(`Chain x${event.links}`, 'buff'), duration: 160 }
+      return { message: `Chain of ${event.links} on ${name}.`, popup: popup(`Chain x${event.links}`, 'buff'), sound: CHAIN_SOUND[event.links] ?? 'chain4', duration: 160 }
     case 'summon':
       return summonBeat(event, battle)
     case 'revive':
@@ -131,7 +134,7 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'boss':
       return bossBeat(event, battle)
     case 'end':
-      return { message: event.winner === 0 ? 'You win the battle!' : 'You lost the battle.', duration: 700 }
+      return endBeat(event.winner === 0, battle)
   }
 }
 
@@ -157,9 +160,18 @@ function faintBeat(id: string, battle: BattleView): Beat {
 }
 
 function summonBeat({ how, summon }: Extract<BattleEvent, { t: 'summon' }>, battle: BattleView): Beat {
-  if (how === 'comes') return { message: `${unitName(battle, summon.owner)} calls ${summon.name}. ${summon.description}.`, callout: { kind: 'plain', text: summon.name, detail: summon.description }, sound: 'grow', duration: 560 }
-  if (how === 'acts') return { message: `${summon.name} joins in.`, duration: 200 }
-  return { message: `${summon.name} leaves.`, duration: 120 }
+  const helper = { summon, how }
+  if (how === 'comes') return { helper, message: `${unitName(battle, summon.owner)} calls ${summon.name}. ${summon.description}.`, callout: { kind: 'plain', text: summon.name, detail: summon.description }, sound: 'summonIn', duration: 620 }
+  if (how === 'acts') return { helper, message: `${summon.name} joins in.`, sound: 'summonAct', duration: 180 }
+  return { helper, message: `${summon.name} leaves.`, sound: 'summonOut', duration: 240 }
+}
+
+function endBeat(won: boolean, { units }: BattleView): Beat {
+  const winners = units.filter(({ side, hp }) => (side === 0) === won && hp > 0).map(({ id }) => id)
+  return {
+    message: won ? 'You win the battle!' : 'You lost the battle.', ending: won ? 'won' : 'lost', cinema: won ? 0.25 : 0.55,
+    camera: winners.length ? { on: winners, zoom: won ? 1.22 : 1.08, ms: 500 } : undefined, duration: won ? 1560 : 1700,
+  }
 }
 
 function weatherBeat(weather: Extract<BattleEvent, { t: 'weather' }>['weather']): Beat {

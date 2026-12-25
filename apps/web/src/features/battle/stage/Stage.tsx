@@ -8,6 +8,7 @@ import type { Sheets } from '../useSheets'
 import { CalloutView } from './CalloutView'
 import { CutIn } from './CutIn'
 import { Fighter } from './Fighter'
+import { Helpers } from './Helpers'
 import { IntentLine } from './IntentLine'
 import { sceneBox, stageLayout, WIDE_FROM } from './layout'
 import { Popups } from './Popups'
@@ -21,6 +22,7 @@ import { useFlash } from './useFlash'
 import { usePopups } from './usePopups'
 import { shake, useShake } from './useShake'
 import type { useStageSize } from './useStageSize'
+import { Verdict } from './Verdict'
 import { Weather } from './Weather'
 import './stage.css'
 import './actor.css'
@@ -96,7 +98,8 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const lens = { '--shot': `${frame?.camera?.ms ?? 260}ms`, '--dark': frame?.cinema } as CSSProperties
   // The caster, and whoever the last blow is for
   const { action } = frame ?? {}
-  const lit = frame?.finale ? [frame.hurt] : action?.phase === 'ready' ? [action.unit] : action ? [action.unit, ...action.targets] : []
+  const winners = battle.units.filter(({ side, hp }) => side === battle.winner && hp > 0).map(({ id }) => id)
+  const lit = frame?.ending ? winners : frame?.finale ? [frame.hurt] : action?.phase === 'ready' ? [action.unit] : action ? [action.unit, ...action.targets] : []
 
   const markOf = ({ id }: UnitView): Mark => {
     if (id === aiming.main) return 'main'
@@ -158,6 +161,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
               ))}
             </ul>
           ))}
+          <Helpers battle={battle} frame={frame} places={places} width={size.width} />
           <IntentLine battle={battle} unitId={lookedAt ?? aiming.main} places={places} />
           <FxLayer frame={frame} width={size.width} height={size.height} scale={scale} wide={wide} places={places} centre={centre} signals={signals} />
           <Popups popups={popups} places={places} />
@@ -171,6 +175,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
       {!still && (frame?.cutIn || frame?.finale) && <div className="bars" aria-hidden><i /><i /></div>}
       {caster && frame?.action && <CutIn key={caster.id} unit={caster} name={frame.action.name} />}
       {frame?.entrance === 'boss' && <TitleCard battle={battle} />}
+      {frame?.ending && <Verdict ending={frame.ending} />}
     </>
   )
 }

@@ -67,6 +67,7 @@ export class Kit {
   get foeMid() { return this.cast.foeMid }
   get teamMid() { return this.cast.teamMid }
   get ahead() { return this.cast.ahead }
+  get wide() { return this.cast.wide }
   get width() { return this.cast.width }
   get height() { return this.cast.height }
 

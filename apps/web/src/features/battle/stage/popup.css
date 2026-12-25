@@ -16,6 +16,22 @@
 .popup small { font-size: var(--pixel-sm); line-height: 1; }
 .popup span { display: inline-flex; align-items: center; gap: 3px; }
 .popup img { image-rendering: pixelated; }
+/* What the element did, also below a critical hit */
+.popup em {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  padding: 0 calc(4 * var(--u)) 1px calc(2 * var(--u));
+  background: #ffd35c;
+  color: #3a1d10;
+  box-shadow: 0 0 0 var(--u) #0f0c22;
+  font-style: normal;
+  font-size: var(--pixel-sm);
+  line-height: 1.1;
+  text-shadow: none;
+}
+.popup em[data-effect='resist'] { background: #59608c; color: #e6e9ff; }
 
 .popup[data-size='small'] { --size: 1.75rem; }
 .popup[data-size='middle'] { --size: 2.5rem; }
