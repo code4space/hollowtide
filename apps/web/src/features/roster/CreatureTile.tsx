@@ -1,12 +1,13 @@
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
 import { useGetCompanionQuery, useGetPlayerQuery } from '../../api/endpoints'
-import { elementIcon, natureIcon, rankIcon } from '../../lib/art'
+import { elementIcon, rankIcon, roleIcon, statIcon } from '../../lib/art'
 import { CreatureImage } from '../../ui/CreatureImage'
 import { Icon } from '../../ui/Icon'
 import { useFeature } from '../bond'
 import { StirringMark } from './evolution/StirringMark'
 import { stirringOf } from './evolution/needs'
+import { RarityMark } from './RarityMark'
 import './tile.css'
 
 // Only the team is asked, one question each
@@ -17,34 +18,39 @@ function WishDot({ id }: { id: string }) {
   return wishes.some(({ granted }) => !granted) && <span className="tile-wish" title="It has a wish today" data-testid="tile-wish" />
 }
 
+interface Props {
+  creature: CreatureView
+  // Its place in the team, counted from 1
+  place?: number | null
+}
+
 // The parts of a portrait, the holder is `.tile[data-tier]`
-export function TileFace({ creature }: { creature: CreatureView }) {
-  const { species, level, star, bond } = creature
+export const TileFace = memo(function TileFace({ creature, place = null }: Props) {
+  const { species, level, star, power, bond } = creature
   const caring = useFeature('care')
   const stirring = stirringOf(creature)
   return (
     <>
       <span className="tile-art" data-place={species.elements[0]}>
-        <CreatureImage sprite={species.sprite} name={species.name} element={species.elements[0]!} alt="" look={creature.bond.look} alive={{ seed: creature.id, nature: creature.bond.nature }} />
+        <CreatureImage sprite={species.sprite} name={species.name} element={species.elements[0]!} alt="" look={bond.look} alive={{ seed: creature.id, nature: bond.nature }} />
       </span>
       <span className="tile-frame" aria-hidden />
       {bond.rank === 5 && <span className="tile-gold" data-testid="tile-gold" aria-hidden />}
-      {caring && (
-        <span className="tile-bond" aria-hidden>
-          {bond.rank > 0 && <Icon src={rankIcon(bond.rank)} />}
-          <Icon src={natureIcon(bond.nature)} />
-        </span>
-      )}
       <span className="tile-stars" style={{ '--stars': star } as CSSProperties} aria-hidden />
-      <span className="tile-level">
-        <small>Lv</small> {level}
-      </span>
       <span className="tile-kinds" aria-hidden>
-        {species.elements.map((element) => <Icon key={element} src={elementIcon(element)} size={16} />)}
+        <Icon src={roleIcon(species.role)} />
+        {species.elements.map((element) => <Icon key={element} src={elementIcon(element)} />)}
+      </span>
+      {caring && bond.rank > 0 && <span className="tile-bond" aria-hidden><Icon src={rankIcon(bond.rank)} /></span>}
+      <span className="tile-line" aria-hidden>
+        <span><small>Lv</small> {level}</span>
+        <span className="tile-power"><Icon src={statIcon('power')} size={16} />{power}</span>
       </span>
       <span className="tile-name">{species.name}</span>
+      <RarityMark tier={species.tier} />
       {stirring && <StirringMark state={stirring} />}
+      {place !== null && <span className="tile-pennant" data-testid="tile-place" aria-hidden>{place}</span>}
       <WishDot id={creature.id} />
     </>
   )
-}
+})

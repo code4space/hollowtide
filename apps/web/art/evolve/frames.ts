@@ -3,8 +3,8 @@ import { noise, spot } from '../scenes/kit/chance.ts'
 import { mix, pick, spread, type Ramp } from '../scenes/kit/color.ts'
 import { Layer } from '../scenes/kit/layer.ts'
 
-// A tile: lintel with star sockets, window, name plate
-export const TILE = { width: 56, height: 71, window: { x: 4, y: 8, size: 48 }, plate: { y: 57, height: 11 } }
+// A tile: lintel with star sockets, window, plate for name and rarity
+export const TILE = { width: 56, height: 79, window: { x: 4, y: 8, size: 48 }, plate: { y: 57, height: 19 } }
 const INK = hex('#17142e')
 
 interface Material { body: Ramp; plate: Ramp; nail: Ramp; grain: 'wood' | 'hammered' | 'glaze' | 'night'; trim?: (layer: Layer, body: Ramp, nail: Ramp) => void }
