@@ -28,7 +28,7 @@ function Outlook({ unit, preview, width }: { unit: UnitView; preview: ForecastVi
   const effect = EFFECT_WORDS[preview.effect]
   const chain = preview.action === 'attack' ? null : chainHint(unit)
   const news = [
-    preview.fells ? <b key="end" data-kind="fells">Fells</b> : preview.holds ? <b key="end" data-kind="holds">Holds on</b> : preview.breaks && <b key="end" data-kind="breaks">Breaks</b>,
+    preview.fells ? <b key="end" data-kind="fells">Fells</b> : preview.holds ? <b key="end" data-kind="holds">Stays up</b> : preview.breaks && <b key="end" data-kind="breaks">Breaks</b>,
     preview.reaction && <b key="reaction" data-kind="reaction">{preview.reaction.name}</b>,
     effect && <b key="effect" data-kind={preview.effect} data-guide={preview.effect}>{effect}</b>,
     chain && <b key="chain" data-kind="chain"><img src={conditionIcon('linked')} alt="Chain" width={16} height={16} />{chain.more}</b>,

@@ -1,5 +1,6 @@
 // Contact sheets of moves on the real stage, in slow motion
 // Usage: node tools/theatre/shoot.ts <folder> <plays> [wide|phone] [moments]
+// CALM=1 asks for reduced motion
 // OVERVIEW=<name> puts all plays on one sheet, a row each
 // Plays: Name, Name:1 (as a foe), Name:boss, Name:fall, Name@skillId, or all
 // Also Name:order=press, Name:helper=swarm and Name:end=won, or with 1 as in Name:1:order=press
@@ -54,7 +55,7 @@ const spread = (shots: Shot[], count: number, from = 0, to = 1) =>
   Array.from({ length: count }, (_, i) => shots[Math.round((from + ((to - from) * i) / Math.max(1, count - 1)) * (shots.length - 1))]!)
 
 async function record(browser: Browser, play: string) {
-  const page = await browser.newPage({ viewport: SIZE })
+  const page = await browser.newPage({ viewport: SIZE, reducedMotion: process.env.CALM ? 'reduce' : 'no-preference' })
   const problems: string[] = []
   page.on('pageerror', (error) => problems.push(error.message))
   await page.addInitScript(slowed, SLOW)
