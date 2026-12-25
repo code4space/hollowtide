@@ -153,4 +153,112 @@ export const TIDE: Record<string, Companion> = {
       text: 'People ask what it sees. I think they have it backwards. It does not see what will happen. It sees who will be there. That is why it was never afraid of the wave, and why it wept, once, on an ordinary quay on an ordinary Tuesday, and would not stop until somebody came.',
     },
   },
+  cupidkodok: {
+    nature: 'affectionate', food: 'plum', gift: 'posy', loves: 'gift', dislikes: 'practise', home: 'lanternmire',
+    acts: {
+      pet: 'It is cool and smooth. Under your palm, something small and pink begins to go much faster.',
+      feed: 'It eats half and wraps up the rest. There is a name on the parcel before you can look over its shoulder.',
+      play: 'You can see its heart through the reeds, going like a drum. You say loudly that you cannot find it anywhere.',
+      talk: 'You say that it is nothing. It writes down "nothing", and waits politely for the rest of the sentence.',
+      rest: 'It leans on you and shuts its eyes. One beat is yours and one is its own, and after a while you lose count.',
+      gift: 'It looks for the address, on the front, on the back, and underneath. It takes some time to see that this one has arrived.',
+      practise: 'It puts one drop exactly in the middle of the target. The target seems a good deal calmer now.',
+    },
+    refuses: 'It lowers the bow. An arrow is for somebody, and there is nobody standing there.',
+    talk: [
+      'It looks at you, and then at somebody across the quay, and then at you. It makes a small note.',
+      'It asks who you were going to write to. You had not told anyone that you were going to write.',
+      'It has begun to tell you what people meant to say. Perrin thinks that you are all right, it turns out.',
+      'It has been to every house on five islands. Tonight it came to yours with an empty bag, and stayed.',
+    ],
+    emote: { name: 'Heart in Its Throat', text: 'Takes a breath, and its throat goes round and pink, and glows.' },
+    idle: { name: 'Checking the Post', text: 'Goes through its letters, holds one up to the light, and decides that it can wait.' },
+    greeting: { name: 'Special Delivery', text: 'Hops over with both arms out, as if you were the parcel.' },
+    accessory: { name: 'Postmaster\'s Cap', text: 'Red, with a brass badge, and slightly too large. Nobody can find out who appointed it.' },
+    skin: { name: 'Moonlit Post', text: 'Midnight blue glass and silver leaves, with a heart like a lamp that was left on.' },
+    voice: { name: 'Read Aloud', text: 'Slow and clear, like somebody reading you a letter that they did not write.' },
+    errand: {
+      title: 'To the Wave, With Care', need: { visit: 'stillwater', target: 1 },
+      text: 'One letter has been read out, but it was never delivered. Tobin had addressed it to a wave. Go to the Standing Sea with your postman, so that it can finish the round.',
+      done: 'It reads the letter to all that water, down to the last word. For some time nothing happens, politely. Then one small ripple comes up the sand, wets your boots, and goes back. It had been asked nicely.',
+    },
+    scenes: [
+      {
+        title: 'Not Who You Thought', lines: [
+          tell('It draws the bow at breakfast, shuts one eye, and lets go. The drop crosses the whole quay and lands on Oddment.'),
+          tell('Oddment stops, goes indoors, comes out again with a small box, and walks it over to Perrin.'),
+          say('perrin', 'That is my good button. I lost that nine years ago. You told me that you had never seen it.'),
+          say('odd', 'I liked it. Then I liked you, and by that time it was awkward.'),
+          tell('The two of them have their tea together on the harbour wall. It takes out a little book, and ticks something off.'),
+        ],
+      },
+      {
+        title: 'Its Own Handwriting', lines: [
+          tell('It has had a clean sheet of paper in front of it since supper. It has delivered hundreds of letters, and never had to write one.'),
+          tell('It puts down a word and crosses it out. It looks at you, and then very quickly at the lamp.'),
+          tell('In the end it lays the pencil aside. It comes and stands in front of you, with the light behind it, and holds still.'),
+          tell('You can see right through it. There is its heart, small and pink, going as fast as it can, and that is the whole letter.'),
+          tell('You take your time over it. Then you tell it that this one has arrived.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'This page is still sealed. It has your name on it.',
+      text: 'Everybody asks how it can be so sure of hitting the right one. I went along for a week to find out. It shot a baker, a bailiff, a boy with a stone in his hand, and a door that had been shut for years. Cupidkodok does not choose. That is why it has never missed. It has not yet met the wrong person.',
+    },
+  },
+  tboy: {
+    nature: 'protective', food: 'kelp', gift: 'ribbon', loves: 'pet', dislikes: 'rest', home: 'drybell',
+    acts: {
+      pet: 'You rub the salt off his brass with your sleeve. He stands so straight that something in him rings.',
+      feed: 'He asks whether the rest of the crew has eaten. You are the rest of the crew. You both have a cracker.',
+      play: 'You push him over. He comes back up. By the fourth time he is laughing, and that makes him easier to push.',
+      talk: 'He wants to know your last port, and your cargo, and if it was rough. It was, rather. You had not told anyone.',
+      rest: 'He lies down. He is up again. He lies down properly. He is up again. It is how he is built, he says.',
+      gift: 'He runs it up like a flag, looks at it from underneath, and tells you that it means "all well".',
+      practise: 'He lets the target knock him over. The target had made no plans for what comes after that.',
+    },
+    refuses: 'He is not tired. Somebody might come in tonight, and what would they steer by?',
+    talk: [
+      'He salutes, and asks which way you are bound. You say that you are only going to the shop. He makes a note of it.',
+      'He asks if you are a ship. You say no. He had better go on saluting, he says, to be on the safe side.',
+      'He told you about the channel. It was deep, he said, and very blue, and on a good morning there was a queue.',
+      'When you talk, he does not look past you at the water any more. He waits for that until you are safely home.',
+    ],
+    emote: { name: 'Over and Back', text: 'Tips right over, thinks about it, and comes up saluting.' },
+    idle: { name: 'Nothing to Report', text: 'Looks along the whole horizon from left to right, and gives one small ring.' },
+    greeting: { name: 'Welcome In', text: 'Rings you in from the gate, and tells you which side is deep.' },
+    accessory: { name: 'Captain\'s Cap', text: 'White top, black peak, gold braid. A captain ought to have a ship, and nobody is going to tell him.' },
+    skin: { name: 'Fresh Paint', text: 'Bright red and clean white, two coats, with the lettering done by hand, slightly uphill.' },
+    voice: { name: 'Across the Water', text: 'The same bell, as you hear it from a boat that has just seen the harbour.' },
+    errand: {
+      title: 'The Harbour Log', need: { memory: 'wins', target: 12 },
+      text: 'He keeps the log for his channel, and nobody has come in for years. He would dearly like to write something. Win 12 battles together, and he will enter each of them.',
+      done: 'There are twelve lines. Under "vessel" it has your name, twelve times, and under "cargo" it says "all of us". There is a last column, for remarks. He has written "safely in", and underlined it.',
+    },
+    scenes: [
+      {
+        title: 'From the South, White', lines: [
+          tell('There is something on the horizon. He falls over with excitement, comes back up, and rings for all hands.'),
+          tell('It takes an hour to drift in. It is a bath. There is a goose in it.'),
+          say('perrin', 'That is not a ship. I say this as a friend.'),
+          tell('He looks at the goose, and the goose looks at him. He salutes, and holds it. Very slowly, the goose puts its head up.'),
+          tell('In the log it says: one bath, white, from the south. One passenger. No complaints.'),
+        ],
+      },
+      {
+        title: 'The Horn', lines: [
+          tell('The fog is down, and he will not come in. You bring him a blanket, and then you stay, because it is that sort of fog.'),
+          tell('Long after midnight there is a sound you do not know. It is ropes, and water going by along wood, and somebody calling out numbers.'),
+          tell('She comes out of the white as tall as a street, with every lamp lit. She does not want his channel. She only needs to know where the rocks are.'),
+          tell('He does not salute. He forgets to. He rings, and he rings, until her stern light has gone safely past.'),
+          tell('Far out a horn sounds three times, which is thank you. He has tipped over. He salutes from there, lying on his side, and so do you.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Somebody has painted over one word on this page, and then thought better of it.',
+      text: 'I painted twenty buoys that spring, up to my chest in cold water, with the brush in my teeth. Nineteen of them never asked me what it said. This one did. I was tired, and I told him, "It says you." He was so pleased that he rang. I read later that the U had come off. TBoy, then. I have never been prouder of a mistake.',
+    },
+  },
 };

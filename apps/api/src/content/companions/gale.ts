@@ -159,4 +159,111 @@ export const GALE: Record<string, Companion> = {
       text: 'We all laughed about that box of hats. Then one evening I followed it. It went out past the last boat, a long way, to where there was nobody left to knock over, and only there did it breathe out. All that wind, carried all that way, so as not to ruffle anyone. The next evening I went along, and stood in front of it. I have never found that hat, and I do not want it.',
     },
   },
+  nyaminyut: {
+    nature: 'mischievous', food: 'kelp', gift: 'whistle', loves: 'feed', dislikes: 'rest', home: 'stillwater',
+    acts: {
+      pet: 'It is as soft as dough. Something in there goes nyut against your hand, and it looks up to see if you noticed.',
+      feed: 'Nyam. You ask whether that was nice. It has eaten the question as well, and would like another.',
+      play: 'You throw a ball at the wall, and it eats the bounce. The ball comes back to you without a sound.',
+      talk: 'It listens with its mouth open. By the end you are several words short, and you feel much better.',
+      rest: 'It goes quiet. Then you hear it: a beach, very far down, at night. Neither of you says anything until morning.',
+      gift: 'It swallows your present whole, looks pleased, and brings it up again at bedtime to have another look.',
+      practise: 'It eats the thump before the target can make one. The target falls over in silence, which is worse.',
+    },
+    refuses: 'It will not settle. When it is quiet it can hear what it ate, and it would sooner have a snack.',
+    talk: [
+      'You say hello. It eats that, and sits there looking at you, chewing.',
+      'You say hello. A little later it says hello, in your voice, to find out what it is like.',
+      'It asked you to say your name once more, slowly. It is keeping a spare.',
+      'It opened up and let you listen. There was the sea, in and out, and somewhere near the edge of it, your name.',
+    ],
+    emote: { name: 'Nyam, Nyut', text: 'One large bite of nothing, and then a throb that moves the cups.' },
+    idle: { name: 'Something Repeating', text: 'Hiccups, and a door slams that is not in this house.' },
+    greeting: { name: 'Saved You Some', text: 'Opens wide when it sees you, and out comes your own laugh from last week.' },
+    accessory: { name: 'Soup Lid', text: 'Tin, with a knob on top. It was only borrowed. The soup is being very good about it.' },
+    skin: { name: 'Midnight Snack', text: 'Dark plum and custard yellow, with silver crumbs round the mouth, and no regrets.' },
+    voice: { name: 'From the Bottom', text: 'The same gulp, a long way further down, and a moment later the echo of it.' },
+    errand: {
+      title: 'Fifteen Good Thumps', need: { memory: 'struck', target: 15 },
+      text: 'Every blow makes a nice round thump, and it has decided that they should not go to waste. Take 15 hits, so that it has enough of them to do something with.',
+      done: 'After supper it lets them out, one behind the other. It is a tune. It is very nearly a good one. Moth begins to stamp, and soon there are six people in the yard, dancing to the worst week you have had.',
+    },
+    scenes: [
+      {
+        title: 'A Very Peaceful Breakfast', lines: [
+          tell('Breakfast is lovely and peaceful. It takes you some time to work out that this is because there is no sound.'),
+          tell('Perrin is standing in the door and shouting about something. You can see that it is a good speech. You pour more tea.'),
+          tell('Behind the stove somebody is holding its breath, and looks extremely full.'),
+          tell('Then it hiccups. The whole morning comes out in one go: two spoons, a gull, the kettle, and all of Perrin.'),
+          say('perrin', 'And another thing. No. No, that was everything.'),
+        ],
+      },
+      {
+        title: 'The Top Button', lines: [
+          tell('You are telling it about somebody you have not seen for a very long time. You can still see the coat. The voice has gone.'),
+          tell('It goes still. It seems to be looking for something, a long way down.'),
+          tell('Then it opens, only a little, and a voice on a pier, years ago, tells a child to do up that top button.'),
+          tell('It has eaten at every harbour there is, and nobody ever came back for this one. It did not know that it was yours.'),
+          tell('You ask to hear it again. It is no smaller the second time, or the tenth. It has been keeping it warm.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Read this page out loud. Nothing will come back.',
+      text: 'We always said that it was greedy, and it is. But I have watched what it goes for. It never takes a word while you are using it. It waits until you have finished, and let it fall. A shout off a cliff. A good night to an empty room. There it is, with its mouth open, so that nothing anybody ever said should hit the ground.',
+    },
+  },
+  parasquall: {
+    nature: 'curious', food: 'root', gift: 'marble', loves: 'gift', dislikes: 'pet', home: 'vane',
+    acts: {
+      pet: 'You stroke it the right way, and it purrs like rain. You stroke it the wrong way. It takes ten minutes to fold.',
+      feed: 'It asks what is in it. You tell it. It asks what is in that. The snack has gone by the time you get to salt.',
+      play: 'It hides among the umbrellas, which would be clever, but it keeps putting out an arm to feel the coats.',
+      talk: 'It asks you one question, and then what is behind the answer, and then what you keep behind that.',
+      rest: 'It opens over you, and stays there. It is not raining. You never know, it says, and it would so like to.',
+      gift: 'It shakes it, weighs it, listens to it, and guesses. It is wrong, and has never been so happy.',
+      practise: 'It brings along a bit of weather for the occasion. The target was not dressed for it.',
+    },
+    refuses: 'There is a pop, and you are looking at the lining. It has gone next door to put itself straight.',
+    talk: [
+      'It has been in your left pocket. It would like to say how sorry it is about your left pocket.',
+      'It knows what you had for lunch on Monday. It would like to know why.',
+      'It found the thing that you keep right at the bottom of the bag. It put it back, and did not ask.',
+      'You told it something that is not in any pocket. It closed up tight round that, so that it should not get wet.',
+    ],
+    emote: { name: 'Wrong Way Out', text: 'Goes inside out, sees all of you upside down, and goes back.' },
+    idle: { name: 'Only Looking', text: 'Lets one arm wander off by itself, and is surprised at what it brings back.' },
+    greeting: { name: 'Chance of Showers', text: 'Drifts in, drips on you, and asks what is in the bag.' },
+    accessory: { name: 'Very Small Umbrella', text: 'In case of rain. You have told it that it does not need one. It asked who told you that.' },
+    skin: { name: 'Clear Skies', text: 'Morning blue with small white clouds, and a lining like the end of a sunset.' },
+    voice: { name: 'Wet Whistle', text: 'Quick and bubbling, like three questions asked through a mouthful of rain.' },
+    errand: {
+      title: 'A List of Rains', need: { memory: 'rains', target: 3 },
+      text: 'It keeps a list of all the kinds of rain, and there is one that it has only seen from a porch. Win 3 battles in Spring Tide with it, so that it can write that one down.',
+      done: 'It took all three to find the word. It puts it at the bottom of the list, folds the list up small, and slips it into your pocket, in case you are ever somewhere dry and would like one.',
+    },
+    scenes: [
+      {
+        title: 'The Second Drawer Down', lines: [
+          tell('In Orla\'s desk there is one drawer that is locked. It has been sitting in front of it since Thursday.'),
+          say('orla', 'It is not a secret. It is a drawer. If it were relevant, I would have told you.'),
+          tell('That night it gets one arm in at the back. It feels about, and then it goes very quiet.'),
+          tell('There is a row of peppermints in there, and a card in very neat writing: "For bad days. One each." There are not many left.'),
+          tell('In the morning the drawer is still locked. There is one peppermint more than there was, and it is slightly damp.'),
+        ],
+      },
+      {
+        title: 'Whose It Was', lines: [
+          tell('You have been standing in the rain for an hour, and have not noticed. It has, from the porch.'),
+          tell('It comes out, and it does not ask you anything. This is so unlike it that you look up.'),
+          tell('It has opened over you as wide as it goes. It has you by the sleeve, and the collar, and both hands.'),
+          tell('It has been through every bag on five islands, looking for the name of whoever let go of it. You notice that it has stopped looking.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'Somebody has read this page before you, and dripped on it.',
+      text: 'It went through my desk, my coat, and the tin under the stairs, and I lost my temper. What are you looking for, I said. Parasquall thought it over. Then it laid them out on the floor for me: a ticket, a ribbon, half a drawing of a boat. They were all things that I had been looking for myself, one year, and had stopped.',
+    },
+  },
 };

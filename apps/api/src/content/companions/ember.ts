@@ -157,4 +157,56 @@ export const EMBER: Record<string, Companion> = {
       text: 'You fire a brick once, Tobin told me, and then it is a brick. I asked what it was before that. "Soft," he said. "Same as anyone." So there was a day when it was soft, and there was a fire, and nobody lay across the door for it. I think about that on windy nights. Then I take my blanket, and go and lie down on the other side of its door.',
     },
   },
+  snuffox: {
+    nature: 'mischievous', food: 'root', gift: 'marble', loves: 'play', dislikes: 'pet', home: 'kiln',
+    acts: {
+      pet: 'Your hand goes through rather more smoke than you expected. There is a fox in there somewhere, sighing.',
+      feed: 'It eats in the dark. You know this, because the moment it began to eat, it was dark.',
+      play: 'It puts out the lamp. That is the whole game. You have until ten to find a match, or a fox.',
+      talk: 'You tell it what sort of day it was. It wants to hear how it ended, and seems to feel that it could do better.',
+      rest: 'It folds the evening down like a blanket, one corner at a time. You do not remember the last corner.',
+      gift: 'It tries to put your present out, to be sure. It will not go out. It carries it about for days.',
+      practise: 'There was a target in front of you, and a candle beside it. Now there is neither. Something trots off, pleased.',
+    },
+    refuses: 'Your hand closes on a puff of smoke. The rest of it is over by the door, looking tidy.',
+    talk: [
+      'You were talking to it. Then you were talking to a curl of smoke.',
+      'It told you what your candle smelled of: onions, ink, and somebody who ought to have been in bed.',
+      'It leaves you the last inch of the lamp now. On Furnace Row they do not believe you.',
+      'It always came to put the light out. Tonight it came early, and sat in it with you.',
+    ],
+    emote: { name: 'Lights Out', text: 'One small brass click, and a thread of smoke that spells good night.' },
+    idle: { name: 'A Good Year', text: 'Takes out a bit of old smoke, sniffs it, and remembers a very nice party.' },
+    greeting: { name: 'Out of Thin Smoke', text: 'It is not there, and then there is a curl of smoke, and then it is.' },
+    accessory: { name: 'Lamplighter\'s Hat', text: 'Tall, black and slightly singed. It won it from a lamplighter, who had bet on the lamp.' },
+    skin: { name: 'Last Candle', text: 'Wax white and honey gold, in pale smoke, with one red spark that it left in.' },
+    voice: { name: 'After Hours', text: 'Hushed and close, as if there were somebody asleep upstairs.' },
+    errand: {
+      title: 'A Professional Visit', need: { visit: 'lanternmire', target: 1 },
+      text: 'It has put out more lamps than it can count, and it has heard of a woman who would not let one go out. It would like to see how that is done. Take it to Lanternmire.',
+      done: 'Nettie gives it a lamp to hold, and goes in to see about the tea. She is gone for an hour. When she comes back the lamp is still burning, and somebody with very stiff legs is looking the other way.',
+    },
+    scenes: [
+      {
+        title: 'Four Pages Left', lines: [
+          tell('You are reading to Moth, who is not tired. There are four pages left when the candle goes out.'),
+          tell('You light it, and read one line, and it goes out. You do two pages like this, at one match to a line.'),
+          say('moth', 'I am still not tired. I have only shut my eyes so that it cannot see me.'),
+          tell('By the last page Moth is asleep, and the candle has stopped going out. Somebody is sitting on the end of the bed, waiting to hear if they find the goose.'),
+        ],
+      },
+      {
+        title: 'Nine Minutes', lines: [
+          tell('It is the last evening of something. You have both known it all week, and nobody has said so. The sun is nearly down.'),
+          tell('It goes along the wall, as it does every night, and stops in front of the light. You wait for the click.'),
+          tell('There is no click. It has sat down with its back to you, and it is holding on to the edge of the sun with everything it has.'),
+          tell('It is not made for this, and it cannot do it for long. You get nine more minutes, gold right to the end, and you use all of them.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'This page smells of a candle that has only just gone out.',
+      text: 'Nobody ever thanks it. You want five more minutes, and there it is, and it is dark. I threw a boot at mine. Then came a winter when I could not stop. I worked until the window went grey, every night, and there was no one left in the house to tell me to go to bed. Snuffox did not tell me either. Click, it said.',
+    },
+  },
 };
