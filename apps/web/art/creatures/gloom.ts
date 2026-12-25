@@ -466,13 +466,13 @@ function lanternPerson(k: Rig, p: Pose, { stem, tip, coat }: Caller, i: number) 
   const tilt = low * (i % 2 ? 24 : -24) + huddled * lean[0] * 50
   k.tube([[stem[0], stem[1] - 0.9, stem[2] + 0.5], [(stem[0] + x) / 2 + stem[0] * 0.3, (stem[1] - 0.9 + y) / 2, (stem[2] + 0.5 + z) / 2 - 0.08], [x, y - 0.12, z]], 0.045, 0.03, bruise)
   k.at({ pos: [x, y, z], rot: [0, 0, tilt] }, () => {
-    if (k.skin) k.at({ pos: [0, 0.4, 0] }, () => paperLantern(k, 0.62, !low))
+    if (k.skin) k.at({ pos: [0, 0.22, 0] }, () => paperLantern(k, 0.56, !low))
     else {
       k.cone([0, -0.06, 0], [0, 0.12, 0], 0.13, coat ? paint(coat) : doll)
       k.ball([0, 0.14, 0], 0.115, low ? dollLow : doll)
     }
-    const face = k.skin ? 0.21 : 0.1
-    for (const side of [-1, 1]) k.eye([side * 0.05, 0.15, face], [side * 0.2, 0, 1], [0.028, 0.04], { style: 'dot', white: '#3a1738', dark: '#3a1738' })
+    const [high, face] = k.skin ? [0.02, 0.185] : [0.15, 0.1]
+    for (const side of [-1, 1]) k.eye([side * 0.05, high, face], [side * 0.2, 0, 1], [0.028, 0.04], { style: 'dot', white: '#3a1738', dark: '#3a1738' })
     // Come and join us
     if (!coat) for (const [side, up] of [[1, 0.26], [-1, 0.06]] as const) k.tube([[side * 0.08, 0.02, 0.02], [side * 0.2, 0.04, 0.05], [side * 0.27, up, 0.07]], 0.04, 0.04, doll)
   })
