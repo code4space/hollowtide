@@ -32,7 +32,8 @@ const beesOf = (s: Kit, count: number): Bee[] => range(count).map((i) => ({
   on: 0.1 + 0.82 * Math.sqrt(i / count),
   seed: i,
 }))
-const swarmHome = (s: Kit) => (s.cast.wide ? { x: s.teamMid.x + s.ahead * (s.teamMid.w / 2 + 30), y: s.teamMid.y - 26 } : { x: s.teamMid.x, y: s.teamMid.top - 22 })
+// Over the shoulder of the team, so that no face is behind it
+const swarmHome = (s: Kit) => ({ x: s.teamMid.x + s.ahead * s.teamMid.w * 0.24, y: s.cast.wide ? 30 : s.teamMid.top - 14 })
 
 // Where a bee is on its way, and whether it is on the near side
 function flight(s: Kit, { home, seed }: Bee, t: number) {
@@ -41,8 +42,8 @@ function flight(s: Kit, { home, seed }: Bee, t: number) {
   const wave = Math.sin(t * 11 + seed) * 5
   const ring = { x: teamMid.x + Math.cos(angle) * (teamMid.w * 0.56 + luck(seed + 8) * 22), y: teamMid.y + 6 + Math.sin(angle) * 26 + (luck(seed + 4) - 0.5) * 34 + wave }
   const rest = swarmHome(s)
-  const [turn, far] = [(luck(seed + 2) + t * (0.5 + luck(seed) * 0.5)) * TURN, 5 + luck(seed + 6) * 24]
-  const ball = { x: rest.x + Math.cos(turn) * far, y: rest.y + Math.sin(turn * 1.3 + seed) * far * 0.84 }
+  const [turn, far] = [(luck(seed + 2) + t * (0.5 + luck(seed) * 0.5)) * TURN, 6 + luck(seed + 6) * 28]
+  const ball = { x: rest.x + Math.cos(turn) * far * 1.25, y: rest.y + Math.sin(turn * 1.3 + seed) * far * 0.6 }
   const circling = between(home, ring, ease.both(span(t, luck(seed + 3) * 0.12, 0.34)))
   return { ...between(circling, ball, ease.both(span(t, 0.56 + luck(seed + 5) * 0.12, 0.84))), near: Math.sin(angle) > 0 || t > 0.7, left: Math.sin(angle) > 0 }
 }
@@ -76,7 +77,7 @@ function trail(b: Brush, points: readonly Point[], t: number) {
 export const SPARK: Record<string, UltimateScene> = {
   // Banners, a big drum, and nobody is allowed to sit
   grandParade: scene({
-    rise: 960, strike: 820, move: 'stand', dark: 0.32, shots: { rise: { on: 'all', zoom: 1.02 }, strike: { on: 'all', zoom: 1.03 } },
+    rise: 960, strike: 820, move: 'parade', crew: 'hop', dark: 0.32, shots: { rise: { on: 'all', zoom: 1.02 }, strike: { on: 'all', zoom: 1.03 } },
     onRise: (s) => {
       const places = s.cast.wide ? [0.4, 0.6, 0.22, 0.78, 0.06, 0.94] : [0.32, 0.68, 0.1, 0.9]
       places.forEach((share, i) => {
@@ -110,8 +111,8 @@ export const SPARK: Record<string, UltimateScene> = {
         s.shake(beat, last ? 'big' : 'small')
         s.paint(beat, 0.34, (b, k) => range(2).forEach((ring) => b.hoop(skin.x, skin.y, 26 + ease.out(k) * (54 + count * 26 + ring * 22), ring ? '#f2664f' : '#ffcf5a', 1 + 4 * (1 - k), 1 - k)), 'back')
         s.team.forEach((one) => {
-          s.echo(beat, 0.24, (k) => ({ x: one.x, y: one.feet - Math.sin(k * Math.PI) * (13 + count * 5), alpha: 0.75 * (1 - k * 0.5) }), { of: one, frame: F.joy, layer: 'front', tint: PAPER[count + 1] })
-          smoke(s, beat + 0.18, { x: one.x, y: one.feet }, { count: 6, reach: 20, size: 5, colors: ['#fff3dc', '#e8d0a8', '#c9a878'], lasts: 0.3, rise: 4 })
+          s.paint(beat, 0.24, (b, k) => b.hoop(one.x, one.feet, 12 + ease.out(k) * (24 + count * 6), '#fff3dc', 3, 1 - k, 0.26), 'back')
+          smoke(s, beat + 0.2, { x: one.x, y: one.feet }, { count: 6, reach: 20, size: 5, colors: ['#fff3dc', '#e8d0a8', '#c9a878'], lasts: 0.28, rise: 4, layer: 'back' })
         })
       })
       s.burst(0.56, s.team, [geyser('note', { count: 6, size: 2 }), pillars('chevron', { count: 5, size: 2 })], ['#ffcf5a', '#f2664f', '#fff3dc'])
@@ -167,7 +168,7 @@ export const SPARK: Record<string, UltimateScene> = {
 
   // It takes the charge out of everything, and gives it back at once
   groundZero: scene({
-    rise: 1000, strike: 720, move: 'stand', dark: 0.66, shots: { rise: { on: 'caster', zoom: 1.24 }, strike: { on: 'foes', zoom: 1.04 } },
+    rise: 1000, strike: 720, move: 'stand', dark: 0.66, shots: { rise: { on: 'caster', zoom: 1.12 }, strike: { on: 'foes', zoom: 1.04 } },
     onRise: (s) => {
       const { me, foeMid } = s
       const girth = me.w * 0.62
@@ -177,8 +178,9 @@ export const SPARK: Record<string, UltimateScene> = {
         for (const near of [true, false]) s.paint(go, lasts, (b, k) => {
           const y = mix(me.feet, me.top - 4, k)
           const wide = girth * (1.12 - 0.34 * Math.abs(k - 0.4))
-          halfHoop(b, { x: me.x, y }, wide, '#e08a3a', { thick: 6, near, alpha: 1 - span(k, 0.8, 1) })
-          halfHoop(b, { x: me.x, y: y - 1 }, wide, i > 5 ? '#ffffff' : '#ffe98c', { thick: 3, near, alpha: 1 - span(k, 0.8, 1) })
+          const alpha = span(k, 0, 0.12) * (1 - span(k, 0.8, 1))
+          halfHoop(b, { x: me.x, y }, wide, '#e08a3a', { thick: 6, near, alpha })
+          halfHoop(b, { x: me.x, y: y - 1 }, wide, i > 5 ? '#ffffff' : '#ffe98c', { thick: 3, near, alpha })
         }, near ? 'front' : 'back')
       })
       s.paint(0.1, 0.9, (b, k) => b.glow(me.x, me.y, 26 + k * 44, '#ffd84a', 0.36 * k), 'back')
@@ -206,10 +208,13 @@ export const SPARK: Record<string, UltimateScene> = {
       s.flash(0.16, '#fffbe0', 0.45)
       cracks(s, 0.2, { ...foeMid, feet: base.y }, { reach: foeMid.w * 0.6, arms: 13, glow: '#ff9a4a' })
       shock(s, 0.24, base, { reach: 230, rings: 3, color: '#fffbe0', lasts: 0.6 })
-      s.burst(0.22, s.foes, geyser('rock', { count: 14, life: 0.6 }), ['#ffd84a', '#8a7a68', '#5d4658'])
+      range(28).forEach((i) => s.paint(0.2 + luck(i) * 0.16, 0.42, (b, k) => {
+        const x = base.x + (luck(i + 7) - 0.5) * reach * 1.7
+        b.rect(x, base.y - ease.out(k) * (40 + luck(i + 2) * 90), 2, 5 + luck(i) * 12, i % 3 ? '#ffffff' : '#ff9a4a', 1 - k)
+      }))
       // What is left of the charge stays around it
       for (const near of [true, false]) s.paint(0.4, 0.3, (b, k, t) => range(3).forEach((i) => {
-        const y = mix(me.y, me.feet - 8 - i * me.h * 0.36, ease.back(k)) + Math.sin(t * 4 + i) * 1.6
+        const y = mix(me.y, me.feet - 6 - i * me.h * 0.27, ease.back(k)) + Math.sin(t * 4 + i) * 1.6
         const wide = me.w * (0.64 + (i === 1 ? 0.08 : 0)) * ease.out(k)
         halfHoop(b, { x: me.x, y }, wide, '#e08a3a', { thick: 4, near })
         halfHoop(b, { x: me.x, y: y - 1 }, wide, '#ffe98c', { thick: 2, near })
@@ -233,7 +238,7 @@ export const SPARK: Record<string, UltimateScene> = {
         const from = { x: s.me.x + (i - 1.5) * 12, y: s.me.feet - 8 }
         const way = (k: number) => ({ x: mix(from.x, goal.x, ease.in(k)), y: mix(from.y, goal.y, ease.out(k)) })
         const go = 0.08 + i * 0.15
-        smoke(s, go, from, { count: 6, reach: 18, size: 7, lasts: 0.5, rise: 6 })
+        smoke(s, go, { ...from, y: s.me.feet }, { count: 6, reach: 24, size: 7, lasts: 0.5, rise: 4, layer: 'back' })
         s.paint(go, 0.44, (b, k, t) => trail(b, range(16).map((step) => way(Math.max(0, k - step * 0.026))), t))
         s.thing('rocket', go, 0.44, (k) => {
           const [now, next] = [way(k), way(k + 0.02)]
@@ -266,9 +271,8 @@ const shellsOf = (s: Kit) => range(4).map((i) => ({ x: s.foeMid.x + (i - 1.5) * 
 function domeOfLight(b: Brush, { x, y }: Point, reach: number, alpha: number) {
   if (reach < 3) return
   const half = (size: number) => [...range(21).map((i) => ({ x: x - Math.cos((i / 20) * Math.PI) * size, y: y - Math.sin((i / 20) * Math.PI) * size })), ...range(21).map((i) => ({ x: x + Math.cos((i / 20) * Math.PI) * size, y: y + Math.sin((i / 20) * Math.PI) * size * 0.2 }))]
-  b.poly(half(reach), '#ff9a4a', alpha * 0.5)
-  b.poly(half(reach * 0.93), '#ffd84a', alpha * 0.6)
-  b.poly(half(reach * 0.72), '#fffbe0', alpha * 0.8)
+  b.poly(half(reach), '#ff9a4a', alpha * 0.6)
+  for (const [size, color, thick] of [[0.94, '#ffb84a', 0.5], [0.82, '#ffd84a', 0.5], [0.66, '#ffe98c', 0.5], [0.48, '#fffbe0', 0.6], [0.28, '#ffffff', 0.7]] as const) b.poly(half(reach * size), color, alpha * thick)
   const rim = range(25).map((i) => ({ x: x - Math.cos((i / 24) * Math.PI) * reach, y: y - Math.sin((i / 24) * Math.PI) * reach }))
   b.stroke(rim, '#ffffff', 4, 4, alpha)
   // Ribs, so that it is round
@@ -280,8 +284,8 @@ function domeOfLight(b: Brush, { x, y }: Point, reach: number, alpha: number) {
 function dud(s: Kit) {
   const spot = s.cast.wide ? { x: s.foeMid.x - s.ahead * (s.foeMid.w / 2 + 16), y: s.foeMid.feet + 10 } : { x: s.foeMid.x, y: s.foeMid.feet + 20 }
   const lean = s.ahead * 0.045
-  s.thing('rocket', 0.1, 0.26, (k) => ({ x: spot.x - s.ahead * 50 * (1 - k), y: mix(-40, spot.y - 20, ease.in(k)), turn: 0.5 + lean + (1 - k) * s.ahead * -0.3 }))
-  s.paint(0.36, 0.34, (b, k, t) => {
+  s.thing('rocket', 0.04, 0.24, (k) => ({ x: spot.x - s.ahead * 50 * (1 - k), y: mix(-40, spot.y - 20, ease.in(k)), turn: 0.5 + lean + (1 - k) * s.ahead * -0.3 }))
+  s.paint(0.28, 0.34, (b, k, t) => {
     b.ctx.save()
     b.ctx.beginPath()
     b.ctx.rect(0, 0, s.width, Math.round(spot.y))
@@ -295,7 +299,7 @@ function dud(s: Kit) {
     b.disc(fuse.x, fuse.y, 2 + pulse, '#fffbe0')
     range(5).forEach((i) => b.rect(fuse.x + (luck(i + Math.floor(t * 12)) - 0.5) * 16, fuse.y - luck(i * 3 + Math.floor(t * 12)) * 12, 1 + (i % 2), 1 + (i % 2), SPARKS[i % 3]!))
   }, 'front', true)
-  s.shake(0.36)
-  shock(s, 0.36, { x: spot.x, y: spot.y, feet: spot.y }, { reach: 34, rings: 1, color: '#fff3dc' })
-  smoke(s, 0.36, spot, { count: 7, reach: 22, size: 6, colors: ['#e8d0a8', '#c9a878', '#8a7a68'], lasts: 0.4, rise: 6 })
+  s.shake(0.28)
+  shock(s, 0.28, { x: spot.x, y: spot.y, feet: spot.y }, { reach: 34, rings: 1, color: '#fff3dc' })
+  smoke(s, 0.28, spot, { count: 7, reach: 22, size: 6, colors: ['#e8d0a8', '#c9a878', '#8a7a68'], lasts: 0.4, rise: 6 })
 }

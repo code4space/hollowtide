@@ -1,11 +1,11 @@
 import { F } from '../../../../../life/frames'
-import { dome, drift, geyser, pillars, rainfall, rose, twinkle } from '../../parts'
+import { dome, drift, geyser, rainfall, rose, twinkle } from '../../parts'
 import type { Brush } from '../brush'
 import type { Body } from '../cast'
 import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { shine, shock, sky } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
-import { arch, blob, darkness } from './night-pieces'
+import { arch, blob, darkness, inside } from './night-pieces'
 
 const TURN = Math.PI * 2
 const LAMPS = ['#ff8ab0', '#ffe27a', '#7fd8ff', '#c3a8ff', '#ffab6a'] as const
@@ -28,6 +28,7 @@ function audience(s: Kit, from: number, lasts: number, clap = 1) {
 }
 
 const lampAt = (s: Kit, i: number) => ({ x: s.width * (0.1 + i * 0.2), y: 24 })
+const sweep = (s: Kit, i: number, t: number) => ({ x: lampAt(s, i).x + Math.sin(t * 4.6 + i * 1.5) * Math.min(92, s.width * 0.24), y: s.teamMid.feet })
 function stageLights(s: Kit, from: number, lasts: number, t0: number, aim: (i: number, t: number) => { x: number; y: number }, stays = false) {
   range(5).forEach((i) => {
     const { x, y } = lampAt(s, i)
@@ -36,8 +37,7 @@ function stageLights(s: Kit, from: number, lasts: number, t0: number, aim: (i: n
     s.paint(from, lasts, (b, _, t) => {
       if (!lit(t)) return
       const goal = aim(i, t)
-      b.ray({ x, y: y + 12 }, goal, 5, 25, LAMPS[i]!, 0.24)
-      b.ray({ x, y: y + 12 }, goal, 3, 14, '#ffffff', 0.1)
+      for (const [near, far, color, alpha] of [[5, 27, LAMPS[i]!, 0.26], [3, 14, '#ffffff', 0.12]] as const) b.poly([{ x: x - near, y: y + 12 }, { x: x + near, y: y + 12 }, { x: goal.x + far, y: goal.y }, { x: goal.x - far, y: goal.y }], color, alpha)
       b.disc(goal.x, goal.y, 27, LAMPS[i]!, 0.4, 0.26)
     }, 'floor', stays)
     s.paint(from, lasts, (b, _, t) => {
@@ -52,7 +52,10 @@ function stageLights(s: Kit, from: number, lasts: number, t0: number, aim: (i: n
 interface Glass { of: Body; x: number; feet: number; heart: { x: number; y: number } }
 // Beside every teammate, further back than the teammate
 const mirrorsOf = (s: Kit): Glass[] => [...s.team].sort((a, b) => (a.x - b.x) * s.ahead).map((of) => {
-  const [x, feet] = [of.x + s.ahead * (s.cast.wide ? 37 : 26), of.feet - (s.cast.wide ? 6 : 14)]
+  const wished = of.x + s.ahead * (s.cast.wide ? 37 : 26)
+  const x = inside(s, wished, 26)
+  // Pushed back from the edge, it looks over the head instead
+  const feet = of.feet - (s.cast.wide ? 6 : 14) - Math.min(18, Math.abs(wished - x))
   return { of, x, feet, heart: { x, y: feet - 51 } }
 })
 
@@ -64,7 +67,12 @@ function needle(b: Brush, from: { x: number; y: number }, turn: number, long: nu
   b.disc(spot(-long * 0.3).x, spot(-long * 0.3).y, 3, color, alpha)
   if (alpha === 1) b.disc(spot(-long * 0.3).x, spot(-long * 0.3).y, 1, '#f6e7c6')
 }
-const hung = (s: Kit) => ({ x: s.teamMid.x, y: Math.max(62, s.teamMid.top + 8) })
+// Between the sides, where nobody hides its face
+function hung(s: Kit) {
+  const { teamMid, foeMid, ahead } = s
+  if (!s.cast.wide) return { x: s.width / 2, y: mix(foeMid.feet, teamMid.top, 0.5) }
+  return { x: mix(teamMid.x + (ahead * teamMid.w) / 2, foeMid.x - (ahead * foeMid.w) / 2, 0.5), y: Math.max(66, teamMid.top + 14) }
+}
 // Turns of the long hand, with a changed mind in between
 const forward = (t: number) => Math.floor(span(t, 0.3, 0.72) * 5) / 12
 const back = (t: number) => -ease.both(span(t, 0, 0.72)) * 5
@@ -79,22 +87,23 @@ function dial(s: Kit, b: Brush, y: number, long: number, blur: number) {
 export const LIGHT: Record<string, UltimateScene> = {
   // Lights, roses, and a house on its feet
   encoreEncore: scene({
-    rise: 960, strike: 760, move: 'sing', dark: 0.6, shots: { rise: { on: 'all', zoom: 1.02 }, strike: { on: 'team', zoom: 1.06 } },
+    rise: 960, strike: 760, move: 'sing', crew: 'sway', dark: 0.6, shots: { rise: { on: 'all', zoom: 1.02 }, strike: { on: 'team', zoom: 1.06 } },
     onRise: (s) => {
       sky(s, 0, 0.3, '#2a1238', 0.5)
-      stageLights(s, 0, 1.0, 0, (i, t) => ({ x: s.width * (0.5 + 0.42 * Math.sin(t * 3.4 + i * 1.5)), y: s.teamMid.feet }))
+      stageLights(s, 0, 1.0, 0, (i, t) => sweep(s, i, t))
       audience(s, 0.08, 1.4)
       s.burst(0.46, s.me, drift('note', { count: 9, size: 2 }), LAMPS)
     },
     onStrike: (s) => {
       const star = (i: number) => s.team[i % s.team.length]!
-      const from = (i: number, t: number) => ({ x: s.width * (0.5 + 0.42 * Math.sin((t + 0.96) * 3.4 + i * 1.5)), y: s.teamMid.feet })
-      stageLights(s, 0, 0.3, 1, (i, t) => between(from(i, 0), { x: star(i).x, y: star(i).feet }, ease.both(span(t, 0, 0.26))), true)
+      stageLights(s, 0, 0.3, 1, (i, t) => between(sweep(s, i, 0.96), { x: star(i).x, y: star(i).feet }, ease.both(span(t, 0, 0.26))), true)
       s.team.forEach((one, who) => range(5).forEach((i) => {
         const seed = who * 5 + i
         const start = { x: s.width * luck(seed), y: s.height + 6 }
-        const land = { x: one.x + (i - 2) * 12 + luck(seed + 9) * 6, y: one.feet + 3 + (i % 2) * 5 }
-        s.thing('rose', 0.04 + luck(seed + 4) * 0.26, 0.42, (k) => ({ ...between(start, land, k, 74 + luck(seed + 2) * 40), turn: mix(-s.ahead * 1.4, s.ahead * 0.21, k) }), 'front', true)
+        const land = { x: one.x + (i - 2) * 13 + luck(seed + 9) * 6, y: one.feet - 1 + (i % 2) * 6 }
+        const go = 0.04 + luck(seed + 4) * 0.26
+        s.thing('rose', go, 0.42, (k) => ({ ...between(start, land, k, 74 + luck(seed + 2) * 40), turn: mix(-s.ahead * 1.4, s.ahead * 0.21, k) }))
+        s.thing('rose', go + 0.42, 0.1, () => ({ ...land, turn: s.ahead * 0.21 }), 'back', true)
       }))
       s.thing('bouquet', 0.12, 0.4, (k) => ({ ...between({ x: s.width * 0.5, y: s.height + 10 }, { x: s.me.x, y: s.me.y }, k, 80), turn: s.ahead * (1 - k) * -0.8 }))
       s.burst(0.52, s.me, [rose('petal', 5, { count: 40, radius: 62, size: 2 }), twinkle('star', { count: 8 })], ['#ff6f91', '#e0335a', '#fff3e0'])
@@ -145,7 +154,7 @@ export const LIGHT: Record<string, UltimateScene> = {
 
   // One punch, one colour. The seventh finishes the picture
   sevenColours: scene({
-    rise: 780, strike: 220, move: 'charge', dark: 0.6, shot: 60, shots: { rise: { on: 'caster', zoom: 1.3 }, strike: { on: 'target', zoom: 1.16 } },
+    rise: 780, strike: 220, move: 'charge', dark: 0.7, shot: 60, shots: { rise: { on: 'caster', zoom: 1.06 }, strike: { on: 'target', zoom: 1.12 } },
     onRise: (s) => {
       const hub = { x: s.me.x, y: s.me.y + 14 }
       RAINBOW.forEach((color, i) => s.paint(0.05 + i * 0.06, 0.8 - i * 0.06, (b, _, t) => {
@@ -173,7 +182,7 @@ export const LIGHT: Record<string, UltimateScene> = {
     onHit: (s, at, count) => {
       const band = (count - 1) % 7
       const color = RAINBOW[band]!
-      const foot = { x: at.x, y: at.feet + 4 }
+      const foot = { x: inside(s, at.x, 100), y: at.feet + 4 }
       const last = count >= 7
       const [from, to] = s.ahead > 0 ? [0, 1] : [1, 0]
       s.paint(0, 0.2, (b, k) => arch(b, foot, 100 - band * 8, 8, color, { from: Math.min(from, mix(from, to, ease.out(k))), to: Math.max(from, mix(from, to, ease.out(k))) }), 'back', true)
@@ -181,7 +190,7 @@ export const LIGHT: Record<string, UltimateScene> = {
       s.shake(0, last ? 'big' : 'small')
       if (!last) return
       s.paint(0.2, 0.5, (b, k) => RAINBOW.forEach((one, i) => arch(b, foot, 100 - i * 8, 8, Math.floor(k * 9) % 2 ? one : '#ffffff', { alpha: 0.9 * (1 - k) })), 'back')
-      shine(s, 0.1, 0.6, foot, { rays: 14, reach: 210, color: '#fff6cf', alpha: 0.4, layer: 'floor' })
+      shine(s, 0.1, 0.6, foot, { rays: 14, reach: 520, color: '#fff6cf', alpha: 0.34, layer: 'floor' })
       shock(s, 0.04, at, { reach: 150, rings: 3, color: '#ffffff' })
       s.flash(0.06, '#ffffff', 0.4)
       s.burst(0.1, at, RAINBOW.map((_, i) => twinkle('star', { count: 4, size: 2, color: i, radius: 80 })), RAINBOW)
@@ -199,7 +208,7 @@ export const LIGHT: Record<string, UltimateScene> = {
         for (const [reach, color, alpha] of [[190, '#c2477a', 0.3], [142, '#ff7a5a', 0.34], [100, '#ffb35a', 0.4]] as const) b.disc(x, at(t).y, reach * ease.out(k), color, alpha * span(k, 0, 0.4))
       }), 'floor', true)
       s.paint(0.1, 1, (b, _, t) => above(b, () => b.thing('sun', { ...at(t), frame: Math.floor(t * 5) % 3 })), 'floor', true)
-      s.paint(0.14, 0.9, (b, k) => { b.rect(x - 150 * ease.out(k), low - 1, 300 * ease.out(k), 2, '#fff6cf', 0.8); b.disc(x, low, 150 * ease.out(k), '#ffb35a', 0.22, 0.16) }, 'floor', true)
+      s.paint(0.14, 0.9, (b, k) => { for (const reach of [210, 150, 96]) b.disc(x, low, reach * ease.out(k), '#ffb35a', 0.16, 0.17) }, 'floor', true)
       s.paint(0, 1.16, (b, _, t) => darkness(b, 0.62 * span(t, 0, 0.18), t > 0.2 ? [{ ...at(t), radius: 108 * span(t, 0.2, 1.1) }] : [], DUSK))
     },
     onStrike: (s) => {
@@ -216,17 +225,17 @@ export const LIGHT: Record<string, UltimateScene> = {
       })
       range(7).forEach((i) => s.paint(0.02 + i * 0.03, 0.62, (b, k) => {
         const angle = -Math.PI / 2 + s.ahead * mix(-1.5, 1.75, ease.both(k)) - s.ahead * i * 0.17
-        b.ray({ x, y: high }, { x: x + Math.cos(angle) * 460, y: high + Math.sin(angle) * 460 }, 10, 34, i % 2 ? '#ffd84a' : '#fff6cf', 0.26 * Math.sin(k * Math.PI))
+        b.ray({ x, y: high }, { x: x + Math.cos(angle) * 460, y: high + Math.sin(angle) * 460 }, 10, 34, i % 2 ? '#ffd84a' : '#fff6cf', 0.36 * Math.sin(k * Math.PI))
       }, 'back'))
       s.flash(0.3, '#fff0b0', 0.3)
-      s.burst(0.2, s.team, [geyser('feather', { count: 14, size: 1 }), pillars('bar', { count: 5, size: 1 })], GOLDEN)
+      s.burst(0.2, s.team, geyser('feather', { count: 20, size: 1 }), GOLDEN)
       s.burst(0.42, s.team, twinkle('star', { count: 10 }), GOLDEN)
     },
   }),
 
   // It pulls one thread, and the whole day comes undone
   unpickTheDay: scene({
-    rise: 1000, strike: 860, move: 'stand', dark: 0.6, shots: { rise: { on: 'team', zoom: 1.08 }, strike: { on: 'team', zoom: 1.08 } },
+    rise: 1000, strike: 860, move: 'stand', dark: 0.6, shots: { rise: { on: 'all', zoom: 1.03 }, strike: { on: 'all', zoom: 1.05 } },
     onRise: (s) => {
       const { x, y } = hung(s)
       const drop = (t: number) => mix(-70, y, ease.back(span(t, 0.02, 0.36)))

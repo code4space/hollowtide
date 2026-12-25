@@ -5,6 +5,8 @@ import { ease, luck, mix, range, span, type Kit, type Layer } from '../kit'
 // Set pieces of the night scenes. Others may borrow them
 
 const TURN = Math.PI * 2
+// Not over the edge of the stage
+export const inside = (s: Kit, x: number, half: number) => (s.width < half * 2 ? s.width / 2 : Math.max(half, Math.min(s.width - half, x)))
 export interface Light extends Point { radius: number }
 
 // Covers everybody. Light cuts soft holes into it
