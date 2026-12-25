@@ -1,7 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { audio } from '../../../audio/AudioManager'
 import { useShortcuts } from '../../../input/shortcuts'
-import { emblemOf, type Place } from '../../../lib/art'
+import { emblemOf, uiIcon, type Place } from '../../../lib/art'
+import { Icon } from '../../../ui/Icon'
+import { Tooltip } from '../../../ui/Tooltip'
 import type { Call } from '../call'
 import type { Destination, Mooring } from '../destinations'
 import './board.css'
@@ -46,13 +48,14 @@ export function QuayBoard({ moorings, call, lit, onLight }: Props) {
 interface PlaceProps { destination: Destination; hint: string; call: Call; lit: boolean; onLight: Props['onLight'] }
 
 function BoardPlace({ destination, hint, call, lit, onLight }: PlaceProps) {
-  const { place, to, label, note, testId, badge } = destination
+  const { place, to, label, note, testId, badge, state, opensWith } = destination
   const called = call.place === place
   const [on, off] = [() => onLight(place), () => onLight(null)]
-  return (
+  const link = (
     <Link
       className="quayplace"
       to={to}
+      data-state={state}
       data-lit={lit}
       data-called={called}
       // The call carries the id while it leads here
@@ -66,8 +69,11 @@ function BoardPlace({ destination, hint, call, lit, onLight }: PlaceProps) {
       <span className="quayplace-port">
         <img src={emblemOf(place)} alt="" draggable={false} />
         <img src={emblemOf(place, true)} alt="" draggable={false} />
+        {state === 'locked' && <Icon src={uiIcon('lock')} />}
       </span>
       <strong>{label}</strong>
+      {state === 'locked' && <span className="sr-only">, locked. </span>}
+      {state === 'new' && !badge?.count && <span className="quayplace-new">New</span>}
       <span className="quayplace-note">{note}</span>
       {!!badge?.count && (
         <span className="badge-count">
@@ -78,4 +84,5 @@ function BoardPlace({ destination, hint, call, lit, onLight }: PlaceProps) {
       <span className="keycap key-hint" aria-hidden>{hint}</span>
     </Link>
   )
+  return opensWith ? <Tooltip tip={<><b>First</b><br />{opensWith}</>}>{link}</Tooltip> : link
 }

@@ -14,9 +14,9 @@ import './crew.css'
 const [REACH_X, REACH_Y] = [68, 78]
 const [TAG_HALF, TAG_HIGH] = [104, 98]
 
-interface Props { stage: Stage | null; failed: boolean; crew: CrewPlace[]; empty: number }
+interface Props { stage: Stage | null; failed: boolean; crew: CrewPlace[]; empty: number; spareTo: string }
 
-export function CrewLayer({ stage, failed, crew, empty }: Props) {
+export function CrewLayer({ stage, failed, crew, empty, spareTo }: Props) {
   const spots = useRef(new Map<string, HTMLElement>())
   const [doing, setDoing] = useState<Record<string, string>>({})
   const [spares, setSpares] = useState<readonly Spare[]>([])
@@ -87,12 +87,12 @@ export function CrewLayer({ stage, failed, crew, empty }: Props) {
           )
         })}
         {failed && Array.from({ length: empty }, (_, index) => (
-          <li key={index}><Link className="spare-spot" to="/prepare" aria-label="Empty place in your team">Free spot</Link></li>
+          <li key={index}><Link className="spare-spot" to={spareTo} aria-label="Empty place in your team">Free spot</Link></li>
         ))}
       </ul>
       {spares.map(({ id, x, y }) => {
         const [left, top] = stage!.toPage(x, y)
-        return <Link key={id} className="spare-spot" to="/prepare" aria-label="Empty place in your team" style={{ left, top }}>Free spot</Link>
+        return <Link key={id} className="spare-spot" to={spareTo} aria-label="Empty place in your team" style={{ left, top }}>Free spot</Link>
       })}
       {crew.some(({ lost }) => lost) && (
         <button type="button" className="btn btn-dark crew-lost" onClick={() => crew.forEach(({ lost }) => lost?.())}>Lost from sight. Look again</button>

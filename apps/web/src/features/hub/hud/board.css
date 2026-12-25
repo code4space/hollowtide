@@ -70,3 +70,22 @@
   .quayplace strong { font-size: var(--pixel-lg); }
   .quayplace-note { font-size: var(--text-sm); }
 }
+
+/* Not open yet: there, but asleep */
+.quayplace[data-state='locked'] :is(strong, .quayplace-note) { opacity: 0.72; }
+.quayplace[data-state='locked'] .quayplace-port img:not(.icon) { filter: grayscale(0.9) brightness(0.62); }
+.quayplace-port .icon.icon { inset: auto -4px -4px auto; width: calc(12 * var(--u)); height: calc(12 * var(--u)); opacity: 1; }
+.quayplace-new {
+  position: absolute;
+  top: calc(-14 * var(--u));
+  right: calc(50% - 22 * var(--u));
+  padding: 0 6px 2px;
+  background: var(--c-leaf);
+  color: var(--c-white);
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-xs);
+  line-height: 20px;
+  text-shadow: none;
+  box-shadow: 0 0 0 2px var(--c-ink);
+}
+.quayplace[data-state='new'] .quayplace-port img + img { opacity: 1; }
