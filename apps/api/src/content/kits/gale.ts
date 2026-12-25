@@ -1,4 +1,4 @@
-import { grows, skill, type Kit } from '../effects.js';
+import { forAnyone, grows, skill, type Kit } from '../effects.js';
 
 export const GALE_KITS = {
   kitelet: {
@@ -21,8 +21,26 @@ export const GALE_KITS = {
   },
   bellowhale: {
     knack: skill('drawIn', 'Draw In', 'Foes must target you until your next turn. Raise a barrier and take 12 Momentum from them', ['self', 'guard', 1], 'gale',
-      { kind: 'taunt' }, { kind: 'barrier', scale: 1.6, to: 'self' }, { kind: 'sap', amount: 12 }),
-    signature: skill('deepBreath', 'Deep Breath', 'Restore 16% HP. Your next hit deals double damage', ['self', 'support', 4], 'tide',
-      { kind: 'heal', share: 0.16, to: 'self' }, { kind: 'ready', power: 1 }),
+      { kind: 'taunt' }, { kind: 'barrier', scale: 1.5, to: 'self' }, { kind: 'sap', amount: 12 }),
+    signature: skill('deepBreath', 'Deep Breath', 'Restore 13% HP. Your next hit deals double damage', ['self', 'support', 4], 'tide',
+      { kind: 'heal', share: 0.13, to: 'self' }, { kind: 'ready', power: 1 }),
+  },
+  nyaminyut: {
+    knack: forAnyone(skill('nyam', 'Nyam', 'Swallow one effect from anyone on the field: the bad first from friends, the good first from foes. Raise a barrier', ['ally', 'support', 1], 'gloom',
+      { kind: 'swallow' }, { kind: 'barrier', scale: 1.6, to: 'self' })),
+    signature: grows(skill('nyut', 'Nyut', 'Hit every foe for 45%, 45% harder for each effect you hold. Lets them all out', ['foes', 'area', 3], 'gale',
+      { kind: 'hit', power: 0.45, to: 'foes', perHeld: 0.45 }, { kind: 'release' }), 'Also brings Long Dusk', { kind: 'weather', id: 'longDusk' }),
+  },
+  nyamelody: {
+    knack: forAnyone(skill('sweetTooth', 'Sweet Tooth', 'Swallow one effect from anyone: the bad first from friends, the good first from foes. Heal the weakest teammate by 20%', ['ally', 'support', 1], 'gale',
+      { kind: 'swallow' }, { kind: 'heal', share: 0.2, to: 'weakest' })),
+    signature: skill('musicBox', 'Music Box', 'Heal the team by 12%, and 6% more for each effect you hold. Lets them all out', ['team', 'support', 3], 'lumen',
+      { kind: 'heal', share: 0.12, to: 'team', perHeld: 0.06 }, { kind: 'release' }),
+  },
+  parasquall: {
+    knack: skill('openUp', 'Open Up', 'A 150% hit. Brings a Thunderhead, or keeps the weather that is up for 2 more rounds', ['enemy', 'ranged', 2], 'gale',
+      { kind: 'hit', power: 1.5 }, { kind: 'weather', id: 'thunderhead', keeps: 2 }),
+    signature: grows(skill('cloudburst', 'Cloudburst', 'A 195% hit. In any weather, the other foes take half of it too', ['enemy', 'ranged', 3], 'gale',
+      { kind: 'hit', power: 1.95, splash: 0.5, splashInWeather: true }), 'Also poisons every foe', { kind: 'status', status: 'poison', chance: 1, to: 'foes' }),
   },
 } satisfies Record<string, Kit>;

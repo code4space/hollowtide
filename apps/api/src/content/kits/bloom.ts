@@ -17,8 +17,8 @@ export const BLOOM_KITS = {
   sporrow: {
     knack: skill('sporeCloud', 'Spore Cloud', 'A 140% hit that poisons. If the target is poisoned already, the poison spreads to all', ['enemy', 'ranged', 2], 'bloom',
       { kind: 'spread', status: 'poison', from: 'target' }, { kind: 'hit', power: 1.4 }, { kind: 'status', status: 'poison', chance: 1, to: 'target' }),
-    signature: grows(skill('sporeDive', 'Spore Dive', 'A 205% hit, 45% harder for each poisoned foe', ['enemy', 'melee', 3], 'bloom',
-      { kind: 'hit', power: 2.05, perFoe: { status: 'poison', by: 0.45 } }),
+    signature: grows(skill('sporeDive', 'Spore Dive', 'A 215% hit, 45% harder for each poisoned foe', ['enemy', 'melee', 3], 'bloom',
+      { kind: 'hit', power: 2.15, perFoe: { status: 'poison', by: 0.45 } }),
     'Restores 8% HP for each poisoned foe', { kind: 'heal', share: 0, to: 'self', perFoe: { status: 'poison', by: 0.08 } }),
   },
   mangrave: {
@@ -26,5 +26,17 @@ export const BLOOM_KITS = {
       { kind: 'condition', id: 'seeded', turns: 3, to: 'target' }),
     signature: skill('deepRoots', 'Deep Roots', 'Bring Overgrowth. Restore 25% HP and raise team defence for 2 turns', ['team', 'support', 4], 'bloom',
       { kind: 'weather', id: 'overgrowth' }, { kind: 'heal', share: 0.25, to: 'self' }, { kind: 'condition', id: 'defUp', turns: 2, to: 'team' }),
+  },
+  trumpetal: {
+    knack: skill('playIn', 'Play In', 'Your next teammate acts right after you, or first next round. It restores 22% HP and has 30% more attack for 1 turn', ['team', 'support', 1], 'bloom',
+      { kind: 'heal', share: 0.22, to: 'next' }, { kind: 'condition', id: 'atkUp', turns: 1, to: 'next', amount: 0.3 }, { kind: 'hurry', to: 'next' }),
+    signature: grows(skill('parade', 'Parade', 'The team restores 14% HP. Everyone still to act goes right after you, one after another', ['team', 'support', 4], 'spark',
+      { kind: 'heal', share: 0.14, to: 'team' }, { kind: 'hurry', to: 'team' }), 'Also raises team speed for 2 turns', { kind: 'condition', id: 'spdUp', turns: 2, to: 'team' }),
+  },
+  glasshush: {
+    knack: skill('underGlass', 'Under Glass', 'For 3 turns your glass takes 45% of each hit on the team. It breaks once it has taken 55% of your HP', ['self', 'guard', 3], 'frost',
+      { kind: 'glass', share: 0.45, scale: 0.55, turns: 3 }),
+    signature: skill('shakeTheGlobe', 'Shake the Globe', 'Hit every foe for 90%, 60% harder if chilled, and raise a barrier', ['foes', 'area', 3], 'bloom',
+      { kind: 'hit', power: 0.9, to: 'foes', bonus: { when: 'chill', by: 0.6 } }, { kind: 'barrier', scale: 2.2, to: 'self' }),
   },
 } satisfies Record<string, Kit>;

@@ -25,7 +25,7 @@ interface Options {
 export type Press = 'click' | 'touch' | 'key'
 interface Look { id: string; by: 'focus' | 'hover' }
 
-const NO_AIM: Aiming = { legal: [], reached: [], main: null, friendly: false, forecast: new Map() }
+const NO_AIM: Aiming = { legal: [], reached: [], main: null, friendly: [], forecast: new Map() }
 
 export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }: Options) {
   const [state, dispatch] = useReducer(deckReducer, FRESH)
@@ -80,7 +80,7 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
       audio.play('select')
       const legal = targetsOf(battle, actor, chosen)
       const last = state.lastTargets.find((target) => legal.some((unit) => unit.id === target)) ?? null
-      return dispatch({ type: 'aim', card: id, unit: actor.id, target: firstTarget(legal, chosen, forecastOf(battle, chosen), chosen.aim === 'ally' ? null : last) })
+      return dispatch({ type: 'aim', card: id, unit: actor.id, target: firstTarget(legal, chosen, forecastOf(battle, chosen), chosen.aim === 'enemy' ? last : null) })
     }
     if (press === 'click') return fire(chosen, null)
     audio.play('select')
@@ -165,7 +165,7 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
   const looking = look?.by === 'focus'
   const area = live && !looking && (card.aim === 'foes' || card.aim === 'team' || (card.aim === 'self' && state.armed))
   const aiming: Aiming = live
-    ? { legal, reached: area ? targets.map(({ id }) => id) : [], main: state.step === 'target' && !looking ? state.target : null, friendly: card.aim !== 'enemy' && card.aim !== 'foes', forecast: looking ? new Map() : forecast }
+    ? { legal, reached: area ? targets.map(({ id }) => id) : [], main: state.step === 'target' && !looking ? state.target : null, friendly: targets.filter(({ side }) => side === actor.side).map(({ id }) => id), forecast: looking ? new Map() : forecast }
     : NO_AIM
 
   useEffect(() => {

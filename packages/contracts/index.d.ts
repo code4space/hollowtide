@@ -17,7 +17,8 @@ export type StatusKind = 'burn' | 'poison' | 'chill' | 'shock' | 'sleep';
 export type ConditionId =
   | 'atkUp' | 'atkDown' | 'defUp' | 'defDown' | 'spdUp' | 'spdDown'
   | 'regen' | 'thorns' | 'cinders' | 'static' | 'cloak' | 'toxin' | 'glare' | 'marked'
-  | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked';
+  | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked'
+  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped';
 export type WeatherId = 'springTide' | 'kilnHeat' | 'thunderhead' | 'overgrowth' | 'longDusk';
 export type ReactionId = 'wildfire' | 'shatter' | 'conduct' | 'flashpoint' | 'rudeAwakening';
 export type ItemId = 'brew' | 'anchor' | 'fog' | 'secondWind' | 'balm' | 'ward';
@@ -196,14 +197,15 @@ export interface UnitView {
     nextHit: string | null;
   };
   trait: PassiveView | null; passive: PassiveView;
-  skills: { id: string; name: string; description: string; target: SkillTarget; element: Element | null; slot: SkillSlot; signature: boolean; cooldown: number; cooldownLeft: number }[];
+  // Anyone means friend and foe may be aimed at
+  skills: { id: string; name: string; description: string; target: SkillTarget; element: Element | null; slot: SkillSlot; signature: boolean; cooldown: number; cooldownLeft: number; anyone?: boolean }[];
   items: { id: ItemId; name: string; description: string }[];
   // Hidden for the units of another player
   finisher: { name: string; description: string } | null;
   intent: { label: string; targetId: string | null; danger: 'low' | 'medium' | 'high' } | null;
 }
 
-export type DamageSource = 'hit' | 'thorns' | 'boss' | 'splash' | 'reaction' | 'fuse' | 'seed' | 'recoil' | 'counter' | 'link' | 'assist';
+export type DamageSource = 'hit' | 'thorns' | 'boss' | 'splash' | 'reaction' | 'fuse' | 'seed' | 'recoil' | 'counter' | 'link' | 'assist' | 'storm';
 // What a team can do for each other, asked before a fight
 export interface TeamBond {
   id: string; kind: 'reaction' | 'weather' | 'gain'; icon: ReactionId | WeatherId | StatusKind | 'marked'; name: string;
@@ -231,7 +233,12 @@ export type BattleEvent =
   | { t: 'damage'; unit: string; amount: number; absorbed: number; hp: number; barrier: number; effect: 'normal' | 'weak' | 'resist'; crit: boolean; source: DamageSource; by?: string }
   | { t: 'tick'; unit: string; amount: number; hp: number; kind: StatusKind; by?: string }
   | { t: 'miss'; unit: string }
-  | { t: 'heal'; unit: string; amount: number; hp: number; by?: string }
+  // Via is what passed it on
+  | { t: 'heal'; unit: string; amount: number; hp: number; by?: string; via?: 'heartstring' | 'threads' }
+  // Left is what remains, or is held
+  | { t: 'caught'; unit: string; by: string; how: 'glass' | 'threads'; amount: number; left: number }
+  // Tips over instead of fainting, and comes back up
+  | { t: 'tip'; unit: string; up: boolean; hp: number }
   | { t: 'barrier'; unit: string; amount: number; barrier: number; by?: string }
   | { t: 'guard'; unit: string; guard: number }
   | { t: 'break'; unit: string; by?: string }

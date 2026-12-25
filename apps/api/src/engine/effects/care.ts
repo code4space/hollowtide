@@ -1,10 +1,10 @@
-import { cleanse, isGood } from '../ailments.js';
+import { applyCondition, cleanse, endConditions, isBurden } from '../ailments.js';
 import { countWith } from '../damage.js';
-import { barrierFor, foesOf, lostSince, willAct } from '../rules.js';
-import { addBarrier, heal, healAmount, raiseBarrier, restoreGuard, stand } from '../vitals.js';
+import { barrierFor, conditionOf, foesOf, lostSince, mates, stockOf, weakestOf, willAct } from '../rules.js';
+import { addBarrier, dropBarrier, heal, healAmount, raiseBarrier, restoreGuard, stand } from '../vitals.js';
 import type { PerFoe } from '../../content/effects.js';
 import type { BattleState, Unit } from '../types.js';
-import { missing, reached, receivers, sum, type Plan, type Rule } from './kinds.js';
+import { missing, reached, receivers, sum, type EffectOf, type Plan, type Rule } from './kinds.js';
 
 const perFoeOf = (state: BattleState, user: Unit, perFoe?: PerFoe) => (perFoe ? perFoe.by * countWith(foesOf(state, user), perFoe.status) : 0);
 // Saving someone who is low counts for more
@@ -19,18 +19,21 @@ export const shieldWorth = ({ sight }: Pick<Plan, 'sight'>, unit: Unit, amount: 
   return useful * 0.85 + share * 0.08;
 };
 
+const healShare = (state: BattleState, user: Unit, { share, perFoe, perHeld = 0 }: EffectOf<'heal'>) => share + perFoeOf(state, user, perFoe) + perHeld * stockOf(user, 'echoes');
 export const healRule: Rule<'heal'> = {
-  apply: (cast, { share, to, spills, perFoe }) => {
+  apply: (cast, effect) => {
+    const { to, spills } = effect;
     const { scene, user, boost } = cast;
-    const amount = (share + perFoeOf(scene.state, user, perFoe)) * boost;
+    const amount = healShare(scene.state, user, effect) * boost;
     if (!amount) return;
     for (const unit of reached(cast, to)) {
       const over = heal(scene, unit, unit.maxHp * amount, user);
       if (spills && over) raiseBarrier(scene, unit, over, user);
     }
   },
-  worth: (plan, { share, to, spills, perFoe }) => {
-    const amount = (share + perFoeOf(plan.state, plan.user, perFoe)) * plan.boost;
+  worth: (plan, effect) => {
+    const { to, spills } = effect;
+    const amount = healShare(plan.state, plan.user, effect) * plan.boost;
     return sum(receivers(plan.state, plan, to), (unit) => relief(plan, unit, unit.maxHp * amount)
       + (spills ? shieldWorth(plan, unit, Math.max(0, healAmount(plan.state, unit, unit.maxHp * amount, plan.user) - (unit.maxHp - unit.hp))) : 0));
   },
@@ -57,5 +60,52 @@ export const mendRule: Rule<'mend'> = {
 export const cureRule: Rule<'cure'> = {
   apply: (cast, { to }) => { for (const unit of reached(cast, to)) cleanse(cast.scene, unit); },
   worth: ({ state, user, target, sight }, { to }) => sum(receivers(state, { user, target }, to), (unit) =>
-    (unit.status ? 0.05 + sight.statusWorth(unit, unit.status.kind) * 0.6 : 0) + unit.conditions.filter((condition) => !isGood(condition)).length * 0.05),
+    (unit.status ? 0.05 + sight.statusWorth(unit, unit.status.kind) * 0.6 : 0) + unit.conditions.filter(isBurden).length * 0.05),
+};
+
+const STRING_USE = 0.5;
+export const tieRule: Rule<'tie'> = {
+  apply: ({ scene, user, target }, { share, turns }) => {
+    const friend = weakestOf(mates(scene.state, target));
+    if (!friend) return;
+    // One string for each
+    for (const end of [target, friend]) endConditions(scene, end, ({ id }) => id === 'heartstring');
+    applyCondition(scene, target, { id: 'heartstring', turns, amount: share, tied: friend.id }, user);
+    applyCondition(scene, friend, { id: 'heartstring', turns, amount: share, tied: target.id }, user);
+  },
+  worth: ({ state, target, sight }, { share }) => {
+    const friend = weakestOf(mates(state, target));
+    if (!friend) return 0;
+    const need = Math.min(0.6, sum([target, friend], (unit) => missing(unit) + sight.threat(unit)) / 2);
+    return need * share * STRING_USE * (conditionOf(target, 'heartstring')?.tied === friend.id ? 0.15 : 1);
+  },
+};
+const givenBy = ({ state, user, boost }: Pick<Plan, 'state' | 'user' | 'boost'>, { scale }: EffectOf<'give'>) => user.barrier + barrierFor(state, user) * scale * boost;
+export const giveRule: Rule<'give'> = {
+  apply: (cast, effect) => {
+    const { scene, user, boost } = cast;
+    const others = reached(cast, effect.to).filter((unit) => unit !== user);
+    if (!others.length) return addBarrier(scene, user, effect.scale * boost);
+    const whole = givenBy({ state: scene.state, user, boost }, effect);
+    dropBarrier(scene, user);
+    for (const mate of others) raiseBarrier(scene, mate, whole * effect.share, user);
+  },
+  worth: (plan, effect) => {
+    const { state, user } = plan;
+    const others = receivers(state, plan, effect.to).filter((unit) => unit !== user);
+    if (!others.length) return shieldWorth(plan, user, givenBy(plan, effect) - user.barrier);
+    // Two shields are rarely both hit
+    const shields = sum(others, (mate) => shieldWorth(plan, mate, givenBy(plan, effect) * effect.share)) / others.length ** 0.7;
+    return shields * 0.75 - (user.barrier / user.maxHp) * 0.7;
+  },
+};
+export const glassRule: Rule<'glass'> = {
+  apply: ({ scene, user, boost }, { share, scale, turns }) =>
+    applyCondition(scene, user, { id: 'glass', turns, amount: share, stock: Math.round(user.maxHp * scale * boost) }, user),
+  worth: ({ state, user, boost, sight }, { share, scale, turns }) => {
+    const team = [user, ...mates(state, user)];
+    const caught = sum(team, (unit) => sight.threat(unit)) * share * Math.min(2, turns);
+    const fresh = Math.max(0, (user.maxHp * scale * boost - stockOf(user, 'glass')) / user.maxHp);
+    return Math.min(caught, fresh) * 0.8 + fresh * 0.1;
+  },
 };

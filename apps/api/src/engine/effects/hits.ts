@@ -4,11 +4,13 @@ import { canSuffer, cure, tickAmount } from '../ailments.js';
 import { averageDamage, averageOf, blowOf, chipOf, isWeak, reactionFor, sharedBy, slipChance, strikesOf, type Blow } from '../damage.js';
 import { weaknessHit } from '../bosses.js';
 import { amountOf, conditionOf, elementOf, foesOf, leads, mates } from '../rules.js';
-import { bearer } from '../traits.js';
+import { bearer, canTip } from '../traits.js';
 import { counter, strike } from '../strike.js';
 import { PER_MOMENTUM } from '../foresight.js';
 import { dropBarrier, heal, loseHealth, MOMENTUM } from '../vitals.js';
 import { missing, sum, type Cast, type EffectOf, type Plan, type Rule, type Worth } from './kinds.js';
+
+const splashOf = ({ weather }: Plan['state'], { splash = 0, splashInWeather }: HitEffect) => (splashInWeather && !weather ? 0 : splash);
 
 function land(cast: Cast, effect: HitEffect) {
   const { scene, user, target, element, boost } = cast;
@@ -34,7 +36,8 @@ function land(cast: Cast, effect: HitEffect) {
   user.next = null;
   if (effect.to !== 'foes') cast.dodged = !landed;
   if (!dealt) return;
-  if (effect.splash) for (const foe of foesOf(scene.state, user)) if (!targets.includes(foe)) loseHealth(scene, foe, dealt * effect.splash, { source: 'splash', by: user });
+  const splash = splashOf(scene.state, effect);
+  if (splash) for (const foe of foesOf(scene.state, user)) if (!targets.includes(foe)) loseHealth(scene, foe, dealt * splash, { source: 'splash', by: user });
   if (effect.drain && user.hp > 0) heal(scene, user, dealt * effect.drain);
 }
 
@@ -69,8 +72,9 @@ function hitWorth(plan: Plan, foe: Unit, effect: HitEffect): Worth {
   const { group, share } = sharedBy(state, foe);
   const damage = averageOf(state, user, foe, effect, element, boost) * share;
   const health = foe.hp + (effect.piercing ? 0 : foe.barrier);
-  const fells = damage >= health && !foe.anchored;
-  let score = sight.share(foe, Math.min(damage, health - (foe.anchored ? 1 : 0)) + damage * (group.length - 1)) + (effect.splash ? sum(foesOf(state, user).filter((other) => other !== foe), (other) => sight.share(other, damage * effect.splash!)) : 0);
+  const fells = damage >= health && !foe.anchored && !canTip(foe);
+  const splash = splashOf(state, effect);
+  let score = sight.share(foe, Math.min(damage, health - (foe.anchored ? 1 : 0)) + damage * (group.length - 1)) + (splash ? sum(foesOf(state, user).filter((other) => other !== foe), (other) => sight.share(other, damage * splash)) : 0);
   if (effect.drain) score += Math.min(missing(user), (effect.drain * damage) / user.maxHp) * 0.8;
   const returned = amountOf(foe, 'thorns') + amountOf(foe, 'mirror');
   score -= ((returned * damage) / user.maxHp) * 0.8 + (conditionOf(foe, 'counter') ? sight.output(foe) * 0.6 : 0);

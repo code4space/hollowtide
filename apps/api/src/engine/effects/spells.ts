@@ -1,11 +1,11 @@
 import { COATS, CONDITIONS, FUSE_GROWS } from '../../content/conditions.js';
 import type { ConditionEffect } from '../../content/effects.js';
-import { applyCondition, isGood, takeBoon } from '../ailments.js';
+import { applyCondition, cure, endConditions, isBoon, isBurden, takeBoon } from '../ailments.js';
 import { averageDamage } from '../damage.js';
-import { alive, conditionOf, elementOf, foesOf } from '../rules.js';
+import { alive, conditionOf, elementOf, foesOf, stockOf } from '../rules.js';
 import { PER_MOMENTUM } from '../foresight.js';
 import { resists, rulesOf } from '../traits.js';
-import type { Unit } from '../types.js';
+import type { Condition, Unit } from '../types.js';
 import { dropBarrier, heal, raiseBarrier } from '../vitals.js';
 import { missing, reached, receivers, sum, type Plan, type Rule } from './kinds.js';
 
@@ -38,6 +38,9 @@ function size(plan: Plan, unit: Unit, { id, turns, amount = CONDITIONS[id].amoun
     case 'seeded': return power * turns * 2 * sight.stays(unit, turns / 2);
     case 'fuse': return sight.share(unit, averageDamage(state, user, unit, { element: elementOf(user), power: power + FUSE_GROWS * alive(state, user.side).length, borrowed: true })) * (foesOf(state, user).length > 1 ? 0.8 : sight.stays(unit, 1) * 0.8);
     case 'muffled': return unit.skills.some(({ cooldown }) => cooldown <= 1) ? 0.03 + sight.output(unit) * (unit.intent?.action.type === 'skill' ? 0.5 : 0.2) : 0.01;
+    case 'smitten': return sight.output(unit) * power * span * (unit.luredTo === user.id ? 0.8 : 0.4);
+    // Caught now, and handed back later
+    case 'threads': return sight.threat(unit) * power * span * 1.7;
     case 'withered': return 0.02 + 0.04 * foesOf(state, user).filter(({ role }) => role === 'Support').length;
     default: return 0;
   }
@@ -53,7 +56,7 @@ export const conditionRule: Rule<'condition'> = {
 };
 export const stripRule: Rule<'strip'> = {
   apply: ({ scene, target, dodged }) => { if (target.hp > 0 && !dodged) { dropBarrier(scene, target); takeBoon(scene, target); } },
-  worth: ({ target }) => (target.barrier / target.maxHp) * 0.8 + (target.conditions.some(isGood) ? 0.06 : 0),
+  worth: ({ target }) => (target.barrier / target.maxHp) * 0.8 + (target.conditions.some(isBoon) ? 0.06 : 0),
 };
 export const stealRule: Rule<'steal'> = {
   apply: ({ scene, user, target, dodged }, { what }) => {
@@ -62,7 +65,34 @@ export const stealRule: Rule<'steal'> = {
     const boon = takeBoon(scene, target);
     if (boon) applyCondition(scene, user, { ...boon, turns: Math.max(1, boon.turns) }, user);
   },
-  worth: ({ target }, { what }) => (what === 'barrier' ? (target.barrier / target.maxHp) * 1.3 : target.conditions.some(isGood) ? 0.12 : 0),
+  worth: ({ target }, { what }) => (what === 'barrier' ? (target.barrier / target.maxHp) * 1.3 : target.conditions.some(isBoon) ? 0.12 : 0),
+};
+// Friends lose the bad first, foes the good
+function morselOf(user: Unit, target: Unit): 'status' | Condition | null {
+  const status = target.status ? 'status' as const : null;
+  const [boon, burden] = [target.conditions.find(isBoon), target.conditions.find(isBurden)];
+  return (target.side === user.side ? status ?? burden ?? boon : boon ?? status ?? burden) ?? null;
+}
+const PER_ECHO = 0.07;
+export const swallowRule: Rule<'swallow'> = {
+  apply: ({ scene, user, target }) => {
+    const morsel = morselOf(user, target);
+    if (!morsel) return;
+    if (morsel === 'status') cure(scene, target);
+    else endConditions(scene, target, (condition) => condition === morsel);
+    applyCondition(scene, user, { id: 'echoes', turns: 0, stock: stockOf(user, 'echoes') + 1 }, user);
+  },
+  worth: ({ user, target, sight }) => {
+    const morsel = morselOf(user, target);
+    if (!morsel) return 0;
+    const kept = target.side === user.side ? 1 : -1;
+    if (morsel === 'status') return PER_ECHO + kept * sight.statusWorth(target, target.status!.kind) * 0.7;
+    return PER_ECHO + kept * (isBurden(morsel) ? 0.1 : -0.12);
+  },
+};
+export const releaseRule: Rule<'release'> = {
+  apply: ({ scene, user }) => endConditions(scene, user, ({ id }) => id === 'echoes'),
+  worth: ({ user }) => -0.02 * stockOf(user, 'echoes'),
 };
 export const devourRule: Rule<'devour'> = {
   apply: ({ scene, user, target }) => { const eaten = dropBarrier(scene, target); if (eaten) heal(scene, user, eaten); },

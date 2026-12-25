@@ -1,4 +1,4 @@
-import { grows, skill, type Kit } from '../effects.js';
+import { becomes, grows, skill, type Kit } from '../effects.js';
 
 export const SPARK_KITS = {
   hopfuse: {
@@ -24,5 +24,13 @@ export const SPARK_KITS = {
       { kind: 'steal', what: 'barrier' }, { kind: 'hit', power: 1.5 }, { kind: 'lure' }),
     signature: skill('groundingCoil', 'Grounding Coil', 'Foes must target you until your next turn. Raise a barrier, and a coat that shocks attackers for 3 turns', ['self', 'guard', 4], 'spark',
       { kind: 'taunt' }, { kind: 'barrier', scale: 1.3, to: 'self' }, { kind: 'condition', id: 'static', turns: 3, to: 'self' }),
+  },
+  fizzard: {
+    knack: skill('slowMatch', 'Slow Match', 'A 130% hit now, and another of 130% at the start of your next turn', ['enemy', 'ranged', 1], 'spark',
+      { kind: 'hit', power: 1.3 }, { kind: 'later', style: 'ranged', effects: [{ kind: 'hit', power: 1.3 }] }),
+    signature: becomes(skill('grandFinale', 'Grand Finale', 'Light it now. At the start of your next turn it hits every foe for 200%, unless you faint first', ['foes', 'support', 4], 'spark',
+      { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 2, to: 'foes' }] }),
+    'It also burns them', 'Light it now. At the start of your next turn it hits every foe for 200% and burns them, unless you faint first',
+    [{ kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 2, to: 'foes' }, { kind: 'status', status: 'burn', chance: 1, to: 'foes' }] }]),
   },
 } satisfies Record<string, Kit>;

@@ -27,15 +27,16 @@ describe('the list', () => {
     const p = await game.join(false);
     const almanac = await listOf(p);
     expect(almanac.entries.map(({ id }) => id)).toEqual([...SPECIES, ...WARDEN_BEASTS].map(({ id }) => id));
-    expect(almanac).toMatchObject({ befriended: 0, met: 0, total: 70 });
+    expect(almanac).toMatchObject({ befriended: 0, met: 0, total: 90 });
     expect(almanac.entries.every((entry) => entry.state === 'unknown' && entry.species === null && entry.epithet === null && entry.knowledge === 0 && entry.rumour.length > 0)).toBe(true);
     const sent = JSON.stringify(almanac).toLowerCase();
     for (const { name } of ROSTER) expect(sent).not.toMatch(new RegExp(`\\b${name.toLowerCase()}\\b`));
   });
-  it('has seven in every chapter and the five beasts apart', async () => {
+  it('has at least seven in every chapter and the five beasts apart', async () => {
     const chapters = Map.groupBy((await listOf(await game.join(false))).entries, ({ chapter }) => chapter);
-    expect(chapters.size).toBe(11);
-    for (const [chapter, entries] of chapters) expect(entries.length, chapter).toBe(chapter === 'warden' ? 5 : 7);
+    expect(Object.fromEntries([...chapters].map(([chapter, { length }]) => [chapter, length]))).toEqual({
+      tide: 10, ember: 9, bloom: 10, gale: 12, stone: 8, spark: 9, frost: 9, venom: 9, gloom: 7, lumen: 7, warden: 5,
+    });
     expect(chapters.get('lumen')!.map(({ id }) => id)).toContain(idOf('Wreckluse'));
   });
   it('tells met from befriended, and leaves beasts out of the totals', async () => {
@@ -44,7 +45,7 @@ describe('the list', () => {
     const { encounter } = (await p.call('post', '/gacha/draw', { currentEncounterId: null })).body;
     await tally(p, { [`seen:${idOf('Tollgrim')}`]: 1 });
     const met = await listOf(p);
-    expect(met).toMatchObject({ befriended: 1, met: 2, total: 70 });
+    expect(met).toMatchObject({ befriended: 1, met: 2, total: 90 });
     expect(met.entries.find(({ id }) => id === encounter.species.id)).toMatchObject({ state: 'met', knowledge: 1, species: encounter.species });
     expect(met.entries.find(({ id }) => id === idOf('Tollgrim'))).toMatchObject({ chapter: 'warden', state: 'met', species: { name: 'Tollgrim' } });
     await p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' });
@@ -117,7 +118,7 @@ describe('milestones', () => {
   it('pay once, however often they are asked for', async () => {
     const p = await game.join(false);
     await befriend(p, 10);
-    expect((await listOf(p)).milestones.map(({ state }) => state)).toEqual(['ready', 'active', 'active', 'active', 'active']);
+    expect((await listOf(p)).milestones.map(({ state }) => state)).toEqual(['ready', 'active', 'active', 'active', 'active', 'active']);
     const before = (await p.call('get', '/player')).body.balances;
     const all = await Promise.all(Array.from({ length: 6 }, () => claim(p, 10)));
     expect(all.map(({ status }) => status).sort()).toEqual([200, 409, 409, 409, 409, 409]);

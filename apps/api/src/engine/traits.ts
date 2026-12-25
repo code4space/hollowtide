@@ -1,6 +1,7 @@
+import type { SkillEffect } from '../content/effects.js';
 import { TRAITS, type HitMoment, type TraitRules } from '../content/traits.js';
 import type { StatusKind } from '@hollowtide/contracts';
-import { conditionOf, foeOf, hasActed, isFastest, mates, willAct } from './rules.js';
+import { conditionOf, foeOf, hasActed, isFastest, mates, placeOf, stockOf, willAct } from './rules.js';
 import type { BattleState, Scene, Side, Unit } from './types.js';
 
 const UNKNOWN: TraitRules = {};
@@ -31,23 +32,30 @@ const MOMENTS: Record<HitMoment, (state: BattleState, attacker: Unit, target: Un
   struck: ({ round }, _, target) => target.hitIn === round,
   drawn: isDrawnAway,
   drained: ({ momentum }, attacker) => momentum[foeOf(attacker.side)] < FEW,
+  weather: ({ weather }) => weather !== null,
 };
 const DAMPENED = {
   chilled: (unit: Unit) => unit.status?.kind === 'chill',
   poisoned: (unit: Unit) => unit.status?.kind === 'poison',
   marked: (unit: Unit) => Boolean(conditionOf(unit, 'marked')),
   muffled: (unit: Unit) => Boolean(conditionOf(unit, 'muffled')),
+  smitten: (unit: Unit) => Boolean(conditionOf(unit, 'smitten')),
 };
+export const heldShare = (unit: Unit, { by, upTo }: { by: number; upTo: number }) => Math.min(upTo, by * stockOf(unit, 'echoes'));
 
 export interface Change { unit: Unit; factor: number }
 // Everything traits do to the size of a hit
 export function hitChanges(state: BattleState, attacker: Unit, target: Unit): Change[] {
   const changes: Change[] = [];
   const add = (unit: Unit, factor: number) => { if (factor !== 1) changes.push({ unit, factor }); };
-  const { dealsMore, streak } = rulesOf(attacker);
+  const { dealsMore, streak, ripens } = rulesOf(attacker);
   if (dealsMore && MOMENTS[dealsMore.when](state, attacker, target)) add(attacker, 1 + dealsMore.by);
   if (streak && attacker.streak?.target === target.id) add(attacker, 1 + Math.min(streak.upTo, attacker.streak.hits * streak.by));
-  const { firstHitLess } = rulesOf(target);
+  if (ripens) add(attacker, 1 + Math.min(ripens.upTo, ripens.by * Math.max(0, state.round - 1)));
+  const leader = mates(state, attacker).find((mate) => rulesOf(mate).leadsIn && placeOf(state, mate) === placeOf(state, attacker) - 1);
+  if (leader) add(leader, 1 + rulesOf(leader).leadsIn!);
+  const { firstHitLess, padded } = rulesOf(target);
+  if (padded) add(target, 1 - heldShare(target, padded));
   if (firstHitLess && target.hitIn < state.round) add(target, 1 - firstHitLess);
   for (const unit of state.units) {
     if (unit.side !== target.side || unit.hp <= 0) continue;
@@ -64,6 +72,14 @@ export function attackFactor({ units }: BattleState, unit: Unit): number {
   const fallen = units.filter((other) => other.side === unit.side && other.hp <= 0).length;
   return 1 + rage * quarters + mourning * fallen;
 }
+// What a plain attack does for this unit
+export function plainAttack(unit: Unit): SkillEffect[] {
+  const { brands } = rulesOf(unit);
+  return [{ kind: 'hit', power: 1 }, ...(brands ? [{ kind: 'status' as const, ...brands, to: 'target' as const }] : [])];
+}
+export const tipsNow = (unit: Unit) => unit.hp <= 0 && !unit.fainted && canTip(unit);
+export const canTip = (unit: Unit) => rulesOf(unit).tipsOver !== undefined && !unit.spent.includes('tipsOver');
+export const isCurled = (unit: Unit) => Boolean(rulesOf(unit).curled && conditionOf(unit, 'rolling'));
 export const critDamageOf = (unit: Unit) => rulesOf(unit).critDamage ?? 1.5;
 export function critAgainst(attacker: Unit, target: Unit): number {
   const { critAgainst: rule } = rulesOf(attacker);

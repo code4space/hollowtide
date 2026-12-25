@@ -17,7 +17,7 @@ export const statusOf = (species: Species) => skillsFor(species)[1].effects.flat
 export const causes = (cue: Cue): Wanted => does(leaves(cue));
 export const setsOff = (status: StatusKind): Wanted => ({ elements }) => elements.includes(REACTIONS[status].trigger);
 const payoff = (cue: Cue): Wanted => (species) => likes(cue, TRAITS[species.kit].rules) || does(uses(cue))(species);
-const guards = does(({ kind }) => kind === 'taunt' || kind === 'cover');
+const guards = does(({ kind }) => kind === 'taunt' || kind === 'cover' || kind === 'glass');
 const sweeps = does((effect) => effect.kind === 'hit' && (effect.to === 'foes' || Boolean(effect.splash)));
 const anyone: Wanted = () => true;
 
@@ -27,5 +27,5 @@ export const IDEAS: Wanted[][] = [
   [guards, sweeps, role('Support')],
   [guards, line('hopfuse', 'shortfuse', 'stoatiletto', 'borealynx', 'cinderkid'), anyone],
   ...(['poison', 'marked', 'burn'] as Cue[]).map((cue) => [causes(cue), payoff(cue), anyone]),
-  [line('kettlewren', 'filabee', 'halcyora', 'bellowhale'), role('Combat'), role('Combat')],
+  [line('kettlewren', 'filabee', 'halcyora', 'bellowhale', 'trumpetal'), role('Combat'), role('Combat')],
 ];

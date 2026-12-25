@@ -43,6 +43,21 @@ describe('the paths', () => {
   });
 });
 
+describe('the newer paths', () => {
+  const needsOf = (to: string) => EVOLUTIONS.find((path) => path.to.name === to)!.needs.map(({ hint: _, ...need }) => need);
+  it('ask what each story says', () => {
+    expect(needsOf('Buoyant')).toContainEqual({ kind: 'find', find: 'missingU', target: 1 });
+    expect(needsOf('Nyumbra')).toContainEqual({ kind: 'fed', taste: 'bitter', target: 6 });
+    expect(needsOf('Nyamelody')).toContainEqual({ kind: 'fed', taste: 'sweet', target: 6 });
+    for (const to of ['Vixtinguish', 'Elephanfare', 'Krakenopy', 'Finalizard', 'Floemperor', 'Loominous']) expect(needsOf(to), to).toHaveLength(2);
+  });
+  it('part by what it was fed', () => {
+    const fed = (sweet: number, bitter: number) => creature('Nyaminyut', { level: 24, care: { fed: { sweet, bitter } } });
+    const ready = (row: CreatureRow) => evolutionViews(row, deeds({ balances: purse({ bell: 1 }) })).filter((path) => path.ready).map(({ species }) => species!.name);
+    expect([ready(fed(6, 5)), ready(fed(5, 6)), ready(fed(5, 5)), ready(fed(6, 6))]).toEqual([['Nyamelody'], ['Nyumbra'], [], ['Nyumbra', 'Nyamelody']]);
+  });
+});
+
 const hint = 'A riddle.';
 const pathWith = (need: EvolutionNeed): EvolutionPath => ({ from: speciesNamed('Cinderkid'), to: speciesNamed('Slagbuck'), whisper: '', needs: [need] });
 const stepOf = (need: EvolutionNeed, row: Partial<CreatureRow>, known: Partial<Deeds> = {}) => {
