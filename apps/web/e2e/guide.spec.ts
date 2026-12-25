@@ -263,8 +263,9 @@ async function careFor(page: Page, control: string | RegExp) {
   await answer
 }
 
+// Two against three wins every second time
 async function winInTheArena(page: Page) {
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 12; attempt++) {
     await page.goto('/prepare')
     await page.getByTestId('start-battle').click()
     await expect(page.getByTestId('screen-battle')).toBeVisible()
