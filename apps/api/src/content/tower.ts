@@ -110,21 +110,21 @@ export function getBoon(id: string): Boon {
 }
 
 const FIRST: Record<FloorKind, Amounts> = {
-  normal: { draw: 1, reed: 2 }, elite: { draw: 2, shell: 3 }, boss: { draw: 3, shell: 4, pearl: 1, shard: 5 },
+  normal: { draw: 1, reed: 2 }, elite: { draw: 2, shell: 2 }, boss: { draw: 3, shell: 3, pearl: 1, shard: 5 },
 };
 const EACH_WEEK: Record<FloorKind, Amounts> = {
-  normal: { reed: 1, dust: 3 }, elite: { draw: 2, shell: 3, dust: 8 }, boss: { draw: 3, shell: 4, pearl: 1, dust: 18, shard: 2 },
+  normal: { reed: 1, dust: 3 }, elite: { draw: 2, shell: 2, dust: 8 }, boss: { draw: 3, shell: 3, pearl: 1, dust: 18, shard: 2 },
 };
 export const firstClear = (floor: number, kind: FloorKind): Amounts => ({ ...FIRST[kind], dust: 5 + Math.floor(floor / 5) });
 export const seasonClear = (kind: FloorKind): Amounts => ({ ...EACH_WEEK[kind] });
 
 export const MILESTONES: { floor: number; reward: Amounts; story: StoryLine }[] = [
-  { floor: 10, reward: { draw: 5, shell: 6, moon: 1, shard: 10 }, story: say('moth', 'Ten. Most people stop at ten and tell me about their knees.') },
-  { floor: 20, reward: { draw: 6, shell: 8, moon: 1, shard: 15 }, story: say('moth', 'Twenty. You can see all five islands from up there. Did you wave?') },
-  { floor: 30, reward: { draw: 8, shell: 10, moon: 1, shard: 25 }, story: say('moth', 'Thirty. I had to fetch the ladder to write your name.') },
-  { floor: 50, reward: { draw: 10, shell: 12, pearl: 3, moon: 2, shard: 50 }, story: say('moth', 'Fifty. I have never had to write that number before. It looks good.') },
-  { floor: 75, reward: { draw: 12, shell: 14, pearl: 4, moon: 2, shard: 80 }, story: say('moth', 'Seventy-five. I am out of white chalk. You get the blue.') },
-  { floor: 100, reward: { draw: 15, shell: 16, pearl: 6, moon: 3, shard: 150 }, story: say('moth', 'A hundred. I asked the Spire if there was more. It did not say no.') },
+  { floor: 10, reward: { draw: 5, shell: 4, moon: 1, shard: 10 }, story: say('moth', 'Ten. Most people stop at ten and tell me about their knees.') },
+  { floor: 20, reward: { draw: 6, shell: 6, moon: 1, shard: 15 }, story: say('moth', 'Twenty. You can see all five islands from up there. Did you wave?') },
+  { floor: 30, reward: { draw: 8, shell: 7, moon: 1, shard: 25 }, story: say('moth', 'Thirty. I had to fetch the ladder to write your name.') },
+  { floor: 50, reward: { draw: 10, shell: 8, pearl: 3, moon: 2, shard: 50 }, story: say('moth', 'Fifty. I have never had to write that number before. It looks good.') },
+  { floor: 75, reward: { draw: 12, shell: 10, pearl: 4, moon: 2, shard: 80 }, story: say('moth', 'Seventy-five. I am out of white chalk. You get the blue.') },
+  { floor: 100, reward: { draw: 15, shell: 11, pearl: 6, moon: 3, shard: 150 }, story: say('moth', 'A hundred. I asked the Spire if there was more. It did not say no.') },
 ];
 const ECHO_LINES: Record<BossRuleId, [string, string]> = {
   tollingBell: ['That was only the sound of a bell. It still counts.', 'My ears are ringing, and I was all the way down here.'],

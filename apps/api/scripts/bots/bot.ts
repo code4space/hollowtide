@@ -10,17 +10,21 @@ import { touchesFor } from '../touches.js';
 import { findEarlyPages, findNamedStrangers, findRiddlesSolved, findSecrets, findSpoilers } from './leaks.js';
 import type { World } from './world.js';
 
-const CHARMS: Charm[] = ['reed', 'shell', 'pearl', 'moon'];
+export const CHARMS: Charm[] = ['reed', 'shell', 'pearl', 'moon'];
 const ROLES: Role[] = ['Tanker', 'Combat', 'Support'];
 const GRIND_AFTER_LOSS = 3;
 // How well it catches, from 0 to 1
 const HANDS = 0.6;
 const WANDER_LIMIT = 80;
-const SPARE_REED = 14;
+// The page gives the same advice
+const FITTING: Record<'common' | 'middle' | 'rare', Charm[]> = { common: ['reed', 'shell', 'pearl'], middle: ['shell', 'reed', 'pearl'], rare: ['moon', 'pearl', 'shell', 'reed'] };
+const fittingFor = (tier: number) => FITTING[tier >= 6 ? 'rare' : tier >= 3 ? 'middle' : 'common'];
+// More than this goes on the sand
+const SPARE_BAIT = 12;
 const TIRED = 0.45;
 
 export interface Fight { mode: string; place: string; star: number; rank: number; won: boolean; rounds: number; team: number; foes: number; at: number }
-export interface Checkpoint { at: number; level: number; star: number; rank: number; kinds: number; dust: number; shard: number; draws: number }
+export interface Checkpoint { at: number; level: number; star: number; rank: number; kinds: number; dust: number; shard: number; draws: number; bait: number }
 const grownOf = (team: CreatureView[]) =>
   ({ star: average(team.map(({ star }) => star)), rank: average(team.flatMap(({ skills }) => skills.map(({ rank }) => rank))) });
 export interface Milestone { at: number; text: string; level: number }
@@ -30,13 +34,14 @@ export class Bot {
   readonly milestones: Milestone[] = [];
   readonly checkpoints: Checkpoint[] = [];
   readonly problems = new Set<string>();
-  readonly rolls = { draws: 0, baited: 0, throws: 0, caught: 0, escaped: 0, held: 0, goals: 0, expeditions: 0, wipes: 0 };
+  readonly rolls = { draws: 0, baited: 0, throws: 0, caught: 0, escaped: 0, goals: 0, expeditions: 0, wipes: 0 };
   readonly name: string;
+  held: Partial<Record<Charm, number>> = {};
   playerId = '';
   private token = '';
   private expedition = 0;
 
-  constructor(private readonly world: World, index: number, private readonly policy: Policy, private readonly budget: number) {
+  constructor(private readonly world: World, index: number, private readonly policy: Policy, private readonly budget: number, readonly scatters: boolean) {
     this.name = `bot_${index}`;
   }
 
@@ -72,7 +77,7 @@ export class Bot {
   private async record() {
     if (this.fights.length < (this.checkpoints.at(-1)?.at ?? -10) + 10) return;
     const [{ befriended }, { balances }, team] = [await this.call<AlmanacView>('GET', '/almanac'), await this.call<PlayerView>('GET', '/player'), await this.team()];
-    this.checkpoints.push({ at: this.fights.length, level: average(team.map(({ level }) => level)), ...grownOf(team), kinds: befriended, dust: balances.dust, shard: balances.shard, draws: this.rolls.draws });
+    this.checkpoints.push({ at: this.fights.length, level: average(team.map(({ level }) => level)), ...grownOf(team), kinds: befriended, dust: balances.dust, shard: balances.shard, draws: this.rolls.draws, bait: Object.values(this.held).reduce((sum, count) => sum + count, 0) });
   }
 
   private note(text: string, level: number) { this.milestones.push({ at: this.fights.length, text, level }); }
@@ -81,16 +86,15 @@ export class Bot {
   private async prepare() {
     await this.claimGoals();
     let gacha = await this.call<GachaState>('GET', '/gacha');
-    while (gacha.encounter || gacha.balances.draw > 0 || gacha.balances.reed >= SPARE_REED) {
+    const spare = () => (this.scatters ? gacha.lures.find(({ charm }) => gacha.balances[charm] >= SPARE_BAIT)?.charm : undefined);
+    while (gacha.encounter || gacha.balances.draw > 0 || spare()) {
       if (!gacha.encounter) {
-        const lure = gacha.balances.draw ? undefined : 'reed';
+        const lure = gacha.balances.draw ? undefined : spare();
         gacha = await this.call<GachaState>('POST', '/gacha/draw', { currentEncounterId: null, lure });
         this.rolls[lure ? 'baited' : 'draws'] += 1;
       }
       const { encounter, balances } = gacha;
-      const { tier } = encounter!.species;
-      const best = tier >= 6 ? ['moon', 'pearl', 'shell', 'reed'] as const : tier >= 4 ? ['shell', 'reed', 'pearl'] as const : ['reed', 'shell'] as const;
-      const charm = best.find((option) => balances[option] > 0);
+      const charm = fittingFor(encounter!.species.tier).find((option) => balances[option] > 0);
       if (!charm) break;
       const { encounter: baited } = await this.call<GachaState>('POST', '/gacha/approach', { encounterId: encounter!.id, charm, refusals: encounter!.refusals });
       const result = await this.call<OfferResult>('POST', '/gacha/offer', { encounterId: encounter!.id, refusals: encounter!.refusals, touches: touchesFor(baited!.approach!, HANDS) });
@@ -99,7 +103,7 @@ export class Bot {
       if (result.escaped) this.rolls.escaped += 1;
       gacha = result.state;
     }
-    this.rolls.held = CHARMS.reduce((sum, charm) => sum + gacha.balances[charm], 0);
+    this.held = Object.fromEntries(CHARMS.map((charm) => [charm, gacha.balances[charm]]));
     for (const creature of await this.team()) await this.grow(creature);
   }
 

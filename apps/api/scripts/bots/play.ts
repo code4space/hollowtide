@@ -1,13 +1,14 @@
 import { sql } from 'drizzle-orm';
 import { attackOnly, sensible } from '../policies.js';
-import { average, Bot, type Checkpoint, type Fight } from './bot.js';
+import { average, Bot, CHARMS, type Checkpoint, type Fight } from './bot.js';
 import { openWorld } from './world.js';
 
 // npm run bots -- [players] [fights each] [sensible|attack]
 const [players = '6', fights = '120', style = 'sensible'] = process.argv.slice(2);
 const world = await openWorld();
 const started = performance.now();
-const bots = Array.from({ length: Number(players) }, (_, i) => new Bot(world, i, style === 'attack' ? attackOnly : sensible, Number(fights)));
+// Every other one never scatters bait
+const bots = Array.from({ length: Number(players) }, (_, i) => new Bot(world, i, style === 'attack' ? attackOnly : sensible, Number(fights), i % 2 === 0));
 const pulse = setInterval(() => process.stderr.write(`${bots.map((bot) => bot.fights.length).join(' ')}\n`), 5000);
 const results = await Promise.allSettled(bots.map((bot) => bot.live()));
 
@@ -29,10 +30,15 @@ for (const bot of bots) {
   for (const { at, text, level } of bot.milestones) console.log(`  after ${String(at).padStart(3)} fights`, text, level ? `(level ${level.toFixed(0)})` : '');
 }
 
-console.log('\nprogress: fights, team level, kinds befriended, draws used, dust, shards (average)');
+console.log('\nprogress: fights, team level, kinds befriended, draws used, dust, shards, bait in hand (average)');
 for (const [step, points] of [...Map.groupBy(bots.flatMap((bot) => bot.checkpoints), ({ at }) => Math.floor(at / 10) * 10)].sort(([a], [b]) => a - b)) {
   const of = (key: keyof Checkpoint) => average(points.map((point) => point[key])).toFixed(0).padStart(5);
-  console.log(String(step).padStart(5), of('level'), of('kinds'), of('draws'), of('dust'), of('shard'));
+  console.log(String(step).padStart(5), of('level'), of('kinds'), of('draws'), of('dust'), of('shard'), of('bait'));
+}
+
+for (const [scatters, some] of Map.groupBy(bots, (bot) => bot.scatters)) {
+  console.log(scatters ? '\nscatters spare bait' : '\nnever scatters', CHARMS.map((charm) => `${charm} ${average(some.map((bot) => bot.held[charm] ?? 0)).toFixed(0)}`).join('  '),
+    `after ${average(some.map((bot) => bot.rolls.draws)).toFixed(0)} searches and ${average(some.map((bot) => bot.rolls.baited)).toFixed(0)} scattered`);
 }
 
 const { rows: income } = await world.db.execute<{ source: string; resource: string; total: string }>(sql`

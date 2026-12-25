@@ -29,7 +29,7 @@ export const LANTERNMIRE: Island = {
       before: [tell('The boards lie a hand deep under still water. Things have moved in beneath them, and they were asleep.')],
       after: [tell('They swim off in good order. The last one turns round to give you a look.')],
       fight: { grade: 'wild', level: 11, strength: 1.02, guard: 3, skillRank: 1, foes: [{ elements: ['venom'], tiers: [2, 4] }, { elements: ['venom', 'tide'], tiers: [2, 4] }, { elements: ['bloom'], tiers: [3, 4] }] },
-      first: { draw: 1, shell: 2, dust: 20 }, repeat: { dust: 9 },
+      first: { draw: 1, shell: 1, dust: 20 }, repeat: { dust: 9 },
     },
     {
       id: 'osier', name: 'The Bottle Tree', kind: 'event', x: 32, y: 6, exits: ['hawthorn'],
@@ -39,7 +39,7 @@ export const LANTERNMIRE: Island = {
         {
           id: 'shake', label: 'Shake the tree',
           outcomes: [
-            { chance: 55, hint: 'Find supplies', text: 'Most of the bottles are empty. Three of them are very much not.', reward: { shell: 2, dust: 15 } },
+            { chance: 55, hint: 'Find supplies', text: 'Most of the bottles are empty. Three of them are very much not.', reward: { shell: 1, dust: 15 } },
             { chance: 45, hint: 'Bad medicine: the team loses 15% HP', text: 'A cork pops. The smell arrives first, and the headache is close behind.', health: -0.15 },
           ],
         },
@@ -57,12 +57,12 @@ export const LANTERNMIRE: Island = {
       before: [tell('A hundred throats croak together. Then they stop together, which is worse.')],
       after: [tell('One croak, far away. Then another. It sounds a little like permission.')],
       fight: { weather: 'longDusk', grade: 'wild', level: 12, strength: 1.02, guard: 3, skillRank: 1, foes: [{ elements: ['gloom'], tiers: [3, 5] }, { elements: ['gloom', 'venom'], tiers: [2, 4] }, { elements: ['gloom', 'bloom'], tiers: [2, 4] }] },
-      first: { draw: 1, shell: 2, dust: 15 }, repeat: { dust: 9 },
+      first: { draw: 1, shell: 1, dust: 15 }, repeat: { dust: 9 },
     },
     {
       id: 'hawthorn', name: 'House on Stilts', kind: 'camp', x: 45, y: 17, exits: ['juniper'],
       before: [tell('A bed, made, and never slept in. Fourteen cups of cold tea stand along the window, one for each night.')],
-      first: { shell: 2 },
+      first: { shell: 1 },
     },
     {
       id: 'juniper', name: 'One Dry Root', kind: 'rival', x: 53, y: 36, exits: ['hawthorn', 'tansy', 'moss'],
@@ -77,7 +77,7 @@ export const LANTERNMIRE: Island = {
         say('juno', 'That is just where I keep my thumb.'),
       ],
       fight: { grade: 'trainer', level: 13, strength: 1.04, guard: 3, skillRank: 1, foes: [{ species: 'Gustray' }, { species: 'Halcyora' }, { species: 'Cairnlet' }] },
-      first: { draw: 2, shell: 3, dust: 25, shard: 5 }, repeat: { dust: 10 },
+      first: { draw: 2, shell: 2, dust: 25, shard: 5 }, repeat: { dust: 10 },
     },
     {
       id: 'tansy', name: 'Crooked Lamp', kind: 'lamp', x: 62, y: 13, exits: ['bryony', 'moss'],
@@ -121,7 +121,7 @@ export const LANTERNMIRE: Island = {
       before: [tell('There was no tree here a moment ago. Now there is a very old one, with a hollow face and a lantern in its branches, exactly in the way.')],
       after: [tell('The Mangrave picks up its roots, one at a time, and lets you by. It hangs the lantern on a low branch, where you can reach.')],
       fight: { grade: 'elite', level: 16, strength: 0.92, guard: 3, skillRank: 1, foes: [{ species: 'Mangrave' }, { elements: ['gloom'], tiers: [3, 5] }, { elements: ['bloom', 'venom'], tiers: [3, 5] }] },
-      first: { draw: 2, shell: 3, pearl: 1, dust: 30, shard: 7 }, repeat: { dust: 14 },
+      first: { draw: 2, shell: 2, pearl: 1, dust: 30, shard: 7 }, repeat: { dust: 14 },
     },
     {
       id: 'hazel', name: 'Lightless Channel', kind: 'hidden', x: 81, y: 53, exits: ['yarrow'], hidden: true,
@@ -144,7 +144,7 @@ export const LANTERNMIRE: Island = {
         tell('Three lights hang in the fog ahead, high up and close together. They are breathing.'),
         say('juno', 'I came in by your lamps. It was nearly pleasant. If that thing poisons somebody, cure them quickly. It feeds on it.'),
       ],
-      first: { shell: 2, pearl: 1 },
+      first: { shell: 1, pearl: 1 },
     },
     {
       id: 'larch', name: 'The Lily Bed', kind: 'warden', x: 93, y: 45, exits: [],
@@ -165,7 +165,7 @@ export const LANTERNMIRE: Island = {
         grade: 'boss', level: 18, strength: 0.92, guard: 3, skillRank: 2, foes: [{ species: 'Murkmother' }, { species: 'Lurelet' }, { species: 'Toadstork' }],
         boss: { rule: 'creepingSpores', bulk: 3, guard: 5 },
       },
-      first: { draw: 4, moon: 1, shell: 5, pearl: 2, dust: 60, shard: 21 }, repeat: { dust: 28, shard: 2 },
+      first: { draw: 4, moon: 1, shell: 3, pearl: 2, dust: 60, shard: 21 }, repeat: { dust: 28, shard: 2 },
     },
   ],
 };

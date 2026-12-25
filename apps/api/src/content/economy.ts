@@ -3,7 +3,7 @@ import type { Amounts } from '../economy/ledger.js';
 
 // Enough to find out what a first partner likes
 export const STARTER_PANTRY: Amounts = { plum: 2, kelp: 2, nut: 2, root: 2, mint: 2 };
-// Every source gives about two baits for each search
+// Every source together gives about 1.75 baits for each search
 export const WELCOME: Amounts = { draw: 8, reed: 12, shell: 4, pearl: 1, moon: 1, dust: 40 };
 
 export const DUPLICATE_DUST = 10;
@@ -38,4 +38,4 @@ export const LOSS_MIN_ROUNDS = 3;
 export const LOSS_EXP_SHARE = 0.3;
 export const enemyExp = (level: number) => 18 + 6 * level;
 export const trainerExpToNext = (level: number) => 80 + 40 * level;
-export const TRAINER_LEVEL_REWARD: Amounts = { draw: 1, shell: 2, dust: 20 };
+export const TRAINER_LEVEL_REWARD: Amounts = { draw: 1, shell: 1, dust: 20 };

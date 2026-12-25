@@ -22,15 +22,15 @@ export const DAILY_EASY = every('daily', [
 export const DAILY = every('daily', [
   {
     id: 'daily-wins', topic: 'combat', title: 'Three Good Rounds', measure: 'battlesWon', target: 3,
-    text: 'Win 3 battles, anywhere you like.', reward: { draw: 2, shell: 2, dust: 20 },
+    text: 'Win 3 battles, anywhere you like.', reward: { draw: 2, shell: 1, dust: 20 },
   },
   {
     id: 'daily-weakness', topic: 'combat', title: 'The Soft Spot', measure: 'weaknessHits', target: 4,
-    text: 'Land 4 hits with an element your foe is weak to.', reward: { draw: 1, shell: 2, dust: 20 },
+    text: 'Land 4 hits with an element your foe is weak to.', reward: { draw: 1, shell: 1, dust: 20 },
   },
   {
     id: 'daily-clean', topic: 'combat', title: 'Everybody Walks Home', measure: 'cleanWins', target: 2,
-    text: 'Win 2 battles with nobody fainting.', reward: { draw: 1, shell: 2, dust: 20 },
+    text: 'Win 2 battles with nobody fainting.', reward: { draw: 1, shell: 1, dust: 20 },
   },
   {
     id: 'daily-places', topic: 'explore', title: 'A Walk Before Supper', measure: 'placesCleared', target: 3,
@@ -38,7 +38,7 @@ export const DAILY = every('daily', [
   },
   {
     id: 'daily-camp', topic: 'explore', title: 'Put the Kettle On', measure: 'campsReached', target: 1,
-    text: 'Reach 1 camp on an expedition. Somebody left the stove warm.', reward: { draw: 2, shell: 2, dust: 10 },
+    text: 'Reach 1 camp on an expedition. Somebody left the stove warm.', reward: { draw: 2, shell: 1, dust: 10 },
   },
   {
     id: 'daily-choice', topic: 'explore', title: 'Left, Probably', measure: 'choicesMade', target: 1,
@@ -62,30 +62,30 @@ export const DAILY = every('daily', [
 export const WEEKLY_BIG = every('weekly', [
   {
     id: 'weekly-wins', topic: 'combat', title: 'A Busy Week at the Harbour', measure: 'battlesWon', target: 15,
-    text: 'Win 15 battles this week, anywhere you like.', reward: { draw: 4, shell: 5, pearl: 1, moon: 1, dust: 60, shard: 10 },
+    text: 'Win 15 battles this week, anywhere you like.', reward: { draw: 4, shell: 3, pearl: 1, moon: 1, dust: 60, shard: 10 },
   },
   {
     id: 'weekly-places', topic: 'explore', title: 'The Long Way Round', measure: 'placesCleared', target: 15,
-    text: 'Clear 15 places on the islands this week. Old ground counts.', reward: { draw: 4, reed: 4, shell: 4, moon: 1, dust: 50, shard: 12 },
+    text: 'Clear 15 places on the islands this week. Old ground counts.', reward: { draw: 4, reed: 4, shell: 3, moon: 1, dust: 50, shard: 12 },
   },
   {
     id: 'weekly-friends', topic: 'collect', title: 'Set More Places', measure: 'befriended', target: 8,
-    text: 'Befriend 8 driftkin this week. Ones you already know count.', reward: { draw: 5, reed: 4, shell: 4, moon: 1, dust: 60 },
+    text: 'Befriend 8 driftkin this week. Ones you already know count.', reward: { draw: 5, reed: 4, shell: 3, moon: 1, dust: 60 },
   },
 ]);
 // Two a week
 export const WEEKLY = every('weekly', [
   {
     id: 'weekly-guards', topic: 'combat', title: 'Five Loud Cracks', measure: 'guardsBroken', target: 5,
-    text: 'Break 5 guards this week.', reward: { draw: 3, shell: 4, pearl: 1, dust: 50, shard: 12 },
+    text: 'Break 5 guards this week.', reward: { draw: 3, shell: 3, pearl: 1, dust: 50, shard: 12 },
   },
   {
     id: 'weekly-clean', topic: 'combat', title: 'The Ferry Comes Back Full', measure: 'cleanWins', target: 6,
-    text: 'Win 6 battles this week with nobody fainting.', reward: { draw: 3, shell: 5, dust: 40, shard: 12 },
+    text: 'Win 6 battles this week with nobody fainting.', reward: { draw: 3, shell: 3, dust: 40, shard: 12 },
   },
   {
     id: 'weekly-shield', topic: 'combat', title: 'Umbrella Season', measure: 'shielded', target: 800,
-    text: 'Raise barriers worth 800 this week.', reward: { draw: 3, shell: 4, pearl: 1, dust: 40, shard: 12 },
+    text: 'Raise barriers worth 800 this week.', reward: { draw: 3, shell: 3, pearl: 1, dust: 40, shard: 12 },
   },
   {
     id: 'weekly-camps', topic: 'explore', title: 'Three Warm Stoves', measure: 'campsReached', target: 3,
@@ -93,7 +93,7 @@ export const WEEKLY = every('weekly', [
   },
   {
     id: 'weekly-draws', topic: 'collect', title: 'Low Water, Long Walk', measure: 'draws', target: 10,
-    text: 'Draw 10 times this week.', reward: { draw: 2, reed: 4, shell: 3, pearl: 1, dust: 40 },
+    text: 'Draw 10 times this week.', reward: { draw: 2, reed: 4, shell: 2, pearl: 1, dust: 50 },
   },
   {
     id: 'weekly-wishes', topic: 'bond', title: 'Whatever You Say', measure: 'wishesGranted', target: 8,
@@ -105,6 +105,6 @@ export const WEEKLY = every('weekly', [
   },
   {
     id: 'weekly-skills', topic: 'collect', title: 'Practice, Practice, Soup', measure: 'skillsRaised', target: 3,
-    text: 'Raise skills 3 times this week.', reward: { draw: 2, shell: 2, dust: 90, shard: 12 },
+    text: 'Raise skills 3 times this week.', reward: { draw: 2, shell: 1, dust: 90, shard: 12 },
   },
 ]);

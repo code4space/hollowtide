@@ -21,7 +21,7 @@ export const DRYBELL: Island = {
       before: [tell('The pools have not been refilled in days. Whatever lives here is guarding the last of the water.')],
       after: [tell('You top up the pools from your own flask. Something small splashes in thanks.')],
       fight: { grade: 'wild', level: 3, strength: 0.86, guard: 2, skillRank: 1, foes: [{ elements: ['tide'], tiers: [1, 2] }, { elements: ['gale', 'bloom'], tiers: [1, 2] }, { elements: ['tide', 'stone'], tiers: [1, 2] }] },
-      first: { draw: 1, shell: 2, dust: 15 }, repeat: { dust: 6 },
+      first: { draw: 1, shell: 1, dust: 15 }, repeat: { dust: 6 },
     },
     {
       id: 'wreck', name: 'The Patient Wreck', kind: 'event', x: 23, y: 27, exits: ['hut'],
@@ -31,7 +31,7 @@ export const DRYBELL: Island = {
         {
           id: 'hold', label: 'Climb into the hold',
           outcomes: [
-            { chance: 60, hint: 'Find supplies', text: 'The crates are sealed in wax and still good.', reward: { shell: 2, dust: 12 } },
+            { chance: 60, hint: 'Find supplies', text: 'The crates are sealed in wax and still good.', reward: { shell: 1, dust: 12 } },
             { chance: 40, hint: 'A beam falls: the team loses 15% HP', text: 'A beam gives way. Everyone gets out, bruised.', health: -0.15 },
           ],
         },
@@ -59,14 +59,14 @@ export const DRYBELL: Island = {
         say('juno', 'Fine. You first. Listen, though: the bell only rings when somebody pulls the rope. This is no fault in the sea. This is a person.'),
       ],
       fight: { grade: 'trainer', level: 5, strength: 0.76, guard: 3, skillRank: 1, foes: [{ species: 'Kitelet' }, { species: 'Dewmote' }, { species: 'Cairnlet' }] },
-      first: { draw: 2, shell: 3, dust: 20, shard: 5 }, repeat: { dust: 8 },
+      first: { draw: 2, shell: 2, dust: 20, shard: 5 }, repeat: { dust: 8 },
     },
     {
       id: 'kelp', name: 'Standing Kelp', kind: 'battle', x: 59, y: 49, exits: ['belltower', 'stair'],
       before: [tell('With no water to hold it, the kelp should have fallen. It is still standing, and it is watching you.')],
       after: [tell('The stalks lean aside. Every one of them points at the tower.')],
       fight: { weather: 'springTide', grade: 'wild', level: 6, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['bloom'], tiers: [2, 3] }, { elements: ['tide'], tiers: [2, 3] }, { elements: ['stone', 'gloom'], tiers: [2, 3] }] },
-      first: { draw: 1, shell: 2, dust: 20 }, repeat: { dust: 8 },
+      first: { draw: 1, shell: 1, dust: 20 }, repeat: { dust: 8 },
     },
     {
       id: 'cliffs', name: 'Gullwright Cliffs', kind: 'event', x: 62, y: 15, exits: ['belltower', 'stair'],
@@ -88,7 +88,7 @@ export const DRYBELL: Island = {
       before: [tell('Storm birds circle the gate, driven half mad by the ringing. They will not let anything past.')],
       after: [tell('The flock scatters inland. For a moment there is no sound at all. Then the bell starts again.')],
       fight: { grade: 'elite', level: 7, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['gale'], tiers: [2, 4] }, { elements: ['spark'], tiers: [2, 3] }, { elements: ['gale'], tiers: [2, 3] }] },
-      first: { draw: 2, shell: 3, pearl: 1, dust: 30, shard: 5 }, repeat: { dust: 12 },
+      first: { draw: 2, shell: 2, pearl: 1, dust: 30, shard: 5 }, repeat: { dust: 12 },
     },
     {
       id: 'stair', name: 'Dead Water Stair', kind: 'hidden', x: 78, y: 51, exits: ['bellfoot'], hidden: true,
@@ -111,7 +111,7 @@ export const DRYBELL: Island = {
         tell('The ringing is so loud here that it stops being sound. You rest in the shelter of the wall.'),
         say('juno', 'I got here by the long way. Watch the rhythm: brace right before each toll, and put your barriers up early.'),
       ],
-      first: { shell: 2, pearl: 1 },
+      first: { shell: 1, pearl: 1 },
     },
     {
       id: 'warden', name: 'The Dry Bell', kind: 'warden', x: 91, y: 14, exits: [],
@@ -129,7 +129,7 @@ export const DRYBELL: Island = {
         grade: 'boss', level: 9, strength: 1, guard: 3, skillRank: 2, foes: [{ species: 'Tollgrim' }, { species: 'Cairnlet' }, { species: 'Dewmote' }],
         boss: { rule: 'tollingBell', bulk: 0.78, guard: 5 },
       },
-      first: { draw: 4, moon: 1, shell: 5, pearl: 2, dust: 60, shard: 20 }, repeat: { dust: 25, shard: 2 },
+      first: { draw: 4, moon: 1, shell: 3, pearl: 2, dust: 60, shard: 20 }, repeat: { dust: 25, shard: 2 },
     },
   ],
 };

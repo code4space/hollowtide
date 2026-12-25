@@ -154,7 +154,15 @@ What a guest costs now, with 10 kinds befriended and no help from the lead. "Goo
 
 ### Bait economy
 
-One rule for every source: about **two baits for each search**, because an average guest takes about two attempts. Reed is the everyday bait, Shell comes from effort, Pearl from milestones, Moon from the few biggest ones.
+One rule for all sources together: about **1.75 baits for each search**. Good hands need 1.5 for a guest and weak ones 1.9. Reed is the everyday bait, Shell comes from effort, Pearl from milestones, Moon from the few biggest ones. What is left over can be scattered for another guest, so no bait is ever without a use.
+
+Measured with bots that play about 130 fights and 400 searches (`npm run bots`). A first version gave two baits for each search, which left even more behind than the old game, so Shell was cut by a third:
+
+| Bait in hand at the end | Reed | Shell | Pearl | Together |
+|---|---|---|---|---|
+| Old game | 10 | 138 | 113 | 261 |
+| Now, somebody who never scatters | 59 | 20 | 43 | 122 |
+| Now, somebody who scatters what is spare | 6 | 1 | 6 | 13 |
 
 The table of all sources before and after is at the end of this file.
 
@@ -203,29 +211,29 @@ Dust and shards are left out, they hardly changed. Goals that rotate are shown a
 | Arena won | 2 Search, 3 Reed, 2 Shell, 1 Pearl | 2 Search, 3 Reed, 1 Shell |
 | High Stakes won | 4 Search, 2 Reed, 3 Shell, 2 Pearl | 3 Search, 2 Reed, 3 Shell, 1 Pearl |
 | Fight lost | 1 Reed | 1 Reed |
-| Captain level | 2 Search, 2 Shell | 1 Search, 2 Shell |
+| Captain level | 2 Search, 2 Shell | 1 Search, 1 Shell |
 | Duel won | 2 Search, 2 Shell, 1 Pearl | 1 Search, 2 Shell |
 | Duel lost | 1 Reed | 1 Reed |
 | Easy daily goal, mean | 1.3 Search, 1.3 Reed, 0.7 Shell | 0.7 Search, 2.7 Reed |
-| Daily goal, mean | 1.6 Search, 0.7 Shell, 0.2 Pearl | 1.2 Search, 1 Reed, 1 Shell |
-| Big weekly goal, mean | 4.3 Search, 1 Shell, 1.3 Pearl, 1 Moon | 4.3 Search, 2.7 Reed, 4.3 Shell, 0.3 Pearl, 1 Moon |
-| Weekly goal, mean | 2.8 Search, 1.5 Reed, 1.6 Shell, 1 Pearl | 2.8 Search, 2.1 Reed, 2.5 Shell, 0.4 Pearl |
-| Story chapters, all 16 | 59 Search, 10 Reed, 35 Shell, 49 Pearl | 59 Search, 18 Reed, 69 Shell, 22 Pearl |
-| Side requests, all 15 | 28 Search, 8 Reed, 24 Shell, 16 Pearl | 31 Search, 9 Reed, 35 Shell, 7 Pearl |
-| Ladders, all 69 | 124 Search, 40 Reed, 113 Shell, 119 Pearl, 6 Moon | 165 Search, 54 Reed, 151 Shell, 41 Pearl, 6 Moon |
-| Drybell Cay, first visit | 14 Search, 7 Reed, 7 Shell, 7 Pearl, 1 Moon | 13 Search, 11 Reed, 17 Shell, 4 Pearl, 1 Moon |
-| Lanternmire, first visit | 15 Search, 13 Shell, 8 Pearl, 1 Moon | 14 Search, 6 Reed, 21 Shell, 4 Pearl, 1 Moon |
-| Kiln Atoll, first visit | 16 Search, 13 Shell, 10 Pearl, 1 Moon | 15 Search, 6 Reed, 24 Shell, 5 Pearl, 1 Moon |
-| The Vane Stacks, first visit | 16 Search, 13 Shell, 14 Pearl, 1 Moon | 16 Search, 6 Reed, 23 Shell, 7 Pearl, 1 Moon |
-| The Standing Sea, first visit | 18 Search, 12 Shell, 15 Pearl, 2 Moon | 14 Search, 6 Reed, 30 Shell, 8 Pearl, 2 Moon |
+| Daily goal, mean | 1.6 Search, 0.7 Shell, 0.2 Pearl | 1.2 Search, 1 Reed, 0.6 Shell |
+| Big weekly goal, mean | 4.3 Search, 1 Shell, 1.3 Pearl, 1 Moon | 4.3 Search, 2.7 Reed, 3 Shell, 0.3 Pearl, 1 Moon |
+| Weekly goal, mean | 2.8 Search, 1.5 Reed, 1.6 Shell, 1 Pearl | 2.8 Search, 2.1 Reed, 1.8 Shell, 0.4 Pearl |
+| Story chapters, all 16 | 59 Search, 10 Reed, 35 Shell, 49 Pearl | 59 Search, 18 Reed, 45 Shell, 22 Pearl |
+| Side requests, all 15 | 28 Search, 8 Reed, 24 Shell, 16 Pearl | 31 Search, 9 Reed, 23 Shell, 7 Pearl |
+| Ladders, all 69 | 124 Search, 40 Reed, 113 Shell, 119 Pearl, 6 Moon | 165 Search, 54 Reed, 106 Shell, 41 Pearl, 6 Moon |
+| Drybell Cay, first visit | 14 Search, 7 Reed, 7 Shell, 7 Pearl, 1 Moon | 13 Search, 11 Reed, 10 Shell, 4 Pearl, 1 Moon |
+| Lanternmire, first visit | 15 Search, 13 Shell, 8 Pearl, 1 Moon | 14 Search, 6 Reed, 13 Shell, 4 Pearl, 1 Moon |
+| Kiln Atoll, first visit | 16 Search, 13 Shell, 10 Pearl, 1 Moon | 15 Search, 6 Reed, 15 Shell, 5 Pearl, 1 Moon |
+| The Vane Stacks, first visit | 16 Search, 13 Shell, 14 Pearl, 1 Moon | 16 Search, 6 Reed, 14 Shell, 7 Pearl, 1 Moon |
+| The Standing Sea, first visit | 18 Search, 12 Shell, 15 Pearl, 2 Moon | 14 Search, 6 Reed, 22 Shell, 8 Pearl, 2 Moon |
 | Tower floor, normal, first time | 1 Search, 1 Shell | 1 Search, 2 Reed |
 | Tower floor, normal, each week | 1 Reed | 1 Reed |
-| Tower floor, elite, first time | 2 Search, 2 Shell, 1 Pearl | 2 Search, 3 Shell |
-| Tower floor, elite, each week | 3 Search, 3 Shell, 1 Pearl | 2 Search, 3 Shell |
-| Tower floor, boss, first time | 4 Search, 3 Pearl | 3 Search, 4 Shell, 1 Pearl |
-| Tower floor, boss, each week | 4 Search, 4 Shell, 2 Pearl | 3 Search, 4 Shell, 1 Pearl |
-| Tower milestones, all | 88 Search, 10 Moon | 56 Search, 66 Shell, 13 Pearl, 10 Moon |
-| Almanac milestones, all | 49 Search, 4 Shell, 31 Pearl, 6 Moon | 44 Search, 4 Reed, 43 Shell, 23 Pearl, 6 Moon |
+| Tower floor, elite, first time | 2 Search, 2 Shell, 1 Pearl | 2 Search, 2 Shell |
+| Tower floor, elite, each week | 3 Search, 3 Shell, 1 Pearl | 2 Search, 2 Shell |
+| Tower floor, boss, first time | 4 Search, 3 Pearl | 3 Search, 3 Shell, 1 Pearl |
+| Tower floor, boss, each week | 4 Search, 4 Shell, 2 Pearl | 3 Search, 3 Shell, 1 Pearl |
+| Tower milestones, all | 88 Search, 10 Moon | 56 Search, 46 Shell, 13 Pearl, 10 Moon |
+| Almanac milestones, all | 49 Search, 4 Shell, 31 Pearl, 6 Moon | 44 Search, 4 Reed, 29 Shell, 23 Pearl, 6 Moon |
 
 Moon charms from High Stakes fell from 15% to 8% for each win.
 
