@@ -116,7 +116,7 @@ const RINGS_APART = 3
 // White to the ankles, a bell somewhere in it
 class FogBell implements TideScene {
   private banks: Sheet | null = null
-  private wall: Sheet = makeSheet(1, 1)
+  private wall!: Sheet
   private drifter: Point = [0, 0]
   private seen: Light | null = null
   private thick = 1

@@ -240,7 +240,10 @@
 .cove-tray { min-width: 0; margin: 0; padding: 0; border: 0; }
 .cove-tray legend { font-family: var(--font-pixel); font-size: var(--pixel-sm); }
 
-@media (max-width: 1000px) and (min-height: 461px) { .cove-story { top: calc(120px + env(safe-area-inset-top)); padding-inline: var(--space-3); } }
+@media (max-width: 1000px) and (min-height: 461px) {
+  .cove-stranger.cove-stranger { top: calc(72px + env(safe-area-inset-top)); bottom: auto; }
+  .cove-story { top: calc(120px + env(safe-area-inset-top)); padding-inline: var(--space-3); }
+}
 @media (max-width: 640px) {
   /* The sky has room, the beach has the three */
   .cove-stranger.cove-stranger { top: calc(60px + env(safe-area-inset-top)); right: 0; bottom: auto; left: 0; width: auto; max-height: 50vh; padding: var(--space-3); }
