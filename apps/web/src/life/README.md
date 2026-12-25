@@ -14,17 +14,18 @@ Everything that makes a Familiar move. The core has no React and no pictures in 
 | `sheets.ts`, `portrayal.ts` | pictures, dress, painting |
 | `ticker.ts` | the one clock of a page |
 | `Familiar.tsx` | the React component |
+| `who.ts`, `staged.ts` | who a `CreatureView` or `UnitView` is, and the held poses of a fight |
 
 ## On a page
 
 ```tsx
-<Familiar form="brinepup" seed={creature.id} nature={bond.nature} mood={bond.mood} rank={bond.rank} look={bond.look}
-  scene={{ place: 'page', hour }} react={{ kind: 'loved', key: visit }} />
+<Familiar form={creature.species.sprite} {...whoIs(creature)} scene={{ place: 'page', hour }} react={{ kind: 'loved', key: visit }} />
 ```
 
 - Its box is `--sprite-size` wide, one frame of 96 pixels. Leaps and signs reach beyond the box.
 - A new `react.key` plays the reaction once more. `hold="sleep"` goes on with one act.
 - `scene` takes `place` (`standing, walking, friend, player, battle, result, page`), `hour`, `tired`, `friendLow`, `outcome`.
+- `whoIs(creature)` gives `seed, nature, mood, rank, look, temperament`, `whoFights(unit)` the same for a fighter. Pass them one by one if you have to.
 - Leave `nature` out for wild ones. It is guessed from the habits of the form.
 - Reduced motion is handled: no leaps and no steps, but breath, blinks, looks and rest.
 
@@ -46,7 +47,7 @@ placeBody(ctx, living.shown, x, y)   // after ctx.save()
 sheets.paint(ctx, living.shown.frame, living.shown.back, -48, -sheets.feet)
 ```
 
-`react(kind)` plays a whole answer, `perform(...acts)` a list, `hold(act)` one without end, `face(side, back)` turns it. `living.busy` is true while it does what it was asked. Always call `giveBack()` when the scene closes.
+`react(kind)` plays a whole answer, `perform(...acts)` a list, `hold(act)` one without end, `face(side, back)` turns it. `living.busy` is true while it does what it was asked. Always call `giveBack()` when the scene closes. `src/stage/performer.ts` does all of this for the scenes built on `useStage`: `step(dt)`, `settle()`, `draw(ctx, x, y)`.
 
 ## A scene to walk in
 

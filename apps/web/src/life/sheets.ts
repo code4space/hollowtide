@@ -52,8 +52,11 @@ export class Sheets {
   }
 
   private async load({ skin, accessory }: Dress) {
-    const painted = skin ? await open(urlOf(this.form, 'skin/', 'sheet')) : null
-    const [sheet, worn] = await Promise.all([painted ?? open(urlOf(this.form, '', 'sheet')), accessory ? open(urlOf(this.form, 'wear/', 'sheet')) : null])
+    // Nobody waits for a skin that may be missing
+    const [painted, plain, worn] = await Promise.all([
+      skin ? open(urlOf(this.form, 'skin/', 'sheet')) : null, open(urlOf(this.form, '', 'sheet')), accessory ? open(urlOf(this.form, 'wear/', 'sheet')) : null,
+    ])
+    const sheet = painted ?? plain
     if (!sheet) return
     this.sheet = sheet
     this.worn.sheet = worn

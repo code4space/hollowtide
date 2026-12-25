@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import type { UnitView } from '@hollowtide/contracts'
-import type { Scene } from '../../../life/temper'
-import { STAGED } from '../../../life/staged'
-import { whoFights } from '../../../life/who'
 import { Familiar } from '../../../life/Familiar'
+import { whoFights } from '../../../life/who'
 import { CreatureImage } from '../../../ui/CreatureImage'
+import type { Condition } from './condition'
 import type { Placement } from './layout'
 import type { Staging } from './staging'
 
@@ -16,14 +15,11 @@ interface Props {
   active: boolean
   missing: boolean
   cracked: boolean
-  // Somebody on its side is close to falling
-  friendLow: boolean
-  outcome?: Scene['outcome']
+  condition: Condition
 }
 
 const ALLIES_IN_FRONT = 500
 const STEPPED_OUT = 1040
-const TIRED = 0.3
 
 // Thrown back again by every blow
 function useRecoil(hurtKey: string | undefined) {
@@ -40,14 +36,8 @@ function useRecoil(hurtKey: string | undefined) {
   return body
 }
 
-function actOf(unit: UnitView, staging: Staging) {
-  if (staging.pose === 'idle' && unit.status?.kind === 'sleep') return 'slumber'
-  return STAGED[staging.pose]
-}
-
-export function Actor({ unit, place, staging, index, active, missing, cracked, friendLow, outcome }: Props) {
+export function Actor({ unit, place, staging, index, active, missing, cracked, condition: { scene, hold, react } }: Props) {
   const recoil = useRecoil(staging.hurtKey)
-  const decided = outcome && unit.hp > 0 ? outcome : undefined
   const { x, feet, size, scale, body } = place
   const view = unit.side === 0 ? 'back' : 'front'
   const moving = staging.dx !== 0 || staging.dy !== 0
@@ -92,9 +82,9 @@ export function Actor({ unit, place, staging, index, active, missing, cracked, f
               {...whoFights(unit)}
               className="creature-sprite"
               view={view}
-              hold={actOf(unit, staging)}
-              scene={{ place: decided ? 'result' : 'battle', outcome: decided, tired: unit.hp > 0 && unit.hp < unit.maxHp * TIRED, friendLow }}
-              react={decided ? { kind: decided === 'won' ? 'win' : 'lose', key: unit.id } : null}
+              hold={hold}
+              scene={scene}
+              react={react && { kind: react, key: unit.id }}
             />
           )}
         </div>
