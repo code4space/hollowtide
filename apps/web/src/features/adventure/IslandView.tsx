@@ -1,0 +1,102 @@
+import { useRef, useState } from 'react'
+import { useGetPlayerQuery } from '../../api/endpoints'
+import { audio } from '../../audio/AudioManager'
+import { useShortcuts } from '../../input/shortcuts'
+import { prefersReducedMotion } from '../../lib/motion'
+import { ErrorAlert } from '../../ui/states'
+import { ResumeBattle } from '../battle/ResumeBattle'
+import type { BattleMode } from '@hollowtide/contracts'
+import { LeaveSheet } from './LeaveSheet'
+import { IslandMap } from './map/IslandMap'
+import { arrivalTime } from './map/pace'
+import { wayBetween } from './map/pier'
+import { PlaceSlip } from './slip/PlaceSlip'
+import { SetOutSlip } from './slip/SetOutSlip'
+import { Instrument } from './tools/Instrument'
+import { TravelBar, WaitingBar } from './TravelBar'
+import { useChanges } from './useChanges'
+import { useExpeditionSteps, type Scene } from './useExpeditionSteps'
+import './island.css'
+import './slip/slip.css'
+
+const BELLS = ['warden', 'lamp', 'seal']
+
+interface Props { latest: Scene; fighting: BattleMode | null }
+
+export function IslandView({ latest, fighting }: Props) {
+  const loadout = useGetPlayerQuery().data?.loadout ?? []
+  const [picked, setPicked] = useState<string | null>(null)
+  const [leaving, setLeaving] = useState(false)
+  const paper = useRef<HTMLDivElement>(null)
+  const steps = useExpeditionSteps(latest, () => setPicked(null))
+  const { island, expedition } = steps
+  const changes = useChanges(island, expedition)
+
+  const nodeOf = (id: string | null | undefined) => island.nodes.find((node) => node.id === id)
+  const next = expedition && (expedition.choices.length || steps.result ? expedition.nodeId : expedition.moves[0] ?? expedition.nodeId)
+  const selected = nodeOf(picked ?? next) ?? island.nodes[0]!
+  const canGo = Boolean(expedition?.moves.includes(selected.id)) && !steps.busy && !(fighting && selected.level !== null)
+
+  // The paper may lie below the fold
+  function select(id: string) {
+    setPicked(id)
+    requestAnimationFrame(() => paper.current?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }))
+  }
+
+  function travel(nodeId: string) {
+    audio.play('step')
+    audio.play('step', { delay: 0.25, pitch: 1.1 })
+    if (BELLS.includes(nodeOf(nodeId)?.kind ?? '')) audio.play('bell', { delay: 0.7 })
+    void steps.move(nodeId, arrivalTime(wayBetween(island.nodes, steps.partyAt!, nodeId), expedition!.team.length))
+  }
+  useShortcuts({ g: { run: () => canGo && travel(selected.id), label: 'Go to the chosen place' } }, { title: 'Island', active: expedition !== null })
+
+  return (
+    <div className="isle-room" data-mode={expedition ? 'travel' : 'plan'}>
+      <IslandMap
+        island={island}
+        expedition={expedition}
+        selectedId={expedition || picked ? selected.id : null}
+        revealed={changes.revealed}
+        partyAt={steps.partyAt}
+        onSelect={select}
+      />
+      <div className="isle-top">
+        <Instrument island={island} expedition={expedition} />
+        <p className="isle-news" role="status" data-testid="travel-news">{changes.lines.join(' ')}</p>
+      </div>
+      <div className="isle-side">
+        {fighting && <ResumeBattle mode={fighting} />}
+        <ErrorAlert error={steps.error} />
+        {(expedition || picked) && (
+          <div ref={paper}>
+            <PlaceSlip
+              key={selected.id}
+              islandId={island.id}
+              node={selected}
+              expedition={expedition}
+              result={steps.result}
+              busy={steps.busy}
+              fighting={fighting !== null}
+              onMove={travel}
+              onChoose={(choiceId) => void steps.choose(choiceId)}
+            />
+          </div>
+        )}
+        {!expedition && (
+          <SetOutSlip key={`${island.id}-${island.camps.length}`} island={island} teamSize={loadout.length} busy={steps.busy} onSetOut={(campId) => void steps.start(campId, loadout)} />
+        )}
+      </div>
+      {expedition ? <TravelBar team={expedition.team} busy={steps.busy || expedition.inBattle} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} />}
+      {leaving && expedition && (
+        <LeaveSheet
+          onClose={() => setLeaving(false)}
+          onConfirm={() => {
+            setLeaving(false)
+            void steps.leave()
+          }}
+        />
+      )}
+    </div>
+  )
+}

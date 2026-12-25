@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
+import type { CreatureView, EvolveResult } from '@hollowtide/contracts'
+import { useEvolveMutation, useGetCreatureQuery, useGetPlayerQuery } from '../../api/endpoints'
+import { Screen } from '../../ui/Screen'
+import { ErrorAlert, QueryState, Skeleton } from '../../ui/states'
+import { TabPanel, Tabs, type TabItem } from '../../ui/Tabs'
+import { Ceremony } from './ceremony/Ceremony'
+import { AbilitiesPanel } from './creature/AbilitiesPanel'
+import { Hero } from './creature/Hero'
+import { NaturePanel } from './creature/NaturePanel'
+import { Choice } from './evolution/Choice'
+import { stirringOf } from './evolution/needs'
+import { Paths } from './evolution/Paths'
+import './wall.css'
+
+const PAGES = ['nature', 'abilities', 'evolution'] as const
+type Page = (typeof PAGES)[number]
+
+function usePage(): [Page, (page: Page) => void] {
+  const [params, setParams] = useSearchParams()
+  const open = PAGES.find((page) => page === params.get('page')) ?? 'nature'
+  return [open, (page) => setParams({ page }, { replace: true, preventScrollReset: true })]
+}
+
+function Kin({ creature }: { creature: CreatureView }) {
+  const balances = useGetPlayerQuery().data?.balances
+  const [evolve, evolution] = useEvolveMutation()
+  const [page, open] = usePage()
+  const [choosing, setChoosing] = useState<number | null>(null)
+  const [rite, setRite] = useState<{ before: CreatureView; result: EvolveResult | null } | null>(null)
+
+  async function become(targetSpeciesId: number) {
+    setChoosing(null)
+    setRite({ before: creature, result: null })
+    const result = await evolve({ id: creature.id, targetSpeciesId })
+    setRite(result.data ? { before: creature, result: result.data } : null)
+  }
+  function finish() {
+    setRite(null)
+    open('nature')
+    window.scrollTo?.({ top: 0 })
+  }
+
+  const items: TabItem<Page>[] = [
+    { id: 'nature', label: 'Nature' },
+    { id: 'abilities', label: 'Abilities' },
+    { id: 'evolution', label: 'Evolution', badge: stirringOf(creature) === 'ready' ? creature.evolutions.filter(({ ready }) => ready).length : 0, badgeLabel: 'ready' },
+  ]
+
+  return (
+    <div className="roost-kin">
+      <div className="roost-wall" aria-hidden />
+      <Hero creature={creature} shards={balances?.shard} onStir={page === 'evolution' ? null : () => open('evolution')} />
+      <div className="roost-kin-sheet">
+        <Tabs name="kin" label={`About ${creature.species.name}`} items={items} open={page} onOpen={open} />
+        <TabPanel name="kin" open={page} className="pixel">
+          {page === 'nature' && <NaturePanel creature={creature} />}
+          {page === 'abilities' && <AbilitiesPanel creature={creature} balances={balances} />}
+          {page === 'evolution' && <Paths creature={creature} balances={balances} onOpen={({ speciesId }) => setChoosing(speciesId)} />}
+          <ErrorAlert error={evolution.error} />
+        </TabPanel>
+      </div>
+      {choosing !== null && <Choice creature={creature} balances={balances} first={choosing} onConfirm={become} onClose={() => setChoosing(null)} />}
+      {rite && <Ceremony before={rite.before} result={rite.result} onDone={finish} />}
+    </div>
+  )
+}
+
+export default function CreaturePage() {
+  const { id = '' } = useParams()
+  const creature = useGetCreatureQuery(id)
+
+  return (
+    <Screen title={creature.data?.species.name ?? 'Driftkin'} back="/collection" testId="screen-creature" scene={null}>
+      <QueryState query={creature} skeleton={<Skeleton height={300} count={2} />}>
+        {(data) => <Kin key={data.id} creature={data} />}
+      </QueryState>
+    </Screen>
+  )
+}

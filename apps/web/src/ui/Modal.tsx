@@ -1,0 +1,60 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { Layer } from '../input/layer'
+import { uiIcon } from '../lib/art'
+import { Button } from './Button'
+import { Icon } from './Icon'
+
+interface Props {
+  title: string
+  onClose: () => void
+  children: ReactNode
+  testId?: string
+  width?: 'normal' | 'wide'
+}
+
+export function Modal({ title, onClose, children, testId, width = 'normal' }: Props) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = ref.current
+    const opener = document.activeElement as HTMLElement | null
+    if (dialog && !dialog.open) {
+      if (dialog.showModal) dialog.showModal()
+      else dialog.setAttribute('open', '')
+      dialog.querySelector<HTMLElement>('[data-focus-first]')?.focus()
+    }
+    return () => {
+      dialog?.close?.()
+      opener?.focus()
+    }
+  }, [])
+
+  return (
+    <dialog
+      ref={ref}
+      className="modal"
+      data-width={width}
+      aria-labelledby={titleId}
+      data-testid={testId}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => event.target === ref.current && onClose()}
+    >
+      <Layer value={ref}>
+        <div className="pixel">
+          <header className="modal-head">
+            <h2 id={titleId}>{title}</h2>
+            <Button tone="dark" onClick={onClose} data-testid="modal-close">
+              <Icon src={uiIcon('close')} />
+              Close
+            </Button>
+          </header>
+          <div className="modal-body panel">{children}</div>
+        </div>
+      </Layer>
+    </dialog>
+  )
+}

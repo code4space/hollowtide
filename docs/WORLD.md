@@ -1,0 +1,164 @@
+# World
+
+The game is called **Hollowtide**. Everything here is original. Do not add names, characters, places, art or music from any other work.
+
+## Premise
+
+The Hollowtide Archipelago lives by its tide. Eleven days ago the tide stopped. The sea stands still, the wells turn sour, and the creatures of the islands, the **driftkin**, wash up far from home.
+
+Each island has a **Warden** who once kept a part of the tide. Each now does something desperate to bring it back, or to hold it off.
+
+The truth, told a little more on each island: forty years ago a wave tall enough to drown every island was seen coming. **Halden Sable**, the first Tidewright, built the Held Tide to stop it. It has stood on the horizon ever since. Now the machine is failing, and it is taking all the water to keep that one wave still. The wave cannot be held forever and must not be dropped. The answer is to let it down slowly, with all five Wardens working together again.
+
+## Tone
+
+Warm, wry and a little sad. Short lines. People are funny because of who they are. Wardens are frightened, not evil. Nobody explains the plot in a speech. No jokes about the real world.
+
+## Words
+
+| Word | Meaning |
+|---|---|
+| Driftkin | the creatures |
+| Trainer | is not used. The player is a **drifter** |
+| Charm | what you offer a driftkin to befriend it: Reed, Shell, Pearl and Moon Charm |
+| Draw | one search for a driftkin |
+| Dust, Shards | upgrade materials |
+| Warden | keeper of an island |
+| Tidewright | maker of the old tide machines |
+
+## Elements
+
+Ten elements. Each is strong against two and weak to two. If you are strong against something, its attacks also hurt you less. That is the whole rule.
+
+| Element | Strong against | Colour |
+|---|---|---|
+| Tide | Ember, Spark | blue |
+| Ember | Bloom, Frost | red orange |
+| Bloom | Stone, Venom | green |
+| Gale | Bloom, Gloom | teal |
+| Stone | Spark, Lumen | brown |
+| Spark | Gale, Gloom | yellow |
+| Frost | Tide, Stone | pale blue |
+| Venom | Tide, Gale | violet |
+| Gloom | Ember, Lumen | dark indigo |
+| Lumen | Venom, Frost | gold white |
+
+## People
+
+| Id | Name | Who |
+|---|---|---|
+| juno | Juno Sable | Chart maker and rival, about 19. Quick, proud, always inked fingers. Halden's grandchild, which Juno hides until island 4 |
+| perrin | Perrin | Ferry keeper. Dry humour, patched coat, carries you between islands |
+| isolde | Isolde Brack | Warden of Drybell Cay, about 70. Rings a bell to call the tide |
+| nettie | Nettie Sallow | Warden of Lanternmire. Lamplighter, soft spoken, has not slept since the water stopped |
+| tobin | Tobin Ashgrove | Warden of Kiln Atoll. Glassmaker, huge, gentle, stubborn. Wants to melt the Held Tide |
+| orla | Orla Quill | Warden of the Vane Stacks. Exact and impatient, trusts instruments over people |
+| halden | Halden Sable | The first Tidewright, very old, still at the machine on the Standing Sea |
+| moth | Moth | A child who runs the Tower gate and keeps its scores in chalk. Fearless |
+| odd | Oddment | Keeper of the harbour board, where missions are posted. Collects lost buttons |
+
+## Islands
+
+| # | Id | Name | Level | Elements | Place | What is new |
+|---|---|---|---|---|---|---|
+| 1 | drybell | Drybell Cay | 2 to 9 | Tide, Gale, Stone | A dry sand cay under a bell tower | The basics |
+| 2 | lanternmire | Lanternmire | 10 to 18 | Bloom, Venom, Gloom | A mangrove wood in black still water, lit by lamps | **Fog.** Places stay unknown until you are next to them. Lighting a lamp shows a whole stretch |
+| 3 | kiln | Kiln Atoll | 19 to 28 | Ember, Stone, Spark | A ring of glassworks around a red lagoon | **Heat.** Every step adds heat. Too hot, and the team enters fights burned. Cooling places lower it |
+| 4 | vane | The Vane Stacks | 29 to 38 | Gale, Spark, Frost | Tall sea stacks joined by wind bridges | **Wind.** Some bridges only hold in an east wind, others in a west wind. Vanes turn it |
+| 5 | stillwater | The Standing Sea | 39 to 50 | Tide, Lumen, Gloom, Frost | An observatory in front of a wall of held water | **Seals.** The last door needs three of four tide seals, in any order |
+
+## Warden beasts
+
+Large driftkin that stand with their Warden. They cannot be befriended.
+
+| Id | Name | Elements | Look | Rule |
+|---|---|---|---|---|
+| tollgrim | Tollgrim | Stone, Gloom | A cracked bronze bell that walks on stubby stone legs. One great eye in the dark under the rim, a clapper for a tongue, rope for a tail | **Tolling Bell**: hits the whole team every few rounds |
+| murkmother | Murkmother | Bloom, Venom | A vast toad under a black water lily, three lamps hanging from its stalks, tiny lights in its throat | **Creeping Spores**: poisons your healthiest member each round, and drinks from the poisoned |
+| slagmaw | Slagmaw | Ember, Stone | A furnace with a crocodile's jaw. Chimney spines, glass teeth, molten seams | **Forge Cycle**: molten hits harder and breaks easier, tempered takes far less |
+| vanegloria | Vanegloria | Gale, Spark | An iron weathercock grown huge, copper tail of arrows, one foot always raised | **Turning Wind**: a headwind makes the slowest act first |
+| thalassar | Thalassar | Tide, Gloom | A leviathan made of standing water, ribs of old ships, a brass moon dial in its chest | **The Held Tide**: the water climbs each round and breaks at the top. Weakness hits push it back |
+
+## Roster
+
+Seventy driftkin. Sixty can be met, six to an element: a line of three (A), a line of two (B) and one alone (C). Ten more are never drawn: each is a second path for the middle form of a line of three, and a player has to earn it. Ids are the lower case names.
+
+The full page of every creature (story, home, temper, secrets) is in `src/content/lore`, one file per element.
+
+| Name | Elements | Role | Tier | Look |
+|---|---|---|---|---|
+| Brinepup | Tide | Tanker | 2 | Otter pup with a spiral shell for a hood |
+| Brinehelm | Tide | Tanker | 4 | Young otter squire, shell helmet, half a clam as a shield |
+| Maelshield | Tide, Stone | Tanker | 6 | Broad old sea otter in a full nautilus cuirass, whirlpool shield |
+| Dewmote | Tide | Support | 1 | A drop of water with a sleepy face and two ribbon arms |
+| Medusong | Tide, Lumen | Support | 3 | Singing jellyfish, bell like a lampshade, long braided tentacles |
+| Strandelope | Tide, Bloom | Combat | 7 | Tall antelope of standing water, coral antlers, hooves that leave ripples |
+| Cinderkid | Ember | Combat | 2 | Goat kid with coal-banded horns and a smouldering tail tuft |
+| Slagbuck | Ember | Combat | 4 | Lean mountain buck, cracked lava coat, horns curling forward |
+| Forgehorn | Ember, Stone | Combat | 6 | Heavy ram, anvil brow, two white-hot spiral horns |
+| Kettlewren | Ember, Gale | Support | 3 | Round wren shaped like a kettle, spout beak, steam crest |
+| Samovulture | Ember, Gale | Support | 5 | Stooped vulture with a brass samovar body, taps and a ruff of steam |
+| Kilnadillo | Ember, Stone | Tanker | 5 | Armadillo with brick kiln plates glowing at the seams |
+| Thimbloom | Bloom | Support | 2 | Tiny hedgehog wearing a foxglove like a thimble |
+| Brambloom | Bloom | Support | 4 | Hedgehog whose spines are flowering brambles |
+| Hedgerow | Bloom, Lumen | Support | 6 | Huge slow hedgehog, a whole hedge on its back with roses and a small gate |
+| Sporrow | Bloom | Combat | 1 | Sparrow under a red mushroom cap |
+| Toadstork | Bloom, Venom | Combat | 3 | Thin stork with a wide toadstool hat and gilled wings |
+| Mangrave | Bloom, Gloom | Tanker | 8 | Ancient mangrove on tall stilt roots, hollow face, a lantern hung in its branches |
+| Kitelet | Gale | Combat | 2 | Small ray shaped like a paper kite, ribbon tail |
+| Gustray | Gale | Combat | 4 | Swept-back racing ray with striped sails |
+| Stormanta | Gale, Spark | Combat | 6 | Vast black and teal manta, thundercloud belly, two long pennants |
+| Cumulamb | Gale | Support | 3 | Lamb whose fleece is a cloud, small bell |
+| Nimbaram | Gale, Tide | Support | 5 | Calm ram in a raincloud, horns like weather spirals |
+| Bellowhale | Gale, Tide | Tanker | 5 | Small flying whale shaped like a pair of bellows |
+| Cairnlet | Stone | Tanker | 2 | Stack of balanced shore stones with a shy face |
+| Cairnox | Stone | Tanker | 4 | Ox of piled boulders, mossy yoke, slab horns |
+| Dolmenace | Stone, Gloom | Tanker | 6 | Walking stone gateway, a dark arch with two lights inside |
+| Quarrat | Stone | Combat | 1 | Rat with chisel teeth and a pebble helmet |
+| Cragnaw | Stone, Ember | Combat | 3 | Hulking quarry rat, pickaxe tail, flint claws |
+| Amethowl | Stone, Lumen | Support | 7 | Stone owl, chest broken open on a purple geode, crystal brows |
+| Hopfuse | Spark | Combat | 2 | Hare leveret, one long ear bent like a fuse wire, sparking tip |
+| Jackafuse | Spark | Combat | 4 | Jackalope with copper prongs for antlers, crouched to run |
+| Thunderjack | Spark, Gale | Combat | 6 | Tall storm hare, branching lightning rod antlers, scarf of charge |
+| Filabee | Spark | Support | 3 | Fat bee with a light bulb abdomen, filament glowing inside |
+| Regalamp | Spark, Lumen | Support | 5 | Queen bee as a chandelier, three bulbs, gold crown |
+| Coilossus | Spark, Stone | Tanker | 7 | Ape-shaped statue wound in copper coils, magnet fists |
+| Erminkle | Frost | Support | 2 | Slim young stoat with a collar of ice crystals |
+| Erminence | Frost | Support | 4 | Ermine with a snow ruff and a long ribboned body, standing upright |
+| Rimeregent | Frost, Lumen | Support | 6 | Royal ermine in a robe of frost, icicle crown, train of snow |
+| Yaklet | Frost | Tanker | 1 | Shaggy yak calf that is mostly fringe |
+| Shiveryak | Frost, Stone | Tanker | 3 | Broad yak, icicle fringe, snowdrift on its back |
+| Borealynx | Frost, Lumen | Combat | 8 | Long lynx with a mane and tail of aurora light |
+| Nudibrat | Venom | Combat | 2 | Cheeky sea slug, bright gill plumes, two horn feelers |
+| Nudibrute | Venom | Combat | 4 | Thick sea slug reared up like a boxer, frilled skirt |
+| Nudibaron | Venom, Tide | Combat | 6 | Grand sea slug with a ruffled cape of poison colours and a tall plume |
+| Tonicat | Venom | Support | 3 | Cat with a corked bottle tail and spectacle markings |
+| Apothecat | Venom, Bloom | Support | 5 | Long robed cat, a rack of vials across its back, pestle paw |
+| Bogre | Venom, Bloom | Tanker | 5 | Pot-bellied ogre of bog and reeds, one snaggle tooth, frog on its shoulder |
+| Mopewing | Gloom | Support | 2 | Droopy moth in a hood too large for it |
+| Dolemoth | Gloom | Support | 4 | Moth in a mourning veil, wings folded like a cloak |
+| Requimoth | Gloom, Venom | Support | 6 | Great pale moth, organ-pipe markings, wings like stained glass |
+| Lurelet | Gloom | Combat | 3 | Little anglerfish that floats, oversize underbite, lamp lure |
+| Anglurk | Gloom, Tide | Combat | 5 | Anglerfish mostly made of jaw, many small lures as a false crowd |
+| Hollowulf | Gloom, Bloom | Combat | 5 | Wolf of hollow driftwood, pale light between the ribs |
+| Lampinch | Lumen | Tanker | 2 | Hermit crab living in a small brass lantern |
+| Lampincer | Lumen | Tanker | 4 | Crab with a ship's lamp on its back and one large claw |
+| Pharoclaw | Lumen, Stone | Tanker | 6 | Giant hermit crab with a whole lighthouse for a shell |
+| Prismite | Lumen | Combat | 1 | Bead-eyed shrimp, rainbow tail, folded fists |
+| Prismantis | Lumen, Tide | Combat | 3 | Mantis shrimp in boxing stance, fan tail of every colour |
+| Halcyora | Lumen, Gale | Support | 5 | Kingfisher with a halo of sun feathers and a long gold tail |
+
+### Hidden forms
+
+| Name | From | Elements | Role | Tier | Look |
+|---|---|---|---|---|---|
+| Buccanotter | Brinehelm | Tide, Gale | Combat | 6 | Otter in a captain's coat, a fan of scallop shell for a hat, a cutlass of ice |
+| Blazehart | Slagbuck | Ember, Gale | Combat | 6 | Slender running hart, antlers and mane of living flame |
+| Briarmour | Brambloom | Bloom, Venom | Tanker | 6 | Low black hedgehog behind plates of briar, long thorns, poison berries |
+| Auroray | Kitelet | Gale, Frost | Support | 6 | White ray whose wings are curtains of northern light, a red bow on its tail |
+| Mosshenge | Cairnox | Stone, Bloom | Support | 6 | Stone ox asleep under moss, a ring of standing stones on its back |
+| Shortfuse | Jackafuse | Spark, Gloom | Combat | 6 | Scorched black jackalope with a wide grin, lit ears, a bomb in one paw |
+| Stoatiletto | Erminence | Frost, Gloom | Combat | 6 | Stoat in evening dress and a midnight cape, a rapier of ice |
+| Nudibastion | Nudibrute | Venom, Stone | Tanker | 6 | Sea slug with boxing fists and a coral castle on its back, flags flying |
+| Lullamoth | Dolemoth | Gloom, Lumen | Support | 6 | Plump moth in a nightcap, closed eyes drawn on its wings, a quilt of stars |
+| Wreckluse | Lampincer | Gloom, Tide | Combat | 6 | Red hermit crab in half a shipwreck, an anchor for a claw, a false light at the mast |

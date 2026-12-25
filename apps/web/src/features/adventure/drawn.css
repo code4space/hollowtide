@@ -1,0 +1,19 @@
+/* Everything here is measured in drawn pixels */
+.drawn {
+  display: block;
+  flex: none;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background: 0 0 / calc(var(--w) * var(--frames) * var(--u)) calc(var(--h) * var(--u)) no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.drawn[data-placed='true'] { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
+
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .screen:has(.chart-room, .isle-room) { --u: 4px; --btn-h: 48px; }
+}
+/* Small desktops draw one size smaller and show it all */
+@media (min-width: 1000px) and (max-width: 1279px), (min-width: 1000px) and (max-height: 799px) {
+  .screen:has(.chart-room, .isle-room) { --u: 2px; }
+}

@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import { makeBattle } from '../../test/fixtures'
+import { finisherReady, targetableEnemies } from './commands'
+import { applyEvent, buildFrames } from './timeline'
+
+const unit = (battle: ReturnType<typeof makeBattle>, id: string) => battle.units.find((item) => item.id === id)!
+
+it('counts the weather down with every round and explains the tide once', () => {
+  const weather = { id: 'springTide' as const, name: 'Spring Tide', description: '', elements: ['tide', 'frost'] as ['tide', 'frost'], roundsLeft: 3 }
+  const frames = buildFrames(makeBattle({ weather }), [{ t: 'round', round: 8 }, { t: 'pressure', percent: 12 }, { t: 'round', round: 9 }, { t: 'pressure', percent: 24 }])
+  expect(frames.map(({ battle }) => battle.weather?.roundsLeft)).toEqual([2, 2, 1, 1])
+  expect(frames.map(({ callout }) => callout?.kind)).toEqual(['plain', 'tide', 'plain', undefined])
+})
+
+describe('buildFrames', () => {
+  it('accumulates state frame by frame without mutating the start', () => {
+    const start = makeBattle()
+    const frames = buildFrames(start, [
+      { t: 'damage', unit: 'foe', amount: 30, absorbed: 0, hp: 70, barrier: 0, effect: 'weak', crit: true, source: 'hit' },
+      { t: 'guard', unit: 'foe', guard: 1 },
+      { t: 'break', unit: 'foe' },
+      { t: 'faint', unit: 'foe' },
+    ])
+    expect(frames.map((frame) => unit(frame.battle, 'foe').hp)).toEqual([70, 70, 70, 0])
+    expect(unit(frames[2]!.battle, 'foe').broken).toBe(true)
+    expect(unit(start, 'foe').hp).toBe(100)
+  })
+
+  it.each(['normal', 'weak', 'resist'] as const)('tones %s damage', (effect) => {
+    const [frame] = buildFrames(makeBattle(), [
+      { t: 'damage', unit: 'foe', amount: 5, absorbed: 0, hp: 95, barrier: 0, effect, crit: false, source: 'hit' },
+    ])
+    expect(frame!.popup?.tone).toBe(effect)
+    expect(frame!.sound).toBe(effect === 'normal' ? 'hit' : effect)
+  })
+
+  it('describes turns, misses, heals and the end', () => {
+    const frames = buildFrames(makeBattle(), [
+      { t: 'turn', unit: 'foe' },
+      { t: 'miss', unit: 'hero' },
+      { t: 'heal', unit: 'hero', amount: 10, hp: 100 },
+      { t: 'momentum', side: 0, value: 100 },
+      { t: 'end', winner: 0 },
+    ])
+    expect(frames[0]!.battle.activeUnit).toBe('foe')
+    expect(frames[0]!.callout).toBeUndefined()
+    expect(frames[1]!.popup?.text).toBe('Miss')
+    expect(frames[2]!.popup).toMatchObject({ text: '+10', tone: 'heal' })
+    expect(frames[3]!.battle.momentum).toEqual([100, 20])
+    expect(frames[4]!.battle.winner).toBe(0)
+  })
+
+  it('announces the boss rule and keeps its countdown current', () => {
+    const boss = { name: 'Tolling Bell', rule: 'Hits everyone', phase: 1 as const, notice: 'The bell tolls next round', gauge: null, omen: null }
+    const [count, toll] = buildFrames(makeBattle(), [{ t: 'boss', text: '', boss }, { t: 'boss', text: 'The bell tolls.', boss: { ...boss, phase: 2 } }])
+    expect(count).toMatchObject({ message: '', battle: { boss } })
+    expect(toll).toMatchObject({ callout: { kind: 'shift', text: 'The bell tolls.' }, battle: { boss: { phase: 2 } } })
+  })
+
+  it('tracks conditions until they wear off', () => {
+    const gained = applyEvent(makeBattle(), { t: 'condition', unit: 'foe', id: 'defDown', turns: 2 })
+    expect(unit(gained, 'foe').conditions).toMatchObject([{ id: 'defDown', turns: 2, good: false }])
+    expect(unit(applyEvent(gained, { t: 'conditionEnd', unit: 'foe', id: 'defDown' }), 'foe').conditions).toEqual([])
+  })
+
+  it('tracks status, barrier and effects', () => {
+    let battle = makeBattle()
+    battle = applyEvent(battle, { t: 'status', unit: 'foe', kind: 'burn', turns: 2 })
+    battle = applyEvent(battle, { t: 'barrier', unit: 'foe', amount: 15, barrier: 15 })
+    battle = applyEvent(battle, { t: 'effect', unit: 'foe', name: 'taunt' })
+    expect(unit(battle, 'foe')).toMatchObject({ status: { kind: 'burn' }, barrier: 15 })
+    expect(targetableEnemies(battle).map((item) => item.id)).toEqual(['foe'])
+    expect(unit(applyEvent(battle, { t: 'cured', unit: 'foe', kind: 'burn' }), 'foe').status).toBeNull()
+  })
+})
+
+describe('staging', () => {
+  const hit = (id: string, hp: number) =>
+    ({ t: 'damage', unit: id, amount: 10, absorbed: 0, hp, barrier: 0, effect: 'normal', crit: false, source: 'hit' }) as const
+
+  it('winds up, strikes, then keeps the attacker forward for the impact', () => {
+    const frames = buildFrames(makeBattle(), [
+      { t: 'move', unit: 'hero', name: 'Attack', target: 'foe', style: 'melee', element: 'ember' },
+      hit('foe', 90),
+      { t: 'turn', unit: 'foe' },
+    ])
+    expect(frames.map((frame) => frame.action?.phase)).toEqual(['ready', 'strike', 'impact', undefined])
+    expect(frames[2]).toMatchObject({ hurt: 'foe', effects: [{ kind: 'burst', to: ['foe'], element: 'ember' }] })
+    expect(frames.at(-1)!.duration).toBe(0)
+  })
+
+  it('sweeps an area move over everyone it reaches, overlapping the hits', () => {
+    const [, strike, first, , second] = buildFrames(makeBattle(), [
+      { t: 'move', unit: 'hero', name: 'Wave', target: null, style: 'area', element: 'tide' },
+      hit('foe', 90),
+      { t: 'guard', unit: 'foe', guard: 1 },
+      hit('tank', 90),
+    ])
+    expect(strike!.effects).toMatchObject([{ kind: 'wave', to: ['foe', 'tank'] }])
+    expect(first!.duration).toBeLessThan(second!.duration)
+  })
+
+  it('cuts in for a finisher and shatters a spent barrier', () => {
+    const frames = buildFrames(makeBattle(), [
+      { t: 'move', unit: 'hero', name: 'Nova', target: 'foe', style: 'finisher', element: 'ember' },
+      { ...hit('foe', 95), absorbed: 5 },
+    ])
+    expect(frames[0]!.cutIn).toBe(true)
+    expect(frames[2]!.effects?.map((effect) => effect.kind)).toEqual(['burst', 'signature', 'shatter'])
+  })
+
+  it.each(['melee', 'ranged', 'area'] as const)('plays a full %s enemy round in under 4 seconds', (style) => {
+    const round = ['foe', 'tank', 'foe'].flatMap((id) => [
+      { t: 'turn', unit: id } as const,
+      { t: 'move', unit: id, name: 'Attack', target: 'hero', style, element: 'ember' } as const,
+      { t: 'momentum', side: 1, value: 25 } as const,
+      hit('hero', 90),
+      { t: 'guard', unit: 'hero', guard: 1 } as const,
+    ])
+    const total = buildFrames(makeBattle(), [...round, { t: 'turn', unit: 'hero' }]).reduce((sum, frame) => sum + frame.duration, 0)
+    expect(total).toBeLessThan(4000)
+  })
+})
+
+describe('commands', () => {
+  it('unlocks the finisher at 100 momentum', () => {
+    expect(finisherReady(makeBattle({ momentum: [99, 100] }))).toBe(false)
+    expect(finisherReady(makeBattle({ momentum: [100, 0] }))).toBe(true)
+  })
+})

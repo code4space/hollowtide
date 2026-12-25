@@ -1,0 +1,19 @@
+.sight { display: grid; gap: var(--space-4); }
+.sight h3, .sight-who p { margin: 0; }
+.sight-who { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center; }
+.sight-who > img { image-rendering: pixelated; }
+.sight-who .bar { align-self: stretch; }
+.sight-stats { display: flex; gap: var(--space-3); }
+.sight-stats div { display: flex; flex-direction: column; min-width: 48px; }
+.sight-stats dt { font-size: var(--text-xs); font-weight: 800; color: var(--c-muted); }
+.sight-stats dd { margin: 0; font-family: var(--font-pixel); font-size: var(--pixel-md); line-height: 1; }
+.sight-what { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sight-types { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.sight-list { display: grid; gap: var(--space-2); }
+.sight-list li { display: flex; align-items: flex-start; gap: var(--space-2); line-height: 1.35; }
+.sight-list img { flex: none; margin-top: 2px; image-rendering: pixelated; }
+@media (min-width: 700px) { .sight { grid-template-columns: 190px minmax(0, 1fr); } }
+
+.menu-log { max-height: 200px; overflow-y: auto; padding: var(--space-2) var(--space-3); background: #e2cfa0; font-size: var(--text-sm); line-height: 1.5; }
+.menu-bonuses { margin: 0; font-size: var(--text-sm); line-height: 1.4; }
+.menu-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }

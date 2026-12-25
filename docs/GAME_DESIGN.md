@@ -1,0 +1,278 @@
+# Game design
+
+Pillars: readable tactics, every catch is useful, always a next goal, no way to pay.
+
+Everything in the game is original: creatures, people, places, music and names. [WORLD.md](WORLD.md) is the reference for story and tone.
+
+## Battle
+
+Up to 3v3. The aim is that a team is chosen for what its members do **for each other**, not for the highest numbers.
+
+### The round
+
+- Speed decides the turn order each round. The order is shown, and some abilities change it.
+- Foes show their next move. Guard, Taunt, Hide, Fog Jar and moving first are answers to it. A Broken or sleeping foe shows none, and if it wakes early it acts without warning.
+- **Nobody falls before a first turn.** Until then a hit that would end them leaves 1 HP, and an anchor on the plate says so. The order of the first round must not decide the fight.
+- Items do not end the turn. Each creature carries two, once per battle.
+- **Pressure**: from round 8 on, every hit deals 12% more, and again each round. It ends standstills, on both sides alike.
+- Round 30 ends the fight in favour of the healthier side. A tie goes to the player. A Warden still standing wins, because outlasting it is not beating it.
+
+### Damage and answers
+
+- **Elements**: ten, each strong against two (1.5x) and resisted by two (0.67x). Nobody is ever immune, so no team is locked out of a fight.
+- **Guard gauge**: weakness hits chip it. At zero the target is Broken, loses its next turn and takes 40% more damage.
+- **Momentum**: attacks, guarding, weakness hits, breaks, reactions, knockouts and a fallen teammate fill it. At 100 any creature can use its finisher. Some abilities feed or drain it.
+- **Barrier** lasts until the owner's turn in the next round, so shielding a teammate who has yet to act still works.
+- **Statuses**: burn, poison, chill, shock, sleep. One at a time. Sleep cannot be chained.
+- **Conditions** last a few turns. Besides attack, defence and speed: Regrowth, Thorns, Evasion, Guarded, Mirror, Counter, Linked, five coats that mark or infect attackers, and against foes Marked, Seeded, Muffled, Withered and the Lit Fuse.
+
+### What makes a creature itself
+
+| Part | Who has it |
+|---|---|
+| Role | Tanker, Combat or Support. Gives the passive, the finisher and two items |
+| Knack | One ability of the family line, from the first level |
+| Element ability | Shared by the element |
+| Signature | From level 5. The last form of a line adds something to it |
+| Gift | One rule that is always on, such as "Hits 45% harder while it is the fastest on the field". Every line has its own, and some evolutions change it |
+
+45 gifts, each used by one line or one form. They all say when they work, so a player can build around them. All numbers of an ability grow 8% with each rank, durations and Guard do not.
+
+### Reactions
+
+Hitting a foe that carries a status with the right element sets it off, gives 20 Momentum and uses the status up, except Wildfire, which keeps it.
+
+| Reaction | Status | Element | What happens |
+|---|---|---|---|
+| Wildfire | burn | gale | 80% more damage, the burn jumps to the other foes |
+| Shatter | chill | stone | Double damage and 1 more Guard chipped |
+| Conduct | shock | tide | 35% more damage, half of it hits the other foes too |
+| Flashpoint | poison | ember | 130% more damage, and the poison that is left goes off at once |
+| Rude Awakening | sleep | lumen | Double damage, and the target is Marked |
+
+### Weather
+
+Some abilities and some places bring weather for 4 rounds. Two elements hit 20% harder, and one more rule holds for everybody. New weather replaces the old.
+
+| Weather | Elements | Rule |
+|---|---|---|
+| Spring Tide | tide, frost | Nobody can be burned |
+| Kiln Heat | ember, stone | New barriers are 30% weaker |
+| Thunderhead | gale, spark | Critical chance is 6% higher |
+| Overgrowth | bloom, venom | Healing and poison are 30% stronger |
+| Long Dusk | gloom, lumen | Statuses last one turn longer |
+
+### Team bonuses
+
+| Bonus | Needs | Gives |
+|---|---|---|
+| Full Crew | All three roles | 8% on every stat |
+| Kindred | Two members share an element | 8% attack |
+| Small Fry | Three members that can still evolve | 14% on every stat |
+| Set Up | One member leaves a status or a Mark that another makes use of | Every hit of the team may leave it too: 12% for each member that takes part. 8% attack when all three do |
+
+Before a fight the server tells the player what the chosen team does together, from the same functions the battle uses (`GET /roster/team`). It also names the one element that would complete a reaction.
+
+## Growth
+
+- Level cap is star x 30, five stars.
+- Arena enemies follow the stars and skill ranks of your team. Without that, a grown team won every arena fight in four rounds.
+- Duplicates give the first two extra stars, then shards. The last two stars cost 120 and 240 shards.
+- Dust upgrades skills (40, 120, 240, 400) and pays for some evolutions. Each rank makes everything an ability does 8% stronger.
+- Eight temperaments shift one stat up and one down by 10%.
+
+## Evolution
+
+Evolving is a choice, never automatic, and it follows from how a driftkin was played. It keeps its level, stars, temperament, ranks and memories. Stats change, and with them often the role, the elements, the signature and the trait. The ten hidden forms bring a whole new kit.
+
+- **Paths.** Some driftkin have one, some have two, some never change. There are 40 in `src/content/evolutions.ts`, and ten forms cannot be met in any other way.
+- **Needs** mix nine kinds: level, dust, a keepsake, the rank of the signature, a memory, how many kinds of an element you befriended, an island finished, hidden places found, and a floor of the Spire. The code also knows stars and a certain friend, which no path uses yet.
+- **Memories.** Each driftkin remembers what it did in fights: wins, knockouts, Guards broken, health given, hits taken, foes poisoned, chilled or put to sleep, reactions, wins in a certain weather, long fights, and the times it was the last one standing.
+- **Keepsakes** come from the Wardens and the hidden places, one kind for each island.
+- **Finding out.** Every path shows a whisper, and each need a hint without a number. The number appears once the driftkin has come some way, and the form stays a dark shape until the path is ready or the form was met. The server sends nothing else, so nobody can read ahead in the browser.
+- **Before choosing**, the player sees every stat and ability that would change.
+- **Staying small is fine.** A driftkin that can still evolve deals more damage to foes of a higher tier (Pluck) and earns 25% more EXP, and three of them together get a team bonus (Small Fry). Neither works in duels.
+
+## The Almanac
+
+One page for each of the 70 driftkin and 5 Warden beasts, in ten chapters by element and one for the Wardens. A page opens in steps, by familiarity:
+
+| Step | Reached by | Opens |
+|---|---|---|
+| Unmet | nothing | A dark shape and a rumour of where it lives |
+| Sighted | Meeting it | Name, portrait, elements, habitat |
+| Befriended | Befriending it | Origin, nature, abilities, trait, growth |
+| Trusted | 10 wins together, or level 20 | What makes it special, and a first secret |
+| Kindred | 30 wins together, or 3 stars and level 30 | The second secret and a gold seal |
+
+Warden beasts cannot be befriended, so their steps count wins against them, on the island or in the Spire.
+
+Befriending 10, 25, 40, 55 and all 70 pays once each. Unknown names, texts and pictures never leave the server.
+
+## Encounters
+
+- Meet a driftkin, then choose a charm. It never flees.
+- Tier 6 or higher is guaranteed within 30 draws.
+- Each failed throw adds 5% to the next.
+- The odds screen reads the same table the server rolls.
+
+## High Stakes
+
+Replaces Extreme mode. The player wagers one team member before the fight. A loss, forfeit included, exiles it. Enemies are stronger and play smarter.
+
+Two rules keep the risk real. Enemies match your **strongest** member's level, and the wager needs at least 80% of your strongest member's power. Without them, a level 90 creature carrying a level 1 wager won 91% of fights by pressing Attack. Pressing only Attack now wins 0 to 7%.
+
+## Adventure
+
+The Hollowtide Archipelago: the tides have stopped and creatures drift between islands. Juno Sable, a chart maker, is the recurring rival. Five islands, 67 places, each island opening when the one before is finished.
+
+- An expedition walks a map of linked places: wild fights, a rival, an elite fight, events, camps, a hidden place and the Warden.
+- HP and used items carry over between fights. Camps restore both, and any camp reached is a starting point later.
+- A loss or forfeit ends the expedition. Nothing earned is lost.
+- The first clear of a place pays once per player. Repeats pay a little dust, once per expedition.
+- Events show their odds before the choice. Finds can be rolled again on each expedition, and always sit behind a fight.
+- Hidden places are not sent to the browser until discovered.
+- Wild fights never outnumber the team, and are 20% weaker against one driftkin and 10% weaker against two. The rival, the elite and the Warden always bring three.
+- Nine places have their own weather, told before the fight.
+- Creatures on an expedition or a climb cannot evolve until it ends, because a new role would refill used items.
+- Arena battles stay open during an expedition.
+
+| Island | Levels | Travel rule | Warden and rule |
+|---|---|---|---|
+| Drybell Cay | 2 to 9 | None, it teaches the map | Tollgrim, **Tolling Bell**: every 3 rounds a hit of 20% max HP on the team that also Muffles it for a turn, barriers absorb the hit |
+| Lanternmire | 10 to 18 | **Fog**: only places next to you are known. Lamps light a stretch for good | Murkmother, **Creeping Spores**: poisons your healthiest member each round and heals from it |
+| Kiln Atoll | 19 to 28 | **Heat**: every place adds heat. At 6 each step costs 15% HP. Springs and camps cool you | Slagmaw, **Forge Cycle**: molten takes 35% more damage, tempered takes half |
+| The Vane Stacks | 29 to 38 | **Wind**: bridges hold in an east or a west wind, three vanes turn it | Vanegloria, **Turning Wind**: every 2 rounds the wind turns, and in a headwind the slowest act first |
+| The Standing Sea | 39 to 50 | **Seals**: any three of four seals open the door, in any order | Thalassar, **Held Tide**: the water rises 2 a round and breaks at 6, weakness hits push it back |
+
+Each Warden's countdown or state is always on screen, and each one changes when its beast drops to half HP.
+
+A finished island gets a new line on the sea chart. After Thalassar the harbour itself changes: the water is back, and boats float where they lay in the mud.
+
+## Journal
+
+Missions read counters the server keeps while you play. Every claim pays once.
+
+- **Story** (12) and **side** (13) missions, given by the people of the islands.
+- **Daily**: three of ten a day, worth about two arena wins. **Weekly**: three of nine a week, worth about seven, always with one Moon Charm.
+- **Achievements**: 16 ladders in combat, exploration, collection and the Spire. The last step of a ladder can give a title, 15 in all, shown on your plate and the leaderboard.
+
+## The Drowned Spire
+
+An endless tower in weekly seasons. Everyone climbs the same floors that week, so the leaderboard is fair.
+
+- Three enemies per floor, an elite every 5th floor, an Echo of a Warden beast with its rule every 10th.
+- Nine themes (Family Dinner, The Sickroom, All Teeth and others) rotate, never twice in a row, and are named before you climb.
+- HP and items carry over. 12% HP comes back after a floor, all of it after a boss. The fainted stay down.
+- After each floor you choose one of three boons out of sixteen: care, might, or a bargain with a price.
+- Checkpoints every 5 floors. Starting high gives the boons and the round count of an average climb, so it is no shortcut on the board.
+- Milestones at 10, 20, 30, 50, 75 and 100. Ranking: highest floor, then fewest rounds, then who was first.
+
+| Team level | 10 | 20 | 40 | 60 | 100 | 150 |
+|---|---|---|---|---|---|---|
+| Median floor, sensible | 6 | 17 | 33 | 49 | 80 | 111 |
+| Median floor, attack only | 1 | 4 | 16 | 25 | 39 | 64 |
+
+## Duels
+
+Live 3v3 against another player, with the same rules as every other battle.
+
+- **Everyone is equal.** All driftkin fight at level 50, skill rank 1, one star, plain temperament, and every species is scaled to the same total strength. Forms that can still evolve usually get 4% more, because their signatures are simpler. Thirteen of them get their own measured amount, from 4% less (Gustray) to 15% more (Lampincer), so that every form is worth picking. Levels, stars and rarity give nothing. The choice of three, and the turns, decide.
+- **What you see of the other side**: health, guard, conditions, element, role and the skills already used. Items, unused skills and the next move stay hidden.
+- **Clock**: 45 seconds a turn. After an item at least 20 seconds remain. When time runs out the driftkin defends, and three missed turns in a row lose the duel.
+- **Round 15** ends it in favour of the healthier side. Speed ties go to each side in turn, round by round.
+- **Lost connection**: 60 seconds to return to the exact same battle, while the turn clock runs on. After that the other player wins. If both are gone, the duel counts for nobody.
+- **Ranked** pairs players by rating (from 1000, Elo with steps of up to 32). The accepted gap starts at 100 and grows by 10 a second. Players who already met today are only paired again after 30 seconds of waiting.
+- **Friendly** duels start with a six-letter code or a call to a friend. They move no rating and pay nothing.
+- **Friends** are added by name and have to accept. Friends see each other's rating, level and whether they are here.
+
+Prizes: a win pays 2 draws, 2 Shell Charms, a Pearl Charm and 20 dust. A loss that was fought to the end pays a Reed Charm and 5 dust.
+
+**Why trading wins does not pay.** Only the first ranked duel between two players each day moves rating and pays. A player is paid for five duels a day at most, and nothing is paid before round 3 or to someone who quits. Duels give no experience and count for no mission.
+
+## Economy
+
+One draw per fight won in the story, two in the arena, the rest from missions and milestones. Measured with bots that play the whole game (`npm run bots`):
+
+| After fights | Team level | Kinds befriended |
+|---|---|---|
+| 0 | 1 | 9 of 70 |
+| 10 to 19 | 15 | 37 |
+| 30 to 39 | 32 | 49 |
+| 50 to 59 | 40 | 54 |
+| About 100 | 59 | 58 |
+
+The main team has two stars after Drybell, three in Lanternmire, four on the Vane Stacks and all five at the top of the Spire. Ten kinds come only from evolving, so nobody fills the Almanac by drawing.
+
+Six bots finished every island in 124 to 138 fights each. They won 92% of 785 fights, 93% in the arena, and needed one to three tries for a Warden.
+
+## Balance
+
+Measured with `npm run sim`. Targets: normal fights last 5 to 7 rounds and Wardens 7 to 9, sensible play wins 85% or more of normal fights and 55 to 75% against Wardens and in High Stakes, pressing only Attack fails where it matters.
+
+Arena, `npm run sim -- growth 600`, one of each role. "Best" is a team of the three strongest of each role:
+
+| Mode | Team | Attack only | Sensible | Rounds | Sensible, best | Rounds |
+|---|---|---|---|---|---|---|
+| Normal | Level 8, new | 27% | 94% | 6.5 | 98% | 5.3 |
+| Normal | Level 20, 2 stars | 17% | 92% | 6.2 | 98% | 5.2 |
+| Normal | Level 35, 3 stars | 10% | 94% | 6.3 | 97% | 5.4 |
+| Normal | Level 60, 5 stars | 5% | 88% | 6.3 | 95% | 5.6 |
+| High Stakes | Level 8, new | 4% | 66% | 8.1 | 74% | 7.5 |
+| High Stakes | Level 20, 2 stars | 2% | 73% | 7.9 | 80% | 7.3 |
+| High Stakes | Level 35, 3 stars | 1% | 73% | 7.7 | 81% | 7.2 |
+| High Stakes | Level 60, 5 stars | 0% | 72% | 7.5 | 75% | 7.0 |
+
+The strongest three win only 3 to 8% more than any three. A plan is worth more. `npm run sim -- synergy 5000` sends teams built around one idea against equal teams without one:
+
+| Idea | Wins | Reactions a fight |
+|---|---|---|
+| Wildfire | 55 to 59% | 1.0 to 1.3 |
+| Shatter | 54 to 58% | 2.3 to 2.4 |
+| Conduct | 60 to 63% | 0.7 to 0.8 |
+| Flashpoint | 55 to 56% | 1.4 |
+| Rude Awakening | 57% | 0.8 to 0.9 |
+| Shield and glass: one draws the foes, one hits hard | 61% | 1.2 |
+| Kiln Heat, Long Dusk | 58%, 57% | 1.1, 1.2 |
+| Thunderhead, Spring Tide | 57%, 53% | 0.4, 0.3 |
+| Poison garden, pack hunters | 57%, 55% | none |
+| First and last, a wall | 54%, 53% | 0.4, 0.5 |
+
+Islands, `npm run sim -- islands 400`, a team one level under the fight, grown as far as bots are by then:
+
+| Island | Wild fights, sensible | Rival and elite, sensible | Warden, sensible | Warden, attack only |
+|---|---|---|---|---|
+| Drybell Cay | 97 to 100%, 3 to 7 rounds | 84 to 90%, 6 to 9 | 75%, 9 rounds | 10% |
+| Lanternmire | 94 to 98%, 5 | 82 to 91%, 7 | 66%, 8 | 0% |
+| Kiln Atoll | 92 to 97%, 5 to 6 | 82 to 85%, 5 to 7 | 59%, 8 | 0% |
+| The Vane Stacks | 91 to 98%, 4 to 7 | 79 to 87%, 5 to 7 | 71%, 8 | 0% |
+| The Standing Sea | 93 to 98%, 5 to 6 | 81 to 89%, 5 to 7 | 66%, 9 | 0% |
+
+First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 98 to 100% of the first two fights in 3 to 11 rounds. With two friends the second fight is harder, 90 to 94%, because the foes come in threes too.
+
+Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play well and hide their plans:
+
+| Teams | First side wins | Rounds | Decided by the round limit |
+|---|---|---|---|
+| The same team twice | 50% | 10.7 | 22% |
+| Any teams | 52% | 9.0 | 8% |
+| Tier 6 and up against tier 1 to 3 | 50% | 9.3 | 10% |
+
+Over 1200 duels each, every form of every family wins 44 to 56% against other families (`npm run sim -- forms 1200`). Two forms of one family can still counter each other: Sporrow beats Toadstork in 86% of duels and Stormanta beats Kitelet in 84%, mostly because bloom is strong against venom and spark against gale. Without those advantages it is 61% and 63%.
+
+Every signature and family ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin. Bait and False Harbour, which used to add nothing, now store a harder hit. Without them the win rate falls to 45% and 44%.
+
+"Sensible" is a bot that sees everything and rarely errs. People will win less.
+
+**Open points**
+- The first fight of Drybell is short and easy, on purpose, for new players.
+- Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
+- A driftkin alone in the arena wins 62 to 76% with good play. The harbour sends new players to find a friend first.
+- Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
+- Two traits make no difference that can be measured in 4000 bot fights: Live Wire (Thunderjack) and Sandman (Lullamoth).
+- Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.
+- Someone with many accounts can still collect five prizes a day by beating each of them once.
+
+## Not built yet
+
+Held items, seasonal track, a duel leaderboard.

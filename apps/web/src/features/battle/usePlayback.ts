@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { BattleStep, BattleView } from '@hollowtide/contracts'
+import { audio } from '../../audio/AudioManager'
+import type { BattleSpeed } from '../settings/settingsSlice'
+import { buildFrames, openingFrames, type Frame } from './timeline'
+import { useSheets } from './useSheets'
+
+interface Playback {
+  final: BattleView | null
+  frames: Frame[]
+  index: number
+  history: string[]
+}
+
+const empty: Playback = { final: null, frames: [], index: 0, history: [] }
+
+export function usePlayback(speed: BattleSpeed) {
+  const [state, setState] = useState<Playback>(empty)
+  const { final, frames, index } = state
+  const sheets = useSheets(final?.units.map((unit) => unit.sprite) ?? [])
+  const playing = index < frames.length && speed !== 'skip'
+  const frame = playing && sheets.ready ? frames[index] : undefined
+
+  useEffect(() => {
+    if (index >= frames.length) return
+    const skip = speed === 'skip'
+    if (!skip && !sheets.ready) return
+    const duration = skip ? 0 : frames[index]!.duration / (speed === '2x' ? 2 : 1)
+    const timer = setTimeout(
+      () => setState((previous) => ({ ...previous, index: skip ? frames.length : index + 1 })),
+      duration,
+    )
+    return () => clearTimeout(timer)
+  }, [frames, index, speed, sheets.ready])
+
+  useEffect(() => {
+    if (frame?.sound) audio.play(frame.sound)
+  }, [frame])
+
+  // replaces everything
+  const reset = useCallback((battle: BattleView) => setState({ ...empty, final: battle }), [])
+  const clear = useCallback(() => setState(empty), [])
+  const skipAhead = useCallback(() => setState((previous) => ({ ...previous, index: previous.frames.length })), [])
+
+  const play = useCallback((from: BattleView, step: BattleStep) => {
+    setState((previous) => ({
+      final: step.battle,
+      frames: [...(step.opening ? openingFrames(from) : []), ...buildFrames(from, step.events, step.battle)],
+      index: 0,
+      history: [...previous.history, ...previous.frames.map((item) => item.message)],
+    }))
+  }, [])
+
+  // Queues behind whatever still plays
+  const follow = useCallback((step: BattleStep) => {
+    setState((previous) => {
+      const { final: shown } = previous
+      const isNext = shown?.id === step.battle.id && step.battle.version === shown.version + 1
+      if (step.opening && shown?.id !== step.battle.id) {
+        const board = { ...step.opening, order: step.battle.order }
+        return { ...empty, final: step.battle, frames: [...openingFrames(board), ...buildFrames(board, step.events, step.battle)] }
+      }
+      if (!shown || !isNext) return previous
+      return { ...previous, final: step.battle, frames: [...previous.frames, ...buildFrames(shown, step.events, step.battle)] }
+    })
+  }, [])
+  // Jumps ahead only when behind
+  const catchUp = useCallback((battle: BattleView) => {
+    setState((previous) => (previous.final?.id === battle.id && previous.final.version >= battle.version ? previous : { ...empty, final: battle }))
+  }, [])
+
+  const seen = frames.slice(0, playing ? index + 1 : frames.length).map((item) => item.message)
+
+  return {
+    final,
+    frame,
+    playing,
+    sheets,
+    shown: playing ? frames[index]!.battle : final,
+    log: [...state.history, ...seen].filter(Boolean),
+    play,
+    follow,
+    catchUp,
+    reset,
+    clear,
+    skipAhead,
+  }
+}

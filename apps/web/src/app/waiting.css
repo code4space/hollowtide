@@ -1,0 +1,38 @@
+/* Night sea for loading and lost connections, drawn by art/scenes/title */
+.waiting { --sea: calc(68 * var(--u)); background: #070a20; }
+.waiting-night { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: url('/scenes/title/wait/night.png') 50% calc(100% - var(--sea) + 20 * var(--u)) / calc(192 * var(--u)) auto repeat-x; image-rendering: pixelated; }
+.waiting-night span { position: absolute; image-rendering: pixelated; }
+
+/* Quick loads never show it */
+.waiting-night,
+.waiting-words { animation: waiting-in 240ms steps(5) 160ms backwards; }
+
+.waiting-far,
+.waiting-near { left: calc(-192 * var(--u)); right: 0; bottom: 0; background: 0 0 / calc(192 * var(--u)) auto repeat-x; }
+.waiting-far { height: calc(var(--sea) + 14 * var(--u)); background-image: url('/scenes/title/wait/swell-back.png'); animation: waiting-swell 26s steps(192) infinite; }
+.waiting-near { height: var(--sea); background-image: url('/scenes/title/wait/swell-front.png'); animation: waiting-swell 15s steps(192) infinite reverse; }
+.waiting-boat {
+  left: calc(50% - 42 * var(--u));
+  bottom: calc(var(--sea) - 14 * var(--u));
+  width: calc(84 * var(--u));
+  height: calc(78 * var(--u));
+  background: url('/scenes/title/wait/boat.png') 0 0 / 100% 100%;
+  animation: waiting-bob 2.6s steps(3) infinite alternate;
+}
+
+.waiting .screen-body { min-height: calc(100dvh - var(--sea)); padding-bottom: calc(var(--sea) + 40 * var(--u)); justify-content: center; }
+.waiting-words { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.waiting-words p { font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-md); }
+.waiting-words img { width: calc(160 * var(--u)); height: auto; image-rendering: pixelated; }
+
+@keyframes waiting-in { from { opacity: 0; } }
+@keyframes waiting-swell { to { transform: translateX(calc(192 * var(--u))); } }
+@keyframes waiting-bob { from { transform: translateY(calc(-1 * var(--u))); } to { transform: translateY(calc(2 * var(--u))); } }
+
+/* Lying phones: the boat makes room */
+@media (max-height: 520px) {
+  .waiting { --u: 2px; --sea: calc(30 * var(--u)); }
+  .waiting-boat { left: auto; right: 6vw; }
+  .waiting .screen-body { padding-bottom: var(--space-3); min-height: 0; }
+  .waiting .state-picture { display: none; }
+}

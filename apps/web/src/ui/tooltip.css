@@ -1,0 +1,38 @@
+.tooltip-anchor { display: contents; -webkit-touch-callout: none; }
+.tooltip {
+  position: fixed;
+  inset: auto;
+  z-index: var(--z-tip);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  overflow: visible;
+  background: var(--c-night);
+  color: var(--c-night-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: none;
+  white-space: normal;
+  pointer-events: none;
+  image-rendering: pixelated;
+  border-image: url('/ui/tip.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+.tooltip:not([data-open='true']) { display: none; }
+.tooltip[data-open='true'] { animation: tip-in 120ms steps(3); }
+.tooltip b { font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; color: #ffcf73; }
+.tooltip::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--point, 50%) - 2.5 * var(--u));
+  width: calc(5 * var(--u));
+  height: calc(3 * var(--u));
+  background: #ad701f;
+  clip-path: polygon(0 0, 100% 0, 100% 33.4%, 80% 33.4%, 80% 66.7%, 60% 66.7%, 60% 100%, 40% 100%, 40% 66.7%, 20% 66.7%, 20% 33.4%, 0 33.4%);
+}
+.tooltip[data-side='above']::after { top: 100%; }
+.tooltip[data-side='below']::after { bottom: 100%; scale: 1 -1; background: #f0ae3c; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(var(--u)); } }

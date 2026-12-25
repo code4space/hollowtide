@@ -1,0 +1,44 @@
+import { skillsFor } from '../content/skills.js';
+import { RAINS, WEATHER_POWER, WEATHERS } from '../content/weather.js';
+import type { ConditionId, Element, WeatherId } from '@hollowtide/contracts';
+import type { BattleState, Condition, Side, Unit } from './types.js';
+
+export const FINISHER_COST = 100;
+export const DAMAGE_SCALE = 0.76;
+export const WOUNDED_AT = 0.5;
+export const PRESSURE = { from: 8, step: 0.12 };
+
+export const skillDef = (unit: Unit, id: string) => skillsFor(unit).find((skill) => skill.id === id);
+export const elementOf = (unit: Unit): Element => unit.elements[0]!;
+export const alive = (state: BattleState, side: Side) => state.units.filter((u) => u.side === side && u.hp > 0);
+export const unitOf = (state: BattleState, id: string | null | undefined) => state.units.find((u) => u.id === id);
+export const standing = (state: BattleState, id: string) => state.units.some((u) => u.id === id && u.hp > 0);
+export const foeOf = (side: Side) => (side === 0 ? 1 : 0) as Side;
+export const foesOf = (state: BattleState, unit: Unit) => alive(state, foeOf(unit.side));
+export const mates = (state: BattleState, unit: Unit) => alive(state, unit.side).filter((u) => u !== unit);
+export const activeUnit = (state: BattleState) => unitOf(state, state.order[state.turn]) ?? null;
+export const stampOf = ({ round, turn }: BattleState) => round * 100 + turn;
+export const leads = ({ boss }: BattleState, unit: Unit) => boss?.lead === unit.id;
+const BOSS_BAR = 1.3;
+// Shares of a giant health bar would melt a Warden
+export function barOf(state: BattleState, unit: Unit): number {
+  if (!leads(state, unit)) return unit.maxHp;
+  const foes = state.units.filter(({ side }) => side !== unit.side);
+  return Math.min(unit.maxHp, (BOSS_BAR * foes.reduce((sum, { maxHp }) => sum + maxHp, 0)) / foes.length);
+}
+
+export const conditionOf = (unit: Unit, id: ConditionId): Condition | undefined => unit.conditions.find((condition) => condition.id === id);
+export const amountOf = (unit: Unit, id: ConditionId) => conditionOf(unit, id)?.amount ?? 0;
+export const speedOf = (unit: Unit) => unit.spd * (unit.status?.kind === 'chill' ? 0.7 : 1) * (1 + amountOf(unit, 'spdUp') - amountOf(unit, 'spdDown'));
+export const lostSince = (unit: Unit, stamp: number) => unit.wounds.reduce((sum, [at, amount]) => (at > stamp ? sum + amount : sum), 0);
+
+export const underWeather = ({ weather }: BattleState, id: WeatherId) => weather?.id === id;
+export const weatherFactor = ({ weather }: BattleState, element: Element) => (weather && WEATHERS[weather.id].elements.includes(element) ? 1 + WEATHER_POWER : 1);
+export const barrierFor = (state: BattleState, unit: Unit) => (unit.maxHp * 0.09 + unit.def * 0.18) * (underWeather(state, 'kilnHeat') ? RAINS.barrier : 1);
+export const pressureOf = ({ round }: BattleState) => Math.max(0, round - PRESSURE.from + 1) * PRESSURE.step;
+
+// Where a unit stands in this round
+export const placeOf = ({ order }: BattleState, unit: Unit) => order.indexOf(unit.id);
+export const hasActed = (state: BattleState, unit: Unit) => placeOf(state, unit) < state.turn;
+export const willAct = (state: BattleState, unit: Unit) => placeOf(state, unit) > state.turn;
+export const isFastest = (state: BattleState, unit: Unit) => state.units.every((u) => u.id === unit.id || u.hp <= 0 || speedOf(u) < speedOf(unit));

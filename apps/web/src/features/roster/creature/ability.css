@@ -1,0 +1,20 @@
+.roost-abilities { display: grid; gap: var(--space-4); }
+.roost-ability { position: relative; display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); background: #f3e6c6; box-shadow: inset calc(2 * var(--u)) 0 0 var(--c-tide), inset 0 0 0 var(--u) var(--c-paper-line); line-height: 1.4; }
+.roost-ability[data-slot='element'] { box-shadow: inset calc(2 * var(--u)) 0 0 #8a5a10, inset 0 0 0 var(--u) var(--c-paper-line); }
+.roost-ability[data-slot='signature'] { box-shadow: inset calc(2 * var(--u)) 0 0 var(--c-coral), inset 0 0 0 var(--u) var(--c-paper-line); }
+.roost-ability[data-locked='true'] { background: none; }
+.roost-ability[data-locked='true'] > :not(.roost-ability-tag, .roost-ability-facts) { opacity: 0.72; }
+.roost-ability[data-raised='true'] { animation: roost-ability-raise var(--motion-slow) steps(6); }
+@keyframes roost-ability-raise { from { transform: translateY(calc(-3 * var(--u))); background: #fff6d6; } }
+.roost-ability-tag { display: flex; align-items: center; gap: var(--space-1); color: var(--c-muted); font-size: var(--text-sm); font-weight: 800; }
+.roost-ability-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.roost-ability-head h3 { font-size: var(--pixel-md); line-height: 1.1; }
+.roost-ability-rank { display: flex; gap: var(--u); }
+.roost-ability-rank i { width: calc(4 * var(--u)); height: calc(4 * var(--u)); background: #dcc894; box-shadow: 0 0 0 var(--u) var(--c-ink); margin: var(--u); }
+.roost-ability-rank i[data-on='true'] { background: linear-gradient(#ffe9a8 50%, var(--c-brass) 0); }
+.roost-ability-facts { color: var(--c-muted); font-size: var(--text-sm); font-weight: 700; }
+.roost-ability-grown { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); padding: var(--space-1) var(--space-2); background: #fff6d6; font-size: var(--text-sm); }
+.roost-ability-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
+.roost-ability-next p { flex: 1 1 180px; font-size: var(--text-sm); }
+.roost-ability-news:not(:empty) { margin-top: var(--space-2); }
+.roost-ability-news { color: var(--c-leaf); font-weight: 700; }

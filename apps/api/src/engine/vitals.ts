@@ -1,0 +1,76 @@
+import type { BattleEvent } from '@hollowtide/contracts';
+import { RAINS } from '../content/weather.js';
+import { amountOf, barrierFor, FINISHER_COST, stampOf, underWeather } from './rules.js';
+import { healingFactor, rulesOf } from './traits.js';
+import type { BattleState, Scene, Side, Unit } from './types.js';
+
+export const MOMENTUM = { attack: 5, weakHit: 12, break: 14, knockout: 10, allyLost: 18, defend: 8 };
+const ROUNDS_REMEMBERED = 2;
+
+type Damage = Extract<BattleEvent, { t: 'damage' }>;
+type Wound = Partial<Pick<Damage, 'effect' | 'crit' | 'source'>> & { by?: Unit; piercing?: boolean };
+export const byOf = (unit?: Unit) => (unit ? { by: unit.id } : {});
+
+export function loseHealth({ state, events }: Scene, target: Unit, dealt: number, { effect = 'normal', crit = false, source = 'hit', by, piercing }: Wound = {}) {
+  const amount = Math.max(1, Math.round(dealt));
+  const absorbed = piercing ? 0 : Math.min(target.barrier, amount);
+  const loss = amount - absorbed;
+  const endures = target.anchored && target.hp - loss < 1;
+  const before = target.hp;
+  target.barrier -= absorbed;
+  target.hp = endures ? 1 : Math.max(0, target.hp - loss);
+  target.wounds = [...target.wounds.filter(([at]) => at > (state.round - ROUNDS_REMEMBERED) * 100), [stampOf(state), before - target.hp]];
+  if (by) target.hurtBy = by.id;
+  events.push({ t: 'damage', unit: target.id, amount, absorbed, hp: target.hp, barrier: target.barrier, crit, effect, source, ...byOf(by) });
+  if (endures) events.push({ t: 'effect', unit: target.id, name: 'endured' });
+}
+
+export const healAmount = (state: BattleState, unit: Unit, amount: number, by: Unit = unit) =>
+  amount * healingFactor(state, by, unit) * (1 - amountOf(unit, 'withered')) * (underWeather(state, 'overgrowth') ? RAINS.growth : 1);
+// Returns what did not fit
+export function heal({ state, events }: Scene, unit: Unit, amount: number, by: Unit = unit): number {
+  if (unit.hp <= 0) return 0;
+  const full = Math.round(healAmount(state, unit, amount, by));
+  const restored = Math.min(unit.maxHp - unit.hp, full);
+  unit.hp += restored;
+  events.push({ t: 'heal', unit: unit.id, amount: restored, hp: unit.hp, by: by.id });
+  return full - restored;
+}
+
+export function raiseBarrier({ state, events }: Scene, unit: Unit, amount: number, by: Unit = unit) {
+  const gained = Math.round(amount);
+  if (unit.hp <= 0 || gained <= 0) return;
+  unit.barrier += gained;
+  unit.barrierRound = Math.max(1, state.round) + (rulesOf(unit).barrierLonger ?? 0);
+  events.push({ t: 'barrier', unit: unit.id, amount: gained, barrier: unit.barrier, by: by.id });
+}
+export const addBarrier = (scene: Scene, unit: Unit, scale: number, by: Unit = unit) => raiseBarrier(scene, unit, barrierFor(scene.state, unit) * scale, by);
+export function dropBarrier({ events }: Scene, unit: Unit): number {
+  const { barrier } = unit;
+  if (!barrier) return 0;
+  unit.barrier = 0;
+  events.push({ t: 'barrier', unit: unit.id, amount: 0, barrier: 0 });
+  return barrier;
+}
+
+export function restoreGuard({ events }: Scene, unit: Unit, guard: number) {
+  unit.guard = Math.min(unit.maxGuard, guard);
+  events.push({ t: 'guard', unit: unit.id, guard: unit.guard });
+}
+export function stand(scene: Scene, unit: Unit) {
+  unit.broken = false;
+  scene.events.push({ t: 'recover', unit: unit.id });
+}
+
+export function addMomentum({ state, events }: Scene, side: Side, amount: number) {
+  const value = Math.max(0, Math.min(FINISHER_COST, state.momentum[side] + Math.round(amount)));
+  if (value === state.momentum[side]) return;
+  state.momentum[side] = value;
+  events.push({ t: 'momentum', side, value });
+}
+
+export function store({ events }: Scene, unit: Unit, { power = 0, crit = false, guard = 0, hits = 0, burns = false }: Partial<NonNullable<Unit['next']>>, quiet = false) {
+  const old = unit.next ?? { power: 0, crit: false, guard: 0, hits: 0 };
+  unit.next = { power: old.power + power, crit: old.crit || crit, guard: old.guard + guard, hits: old.hits + hits, ...((old.burns || burns) && { burns: true }) };
+  if (!quiet) events.push({ t: 'effect', unit: unit.id, name: 'focus' });
+}

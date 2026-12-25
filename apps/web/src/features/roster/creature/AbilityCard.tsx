@@ -1,0 +1,53 @@
+import type { SkillView } from '@hollowtide/contracts'
+import { elementIcon, resourceIcon, uiIcon } from '../../../lib/art'
+import { Button } from '../../../ui/Button'
+import { Icon } from '../../../ui/Icon'
+import './ability.css'
+
+const SLOTS: Record<SkillView['slot'], string> = { knack: 'Knack', element: 'Element', signature: 'Signature' }
+const TARGETS: Record<SkillView['target'], string> = {
+  enemy: 'one foe', ally: 'one ally', self: 'itself', team: 'your team', foes: 'every foe',
+}
+
+interface Props {
+  skill: SkillView
+  dust: number | undefined
+  busy: boolean
+  raised: boolean
+  onRaise: () => void
+}
+
+const Rank = ({ rank, max }: { rank: number; max: number }) => (
+  <span className="roost-ability-rank" role="img" aria-label={`Rank ${rank} of ${max}`}>
+    {Array.from({ length: max }, (_, index) => <i key={index} data-on={index < rank} />)}
+  </span>
+)
+
+const rests = (turns: number) => (turns === 0 ? 'Ready every turn' : `Rests ${turns} ${turns === 1 ? 'turn' : 'turns'}`)
+
+export function AbilityCard({ skill, dust, busy, raised, onRaise }: Props) {
+  const { id, name, slot, element, description, cooldown, target, rank, maxRank, rankBonus, unlocksAt, grows, upgradeCost } = skill
+  const short = upgradeCost !== null && dust !== undefined && dust < upgradeCost
+  return (
+    <li className="roost-ability" data-locked={unlocksAt !== null} data-raised={raised} data-slot={slot}>
+      <span className="roost-ability-tag"><Icon src={unlocksAt !== null ? uiIcon('lock') : element ? elementIcon(element) : uiIcon('paw')} />{SLOTS[slot]}</span>
+      <div className="roost-ability-head">
+        <h3>{name}</h3>
+        <Rank rank={rank} max={maxRank} />
+      </div>
+      <p>{description}.</p>
+      <p className="roost-ability-facts">{unlocksAt !== null ? `Wakes at level ${unlocksAt}` : `${rests(cooldown)}, for ${TARGETS[target]}`}</p>
+      {grows && <p className="roost-ability-grown"><Icon src={uiIcon('turn')} /><span><strong>Once it has grown:</strong> {grows.charAt(0).toLowerCase() + grows.slice(1)}.</span></p>}
+      {upgradeCost !== null && (
+        <div className="roost-ability-next">
+          <p><strong>Rank {rank + 1}</strong> makes all of it {rankBonus}% stronger.{short && ` You are ${upgradeCost - dust} dust short.`}</p>
+          <Button tone="blue" disabled={busy || short} onClick={onRaise} data-testid={`upgrade-skill-${id}`}>
+            Rank up
+            <span className="roost-price"><Icon src={resourceIcon('dust')} /> {upgradeCost}</span>
+          </Button>
+        </div>
+      )}
+      {unlocksAt === null && upgradeCost === null && <p className="roost-ability-facts">It knows this by heart.</p>}
+    </li>
+  )
+}

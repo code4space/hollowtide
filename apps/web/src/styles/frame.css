@@ -1,0 +1,131 @@
+.screen {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-night);
+}
+
+/* Fixed layer: background-attachment jumps on phones */
+.screen-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-night) center / cover no-repeat;
+  image-rendering: pixelated;
+}
+/* Calm middle, dark rim, so the place stays visible */
+.screen-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    url('/ui/veil-top.png') 0 0 / calc(4 * var(--u)) auto repeat-x,
+    url('/ui/veil-bottom.png') 0 100% / calc(4 * var(--u)) auto repeat-x,
+    url('/ui/veil-left.png') 0 0 / auto calc(4 * var(--u)) repeat-y,
+    url('/ui/veil-right.png') 100% 0 / auto calc(4 * var(--u)) repeat-y,
+    rgb(15 12 34 / 0.34);
+  image-rendering: pixelated;
+}
+.screen-scene[data-clear='true']::after { display: none; }
+
+.screen-body {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  flex: 1;
+}
+.screen > .screen-body { animation-duration: 180ms; }
+@media (min-width: 768px) {
+  .screen-body { padding-inline: var(--space-5); }
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-bar);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: url('/ui/hood.png') 0 0 / calc(4 * var(--u)) calc(26 * var(--u)) repeat-x;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.topbar-group { display: flex; gap: var(--space-3); justify-content: flex-end; }
+
+/* The title board hangs from the upper edge */
+.topbar .sign { display: block; animation: sign-drop 240ms var(--ease-out) backwards; }
+.topbar .sign::before,
+.topbar .sign::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 3 * var(--u));
+  width: calc(7 * var(--u));
+  height: calc(40 * var(--u));
+  background:
+    url('/ui/lashing.png') 0 100% / calc(7 * var(--u)) calc(7 * var(--u)) no-repeat,
+    url('/ui/rope-down.png') 50% calc(100% - 7 * var(--u)) / calc(5 * var(--u)) calc(3 * var(--u)) repeat-y;
+  pointer-events: none;
+}
+.topbar .sign::before { left: calc(2 * var(--u)); }
+.topbar .sign::after { right: calc(2 * var(--u)); }
+@keyframes sign-drop {
+  from { transform: translateY(calc(-26 * var(--u))); }
+  70% { transform: translateY(var(--u)); }
+}
+@media (max-width: 480px) {
+  .topbar { grid-template-columns: auto 1fr auto; }
+  .topbar > :nth-child(2) { display: flex; justify-content: center; }
+  .topbar .sign { font-size: var(--pixel-md); text-align: center; }
+  .btn-back { width: 44px; padding: 0 0 var(--u); }
+  .btn-back-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+dialog.modal {
+  margin: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  max-height: 88dvh;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  animation: modal-in 220ms var(--ease-out);
+}
+dialog.modal::backdrop { background: url('/ui/scrim.png') 0 0 / calc(4 * var(--u)); image-rendering: pixelated; animation: modal-dim 160ms steps(4); }
+dialog.modal[data-width='wide'] { width: min(860px, calc(100vw - 24px)); }
+dialog.modal > .pixel { display: flex; flex-direction: column; max-height: calc(88dvh - 8 * var(--u)); }
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-inline: var(--space-4);
+  padding-block: var(--space-3);
+  background: repeating-linear-gradient(90deg, var(--c-paper-line) 0 calc(4 * var(--u)), transparent 0 calc(6 * var(--u))) 0 100% / 100% var(--u) no-repeat;
+}
+.modal-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.modal-head .btn { flex: none; }
+.modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(calc(12 * var(--u))); } }
+@keyframes modal-dim { from { opacity: 0; } }
+
+/* A sheet from below, within reach of the thumb */
+@media (max-width: 600px) {
+  dialog.modal,
+  dialog.modal[data-width='wide'] { width: 100vw; margin: auto 0 0; }
+  dialog.modal > .pixel { max-width: none; margin-bottom: 0; }
+  .modal-body { padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); }
+  @keyframes modal-in { from { transform: translateY(100%); } }
+}
+
+.rise { animation: rise var(--motion-med) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }

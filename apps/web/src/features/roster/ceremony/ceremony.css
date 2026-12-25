@@ -1,0 +1,133 @@
+dialog.evo-rite {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  outline: none;
+  background: #0b0a1a;
+  color: var(--c-night-text);
+}
+dialog.evo-rite::backdrop { background: #0b0a1a; }
+.evo-rite-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--foot-x) * 2);
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 320ms linear;
+}
+[data-shown='true'] .evo-rite-canvas { opacity: 1; }
+[data-turned='true'] .evo-rite-canvas { opacity: 0.3; }
+
+/* The sign hangs left of the driftkin, the news come in on its right */
+.evo-rite-name.evo-rite-name {
+  position: absolute;
+  right: calc(100vw - var(--foot-x) + 60 * var(--dot));
+  top: calc(var(--foot-y) - 70 * var(--dot));
+  width: max-content;
+  max-width: min(calc(150 * var(--u)), calc(var(--foot-x) - 60 * var(--dot) - 16px));
+  margin: 0;
+  padding: calc(9 * var(--u)) calc(11 * var(--u)) calc(8 * var(--u));
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  animation: evo-rite-drop 420ms var(--ease-out) backwards;
+}
+.evo-rite-name h2 { font: 400 var(--pixel-xl) / 0.95 var(--font-pixel); }
+.evo-rite-epithet { font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.evo-rite-traits { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-2); }
+.evo-rite-traits > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+@keyframes evo-rite-drop {
+  from { transform: translateY(calc(-40 * var(--u))); opacity: 0; }
+  45% { transform: translateY(calc(4 * var(--u))); opacity: 1; }
+  70% { transform: translateY(calc(-1 * var(--u))); }
+}
+
+.evo-rite-news {
+  position: absolute;
+  left: calc(var(--foot-x) + 60 * var(--dot));
+  top: max(68px, calc(var(--foot-y) - 88 * var(--dot)));
+  width: min(460px, calc(var(--foot-x) - 60 * var(--dot) - 12px));
+  max-height: calc(100dvh - max(68px, var(--foot-y) - 88 * var(--dot)) - 88px);
+  /* Room for the frames, which stand out */
+  padding: calc(4 * var(--u));
+  display: grid;
+  align-content: start;
+  gap: calc(7 * var(--u));
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-night-muted) transparent;
+}
+.evo-rite-news li {
+  max-width: none;
+  margin: 0;
+  padding: calc(1 * var(--u)) calc(3 * var(--u));
+  line-height: 1.38;
+  animation: evo-rite-arrive 340ms var(--ease-out) backwards;
+}
+.evo-rite-news h3 { font: 400 var(--pixel-md) / 1.1 var(--font-pixel); }
+.evo-rite-kind { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 700; color: var(--c-night-muted); float: right; }
+.evo-rite-kind b { padding: 0 6px; font: 400 var(--pixel-sm) / 1.15 var(--font-pixel); background: #8fdc8a; color: var(--c-ink); }
+[data-fate='grown'] .evo-rite-kind b { background: var(--c-brass); }
+.evo-rite-news .evo-rite-gains { display: grid; grid-template-columns: repeat(4, 1fr); }
+.evo-rite-gains span { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; font: 400 var(--pixel-md) / 0.9 var(--font-pixel); }
+.evo-rite-gains .icon { grid-row: span 2; }
+.evo-rite-gains b { font-weight: 400; }
+.evo-rite-gains small { font-size: var(--pixel-sm); color: #9af08c; }
+.evo-rite-gains [data-gain='less'] { color: #ffb0a0; }
+@keyframes evo-rite-arrive {
+  from { transform: translateX(calc(16 * var(--u))); opacity: 0; }
+  60% { transform: translateX(calc(-1 * var(--u))); opacity: 1; }
+}
+
+.evo-rite-skip.evo-rite-skip { position: absolute; top: 16px; right: 16px; }
+.evo-rite-go.evo-rite-go { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; min-width: 168px; animation: evo-rite-rise 260ms var(--ease-out) backwards; }
+@keyframes evo-rite-rise { from { transform: translateY(calc(10 * var(--u))); opacity: 0; } }
+
+/* Upright: the sign above it, the news below its feet */
+[data-tall='true'] .evo-rite-name {
+  right: auto;
+  left: 50%;
+  top: 14px;
+  translate: -50% 0;
+  max-width: calc(100vw - 24px);
+  gap: var(--space-1);
+}
+[data-tall='true'] .evo-rite-name h2 { font-size: calc(var(--pixel-lg) * 1.2); }
+[data-tall='true'] .evo-rite-news {
+  left: 50%;
+  translate: -50% 0;
+  top: calc(var(--foot-y) + 8 * var(--dot));
+  width: min(560px, calc(100vw - 12px));
+  max-height: calc(100dvh - var(--foot-y) - 8 * var(--dot) - 66px);
+}
+[data-tall='true'] .evo-rite-go { bottom: 14px; }
+@media (max-width: 767px) {
+  .evo-rite-name.evo-rite-name { padding: calc(6 * var(--u)) calc(9 * var(--u)) calc(5 * var(--u)); }
+  .evo-rite-name .evo-rite-traits { display: none; }
+  .evo-rite-epithet { font-size: var(--text-sm); }
+  .evo-rite-news li { padding: 0 var(--space-1); font-size: var(--text-sm); line-height: 1.3; }
+  .evo-rite-news { gap: calc(6 * var(--u)); padding-block: calc(3 * var(--u)); }
+  .evo-rite-news h3 { font-size: 1.3rem; }
+  .evo-rite-gains b { display: none; }
+  .evo-rite-gains .icon { grid-row: auto; }
+}
+/* A phone on its side */
+@media (max-height: 520px) and (orientation: landscape) {
+  .evo-rite-name.evo-rite-name { padding: calc(5 * var(--u)) calc(7 * var(--u)); }
+  .evo-rite-name h2 { font-size: var(--pixel-lg); }
+  .evo-rite-name .evo-rite-traits, .evo-rite-gains b { display: none; }
+  .evo-rite-news { top: 8px; max-height: calc(100dvh - 16px); gap: calc(6 * var(--u)); }
+  .evo-rite-news li { padding: 0; font-size: var(--text-sm); line-height: 1.3; }
+  .evo-rite-gains .icon { grid-row: auto; }
+  .evo-rite-gains span { font-size: var(--pixel-sm); column-gap: 2px; }
+  .evo-rite-go.evo-rite-go { bottom: 10px; }
+}

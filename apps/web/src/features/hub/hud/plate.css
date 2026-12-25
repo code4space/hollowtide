@@ -1,0 +1,47 @@
+/* Who you are, small and in the corner */
+.drifter {
+  display: grid;
+  grid-template: 'port who level' auto 'port tide tide' auto / auto 1fr auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  width: 330px;
+  padding: var(--space-2) var(--space-3);
+}
+.drifter-port {
+  grid-area: port;
+  display: grid;
+  place-items: center;
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  min-width: 60px;
+  min-height: 60px;
+  max-width: 76px;
+  max-height: 76px;
+  background: #12706c;
+  border: var(--u) solid #17142e;
+  box-shadow: 0 0 0 var(--u) var(--c-brass), 0 0 0 calc(2 * var(--u)) var(--c-brass-deep);
+  clip-path: polygon(
+    calc(3 * var(--u)) calc(-2 * var(--u)), calc(100% - 3 * var(--u)) calc(-2 * var(--u)), calc(100% + 2 * var(--u)) calc(3 * var(--u)), calc(100% + 2 * var(--u)) calc(100% - 3 * var(--u)),
+    calc(100% - 3 * var(--u)) calc(100% + 2 * var(--u)), calc(3 * var(--u)) calc(100% + 2 * var(--u)), calc(-2 * var(--u)) calc(100% - 3 * var(--u)), calc(-2 * var(--u)) calc(3 * var(--u))
+  );
+  margin: calc(2 * var(--u));
+}
+.drifter-port img { width: 48px; height: 48px; image-rendering: pixelated; }
+.drifter-who { grid-area: who; min-width: 0; }
+.drifter-who h3 { font-size: var(--pixel-md); line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drifter-who p { color: var(--c-night-muted); font-size: var(--text-xs); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drifter-level { grid-area: level; }
+.drifter-tide { grid-area: tide; }
+.drifter-tide p { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+
+/* One slim row, the record waits on the title sheet */
+@media (max-width: 599px), (max-height: 559px) {
+  .drifter { grid-template: 'port who level' auto 'port tide level' auto / auto 1fr auto; width: calc(100% - 126px); padding: 2px var(--space-2); gap: 0 var(--space-2); }
+  .drifter-port { min-width: 0; min-height: 0; width: 40px; height: 40px; }
+  .drifter-port img { width: 24px; height: 24px; image-rendering: auto; }
+  .drifter-who { display: flex; align-items: baseline; gap: 6px; }
+  .drifter-who h3 { font-size: var(--pixel-sm); }
+  .drifter-tide p,
+  .drifter-who p { display: none; }
+}
+@media (max-height: 559px) and (min-width: 600px) { .drifter { width: 300px; } }

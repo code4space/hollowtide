@@ -1,0 +1,40 @@
+import { useEffect, type CSSProperties, type PointerEvent } from 'react'
+import { useGetGachaQuery } from '../../api/endpoints'
+import { Screen } from '../../ui/Screen'
+import { QueryState } from '../../ui/states'
+import { Backdrop } from '../../stage/Backdrop'
+import { useStage } from '../../stage/useStage'
+import { EncounterView } from './EncounterView'
+import { Glade } from './scene/Glade'
+import { spotOf } from './scene/layout'
+import { useEncounter } from './useEncounter'
+import './gacha.css'
+import './sign.css'
+import './belt.css'
+
+const TWILIGHT = ['#0c2030', '#8fae8c', '#1f4a4b'] as const
+
+export default function GachaPage() {
+  const gacha = useGetGachaQuery()
+  const glade = useEncounter(gacha.data?.encounter ?? null)
+  const { canvas, play, view } = useStage(Glade.open)
+  const { cue } = glade
+  useEffect(() => play?.show(cue), [play, cue])
+
+  const [x, y] = spotOf(view)
+  const place = { '--spot-x': `${x}px`, '--spot-y': `${y}px`, '--dot': `${view.scale}px` } as CSSProperties
+  const follow = ({ clientX, clientY, pointerType }: PointerEvent) => {
+    if (pointerType === 'mouse') play?.point([clientX, clientY])
+  }
+
+  return (
+    <Screen title="Encounter" scene="glade/sky" clearScene testId="screen-encounter">
+      <Backdrop canvas={canvas} view={view} ready={play !== null} colors={TWILIGHT} />
+      <div className="glade" style={place} data-tall={view.tall} onPointerMove={follow} onPointerLeave={() => play?.point(null)}>
+        <QueryState query={gacha} skeleton={<p className="pill glade-wait" role="status" data-testid="skeleton">Listening to the reeds...</p>}>
+          {(state) => <EncounterView state={state} glade={glade} />}
+        </QueryState>
+      </div>
+    </Screen>
+  )
+}

@@ -1,0 +1,145 @@
+/* Drawn frames from art/ui. One drawn pixel is --u, frames reach 3 of them past the box */
+.pixel.pixel,
+.sign.sign,
+.timber.timber,
+.brass.brass {
+  --edge: calc(8 * var(--u));
+  --foot: calc(10 * var(--u));
+  --rim: calc(3 * var(--u));
+  image-rendering: pixelated;
+  border-image: url('/ui/paper.png') 8 8 10 / var(--edge) var(--edge) var(--foot) / var(--rim) var(--rim) calc(5 * var(--u)) repeat;
+}
+
+.pixel {
+  --fill: var(--c-paper);
+  position: relative;
+  max-width: calc(100% - 6 * var(--u));
+  margin: calc(3 * var(--u));
+  background: url('/ui/grain.png') 0 0 / calc(64 * var(--u)) var(--fill);
+  color: var(--c-ink);
+}
+
+/* Rarity runs along the top edge */
+.pixel[data-tier] {
+  background:
+    linear-gradient(var(--rarity) 0 0) 0 0 / 100% calc(2 * var(--u)) no-repeat border-box,
+    linear-gradient(rgb(15 12 34 / 0.45) 0 0) 0 calc(2 * var(--u)) / 100% var(--u) no-repeat border-box,
+    url('/ui/grain.png') 0 0 / calc(64 * var(--u)) var(--fill);
+}
+
+.pixel.night {
+  --fill: var(--c-night);
+  background: url('/ui/pane.png') 0 0 / calc(64 * var(--u)) var(--fill);
+  color: var(--c-night-text);
+  border-image-source: url('/ui/night.png');
+  border-image-slice: 7 7 9;
+  --edge: calc(7 * var(--u));
+  --foot: calc(9 * var(--u));
+}
+.night .muted { color: var(--c-night-muted); }
+.night a:not(.btn) { color: var(--c-brass); }
+
+.panel {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Planks: a sign for one line, .timber for a whole board of 16 pixel planks */
+.sign.sign,
+.timber.timber {
+  --edge: calc(9 * var(--u));
+  --foot: calc(8 * var(--u));
+  --rim: calc(2 * var(--u));
+  background: none;
+  color: #ffeec4;
+  text-shadow: 0 var(--u) 0 #2a1513;
+  border-image-source: url('/ui/sign.png');
+  border-image-slice: 6 9 8 fill;
+  border-image-width: calc(6 * var(--u)) var(--edge) var(--foot);
+  border-image-outset: var(--rim) var(--rim) calc(4 * var(--u));
+}
+.sign {
+  position: relative;
+  display: inline-block;
+  margin: calc(2 * var(--u));
+  padding: calc(1.5 * var(--u)) calc(7 * var(--u)) calc(2.5 * var(--u));
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-lg);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.timber {
+  position: relative;
+  margin: calc(2 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(5 * var(--u));
+}
+.timber.timber { border-image-source: url('/ui/timber.png'); }
+
+/* One per screen, for what matters most */
+.brass.brass {
+  position: relative;
+  margin: calc(3 * var(--u));
+  padding: calc(5 * var(--u)) calc(7 * var(--u));
+  background: url('/ui/glint.png') calc(10 * var(--u)) 50% / calc(40 * var(--u)) no-repeat var(--c-brass);
+  color: var(--c-ink);
+  border-image-source: url('/ui/brass.png');
+}
+
+/* Paper that can be pressed */
+.pixel-link {
+  text-decoration: none;
+  color: var(--c-ink);
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.pixel-link.pixel-link:is(:hover, :focus-visible) {
+  --fill: var(--c-white);
+  border-image-source: url('/ui/paper-lit.png');
+  transform: translateY(calc(-1 * var(--u)));
+}
+.pixel-link.pixel-link:active { transform: translateY(var(--u)); }
+
+/* A well for an item, a creature or a skill */
+.slot {
+  position: relative;
+  background: var(--slot, #e2cfa0);
+  image-rendering: pixelated;
+  border-image: url('/ui/slot.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+.night .slot { --slot: #17142e; }
+.slot:is([aria-pressed='true'], [aria-selected='true'], [data-on='true']) { border-image-source: url('/ui/slot-on.png'); }
+button.slot { cursor: pointer; }
+button.slot:hover:not(:disabled) { background-color: var(--slot-lit, #f6e6bb); }
+.night button.slot:hover:not(:disabled) { --slot-lit: var(--c-night-soft); }
+
+/* A cloth band for chapters, coloured by --cloth or data-element */
+.banner {
+  --cloth: var(--el-bg, var(--c-coral));
+  --bite: calc(3 * var(--u));
+  display: inline-block;
+  padding: calc(2 * var(--u)) calc(13 * var(--u));
+  background: var(--cloth);
+  color: var(--el-ink, var(--c-white));
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-md);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  image-rendering: pixelated;
+  border-image: url('/ui/banner.png') 4 8 6 fill / calc(4 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) repeat;
+  clip-path: polygon(
+    0 0, 100% 0, 100% 25%, calc(100% - var(--u)) 25%, calc(100% - var(--u)) 38%, calc(100% - 2 * var(--u)) 38%, calc(100% - 2 * var(--u)) 46%, calc(100% - var(--bite)) 46%,
+    calc(100% - var(--bite)) 54%, calc(100% - 2 * var(--u)) 54%, calc(100% - 2 * var(--u)) 62%, calc(100% - var(--u)) 62%, calc(100% - var(--u)) 75%, 100% 75%, 100% 100%,
+    0 100%, 0 75%, var(--u) 75%, var(--u) 62%, calc(2 * var(--u)) 62%, calc(2 * var(--u)) 54%, var(--bite) 54%,
+    var(--bite) 46%, calc(2 * var(--u)) 46%, calc(2 * var(--u)) 38%, var(--u) 38%, var(--u) 25%, 0 25%
+  );
+}
+
+.rope {
+  height: calc(5 * var(--u));
+  border: 0;
+  background: url('/ui/rope-across.png') center / calc(3 * var(--u)) calc(5 * var(--u)) repeat-x;
+  image-rendering: pixelated;
+}

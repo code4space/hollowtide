@@ -1,0 +1,111 @@
+import { useRef, useState, type ReactNode } from 'react'
+import type { BattleAction, BattleView } from '@hollowtide/contracts'
+import { useAppSelector } from '../../app/store'
+import { CommandDeck } from './deck/CommandDeck'
+import { useDeck } from './deck/useDeck'
+import type { Frame } from './frame'
+import { BossStrip, OmenBanner } from './hud/BossStrip'
+import { Chips } from './hud/Chips'
+import { Corner } from './hud/Corner'
+import { EnemyMomentum } from './hud/EnemyMomentum'
+import { TurnRope } from './hud/TurnRope'
+import { BossSheet } from './sheets/BossSheet'
+import { ForfeitSheet } from './sheets/ForfeitSheet'
+import { HelpSheet } from './sheets/HelpSheet'
+import { MenuSheet } from './sheets/MenuSheet'
+import { SightSheet } from './sheets/SightSheet'
+import { Stage } from './stage/Stage'
+import { useStageSize } from './stage/useStageSize'
+import { useBattleKeys } from './useBattleKeys'
+import type { Sheets } from './useSheets'
+import './battle.css'
+import './hud/hud.css'
+import './sheets/sheets.css'
+
+interface Props {
+  battle: BattleView
+  frame?: Frame
+  sheets?: Sheets
+  log: string[]
+  busy: boolean
+  playing?: boolean
+  status?: ReactNode
+  versus?: ReactNode
+  waiting?: string
+  roundLimit?: number
+  act: (action: BattleAction) => void
+  forfeit: () => void
+  skipAhead?: () => void
+}
+
+type Sheet = 'menu' | 'help' | 'forfeit' | 'boss' | null
+
+export function Arena({ battle, frame, sheets, log, busy, playing = false, status, versus, waiting = 'Hold fast...', roundLimit, act, forfeit, skipAhead }: Props) {
+  const [sightId, setSightId] = useState<string | null>(null)
+  const [sheet, setSheet] = useState<Sheet>(null)
+  const speed = useAppSelector((state) => state.settings.battleSpeed)
+  const stage = useStageSize()
+  const root = useRef<HTMLElement>(null)
+  const deck = useDeck({ root, battle, busy, playing, act, skipAhead, onSight: setSightId })
+  useBattleKeys({ deck, onMenu: () => setSheet('menu'), onSight: setSightId })
+  const sighted = battle.units.find((unit) => unit.id === sightId)
+  const close = () => setSheet(null)
+
+  return (
+    <>
+      <main className="battle" data-speed={speed} data-boss={Boolean(battle.boss)} data-own-arrows="" data-testid="screen-battle" ref={root}>
+        <h1 className="sr-only">Battle</h1>
+        <header className="hud" data-hud onClick={(event) => event.detail > 0 && deck.refocus()}>
+          <Chips battle={battle} roundLimit={roundLimit} />
+          <TurnRope battle={battle} />
+          <div className="hud-side">
+            <Corner busy={busy} onForfeit={() => setSheet('forfeit')} onMenu={() => setSheet('menu')} />
+            <EnemyMomentum value={battle.momentum[1]} />
+          </div>
+          {versus}
+          {battle.boss && (
+            <div className="boss-corner">
+              <BossStrip boss={battle.boss} onOpen={() => setSheet('boss')} />
+              <OmenBanner battle={battle} onOpen={() => setSheet('boss')} />
+            </div>
+          )}
+        </header>
+
+        <Stage
+          battle={battle}
+          frame={frame}
+          stage={stage}
+          sheets={sheets}
+          aiming={deck.aiming}
+          lookedAt={deck.look?.id ?? null}
+          onPress={deck.press}
+          onHold={(unit) => setSightId(unit.id)}
+          onPoint={deck.pointAt}
+          onLeave={deck.unlook}
+          onField={() => playing && skipAhead?.()}
+        />
+
+        <CommandDeck battle={battle} deck={deck} playing={playing} message={log.at(-1) ?? ''} waiting={waiting} status={status} onSkip={skipAhead} />
+        <div className="sr-only" role="log" aria-live="polite" data-testid="battle-log">
+          {log.map((line, index) => <p key={index}>{line}</p>)}
+        </div>
+      </main>
+
+      {/* Outside, so the arrows work in them */}
+      {sighted && <SightSheet unit={sighted} onClose={() => setSightId(null)} />}
+      {sheet === 'menu' && <MenuSheet log={log} bonuses={battle.teamBonuses} busy={busy} onHelp={() => setSheet('help')} onForfeit={() => setSheet('forfeit')} onClose={close} />}
+      {sheet === 'help' && <HelpSheet mode={battle.mode} onClose={close} />}
+      {sheet === 'boss' && battle.boss && <BossSheet boss={battle.boss} onClose={close} />}
+      {sheet === 'forfeit' && (
+        <ForfeitSheet
+          mode={battle.mode}
+          onClose={close}
+          onConfirm={() => {
+            close()
+            forfeit()
+          }}
+        />
+      )}
+    </>
+  )
+}

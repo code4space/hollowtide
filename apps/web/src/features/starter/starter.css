@@ -1,0 +1,80 @@
+.landing { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.landing-wait { margin: auto; }
+.landing > .state-box { margin-block: auto; }
+
+.perrin-says { display: flex; align-items: center; gap: var(--space-2); max-width: 460px; padding: var(--space-2) var(--space-3); font-size: var(--text-sm); line-height: 1.4; }
+.perrin-says img { flex: none; margin: -10px -6px; image-rendering: pixelated; }
+.perrin-says strong { display: block; font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-sm); line-height: 1.1; }
+
+/* Real buttons over the drawn driftkin */
+.candidates { list-style: none; margin: 0; padding: 0; }
+.candidate { position: fixed; display: grid; }
+.candidate button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.candidate-name {
+  position: absolute;
+  top: 100%;
+  margin-left: calc(2 * var(--aside, 0px));
+  padding: 1px var(--space-3) 2px;
+  background: var(--c-night);
+  color: var(--c-night-text);
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-md);
+  line-height: 1.2;
+}
+.candidate button:is(:hover, :focus-visible) .candidate-name { color: var(--c-brass); }
+.candidate button[aria-pressed='true'] .candidate-name { background: var(--c-brass); color: var(--c-ink); }
+.candidate .key-hint { position: absolute; top: -14px; right: -14px; }
+
+.starter-foot {
+  width: 100%;
+  max-width: 420px;
+  margin-top: auto;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.starter-ask { text-align: center; font-family: var(--font-pixel); font-size: var(--pixel-md); }
+.friend-page { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); animation: friend-turn 200ms var(--ease-out); }
+.friend-page h2 { line-height: 1; }
+.friend-role { display: flex; align-items: center; gap: var(--space-2); }
+.friend-stats { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1) var(--space-3); }
+.friend-stats li { position: relative; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--space-1); }
+.friend-stats li > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.friend-stats strong { min-width: 2ch; text-align: right; font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-sm); }
+@keyframes friend-turn { from { opacity: 0; transform: translateX(calc(4 * var(--u))); } }
+
+/* The page hangs beside them, Perrin speaks for himself */
+@media (min-aspect-ratio: 1001/1000) {
+  .perrin-says { position: fixed; left: 3vw; top: clamp(76px, 10.5vh, 150px); max-width: min(440px, 32vw); }
+  .perrin-says img { display: none; }
+  .starter-foot { position: fixed; right: 3vw; top: 50%; width: 370px; margin: 0; padding: var(--space-5); gap: var(--space-4); translate: 0 -46%; }
+  .friend-page { gap: var(--space-3); font-size: var(--text-md); }
+  .friend-stats { grid-template-columns: 1fr; gap: var(--space-2); }
+  .friend-stats li { grid-template-columns: 24px 70px 1fr auto; }
+  .friend-stats li > span { position: static; width: auto; height: auto; clip-path: none; }
+}
+@media (min-aspect-ratio: 1001/1000) and (max-width: 999px), (min-aspect-ratio: 1001/1000) and (max-height: 620px) {
+  .perrin-says { top: 58px; max-width: 34vw; font-size: var(--text-xs); }
+  .starter-foot { top: auto; bottom: var(--space-2); translate: none; width: min(33vw, 370px); max-height: calc(100dvh - 64px); overflow-y: auto; padding: var(--space-3); gap: var(--space-2); }
+  .friend-page { gap: var(--space-1); font-size: var(--text-sm); }
+  .friend-stats { grid-template-columns: 1fr 1fr; }
+  .friend-stats li { grid-template-columns: 24px 1fr auto; }
+  .friend-stats li > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 739px) {
+  .perrin-says img { display: none; }
+}
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .perrin-says { max-width: 560px; }
+  .starter-foot { width: 480px; right: 5vw; }
+}

@@ -1,0 +1,125 @@
+import { vi } from 'vitest'
+import type { BattleView, CreatureView, DuelLobbyView, DuelStep, DuelView, FriendsView, LiveEvent, PlayerView, SpeciesView, UnitView } from '@hollowtide/contracts'
+
+export const player: PlayerView = {
+  id: 'p1', username: 'Marlow', trainerLevel: 3, trainerExp: 20, trainerExpToNext: 100,
+  balances: { draw: 4, dust: 300, shard: 12, reed: 5, shell: 3, pearl: 1, moon: 0, bell: 1, wick: 0, glass: 0, feather: 0, drop: 0 },
+  creatureCount: 3, needsStarter: false, loadout: ['c1'], record: { wins: 2, losses: 1 }, title: null, goalsReady: 0, towerBest: 0, storyFinished: false,
+}
+
+export const species: SpeciesView = {
+  id: 4, name: 'Testkin', sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 3,
+  base: { hp: 100, atk: 60, def: 50, spd: 70 }, weakTo: ['tide'], resists: ['bloom'],
+}
+
+export const creature: CreatureView = {
+  id: 'c1', species, level: 12, exp: 30, expToNext: 100, levelCap: 30, star: 1, maxStar: 5, starUpCost: 20,
+  temperament: { id: 'fierce', name: 'Fierce', up: 'atk', down: 'def' },
+  stats: { hp: 120, atk: 80, def: 60, spd: 75 }, power: 335,
+  skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 100 }],
+  passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
+  trait: { name: 'Fever', description: 'Fights harder when hurt.' }, wins: 6,
+  evolutions: [{
+    speciesId: 5, species: null, whisper: 'The horns are winning.', ready: false, changes: null,
+    needs: [
+      { kind: 'level', text: 'Reach level 16', known: true, met: false, progress: 12, target: 16, cost: null },
+      { kind: 'keepsake', text: 'It wants something clear.', known: false, met: false, progress: 0, target: 0, cost: null },
+    ],
+  }],
+}
+
+export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {}): UnitView {
+  return {
+    id, side, boss: false, name: id, level: 10, sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 2,
+    hp: 100, maxHp: 100, barrier: 0, guard: 2, maxGuard: 3,
+    broken: false, stats: { atk: 50, def: 40, spd: 60 }, weakTo: ['tide'], resists: [], status: null, conditions: [],
+    trait: { name: 'Fever', description: 'Fights harder when hurt.' }, passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
+    effects: { taunting: false, anchored: false, fogged: false, brew: 0, extraTurn: false, hidden: false, coveredBy: null, nextHit: null },
+    skills: [{ id: 'ember', name: 'Ember', description: 'Burns a foe.', target: 'enemy', element: 'ember', slot: 'element', signature: false, cooldown: 2, cooldownLeft: 0 }],
+    items: [{ id: 'brew', name: 'Reckless Brew', description: 'Power up.' }],
+    finisher: { name: 'Nova', description: 'A huge strike.' },
+    intent: null,
+    ...patch,
+  }
+}
+
+export function makeBattle(patch: Partial<BattleView> = {}): BattleView {
+  return {
+    id: 'b1', mode: 'normal', version: 1, round: 1, activeUnit: 'hero', order: ['hero', 'foe', 'tank'],
+    units: [
+      makeUnit('hero', 0),
+      makeUnit('foe', 1, { intent: { label: 'Strike', targetId: 'hero', danger: 'high' } }),
+      makeUnit('tank', 1),
+    ],
+    momentum: [0, 20], teamBonuses: [], winner: null, rewards: null, boss: null, islandId: null, weather: null, pressure: 0, forecast: [],
+    ...patch,
+  }
+}
+
+export const lobby: DuelLobbyView = {
+  rating: 1016, record: { wins: 4, losses: 2 }, level: 50, turnTime: 45_000, roundLimit: 15,
+  prizes: { win: { draw: 2, dust: 20 }, loss: { reed: 1 } }, paidLeft: 3, paidPerDay: 5, searching: null, invite: null, calls: [],
+}
+export const friends: FriendsView = { friends: [], received: [], sent: [] }
+
+export function makeDuel(patch: Partial<DuelView> = {}, battle: Partial<BattleView> = {}): DuelView {
+  return {
+    id: 'd1', kind: 'ranked', counted: true, roundLimit: 15, turnLeft: 45_000, missesLeft: 3, opponentAway: null, result: null,
+    you: { username: 'Marlow', title: null, rating: 1016 }, opponent: { username: 'Rowan', title: null, rating: 990 },
+    battle: makeBattle({
+      id: 'd1', mode: 'duel', version: 0, units: [makeUnit('hero', 0), makeUnit('rival', 1, { items: [], skills: [], finisher: null })], order: ['hero', 'rival'], ...battle,
+    }),
+    ...patch,
+  }
+}
+export const makeStep = (duel: DuelView, patch: Partial<DuelStep> = {}): DuelStep => ({ duel, events: [], missed: null, ...patch })
+
+let lines: ReadableStreamDefaultController<Uint8Array>[] = []
+// Speaks to every open live stream
+export const say = (event: LiveEvent) => lines.forEach((line) => line.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`)))
+export const isListening = () => lines.length > 0
+
+function openStream({ signal }: Request) {
+  const body = new ReadableStream<Uint8Array>({
+    start(line) {
+      lines.push(line)
+      signal.addEventListener('abort', () => {
+        lines = lines.filter((other) => other !== line)
+        line.error(new Error('Aborted'))
+      })
+    },
+  })
+  return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } })
+}
+
+type Reply = { status?: number; body?: unknown }
+type Handler = (body: unknown, request: Request) => Reply
+
+export function mockApi(handlers: Record<string, Handler>) {
+  const calls: { key: string; body: unknown; headers: Headers }[] = []
+  lines = []
+  vi.stubGlobal('fetch', async (request: Request) => {
+    const url = new URL(request.url)
+    const key = `${request.method} ${url.pathname.replace('/api/', '')}`
+    if (key === 'GET live' && !handlers[key]) return openStream(request)
+    const text = await request.clone().text()
+    const body = text ? JSON.parse(text) : undefined
+    calls.push({ key, body, headers: request.headers })
+    const reply = handlers[key]?.(body, request) ?? { status: 404, body: { error: { code: 'x', message: `No mock ${key}` } } }
+    return new Response(reply.status === 204 ? null : JSON.stringify(reply.body ?? {}), {
+      status: reply.status ?? 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  })
+  return calls
+}
+
+export const signedInHandlers: Record<string, Handler> = {
+  'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player } }),
+  'GET player': () => ({ body: player }),
+  'GET battles/active': () => ({ body: { battle: null } }),
+  'GET roster/c1': () => ({ body: creature }),
+  'GET duels/lobby': () => ({ body: lobby }),
+  'GET duels/current': () => ({ body: { duel: null } }),
+  'GET friends': () => ({ body: friends }),
+}

@@ -1,0 +1,129 @@
+/* The book fills a wide table. --k is one pixel of whatever is drawn on its paper */
+.screen[data-testid='screen-almanac'],
+.screen[data-testid='screen-almanac-page'] { --page-width: 1500px; }
+
+.book {
+  --k: 2px;
+  --gap: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(-1 * var(--space-2));
+  color: var(--c-ink);
+}
+
+.ribbons {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 0 calc(8 * var(--u)) calc(-3 * var(--u));
+  padding-top: calc(4 * var(--u));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ribbons::-webkit-scrollbar { display: none; }
+.ribbon {
+  flex: 1 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: calc(2 * var(--u)) 6px calc(6 * var(--u));
+  border: 0;
+  border-image: var(--cloth) 6 6 1 fill / calc(6 * var(--u)) calc(6 * var(--u)) var(--u) repeat;
+  background: none;
+  image-rendering: pixelated;
+  color: var(--el-ink, var(--c-white));
+  font: 400 var(--pixel-xs) / 1 var(--font-pixel);
+  cursor: pointer;
+  transform: translateY(calc(2 * var(--u)));
+  transition: transform var(--motion-fast) steps(3);
+}
+.ribbon:hover { transform: translateY(var(--u)); }
+.ribbon[aria-selected='true'] { flex-grow: 1.6; border-image-source: var(--cloth-open); transform: none; }
+.ribbon-name { display: none; white-space: nowrap; }
+.ribbon[aria-selected='true'] .ribbon-name { display: inline; }
+
+.book-cover {
+  position: relative;
+  padding: calc(6 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u));
+  border-image: url('/book/cover.png') 18 18 22 fill / calc(18 * var(--u)) calc(18 * var(--u)) calc(22 * var(--u)) repeat;
+  image-rendering: pixelated;
+}
+.book-pages {
+  position: relative;
+  display: grid;
+  min-height: calc(100dvh - 190px);
+  background: url('/ui/grain.png') 0 0 / calc(64 * var(--u)) var(--c-paper);
+  border-image: url('/book/page-single.png') 6 8 9 1 / calc(6 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)) var(--u) repeat;
+  perspective: 2400px;
+}
+.book-page { min-width: 0; padding: calc(7 * var(--u)) calc(10 * var(--u)); display: flex; flex-direction: column; gap: var(--gap); }
+.book-page[data-side='right'] { padding-top: 0; padding-bottom: calc(14 * var(--u)); }
+
+.book-marker {
+  position: absolute;
+  right: calc(26 * var(--u));
+  bottom: calc(-18 * var(--u));
+  width: calc(12 * var(--u));
+  height: calc(40 * var(--u));
+  background: url('/book/marker.png') 0 0 / 100% 100%;
+  pointer-events: none;
+}
+
+/* A blank leaf passes over the pages */
+.book-leaf {
+  position: absolute;
+  inset: 0;
+  background: url('/ui/grain.png') 0 0 / calc(64 * var(--u)) var(--c-paper);
+  border-image: url('/book/page-single.png') 6 8 9 1 / calc(6 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)) var(--u) repeat;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  animation: leaf-lift 300ms cubic-bezier(0.45, 0.05, 0.6, 1) forwards;
+}
+.book-leaf[data-way='back'] { animation-name: leaf-fall; }
+@keyframes leaf-lift { to { transform: rotateY(-100deg); visibility: hidden; } }
+@keyframes leaf-fall { from { transform: rotateY(-100deg); } 80% { opacity: 1; } to { transform: none; opacity: 0; } }
+
+@media (min-width: 768px) {
+  .book { margin-inline: 0; --gap: var(--space-5); }
+}
+
+@media (min-width: 1100px) {
+  .book-cover { padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)); }
+  .book-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); border-image: none; background: none; }
+  .book-page,
+  .book-page[data-side='right'] { padding: calc(9 * var(--u)) calc(15 * var(--u)) calc(14 * var(--u)) calc(11 * var(--u)); }
+  .book-page {
+    background: url('/ui/grain.png') 0 0 / calc(64 * var(--u)) var(--c-paper);
+    border-image: url('/book/page-left.png') 6 26 9 8 / calc(6 * var(--u)) calc(26 * var(--u)) calc(9 * var(--u)) calc(8 * var(--u)) repeat;
+  }
+  .book-page[data-side='right'] {
+    padding-inline: calc(15 * var(--u)) calc(11 * var(--u));
+    border-image: url('/book/page-right.png') 6 8 9 26 / calc(6 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)) calc(26 * var(--u)) repeat;
+  }
+  .book-leaf { left: 50%; }
+  .book-leaf[data-way='back'] { left: 0; right: 50%; transform-origin: 100% 50%; animation-name: leaf-lift-back; }
+  @keyframes leaf-lift { 70% { opacity: 1; } to { transform: rotateY(-180deg); opacity: 0; } }
+  @keyframes leaf-lift-back { 70% { opacity: 1; } to { transform: rotateY(180deg); opacity: 0; } }
+}
+@media (min-width: 1360px) {
+  .ribbon { padding-inline: 4px; }
+  .ribbon-name { display: inline; }
+}
+@media (min-width: 1700px) and (min-height: 940px) {
+  .screen[data-testid='screen-almanac'],
+  .screen[data-testid='screen-almanac-page'] { --page-width: 1840px; }
+  .book { --k: 3px; }
+}
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .screen.screen[data-testid='screen-almanac'],
+  .screen.screen[data-testid='screen-almanac-page'] { --page-width: 2320px; }
+  .book { --k: 4px; }
+}
+@media (max-width: 767px) {
+  .ribbons { margin-inline: calc(4 * var(--u)); }
+  .screen[data-testid^='screen-almanac'] .screen-body { padding-inline: var(--space-3); }
+}
+html[data-motion='reduced'] .book-leaf { display: none; }
+@media (prefers-reduced-motion: reduce) { .book-leaf { display: none; } }

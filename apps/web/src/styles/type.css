@@ -1,0 +1,13 @@
+/* Six roles: the pixel face calls and counts, Nunito is read */
+.type-display { font: 400 var(--pixel-xl) / 1 var(--font-pixel); }
+.type-title { font: 400 var(--pixel-lg) / 1.15 var(--font-pixel); }
+.type-label { font: 400 var(--pixel-xs) / 1.2 var(--font-pixel); letter-spacing: 0.02em; color: var(--c-coral); }
+.night .type-label { color: var(--c-brass); }
+.type-body { font: 400 var(--text-md) / 1.5 var(--font-body); max-width: 62ch; }
+.type-small { font: 700 var(--text-sm) / 1.4 var(--font-body); }
+
+.hud-number { font: 400 var(--pixel-md) / 1 var(--font-pixel); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud-number small { font-size: 0.75em; opacity: 0.8; }
+
+p, li, dd { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }

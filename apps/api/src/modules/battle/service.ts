@@ -1,0 +1,90 @@
+import { randomInt } from 'node:crypto';
+import { and, count, eq, isNull } from 'drizzle-orm';
+import type { BossRuleId } from '../../content/bosses.js';
+import type { BattleAction, BattleEvent, BattleStep, BattleView, SoloMode, StartBattleBody, WeatherId } from '@hollowtide/contracts';
+import { MIN_WAGER_POWER } from '../../content/economy.js';
+import { withPlayer, type Db, type Tx } from '../../db/client.js';
+import { battles, creatures, players, type BattleRow, type PlayerRow } from '../../db/schema.js';
+import { applyAction, createBattle } from '../../engine/battle.js';
+import { buildEnemies, DIFFICULTY } from '../../engine/enemies.js';
+import { powerRating } from '../../engine/stats.js';
+import type { BattleState, Grade, UnitSetup } from '../../engine/types.js';
+import { battleView } from '../../engine/view.js';
+import { conflict, notFound, rejected } from '../../http/errors.js';
+import type { Random } from '../gacha/odds.js';
+import { count as tallyUp, seenKey } from '../journal/counters.js';
+import { battleSetup } from '../roster/creature.js';
+import { ownedTeam } from '../roster/service.js';
+import { withFeats } from './feats.js';
+import { settleBattle } from './settle.js';
+
+const view = (row: BattleRow): BattleView => battleView(row.state, 0, row);
+const battleActive = () => conflict('battle_active', 'Finish your current battle first');
+const freshSeed = () => randomInt(2 ** 31);
+const activeRow = async (db: Db | Tx, playerId: string) =>
+  (await db.select().from(battles).where(and(eq(battles.playerId, playerId), eq(battles.status, 'active'))))[0] ?? null;
+
+export async function activeBattle(db: Db, playerId: string) {
+  const row = await activeRow(db, playerId);
+  return { battle: row && view(row) };
+}
+
+export const startBattle = (db: Db, random: Random, playerId: string, { mode, creatureIds, wagerId }: StartBattleBody): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
+  if (await activeRow(tx, playerId)) throw battleActive();
+  const team = await ownedTeam(tx, playerId, creatureIds);
+  const setups = team.map(battleSetup);
+  const rivals = setups.map((setup, i) => ({ ...setup, star: team[i]!.star }));
+  if (mode === 'normal' && wagerId) throw rejected('no_wager', 'Normal battles have no wager');
+  if (mode === 'highStakes') {
+    if (!wagerId || !creatureIds.includes(wagerId)) throw rejected('wager_needed', 'Choose which team member you are wagering');
+    const [total] = await tx.select({ value: count() }).from(creatures).where(and(eq(creatures.playerId, playerId), isNull(creatures.exiledAt)));
+    if (total!.value < 2) throw rejected('last_creature', 'You cannot wager your only creature');
+    requireFairWager(setups, wagerId);
+  }
+  await tx.update(players).set({ loadout: creatureIds }).where(eq(players.id, playerId));
+  return openBattle(tx, random, player, { mode, wagerId, team: setups, foes: buildEnemies({ rng: freshSeed() }, mode, rivals), grade: DIFFICULTY[mode].grade });
+});
+
+interface BattlePlan { mode: SoloMode; team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; wagerId?: string; expeditionId?: string; towerRunId?: string; islandId?: string; weather?: WeatherId }
+
+export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { mode, team, foes, grade, boss, wagerId, expeditionId, towerRunId, islandId, weather }: BattlePlan): Promise<BattleStep> {
+  if (await activeRow(tx, player.id)) throw battleActive();
+  const { state, events, opening } = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather });
+  await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
+  const [row] = await tx.insert(battles).values({ playerId: player.id, mode, state, wagerId, expeditionId, towerRunId, islandId }).returning();
+  return { ...(await persist(tx, random, player, row!, state, events, 0)), opening: view({ ...row!, state: opening }) };
+}
+
+function requireFairWager(team: UnitSetup[], wagerId: string) {
+  const needed = Math.ceil(Math.max(...team.map((unit) => powerRating(unit.stats))) * MIN_WAGER_POWER);
+  const wager = team.find((unit) => unit.creatureId === wagerId)!;
+  if (powerRating(wager.stats) < needed) throw rejected('wager_too_weak', `Wager a creature with at least ${needed} power, close to your strongest`);
+}
+
+export const playAction = (db: Db, random: Random, playerId: string, battleId: string, version: number, action: BattleAction): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
+  const row = await loadActive(tx, playerId, battleId);
+  if (row.version !== version) throw conflict('stale_battle', 'The battle has moved on');
+  // Fresh luck, so clients cannot predict it
+  const { state, events } = applyAction({ ...row.state, rng: freshSeed() }, 0, action);
+  return persist(tx, random, player, row, state, events, row.version + 1);
+});
+
+export const forfeitBattle = (db: Db, random: Random, playerId: string, battleId: string): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
+  const row = await loadActive(tx, playerId, battleId);
+  return persist(tx, random, player, row, { ...row.state, winner: 1 }, [{ t: 'end', winner: 1 }], row.version + 1, true);
+});
+
+async function loadActive(tx: Tx, playerId: string, battleId: string): Promise<BattleRow> {
+  const [row] = await tx.select().from(battles).where(and(eq(battles.id, battleId), eq(battles.playerId, playerId)));
+  if (!row) throw notFound('Battle not found');
+  if (row.status !== 'active') throw conflict('battle_over', 'This battle is already over');
+  return row;
+}
+
+async function persist(tx: Tx, random: Random, player: PlayerRow, row: BattleRow, played: BattleState, events: BattleEvent[], version: number, forfeited = false): Promise<BattleStep> {
+  const state = withFeats(played, events);
+  const rewards = state.winner === null ? null : await settleBattle(tx, random, player, row, state, forfeited);
+  const status = state.winner === null ? 'active' : state.winner === 0 ? 'won' : 'lost';
+  const [saved] = await tx.update(battles).set({ state, version, status, rewards, updatedAt: new Date() }).where(eq(battles.id, row.id)).returning();
+  return { battle: view(saved!), events };
+}

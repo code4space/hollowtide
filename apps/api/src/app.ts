@@ -1,0 +1,200 @@
+import { randomInt } from 'node:crypto';
+import cookieParser from 'cookie-parser';
+import express, { Router, type Request, type RequestHandler, type Response } from 'express';
+import { ipKeyGenerator, rateLimit, type Options } from 'express-rate-limit';
+import helmet from 'helmet';
+import type { Logger } from 'pino';
+import { pinoHttp } from 'pino-http';
+import type { Config } from './config.js';
+import {
+  addFriendSchema, battleActionSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, loadoutSchema, loginSchema, milestoneSchema, moveExpeditionSchema, registerSchema,
+  rosterQuerySchema, speciesParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, teamQuerySchema, throwSchema, titleSchema, upgradeSkillSchema,
+} from './contracts/schemas.js';
+import type { Db } from './db/client.js';
+import { AppError, notFound } from './http/errors.js';
+import { handleErrors, parse, playerIdOf, requirePlayer } from './http/middleware.js';
+import type { Live } from './live/live.js';
+import { liveStream } from './live/stream.js';
+import * as adventure from './modules/adventure/service.js';
+import * as auth from './modules/auth/service.js';
+import * as battle from './modules/battle/service.js';
+import * as lobby from './modules/duel/lobby.js';
+import * as friends from './modules/friends/service.js';
+import { publishedOdds, type Random } from './modules/gacha/odds.js';
+import * as gacha from './modules/gacha/service.js';
+import * as almanac from './modules/journal/almanac.js';
+import * as journal from './modules/journal/service.js';
+import * as player from './modules/player/service.js';
+import * as roster from './modules/roster/service.js';
+import * as tower from './modules/tower/service.js';
+
+const REFRESH_COOKIE = 'refresh';
+// Slows guessing from many addresses
+const GUESSES_PER_NAME = 10;
+const RANDOM_STEPS = 2 ** 47;
+const secureRandom: Random = () => randomInt(RANDOM_STEPS) / RANDOM_STEPS;
+
+export interface AppOptions { db: Db; config: Config; logger: Logger; live: Live; random?: Random; limits?: { auth: number; failedLogins: number; game: number } }
+
+export function createApp({ db, config, logger, live, random = secureRandom, limits = { auth: 20, failedLogins: 10, game: 240 } }: AppOptions) {
+  const app = express();
+  const limiter = (max: number, options: Partial<Options> = {}) => rateLimit({
+    windowMs: 60_000, limit: max, standardHeaders: true, legacyHeaders: false, ...options,
+    handler: (_request, _response, next) => next(new AppError(429, 'too_many_requests', 'Slow down for a moment, then try again')),
+  });
+  app.set('trust proxy', config.proxyHops);
+  app.disable('x-powered-by');
+  app.use(pinoHttp({ logger, redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] }));
+  app.use(helmet());
+  app.use(express.json({ limit: '16kb' }));
+  app.get('/health', (_request, response) => void response.json({ ok: true }));
+  const guessLimits = [
+    limiter(limits.failedLogins, { keyGenerator: (request) => `${ipKeyGenerator(request.ip ?? '')} ${loginName(request)}`, skipSuccessfulRequests: true }),
+    limiter(limits.failedLogins * GUESSES_PER_NAME, { keyGenerator: loginName, skipSuccessfulRequests: true }),
+  ];
+  app.use('/api', authRoutes(db, config, limiter(limits.auth), guessLimits));
+  app.get('/api/gacha/odds', (_request, response) => void response.json(publishedOdds()));
+  app.use('/api', requirePlayer(config.jwtSecret), limiter(limits.game, { keyGenerator: playerIdOf }), gameRoutes(db, random), liveRoutes(db, live));
+  app.use(() => { throw notFound('Nothing here'); });
+  app.use(handleErrors(logger));
+  return app;
+}
+
+const loginName = (request: Request) => String(request.body?.username ?? '').trim().toLowerCase().slice(0, 20);
+
+function authRoutes(db: Db, config: Config, limit: RequestHandler, limitGuesses: RequestHandler[]) {
+  const routes = Router();
+  const cookie = { httpOnly: true, secure: config.production, sameSite: 'lax', path: '/api/auth' } as const;
+  // Blocks cross-site form posts
+  const sameOrigin: RequestHandler = (request, _response, next) => {
+    if (request.get('x-requested-with') !== 'game') throw new AppError(403, 'forbidden', 'Request blocked');
+    next();
+  };
+  // Crafted cookies can parse as objects
+  const tokenOf = (request: Request): string | undefined => {
+    const token: unknown = request.cookies[REFRESH_COOKIE];
+    return typeof token === 'string' ? token : undefined;
+  };
+  const send = (response: Response, status: number, session: auth.Session) =>
+    void response.status(status).cookie(REFRESH_COOKIE, session.refreshToken, { ...cookie, maxAge: auth.SESSION_DAYS * 86_400_000 }).json(session.response);
+
+  routes.use('/auth', limit, sameOrigin, cookieParser());
+  routes.post('/auth/register', async (request, response) => send(response, 201, await auth.register(db, config, parse(registerSchema, request.body))));
+  routes.post('/auth/login', ...limitGuesses, async (request, response) => send(response, 200, await auth.login(db, config.jwtSecret, parse(loginSchema, request.body))));
+  routes.post('/auth/refresh', async (request, response) => send(response, 200, await auth.refresh(db, config.jwtSecret, tokenOf(request))));
+  routes.post('/auth/logout', async (request, response) => {
+    await auth.endSession(db, tokenOf(request));
+    response.clearCookie(REFRESH_COOKIE, cookie).status(204).end();
+  });
+  return routes;
+}
+
+function gameRoutes(db: Db, random: Random) {
+  const routes = Router();
+  const id = (params: unknown) => parse(idParam, params).id;
+
+  routes.get('/player', async (request, response) => void response.json(await player.playerView(db, playerIdOf(request))));
+  routes.put('/player/loadout', async (request, response) => void response.json(await player.saveLoadout(db, playerIdOf(request), parse(loadoutSchema, request.body).creatureIds)));
+  routes.get('/starter', (request, response) => void response.json({ options: player.starterOptions(playerIdOf(request)) }));
+  routes.post('/starter', async (request, response) => void response.status(201).json(await player.chooseStarter(db, playerIdOf(request), parse(starterSchema, request.body).speciesId)));
+
+  routes.get('/gacha', async (request, response) => void response.json(await gacha.gachaState(db, playerIdOf(request))));
+  routes.post('/gacha/draw', async (request, response) => void response.json(await gacha.drawEncounter(db, random, playerIdOf(request), parse(drawSchema, request.body).currentEncounterId)));
+  routes.post('/gacha/throw', async (request, response) => {
+    const { encounterId, charm } = parse(throwSchema, request.body);
+    response.json(await gacha.throwCharm(db, random, playerIdOf(request), encounterId, charm));
+  });
+
+  routes.get('/roster', async (request, response) => void response.json(await roster.listRoster(db, playerIdOf(request), parse(rosterQuerySchema, request.query))));
+  routes.get('/roster/team', async (request, response) => void response.json(await roster.readTeam(db, playerIdOf(request), parse(teamQuerySchema, request.query).ids)));
+  routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));
+  routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));
+  routes.post('/roster/:id/star', async (request, response) => void response.json(await roster.starUp(db, playerIdOf(request), id(request.params))));
+  routes.post('/roster/:id/skill', async (request, response) => void response.json(await roster.upgradeSkill(db, playerIdOf(request), id(request.params), parse(upgradeSkillSchema, request.body).skillId)));
+
+  routes.get('/battles/active', async (request, response) => void response.json(await battle.activeBattle(db, playerIdOf(request))));
+  routes.post('/battles', async (request, response) => void response.status(201).json(await battle.startBattle(db, random, playerIdOf(request), parse(startBattleSchema, request.body))));
+  routes.post('/battles/:id/actions', async (request, response) => {
+    const { version, action } = parse(battleActionSchema, request.body);
+    response.json(await battle.playAction(db, random, playerIdOf(request), id(request.params), version, action));
+  });
+  routes.post('/battles/:id/forfeit', async (request, response) => void response.json(await battle.forfeitBattle(db, random, playerIdOf(request), id(request.params))));
+
+  routes.get('/adventure', async (request, response) => void response.json(await adventure.adventureView(db, playerIdOf(request))));
+  routes.post('/adventure/expeditions', async (request, response) => void response.status(201).json(await adventure.startExpedition(db, playerIdOf(request), parse(startExpeditionSchema, request.body))));
+  routes.post('/adventure/expeditions/:id/move', async (request, response) => void response.json(await adventure.moveExpedition(db, random, playerIdOf(request), id(request.params), parse(moveExpeditionSchema, request.body).nodeId)));
+  routes.post('/adventure/expeditions/:id/choose', async (request, response) => void response.json(await adventure.chooseOption(db, random, playerIdOf(request), id(request.params), parse(chooseOptionSchema, request.body).choiceId)));
+  routes.post('/adventure/expeditions/:id/leave', async (request, response) => void response.json(await adventure.leaveExpedition(db, playerIdOf(request), id(request.params))));
+
+  routes.get('/journal', async (request, response) => void response.json(await journal.journalView(db, playerIdOf(request))));
+  routes.post('/journal/claim', async (request, response) => void response.json(await journal.claimGoal(db, playerIdOf(request), parse(claimSchema, request.body).goalId)));
+  routes.put('/journal/title', async (request, response) => void response.json(await journal.setTitle(db, playerIdOf(request), parse(titleSchema, request.body).titleId)));
+  routes.get('/almanac', async (request, response) => void response.json(await almanac.almanacView(db, playerIdOf(request))));
+  routes.get('/almanac/:speciesId', async (request, response) => void response.json(await almanac.almanacPage(db, playerIdOf(request), parse(speciesParam, request.params).speciesId)));
+  routes.post('/almanac/milestones', async (request, response) => void response.json(await almanac.claimMilestone(db, playerIdOf(request), parse(milestoneSchema, request.body).at)));
+
+  routes.get('/tower', async (request, response) => void response.json(await tower.towerView(db, playerIdOf(request))));
+  routes.get('/tower/leaderboard', async (request, response) => void response.json(await tower.leaderboard(db, playerIdOf(request))));
+  routes.post('/tower/runs', async (request, response) => void response.status(201).json(await tower.startTower(db, playerIdOf(request), parse(startTowerSchema, request.body))));
+  routes.post('/tower/runs/:id/climb', async (request, response) => void response.json(await tower.climb(db, random, playerIdOf(request), id(request.params))));
+  routes.post('/tower/runs/:id/boon', async (request, response) => void response.json(await tower.chooseBoon(db, playerIdOf(request), id(request.params), parse(chooseBoonSchema, request.body).boonId)));
+  routes.post('/tower/runs/:id/leave', async (request, response) => void response.json(await tower.leaveTower(db, playerIdOf(request), id(request.params))));
+  return routes;
+}
+
+function liveRoutes(db: Db, live: Live) {
+  const { hub, room } = live;
+  const routes = Router();
+  const id = (params: unknown) => parse(idParam, params).id;
+  const sendLobby = async (request: Request, response: Response) => void response.json(await lobby.lobbyView(db, live, playerIdOf(request)));
+  const sendFriends = async (request: Request, response: Response) => void response.json(await friends.friendsView(db, live, playerIdOf(request)));
+
+  routes.get('/live', liveStream(hub));
+
+  routes.get('/duels/lobby', sendLobby);
+  routes.post('/duels/search', async (request, response) => {
+    await room.search(playerIdOf(request), parse(duelTeamSchema, request.body).creatureIds);
+    await sendLobby(request, response);
+  });
+  routes.delete('/duels/search', async (request, response) => {
+    room.stopSearch(playerIdOf(request));
+    await sendLobby(request, response);
+  });
+  routes.post('/duels/invite', async (request, response) => {
+    await lobby.invite(db, live, playerIdOf(request), parse(inviteToDuelSchema, request.body));
+    await sendLobby(request, response);
+  });
+  routes.delete('/duels/invite', async (request, response) => {
+    await lobby.cancelInvite(db, live, playerIdOf(request));
+    await sendLobby(request, response);
+  });
+  routes.delete('/duels/calls/:id', async (request, response) => {
+    await lobby.declineCall(db, live, playerIdOf(request), id(request.params));
+    await sendLobby(request, response);
+  });
+  routes.post('/duels/join', async (request, response) => {
+    await lobby.joinDuel(db, live, playerIdOf(request), parse(joinDuelSchema, request.body));
+    await sendLobby(request, response);
+  });
+  routes.get('/duels/current', async (request, response) => void response.json({ duel: await room.current(playerIdOf(request)) }));
+  routes.post('/duels/:id/actions', async (request, response) => {
+    const { version, action } = parse(battleActionSchema, request.body);
+    response.json(await room.act(playerIdOf(request), id(request.params), version, action));
+  });
+  routes.post('/duels/:id/forfeit', async (request, response) => void response.json(await room.forfeit(playerIdOf(request), id(request.params))));
+
+  routes.get('/friends', sendFriends);
+  routes.post('/friends', async (request, response) => {
+    await friends.addFriend(db, live, playerIdOf(request), parse(addFriendSchema, request.body).username);
+    await sendFriends(request, response);
+  });
+  routes.post('/friends/:id/accept', async (request, response) => {
+    await friends.acceptFriend(db, live, playerIdOf(request), id(request.params));
+    await sendFriends(request, response);
+  });
+  routes.delete('/friends/:id', async (request, response) => {
+    await friends.removeFriend(db, live, playerIdOf(request), id(request.params));
+    await sendFriends(request, response);
+  });
+  return routes;
+}

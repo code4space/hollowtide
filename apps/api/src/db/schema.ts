@@ -1,0 +1,223 @@
+import { sql } from 'drizzle-orm';
+import { bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { START_RATING } from '../content/duels.js';
+import type { Memories } from '../content/memories.js';
+import type { BattleRewards, DuelEnding, DuelKind, ItemId, Resource, SoloMode, TemperamentId, Wind } from '@hollowtide/contracts';
+import type { BattleState, Side } from '../engine/types.js';
+
+const moment = (name: string) => timestamp(name, { withTimezone: true });
+const owner = () => uuid('player_id').notNull().references(() => players.id, { onDelete: 'cascade' });
+
+export const players = pgTable('players', {
+  id: uuid().primaryKey().defaultRandom(),
+  username: text().notNull(),
+  passwordHash: text('password_hash').notNull(),
+  trainerLevel: integer('trainer_level').notNull().default(1),
+  trainerExp: integer('trainer_exp').notNull().default(0),
+  drawsSinceRare: integer('draws_since_rare').notNull().default(0),
+  starterTaken: boolean('starter_taken').notNull().default(false),
+  loadout: jsonb().$type<string[]>().notNull().default([]),
+  wins: integer().notNull().default(0),
+  losses: integer().notNull().default(0),
+  titleId: text('title_id'),
+  towerBest: integer('tower_best').notNull().default(0),
+  rating: integer().notNull().default(START_RATING),
+  duelsWon: integer('duels_won').notNull().default(0),
+  duelsLost: integer('duels_lost').notNull().default(0),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [uniqueIndex('players_username_unique').on(sql`lower(${t.username})`)]);
+
+export const sessions = pgTable('sessions', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  family: uuid().notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  expiresAt: moment('expires_at').notNull(),
+  usedAt: moment('used_at'),
+}, (t) => [index('sessions_family_idx').on(t.family), index('sessions_player_idx').on(t.playerId)]);
+
+export const balances = pgTable('balances', {
+  playerId: owner(),
+  resource: text().$type<Resource>().notNull(),
+  amount: integer().notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.playerId, t.resource] }), check('balances_not_negative', sql`${t.amount} >= 0`)]);
+
+export const ledger = pgTable('ledger', {
+  id: bigserial({ mode: 'number' }).primaryKey(),
+  playerId: owner(),
+  resource: text().$type<Resource>().notNull(),
+  delta: integer().notNull(),
+  source: text().notNull(),
+  key: text().notNull(),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [uniqueIndex('ledger_once').on(t.playerId, t.key, t.resource)]);
+
+export const creatures = pgTable('creatures', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  speciesId: integer('species_id').notNull(),
+  level: integer().notNull().default(1),
+  exp: integer().notNull().default(0),
+  star: integer().notNull().default(1),
+  temperament: text().$type<TemperamentId>().notNull(),
+  roleSkillRank: integer('role_skill_rank').notNull().default(1),
+  elementSkillRank: integer('element_skill_rank').notNull().default(1),
+  signatureSkillRank: integer('signature_skill_rank').notNull().default(1),
+  // What it did beside the player
+  memories: jsonb().$type<Memories>().notNull().default({}),
+  caughtAt: moment('caught_at').notNull().defaultNow(),
+  exiledAt: moment('exiled_at'),
+}, (t) => [
+  index('creatures_owner_idx').on(t.playerId).where(sql`${t.exiledAt} is null`),
+  check('creatures_star_range', sql`${t.star} between 1 and 5`),
+  check('creatures_level_cap', sql`${t.level} between 1 and ${t.star} * 30`),
+]);
+
+export const encounters = pgTable('encounters', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  speciesId: integer('species_id').notNull(),
+  failedThrows: integer('failed_throws').notNull().default(0),
+  status: text().$type<'open' | 'caught' | 'skipped'>().notNull().default('open'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [index('encounters_seen_idx').on(t.playerId, t.speciesId), uniqueIndex('encounters_one_open').on(t.playerId).where(sql`${t.status} = 'open'`)]);
+
+export interface ExpeditionMember { creatureId: string; health: number; usedItems: ItemId[] }
+// Each island uses only what its rule needs
+export interface Travel { heat?: number; wind?: Wind; walked?: string[] }
+export const expeditions = pgTable('expeditions', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  islandId: text('island_id').notNull(),
+  nodeId: text('node_id'),
+  resolved: boolean().notNull().default(true),
+  team: jsonb().$type<ExpeditionMember[]>().notNull(),
+  travel: jsonb().$type<Travel>().notNull().default({}),
+  status: text().$type<'active' | 'finished' | 'failed' | 'left'>().notNull().default('active'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+}, (t) => [uniqueIndex('expeditions_one_active').on(t.playerId).where(sql`${t.status} = 'active'`)]);
+
+export const islandProgress = pgTable('island_progress', {
+  playerId: owner(),
+  islandId: text('island_id').notNull(),
+  cleared: text().array().notNull(),
+  revealed: text().array().notNull(),
+  completed: boolean().notNull().default(false),
+}, (t) => [primaryKey({ columns: [t.playerId, t.islandId] })]);
+
+export const towerRuns = pgTable('tower_runs', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  season: text().notNull(),
+  // Next floor to fight
+  floor: integer().notNull(),
+  startFloor: integer('start_floor').notNull(),
+  rounds: integer().notNull().default(0),
+  team: jsonb().$type<ExpeditionMember[]>().notNull(),
+  boons: text().array().notNull(),
+  offers: text().array().notNull(),
+  status: text().$type<'active' | 'ended'>().notNull().default('active'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+}, (t) => [uniqueIndex('tower_runs_one_active').on(t.playerId).where(sql`${t.status} = 'active'`)]);
+
+export const towerRecords = pgTable('tower_records', {
+  playerId: owner(),
+  season: text().notNull(),
+  floor: integer().notNull(),
+  rounds: integer().notNull(),
+  speciesId: integer('species_id').notNull(),
+  reachedAt: moment('reached_at').notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.playerId, t.season] }), index('tower_records_board_idx').on(t.season, t.floor.desc(), t.rounds, t.reachedAt)]);
+
+// Period is empty for lifetime counts
+export const counters = pgTable('counters', {
+  playerId: owner(),
+  key: text().notNull(),
+  period: text().notNull().default(''),
+  value: integer().notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.playerId, t.key, t.period] })]);
+
+export const goalClaims = pgTable('goal_claims', {
+  playerId: owner(),
+  goalId: text('goal_id').notNull(),
+  period: text().notNull().default(''),
+  claimedAt: moment('claimed_at').notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.playerId, t.goalId, t.period] })]);
+
+export const battles = pgTable('battles', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  mode: text().$type<SoloMode>().notNull(),
+  state: jsonb().$type<BattleState>().notNull(),
+  version: integer().notNull().default(0),
+  wagerId: uuid('wager_id'),
+  expeditionId: uuid('expedition_id').references(() => expeditions.id),
+  towerRunId: uuid('tower_run_id').references(() => towerRuns.id),
+  islandId: text('island_id'),
+  status: text().$type<'active' | 'won' | 'lost'>().notNull().default('active'),
+  rewards: jsonb().$type<BattleRewards>(),
+  createdAt: moment('created_at').notNull().defaultNow(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+}, (t) => [uniqueIndex('battles_one_active').on(t.playerId).where(sql`${t.status} = 'active'`)]);
+
+export const friendships = pgTable('friendships', {
+  id: uuid().primaryKey().defaultRandom(),
+  senderId: uuid('sender_id').notNull().references(() => players.id, { onDelete: 'cascade' }),
+  receiverId: uuid('receiver_id').notNull().references(() => players.id, { onDelete: 'cascade' }),
+  accepted: boolean().notNull().default(false),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('friendships_one_per_pair').on(sql`least(${t.senderId}, ${t.receiverId})`, sql`greatest(${t.senderId}, ${t.receiverId})`),
+  index('friendships_sender_idx').on(t.senderId), index('friendships_receiver_idx').on(t.receiverId),
+  check('friendships_not_alone', sql`${t.senderId} <> ${t.receiverId}`),
+]);
+
+export const duels = pgTable('duels', {
+  id: uuid().primaryKey().defaultRandom(),
+  kind: text().$type<DuelKind>().notNull(),
+  // Whether rating and prizes are at stake
+  counted: boolean().notNull(),
+  state: jsonb().$type<BattleState>().notNull(),
+  version: integer().notNull().default(0),
+  ending: text().$type<DuelEnding>(),
+  turnEndsAt: moment('turn_ends_at').notNull(),
+  createdAt: moment('created_at').notNull().defaultNow(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+}, (t) => [index('duels_running_idx').on(t.id).where(sql`${t.ending} is null`)]);
+
+export const duelSeats = pgTable('duel_seats', {
+  duelId: uuid('duel_id').notNull().references(() => duels.id, { onDelete: 'cascade' }),
+  side: integer().$type<Side>().notNull(),
+  playerId: owner(),
+  active: boolean().notNull().default(true),
+  // Turns missed in a row
+  misses: integer().notNull().default(0),
+  ratingChange: integer('rating_change').notNull().default(0),
+  rewards: jsonb().$type<BattleRewards>(),
+}, (t) => [
+  primaryKey({ columns: [t.duelId, t.side] }), index('duel_seats_player_idx').on(t.playerId),
+  uniqueIndex('duel_seats_one_active').on(t.playerId).where(sql`${t.active}`),
+]);
+
+// One open invite per host
+export const duelInvites = pgTable('duel_invites', {
+  id: uuid().primaryKey().defaultRandom(),
+  hostId: uuid('host_id').notNull().unique().references(() => players.id, { onDelete: 'cascade' }),
+  // Null lets anyone with the code join
+  guestId: uuid('guest_id').references(() => players.id, { onDelete: 'cascade' }),
+  code: text().notNull().unique(),
+  species: integer().array().notNull(),
+  expiresAt: moment('expires_at').notNull(),
+}, (t) => [index('duel_invites_guest_idx').on(t.guestId)]);
+
+export type PlayerRow = typeof players.$inferSelect;
+export type CreatureRow = typeof creatures.$inferSelect;
+export type EncounterRow = typeof encounters.$inferSelect;
+export type BattleRow = typeof battles.$inferSelect;
+export type DuelRow = typeof duels.$inferSelect;
+export type DuelSeatRow = typeof duelSeats.$inferSelect;
+export type ExpeditionRow = typeof expeditions.$inferSelect;
+export type TowerRunRow = typeof towerRuns.$inferSelect;
+export type IslandProgressRow = typeof islandProgress.$inferSelect;

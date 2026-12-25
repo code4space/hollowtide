@@ -1,0 +1,73 @@
+/* --k: drawn pixel, --mid: middle of tower */
+.spire { position: absolute; inset: 0; background: #0c0f30; }
+.spire-shaft { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; outline-offset: calc(-3 * var(--u)); }
+.spire-shaft::-webkit-scrollbar { display: none; }
+
+/* The sky hangs from the sea up */
+.spire-world {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-left: calc(var(--mid) - 73 * var(--k));
+  background: url('/spire/stars.png') 50% 0 / calc(760 * var(--k)) auto;
+  image-rendering: pixelated;
+}
+.spire-world::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--mid) - 380 * var(--k));
+  bottom: 0;
+  width: calc(760 * var(--k));
+  height: calc(1896 * var(--k));
+  background: url('/spire/foot.png') 0 100% / 100% auto no-repeat, url('/spire/sky.png') 0 0 / 100% auto no-repeat;
+}
+.spire-world > ol { width: calc(146 * var(--k)); }
+.spire-crown {
+  display: grid;
+  place-items: center;
+  width: calc(146 * var(--k));
+  height: calc(150 * var(--k));
+  padding: calc(90 * var(--k)) var(--space-4) 0;
+  background:
+    url('/spire/wall-high.png') center bottom / calc(146 * var(--k)) auto repeat-y,
+    url('/spire/bells-dark.png') center bottom / calc(132 * var(--k)) auto no-repeat,
+    linear-gradient(#17142e 0 0) center / calc(134 * var(--k)) 100% no-repeat;
+  mask: linear-gradient(transparent 20%, #000 60%);
+}
+.spire-crown[data-zone='stone'] { background-image: url('/spire/wall-stone.png'), url('/spire/bells-dark.png'), linear-gradient(#17142e 0 0); }
+.spire-crown span { padding: 2px var(--space-3); background: var(--c-night); color: var(--c-night-text); box-shadow: 0 0 0 2px #0f0c22; font-size: var(--text-sm); font-weight: 800; text-align: center; text-wrap: balance; }
+
+.spire-water { position: relative; height: calc(112 * var(--k)); margin-left: calc(73 * var(--k) - var(--mid)); }
+.spire-water::before,
+.spire-water::after {
+  content: '';
+  position: absolute;
+  inset: calc(12 * var(--k)) calc(-48 * var(--k)) auto;
+  height: calc(6 * var(--k));
+  background: url('/spire/swell.png') 0 0 / calc(48 * var(--k)) auto repeat-x;
+  animation: spire-swell 7s steps(48) infinite;
+}
+.spire-water::after { top: calc(14 * var(--k)); opacity: 0.7; animation-duration: 11s; animation-direction: reverse; }
+@keyframes spire-swell { to { transform: translateX(calc(48 * var(--k))); } }
+
+.spire-mist,
+.spire-gull { position: absolute; pointer-events: none; background: center / 100% 100% no-repeat; }
+.spire-mist { left: calc(var(--mid) + 62 * var(--k)); bottom: calc(298 * var(--k)); width: calc(74 * var(--k)); height: calc(28 * var(--k)); background-image: url('/spire/mist-day.png'); animation: spire-mist 16s ease-in-out infinite alternate; }
+.spire-mist[data-late='true'] { left: calc(var(--mid) - 142 * var(--k)); bottom: calc(506 * var(--k)); width: calc(82 * var(--k)); height: calc(26 * var(--k)); background-image: url('/spire/mist-late.png'); animation-delay: -7s; }
+.spire-gull { left: calc(var(--mid) - 140 * var(--k)); bottom: calc(388 * var(--k)); width: calc(11 * var(--k)); height: calc(7 * var(--k)); background: url('/spire/gull.png') 0 0 / 400% 100% no-repeat; animation: spire-glide 34s linear infinite, spire-flap 0.8s steps(4) infinite; }
+
+/* No answer yet: a watchman looks */
+.spire-dark { --k: 2px; --mid: 50%; position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.spire-dark .spire-world { flex: none; }
+.spire-dark .storey-number { display: none; }
+.spire-dark ~ .state-box { position: relative; z-index: 1; }
+.spire-watch { position: absolute; left: calc(var(--mid) - 5 * var(--k)); bottom: calc(118 * var(--k)); width: calc(11 * var(--k)); height: calc(17 * var(--k)); background: url('/spire/light-might.png') center / 100% 100% no-repeat; animation: spire-watch 9s steps(48) infinite alternate; }
+.spire-watch::before { content: ''; position: absolute; z-index: -1; inset: calc(-24 * var(--k)) calc(-27 * var(--k)); background: radial-gradient(closest-side, rgb(255 190 92 / 0.34) 40%, rgb(255 190 92 / 0.2) 41% 70%, rgb(255 190 92 / 0.1) 71% 98%, transparent 99%); }
+@keyframes spire-watch { to { transform: translateY(calc(-172 * var(--k))); } }
+@media (min-width: 1200px) and (min-height: 800px) { .spire-dark { --k: 3px; } }
+@media (min-width: 2200px) and (min-height: 1100px) { .spire-dark { --k: 4px; } }
+
+@keyframes spire-glide { from { transform: none; } to { transform: translate(calc(280 * var(--k)), calc(-24 * var(--k))); } }
+@keyframes spire-flap { to { background-position-x: calc(400% / 3); } }
+@keyframes spire-mist { to { transform: translateX(calc(10 * var(--k))); } }

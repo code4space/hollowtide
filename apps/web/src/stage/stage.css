@@ -1,0 +1,14 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(var(--high) 34%, var(--low) 34% 54%, var(--floor) 54%);
+}
+.backdrop canvas {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+.backdrop[data-ready='true'] canvas { opacity: 1; transition: opacity 240ms steps(4); }

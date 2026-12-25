@@ -1,0 +1,58 @@
+import type { BossRuleId } from '../content/bosses.js';
+import type { KitId } from '../content/roster.js';
+import type { SetUp } from '../content/set-up.js';
+import type { BattleAction, BattleEvent, ConditionId, Element, ItemId, Role, StatusKind, Stats, Tier, WeatherId } from '@hollowtide/contracts';
+
+export type Side = 0 | 1;
+export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
+export interface UnitSetup {
+  creatureId: string | null; speciesId: number; name: string; level: number; role: Role; elements: Element[]; tier: Tier; kit: KitId; grown: boolean;
+  stats: Stats; skillRanks: Record<string, number>; maxGuard?: number;
+  health?: number; usedItems?: ItemId[];
+  // Equal stats need no help for the young
+  even?: boolean;
+}
+export interface Intent { action: BattleAction; danger: 'low' | 'medium' | 'high' }
+// Since marks the turn it began on, until the unit whose turn ends it
+export interface Condition {
+  id: ConditionId; turns: number; amount: number; since: number; by?: string; until?: string;
+  slows?: boolean; readies?: boolean; keen?: boolean;
+}
+// Stored for one hit. Power is what it adds
+export interface NextHit { power: number; crit: boolean; guard: number; hits: number; burns?: boolean }
+export interface Status { kind: StatusKind; turns: number; by?: string; stirred?: boolean }
+export interface Unit {
+  id: string; side: Side; creatureId: string | null; speciesId: number; name: string; level: number; role: Role;
+  elements: Element[]; tier: Tier; kit: KitId; grown: boolean; young: boolean; maxHp: number; hp: number; atk: number; def: number; spd: number;
+  barrier: number; barrierRound: number; guard: number; maxGuard: number; broken: boolean;
+  status: Status | null; sleepWard: number; conditions: Condition[]; fainted: boolean;
+  next: NextHit | null; taunting: boolean; anchored: boolean; fogged: boolean; extraTurn: boolean; hidden: boolean;
+  covering: string | null; luredTo: string | null; place: 'first' | 'last' | null; delayedIn: number;
+  // For traits and skills that look back
+  hitIn: number; wounds: [at: number, amount: number][]; actedAt: number; streak: { target: string; hits: number } | null;
+  hurtBy: string | null; spent: string[]; traitShown: boolean;
+  // Only set while a forecast leaves its trait out
+  masked?: boolean;
+  brew: { turns: number; amount: number } | null;
+  skills: { id: string; rank: number; cooldown: number; shown?: boolean }[]; items: ItemId[]; intent: Intent | null;
+}
+export interface Omen { rounds: number }
+// Count and flipped mean what the rule needs, wait counts down to the omen
+export interface BossState { rule: BossRuleId; lead: string; phase: 1 | 2; count: number; flipped: boolean; pushed: boolean; wait: number; omen: Omen | null }
+export interface UnitFeats {
+  dealt: number; taken: number; healed: number; shielded: number; knockouts: number; guards: number; struck: number;
+  poisoned: number; slept: number; chilled: number; reactions: number;
+}
+// Units only holds the player's side
+export interface Feats { guardsBroken: number; weaknessHits: number; healed: number; shielded: number; finishers: number; units?: Record<string, UnitFeats> }
+export interface BattleState {
+  rng: number; round: number; order: string[]; turn: number; turnStarted: boolean; units: Unit[];
+  momentum: [number, number]; bonuses: [string[], string[]]; ai: [Grade | null, Grade | null]; winner: Side | null;
+  boss: BossState | null; weather: { id: WeatherId; rounds: number } | null; feats?: Feats; roundLimit?: number;
+  // What hits of each side may cause
+  setUps?: [SetUp | null, SetUp | null];
+  // Drawn by lot, going second in a tie pays a little
+  tiesFrom?: Side;
+}
+export interface Scene { state: BattleState; events: BattleEvent[] }
+export class IllegalAction extends Error {}

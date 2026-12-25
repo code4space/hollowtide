@@ -1,0 +1,85 @@
+import { and, eq, lt, ne, sql } from 'drizzle-orm';
+import type { ClaimResult, GoalView, JournalView, PlayerView } from '@hollowtide/contracts';
+import { findGoal, GOALS, LASTING, type Goal } from '../../content/goals.js';
+import { TITLES, titleName } from '../../content/titles.js';
+import { withPlayer, type Db, type Tx } from '../../db/client.js';
+import { counters, goalClaims, players } from '../../db/schema.js';
+import { grantReward } from '../../economy/ledger.js';
+import { conflict, notFound, rejected } from '../../http/errors.js';
+import { dateBefore } from './calendar.js';
+import { dailiesOf, weekliesOf } from './rota.js';
+import { inPeriod, loadSnapshot, type Snapshot } from './snapshot.js';
+
+const KEEP_DAYS = 14;
+const alreadyClaimed = () => conflict('already_claimed', 'You already collected this reward');
+
+const periodOf = ({ kind }: Goal, { day, week }: Snapshot) => (kind === 'daily' ? day.id : kind === 'weekly' ? week.id : '');
+const isClaimed = (goal: Goal, snapshot: Snapshot) => snapshot.claimed.has(inPeriod(goal.id, periodOf(goal, snapshot)));
+function progressOf(goal: Goal, snapshot: Snapshot): number {
+  const { measure, target } = goal;
+  const reached = typeof measure === 'function' ? measure(snapshot.facts) : snapshot.counts.get(inPeriod(measure, periodOf(goal, snapshot))) ?? 0;
+  return Math.min(target, reached);
+}
+function stateOf(goal: Goal, snapshot: Snapshot): GoalView['state'] {
+  if (isClaimed(goal, snapshot)) return 'claimed';
+  return progressOf(goal, snapshot) >= goal.target ? 'ready' : 'active';
+}
+
+// A ladder shows one step at a time
+function isOpen(goal: Goal, snapshot: Snapshot): boolean {
+  const climbedPast = goal.step && goal.step.at < goal.step.of && isClaimed(goal, snapshot);
+  return !climbedPast && (!goal.needs || snapshot.claimed.has(inPeriod(goal.needs, '')));
+}
+const openGoals = (snapshot: Snapshot) => [...LASTING.filter((goal) => isOpen(goal, snapshot)), ...dailiesOf(snapshot.day), ...weekliesOf(snapshot.week)];
+const earnedTitles = (snapshot: Snapshot) => GOALS.flatMap((goal) => (goal.titleReward && isClaimed(goal, snapshot) ? [goal.titleReward] : []));
+
+function goalView(goal: Goal, snapshot: Snapshot): GoalView {
+  const { id, kind, topic, title, text, target, reward, titleReward, step } = goal;
+  const state = stateOf(goal, snapshot);
+  return {
+    id, kind, topic, title, text, target, reward, state, step: step ?? null,
+    progress: state === 'claimed' ? target : progressOf(goal, snapshot), titleReward: titleName(titleReward ?? null),
+  };
+}
+const viewOf = (snapshot: Snapshot, titleId = snapshot.titleId): JournalView => ({
+  goals: openGoals(snapshot).map((goal) => goalView(goal, snapshot)), dailyEndsAt: snapshot.day.endsAt, weeklyEndsAt: snapshot.week.endsAt,
+  titles: earnedTitles(snapshot).map((id) => ({ id, name: TITLES[id] })), titleId,
+});
+
+export const journalView = async (db: Db | Tx, playerId: string): Promise<JournalView> => viewOf(await loadSnapshot(db, playerId));
+
+export const claimGoal = (db: Db, playerId: string, goalId: string): Promise<ClaimResult> => withPlayer(db, playerId, async (tx) => {
+  const goal = findGoal(goalId);
+  if (!goal) throw notFound('Nobody posted that mission');
+  const snapshot = await loadSnapshot(tx, playerId);
+  if (isClaimed(goal, snapshot)) throw alreadyClaimed();
+  if (!openGoals(snapshot).includes(goal)) throw rejected('goal_not_active', 'That mission is not on the board right now');
+  if (stateOf(goal, snapshot) !== 'ready') throw rejected('goal_not_finished', 'That mission is not finished yet');
+  const period = periodOf(goal, snapshot);
+  await tx.insert(goalClaims).values({ playerId, goalId, period });
+  if (!(await grantReward(tx, playerId, goal.reward, 'goal', `goal:${goalId}:${period}`))) throw alreadyClaimed();
+  await sweep(tx, playerId, snapshot.now);
+  snapshot.claimed.add(inPeriod(goalId, period));
+  return { journal: viewOf(snapshot), balances: goal.reward };
+});
+
+// Drops days and weeks long gone
+async function sweep(tx: Tx, playerId: string, now: Date) {
+  const cutoff = dateBefore(now, KEEP_DAYS);
+  for (const table of [counters, goalClaims]) {
+    await tx.delete(table).where(and(eq(table.playerId, playerId), ne(table.period, ''), lt(sql`right(${table.period}, 10)`, cutoff)));
+  }
+}
+
+export const setTitle = (db: Db, playerId: string, titleId: string | null): Promise<JournalView> => withPlayer(db, playerId, async (tx) => {
+  const snapshot = await loadSnapshot(tx, playerId);
+  if (titleId !== null && !earnedTitles(snapshot).some((earned) => earned === titleId)) throw rejected('title_not_earned', 'You have not earned that title');
+  await tx.update(players).set({ titleId }).where(eq(players.id, playerId));
+  return viewOf(snapshot, titleId);
+});
+
+// Feeds the badge on the home screen
+export async function journalBadge(db: Db | Tx, playerId: string, titleId: string | null): Promise<Pick<PlayerView, 'title' | 'goalsReady'>> {
+  const snapshot = await loadSnapshot(db, playerId);
+  return { title: titleName(titleId), goalsReady: openGoals(snapshot).filter((goal) => stateOf(goal, snapshot) === 'ready').length };
+}

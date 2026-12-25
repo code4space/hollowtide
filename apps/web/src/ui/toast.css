@@ -1,0 +1,31 @@
+.toasts {
+  position: fixed;
+  inset: auto 0 calc(var(--space-5) + env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding-inline: var(--space-4);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(440px, 100%);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5);
+  border: 0;
+  background: linear-gradient(90deg, var(--stripe, var(--c-brass)) calc(3 * var(--u)), var(--c-paper) 0);
+  color: var(--c-ink);
+  font-weight: 800;
+  text-align: left;
+  image-rendering: pixelated;
+  border-image: url('/ui/paper.png') 8 8 10 / calc(8 * var(--u)) calc(8 * var(--u)) calc(10 * var(--u)) / calc(3 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u)) repeat;
+  pointer-events: auto;
+  animation: toast-in 220ms var(--ease-out);
+}
+.toast[data-tone='good'] { --stripe: var(--c-leaf); }
+.toast[data-tone='bad'] { --stripe: var(--c-coral); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(calc(10 * var(--u))); } }

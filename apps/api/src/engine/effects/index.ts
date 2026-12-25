@@ -1,0 +1,36 @@
+import type { EffectKind, SkillEffect } from '../../content/effects.js';
+import { passRule, spreadRule, statusRule } from './ailing.js';
+import { barrierRule, cureRule, healRule, mendRule, restoreRule } from './care.js';
+import { assistRule, douseRule, hitRule, recoilRule } from './hits.js';
+import type { Cast, Plan, Rule, Worth } from './kinds.js';
+import { conditionRule, devourRule, stealRule, stripRule } from './spells.js';
+import { coverRule, hideRule, lureRule, tauntRule } from './stance.js';
+import { delayRule, hurryRule, momentumRule, readyRule, refreshRule, sapRule, weatherRule } from './tempo.js';
+
+const RULES: { [K in EffectKind]: Rule<K> } = {
+  hit: hitRule, assist: assistRule, recoil: recoilRule, douse: douseRule,
+  heal: healRule, restore: restoreRule, barrier: barrierRule, mend: mendRule, cure: cureRule,
+  status: statusRule, spread: spreadRule, pass: passRule,
+  condition: conditionRule, strip: stripRule, steal: stealRule, devour: devourRule,
+  taunt: tauntRule, lure: lureRule, hide: hideRule, cover: coverRule,
+  momentum: momentumRule, sap: sapRule, refresh: refreshRule, hurry: hurryRule, delay: delayRule, weather: weatherRule, ready: readyRule,
+};
+// The registry pairs each kind with its own rule
+const ruleOf = (effect: SkillEffect) => RULES[effect.kind] as unknown as { apply: (cast: Cast, effect: SkillEffect) => void; worth: (plan: Plan, effect: SkillEffect) => Worth | number };
+
+export function runEffects(cast: Cast, effects: SkillEffect[]) {
+  for (const effect of effects) {
+    if (cast.user.hp <= 0) return;
+    ruleOf(effect).apply(cast, effect);
+  }
+}
+export function judge(plan: Plan, effects: SkillEffect[]): Worth {
+  const total: Worth = { score: 0, damage: 0 };
+  for (const effect of effects) {
+    const worth = ruleOf(effect).worth(plan, effect);
+    total.score += typeof worth === 'number' ? worth : worth.score;
+    if (typeof worth !== 'number') total.damage += worth.damage;
+  }
+  return total;
+}
+export type { Cast, Plan, Worth } from './kinds.js';

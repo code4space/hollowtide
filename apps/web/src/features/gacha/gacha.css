@@ -1,0 +1,55 @@
+.glade { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.glade-wait { margin: auto; }
+.glade > .state-box { margin: auto; max-width: 420px; }
+
+/* Lanterns on a cord, one for every tenth of the way */
+.lantern-row { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); }
+.lantern-cord { display: flex; }
+.lantern-cord i {
+  --hang: calc((20.25 - (var(--i) - 4.5) * (var(--i) - 4.5)) / 5);
+  position: relative;
+  width: calc(14 * var(--u));
+  height: calc(23 * var(--u));
+  background: url('/scenes/glade/lamps.png') calc(-13 * var(--state) * var(--u)) 0 / calc(104 * var(--u)) calc(19 * var(--u)) no-repeat;
+  background-clip: content-box;
+  background-origin: content-box;
+  padding-right: var(--u);
+  image-rendering: pixelated;
+  translate: 0 calc(round(var(--hang), 1) * var(--u));
+}
+.lantern-cord i::before { content: ''; position: absolute; inset: 0 0 auto calc(-1 * var(--u)); height: var(--u); background: #c9a670; }
+.lantern-note { display: flex; align-items: center; gap: var(--space-2); }
+.lantern-steps { font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-xs); color: var(--c-brass); }
+
+.glade-foot {
+  width: 100%;
+  margin: auto 0 calc(-1 * var(--space-5));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.glade-foot > .alert { align-self: center; }
+.nobody { padding: var(--space-3) var(--space-5); max-width: 420px; text-align: center; }
+
+.skip-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 max(calc(4 * var(--u)), env(safe-area-inset-bottom));
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.skip-layer .pill { animation: skip-hint 200ms steps(3) 500ms backwards; }
+@keyframes skip-hint { from { opacity: 0; } }
+
+/* Wall-sized screens get a larger drawn pixel */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .belt { max-width: 1160px; }
+  .charm-pocket img { width: 96px; height: 96px; margin-block: -10px -12px; }
+  .search { width: 280px; }
+}

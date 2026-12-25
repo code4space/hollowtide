@@ -1,0 +1,25 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// Apart from npm run dev
+const PORT = 5310
+const BUILD = 'node_modules/.cache/e2e'
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  timeout: 90_000,
+  workers: 4,
+  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
+  webServer: {
+    command: `npm run build -- --outDir ${BUILD} && npm run preview -- --outDir ${BUILD} --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: false,
+  },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'phone',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true },
+    },
+  ],
+})

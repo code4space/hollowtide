@@ -1,0 +1,82 @@
+import type { BattleEvent, BattleView, Element, MoveStyle } from '@hollowtide/contracts'
+import type { SoundName } from '../../audio/AudioManager'
+import { elementIcon } from '../../lib/art'
+import type { Action, Effect, Frame } from './frame'
+import { unitName } from './state'
+
+type Move = Extract<BattleEvent, { t: 'move' }>
+export type Beat = Omit<Frame, 'battle'>
+
+const ENDS_ACTION = ['move', 'turn', 'round', 'boss', 'end']
+const REACHES = ['damage', 'miss', 'heal', 'barrier', 'condition', 'status', 'cured']
+
+export const castSound = (element: Element) => `cast${element.charAt(0).toUpperCase()}${element.slice(1)}` as SoundName
+
+function reached(events: BattleEvent[]) {
+  const end = events.findIndex((event) => ENDS_ACTION.includes(event.t))
+  const own = end === -1 ? events : events.slice(0, end)
+  return [...new Set(own.flatMap((event) => (REACHES.includes(event.t) && 'unit' in event ? [event.unit] : [])))]
+}
+
+export function actionOf(battle: BattleView, move: Move, rest: BattleEvent[]): Action {
+  const skill = battle.units.find((unit) => unit.id === move.unit)?.skills.find(({ name }) => name === move.name)
+  const targets = move.style === 'area' || !move.target ? reached(rest) : [move.target]
+  return {
+    unit: move.unit,
+    name: move.name,
+    skillId: skill?.id ?? null,
+    style: move.style,
+    element: move.element,
+    targets: targets.length ? targets : [move.unit],
+    signature: Boolean(skill?.signature),
+    phase: 'ready',
+  }
+}
+
+const PLAIN_EFFECT: Record<MoveStyle, Effect['kind'] | null> = {
+  melee: null, ranged: 'travel', area: 'wave', support: 'glow', item: 'glow', guard: 'shield', finisher: 'travel',
+}
+
+function strikeEffects({ unit, style, element, targets, signature, skillId }: Action): Effect[] {
+  const shared = { from: unit, element: element ?? undefined, strong: signature || style === 'finisher' }
+  const kind = PLAIN_EFFECT[style]
+  if (style === 'finisher') return [{ ...shared, kind: targets.includes(unit) ? 'glow' : 'travel', to: targets }, { ...shared, kind: 'signature', to: [unit], skillId: 'windUp' }]
+  return [
+    ...(kind ? [{ ...shared, kind, to: style === 'guard' ? [unit] : targets }] : []),
+    ...(signature && skillId ? [{ ...shared, kind: 'signature' as const, to: targets, skillId }] : []),
+  ]
+}
+
+const STRIKE_TIME: Record<MoveStyle, number> = { melee: 170, ranged: 230, area: 280, support: 200, guard: 120, item: 160, finisher: 260 }
+const READY_TIME = { plain: 170, signature: 460, finisher: 800 }
+
+function moveSound({ style, element }: Action): SoundName {
+  if (style === 'melee') return 'step'
+  if (style === 'guard') return 'barrier'
+  return element ? castSound(element) : 'select'
+}
+
+// Windup first, then the blow lands
+export function moveBeats(battle: BattleView, move: Move, action: Action): Beat[] {
+  const target = move.target && move.target !== move.unit ? ` on ${unitName(battle, move.target)}` : ''
+  const finisher = action.style === 'finisher'
+  const element = action.element ?? undefined
+  const ready: Beat = {
+    message: `${unitName(battle, move.unit)} used ${move.name}${target}.`,
+    action,
+    sound: finisher ? 'roar' : action.signature ? 'grow' : moveSound(action),
+    cutIn: finisher,
+    callout: finisher || action.name === 'Attack' ? undefined
+      : { kind: action.signature ? 'signature' : 'plain', text: action.name, element, icon: element && elementIcon(element) },
+    duration: finisher ? READY_TIME.finisher : action.signature ? READY_TIME.signature : READY_TIME.plain,
+  }
+  const strike: Beat = {
+    message: '',
+    action: { ...action, phase: 'strike' },
+    callout: action.signature ? ready.callout : undefined,
+    effects: strikeEffects(action),
+    sound: (finisher || action.signature) && element ? castSound(element) : undefined,
+    duration: STRIKE_TIME[action.style] + (action.signature ? 160 : 0),
+  }
+  return [ready, strike]
+}

@@ -1,0 +1,31 @@
+import { becomes, grows, skill, type Kit } from '../effects.js';
+
+export const VENOM_KITS = {
+  nudibrat: {
+    knack: skill('bitterTaste', 'Bitter Taste', 'A 135% hit. The target gets half as much from healing for 3 turns', ['enemy', 'melee', 1], 'venom',
+      { kind: 'hit', power: 1.35 }, { kind: 'condition', id: 'withered', turns: 3, to: 'target' }),
+    signature: grows(skill('slowPaint', 'Slow Paint', 'A 170% hit that poisons and Marks the target for 3 turns', ['enemy', 'ranged', 3], 'venom',
+      { kind: 'hit', power: 1.7 }, { kind: 'status', status: 'poison', chance: 1, to: 'target' }, { kind: 'condition', id: 'marked', turns: 3, to: 'target' }),
+    'Poisons every foe', { kind: 'status', status: 'poison', chance: 1, to: 'others' }),
+  },
+  nudibastion: {
+    knack: skill('toxicDare', 'Toxic Dare', 'Raise a thin barrier. Foes must target you until your next turn, with a 70% chance to be poisoned', ['self', 'guard', 2], 'venom',
+      { kind: 'taunt' }, { kind: 'barrier', scale: 0.7, to: 'self' }, { kind: 'condition', id: 'toxin', turns: 0, to: 'self' }),
+    signature: skill('livingReef', 'Living Reef', 'Bring Overgrowth and hit for 105%. Raise a barrier, 40% stronger for each poisoned foe', ['enemy', 'melee', 3], 'stone',
+      { kind: 'weather', id: 'overgrowth' }, { kind: 'hit', power: 1.05 }, { kind: 'barrier', scale: 1.7, to: 'self', perFoe: { status: 'poison', by: 0.4 } }),
+  },
+  tonicat: {
+    knack: skill('secondOpinion', 'Second Opinion', 'Heal a teammate by 30% and move everything bad on it to the healthiest foe', ['ally', 'support', 1], 'venom',
+      { kind: 'pass' }, { kind: 'heal', share: 0.3, to: 'target' }),
+    signature: becomes(skill('bitterMedicine', 'Bitter Medicine', 'Heal a teammate by 38%, and 8% more for each poisoned foe. Slows it for 2 turns', ['ally', 'support', 3], 'venom',
+      { kind: 'heal', share: 0.38, to: 'target', perFoe: { status: 'poison', by: 0.08 } }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }),
+    'No longer slows', 'Heal a teammate by 38%, and 8% more for each poisoned foe',
+    [{ kind: 'heal', share: 0.38, to: 'target', perFoe: { status: 'poison', by: 0.08 } }]),
+  },
+  bogre: {
+    knack: skill('gulp', 'Gulp', 'Eat the barrier of the target, heal yourself by as much, then hit for 105%', ['enemy', 'melee', 1], 'venom',
+      { kind: 'devour' }, { kind: 'hit', power: 1.05 }),
+    signature: skill('bogGrip', 'Bog Grip', 'A 90% hit, 50% harder on a poisoned target, that lowers attack and speed for 2 turns', ['enemy', 'melee', 3], 'bloom',
+      { kind: 'hit', power: 0.9, bonus: { when: 'poison', by: 0.5 } }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'target' }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }),
+  },
+} satisfies Record<string, Kit>;

@@ -1,0 +1,13 @@
+/* Six frames of 17 pixels, the lit row above the dim one */
+.evo-mark {
+  display: block;
+  flex: none;
+  width: calc(17 * var(--u));
+  height: calc(17 * var(--u));
+  background: url('/evolve/marks.png') 0 0 / 600% 200%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.evo-mark[data-state='ready'] { animation: evo-mark-glow 1.4s steps(6, jump-none) infinite; }
+.evo-mark[data-state='stirring'] { background-position: 0 100%; }
+@keyframes evo-mark-glow { to { background-position-x: 100%; } }

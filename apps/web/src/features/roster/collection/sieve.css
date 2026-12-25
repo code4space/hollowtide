@@ -1,0 +1,78 @@
+/* One strip of night glass, the rest slides out when there is no room */
+.roost-sieve {
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+.roost-sieve-search {
+  position: relative;
+  flex: 1 1 120px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 44px;
+  padding-left: var(--space-2);
+  cursor: text;
+}
+.roost-sieve-search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-bottom: var(--u) solid var(--c-ink-soft);
+  outline: 0;
+  background: none;
+  color: var(--c-night-text);
+  font: 400 max(16px, var(--pixel-sm)) / 1 var(--font-pixel);
+}
+.roost-sieve-search input::placeholder { color: var(--c-night-muted); opacity: 1; }
+.roost-sieve-search input:focus { border-color: var(--c-brass); }
+.roost-sieve-search input::-webkit-search-cancel-button { appearance: none; width: 24px; height: 24px; background: url('/icons/ui/close.png') 50% / 24px; image-rendering: pixelated; cursor: pointer; }
+.roost-sieve-search .key-hint { position: absolute; top: 0; right: 0; }
+
+.roost-sieve-drawer { order: 3; display: none; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--u) var(--space-2); }
+.roost-sieve-drawer[data-open='true'] { display: flex; }
+.roost-sieve-row { display: flex; flex-wrap: wrap; gap: var(--u); }
+.roost-sieve-row[aria-label='Element'] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1 1 260px; }
+.roost-sieve-row[aria-label='Role'] { padding-left: var(--space-2); box-shadow: inset var(--u) 0 0 var(--c-ink-soft); }
+.roost-sieve-pick, .roost-sieve-ready { border: 0; background: none; color: var(--c-night-text); cursor: pointer; }
+.roost-sieve-pick { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; }
+.roost-sieve-pick:is(:hover, :focus-visible), .roost-sieve-ready:is(:hover, :focus-visible) { background: var(--c-night-soft); }
+.roost-sieve-pick[aria-pressed='true'], .roost-sieve-ready[aria-pressed='true'] { background: #4c4483; box-shadow: 0 0 0 var(--u) var(--c-ink), inset 0 calc(-1 * var(--u)) 0 var(--c-brass); }
+.roost-sieve-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  font: 400 var(--pixel-sm) / 1 var(--font-pixel);
+}
+.roost-sieve-ready .evo-mark { --u: 2px; }
+.roost-sieve-clear { min-height: 44px; padding: 0 var(--space-2); border: 0; background: none; color: var(--c-brass); font: 400 var(--pixel-sm) / 1 var(--font-pixel); text-decoration: underline; text-underline-offset: 4px; }
+
+@container (max-width: 460px) {
+  .roost-sieve { flex-wrap: wrap; }
+  .roost-sieve-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .roost-sieve :is(.roost-sieve-toggle, .roost-sort-menu .btn) { width: 48px; padding-inline: 0; }
+}
+@container (min-width: 1040px) {
+  .roost-sieve { flex-wrap: nowrap; }
+  .roost-sieve-toggle { display: none; }
+  .roost-sieve-search { flex: 1 1 170px; }
+  .roost-sieve-drawer { order: 0; display: flex; flex: none; flex-wrap: nowrap; padding: 0 var(--u); }
+  .roost-sieve-row, .roost-sieve-row[aria-label='Element'] { display: flex; flex-wrap: nowrap; flex: none; }
+  .roost-sieve-pick { min-width: 40px; }
+  .roost-sieve-clear { position: absolute; top: calc(100% + 2px); right: 0; }
+}
+
+.roost-sort-menu { position: relative; }
+.roost-sort-list { position: absolute; z-index: var(--z-sheet); top: 100%; right: 0; display: flex; flex-direction: column; min-width: 160px; padding: var(--space-1) 0; }
+.roost-sort-list button { min-height: 44px; padding: 0 var(--space-4); border: 0; background: none; color: inherit; font: 400 var(--pixel-sm) / 1 var(--font-pixel); text-align: left; }
+.roost-sort-list button:is(:hover, :focus-visible) { background: var(--c-night-soft); }
+.roost-sort-list button[aria-pressed='true'] { color: var(--c-brass); }

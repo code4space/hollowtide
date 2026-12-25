@@ -1,0 +1,291 @@
+import { hex, type RGB } from './color.ts'
+import { add, apply, clamp, dot, invert, mix, multiply, rotate, scale, stretch, turn, unit, type M34, type V3 } from './math.ts'
+import { Canvas } from './png.ts'
+import { Rig, STILL, type Creature, type Eye, type Material, type Pose, type Prim } from './rig.ts'
+
+const LIGHT = unit([-0.55, 0.8, 0.62])
+const HALF = unit(add(LIGHT, [0, 0, 1]))
+const YAW = { front: -34, back: 146 }
+const PITCH = 12
+const TONE_STEPS = [0.2, 0.36, 0.53, 0.8, 0.94]
+const INK = hex('#140d2a')
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+interface Ready { prim: Prim; inverse: M34; factor: number; box: [number, number, number, number, number, number] }
+interface Hit { depth: number; tone: number; material: Material; prim: number }
+export interface Shot { view: M34; zoom: number; centerX: number; baseline: number; width: number; height: number }
+
+// Leans and squashes the whole body, so every creature reacts
+function bodyMotion(pose: Pose): M34 {
+  const lean = pose.strike * 16 - pose.wind * 9 - pose.hurt * 14
+  const squash = pose.breath * 0.025 - pose.wind * 0.05 + pose.strike * 0.03 + pose.cast * 0.04 - pose.hurt * 0.05
+  return multiply(rotate([lean, 0, 0]), stretch([1 - squash * 0.6, 1 + squash, 1 - squash * 0.6]))
+}
+export const viewOf = (pose: Pose, yaw = YAW[pose.view]) => multiply(multiply(rotate([PITCH, 0, 0]), rotate([0, yaw, 0])), bodyMotion(pose))
+
+function distance({ shape }: Prim, [x, y, z]: V3): number {
+  switch (shape.kind) {
+    case 'ball': {
+      const [a, b, c] = shape.r
+      const k0 = Math.hypot(x / a, y / b, z / c)
+      const k1 = Math.hypot(x / (a * a), y / (b * b), z / (c * c))
+      return k1 < 1e-6 ? -Math.min(a, b, c) : (k0 * (k0 - 1)) / k1
+    }
+    case 'limb': {
+      const t = clamp(y / (shape.length || 1))
+      return Math.hypot(x, y - t * shape.length, z) - mix(shape.ra, shape.rb, t)
+    }
+    case 'box': {
+      const [qx, qy, qz] = [Math.abs(x) - shape.half[0] + shape.round, Math.abs(y) - shape.half[1] + shape.round, Math.abs(z) - shape.half[2] + shape.round]
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - shape.round
+    }
+    case 'ring': return Math.hypot(Math.hypot(x, z) - shape.radius, y) - shape.tube
+    case 'plate': {
+      const { points } = shape
+      let best = Infinity
+      let sign = 1
+      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+        const [ax, ay] = points[i]!
+        const [bx, by] = points[j]!
+        const [ex, ey, wx, wy] = [bx - ax, by - ay, x - ax, y - ay]
+        const t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey || 1))
+        best = Math.min(best, (wx - ex * t) ** 2 + (wy - ey * t) ** 2)
+        if (ay > y !== by > y && x < (ex * wy) / ey + ax) sign = -sign
+      }
+      const flat = sign * Math.sqrt(best)
+      const thick = Math.abs(z) - shape.half
+      return Math.min(Math.max(flat, thick), 0) + Math.hypot(Math.max(flat, 0), Math.max(thick, 0)) - shape.round
+    }
+  }
+}
+
+function extents({ shape, blend }: Prim, m: M34): Ready['box'] {
+  const corners = (points: V3[], pad: number): Ready['box'] => {
+    const moved = points.map((p) => apply(m, p))
+    const size = Math.cbrt(Math.abs(det(m))) * pad + blend
+    const range = (axis: 0 | 1 | 2) => [Math.min(...moved.map((p) => p[axis])) - size, Math.max(...moved.map((p) => p[axis])) + size] as const
+    return [...range(0), ...range(1), ...range(2)] as unknown as Ready['box']
+  }
+  if (shape.kind === 'ball') {
+    const half = [0, 1, 2].map((row) => Math.hypot(m[row * 4]! * shape.r[0], m[row * 4 + 1]! * shape.r[1], m[row * 4 + 2]! * shape.r[2]) + blend)
+    return [m[3]! - half[0]!, m[3]! + half[0]!, m[7]! - half[1]!, m[7]! + half[1]!, m[11]! - half[2]!, m[11]! + half[2]!]
+  }
+  if (shape.kind === 'limb') return corners([[0, 0, 0], [0, shape.length, 0]], Math.max(shape.ra, shape.rb))
+  if (shape.kind === 'plate') return corners(shape.points.map(([x, y]) => [x, y, 0]), shape.half + shape.round)
+  const [a, b, c] = shape.kind === 'box' ? shape.half : [shape.radius, 0, shape.radius]
+  const signs = [-1, 1]
+  return corners(signs.flatMap((x) => signs.flatMap((y) => signs.map((z): V3 => [x * a, y * b, z * c]))), shape.kind === 'ring' ? shape.tube : 0)
+}
+const det = (m: M34) => m[0]! * (m[5]! * m[10]! - m[6]! * m[9]!) - m[1]! * (m[4]! * m[10]! - m[6]! * m[8]!) + m[2]! * (m[4]! * m[9]! - m[5]! * m[8]!)
+
+const localMark = ({ shape }: Prim, p: V3): V3 =>
+  shape.kind === 'ball' ? [p[0] / shape.r[0], p[1] / shape.r[1], p[2] / shape.r[2]]
+    : shape.kind === 'limb' ? [p[0] / shape.ra, p[1] / (shape.length || 1), p[2] / shape.ra]
+      : shape.kind === 'box' ? [p[0] / shape.half[0], p[1] / shape.half[1], p[2] / shape.half[2]] : p
+
+export function bounds(rig: Rig, view: M34) {
+  const boxes = rig.prims.map((prim) => extents({ ...prim, blend: 0 }, multiply(view, prim.matrix)))
+  const edge = (index: number, pick: typeof Math.min) => pick(...boxes.map((box) => box[index]!))
+  return { left: edge(0, Math.min), right: edge(1, Math.max), bottom: edge(2, Math.min), top: edge(3, Math.max) }
+}
+
+export function render(rig: Rig, shot: Shot, blink = false): Canvas {
+  const { view, zoom, width, height, centerX, baseline } = shot
+  const ready: Ready[] = rig.prims.map((prim) => {
+    const matrix = multiply(view, prim.matrix)
+    return { prim, inverse: invert(matrix), factor: Math.cbrt(Math.abs(det(matrix))), box: extents(prim, matrix) }
+  })
+  const near = (list: Ready[], p: V3): { d: number; index: number } => {
+    let best = Infinity
+    let index = -1
+    let closest = Infinity
+    const groups = new Map<number, number>()
+    for (const item of list) {
+      const d = distance(item.prim, apply(item.inverse, p)) * item.factor
+      if (d < closest) { closest = d; index = ready.indexOf(item) }
+      const { group, blend } = item.prim
+      const before = groups.get(group)
+      if (before === undefined || !blend) groups.set(group, Math.min(before ?? Infinity, d))
+      else {
+        const h = Math.max(blend - Math.abs(before - d), 0) / blend
+        groups.set(group, Math.min(before, d) - h * h * blend * 0.25)
+      }
+    }
+    for (const d of groups.values()) best = Math.min(best, d)
+    return { d: best, index }
+  }
+
+  const hits: (Hit | null)[] = Array.from({ length: width * height }, () => null)
+  const far = Math.min(...ready.map(({ box }) => box[4]))
+  for (let py = 0; py < height; py++) for (let px = 0; px < width; px++) {
+    const x = (px + 0.5 - centerX) / zoom
+    const y = (baseline - py - 0.5) / zoom
+    const list = ready.filter(({ box }) => x >= box[0] && x <= box[1] && y >= box[2] && y <= box[3])
+    if (!list.length) continue
+    let z = Math.max(...list.map(({ box }) => box[5])) + 0.01
+    let found = -1
+    for (let step = 0; step < 90 && z > far - 0.1; step++) {
+      const { d, index } = near(list, [x, y, z])
+      if (d < 0.004) { found = index; break }
+      z -= Math.max(d * 0.8, 0.004)
+    }
+    if (found < 0) continue
+    const point: V3 = [x, y, z]
+    const e = 0.012
+    const at = (dx: number, dy: number, dz: number) => near(list, [x + dx, y + dy, z + dz]).d
+    const normal = unit([at(e, 0, 0) - at(-e, 0, 0), at(0, e, 0) - at(0, -e, 0), at(0, 0, e) - at(0, 0, -e)])
+    const { prim, inverse } = ready[found]!
+    const material = prim.material.mark?.(localMark(prim, apply(inverse, point))) ?? prim.material
+    hits[py * width + px] = { depth: z, tone: material.glow ? glowTone(normal) : toneAt(point, normal, material, px, py), material, prim: found }
+  }
+
+  function toneAt(point: V3, normal: V3, material: Material, px: number, py: number): number {
+    const reach = 0.16
+    const probe = add(point, scale(normal, reach))
+    const open = clamp(near(ready, probe).d / reach)
+    let lit = 1
+    for (let t = 0.08, step = 0; step < 14 && t < 1.1; step++) {
+      const { d } = near(ready, add(add(point, scale(normal, 0.03)), scale(LIGHT, t)))
+      if (d < 0.006) { lit = 0; break }
+      t += Math.max(d, 0.05)
+    }
+    const shine = material.gloss && dot(normal, HALF) ** 40 > 1 - material.gloss
+    if (shine && lit) return 5
+    const grain = material.grain * (BAYER[(py % 4) * 4 + (px % 4)]! / 15 - 0.5)
+    const value = (dot(normal, LIGHT) * 0.5 + 0.5) * mix(0.62, 1, open) * (lit ? 1 : 0.7) + grain
+    return TONE_STEPS.filter((step) => value > step).length
+  }
+
+  const canvas = new Canvas(width, height)
+  const cell = (x: number, y: number) => (x < 0 || y < 0 || x >= width || y >= height ? null : hits[y * width + x]!)
+  const around = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const hit = cell(x, y)
+    if (hit) {
+      const covered = around.some(([dx, dy]) => {
+        const other = cell(x + dx, y + dy)
+        return other && other.prim !== hit.prim && (other.depth - hit.depth) * zoom > 4.5
+      })
+      canvas.set(x, y, hit.material.tones[covered && !hit.material.glow ? 0 : hit.tone]!)
+      continue
+    }
+    const edges = around.map(([dx, dy]) => cell(x + dx, y + dy)).filter((other) => other !== null)
+    if (edges.length) canvas.set(x, y, edges[0]!.material.tones[0]!.map((c, i) => mix(c, INK[i]!, 0.62)))
+  }
+
+  const project = (p: V3): V3 => {
+    const [x, y, z] = apply(view, p)
+    return [centerX + x * zoom, baseline - y * zoom, z]
+  }
+  const seen = (x: number, y: number, z: number, slack: number) => {
+    const hit = cell(Math.floor(x), Math.floor(y))
+    return hit !== null && hit.depth - z < slack
+  }
+  for (const mark of rig.marks) if (turn(view, mark.normal)[2] > -0.05) {
+    for (let i = 0; i + 1 < mark.points.length; i++) {
+      const [a, b] = [project(mark.points[i]!), project(mark.points[i + 1]!)]
+      const steps = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))) + 1
+      for (let s = 0; s <= steps; s++) {
+        const [x, y, z] = [0, 1, 2].map((k) => mix(a[k]!, b[k]!, s / steps)) as V3
+        for (let w = 0; w < mark.width; w++) if (seen(x, y + w, z, 0.16)) canvas.set(Math.floor(x), Math.floor(y + w), mark.color)
+      }
+    }
+  }
+  for (const eye of rig.eyes) drawEye(eye)
+  return canvas
+
+  function drawEye(eye: Eye) {
+    const right = turn(view, eye.right)
+    const up = turn(view, eye.up)
+    const facing = unit([right[1] * up[2] - right[2] * up[1], right[2] * up[0] - right[0] * up[2], right[0] * up[1] - right[1] * up[0]])[2]
+    if (facing < 0.12) return
+    const [cx, cy, cz] = project(eye.at)
+    // Keeps far eyes at least two pixels wide
+    const widen = Math.max(1, 1.5 / Math.max(0.01, Math.abs(right[0]) * zoom))
+    const [ax, ay, bx, by] = [right[0] * zoom * widen, -right[1] * zoom, up[0] * zoom, -up[1] * zoom]
+    const area = ax * by - ay * bx
+    if (Math.abs(area) < 0.5) return
+    const reach = Math.ceil(Math.max(Math.abs(ax) + Math.abs(bx), Math.abs(ay) + Math.abs(by))) + 1
+    for (let py = Math.floor(cy) - reach; py <= cy + reach; py++) for (let px = Math.floor(cx) - reach; px <= cx + reach; px++) {
+      const [dx, dy] = [px + 0.5 - cx, py + 0.5 - cy]
+      const u = (dx * by - dy * bx) / area
+      const v = (dy * ax - dx * ay) / area
+      const color = eyeColor(eye, u, v, blink)
+      if (color && seen(px, py, cz, 0.3)) canvas.set(px, py, color)
+    }
+  }
+}
+
+const glowTone = (normal: V3) => (normal[2] > 0.85 ? 5 : normal[2] > 0.6 ? 4 : normal[2] > 0.3 ? 3 : 2)
+
+function eyeColor({ style, iris, white, dark, look }: Eye, u: number, v: number, blink: boolean): RGB | null {
+  const r = u * u + v * v
+  if (blink && style !== 'glow' && style !== 'hollow') return Math.abs(v + 0.15 - u * u * 0.25) < 0.24 && Math.abs(u) < 0.95 ? dark : null
+  if (r > 1.02) return null
+  if (style === 'dot') return (u + 0.35) ** 2 + (v - 0.4) ** 2 < 0.13 ? white : dark
+  if (style === 'glow') return r < 0.4 ? white : iris
+  if (style === 'hollow') return r < 0.16 ? iris : dark
+  const lid = { round: 2, bold: 2, angry: 0.42 + u * 0.62, calm: 0.42, sleepy: 0.08, sly: 0.3 - u * 0.42 }[style]
+  if (v > lid + 0.3) return null
+  if (v > lid - 0.12) return dark
+  if (v > 0.62 && r > 0.72) return dark
+  const [px, py] = [u - look[0] * 0.4 + 0.02, v - look[1] * 0.4 + 0.04]
+  const reach = style === 'bold' ? 0.82 : 0.6
+  if ((u + 0.32) ** 2 + (v - 0.38) ** 2 < 0.075) return white
+  if (px * px + py * py * 0.75 < reach * reach * 0.36) return dark
+  if (px * px + py * py * 0.75 < reach * reach) return iris
+  return white
+}
+
+export const FRAME = 96
+const IDLE = 6
+const breathing = Array.from({ length: IDLE }, (_, i): Partial<Pose> => ({ t: i / IDLE, breath: Math.sin((i / IDLE) * Math.PI * 2) }))
+// Column order is shared with the battle screen
+export const FRAMES: Partial<Pose>[] = [...breathing, { t: 0.1, blink: true }, { wind: 1 }, { strike: 0.6 }, { strike: 1 }, { cast: 1 }, { hurt: 1, blink: true }]
+
+const sculpt = ({ build }: Creature, pose: Pose) => {
+  const rig = new Rig()
+  build(rig, pose)
+  return rig
+}
+const poses = (view: Pose['view']) => FRAMES.map((frame): Pose => ({ ...STILL, ...frame, view }))
+
+export function renderSheet(creature: Creature): Canvas {
+  const shots = (['front', 'back'] as const).map((view) => {
+    const frames = poses(view).map((pose) => ({ pose, rig: sculpt(creature, pose), view: viewOf(pose) }))
+    const boxes = frames.map((frame) => bounds(frame.rig, frame.view))
+    return {
+      frames, left: Math.min(...boxes.map((b) => b.left)), right: Math.max(...boxes.map((b) => b.right)),
+      bottom: Math.min(0, ...boxes.map((b) => b.bottom)), top: Math.max(...boxes.map((b) => b.top)),
+    }
+  })
+  const room = (FRAME - 4) * creature.size
+  const zoom = Math.min(...shots.map((shot) => Math.min((FRAME - 4) / (shot.right - shot.left), room / (shot.top - shot.bottom), (room * 1.15) / (shot.right - shot.left))))
+  const sheet = new Canvas(FRAME * FRAMES.length, FRAME * 2)
+  shots.forEach((shot, row) => shot.frames.forEach((frame, column) => {
+    const image = render(frame.rig, {
+      view: frame.view, zoom, width: FRAME, height: FRAME, centerX: FRAME / 2 - ((shot.left + shot.right) / 2) * zoom, baseline: FRAME - 3 + shot.bottom * zoom,
+    }, frame.pose.blink)
+    sheet.paste(image, column * FRAME, row * FRAME)
+  }))
+  return sheet
+}
+
+// A single larger still for cards
+export function renderPortrait(creature: Creature, size: number): Canvas {
+  const rig = sculpt(creature, STILL)
+  const view = viewOf(STILL)
+  const box = bounds(rig, view)
+  const zoom = Math.min((size - 8) / (box.right - box.left), (size - 8) / (box.top - box.bottom))
+  return render(rig, {
+    view, zoom, width: size, height: size, centerX: size / 2 - ((box.left + box.right) / 2) * zoom, baseline: size / 2 + ((box.top + box.bottom) / 2) * zoom,
+  })
+}
+
+export function renderIcon(creature: Creature, size: number): Canvas {
+  const rig = sculpt(creature, STILL)
+  const view = viewOf(STILL)
+  const [x, y] = apply(view, creature.head.at)
+  const zoom = size / 2 / creature.head.r
+  return render(rig, { view, zoom, width: size, height: size, centerX: size / 2 - x * zoom, baseline: size / 2 + y * zoom })
+}

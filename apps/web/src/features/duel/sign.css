@@ -1,0 +1,45 @@
+/* Hangs from ropes over the corner opposite */
+.rival-sign {
+  position: absolute;
+  top: 76px;
+  left: var(--sign-x);
+  z-index: 2;
+  display: grid;
+  gap: var(--space-2);
+  width: var(--sign-w);
+  padding: calc(3 * var(--u));
+  border: calc(8 * var(--u)) solid transparent;
+  border-image: url('/ring/sign.png') 8 8 10 fill / calc(8 * var(--u)) calc(8 * var(--u)) calc(10 * var(--u)) round;
+  image-rendering: pixelated;
+  color: var(--c-night-text);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rival-sign::before,
+.rival-sign::after { content: ''; position: absolute; bottom: calc(100% + 6 * var(--u)); width: calc(5 * var(--u)); height: 90px; background: url('/ui/rope-down.png') 50% 100% / calc(5 * var(--u)) calc(3 * var(--u)) repeat-y; pointer-events: none; }
+.rival-sign::before { left: 18%; }
+.rival-sign::after { right: 26%; }
+.rival-sign[data-lit='true'] { border-image-source: url('/ring/sign-lit.png'); }
+.rival-sign[data-mood='search'] { animation: sign-blink 0.9s steps(1) infinite; }
+@keyframes sign-blink { 50% { border-image-source: url('/ring/sign.png'); } }
+
+.sign-main { display: block; color: #ffcf73; font: 400 var(--pixel-md) / 1.1 var(--font-pixel); }
+.sign-clock { margin-left: var(--space-1); color: #fff6c9; font-size: var(--pixel-sm); }
+.sign-line { font-weight: 700; }
+.sign-return { display: grid; justify-items: center; gap: var(--space-2); color: inherit; text-decoration: none; }
+.rival-sign > div { display: grid; justify-items: center; gap: 2px; }
+.sign-calls { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.sign-calls > li { display: grid; justify-items: center; gap: var(--space-1); }
+.sign-calls > li + li { padding-top: var(--space-3); border-top: var(--u) dashed #4c4483; }
+.sign-calls .row { justify-content: center; }
+@media (max-width: 1099px) {
+  .rival-sign::before { left: 40%; }
+}
+@media (max-width: 767px) {
+  .rival-sign::before { left: 24%; }
+  .rival-sign { top: 66px; padding: var(--u) 2px; border-width: calc(7 * var(--u)); font-size: var(--text-xs); }
+}
+@media (prefers-reduced-motion: reduce) { .rival-sign[data-mood='search'] { animation: none; } }
+html[data-motion='reduced'] .rival-sign[data-mood='search'] { animation: none; }

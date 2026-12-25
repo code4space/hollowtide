@@ -1,0 +1,57 @@
+/* A window in the loft wall, with the driftkin behind it at home */
+.roost-kin-hero { display: flex; flex-direction: column; min-width: 0; }
+.roost-kin-window {
+  position: relative;
+  z-index: 0;
+  height: clamp(300px, 42dvh, 380px);
+  margin: calc(-1 * (var(--btn-h) + 2 * var(--u) + 3 * var(--space-3))) calc(50% - 50vw) 0;
+  box-shadow: 0 var(--u) 0 var(--c-ink), 0 calc(4 * var(--u)) 0 #744533, 0 calc(5 * var(--u)) 0 var(--c-ink);
+}
+.roost-kin-window .diorama { width: 100%; height: 100%; }
+.roost-kin-plate { z-index: 1; display: flex; flex-direction: column; gap: var(--space-3); margin-top: calc(-5 * var(--u)); padding: var(--space-3) var(--space-4) var(--space-3); }
+.roost-kin-line { display: flex; align-items: center; gap: var(--space-3); }
+.roost-kin-who { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+.roost-kin-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.roost-kin-role { display: inline-flex; align-items: center; gap: 4px; font: 400 var(--pixel-sm) / 1 var(--font-pixel); }
+.roost-kin-kinds .roost-star-row { margin-left: auto; }
+.roost-kin-manner { line-height: 1.4; }
+.roost-kin-manner strong { color: var(--c-brass); }
+.roost-kin-growth { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 var(--space-2); color: var(--c-night-muted); font-size: var(--text-sm); font-weight: 700; }
+.roost-star-up { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); color: var(--c-night-muted); font-size: var(--text-sm); font-weight: 700; }
+.roost-price { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 480px) { .roost-kin-kinds .roost-star-row { margin-left: 0; } }
+.roost-kin-stir {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  margin: 0 calc(-2 * var(--u));
+  padding: 0 var(--space-3);
+  border: 0;
+  background: linear-gradient(#ffd77e, #f0ae3c);
+  box-shadow: 0 0 0 var(--u) var(--c-ink), inset 0 var(--u) 0 #fff0b8;
+  color: var(--c-ink);
+  font: 400 var(--pixel-md) / 1.05 var(--font-pixel);
+  text-align: left;
+  cursor: pointer;
+}
+.roost-kin-stir .evo-mark { --u: 2px; }
+.roost-kin-stir:hover { background: #ffd77e; }
+
+.roost-kin { display: grid; gap: var(--space-4); }
+.roost-kin-sheet { min-width: 0; }
+.roost-kin-sheet > .pixel { display: grid; gap: var(--space-5); align-content: start; padding: var(--space-4); }
+.roost-kin-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); padding-bottom: var(--space-1); background: repeating-linear-gradient(90deg, var(--c-paper-line) 0 calc(4 * var(--u)), transparent 0 calc(6 * var(--u))) 0 100% / 100% var(--u) no-repeat; }
+
+/* Two halves: the driftkin stays in sight while you read */
+@media (min-width: 1024px) {
+  .screen:has(.roost-kin) { --page-width: calc(470 * var(--u)); }
+  .roost-kin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: var(--space-5); align-items: start; }
+  .roost-kin-hero { position: sticky; top: calc(var(--btn-h) + 14 * var(--u)); }
+  .roost-kin-window {
+    height: clamp(calc(118 * var(--u)), calc(100dvh - 126 * var(--u)), calc(214 * var(--u)));
+    margin: calc(5 * var(--u)) calc(6 * var(--u)) 0;
+    box-shadow: 0 0 0 var(--u) var(--c-ink), 0 0 0 calc(2 * var(--u)) #93604a, 0 0 0 calc(5 * var(--u)) #613729, 0 0 0 calc(6 * var(--u)) var(--c-ink);
+  }
+  .roost-kin-sheet { padding-top: var(--space-1); }
+}

@@ -1,0 +1,36 @@
+/* Oddment's office, one drawn pixel is --u */
+.office {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: url('/journal/wall.png') 50% 0 / calc(48 * var(--u)) calc(64 * var(--u));
+  image-rendering: pixelated;
+}
+.office img { position: absolute; max-width: none; image-rendering: pixelated; }
+.office-window {
+  position: absolute;
+  left: calc(50% - 100 * var(--u));
+  top: calc(20 * var(--u));
+  width: calc(132 * var(--u));
+  height: calc(108 * var(--u));
+}
+.office-window > span {
+  position: absolute;
+  inset: calc(7 * var(--u)) calc(9 * var(--u)) calc(15 * var(--u));
+  background: calc(-206 * var(--u)) calc(-84 * var(--u)) / calc(480 * var(--u)) calc(270 * var(--u)) no-repeat;
+}
+.office-window > img { inset: 0; width: 100%; height: 100%; }
+.office-hooks { right: calc(50% - 290 * var(--u)); top: calc(34 * var(--u)); width: calc(112 * var(--u)); }
+.office-shelf { left: calc(50% - 318 * var(--u)); top: calc(150 * var(--u)); width: calc(140 * var(--u)); }
+.office-keeper { display: none; }
+
+@media (min-width: 1100px) {
+  .office-window { left: calc(50% - 312 * var(--u)); }
+}
+/* Room beside the book for the keeper */
+@media (min-width: 1800px) {
+  .office-window { left: calc(50% - 318 * var(--u)); }
+  .office-hooks { right: calc(50% - 312 * var(--u)); }
+  .office-keeper { display: block; right: calc(50% - 318 * var(--u)); bottom: calc(26 * var(--u)); width: calc(96 * var(--u)); }
+}

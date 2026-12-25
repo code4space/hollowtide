@@ -1,0 +1,77 @@
+import type { ArenaMode, Tier } from '@hollowtide/contracts';
+import type { Fight, FoeSlot } from '../content/islands.js';
+import { IDEAS } from '../content/crews.js';
+import { SPECIES, speciesNamed, WILD_SPECIES, type Species } from '../content/species.js';
+import { TEMPERAMENT_IDS } from '../content/temperaments.js';
+import { pick, roll, type RngHolder } from './rng.js';
+import { unitSetup } from './setup.js';
+import { creatureStats, starPower } from './stats.js';
+import type { Grade, UnitSetup } from './types.js';
+
+interface Difficulty { grade: Grade; strongestCounts: number; levels: [number, number]; tierShift: number; strength: number; guard: number; skillRank: number; ideas: number; bulk: number }
+export const DIFFICULTY: Record<ArenaMode, Difficulty> = {
+  normal: { grade: 'trainer', strongestCounts: 0.5, levels: [-1, 1], tierShift: 0, strength: 0.9, guard: 3, skillRank: 1, ideas: 0.35, bulk: 1.04 },
+  highStakes: { grade: 'elite', strongestCounts: 1, levels: [0, 2], tierShift: 0.5, strength: 0.93, guard: 4, skillRank: 2, ideas: 0.7, bulk: 1.2 },
+};
+// From here on the hidden forms show up
+const SECRETS_FROM_TIER = 5;
+
+export interface Rival { level: number; tier: Tier; star?: number; skillRanks?: Record<string, number> }
+const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
+const BULK_PER_RANK = 0.08;
+export function buildEnemies(rng: RngHolder, mode: ArenaMode, team: Rival[]): UnitSetup[] {
+  const { strongestCounts, levels, tierShift, guard, ideas, ...base } = DIFFICULTY[mode];
+  const average = (key: 'level' | 'tier') => mean(team.map((unit) => unit[key]));
+  const strongest = Math.max(...team.map((unit) => unit.level));
+  // Newcomers must not make fights trivial
+  const teamLevel = Math.round(strongest * strongestCounts + average('level') * (1 - strongestCounts));
+  const teamTier = average('tier') + tierShift;
+  // Enemies train as you do
+  const trained = mean(team.flatMap(({ skillRanks = {} }) => Object.values(skillRanks))) || 1;
+  const strength = base.strength * starPower(mean(team.map(({ star = 1 }) => star)));
+  const skillRank = Math.max(base.skillRank, Math.floor(trained));
+  // Stronger skills would shorten every fight
+  const bulk = base.bulk * (1 + BULK_PER_RANK * (trained - 1));
+  const known = average('tier') >= SECRETS_FROM_TIER ? SPECIES : WILD_SPECIES;
+  const near = known.filter((species) => Math.abs(species.tier - teamTier) <= 1);
+  return trio(rng, near.length >= team.length ? near : known, team.length, ideas).map((species) => {
+    const level = Math.max(1, teamLevel + levels[0] + Math.floor(roll(rng) * (levels[1] - levels[0] + 1)));
+    return foe(rng, species, { level, strength, guard, skillRank, bulk });
+  });
+}
+
+// Some trios are built around an idea
+function trio(rng: RngHolder, pool: Species[], size: number, ideas: number): Species[] {
+  const chosen: Species[] = [];
+  const idea = roll(rng) < ideas ? pick(rng, IDEAS) : [];
+  while (chosen.length < size) {
+    const free = pool.filter((species) => !chosen.includes(species));
+    const fits = free.filter(idea[chosen.length] ?? (() => true));
+    chosen.push(pick(rng, fits.length ? fits : free));
+  }
+  return chosen;
+}
+
+interface Power { level: number; strength: number; guard: number; skillRank: number; bulk?: number }
+function foe(rng: RngHolder, species: Species, { level, strength, guard, skillRank, bulk = 1 }: Power): UnitSetup {
+  const stats = creatureStats(species, level, 1, pick(rng, TEMPERAMENT_IDS));
+  const scale = (value: number) => Math.round(value * strength);
+  return unitSetup(species, level, { hp: scale(stats.hp * bulk), atk: scale(stats.atk), def: scale(stats.def), spd: stats.spd }, skillRank, { maxGuard: guard });
+}
+
+export const poolFor = ({ elements, tiers: [low, high] }: Extract<FoeSlot, { elements: unknown }>) =>
+  WILD_SPECIES.filter((species) => species.tier >= low && species.tier <= high && species.elements.some((element) => elements.includes(element)));
+
+// Newcomers arrive before their team does
+const SMALL_TEAM_EASE: Record<number, { strength: number; bulk: number }> = { 1: { strength: 0.85, bulk: 0.6 }, 2: { strength: 0.9, bulk: 0.8 } };
+
+// Wild creatures never outnumber the team
+export function buildFight(rng: RngHolder, { foes, boss, ...power }: Fight, teamSize: number): UnitSetup[] {
+  const wild = power.grade === 'wild';
+  const slots = wild ? foes.slice(0, teamSize) : foes;
+  const ease = (wild && SMALL_TEAM_EASE[teamSize]) || { strength: 1, bulk: 1 };
+  const strength = power.strength * ease.strength;
+  const chosen: Species[] = [];
+  for (const slot of slots) chosen.push('species' in slot ? speciesNamed(slot.species) : pick(rng, poolFor(slot).filter((species) => !chosen.includes(species))));
+  return chosen.map((species, i) => foe(rng, species, { ...power, strength, bulk: ease.bulk, ...(boss && i === 0 ? { bulk: boss.bulk, guard: boss.guard } : {}) }));
+}

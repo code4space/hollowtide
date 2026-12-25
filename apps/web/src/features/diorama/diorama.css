@@ -1,0 +1,24 @@
+.diorama {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-night);
+}
+.diorama-canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  image-rendering: pixelated;
+}
+.diorama-greet {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: min(58%, 380px);
+  height: min(66%, 400px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+}

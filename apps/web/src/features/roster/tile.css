@@ -1,0 +1,107 @@
+/* A framed portrait of 56 by 71 drawn pixels */
+.tile {
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(56 * var(--u));
+  height: calc(71 * var(--u));
+  padding: 0;
+  border: 0;
+  background: url('/ui/glint.png') 0 0 / 0 0;
+  color: var(--rarity-ink);
+  text-decoration: none;
+  line-height: 1;
+}
+.tile > * { position: absolute; }
+.tile-art {
+  --nook: 0;
+  top: calc(8 * var(--u));
+  left: calc(4 * var(--u));
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  background: url('/evolve/nooks.png') calc(var(--nook) * -48 * var(--u)) 0 / auto 100%;
+  image-rendering: pixelated;
+}
+.tile-art[data-place='ember'] { --nook: 1; }
+.tile-art[data-place='bloom'] { --nook: 2; }
+.tile-art[data-place='gale'] { --nook: 3; }
+.tile-art[data-place='stone'] { --nook: 4; }
+.tile-art[data-place='spark'] { --nook: 5; }
+.tile-art[data-place='frost'] { --nook: 6; }
+.tile-art[data-place='venom'] { --nook: 7; }
+.tile-art[data-place='gloom'] { --nook: 8; }
+.tile-art[data-place='lumen'] { --nook: 9; }
+
+.tile-frame {
+  --lit: 0;
+  inset: 0;
+  background: url('/evolve/frames.png') 0 calc(var(--lit) * 100%) / 800% 200%;
+  image-rendering: pixelated;
+}
+.tile[data-tier='2'] .tile-frame { background-position-x: calc(1 * 100% / 7); }
+.tile[data-tier='3'] .tile-frame { background-position-x: calc(2 * 100% / 7); }
+.tile[data-tier='4'] .tile-frame { background-position-x: calc(3 * 100% / 7); }
+.tile[data-tier='5'] .tile-frame { background-position-x: calc(4 * 100% / 7); }
+.tile[data-tier='6'] .tile-frame { background-position-x: calc(5 * 100% / 7); }
+.tile[data-tier='7'] .tile-frame { background-position-x: calc(6 * 100% / 7); }
+.tile[data-tier='8'] .tile-frame { background-position-x: 100%; }
+.tile:is(a, button):is(:hover, :focus-visible, [aria-pressed='true']) .tile-frame { --lit: 1; }
+
+.tile-stars {
+  top: calc(2 * var(--u));
+  left: calc(8 * var(--u));
+  width: calc(var(--stars) * 8 * var(--u));
+  height: calc(5 * var(--u));
+  background: url('/evolve/stars.png') 0 0 / calc(40 * var(--u)) 100%;
+  image-rendering: pixelated;
+}
+.tile-level,
+.tile-kinds {
+  bottom: calc(15 * var(--u));
+  display: flex;
+  align-items: center;
+  height: calc(10 * var(--u));
+  background: var(--c-ink);
+}
+.tile-level {
+  left: calc(4 * var(--u));
+  gap: 3px;
+  padding: 0 calc(2 * var(--u)) 0 calc(1.5 * var(--u));
+  color: #ffe9a8;
+  font: 400 var(--pixel-xs) / 1 var(--font-pixel);
+}
+.tile-level small { color: var(--c-night-muted); font-size: 0.8125rem; }
+.tile-kinds { right: calc(4 * var(--u)); gap: 2px; padding: 0 var(--u); }
+.tile-name {
+  right: calc(5 * var(--u));
+  bottom: calc(3 * var(--u));
+  left: calc(5 * var(--u));
+  height: calc(11 * var(--u));
+  overflow: hidden;
+  font: 400 var(--pixel-xs) / calc(11 * var(--u)) var(--font-pixel);
+  text-align: center;
+  white-space: nowrap;
+}
+@media (min-width: 768px) { .tile-name { font-size: var(--pixel-md); } .tile-level { font-size: var(--pixel-sm); } }
+.tile > .evo-mark { top: calc(1 * var(--u)); right: calc(-4 * var(--u)); }
+
+.tile:is(a, button) { cursor: pointer; transition: transform var(--motion-fast) steps(3); }
+.tile:is(a, button):is(:hover, :focus-visible):not(:disabled) { z-index: 1; transform: translateY(calc(-2 * var(--u))); }
+.tile:is(a, button):active:not(:disabled) { transform: translateY(var(--u)); }
+.tile:disabled { cursor: not-allowed; }
+.tile:disabled > * { opacity: 0.45; }
+
+/* Chosen for the team: a brass pin and a bright line */
+.tile[aria-pressed='true'] { box-shadow: 0 0 0 var(--u) #fff6cf, 0 0 0 calc(2 * var(--u)) var(--c-ink); }
+.tile[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: calc(-5 * var(--u));
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 24px;
+  background: url('/icons/ui/check.png') 50% / 24px no-repeat, var(--c-leaf);
+  box-shadow: 0 0 0 var(--u) var(--c-ink);
+  image-rendering: pixelated;
+}

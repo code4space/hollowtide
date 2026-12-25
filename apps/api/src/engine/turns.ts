@@ -1,0 +1,157 @@
+import { ageConditions, cure, endConditions, endPromises, tickAmount } from './ailments.js';
+import { bossRound, poisonTicked, slowestFirst } from './bosses.js';
+import { averageDamage } from './damage.js';
+import { chooseIntent } from './ai.js';
+import { setOrder } from './order.js';
+import { chance } from './rng.js';
+import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, mates, pressureOf, stampOf, standing, unitOf } from './rules.js';
+import { settle } from './aftermath.js';
+import { bearer, rulesOf, traitWorks } from './traits.js';
+import type { Scene, Side, Unit } from './types.js';
+import { addBarrier, heal, loseHealth, stand } from './vitals.js';
+import { ageWeather } from './weather.js';
+
+export const ROUND_LIMIT = 30;
+const SELF_RECOVER = 0.05;
+// What teammates get from a stove
+const WARMTH = 0.5;
+
+function timeIsUp({ state, events }: Scene) {
+  const share = (side: Side) => alive(state, side).reduce((sum, u) => sum + u.hp / u.maxHp, 0);
+  // Outlasting a Warden is not beating it
+  const wardenHolds = state.boss ? standing(state, state.boss.lead) : false;
+  state.winner = !wardenHolds && share(0) >= share(1) ? 0 : 1;
+  events.push({ t: 'end', winner: state.winner });
+}
+// What starts here counts the first turn
+const BEFORE_TURNS = -1;
+export function startRound(scene: Scene): boolean {
+  const { state, events } = scene;
+  if (state.round >= (state.roundLimit ?? ROUND_LIMIT)) { timeIsUp(scene); return false; }
+  state.round += 1;
+  state.turn = BEFORE_TURNS;
+  events.push({ t: 'round', round: state.round });
+  const pressure = pressureOf(state);
+  if (pressure) events.push({ t: 'pressure', percent: Math.round(pressure * 100) });
+  ageWeather(scene);
+  bossRound(scene);
+  settle(scene);
+  state.turn = 0;
+  if (state.winner !== null) return false;
+  setOrder(state, slowestFirst(scene));
+  for (const unit of state.units) {
+    if (unit.sleepWard > 0) unit.sleepWard -= 1;
+    const grade = state.ai[unit.side];
+    const willAct = unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep';
+    unit.intent = grade && willAct ? chooseIntent(state, unit, grade) : null;
+  }
+  return true;
+}
+
+function recover(scene: Scene, unit: Unit) {
+  const { state } = scene;
+  const regrowth = conditionOf(unit, 'regen');
+  if (unit.role === 'Support' && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * SELF_RECOVER);
+  if (regrowth && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * regrowth.amount, unitOf(state, regrowth.by) ?? unit);
+  const { springs } = rulesOf(unit);
+  if (!springs || !alive(state, unit.side).some((mate) => mate.hp < mate.maxHp)) return;
+  traitWorks(scene, unit);
+  for (const mate of alive(state, unit.side)) if (mate.hp < mate.maxHp) heal(scene, mate, mate.maxHp * springs, unit);
+}
+function wither(scene: Scene, unit: Unit) {
+  const seeds = conditionOf(unit, 'seeded');
+  if (!seeds) return;
+  const planter = unitOf(scene.state, seeds.by);
+  const lost = Math.min(unit.hp, Math.max(1, Math.round(barOf(scene.state, unit) * seeds.amount)));
+  loseHealth(scene, unit, lost, { source: 'seed', by: planter, piercing: true });
+  const heirs = foesOf(scene.state, unit);
+  if (heirs.length) heal(scene, heirs.reduce((low, u) => (u.hp / u.maxHp < low.hp / low.maxHp ? u : low)), lost, planter);
+}
+// Poison on foes does somebody good
+function cheer(scene: Scene, unit: Unit) {
+  const doctor = bearer(scene.state, foeOf(unit.side), 'feedsOnPoison');
+  const hurt = foesOf(scene.state, unit).filter(({ hp, maxHp }) => hp < maxHp);
+  if (!doctor || !hurt.length) return;
+  const weakest = hurt.reduce((low, mate) => (mate.hp / mate.maxHp < low.hp / low.maxHp ? mate : low));
+  traitWorks(scene, doctor);
+  heal(scene, weakest, weakest.maxHp * rulesOf(doctor).feedsOnPoison!, doctor);
+}
+function burn(scene: Scene, unit: Unit) {
+  const { state, events } = scene;
+  const { kind, by } = unit.status!;
+  const amount = Math.max(1, Math.round(tickAmount(state, unit, kind)));
+  const endures = unit.anchored && unit.hp <= amount;
+  unit.hp = endures ? 1 : Math.max(0, unit.hp - amount);
+  if (by) unit.hurtBy = by;
+  events.push({ t: 'tick', unit: unit.id, amount, hp: unit.hp, kind, ...(by && { by }) });
+  if (endures) events.push({ t: 'effect', unit: unit.id, name: 'endured' });
+  if (kind === 'poison') { cheer(scene, unit); return poisonTicked(scene, unit, amount); }
+  for (const side of [0, 1] as Side[]) {
+    const stove = bearer(state, side, 'feedsOnBurns');
+    if (!stove || !alive(state, side).some(({ hp, maxHp }) => hp < maxHp)) continue;
+    traitWorks(scene, stove);
+    for (const mate of alive(state, side)) if (mate.hp < mate.maxHp) heal(scene, mate, mate.maxHp * rulesOf(stove).feedsOnBurns! * (mate === stove ? 1 : WARMTH), stove);
+  }
+}
+
+export function beginTurn(scene: Scene, unit: Unit): boolean {
+  const { state, events } = scene;
+  events.push({ t: 'turn', unit: unit.id });
+  Object.assign(unit, { taunting: false, fogged: false, hidden: false, covering: null });
+  endPromises(scene, unit);
+  if (unit.barrierRound < state.round) unit.barrier = 0;
+  for (const skill of unit.skills) if (skill.cooldown > 0) skill.cooldown -= 1;
+  if (unit.brew && --unit.brew.turns <= 0) {
+    unit.atk -= unit.brew.amount;
+    unit.def += unit.brew.amount;
+    unit.brew = null;
+  }
+  recover(scene, unit);
+  wither(scene, unit);
+
+  let blocked: 'broken' | 'sleep' | 'shock' | null = null;
+  if (unit.broken && unit.hp > 0) {
+    blocked = 'broken';
+    unit.guard = unit.maxGuard;
+    stand(scene, unit);
+  }
+  if (unit.status && unit.hp > 0) {
+    const { kind } = unit.status;
+    if (kind === 'burn' || kind === 'poison') burn(scene, unit);
+    if (kind === 'sleep') blocked ??= 'sleep';
+    if (kind === 'shock' && chance(state, 0.25)) blocked ??= 'shock';
+    if (--unit.status.turns <= 0) cure(scene, unit);
+  }
+  unit.anchored = false;
+  if (unit.hp > 0 && blocked) events.push({ t: 'skip', unit: unit.id, reason: blocked });
+  return !blocked;
+}
+
+// A fuse goes off as its bearer's turn ends
+function fuses(scene: Scene, unit: Unit) {
+  const fuse = conditionOf(unit, 'fuse');
+  if (!fuse || fuse.turns > 1 || fuse.since === stampOf(scene.state)) return;
+  const planter = unitOf(scene.state, fuse.by);
+  endConditions(scene, unit, (condition) => condition === fuse);
+  if (planter) loseHealth(scene, unit, averageDamage(scene.state, planter, unit, { element: elementOf(planter), power: fuse.amount, borrowed: true }), { source: 'fuse', by: planter });
+}
+export function endTurn(scene: Scene, unit: Unit) {
+  const { state } = scene;
+  if (unit.hp > 0) { fuses(scene, unit); ageConditions(scene, unit); }
+  unit.luredTo = null;
+  unit.actedAt = stampOf(state);
+  state.turn += 1;
+  state.turnStarted = false;
+  settle(scene);
+}
+export function openWith(scene: Scene) {
+  for (const unit of scene.state.units) {
+    const { opensWith, steadfast, swift } = rulesOf(unit);
+    // Extra Guard and speed are plain to see
+    if (steadfast || swift) traitWorks(scene, unit);
+    if (!opensWith) continue;
+    const weakest = mates(scene.state, unit).reduce<Unit | null>((low, mate) => (!low || mate.maxHp < low.maxHp ? mate : low), null);
+    traitWorks(scene, unit);
+    for (const each of [unit, ...(weakest ? [weakest] : [])]) addBarrier(scene, each, opensWith, unit);
+  }
+}

@@ -1,0 +1,32 @@
+.screen-body { animation: page-in var(--motion-med) var(--ease-out) backwards; }
+@keyframes page-in { from { opacity: 0; } }
+
+/* Light text straight on a scene */
+.outlined {
+  color: var(--c-white);
+  text-shadow:
+    -2px 0 0 var(--c-ink), 2px 0 0 var(--c-ink), 0 -2px 0 var(--c-ink), 0 2px 0 var(--c-ink),
+    -2px -2px 0 var(--c-ink), 2px 2px 0 var(--c-ink), -2px 2px 0 var(--c-ink), 2px -2px 0 var(--c-ink),
+    0 4px 0 rgb(15 12 34 / 0.6);
+}
+
+.adrift {
+  align-self: center;
+  width: min(420px, 100%);
+  margin-block: auto;
+  align-items: center;
+  text-align: center;
+}
+
+
+.loading-waves {
+  width: 160px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--c-tide-light) 0 16px, transparent 16px 32px);
+  animation: drift 1.6s steps(8) infinite;
+}
+@keyframes drift { to { background-position-x: 32px; } }
+
+/* Tide links vanish on night pills */
+.pill a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-brass); }
+.pill:has(a) { flex-wrap: wrap; justify-content: center; }

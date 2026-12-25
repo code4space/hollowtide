@@ -1,0 +1,109 @@
+import type { GoalTopic } from '@hollowtide/contracts';
+import type { Amounts } from '../../economy/ledger.js';
+import type { Goal, Measure } from '../goals.js';
+import type { TitleId } from '../titles.js';
+
+const PURSES: Record<GoalTopic, [Amounts, Amounts, Amounts, Amounts]> = {
+  combat: [
+    { shell: 3, dust: 20 }, { draw: 2, pearl: 2, dust: 40, shard: 5 }, { draw: 4, pearl: 3, dust: 80, shard: 10 }, { draw: 6, pearl: 5, dust: 140, shard: 20 },
+  ],
+  explore: [
+    { reed: 5, dust: 20 }, { draw: 3, shell: 4, dust: 40 }, { draw: 5, pearl: 3, dust: 70, shard: 10 }, { draw: 7, pearl: 5, dust: 120, shard: 20 },
+  ],
+  collect: [
+    { reed: 4, shell: 3, dust: 25 }, { shell: 5, pearl: 2, dust: 40, shard: 10 }, { shell: 6, pearl: 4, dust: 80, shard: 20 }, { pearl: 8, dust: 150, shard: 45 },
+  ],
+  tower: [
+    { shell: 3, dust: 20 }, { draw: 3, pearl: 2, dust: 40 }, { draw: 4, pearl: 4, dust: 80, shard: 10 }, { draw: 6, pearl: 5, dust: 130, shard: 25 },
+  ],
+};
+
+interface Ladder {
+  id: string; topic: GoalTopic; title: string; text: (target: string) => string; measure: Measure; targets: number[]; titleReward?: TitleId; lastExtra?: Amounts;
+}
+const LADDER_LIST: Ladder[] = [
+  {
+    id: 'wins', topic: 'combat', title: 'Still Standing', measure: 'battlesWon', targets: [10, 50, 200, 500],
+    text: (n) => `Win ${n} battles. Sitting down between them is allowed.`, titleReward: 'mostly-undefeated', lastExtra: { moon: 1 },
+  },
+  {
+    id: 'guards', topic: 'combat', title: 'Knock, Knock', measure: 'guardsBroken', targets: [10, 75, 300],
+    text: (n) => `Break ${n} guards.`, titleReward: 'professional-knocker',
+  },
+  {
+    id: 'finishers', topic: 'combat', title: 'One Last Thing', measure: 'finishers', targets: [5, 40, 150],
+    text: (n) => `Use ${n} finishers.`, titleReward: 'dramatic-exit',
+  },
+  {
+    id: 'clean', topic: 'combat', title: 'Count Them Back In', measure: 'cleanWins', targets: [5, 40, 150],
+    text: (n) => `Win ${n} battles with nobody fainting.`, titleReward: 'nobody-left-behind',
+  },
+  {
+    id: 'stakes', topic: 'combat', title: 'A Terrible Idea', measure: 'highStakesWon', targets: [2, 10, 30],
+    text: (n) => `Win ${n} High Stakes battles. You can always say no.`, titleReward: 'should-know-better',
+  },
+  {
+    id: 'soup', topic: 'combat', title: 'Eat Something', measure: 'healed', targets: [1000, 10_000, 60_000],
+    text: (n) => `Restore ${n} HP to your team in battle.`, titleReward: 'soup-and-blankets',
+  },
+  {
+    id: 'places', topic: 'explore', title: 'Sand in Both Boots', measure: 'placesCleared', targets: [10, 60, 250],
+    text: (n) => `Clear ${n} places on the islands. Old ground counts.`, titleReward: 'ferry-regular',
+  },
+  {
+    id: 'secrets', topic: 'explore', title: 'Not on the Map', measure: ({ secrets }) => secrets, targets: [1, 3, 5],
+    text: (n) => `Hidden places to reach, over all the islands: ${n}.`, titleReward: 'nosy-by-nature', lastExtra: { moon: 1 },
+  },
+  {
+    id: 'rivals', topic: 'explore', title: 'Same Time Tomorrow', measure: 'rivalsBeaten', targets: [2, 8, 25],
+    text: (n) => `Beat Juno ${n} times. She is counting too, and gets a different number.`, titleReward: 'junos-headache',
+  },
+  {
+    id: 'reactions', topic: 'combat', title: 'One Thing Leads to Another', measure: 'reactions', targets: [10, 80, 300],
+    text: (n) => `Set off ${n} reactions. Stand back a little.`,
+  },
+  {
+    id: 'wardens', topic: 'explore', title: 'Back for Another Look', measure: 'wardensBeaten', targets: [2, 8, 25],
+    text: (n) => `Beat Wardens ${n} times. They have asked for the practice.`,
+  },
+  {
+    id: 'kin', topic: 'collect', title: 'The Almanac Grows', measure: ({ kin }) => kin.length, targets: [5, 15, 30, 60],
+    text: (n) => `Befriend ${n} kinds of driftkin.`, titleReward: 'knows-every-name', lastExtra: { moon: 2 },
+  },
+  {
+    id: 'stars', topic: 'collect', title: 'Worth the Wait', measure: 'starsGained', targets: [3, 15, 60],
+    text: (n) => `Gain ${n} stars, from old friends or from shards.`, lastExtra: { moon: 1 },
+  },
+  {
+    id: 'evolve', topic: 'collect', title: 'They Grow So Fast', measure: 'evolved', targets: [2, 8, 20],
+    text: (n) => `Evolve driftkin ${n} times.`, titleReward: 'remembers-them-small',
+  },
+  {
+    id: 'trusted', topic: 'collect', title: 'Known by Heart', measure: ({ kin, familiarity }) => kin.filter((species) => familiarity(species) >= 3).length, targets: [3, 12, 30],
+    text: (n) => `Become Trusted with ${n} kinds of driftkin. The Almanac keeps count.`,
+  },
+  {
+    id: 'skills', topic: 'collect', title: 'The Same Thing, Better', measure: 'skillsRaised', targets: [5, 30, 100],
+    text: (n) => `Raise skills ${n} times.`,
+  },
+  {
+    id: 'climb', topic: 'tower', title: 'How High Is That?', measure: ({ towerBest }) => towerBest, targets: [5, 15, 25, 40],
+    text: (n) => `Beat floor ${n} of the Tower.`, titleReward: 'allergic-to-stairs',
+  },
+  {
+    id: 'floors', topic: 'tower', title: 'Stairs Again', measure: 'towerFloors', targets: [10, 75, 300],
+    text: (n) => `Beat ${n} Tower floors in all. Moth has bought more chalk.`,
+  },
+];
+
+const stepId = (ladder: string, at: number) => `ladder-${ladder}-${at}`;
+const stepsOf = ({ id, topic, title, text, measure, targets, titleReward, lastExtra }: Ladder): Goal[] => targets.map((target, i) => {
+  const [at, of] = [i + 1, targets.length];
+  const last = at === of;
+  return {
+    id: stepId(id, at), kind: 'achievement', topic, title, text: text(target.toLocaleString('en-US')), target, measure, step: { at, of },
+    reward: { ...PURSES[topic][i], ...(last ? lastExtra : {}) },
+    needs: i ? stepId(id, i) : undefined, titleReward: last ? titleReward : undefined,
+  };
+});
+export const LADDERS: Goal[] = LADDER_LIST.flatMap(stepsOf);

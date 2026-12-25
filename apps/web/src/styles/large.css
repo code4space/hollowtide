@@ -1,0 +1,22 @@
+/* A very large screen draws everything one step larger. Home sets its own size */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .screen:not([data-testid='screen-hub']) {
+    --u: 4px;
+    --btn-h: 56px;
+    --page-width: 1440px;
+    --text-xs: 0.9375rem;
+    --text-sm: 1.0625rem;
+    --text-md: 1.1875rem;
+    --text-lg: 1.5rem;
+    --pixel-xs: 1.125rem;
+    --pixel-sm: 1.375rem;
+    --pixel-md: 1.75rem;
+    --pixel-lg: 2.25rem;
+    --pixel-xl: 3.75rem;
+    --space-3: 14px;
+    --space-4: 20px;
+    --space-5: 30px;
+    --space-6: 40px;
+    font-size: var(--text-md);
+  }
+}

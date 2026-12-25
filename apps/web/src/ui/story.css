@@ -1,0 +1,17 @@
+.story { display: flex; flex-direction: column; gap: var(--space-3); text-align: left; }
+.story .told { max-width: 62ch; font-style: italic; }
+.story .spoken {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-white);
+  color: var(--c-ink);
+  box-shadow: 0 0 0 2px var(--c-paper-line);
+}
+.story .spoken img { width: 64px; height: 64px; align-self: end; margin-bottom: calc(-1 * var(--space-2)); image-rendering: pixelated; object-fit: contain; }
+.story strong { display: block; color: var(--c-tide); font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; }
+@media (min-width: 768px) {
+  .story .spoken img { width: 96px; height: 96px; }
+}

@@ -1,0 +1,9 @@
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--space-5) var(--space-4); align-items: start; }
+.example { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.example-stand { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.example-stand > :is(.panel, .bar, .segments, .lever, .slider, .field, .gallery-tabs, .stack) { flex: 1 1 100%; }
+.example code, .stack code { color: var(--c-muted); font: 400 var(--text-xs) / 1.4 monospace; overflow-wrap: anywhere; }
+.gallery-slot { min-width: 72px; min-height: 72px; }
+.gallery-tier { display: grid; place-items: center; width: 40px; height: 40px; }
+.gallery-badge { position: relative; width: 24px; height: 24px; background: var(--c-paper-shade); }
+.gallery-tabs { min-width: 0; }

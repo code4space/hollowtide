@@ -1,0 +1,50 @@
+/* Buttons over the drawn driftkin, moved by the stage */
+.kin { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.kin-body { position: absolute; bottom: 0; left: 0; border: 0; background: transparent; transform: translateX(-50%); cursor: pointer; }
+.kin-body:focus-visible { outline-offset: -4px; }
+.kin-tag {
+  position: absolute;
+  bottom: 0;
+  left: var(--nudge, 0);
+  width: max-content;
+  min-width: 150px;
+  max-width: 200px;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  text-align: center;
+  transform: translate(-50%, calc(100% - var(--rise, 0px)));
+  visibility: hidden;
+}
+.kin:is(:hover, :focus-within, [data-chosen='true']) { z-index: 999 !important; }
+.kin:is(:hover, :focus-within, [data-chosen='true']) .kin-tag { visibility: visible; }
+.kin-name strong { font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; }
+.kin-name { line-height: 1.2; }
+.kin-doing { color: var(--c-night-text); font-size: var(--text-xs); font-weight: 600; line-height: 1.35; }
+.kin-tag a { position: relative; display: inline-block; min-height: 28px; padding: 2px var(--space-4); font-family: var(--font-pixel); font-size: var(--pixel-sm); }
+.kin-tag a::before { content: ''; position: absolute; inset: -8px 0; }
+
+.spare-spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3) 2px;
+  color: #fff6dd;
+  background: rgb(23 20 46 / 0.86);
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translate(-50%, -150%);
+}
+.spare-spot:is(:hover, :focus-visible) { background: var(--c-tide); }
+.crew-lost { position: absolute; left: 50%; bottom: 40%; transform: translateX(-50%); }
+
+/* Without the scene they still stand there */
+.quay-crew[data-still] ul { position: absolute; inset: auto 0 44%; display: flex; justify-content: center; gap: 24px; }
+.quay-crew[data-still] .kin { position: relative; width: 136px; height: 156px; }
+.quay-crew[data-still] .kin-body { left: 50%; }
+.quay-crew[data-still] .spare-spot { position: relative; top: 40%; transform: none; }
+/* Room for the focus brackets */
+.kin:has(:focus-visible) .kin-tag { bottom: calc(-6 * var(--u)); }
+/* Down on the sand of the old picture */
+@media (orientation: landscape) { .quay-crew[data-still] ul { bottom: 20%; } }

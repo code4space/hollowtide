@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2024", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "strict": true, "noUncheckedIndexedAccess": true, "noUnusedLocals": true, "noUnusedParameters": true,
+    "esModuleInterop": true, "skipLibCheck": true, "resolveJsonModule": true, "types": ["node"], "noEmit": true, "incremental": true, "tsBuildInfoFile": "node_modules/.cache/types.tsbuildinfo"
+  },
+  "include": ["src", "scripts", "test", "*.config.ts"]
+}

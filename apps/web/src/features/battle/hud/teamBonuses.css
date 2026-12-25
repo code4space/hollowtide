@@ -1,0 +1,3 @@
+.team-bonus, .team-bonus > span { display: block; }
+.team-bonus + .team-bonus { margin-top: 6px; }
+.team-bonus > span::first-letter { text-transform: uppercase; }

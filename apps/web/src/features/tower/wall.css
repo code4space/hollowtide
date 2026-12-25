@@ -1,0 +1,51 @@
+/* Names cut into a piece of the Spire */
+.wall {
+  --cut: #2b2549;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: calc(10 * var(--u)) calc(11 * var(--u)) calc(12 * var(--u));
+  color: var(--cut);
+  image-rendering: pixelated;
+  border-image: url('/spire/tablet.png') 12 12 15 fill / calc(12 * var(--u)) calc(12 * var(--u)) calc(15 * var(--u)) round;
+}
+.wall::before { content: ''; position: absolute; top: calc(-6 * var(--u)); left: calc(-2 * var(--u)); width: calc(58 * var(--u)); height: calc(24 * var(--u)); background: url('/spire/creeper.png') 0 0 / 100% 100%; pointer-events: none; }
+.wall-moth { position: absolute; right: calc(12 * var(--u)); bottom: calc(100% - 2 * var(--u)); width: calc(20 * var(--u)); image-rendering: pixelated; }
+.wall h2, .wall-marks .num, .wall-names { text-shadow: 0 var(--u) 0 #f4ece2; }
+.wall h2 { padding-top: calc(4 * var(--u)); font-size: var(--pixel-md); }
+.wall-marks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); font-size: var(--text-sm); font-weight: 800; }
+.wall-marks .num { display: block; font-size: var(--pixel-xl); line-height: 0.9; }
+.wall-names { display: grid; font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.wall-names li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); min-height: calc(10 * var(--u)); padding-bottom: calc(2 * var(--u)); background: url('/spire/groove.png') 0 100% / calc(24 * var(--u)) calc(2 * var(--u)) repeat-x; }
+.wall-names li > :first-child { color: #55507a; }
+.wall-names strong { overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.wall-names li[data-you='true'] { color: #7a3f00; }
+.wall-note { font-size: var(--text-sm); font-weight: 700; }
+.wall-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); font-size: var(--text-sm); font-weight: 700; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* Room for a corner stone only */
+  .wall { gap: var(--space-1); padding: calc(8 * var(--u)) calc(11 * var(--u)) calc(10 * var(--u)); }
+  .wall h2, .wall-names, .wall-note { display: none; }
+  .wall-marks p { display: flex; align-items: baseline; gap: var(--space-2); }
+}
+@media (min-width: 1200px) and (max-height: 1199px) {
+  .climb[data-climbing='true'] .wall-names li:nth-child(n + 6):not([data-you='true']) { display: none; }
+}
+@media (min-width: 1200px) and (max-height: 959px) {
+  .climb[data-climbing='true'] .wall-names li:nth-child(n + 4):not([data-you='true']) { display: none; }
+}
+
+.ranks { margin: calc(-1 * var(--space-4)); padding: var(--space-4); background: #c9c2d0; color: #2b2549; }
+.ranks > ol { max-height: 46dvh; overflow-y: auto; }
+.rank-row { display: grid; grid-template-columns: 40px 48px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2) calc(var(--space-1) + 2 * var(--u)); background: url('/spire/groove.png') 0 100% / calc(24 * var(--u)) calc(2 * var(--u)) repeat-x; image-rendering: pixelated; }
+.rank-row[data-you='true'] { background-color: #f3d58c; }
+.rank-row [data-unmet='true'] { padding: var(--space-1); object-fit: contain; }
+.rank { font-size: var(--pixel-md); text-align: center; }
+.rank-name, .rank-score { display: flex; flex-direction: column; font-size: var(--text-xs); }
+.rank-name strong { font: 400 var(--pixel-md) / 1 var(--font-pixel); overflow-wrap: anywhere; }
+.rank-score { align-items: flex-end; }
+.rank-score .num { font-size: var(--pixel-md); line-height: 1.1; }
+.rank-own { padding-top: var(--space-3); font-weight: 700; }
+.rank-free { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+.rank-free img { width: calc(20 * var(--u)); image-rendering: pixelated; }

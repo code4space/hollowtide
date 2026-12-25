@@ -1,0 +1,113 @@
+/* Story pages */
+.story-sketch { animation: story-dry 420ms steps(6) backwards; }
+.story-picture { height: calc(140 * var(--k)); background: center / calc(232 * var(--k)) calc(140 * var(--k)) no-repeat; image-rendering: pixelated; }
+.story-sketch figcaption { margin-top: calc(-2 * var(--k)); color: var(--c-brass-deep); font: 400 var(--pixel-md) / 1.2 var(--font-pixel); text-align: center; }
+@keyframes story-dry { from { opacity: 0; } }
+
+.story-course { margin-top: var(--space-3); }
+.story-course ol { display: flex; flex-wrap: wrap; justify-content: center; row-gap: var(--space-2); }
+.story-course li { position: relative; padding-inline: calc(2 * var(--k)); }
+.story-course li + li::before { content: ''; position: absolute; left: calc(-3 * var(--k)); top: calc(50% - var(--k)); width: calc(6 * var(--k)); height: calc(2 * var(--k)); background: repeating-linear-gradient(90deg, var(--c-coral) 0 calc(2 * var(--k)), transparent 0 calc(4 * var(--k))); }
+.story-print { display: none; }
+@media (min-width: 1000px) and (max-width: 1699px) and (min-height: 860px) {
+  .log-page[data-side='left']:has(.story-print) { display: flex; flex-direction: column; }
+  .story-print { position: relative; display: flex; align-items: flex-end; gap: var(--space-4); margin-top: auto; padding-top: calc(5 * var(--k)); }
+  .story-print::before { content: ''; position: absolute; top: 0; left: calc(44 * var(--k)); width: calc(13 * var(--k)); height: calc(14 * var(--k)); background: url('/journal/button-brass.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+  .story-print > div { width: calc(96 * var(--k)); height: calc(58 * var(--k)); background-color: var(--c-sky); background-position: 50% calc(-9 * var(--k)); background-size: calc(96 * var(--k)); background-repeat: no-repeat; border: calc(3 * var(--k)) solid var(--c-white); outline: var(--k) solid var(--c-ink); image-rendering: pixelated; box-sizing: content-box; }
+  .story-print figcaption { padding-bottom: calc(4 * var(--k)); color: var(--c-muted); font: 400 var(--pixel-sm) / 1.2 var(--font-pixel); }
+}
+.story-mark { position: relative; width: 44px; height: 44px; border: 0; background: none; color: var(--c-brass-deep); font: 400 var(--pixel-sm) / 1 var(--font-pixel); cursor: pointer; }
+.story-mark span { display: grid; place-items: center; width: 34px; height: 34px; margin: auto; image-rendering: pixelated; background: var(--c-white); border-image: url('/ui/slot.png') 4 / calc(4 * var(--k)) / var(--k) stretch; }
+.story-mark[data-state='claimed'] span { background: #ecd6ae; }
+.story-mark[data-state='ready'] span { background: var(--c-brass); color: var(--c-ink); }
+.story-mark:hover span { background: var(--c-white); }
+.story-mark[aria-current] span { background: var(--c-coral); color: var(--c-white); border-image-source: url('/ui/slot-on.png'); }
+
+.log-page:is([data-side='right'], .stamp-slip)::after { content: ''; position: absolute; right: calc(14 * var(--u)); bottom: calc(14 * var(--u)); z-index: 0; width: calc(96 * var(--k)); height: calc(96 * var(--k)); background: url('/journal/rose.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+.story-entry, .stamp-detail { position: relative; z-index: 1; }
+.story-entry { display: flex; flex-direction: column; gap: var(--space-3); }
+.story-entry h2 { font-size: calc(var(--pixel-lg) * 1.25); line-height: 1.05; }
+.story-text { font-size: var(--text-lg); line-height: 1.5; }
+.story-text::first-letter { float: left; padding: 2px 5px 0 0; color: var(--c-coral); font: 400 3.1em / 0.72 var(--font-pixel); }
+.story-next,
+.story-done { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding-top: var(--space-3); background: repeating-linear-gradient(90deg, var(--c-paper-line) 0 calc(4 * var(--k)), transparent 0 calc(6 * var(--k))) 0 0 / 100% var(--k) no-repeat; }
+.story-next > .log-progress { align-self: stretch; }
+.story-done .log-logged { font-size: var(--pixel-lg); }
+
+/* A page of stamps in three grades */
+.stamp-topics { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-bottom: var(--space-2); }
+.stamp-topic { min-height: 44px; min-width: 44px; padding: 0 var(--space-2); border: 0; background: none; color: var(--c-muted); font: 400 var(--pixel-sm) / 1 var(--font-pixel); cursor: pointer; }
+.stamp-topic:hover { color: var(--c-ink); }
+.stamp-topic[aria-pressed='true'] { color: var(--c-coral); background: linear-gradient(var(--c-coral) 0 0) center calc(100% - 6px) / calc(100% - 16px) var(--u) no-repeat; }
+
+.stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(45 * var(--k)), 1fr)); gap: 6px 2px; }
+.stamp-place { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; height: 100%; padding: 4px 0; border: 0; background: none; color: var(--c-ink); cursor: pointer; }
+.stamp-name { font: 400 var(--pixel-xs) / 0.95 var(--font-pixel); text-align: center; }
+.stamp-place:hover .stamp-art { transform: translateY(calc(-2 * var(--k))); }
+.stamp-place[aria-pressed='true'] { background: var(--c-white); image-rendering: pixelated; border-image: url('/ui/slot-on.png') 4 / calc(4 * var(--k)) / var(--k) stretch; }
+.stamp-place[data-state='ready']::after {
+  content: '!';
+  position: absolute;
+  top: -4px;
+  right: calc(50% - 25 * var(--k));
+  min-width: 22px;
+  background: var(--c-coral);
+  color: var(--c-white);
+  font: 400 var(--pixel-xs) / 22px var(--font-pixel);
+  image-rendering: pixelated;
+  border-image: url('/ui/badge.png') 4 / 8px / 2px stretch;
+  animation: log-ready 0.8s steps(2, jump-none) infinite alternate;
+}
+
+.stamp-art {
+  --s: var(--k);
+  display: block;
+  width: calc(44 * var(--s));
+  height: calc(52 * var(--s));
+  background: url('/journal/stamps.png') calc(var(--column) * -44 * var(--s)) calc(var(--row) * -52 * var(--s)) / calc(var(--columns) * 44 * var(--s)) calc(208 * var(--s)) no-repeat;
+  image-rendering: pixelated;
+  transition: transform var(--motion-fast) steps(2);
+}
+.stamp-art[data-large='true'] { --s: calc(2 * var(--k)); }
+.stamp-art[data-fresh='true'] { animation: log-press 280ms steps(6) backwards; }
+
+.stamp-detail { display: flex; flex-direction: column; gap: var(--space-3); }
+.stamp-steps { display: flex; align-items: flex-end; justify-content: center; gap: calc(3 * var(--k)); min-height: calc(104 * var(--k)); }
+.stamp-words h2 { font-size: calc(var(--pixel-lg) * 1.1); line-height: 1.05; }
+.stamp-text { font-size: var(--text-lg); line-height: 1.4; }
+.stamp-terms { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.stamp-terms > .log-progress { align-self: stretch; }
+
+/* Phone: the chosen stamp waits below */
+@media (max-width: 767px) {
+  .story-picture { height: calc(112 * var(--k)); }
+  .story-course { overflow-x: auto; scrollbar-width: none; }
+  .story-course ol { flex-wrap: nowrap; width: max-content; min-width: 100%; }
+  .stamp-topics { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .stamp-topic { padding-inline: 4px; }
+}
+@media (max-width: 999px) {
+  .log-page.log-page::after { display: none; }
+  .log-page.stamp-slip {
+    position: sticky;
+    bottom: calc(var(--bar) + 2 * var(--u));
+    z-index: 2;
+    padding: calc(6 * var(--u)) calc(8 * var(--u));
+    border-image-source: url('/ui/paper.png');
+    border-image-slice: 8 8 10;
+    border-image-width: calc(8 * var(--u)) calc(8 * var(--u)) calc(10 * var(--u));
+    border-image-outset: 0;
+    background-color: var(--c-white);
+    background-clip: padding-box;
+  }
+  .stamp-detail { gap: var(--space-2); }
+  .stamp-steps { display: none; }
+  .stamp-words h2 { font-size: var(--pixel-md); }
+  .stamp-words .type-label { display: none; }
+  .stamp-text { font-size: var(--text-sm); }
+  .stamp-terms { flex-flow: row wrap; align-items: center; gap: var(--space-2); }
+  .stamp-terms > .log-progress { flex: 1 0 100%; }
+  .stamp-terms .rewards li { position: relative; padding-block: 0; }
+  .stamp-terms .rewards li > span:not(.num) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stamp-terms .log-claim { margin-left: auto; min-width: 0; }
+}

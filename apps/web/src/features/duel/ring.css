@@ -1,0 +1,58 @@
+/* Starts behind the top bar */
+.screen[data-testid='screen-duel'] { display: grid; grid-template: minmax(100dvh, auto) / minmax(0, 1fr); background: #0d0b22; }
+.screen[data-testid='screen-duel'] > * { grid-area: 1 / 1; }
+.screen[data-testid='screen-duel'] > .topbar { align-self: start; }
+.screen[data-testid='screen-duel'] > .screen-body { max-width: none; padding: 0; animation: none; }
+
+.ring-ground { position: relative; isolation: isolate; display: flex; flex-direction: column; flex: 1; padding-top: calc(var(--edge-y) + 12 * var(--dot)); }
+.ring-view { position: absolute; inset: 0 0 auto; z-index: -1; height: calc(var(--edge-y) + 21 * var(--dot)); overflow: hidden; }
+.ring-view > .backdrop { position: absolute; inset: 0; z-index: 0; }
+
+.red-corner { position: absolute; top: var(--team-y); left: var(--team-x); width: var(--team-w); height: var(--team-h); }
+.corner-press { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; padding: 0 calc(7 * var(--dot)) calc(3 * var(--dot)); border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.corner-place { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+.corner-place > span { margin-inline: 2px; padding: 1px 2px; overflow: hidden; background: #2b0f24; color: #ffe9c9; font: 400 var(--pixel-xs) / 1.2 var(--font-pixel); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.corner-place[data-empty='true']::before {
+  content: '+';
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: calc(14 * var(--dot));
+  background: #2b0f24;
+  outline: var(--dot) dashed #ffcf73;
+  color: #ffcf73;
+  font: 400 var(--pixel-lg) / 1 var(--font-pixel);
+}
+.corner-change { position: absolute; top: calc(100% + 1 * var(--dot)); left: 50%; display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3); background: #2a1513; color: #ffeec4; box-shadow: 0 0 0 var(--dot) #83503a, 0 0 0 calc(2 * var(--dot)) #17142e; font: 400 var(--pixel-sm) / 1.2 var(--font-pixel); white-space: nowrap; transform: translateX(-50%); }
+.corner-press:is(:hover, :focus-visible) .corner-change { background: #83503a; }
+.corner-press:active .corner-change { transform: translate(-50%, var(--dot)); }
+.corner-hint { position: absolute; bottom: calc(100% + 2 * var(--dot)); left: 50%; width: max-content; max-width: min(320px, 46vw); transform: translateX(-50%); }
+.corner-hint a { color: var(--c-brass); }
+
+/* Mouse extra, the plate has the button */
+.bell-press { position: absolute; top: var(--bell-y); left: var(--bell-x); width: var(--bell-w); height: var(--bell-h); padding: 0; border: 0; background: none; cursor: pointer; }
+.bell-press:disabled { cursor: default; }
+
+/* Old timbers under the ring */
+.quay { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-5); flex: 1; padding: 0 var(--space-3) calc(var(--space-6) + env(safe-area-inset-bottom)); }
+.ring-ground::before { content: ''; position: absolute; inset: calc(var(--edge-y) + 21 * var(--dot)) 0 0; z-index: -1; background: url('/ring/quay.png') 50% 0 / calc(96 * var(--dot)) auto; image-rendering: pixelated; }
+.ring-ground > .state-box { width: min(440px, calc(100% - 24px)); margin: calc(-52 * var(--dot)) auto var(--space-5); }
+.quay > .alert { grid-column: 1 / -1; }
+.quay-papers { display: grid; gap: var(--space-5); }
+@media (min-width: 640px) {
+  .quay { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); padding-inline: var(--space-5); }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .quay > .bell-plate { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .quay { grid-template-columns: minmax(0, 340px) minmax(0, 390px) minmax(0, 390px); justify-content: center; gap: var(--space-5) clamp(16px, 3vw, 64px); }
+}
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .quay { grid-template-columns: 460px 540px 460px; }
+}
+@media (max-width: 767px) {
+  .corner-change { padding: 2px var(--space-2); }
+}

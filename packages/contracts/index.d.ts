@@ -1,0 +1,360 @@
+// What the server and the browser say to each other. Types only.
+
+export type Element = 'tide' | 'ember' | 'bloom' | 'gale' | 'stone' | 'spark' | 'frost' | 'venom' | 'gloom' | 'lumen';
+export type Role = 'Tanker' | 'Combat' | 'Support';
+export type Tier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type Charm = 'reed' | 'shell' | 'pearl' | 'moon';
+// One for each island, spent on some evolutions
+export type Keepsake = 'bell' | 'wick' | 'glass' | 'feather' | 'drop';
+export type Resource = Charm | 'draw' | 'dust' | 'shard' | Keepsake;
+export type Balances = Record<Resource, number>;
+export type StatusKind = 'burn' | 'poison' | 'chill' | 'shock' | 'sleep';
+export type ConditionId =
+  | 'atkUp' | 'atkDown' | 'defUp' | 'defDown' | 'spdUp' | 'spdDown'
+  | 'regen' | 'thorns' | 'cinders' | 'static' | 'cloak' | 'toxin' | 'glare' | 'marked'
+  | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked';
+export type WeatherId = 'springTide' | 'kilnHeat' | 'thunderhead' | 'overgrowth' | 'longDusk';
+export type ReactionId = 'wildfire' | 'shatter' | 'conduct' | 'flashpoint' | 'rudeAwakening';
+export type ItemId = 'brew' | 'anchor' | 'fog' | 'secondWind' | 'balm' | 'ward';
+export type TemperamentId = 'even' | 'fierce' | 'stout' | 'fleet' | 'hale' | 'sly' | 'stern' | 'wild';
+export type ArenaMode = 'normal' | 'highStakes';
+export type SoloMode = ArenaMode | 'adventure' | 'tower';
+export type BattleMode = SoloMode | 'duel';
+export type SkillTarget = 'enemy' | 'ally' | 'self' | 'team' | 'foes';
+
+export interface ApiError { error: { code: string; message: string; fields?: Record<string, string> } }
+
+export interface Stats { hp: number; atk: number; def: number; spd: number }
+
+export interface SpeciesView {
+  // Sprite names the folder of its artwork
+  id: number; name: string; sprite: string; elements: Element[]; role: Role; tier: Tier; base: Stats;
+  weakTo: Element[]; resists: Element[];
+}
+
+export type SkillSlot = 'knack' | 'element' | 'signature';
+export interface SkillView {
+  id: string; name: string; description: string; rank: number; maxRank: number; slot: SkillSlot;
+  cooldown: number; target: SkillTarget; element: Element | null; signature: boolean; upgradeCost: number | null;
+  // Percent of its first strength that each rank adds
+  rankBonus: number;
+  // What the last form of the line adds, null when it already has it
+  grows: string | null;
+  // Null once the creature knows it
+  unlocksAt: number | null;
+}
+export interface PassiveView { name: string; description: string }
+export type EvolutionNeedKind = 'level' | 'dust' | 'keepsake' | 'memory' | 'kinds' | 'friend' | 'island' | 'secrets' | 'tower' | 'star' | 'rank';
+// Text is only a hint, and the numbers are 0, until the need is known
+export interface EvolutionNeedView {
+  kind: EvolutionNeedKind; text: string; known: boolean; met: boolean; progress: number; target: number;
+  // Set when evolving spends it
+  cost: Resource | null;
+}
+export interface EvolutionPathView {
+  speciesId: number;
+  // Null until the player has met this form or can evolve into it
+  species: SpeciesView | null;
+  whisper: string; needs: EvolutionNeedView[]; ready: boolean;
+  changes: { stats: Stats; role: Role; knack: PassiveView; element: PassiveView; signature: PassiveView; trait: PassiveView; passive: PassiveView } | null;
+}
+
+export interface CreatureView {
+  id: string; species: SpeciesView; level: number; exp: number; expToNext: number | null; levelCap: number;
+  star: number; maxStar: number; starUpCost: number | null;
+  temperament: { id: TemperamentId; name: string; up: keyof Stats | null; down: keyof Stats | null };
+  stats: Stats; power: number; skills: SkillView[]; passive: PassiveView; trait: PassiveView;
+  evolutions: EvolutionPathView[]; wins: number;
+}
+// Before and after, for the evolution scene
+export interface EvolveResult { creature: CreatureView; from: { species: SpeciesView; stats: Stats; power: number }; balances: Balances }
+
+export interface PlayerView {
+  id: string; username: string; trainerLevel: number; trainerExp: number; trainerExpToNext: number;
+  balances: Balances; creatureCount: number; needsStarter: boolean; loadout: string[];
+  record: { wins: number; losses: number };
+  title: string | null; goalsReady: number; towerBest: number; storyFinished: boolean;
+}
+
+export interface AuthResponse { accessToken: string; player: PlayerView }
+export interface Credentials { username: string; password: string }
+
+export interface StarterResponse { options: SpeciesView[] }
+export interface ChooseStarterBody { speciesId: number }
+
+// Every chance is a percent, 0 to 100
+export interface EncounterView { id: string; species: SpeciesView; failedThrows: number; chances: Record<Charm, number> }
+export interface GachaState {
+  encounter: EncounterView | null; balances: Balances;
+  pity: { drawsSinceRare: number; guaranteedAt: number; rareTier: Tier };
+}
+export interface DrawBody { currentEncounterId: string | null }
+export interface ThrowBody { encounterId: string; charm: Charm }
+export interface ThrowResult {
+  caught: boolean; chance: number; creature: CreatureView | null;
+  duplicate: { starGained: boolean; shards: number } | null; state: GachaState;
+}
+export interface OddsResponse {
+  encounter: { tier: Tier; chance: number; speciesCount: number }[];
+  catch: { tier: Tier; chances: Record<Charm, number> }[];
+  pity: { guaranteedAt: number; rareTier: Tier; bonusPerFailedThrow: number };
+}
+
+export type RosterSort = 'newest' | 'power' | 'level' | 'tier' | 'name';
+export interface RosterPage { creatures: CreatureView[]; total: number; page: number; pageCount: number }
+export interface EvolveBody { targetSpeciesId: number }
+export interface UpgradeSkillBody { skillId: string }
+export interface LoadoutBody { creatureIds: string[] }
+
+export type BattleAction =
+  | { type: 'attack'; target: string }
+  | { type: 'defend' }
+  | { type: 'skill'; skillId: string; target: string }
+  | { type: 'item'; itemId: ItemId }
+  | { type: 'finisher'; target: string };
+
+export interface UnitView {
+  id: string; side: 0 | 1; boss: boolean; name: string; level: number; elements: Element[]; role: Role; tier: Tier;
+  sprite: string; hp: number; maxHp: number; barrier: number; guard: number; maxGuard: number;
+  broken: boolean; stats: Omit<Stats, 'hp'>; weakTo: Element[]; resists: Element[];
+  status: { kind: StatusKind; turns: number } | null;
+  conditions: { id: ConditionId; name: string; description: string; turns: number; good: boolean }[];
+  effects: {
+    taunting: boolean; anchored: boolean; fogged: boolean; brew: number; extraTurn: boolean; hidden: boolean;
+    // Id of the teammate who takes its hits
+    coveredBy: string | null;
+    // What is stored for its next hit
+    nextHit: string | null;
+  };
+  trait: PassiveView | null; passive: PassiveView;
+  skills: { id: string; name: string; description: string; target: SkillTarget; element: Element | null; slot: SkillSlot; signature: boolean; cooldown: number; cooldownLeft: number }[];
+  items: { id: ItemId; name: string; description: string }[];
+  // Hidden for the units of another player
+  finisher: { name: string; description: string } | null;
+  intent: { label: string; targetId: string | null; danger: 'low' | 'medium' | 'high' } | null;
+}
+
+export type DamageSource = 'hit' | 'thorns' | 'boss' | 'splash' | 'reaction' | 'fuse' | 'seed' | 'recoil' | 'counter' | 'link' | 'assist';
+// What a team can do for each other, asked before a fight
+export interface TeamBond {
+  id: string; kind: 'reaction' | 'weather' | 'gain'; icon: ReactionId | WeatherId | StatusKind | 'marked'; name: string;
+  // Who begins it, and who makes use of it
+  from: string[]; to: string[];
+  status: StatusKind | 'marked' | null;
+}
+export interface TeamGap { reaction: string; icon: ReactionId; status: StatusKind; from: string; element: Element }
+export interface TeamView { bonuses: string[]; bonds: TeamBond[]; gap: TeamGap | null }
+
+export interface WeatherKind { id: WeatherId; name: string; description: string; elements: [Element, Element] }
+export interface WeatherView extends WeatherKind { roundsLeft: number }
+// What an action of the acting creature would do on average. Action is 'attack', 'finisher' or a skill id
+export interface ForecastView {
+  action: string; target: string; damage: number; effect: 'normal' | 'weak' | 'resist';
+  reaction: { id: ReactionId; name: string } | null; breaks: boolean; fells: boolean;
+}
+// Tells the screen how to stage an action
+export type MoveStyle = 'melee' | 'ranged' | 'area' | 'support' | 'guard' | 'item' | 'finisher';
+// By names the unit that caused it
+export type BattleEvent =
+  | { t: 'round'; round: number }
+  | { t: 'turn'; unit: string }
+  | { t: 'move'; unit: string; name: string; target: string | null; style: MoveStyle; element: Element | null }
+  | { t: 'damage'; unit: string; amount: number; absorbed: number; hp: number; barrier: number; effect: 'normal' | 'weak' | 'resist'; crit: boolean; source: DamageSource; by?: string }
+  | { t: 'tick'; unit: string; amount: number; hp: number; kind: StatusKind; by?: string }
+  | { t: 'miss'; unit: string }
+  | { t: 'heal'; unit: string; amount: number; hp: number; by?: string }
+  | { t: 'barrier'; unit: string; amount: number; barrier: number; by?: string }
+  | { t: 'guard'; unit: string; guard: number }
+  | { t: 'break'; unit: string; by?: string }
+  | { t: 'recover'; unit: string }
+  | { t: 'status'; unit: string; kind: StatusKind; turns: number; by?: string }
+  | { t: 'cured'; unit: string; kind: StatusKind }
+  | { t: 'condition'; unit: string; id: ConditionId; turns: number }
+  | { t: 'conditionEnd'; unit: string; id: ConditionId }
+  | { t: 'skip'; unit: string; reason: 'broken' | 'sleep' | 'shock' }
+  | { t: 'effect'; unit: string; name: 'focus' | 'taunt' | 'anchor' | 'fog' | 'brew' | 'extraTurn' | 'endured' | 'hidden' | 'cover' | 'refresh' }
+  | { t: 'weather'; weather: WeatherView | null }
+  | { t: 'reaction'; unit: string; id: ReactionId; name: string; by: string }
+  | { t: 'trait'; unit: string; name: string }
+  | { t: 'order'; unit: string; change: 'hurried' | 'delayed'; order: string[] }
+  | { t: 'pressure'; percent: number }
+  | { t: 'momentum'; side: 0 | 1; value: number }
+  | { t: 'faint'; unit: string; by?: string }
+  | { t: 'boss'; text: string; boss: BossView }
+  | { t: 'end'; winner: 0 | 1 };
+
+// Portrait is the id of a person
+export interface StoryLine { speaker: string | null; portrait: string | null; text: string }
+export interface BossView {
+  name: string; rule: string; phase: 1 | 2; notice: string; gauge: { value: number; max: number } | null;
+  // The big move it is about to make. Breaking its Guard stops it
+  omen: { name: string; text: string; roundsLeft: number } | null;
+}
+export interface UnitSummary { name: string; sprite: string; element: Element; dealt: number; taken: number; healed: number; shielded: number; knockouts: number; fainted: boolean }
+export interface BattleRewards {
+  balances: Partial<Balances>; trainerExp: number;
+  creatures: { id: string; name: string; expGained: number; levelBefore: number; levelAfter: number }[];
+  exiled: { id: string; name: string } | null; story: StoryLine[];
+  // Empty on battles from before they existed
+  summary: UnitSummary[];
+  // Who can evolve since this battle
+  stirring: { id: string; name: string }[];
+}
+export interface BattleView {
+  id: string; mode: BattleMode; version: number; round: number; activeUnit: string | null; order: string[];
+  units: UnitView[]; momentum: [number, number]; teamBonuses: string[]; winner: 0 | 1 | null; rewards: BattleRewards | null;
+  boss: BossView | null; islandId: string | null;
+  weather: WeatherView | null;
+  // Extra damage for everybody in a long battle, in percent
+  pressure: number;
+  forecast: ForecastView[];
+}
+export interface StartBattleBody { mode: ArenaMode; creatureIds: string[]; wagerId?: string }
+export interface BattleActionBody { version: number; action: BattleAction }
+// Opening is the board before any event
+export interface BattleStep { battle: BattleView; events: BattleEvent[]; opening?: BattleView }
+export interface ActiveBattleResponse { battle: BattleView | null }
+
+export type Wind = 'east' | 'west';
+export type NodeKind =
+  | 'battle' | 'rival' | 'elite' | 'event' | 'camp' | 'hidden' | 'warden'
+  | 'lamp' | 'spring' | 'vane' | 'seal' | 'unknown';
+export interface IslandNodeView {
+  id: string; name: string; kind: NodeKind; x: number; y: number; level: number | null; exits: string[]; cleared: boolean;
+  foes: { count: number; elements: Element[] } | null; bossRule: { name: string; text: string } | null;
+  firstReward: Partial<Balances> | null; story: StoryLine[];
+  // The fight here begins in it
+  weather: WeatherKind | null;
+  // Added on arrival, null where heat does not matter
+  heat: number | null;
+  // Exits that only hold in one wind
+  bridges: { to: string; wind: Wind }[];
+}
+export interface IslandView {
+  id: string; name: string; tagline: string; levels: [number, number]; travelRule: { name: string; text: string } | null;
+  unlocked: boolean; lockedBy: string | null; nodes: IslandNodeView[]; camps: string[]; completed: boolean;
+}
+// Chance and health are percents, 0 to 100
+export interface ChoiceView { id: string; label: string; outcomes: { chance: number; hint: string }[] }
+export interface ExpeditionMemberView {
+  creatureId: string; name: string; sprite: string; element: Element; role: Role; level: number; health: number;
+  items: { id: ItemId; name: string }[];
+}
+export interface ExpeditionView {
+  id: string; islandId: string; nodeId: string | null; moves: string[]; choices: ChoiceView[]; inBattle: boolean;
+  team: ExpeditionMemberView[]; wind: Wind | null; blocked: { nodeId: string; reason: string }[];
+  gauge: { label: string; value: number; max: number; text: string; danger: boolean } | null;
+}
+export interface AdventureView { islands: IslandView[]; expedition: ExpeditionView | null }
+export interface AdventureStep {
+  adventure: AdventureView; battle: BattleStep | null; result: { text: string; balances: Partial<Balances> } | null;
+}
+export interface StartExpeditionBody { islandId: string; campId: string | null; creatureIds: string[] }
+export interface MoveExpeditionBody { nodeId: string }
+export interface ChooseOptionBody { choiceId: string }
+
+export type GoalKind = 'story' | 'side' | 'daily' | 'weekly' | 'achievement';
+export type GoalTopic = 'combat' | 'explore' | 'collect' | 'tower';
+export interface GoalView {
+  id: string; kind: GoalKind; topic: GoalTopic; title: string; text: string; progress: number; target: number;
+  reward: Partial<Balances>; titleReward: string | null; state: 'active' | 'ready' | 'claimed';
+  // Step of a longer achievement
+  step: { at: number; of: number } | null;
+}
+export interface TitleView { id: string; name: string }
+export interface JournalView { goals: GoalView[]; dailyEndsAt: string; weeklyEndsAt: string; titles: TitleView[]; titleId: string | null }
+export interface ClaimBody { goalId: string }
+export interface ClaimResult { journal: JournalView; balances: Partial<Balances> }
+export interface TitleBody { titleId: string | null }
+
+// Species stay null until first met. Family is the id of its youngest form
+export type AlmanacChapterId = Element | 'warden';
+export type FamiliarityLevel = 0 | 1 | 2 | 3 | 4;
+export interface AlmanacEntry {
+  id: number; chapter: AlmanacChapterId; family: number; state: 'unknown' | 'met' | 'befriended'; species: SpeciesView | null;
+  familiarity: FamiliarityLevel; epithet: string | null; rumour: string;
+  // False for forms that are never drawn
+  wild: boolean;
+}
+export interface AlmanacMilestone { at: number; reward: Partial<Balances>; state: 'active' | 'ready' | 'claimed' }
+export interface AlmanacView { entries: AlmanacEntry[]; befriended: number; met: number; total: number; milestones: AlmanacMilestone[] }
+export interface ClaimMilestoneBody { at: number }
+export interface MilestoneResult { almanac: AlmanacView; balances: Partial<Balances> }
+
+// Locked parts arrive as null, with how to open them in next
+export interface AlmanacSecret { hint: string; text: string | null; opensAt: FamiliarityLevel }
+export interface AlmanacBranch { id: number; from: number | null; state: AlmanacEntry['state']; species: SpeciesView | null; whisper: string | null; current: boolean }
+export interface AlmanacPage {
+  entry: AlmanacEntry;
+  size: string | null; diet: string | null; habitat: string | null;
+  origin: string | null; nature: string | null; gift: string | null; growth: string | null;
+  note: { name: string; portrait: string; text: string } | null;
+  secrets: AlmanacSecret[];
+  skills: { slot: SkillSlot; name: string; description: string; element: Element | null; target: SkillTarget; cooldown: number }[] | null;
+  trait: PassiveView | null; passive: PassiveView | null;
+  family: AlmanacBranch[];
+  // Id of the one the player owns, if any
+  creatureId: string | null;
+  familiarity: { level: FamiliarityLevel; name: string; next: { name: string; needs: { text: string; progress: number; target: number }[] } | null };
+  previous: number | null; following: number | null;
+}
+
+export interface BoonView { id: string; name: string; description: string; count: number }
+export interface TowerFloorView {
+  floor: number; kind: 'normal' | 'elite' | 'boss'; theme: { name: string; text: string } | null; level: number; foes: { count: number; elements: Element[] };
+  bossRule: { name: string; text: string } | null; firstReward: Partial<Balances> | null;
+}
+export interface TowerRunView {
+  id: string; floor: number; rounds: number; inBattle: boolean; team: ExpeditionMemberView[];
+  // Picks left counts the offers on the table
+  boons: BoonView[]; offers: BoonView[]; picksLeft: number; next: TowerFloorView;
+}
+export interface TowerView {
+  season: { id: string; endsAt: string }; best: number; seasonBest: number; checkpoints: number[]; eliteEvery: number; bossEvery: number;
+  milestones: { floor: number; reward: Partial<Balances>; reached: boolean }[]; run: TowerRunView | null;
+}
+export interface TowerStep { tower: TowerView; battle: BattleStep | null }
+export interface StartTowerBody { creatureIds: string[]; floor: number }
+export interface ChooseBoonBody { boonId: string }
+export interface LeaderboardEntry { rank: number; username: string; title: string | null; floor: number; rounds: number; sprite: string | null; you: boolean }
+export interface LeaderboardView { season: { id: string; endsAt: string }; entries: LeaderboardEntry[]; you: LeaderboardEntry | null }
+
+export type DuelKind = 'ranked' | 'friendly';
+export type DuelEnding = 'battle' | 'forfeit' | 'timeout' | 'left' | 'void';
+export interface DuelistView { username: string; title: string | null; rating: number }
+// Every duration is in milliseconds from now
+export interface DuelView {
+  id: string; kind: DuelKind; battle: BattleView; roundLimit: number; you: DuelistView; opponent: DuelistView;
+  // False when the pair already met today
+  counted: boolean;
+  turnLeft: number | null; missesLeft: number;
+  // Time an absent opponent still has
+  opponentAway: number | null;
+  result: { ending: DuelEnding; ratingChange: number } | null;
+}
+// Missed is the side whose turn ran out
+export interface DuelStep { duel: DuelView; events: BattleEvent[]; missed: 0 | 1 | null; opening?: BattleView }
+export interface CurrentDuelResponse { duel: DuelView | null }
+export interface DuelInviteView { code: string; friend: string | null; expiresIn: number }
+export interface DuelCallView { id: string; code: string; from: DuelistView; expiresIn: number }
+export interface DuelLobbyView {
+  rating: number; record: { wins: number; losses: number }; level: number; turnTime: number; roundLimit: number;
+  prizes: { win: Partial<Balances>; loss: Partial<Balances> }; paidLeft: number; paidPerDay: number;
+  // Time spent looking for an opponent
+  searching: number | null; invite: DuelInviteView | null; calls: DuelCallView[];
+}
+export interface DuelTeamBody { creatureIds: string[] }
+export interface InviteToDuelBody { creatureIds: string[]; friendshipId: string | null }
+export interface JoinDuelBody { creatureIds: string[]; code: string }
+
+export interface FriendView extends DuelistView { id: string; trainerLevel: number; status: 'online' | 'dueling' | 'offline' }
+export interface FriendRequestView { id: string; username: string; title: string | null }
+export interface FriendsView { friends: FriendView[]; received: FriendRequestView[]; sent: FriendRequestView[] }
+export interface AddFriendBody { username: string }
+
+// Changed asks the browser to load that part again
+export type LiveEvent =
+  | { t: 'ready' }
+  | { t: 'duel'; step: DuelStep }
+  | { t: 'changed'; what: 'friends' | 'lobby' }
+  | { t: 'replaced' };

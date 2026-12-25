@@ -1,0 +1,68 @@
+.secrets { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.secret { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.secret-seal { position: relative; width: 64px; height: 68px; }
+.secret-seal img { position: absolute; inset: 0; width: 64px; height: 68px; image-rendering: pixelated; }
+.secret[data-state='breaking'] .secret-seal img { animation: seal-left 1.1s steps(11) forwards; }
+.secret[data-state='breaking'] .secret-seal img + img { animation-name: seal-right; }
+.secret[data-state='open'] .secret-seal img { transform: translate(-7px, 3px) rotate(-7deg); opacity: 0.8; }
+.secret[data-state='open'] .secret-seal img + img { transform: translate(7px, 5px) rotate(8deg); }
+@keyframes seal-left { 15%, 25% { transform: translateX(-2px); } 100% { transform: translate(-7px, 3px) rotate(-7deg); opacity: 0.8; } }
+@keyframes seal-right { 15%, 25% { transform: translateX(2px); } 100% { transform: translate(7px, 5px) rotate(8deg); opacity: 0.8; } }
+.secret-hint { font-style: italic; color: var(--c-ink-soft); }
+.secret-key { margin-top: 2px; font-size: var(--text-sm); }
+.secret-text { margin-top: 4px; max-width: 60ch; font-size: max(1.0625rem, var(--text-md)); line-height: 1.6; }
+.secret:is([data-state='sealed']) .secret-text { visibility: hidden; }
+.secret[data-state='breaking'] .secret-text { animation: secret-unfold 700ms 400ms steps(8) backwards; }
+@keyframes secret-unfold { from { opacity: 0; transform: translateY(8px); } }
+
+.book-abilities { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.book-ability { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.book-ability-mark { display: grid; place-items: center; width: 40px; height: 40px; background: var(--el-bg, var(--c-paper-shade)); box-shadow: inset 0 0 0 2px var(--el-line, var(--c-paper-line)); }
+.book-ability h4 { font: 400 var(--pixel-sm) / 1.15 var(--font-pixel); }
+.book-ability small { margin-left: 6px; font: 700 var(--text-xs) / 1 var(--font-body); color: var(--c-muted); }
+.book-ability p { max-width: 60ch; line-height: 1.45; }
+.book-ability-facts { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--text-sm); font-weight: 700; color: var(--c-ink-soft); }
+.book-ability-facts span { display: inline-flex; align-items: center; gap: 4px; }
+.book-ability-facts .icon { width: 24px; height: 24px; }
+
+.tree { --link: 22px; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 104px)); gap: var(--space-3) calc(2 * var(--link)); margin: 0; padding: 0; list-style: none; }
+.twig { position: relative; display: grid; }
+.twig:not([data-root='true'])::before { content: ''; position: absolute; right: 100%; top: 52px; width: calc(2 * var(--link)); height: 4px; background: var(--c-ink-soft); }
+.twig[data-drop='true']::before { right: calc(100% - 4px); width: calc(var(--link) + 4px); }
+.twig[data-drop='true']::after { content: ''; position: absolute; right: calc(100% + var(--link) - 4px); bottom: calc(100% - 56px); width: 4px; height: calc(100% + var(--space-3) + 4px); background: var(--c-ink-soft); }
+.twig-body { display: grid; justify-items: center; align-content: start; gap: 4px; color: var(--c-ink); text-align: center; text-decoration: none; }
+.twig-face { display: grid; place-items: center; width: 104px; height: 104px; background: var(--c-white); box-shadow: inset 0 0 0 4px var(--c-paper-line); }
+.twig-face img { width: 96px; height: 96px; image-rendering: pixelated; }
+.twig-face[data-state='met'] img { filter: grayscale(1) contrast(0.75) brightness(1.1); mix-blend-mode: multiply; }
+.twig-face[data-state='unknown'] { background: var(--c-paper-shade); color: var(--c-muted); font: 400 var(--pixel-xl) / 1 var(--font-pixel); }
+.twig-face[data-state='unknown'] b { font-weight: 400; }
+.twig[data-current='true'] .twig-face { box-shadow: inset 0 0 0 4px var(--c-coral); }
+.twig-name { font: 400 var(--pixel-sm) / 1.05 var(--font-pixel); }
+a.twig-body:hover .twig-name { text-decoration: underline; text-decoration-thickness: 2px; }
+a.twig-body:hover .twig-face { box-shadow: inset 0 0 0 4px var(--c-ink); }
+.passage > .tree-whisper { margin-top: var(--space-3); padding-left: 14px; border-left: 4px solid var(--c-coral-light); font-style: italic; color: var(--c-ink-soft); }
+
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 var(--space-3); padding: 0; list-style: none; max-width: 520px; }
+.steps li { position: relative; display: grid; justify-items: center; gap: 6px; font: 400 var(--pixel-xs) / 1 var(--font-pixel); color: var(--c-muted); }
+.steps li + li::before { content: ''; position: absolute; right: 50%; top: 14px; width: 100%; height: 4px; background: var(--c-paper-line); }
+.steps li[data-on='true'] + li[data-on='true']::before { background: var(--c-coral); }
+.steps li > span { position: relative; z-index: 1; width: 32px; height: 32px; background: url('/icons/ui/paw.png') 50% / 24px no-repeat var(--c-paper-shade); box-shadow: inset 0 0 0 4px var(--c-paper-line); image-rendering: pixelated; }
+.steps li[data-on='false'] > span { background-image: none; }
+.steps li[data-on='true'] { color: var(--c-ink); }
+.steps li[data-on='true'] > span { background-color: var(--c-brass); box-shadow: inset 0 0 0 4px var(--c-coral); }
+.familiarity-next { display: grid; gap: var(--space-2); max-width: 520px; }
+.need { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3); }
+.need .bar { grid-column: 1 / -1; }
+.need-count { font: 400 var(--pixel-xs) / 1.3 var(--font-pixel); }
+
+@media (max-width: 480px) {
+  .tree { --link: 6px; }
+  .twig-face { width: 92px; height: 92px; }
+}
+@media (min-width: 1700px) and (min-height: 940px) {
+  .book-abilities,
+  .secrets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+}
+
+@media (prefers-reduced-motion: reduce) { .secret[data-state='breaking'] :is(.secret-seal img, .secret-text) { animation: none; } }
+html[data-motion='reduced'] .secret[data-state='breaking'] :is(.secret-seal img, .secret-text) { animation: none; }

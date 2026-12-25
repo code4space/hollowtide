@@ -1,0 +1,55 @@
+.evo-lost-page {
+  --b: 2px;
+  position: absolute;
+  inset: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  padding-top: calc(30 * var(--b));
+}
+.evo-lost-book {
+  position: relative;
+  flex: none;
+  width: calc(128 * var(--b));
+  height: calc(64 * var(--b));
+  background: url('/evolve/book.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  animation: evo-lost-open 380ms var(--ease-out) backwards;
+}
+/* Lands at half its size, still on whole pixels */
+.evo-lost-leaf {
+  position: absolute;
+  left: calc(58 * var(--b));
+  top: calc(-10 * var(--b));
+  width: calc(74 * var(--b));
+  height: calc(92 * var(--b));
+  background: url('/evolve/page.png') 0 0 / 100% 100%;
+  transform: scale(0.5);
+  animation: evo-lost-flutter 1700ms cubic-bezier(0.45, 0, 0.55, 1) backwards;
+}
+.evo-lost-leaf img { position: absolute; left: calc(17 * var(--b)); top: calc(12 * var(--b)); width: calc(48 * var(--b)); height: calc(48 * var(--b)); image-rendering: pixelated; }
+.evo-lost-words.evo-lost-words {
+  width: min(420px, calc(100vw - 32px));
+  padding: var(--space-4) var(--space-5);
+  text-align: center;
+  line-height: 1.45;
+  animation: evo-lost-tell 300ms var(--ease-out) 1750ms backwards;
+}
+.evo-lost-words h2 { font: 400 var(--pixel-lg) / 1.1 var(--font-pixel); }
+@keyframes evo-lost-open { from { transform: translateY(calc(60 * var(--b))); opacity: 0; } }
+@keyframes evo-lost-tell { from { transform: translateY(calc(6 * var(--u))); opacity: 0; } }
+@keyframes evo-lost-flutter {
+  0% { transform: translate(calc(-46 * var(--b)), calc(-92 * var(--b))) rotate(-14deg) scale(0.9); opacity: 0; }
+  12% { opacity: 1; }
+  34% { transform: translate(calc(18 * var(--b)), calc(-66 * var(--b))) rotate(12deg) scale(1); }
+  62% { transform: translate(calc(-24 * var(--b)), calc(-38 * var(--b))) rotate(-10deg) scale(0.9); }
+  86% { transform: translate(calc(3 * var(--b)), calc(-10 * var(--b))) rotate(4deg) scale(0.62); }
+  100% { transform: scale(0.5); }
+}
+@media (min-width: 768px) { .evo-lost-page { --b: 4px; } }
+@media (min-width: 1800px) and (min-height: 1000px) { .evo-lost-page { --b: 6px; } }
+/* Calm eyes need not wait for the page to land */
+[data-motion='reduced'] :is(.evo-lost-words, .evo-lost-leaf, .evo-lost-book) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .evo-lost-words.evo-lost-words, .evo-lost-leaf, .evo-lost-book { animation: none; } }

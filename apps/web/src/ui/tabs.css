@@ -1,0 +1,37 @@
+/* Sits on the upper edge of the sheet it opens */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0 calc(3 * var(--u)) calc(-4 * var(--u));
+  padding: calc(3 * var(--u)) 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  position: relative;
+  z-index: 0;
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  min-width: 44px;
+  padding: calc(3 * var(--u)) var(--space-4) calc(3 * var(--u));
+  border: 0;
+  background: #dcc894;
+  color: #4a3f63;
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-sm);
+  line-height: 1;
+  white-space: nowrap;
+  image-rendering: pixelated;
+  border-image: url('/ui/tab.png') 6 5 4 / calc(6 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) stretch;
+  clip-path: polygon(calc(3 * var(--u)) 0, calc(100% - 3 * var(--u)) 0, 100% calc(3 * var(--u)), 100% 100%, 0 100%, 0 calc(3 * var(--u)));
+}
+.tab:hover { background: #ecdcb0; color: var(--c-ink); }
+.tab[aria-selected='true'] { z-index: 1; background: var(--c-paper); color: var(--c-ink); border-image-source: url('/ui/tab-on.png'); }
+.tab .badge-count { position: static; margin-right: -4px; }
+@media (max-width: 480px) {
+  .tab { flex: 1 1 0; padding-inline: var(--space-2); font-size: var(--pixel-xs); }
+}

@@ -1,0 +1,35 @@
+import type { AlmanacMilestone } from '@hollowtide/contracts';
+
+// What the server keeps about one kind
+export interface Bond { met: number; befriended: number; wins: number; level: number; star: number }
+export interface Condition { text: string; of: keyof Bond; target: number }
+// Any one way is enough
+export interface Rung { name: string; ways: Condition[][] }
+
+const once = (text: string, of: keyof Bond): Condition[][] => [[{ text, of, target: 1 }]];
+const together = (target: number): Condition[] => [{ text: 'Win battles together', of: 'wins', target }];
+const against = (target: number): Condition[] => [{ text: 'Win against it, here or in the Spire', of: 'wins', target }];
+
+export const LADDER: Rung[] = [
+  { name: 'Unmet', ways: [[]] },
+  { name: 'Sighted', ways: once('Meet it', 'met') },
+  { name: 'Befriended', ways: once('Befriend it', 'befriended') },
+  { name: 'Trusted', ways: [together(10), [{ text: 'Or bring it to level 20', of: 'level', target: 20 }]] },
+  { name: 'Kindred', ways: [together(30), [{ text: 'Or bring it to 3 stars', of: 'star', target: 3 }, { text: 'and to level 30', of: 'level', target: 30 }]] },
+];
+// Nobody befriends a Warden beast
+export const WARDEN_LADDER: Rung[] = [
+  { name: 'Unmet', ways: [[]] },
+  { name: 'Faced', ways: once('Face it', 'met') },
+  { name: 'Beaten', ways: [against(1)] },
+  { name: 'Respected', ways: [against(3)] },
+  { name: 'Understood', ways: [against(8)] },
+];
+
+export const ALMANAC_MILESTONES: Pick<AlmanacMilestone, 'at' | 'reward'>[] = [
+  { at: 10, reward: { draw: 3, shell: 4, dust: 40 } },
+  { at: 25, reward: { draw: 5, pearl: 3, dust: 80, shard: 10 } },
+  { at: 40, reward: { draw: 6, pearl: 4, dust: 120, shard: 20 } },
+  { at: 55, reward: { draw: 8, pearl: 6, moon: 1, dust: 160, shard: 30 } },
+  { at: 70, reward: { draw: 12, pearl: 8, moon: 2, dust: 250, shard: 60 } },
+];

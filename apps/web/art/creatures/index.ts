@@ -1,0 +1,15 @@
+import type { Creature } from '../kit/rig.ts'
+import { BLOOM } from './bloom.ts'
+import { EMBER } from './ember.ts'
+import { FROST } from './frost.ts'
+import { GALE } from './gale.ts'
+import { GLOOM } from './gloom.ts'
+import { HIDDEN_A } from './hidden-a.ts'
+import { HIDDEN_B } from './hidden-b.ts'
+import { LUMEN } from './lumen.ts'
+import { SPARK } from './spark.ts'
+import { STONE } from './stone.ts'
+import { TIDE } from './tide.ts'
+import { VENOM } from './venom.ts'
+
+export const CREATURES: Creature[] = [...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...HIDDEN_A, ...HIDDEN_B]

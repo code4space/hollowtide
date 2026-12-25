@@ -1,0 +1,41 @@
+.settings {
+  display: grid;
+  gap: var(--space-4);
+  width: min(calc(var(--page-width) * 0.9), 100%);
+  margin-inline: auto;
+}
+.settings-column { display: contents; }
+@media (min-width: 900px) {
+  .settings { grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-5); }
+  .settings-column { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .settings-column > :last-child { flex: 1; }
+}
+
+.settings-muted { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font-weight: 800; }
+
+.channel + .channel { padding-top: var(--space-3); }
+
+.account { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.account-who { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+.account .btn { flex: none; }
+
+.settings-about {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: var(--u);
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-night);
+  color: var(--c-night-text);
+  font-size: var(--text-sm);
+  text-align: center;
+  image-rendering: pixelated;
+  border-image: url('/ui/pill.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+
+/* A phone has no keys to explain */
+@media (hover: none) and (pointer: coarse) {
+  .settings-keys { display: none; }
+}

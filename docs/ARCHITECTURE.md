@@ -1,0 +1,103 @@
+# Architecture
+
+A monorepo with two apps and one shared package. `apps/api` is one Node process: Express for the API, Postgres for storage. `apps/web` is the browser game. `packages/contracts` holds the types both sides speak, as declarations only, so nothing has to be built or copied. TypeScript throughout.
+
+```
+src/contracts   request validation
+src/content     roster, elements, skills, conditions, islands, bosses, economy numbers
+src/engine      battle rules, no database or network
+src/economy     the ledger, the only code that changes a balance
+src/modules     auth, player, roster, gacha, battle, adventure, journal, tower, duel, friends
+src/live        who is connected, and the stream that reaches them
+src/http        errors and middleware
+```
+
+## Decisions
+
+**The client sends intents, never results.** Unknown fields are rejected, so a request cannot declare damage, odds or rewards.
+
+**One battle engine.** It is a pure function of state, action and seed. The simulator and duels use the same code.
+
+**Every balance change is a ledger row with a unique key.** A repeated reward inserts nothing and pays nothing. Balances cannot go below zero.
+
+**One lock per player.** Each write locks the player row first, so parallel requests queue.
+
+**Battle luck is drawn after the action arrives.** One seed for the whole battle could be worked out from the enemies shown, which revealed every later critical hit and miss.
+
+**Battles are stored after every action.** `version` rejects stale or repeated actions, and a restart resumes the exact state.
+
+**Islands are data.** A place, its story, foes, odds and rewards sit in `src/content/islands`. A new island is a new file, and tests check that its links, odds and exits are valid. Boss rules are code, because each one changes how the engine plays.
+
+**An expedition is one row.** `expeditions` holds the position, team health and used items, with one active row per player enforced by the database. `island_progress` holds what stays: cleared places, discovered places and completion. A battle links to its expedition, and both settle in the same transaction.
+
+**Responses list their fields.** The battle view once spread the stored row, which sent the luck state and enemy internals to the browser. A test now compares the response with the contract.
+
+**The roster is code.** `src/content/roster.ts` holds all seventy driftkin and the five Warden beasts. A creature's stats come from its tier and role, so one creature cannot be stronger by accident. Its artwork is found by its lower case name. Nothing is fetched from outside at build time or during play.
+
+**Skills are data, effects are code.** A skill lists its effects (hit, status, condition, heal, barrier and so on). `src/engine/effects` holds one handler for each kind, and a handler can both do its effect and tell the AI what it is worth. A new skill made of known effects needs no engine and no AI work.
+
+**A kit belongs to a family, not to a role.** `src/content/kits` has one file per element. A kit gives a family its knack, its signature with the clause the last form adds, and its trait. The element skill comes from the element table, so it changes when an evolution changes the elements. Traits are rules the engine asks about (`dealsMore`, `healsWounded` and so on), never a check for a name.
+
+**Weather and reactions are tables.** `src/content/weather.ts` and `reactions.ts` describe them, `src/engine/weather.ts` and `strike.ts` apply them. The forecast runs the real hit rules without luck, so the preview and the result cannot drift apart.
+
+**Hints before a fight come from the rules of the fight.** `GET /roster/team` answers what three creatures do together, through the same `teamBonuses` and `setUpOf` the battle calls. The browser holds no copy of those rules, so a hint cannot promise what the battle does not do.
+
+**Creatures remember.** After each won or lost fight `src/modules/battle/memory.ts` adds what a creature did (knockouts, healing, foes poisoned, wins in a weather) to the `memories` column of its row, in the transaction that settles the battle. An evolution path is a list of needs that read those memories, items and progress. A new path is one entry in `src/content/evolutions.ts`.
+
+**The server decides what a player may know.** Paths, needs, stories and secrets are sent as a hint, as a known need or as a met one. The name and picture of a form nobody has seen never leave the server, so reading the network traffic spoils nothing.
+
+**Boss rules are hooks.** `src/engine/bosses.ts` runs at fixed points of a round and keeps its own small counter state. The browser gets the text and the countdown, never the internals.
+
+**Travel rules are part of an expedition.** `src/modules/adventure/travel.ts` turns an island's rule (fog, heat, wind, seals) into open paths, shut paths with a reason, and a gauge. The move request goes through the same function, so the map and the server cannot disagree. In the fog the browser gets an id and a position for unseen places, nothing else.
+
+**Missions read counters.** Services add to `counters` in the same transaction as the act itself. Goals only read them, so a new goal needs no new tracking code in the battle or the gacha. The journal reads one snapshot, and a claim checks it again under the player lock.
+
+**Tower floors come from the week.** Theme, enemies and boss of a floor are derived from the season id and the floor number, so nothing is stored and everyone meets the same floors. Boon offers are rolled once and stored with the run, so reloading cannot change them. The weekly record is written in the transaction that settles the battle.
+
+**Bots are the regression test for balance.** `scripts/bots` plays over HTTP like a person: starter, draws, evolution, missions, islands, arena, tower. It reports win rates, rounds, income by source and growth, and fails loudly on leaked fields, spoilers or balances that do not match the ledger.
+
+**Sessions.** A 15-minute access token stays in memory. The refresh token is an httpOnly cookie, stored hashed and rotated on use. Reusing an old one ends every session in its family. Ten seconds of grace covers two open tabs. The trade-off: a thief using a stolen token inside those seconds gets a session that lasts until logout. Refresh and logout lock the player row, so neither can outrun the other.
+
+**Login limits.** 20 auth requests a minute per address, 10 wrong passwords a minute per name and address, and 100 per name from everywhere. The middle one used to count per name only, so a stranger could lock a player out by guessing wrong on purpose.
+
+**Missions need a fight.** Giving up a battle counts for nothing, and walking old places counts only after a won fight on that expedition. Otherwise goals could be filled without playing.
+
+**Finished battles are thrown away.** `src/db/tidy.ts` runs hourly and deletes battles and expeditions that ended over an hour ago, and expired sessions. Everything they earned is already in the ledger, counters and progress tables.
+
+**Duels are pushed over a plain HTTP stream.** `GET /api/live` stays open and carries server-sent events. The browser reads it with `fetch`, so the token stays in a header. Intents are ordinary POST requests with the same checks as a normal battle. A WebSocket would have added a dependency and a second way to sign in, and turns are slow enough not to need one. The stream ends with its access token, and the browser opens a new one.
+
+**A duel lives in the database, its timers in memory.** Every step is saved with a `version` before anyone hears of it. `src/modules/duel/room.ts` holds the turn clocks, absences and the queue. On start it loads the open duels again, gives everyone 60 seconds to return, and goes on. The queue is lost in a restart, and players search again.
+
+**Each player gets their own view.** `battleView` hides the items, the finisher and the unused skills of an opponent who is a person. Seeds never leave the server, and luck is drawn again before each action. A test searches everything both players received for secrets.
+
+**The clock is the server's.** Durations are sent as milliseconds left, so a wrong clock on a phone changes nothing. A late timer checks the deadline again under the row lock, so it can never take a turn that was already played.
+
+**Duel prizes have one key per opponent and day.** Even if every other rule failed, the ledger would refuse to pay the same pair twice. Rating and prizes settle in the transaction that ends the duel, with both players locked in a fixed order.
+
+**One process.** Presence, timers and the queue are in memory, so duels need exactly one server process. A second one would not know who is connected to the first, and both would run the same clocks. Before scaling out, presence and events need a shared channel (Postgres `listen/notify` or Redis), and each open duel needs one owner.
+
+**Known and accepted.** Spire floors can be worked out from the public source, because they depend only on the week. Everyone gets the same floors and can retry them all week, so knowing them early gives little.
+
+## The client
+
+`apps/web`. React, RTK Query for server data, one Redux slice for settings and one for battle playback.
+
+**Battle playback is a timeline.** The server sends events. `timeline.ts` turns them into beats, and the stage plays them. Skipping jumps to the last beat, so an animation can never change or block a result.
+
+**Three layers of keyboard control.** `src/input` moves the focus with arrows or WASD on every screen, by position and not by order in the page. Screens add shortcuts with `useShortcuts`, which also puts them on the `?` sheet and as small key caps on the buttons, and say what Escape does with `useBack`. Keys are left alone in text fields and whenever Ctrl, Alt or Meta is held.
+
+**Places are one canvas.** Home, the glade and the title paint scenery, light and creatures on a single canvas with whole pixels, and stop while the tab is hidden. Buttons and text stay normal HTML above it, so focus, screen readers and touch work as everywhere else.
+
+**Style names belong to one screen.** Every stylesheet is loaded once and stays, so two screens using the same class would restyle each other. `src/styles/scope.test.ts` fails when a class or an animation name is claimed twice.
+
+**Art is code.** Sprites, scenes and icons are drawn by scripts in `art/` and written to `public/` with `npm run art`. A creature is a rig of parts with idle, attack, cast, hurt and faint poses, exported as one sheet. A palette change is one edit, and there are no source files to lose.
+
+**Music is code.** `src/audio` holds twelve tracks as notes and instruments. A worker renders them on the player's device, so the whole soundtrack costs 59 KB. Music and effects have separate volumes and switches.
+
+**The live line belongs to the app, not to a screen.** `src/api/live.ts` keeps the stream open and reconnects, slower after each failure. `LiveLink` puts what it hears into the duel slice, which ignores anything older than it already has. The duel screen is the normal battle screen with a clock on top.
+
+## Hosting
+
+An undeclared `NODE_ENV` counts as production, and production refuses to start without `JWT_SECRET`, `DATABASE_URL` and `TRUST_PROXY_HOPS`. Set the hops to the number of proxies in front of the server. Too low and players share one rate limit, too high and the limit can be dodged.
+
+Needs one long-running Node process and Postgres. Duels hold a response open for minutes, which serverless functions do not do. Every proxy in front has to pass `/api/live` on without buffering. The server asks for that with `X-Accel-Buffering: no` and sends a sign of life every ten seconds. This was tested on a local machine and through the Vite proxy, not yet behind the planned hosts.

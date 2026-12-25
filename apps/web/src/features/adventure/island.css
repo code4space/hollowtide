@@ -1,0 +1,69 @@
+/* The island fills the screen, papers and plates float above it */
+.screen-body:has(> .isle-room) { max-width: none; padding: 0; animation: none; }
+
+.isle-room { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.isle-room > .island-map { grid-area: 1 / 1; height: 46dvh; min-height: 300px; margin-top: calc(-1 * var(--space-2)); }
+.isle-room .map-world { --cover-side: 0px; --cover-top: 56px; --cover-foot: 0px; margin: max(40px, 25dvh - 60 * var(--u)) max(40px, 50vw - 150 * var(--u)); }
+.isle-top { grid-area: 1 / 1; z-index: var(--z-field); align-self: start; padding: var(--space-2); pointer-events: none; }
+.isle-news {
+  width: fit-content;
+  margin: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--c-brass);
+  color: var(--c-ink);
+  box-shadow: 0 var(--u) 0 var(--c-brass-deep);
+  font: 400 var(--pixel-sm) / 1.2 var(--font-pixel);
+}
+.isle-news:empty { position: absolute; opacity: 0; padding: 0; }
+.isle-side { grid-row: 3; display: grid; gap: var(--space-2); padding: var(--space-2); }
+
+.isle-side > .pixel-link { background-color: #ffdf8a; padding: var(--space-3) var(--space-4); }
+
+.travel-bar { grid-row: 2; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.travel-bar ul { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); min-width: 0; }
+.travel-bar > .btn { flex: none; }
+.seat { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: var(--space-2); min-height: 48px; }
+.seat img { image-rendering: pixelated; }
+.seat-name { display: flex; justify-content: space-between; gap: var(--space-2); white-space: nowrap; font: 400 var(--pixel-sm) / 1.1 var(--font-pixel); }
+.seat-name strong { overflow: hidden; text-overflow: ellipsis; font-weight: 400; text-transform: capitalize; }
+.seat-name span { color: var(--c-night-muted); }
+.seat-note { color: var(--c-night-muted); font-size: var(--text-xs); line-height: 1.25; }
+.seat-count { display: none; }
+.seat[data-fainted='true'] > img { filter: grayscale(1) brightness(0.7); }
+.seat[data-empty='true'] { display: grid; place-items: center; grid-template-columns: 1fr; color: var(--c-night-muted); font: 400 var(--pixel-xs) / 1 var(--font-pixel); box-shadow: inset 0 0 0 var(--u) var(--c-night-soft); }
+
+@media (max-width: 767px) {
+  .isle-room[data-mode='plan'] > .island-map { height: 40dvh; }
+  .travel-bar { padding: var(--space-1) var(--space-2) var(--space-2); }
+  .travel-bar ul { gap: var(--space-1); }
+  .seat { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; text-align: center; }
+  .seat > div { width: 100%; }
+  .seat-name { flex-direction: column; align-items: center; gap: 0; }
+  .travel-bar > .btn { width: 72px; min-height: 44px; padding-inline: 4px; }
+  .isle-room[data-mode='plan'] .seat-note,
+  .seat-items { display: none; }
+  .seat-count { display: block; }
+}
+
+@media (min-width: 1000px) {
+  /* Clip, so that no focus ever scrolls the room */
+  .screen:has(.isle-room) { height: 100dvh; overflow: clip; }
+  .screen-body:has(> .isle-room) { min-height: 0; }
+  .isle-room {
+    --side: 372px;
+    flex: 1;
+    min-height: 0;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) var(--side);
+  }
+  .isle-room > .island-map { position: absolute; inset: 0; height: auto; margin: 0; z-index: 0; }
+  .isle-room .map-world { --cover-side: var(--side); --cover-top: 60px; --cover-foot: 84px; margin: max(96px, 50dvh - 70 * var(--u)) max(var(--side) + 48px, 50vw - 60 * var(--u)) max(132px, 50dvh - 70 * var(--u)) max(48px, 50vw - 150 * var(--u)); }
+  .isle-top { grid-area: 1 / 1; align-self: start; padding: 0 var(--space-4); }
+  .isle-side { grid-area: 1 / 2 / 4 / 3; z-index: var(--z-field); align-content: start; overflow-y: auto; padding: 0 var(--space-3) var(--space-4) 0; }
+  .isle-side .slip-foot { bottom: calc(-1 * var(--space-4)); }
+  .travel-bar { grid-area: 3 / 1; z-index: var(--z-field); justify-self: start; width: min(max(720px, 240 * var(--u)), 100% - 32px); margin: 0 0 var(--space-4) calc(var(--space-3) + 3 * var(--u)); }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .isle-room { --side: 440px; }
+}
+.to-chart { position: fixed; left: 150px; top: 14px; z-index: calc(var(--z-bar) + 1); }
+@media (max-width: 999px) { .to-chart { position: absolute; left: auto; right: var(--space-2); top: 86px; z-index: calc(var(--z-field) + 1); } }

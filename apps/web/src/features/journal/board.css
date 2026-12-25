@@ -1,0 +1,66 @@
+/* Harbour board, notes pinned with buttons */
+.log-board {
+  min-height: calc(100dvh - 146px - var(--bar));
+  padding: calc(15 * var(--u)) calc(13 * var(--u)) calc(18 * var(--u));
+  color: var(--c-night-text);
+  border-image: url('/journal/frame.png') 10 10 13 fill / calc(10 * var(--u)) calc(10 * var(--u)) calc(13 * var(--u)) repeat;
+}
+.log-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: calc(8 * var(--u)) calc(4 * var(--u)); align-items: start; }
+
+.log-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: calc(7 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u));
+  color: var(--c-ink);
+  image-rendering: pixelated;
+  border-image: url('/journal/note-note.png') 6 6 9 fill / calc(6 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u)) repeat;
+  animation: note-pinned 240ms steps(5) backwards;
+  animation-delay: calc(var(--i) * 35ms);
+}
+.log-note[data-paper='sky'] { border-image-source: url('/journal/note-sky.png'); }
+.log-note[data-paper='leaf'] { border-image-source: url('/journal/note-leaf.png'); }
+.log-note[data-paper='rose'] { border-image-source: url('/journal/note-rose.png'); }
+@keyframes note-pinned { from { opacity: 0; transform: translateY(calc(-6 * var(--u))); } }
+
+.log-note::before {
+  content: '';
+  position: absolute;
+  top: calc(-4 * var(--u));
+  left: calc(50% - 6 * var(--u));
+  width: calc(13 * var(--u));
+  height: calc(14 * var(--u));
+  background: url('/journal/button-red.png') 0 0 / 100% 100%;
+}
+.log-note[data-button='brass']::before { background-image: url('/journal/button-brass.png'); }
+.log-note[data-button='blue']::before { background-image: url('/journal/button-blue.png'); }
+.log-note[data-button='green']::before { background-image: url('/journal/button-green.png'); }
+
+.note-head { display: flex; align-items: center; gap: var(--space-3); }
+.note-head h3 { font-size: var(--pixel-md); line-height: 1.1; }
+.note-face { flex: none; width: calc(40 * var(--k)); height: calc(40 * var(--k)); outline: var(--k) solid var(--c-ink); outline-offset: 0; border: var(--k) solid var(--c-white); image-rendering: pixelated; box-sizing: content-box; }
+.note-text { font-size: var(--text-md); line-height: 1.45; }
+.note-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+/* The purse below shows the same signs */
+.note-foot .rewards li > span:not(.num) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.note-foot .rewards li { position: relative; padding-block: 0; }
+.note-foot .log-claim { flex: 1 0 100%; }
+
+/* Logged ones stay up, folded small */
+.log-note[data-state='claimed'] { padding-block: calc(6 * var(--u)) calc(8 * var(--u)); flex-direction: row; align-items: center; justify-content: space-between; }
+.log-note[data-state='claimed'] .note-face { width: calc(20 * var(--k)); height: calc(20 * var(--k)); object-fit: none; display: none; }
+.log-note[data-state='claimed'] h3 { font-size: var(--pixel-sm); color: var(--c-muted); }
+.log-note[data-state='claimed'] .type-label { display: none; }
+.log-note[data-state='claimed'] .log-title-reward { display: none; }
+.log-note[data-state='claimed'] .log-logged { --k: 1px; padding: 6px 9px; border-image-width: 6px; font-size: var(--pixel-xs); }
+
+.errand-row + .errand-row { margin-top: calc(10 * var(--u)); }
+.errand-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: calc(6 * var(--u)); }
+.errand-head .sign { font-size: var(--pixel-md); }
+.errand-head .countdown { margin-left: auto; }
+
+@media (min-width: 1000px) { .errand-row .log-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1700px) and (min-height: 940px) { .log-notes { grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); } }
+@media (min-width: 2200px) and (min-height: 1100px) { .log-notes { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); } }
+@media (max-width: 767px) { .log-board { padding-inline: calc(12 * var(--u)); } }

@@ -1,0 +1,18 @@
+.medal {
+  --coin: 44px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--coin);
+  height: var(--coin);
+  background: url('/ui/medal.png') 0 0 / 100% 100%;
+  color: #ffe9a8;
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-xs);
+  line-height: 1;
+  letter-spacing: 0;
+  image-rendering: pixelated;
+}
+.medal[data-size='big'] { --coin: 66px; font-size: 1.625rem; }
+.medal[data-kind='star'] { background-image: url('/ui/medal-star.png'); color: #3d2208; padding-top: 4px; }
+.medal[data-kind='plain'] { background-image: url('/ui/medal-wood.png'); color: var(--c-ink); }

@@ -1,0 +1,105 @@
+/* Keeps the pixel size of other scenes */
+.lineup {
+  --stand: 1;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 236px;
+  margin: calc(3 * var(--u));
+  background: var(--c-night) 50% calc(100% + 78 * var(--u)) / calc(480 * var(--u)) no-repeat;
+  image-rendering: pixelated;
+  border-image: url('/ui/night.png') 7 7 9 / calc(7 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u)) / calc(3 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u)) repeat;
+  overflow: visible;
+}
+.lineup::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(15 12 34 / 0.35) 34%, transparent 0) 0 0 / 100% 100%; transition: background-color 400ms steps(5); }
+/* The light turns when something is at stake */
+.lineup[data-stakes='true']::before { background-color: rgb(92 11 18 / 0.5); }
+@media (min-width: 768px) { .lineup { --stand: 2; min-height: 330px; } }
+
+.lineup-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); }
+.lineup-head h2 { margin-right: auto; font: 400 var(--pixel-md) / 1.2 var(--font-pixel); }
+.lineup-question {
+  position: absolute;
+  z-index: 3;
+  inset: calc(24 * var(--u)) 0 auto;
+  width: fit-content;
+  max-width: 94%;
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-4);
+  background: var(--c-brass);
+  color: var(--c-ink);
+  box-shadow: 0 0 0 var(--u) var(--c-ink), 0 var(--u) 0 var(--u) var(--c-brass-deep);
+  font: 400 var(--pixel-md) / 1.2 var(--font-pixel);
+  text-align: center;
+}
+
+.berths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin-top: auto; padding: 0 var(--space-1) var(--space-2); }
+.berth { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.berth-spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: calc(104px * var(--stand));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-night-text);
+  cursor: pointer;
+  --sprite-size: calc(96px * var(--stand));
+}
+.berth-spot .creature-sprite { position: relative; margin-bottom: calc(-4px * var(--stand)); }
+.berth-spot::before {
+  content: '';
+  position: absolute;
+  bottom: var(--shade, 74px);
+  width: calc(76px * var(--stand));
+  aspect-ratio: 4;
+  background: url('/battle/shadow-large.png') center / 100% 100%;
+  image-rendering: pixelated;
+}
+.berth-spot:is(:hover, :focus-visible) .creature-sprite { transform: translateY(calc(-2 * var(--u))); }
+.berth-plate {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  width: min(100% - 2 * var(--u), 250px);
+  min-height: 62px;
+  padding: 4px var(--space-2);
+  background: var(--c-night);
+  box-shadow: 0 0 0 var(--u) var(--c-ink), inset 0 var(--u) 0 #474079, inset 0 calc(-1 * var(--u)) 0 #171433;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  text-align: left;
+}
+.berth-plate strong { flex: 1 0 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--pixel-sm) / 1.15 var(--font-pixel); }
+.berth-meta { color: var(--c-night-muted); }
+.berth-kinds { display: flex; gap: 2px; }
+.berth-plate .key-hint { position: absolute; top: -14px; right: 6px; }
+.berth-empty .berth-plate { justify-content: center; background: rgb(23 20 46 / 0.8); box-shadow: 0 0 0 var(--u) var(--c-night-muted); color: var(--c-night-text); }
+.berth[data-open='true'] .berth-plate { box-shadow: 0 0 0 var(--u) var(--c-brass), 0 0 0 calc(2 * var(--u)) var(--c-ink); }
+.berth[data-open='true'] .creature-sprite { opacity: 0.45; }
+.berth[data-asked='true'] .berth-plate { box-shadow: 0 0 0 var(--u) var(--c-brass), 0 0 0 calc(2 * var(--u)) var(--c-ink); }
+.berth[data-asked='true'] .creature-sprite { animation: berth-asked 600ms steps(4) infinite alternate; }
+@keyframes berth-asked { to { transform: translateY(calc(-3 * var(--u))); } }
+
+.berth-remove { position: absolute; top: 0; right: max(0px, 50% - 130px); display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+.berth-remove .icon { width: 24px; height: 24px; background: var(--c-night); box-shadow: 0 0 0 var(--u) var(--c-ink); }
+.berth-remove:hover .icon { background: var(--c-coral); }
+
+.wager { display: flex; align-items: center; justify-content: center; gap: 6px; width: min(100% - 2 * var(--u), 250px); min-height: 44px; margin-top: var(--u); background: #3a0b14; color: var(--c-night-text); box-shadow: 0 0 0 var(--u) var(--c-ink); font-weight: 800; cursor: pointer; }
+.berth[data-wagered='true'] .wager { background: var(--c-coral); color: var(--c-white); }
+.lineup[data-stakes='true'] { --shade: 124px; }
+
+@media (max-width: 767px) {
+  .berth-power { display: none; }
+  .berth-plate { padding-inline: 5px; }
+  .berth-plate strong { font-size: var(--pixel-xs); }
+  .berth-kinds .icon { width: 16px; height: 16px; }
+}
+@media (min-width: 1800px) and (min-height: 1200px) { .lineup { --stand: 3; min-height: 430px; } }

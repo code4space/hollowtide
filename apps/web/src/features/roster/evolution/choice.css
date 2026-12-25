@@ -1,0 +1,80 @@
+dialog.modal[data-testid='evolve-choice'] { width: min(1040px, calc(100vw - 24px)); }
+.evo-choice { display: grid; gap: var(--space-4); container-type: inline-size; }
+
+.evo-choice-face { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-2); width: 100%; padding: calc(3 * var(--u)) 0 var(--space-2); border: 0; background: none; color: inherit; }
+.evo-choice-face .evo-portrait { --u: 2px; }
+.evo-choice-face strong { font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.evo-choice-face .evo-mark { --u: 2px; position: absolute; top: 0; left: calc(50% + 34px); }
+button.evo-choice-face { cursor: pointer; }
+button.evo-choice-face:is(:hover, :focus-visible) { background: rgb(255 253 245 / 0.8); }
+button.evo-choice-face:not([aria-pressed='true'], :hover, :focus-visible) .evo-portrait { filter: saturate(0.6) brightness(0.86); }
+
+.evo-stat-compare { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.evo-stat-compare thead th { padding: 0; vertical-align: bottom; }
+.evo-stat-compare thead td { width: 22%; }
+.evo-stat-compare :is(tbody td, tbody th) { padding: 5px var(--space-3); font-weight: 700; text-align: left; vertical-align: middle; }
+.evo-stat-compare tbody th { padding-left: 0; text-transform: capitalize; white-space: nowrap; }
+.evo-stat-compare .evo-compare-now { font: 400 var(--pixel-md) / 1 var(--font-pixel); text-align: center; }
+/* The chosen form stands in the light */
+.evo-choice[data-paths='2'] [data-chosen='true'] { background: #ffe9ac; box-shadow: calc(-1 * var(--u)) 0 0 var(--c-brass), var(--u) 0 0 var(--c-brass); }
+.evo-choice[data-paths='2'] thead [data-chosen='true'] { box-shadow: calc(-1 * var(--u)) 0 0 var(--c-brass), var(--u) 0 0 var(--c-brass), 0 calc(-1 * var(--u)) 0 var(--c-brass); }
+.evo-choice[data-paths='2'] tr:last-child [data-chosen='true'] { box-shadow: calc(-1 * var(--u)) 0 0 var(--c-brass), var(--u) 0 0 var(--c-brass), 0 var(--u) 0 var(--c-brass); }
+.evo-compare-values { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.evo-compare-values strong { font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.evo-compare-values em { font: 400 var(--pixel-sm) / 1 var(--font-pixel); color: var(--c-muted); }
+[data-way='up'] .evo-compare-values em { color: var(--c-leaf); }
+[data-way='down'] .evo-compare-values em { color: var(--c-coral); }
+/* The light end is what comes or goes */
+.evo-compare-bar { position: relative; display: block; height: calc(3 * var(--u)); background: var(--c-ink); box-shadow: 0 0 0 var(--u) var(--c-ink); margin: var(--u); }
+.evo-compare-bar i { position: absolute; inset: 0 auto 0 0; width: var(--reach); background: #6ccb6c; }
+.evo-compare-bar i + i { background: var(--c-exp); }
+[data-way='down'] .evo-compare-bar i:first-child { background: #ef8a76; }
+
+.evo-gift-compare { display: grid; gap: var(--space-3); }
+.evo-nature-compare { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
+.evo-nature-compare > p { display: flex; gap: var(--space-2); }
+.evo-gift-compare s { color: var(--c-muted); }
+.evo-gift-compare ul { display: grid; gap: var(--space-3); }
+.evo-gift-compare li { padding: var(--space-2) var(--space-3) var(--space-3); background: #f3e6c6; box-shadow: inset 0 var(--u) 0 var(--c-paper-line); line-height: 1.4; }
+.evo-gift-compare li[data-fate='same'] { background: none; }
+.evo-gift-compare h3 { line-height: 1.15; }
+.evo-gift-tag { display: flex; justify-content: space-between; color: var(--c-muted); font-size: var(--text-sm); font-weight: 800; }
+.evo-gift-tag b { padding: 0 8px; background: var(--c-leaf); color: var(--c-white); font: 400 var(--pixel-xs) / 22px var(--font-pixel); }
+[data-fate='grown'] .evo-gift-tag b { background: #8a5a10; }
+[data-fate='same'] .evo-gift-tag b { background: none; color: var(--c-muted); }
+@container (min-width: 700px) { .evo-gift-compare ul { grid-template-columns: repeat(2, 1fr); } }
+@container (min-width: 960px) { .evo-gift-compare ul { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); } }
+
+.evo-choice-foot {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-1 * var(--space-4));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  background: var(--c-paper);
+  box-shadow: 0 calc(-1 * var(--u)) 0 var(--c-paper-line);
+}
+.evo-choice-price { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-weight: 700; }
+.evo-choice-price span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.evo-choice-price small { color: var(--c-muted); font-size: var(--text-sm); }
+.evo-choice-warning { color: var(--c-coral); font-weight: 700; font-size: var(--text-sm); }
+.evo-choice-buttons { display: flex; flex: 1 0 auto; justify-content: flex-end; gap: var(--space-2); }
+
+@media (max-width: 600px) {
+  .evo-choice-foot { bottom: calc(-1 * (var(--space-5) + env(safe-area-inset-bottom))); margin-bottom: calc(-1 * (var(--space-5) + env(safe-area-inset-bottom))); padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); }
+  .evo-choice-buttons .btn:last-child { flex: 1; }
+  .evo-stat-compare thead td { width: 34%; }
+  .evo-stat-compare :is(tbody td, tbody th) { padding-inline: var(--space-2); }
+  .evo-stat-compare tbody th { font-size: var(--text-sm); }
+  .evo-choice[data-paths='2'] .evo-stat-compare thead td { width: 32px; }
+  .evo-choice[data-paths='2'] .evo-stat-compare tbody th span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .evo-choice[data-paths='2'] .evo-choice-face strong { font-size: var(--pixel-xs); }
+  .evo-choice[data-paths='2'] .evo-choice-face .evo-portrait { width: 84px; overflow: hidden; }
+  .evo-choice[data-paths='2'] .evo-choice-face .evo-portrait img { width: 96px; max-width: none; margin-left: -6px; }
+  .evo-choice[data-paths='2'] .evo-choice-face .evo-mark { left: calc(50% + 12px); }
+}

@@ -1,0 +1,81 @@
+import type { BattleEvent, BattleMode, BattleRewards, BattleView, UnitView } from '@hollowtide/contracts';
+import { CONDITIONS } from '../content/conditions.js';
+import { defenceProfile } from '../content/elements.js';
+import { FINISHERS, ITEMS, PASSIVES } from '../content/skills.js';
+import { getSpecies, spriteOf } from '../content/species.js';
+import { traitOf } from '../content/traits.js';
+import { describeAction } from './ai.js';
+import { bossView } from './bosses.js';
+import { forecastFor } from './forecast.js';
+import { activeUnit, pressureOf, skillDef, standing } from './rules.js';
+import { covererOf } from './targets.js';
+import type { BattleState, NextHit, Side, Unit } from './types.js';
+import { weatherView } from './weather.js';
+
+// A person keeps its hand hidden
+const isVeiled = ({ ai }: BattleState, unit: Unit, viewer: Side) => unit.side !== viewer && ai[unit.side] === null;
+const relative = (side: Side, viewer: Side) => (side === viewer ? 0 : 1) as Side;
+
+function nextHitText({ power, crit, guard, hits, burns }: NextHit): string | null {
+  const parts = [
+    ...(power > 0.005 ? [`+${Math.round(power * 100)}% damage`] : []), ...(crit ? ['certain to be critical'] : []),
+    ...(guard ? [`chips ${guard} more Guard`] : []), ...(hits ? [`${hits} more hits`] : []), ...(burns ? ['burns'] : []),
+  ];
+  return parts.length ? `Next hit: ${parts.join(', ')}` : null;
+}
+
+function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
+  const veiled = isVeiled(state, unit, viewer);
+  const { action, danger } = unit.intent ?? {};
+  return {
+    id: unit.id, side: relative(unit.side, viewer), boss: unit.id === state.boss?.lead, name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
+    sprite: spriteOf(getSpecies(unit.speciesId)), hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
+    broken: unit.broken, stats: { atk: unit.atk, def: unit.def, spd: unit.spd }, ...defenceProfile(unit.elements),
+    status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },
+    conditions: unit.conditions.map(({ id, turns, amount }) => {
+      const { name, good, describe } = CONDITIONS[id];
+      return { id, name, good, turns, description: describe(Math.round(amount * 100)) };
+    }),
+    effects: {
+      taunting: unit.taunting, anchored: unit.anchored, fogged: unit.fogged, brew: unit.brew?.turns ?? 0, extraTurn: unit.extraTurn,
+      hidden: unit.hidden, coveredBy: covererOf(state, unit)?.id ?? null, nextHit: unit.next && !veiled ? nextHitText(unit.next) : null,
+    },
+    trait: veiled && !unit.traitShown ? null : traitOf(unit), passive: PASSIVES[unit.role],
+    skills: unit.skills.filter(({ shown }) => shown || !veiled).map((owned) => {
+      const { id, name, description, target, element, cooldown, slot } = skillDef(unit, owned.id)!;
+      return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown };
+    }),
+    items: veiled ? [] : unit.items.map((id) => ({ id, ...ITEMS[id] })),
+    finisher: veiled ? null : FINISHERS[unit.role],
+    intent: action && danger ? { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger } : null,
+  };
+}
+
+// Numbers must not give away what a person has not shown
+function publicState(state: BattleState, viewer: Side): BattleState {
+  if (!state.units.some((unit) => isVeiled(state, unit, viewer) && !unit.traitShown)) return state;
+  return { ...state, units: state.units.map((unit) => (isVeiled(state, unit, viewer) && !unit.traitShown ? { ...unit, masked: true } : unit)) };
+}
+function forecast(state: BattleState, viewer: Side) {
+  const known = publicState(state, viewer);
+  const unit = known.winner === null ? activeUnit(known) : null;
+  return unit && unit.side === viewer && !known.ai[viewer] ? forecastFor(known, unit) : [];
+}
+
+interface Card { id: string; mode: BattleMode; version: number; rewards: BattleRewards | null; islandId: string | null }
+export function battleView(state: BattleState, viewer: Side, { id, mode, version, rewards, islandId }: Card): BattleView {
+  return {
+    id, mode, version, rewards, islandId, round: state.round, activeUnit: state.winner === null ? activeUnit(state)?.id ?? null : null, order: state.order,
+    units: state.units.map((unit) => unitView(state, unit, viewer)),
+    momentum: viewer === 0 ? state.momentum : [state.momentum[1], state.momentum[0]],
+    teamBonuses: state.bonuses[viewer], winner: state.winner === null ? null : relative(state.winner, viewer),
+    boss: state.boss && bossView(state.boss, standing(state, state.boss.lead)),
+    weather: weatherView(state), pressure: Math.round(pressureOf(state) * 100), forecast: forecast(state, viewer),
+  };
+}
+
+export const eventsFor = (events: BattleEvent[], viewer: Side): BattleEvent[] => viewer === 0 ? events : events.map((event) => {
+  if (event.t === 'momentum') return { ...event, side: relative(event.side, viewer) };
+  if (event.t === 'end') return { ...event, winner: relative(event.winner, viewer) };
+  return event;
+});

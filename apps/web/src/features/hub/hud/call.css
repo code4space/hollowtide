@@ -1,0 +1,98 @@
+/* The next step hangs over the ferry */
+.tide-call {
+  --shot: 1px;
+  position: fixed;
+  z-index: 1;
+  top: 78px;
+  right: var(--space-4);
+  width: 292px;
+}
+.tide-call::before,
+.tide-call::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 4 * var(--u));
+  width: calc(5 * var(--u));
+  height: 90px;
+  background: url('/ui/rope-down.png') 0 100% / calc(5 * var(--u)) calc(3 * var(--u)) repeat-y;
+  image-rendering: pixelated;
+}
+.tide-call::before { left: 34px; }
+.tide-call::after { right: 34px; }
+.tide-call-card { display: grid; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-2) var(--space-3); }
+.tide-call-view {
+  height: calc(128 * var(--shot));
+  background: var(--view) var(--across) calc(var(--row) * -1 * var(--shot)) / calc(480 * var(--shot)) auto no-repeat var(--c-night);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink), inset 0 calc(2 * var(--u)) 0 rgb(15 12 34 / 0.25);
+  image-rendering: pixelated;
+}
+.tide-call-words { padding: 0 var(--space-2); }
+.tide-call-words h3 { font-size: var(--pixel-lg); line-height: 1.05; }
+.tide-call-kicker { color: var(--c-coral); font-size: var(--text-sm); font-weight: 800; line-height: 1.3; }
+.tide-call-text { font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.tide-call-go { margin-inline: var(--space-2); }
+
+.perrin-note {
+  position: absolute;
+  right: calc(100% + var(--space-2));
+  bottom: calc(-10 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 286px;
+  max-width: none;
+  padding: 2px var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.perrin-note img { image-rendering: pixelated; }
+.perrin-note::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  bottom: calc(4 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  background: var(--c-paper);
+  clip-path: polygon(0 0, 50% 0, 50% 34%, 100% 34%, 100% 67%, 50% 67%, 50% 100%, 0 100%);
+}
+.perrin-note strong { display: block; color: var(--c-tide); }
+
+/* A strip above the board, within reach of the thumb */
+@media (max-width: 899px) and (orientation: portrait) {
+  .tide-call { position: relative; top: auto; right: auto; width: 100%; max-width: 560px; }
+  .tide-call::before,
+  .tide-call::after { content: none; }
+  .tide-call-card { grid-template-columns: 1fr auto; align-items: center; padding: 6px var(--space-2); }
+  .tide-call-view { display: none; }
+  .tide-call-words { padding: 0 0 0 var(--space-1); min-width: 0; }
+  .tide-call-words h3 { font-size: var(--pixel-md); }
+  .tide-call-kicker { font-size: var(--text-xs); }
+  .tide-call-text { font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tide-call-go { min-height: 48px; margin-inline: 0; padding-inline: var(--space-4); font-size: var(--pixel-sm); }
+  .perrin-note { bottom: 100%; right: 0; width: auto; margin: 0 calc(3 * var(--u)) var(--space-2); }
+  .perrin-note::after { content: none; }
+  .perrin-note img { width: 36px; height: 36px; image-rendering: auto; }
+}
+@media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
+  .tide-call-card { grid-template-columns: 168px 1fr auto; }
+  .tide-call-view { display: block; }
+}
+@media (max-height: 819px) and (orientation: landscape) {
+  .tide-call-view { height: 88px; background-position-y: calc((var(--row) + 12) * -1 * var(--shot)); }
+  .tide-call-go { min-height: 48px; }
+}
+/* A picture this small keeps whole pixels, so it doubles late */
+@media (min-width: 2200px) and (min-height: 1100px) { .tide-call { --shot: 2px; width: 372px; } }
+@media (max-width: 1099px) and (orientation: landscape) { .tide-call { top: 124px; } }
+/* Phones on their side */
+@media (max-height: 559px) and (orientation: landscape) {
+  .tide-call { top: 66px; width: 330px; }
+  .tide-call-view,
+  .tide-call-text { display: none; }
+  .tide-call-card { grid-template-columns: 1fr auto; align-items: center; padding: 6px var(--space-2); }
+  .tide-call-words { padding: 0 0 0 var(--space-1); }
+  .tide-call-words h3 { font-size: var(--pixel-md); }
+  .tide-call-go { min-height: 44px; margin-inline: 0; font-size: var(--pixel-sm); }
+}

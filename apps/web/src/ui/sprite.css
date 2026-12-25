@@ -1,0 +1,26 @@
+/* A sheet has 12 columns and 2 rows of 96 px */
+.creature-sprite {
+  --column: 0;
+  display: block;
+  width: var(--sprite-size, 96px);
+  aspect-ratio: 1;
+  background: var(--sheet) no-repeat;
+  background-size: 1200% 200%;
+  background-position: calc(var(--column) * 100% / 11) 0;
+  image-rendering: pixelated;
+}
+.creature-sprite[data-view='back'] { background-position-y: 100%; }
+.creature-sprite[data-pose='idle'] { animation: sprite-idle 1.2s steps(6, jump-none) infinite; }
+.creature-sprite[data-pose='windup'] { --column: 7; }
+.creature-sprite[data-pose='strike'] { --column: 9; }
+.creature-sprite[data-pose='cast'] { --column: 10; }
+.creature-sprite[data-pose='hurt'] { --column: 11; }
+
+@keyframes sprite-idle {
+  from { background-position-x: 0; }
+  to { background-position-x: calc(5 * 100% / 11); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creature-sprite[data-pose='idle'] { animation: none; }
+}

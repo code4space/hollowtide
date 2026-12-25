@@ -1,0 +1,108 @@
+/* Ropes run from the driftkin to every path */
+.evo-paths { --rope: calc(5 * var(--u)); container-type: inline-size; }
+.evo-paths-root { display: flex; align-items: center; gap: calc(6 * var(--u)); padding: calc(3 * var(--u)); }
+.evo-paths-root .evo-portrait { --u: 2px; }
+.evo-paths-root p { max-width: 34ch; line-height: 1.4; }
+.evo-paths-root strong { display: block; font: 400 var(--pixel-lg) / 1.05 var(--font-pixel); }
+
+.evo-paths-fork { position: relative; display: grid; gap: calc(6 * var(--u)); padding-left: calc(14 * var(--u)); }
+.evo-path-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: calc(3 * var(--u)) var(--u);
+  padding: calc(5 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+  background: #f3e6c6;
+  image-rendering: pixelated;
+  border-image: url('/ui/field.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+.evo-path-card h3 { font-size: var(--pixel-lg); line-height: 1; }
+.evo-path-card > .btn { align-self: stretch; }
+.evo-path-card[data-state='ready'] {
+  background: linear-gradient(#fff6d6, #ffe9ac);
+  box-shadow: 0 0 0 calc(2 * var(--u)) var(--c-brass), 0 0 0 calc(3 * var(--u)) var(--c-ink);
+}
+.evo-path-face { position: relative; align-self: flex-start; padding: calc(3 * var(--u)); }
+.evo-path-face .evo-mark { position: absolute; top: calc(-3 * var(--u)); right: calc(-6 * var(--u)); }
+.evo-path-face:has([data-unknown]) { padding: 0; }
+.evo-path-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: 700; font-size: var(--text-sm); }
+.evo-path-whisper { color: var(--c-ink-soft); font-style: italic; line-height: 1.45; }
+.evo-path-whisper::before { content: '\201C'; }
+.evo-path-whisper::after { content: '\201D'; }
+.evo-path-left { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); min-height: 44px; margin-top: auto; color: var(--c-muted); font-size: var(--text-sm); font-weight: 700; }
+.evo-path-go { margin-top: auto; }
+
+/* The rope down the side, with a tie to every card */
+.evo-paths-fork::before,
+.evo-path-card::before {
+  content: '';
+  position: absolute;
+  background: url('/ui/rope-down.png') 0 0 / var(--rope) calc(3 * var(--u)) repeat-y;
+  image-rendering: pixelated;
+}
+.evo-paths-fork::before { top: calc(-4 * var(--u)); left: calc(4 * var(--u)); width: var(--rope); height: calc(30 * var(--u)); }
+.evo-path-card:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(20 * var(--u));
+  bottom: calc(-36 * var(--u));
+  left: calc(-11 * var(--u));
+  width: var(--rope);
+  background: url('/ui/rope-down.png') 0 0 / var(--rope) calc(3 * var(--u)) repeat-y;
+  image-rendering: pixelated;
+}
+.evo-path-card::before { top: calc(20 * var(--u)); right: 100%; width: calc(12 * var(--u)); height: var(--rope); background: url('/ui/rope-across.png') 0 0 / calc(3 * var(--u)) var(--rope) repeat-x; }
+
+/* Side by side, the rope forks */
+@container (min-width: 520px) {
+  .evo-paths-root { display: grid; grid-template-columns: 1fr auto 1fr; padding-bottom: 0; }
+  .evo-paths-root .evo-portrait { grid-column: 2; }
+  .evo-path-card:not(:last-child)::after { display: none; }
+  .evo-paths[data-count='2'] .evo-paths-fork { grid-template-columns: 1fr 1fr; gap: calc(6 * var(--u)); }
+  .evo-paths-fork { padding: calc(16 * var(--u)) 0 0; }
+  .evo-paths-fork::after { content: ''; position: absolute; top: calc(-2 * var(--u)); left: calc(50% - 2 * var(--u)); width: var(--rope); height: calc(8 * var(--u)); background: url('/ui/rope-down.png') 0 0 / var(--rope) calc(3 * var(--u)) repeat-y; image-rendering: pixelated; }
+  .evo-paths[data-count='2'] .evo-paths-fork::before {
+    top: calc(5 * var(--u));
+    bottom: auto;
+    left: 25%;
+    width: 50%;
+    height: var(--rope);
+    background: url('/ui/rope-across.png') 0 0 / calc(3 * var(--u)) var(--rope) repeat-x;
+  }
+  .evo-paths[data-count='1'] .evo-paths-fork::before { top: 0; bottom: auto; left: calc(50% - 2 * var(--u)); height: calc(18 * var(--u)); }
+  .evo-path-card::before { top: calc(-13 * var(--u)); right: auto; left: calc(50% - 2 * var(--u)); width: var(--rope); height: calc(14 * var(--u)); background: url('/ui/rope-down.png') 0 0 / var(--rope) calc(3 * var(--u)) repeat-y; }
+  .evo-path-face { align-self: center; }
+  .evo-path-card h3 { text-align: center; }
+  .evo-path-kinds { justify-content: center; }
+  .evo-paths[data-count='1'] .evo-path-card { width: min(100%, 460px); justify-self: center; }
+}
+
+/* Beside its window the rope comes straight from the driftkin */
+@media (min-width: 1024px) {
+  .evo-paths-root { display: block; padding: 0; }
+  .evo-paths-root .evo-portrait { display: none; }
+  .evo-paths-root p { max-width: none; }
+  .evo-paths-fork::after { display: none; }
+  .evo-paths[data-count='1'] .evo-paths-fork { padding-top: calc(18 * var(--u)); }
+  .evo-paths[data-count] .evo-paths-fork::before { top: calc(5 * var(--u)); left: calc(-9 * var(--u)); width: calc(75% + 9 * var(--u)); height: var(--rope); background: url('/ui/rope-across.png') 0 0 / calc(3 * var(--u)) var(--rope) repeat-x; }
+  .evo-paths[data-count='1'] .evo-paths-fork::before { width: calc(50% + 9 * var(--u)); }
+}
+
+/* Knots on a rope */
+.evo-knots { display: flex; flex-direction: column; margin-block: var(--space-1); background: url('/ui/rope-down.png') calc(8.5 * var(--u)) 0 / var(--rope) calc(3 * var(--u)) repeat-y; image-rendering: pixelated; }
+.evo-knots li { position: relative; display: flex; align-items: center; gap: calc(3 * var(--u)); min-height: calc(25 * var(--u)); padding-block: var(--u); }
+.evo-knots li > div { flex: 1; min-width: 0; line-height: 1.35; font-weight: 700; }
+/* Hides the rope behind it, not the card */
+.evo-knot { --card: #f3e6c6; flex: none; width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: url('/evolve/knots.png') 0 0 / 300% 100%, linear-gradient(var(--card), var(--card)) 50% 0 / calc(7 * var(--u)) 100% no-repeat; image-rendering: pixelated; }
+.evo-path-card[data-state='ready'] .evo-knot { --card: #ffeebb; }
+[data-knot='loose'] .evo-knot { background-position: 50% 0, 50% 0; }
+[data-knot='sketch'] .evo-knot { background-position: 100% 0, 50% 0; }
+[data-knot='sketch'] > div { color: #6b5a45; font-style: italic; font-weight: 600; }
+[data-knot='tied'] > div { color: var(--c-leaf); }
+.evo-knot-count { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); white-space: nowrap; }
+.evo-knot-count .bar { flex: 1; min-width: 40px; }
+.evo-knot-owned { display: flex; align-items: center; gap: var(--space-1); color: var(--c-ink-soft); font-size: var(--text-sm); }
+
+.evo-paths-none { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: calc(6 * var(--u)) var(--space-3); text-align: center; }
+.evo-paths-none p { max-width: 40ch; }

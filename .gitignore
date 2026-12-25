@@ -1,0 +1,18 @@
+node_modules
+dist
+coverage
+.data
+.env
+*.local
+*.log
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Browser tests
+test-results
+playwright-report
+
+# Songs exported for listening
+apps/web/art/listening/*.wav
