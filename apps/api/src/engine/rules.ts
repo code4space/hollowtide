@@ -3,7 +3,7 @@ import { RAINS, WEATHER_POWER, WEATHERS } from '../content/weather.js';
 import type { ConditionId, Element, WeatherId } from '@hollowtide/contracts';
 import type { BattleState, Condition, Side, Unit } from './types.js';
 
-export const FINISHER_COST = 100;
+export const ULTIMATE_COST = 100;
 export const DAMAGE_SCALE = 0.76;
 export const WOUNDED_AT = 0.5;
 export const PRESSURE = { from: 8, step: 0.12 };

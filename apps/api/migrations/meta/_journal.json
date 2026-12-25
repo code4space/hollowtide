@@ -15,6 +15,13 @@
       "when": 1798187014496,
       "tag": "0001_bonds",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798218955930,
+      "tag": "0002_overhaul",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
 
-export const FINISHER_COST = 100
+export const ULTIMATE_COST = 100
 
 export const isAlive = (unit: UnitView) => unit.hp > 0
 
@@ -14,7 +14,7 @@ export function targetableEnemies(battle: BattleView): UnitView[] {
   return taunting.length ? taunting : enemies
 }
 
-export const finisherReady = (battle: BattleView) => battle.momentum[0] >= FINISHER_COST
+export const ultimateReady = (battle: BattleView) => battle.momentum[0] >= ULTIMATE_COST
 
 export function playerActor(battle: BattleView): UnitView | null {
   if (battle.winner !== null) return null

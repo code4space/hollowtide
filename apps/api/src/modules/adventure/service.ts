@@ -101,7 +101,7 @@ async function arrive(tx: Tx, expedition: ExpeditionRow, node: IslandNode, settl
 
 async function enterFight(tx: Tx, random: Random, player: PlayerRow, expedition: ExpeditionRow, node: IslandNode, lead: NatureId | null): Promise<AdventureStep> {
   const team = (await companions(tx, expedition.team)).filter(({ member }) => member.health > 0)
-    .map(({ member, row }) => ({ ...battleSetup(row), health: member.health, usedItems: member.usedItems }));
+    .map(({ member, row }) => ({ ...battleSetup(row), health: member.health }));
   if (!team.length) throw rejected('no_team', 'Nobody on this team can fight. Leave and start again from a camp');
   const fight = node.fight!;
   const trip = tripOf(expedition);

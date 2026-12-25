@@ -1,4 +1,4 @@
-import type { ConditionId, ItemId, PassiveView, StatusKind } from '@hollowtide/contracts';
+import type { ConditionId, PassiveView, StatusKind } from '@hollowtide/contracts';
 import type { KitId } from './roster.js';
 
 export type HitMoment = 'behind' | 'acted' | 'cracked' | 'poisoned' | 'fastest' | 'nearlyDown' | 'seeded' | 'last' | 'drained' | 'struck' | 'drawn' | 'weather';
@@ -18,7 +18,7 @@ export interface TraitRules {
   mourners?: number; salvages?: number; lifeline?: number;
   healsWounded?: number; healsGrow?: { by: number; upTo: number }; feedsOnBurns?: number; feedsOnPoison?: number; springs?: number;
   statusShorter?: number; poisonLonger?: number; deepSleep?: boolean;
-  barrierLonger?: number; opensWith?: number; hums?: number; steadfast?: boolean; swift?: number; item?: ItemId;
+  barrierLonger?: number; opensWith?: number; hums?: number; steadfast?: boolean; swift?: number; bottle?: number;
 }
 export interface TraitDef extends PassiveView { rules: TraitRules }
 const trait = (name: string, description: string, rules: TraitRules): TraitDef => ({ name, description, rules });
@@ -61,7 +61,7 @@ export const TRAITS: Record<KitId, TraitDef> = {
 
   nudibrat: trait('Warning Colours', 'Deals 40% more damage to poisoned foes', { dealsMore: { when: 'poisoned', by: 0.4 } }),
   nudibastion: trait('Reef Skin', 'When its barrier breaks, the attacker is poisoned and loses 1 Guard', { reefBreaks: true }),
-  tonicat: trait('Spare Bottle', 'When poison hurts a foe, your weakest teammate restores 5% HP. Brings one more item, a Saltbalm', { feedsOnPoison: 0.05, item: 'balm' }),
+  tonicat: trait('Spare Bottle', 'When poison hurts a foe, your weakest teammate restores 5% HP. The first teammate to drop below 35% HP restores 20%', { feedsOnPoison: 0.05, bottle: 0.2 }),
   bogre: trait('Thick Mud', 'Poisoned foes deal 15% less damage. 35% chance to slow anyone who strikes it', { dampens: { foes: 'poisoned', by: 0.15 }, answers: { chance: 0.35, condition: 'spdDown' } }),
 
   mopewing: trait('Mourner', 'When a teammate falls, the others hit 15% harder for 2 turns', { mourners: 0.15 }),

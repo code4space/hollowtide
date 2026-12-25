@@ -2,6 +2,7 @@ import type { EffectKind, SkillEffect } from '../../content/effects.js';
 import { passRule, spreadRule, statusRule } from './ailing.js';
 import { barrierRule, cureRule, giveRule, glassRule, healRule, mendRule, restoreRule, tieRule } from './care.js';
 import { assistRule, douseRule, hitRule, recoilRule } from './hits.js';
+import { againRule, anchorRule, chipRule, encoreRule, feastRule, musterRule, reviveRule, ripenRule, summonRule, volleyRule } from './grand.js';
 import type { Cast, Plan, Rule, Worth } from './kinds.js';
 import { laterRule, snuffRule } from './nested.js';
 import { conditionRule, devourRule, releaseRule, stealRule, stripRule, swallowRule } from './spells.js';
@@ -16,6 +17,7 @@ const RULES: { [K in EffectKind]: Rule<K> } = {
   taunt: tauntRule, lure: lureRule, hide: hideRule, cover: coverRule,
   momentum: momentumRule, sap: sapRule, refresh: refreshRule, hurry: hurryRule, delay: delayRule, weather: weatherRule, ready: readyRule,
   roll: rollRule, storm: stormRule, later: laterRule, snuff: snuffRule,
+  volley: volleyRule, summon: summonRule, encore: encoreRule, revive: reviveRule, feast: feastRule, ripen: ripenRule, again: againRule, anchor: anchorRule, chip: chipRule, muster: musterRule,
 };
 // The registry pairs each kind with its own rule
 const ruleOf = (effect: SkillEffect) => RULES[effect.kind] as unknown as { apply: (cast: Cast, effect: SkillEffect) => void; worth: (plan: Plan, effect: SkillEffect) => Worth | number };

@@ -6,19 +6,19 @@ import type { TitleId } from '../titles.js';
 
 const PURSES: Record<GoalTopic, [Amounts, Amounts, Amounts, Amounts]> = {
   combat: [
-    { shell: 3, dust: 20 }, { draw: 2, pearl: 2, dust: 40, shard: 5 }, { draw: 4, pearl: 3, dust: 80, shard: 10 }, { draw: 6, pearl: 5, dust: 140, shard: 20 },
+    { reed: 3, dust: 20 }, { draw: 2, shell: 3, dust: 40, shard: 5 }, { draw: 4, shell: 4, pearl: 1, dust: 80, shard: 10 }, { draw: 6, shell: 5, pearl: 3, dust: 140, shard: 20 },
   ],
   explore: [
-    { reed: 5, dust: 20 }, { draw: 3, shell: 4, dust: 40 }, { draw: 5, pearl: 3, dust: 70, shard: 10 }, { draw: 7, pearl: 5, dust: 120, shard: 20 },
+    { draw: 1, reed: 3, dust: 20 }, { draw: 3, shell: 4, dust: 40 }, { draw: 5, shell: 4, pearl: 2, dust: 70, shard: 10 }, { draw: 7, shell: 6, pearl: 3, dust: 120, shard: 20 },
   ],
   collect: [
-    { reed: 4, shell: 3, dust: 25 }, { shell: 5, pearl: 2, dust: 40, shard: 10 }, { shell: 6, pearl: 4, dust: 80, shard: 20 }, { pearl: 8, dust: 150, shard: 45 },
+    { draw: 1, reed: 3, dust: 25 }, { draw: 2, shell: 3, dust: 40, shard: 10 }, { draw: 4, shell: 3, pearl: 2, dust: 80, shard: 20 }, { draw: 6, shell: 4, pearl: 4, dust: 150, shard: 45 },
   ],
   bond: [
-    { plum: 3, ribbon: 2, dust: 20 }, { draw: 2, nut: 3, marble: 2, dust: 40 }, { draw: 4, pearl: 3, posy: 3, dust: 80 }, { draw: 6, pearl: 5, posy: 5, dust: 140 },
+    { plum: 3, ribbon: 2, dust: 20 }, { draw: 2, nut: 3, marble: 2, dust: 40 }, { draw: 3, shell: 3, pearl: 1, posy: 3, dust: 80 }, { draw: 5, shell: 4, pearl: 3, posy: 5, dust: 140 },
   ],
   tower: [
-    { shell: 3, dust: 20 }, { draw: 3, pearl: 2, dust: 40 }, { draw: 4, pearl: 4, dust: 80, shard: 10 }, { draw: 6, pearl: 5, dust: 130, shard: 25 },
+    { reed: 3, dust: 20 }, { draw: 3, shell: 3, dust: 40 }, { draw: 4, shell: 4, pearl: 1, dust: 80, shard: 10 }, { draw: 6, shell: 5, pearl: 3, dust: 130, shard: 25 },
   ],
 };
 
@@ -36,7 +36,7 @@ const LADDER_LIST: Ladder[] = [
   },
   {
     id: 'finishers', topic: 'combat', title: 'One Last Thing', measure: 'finishers', targets: [5, 40, 150],
-    text: (n) => `Use ${n} finishers.`, titleReward: 'dramatic-exit',
+    text: (n) => `Use ${n} ultimates.`, titleReward: 'dramatic-exit',
   },
   {
     id: 'clean', topic: 'combat', title: 'Count Them Back In', measure: 'cleanWins', targets: [5, 40, 150],

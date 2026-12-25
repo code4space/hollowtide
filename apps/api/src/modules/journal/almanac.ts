@@ -6,7 +6,9 @@ import { PEOPLE } from '../../content/cast.js';
 import { companionOf } from '../../content/companions.js';
 import { pathInto } from '../../content/evolutions.js';
 import { loreOf } from '../../content/lore.js';
+import { explain } from '../../content/facts.js';
 import { PASSIVES, skillsFor } from '../../content/skills.js';
+import { ultimateView } from '../../engine/view.js';
 import { findSpecies, SPECIES, speciesView, WARDEN_BEASTS, youngest, type Species } from '../../content/species.js';
 import { traitOf } from '../../content/traits.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
@@ -77,7 +79,8 @@ function pageText(species: Species, level: KnowledgeLevel, closest: number): Sho
     size: from(SIGHTED, lore.size), diet: from(SIGHTED, lore.diet), habitat: from(SIGHTED, lore.habitat), passive: from(SIGHTED, PASSIVES[species.role]),
     origin: from(BEFRIENDED, lore.origin), nature: from(BEFRIENDED, lore.nature), growth: from(BEFRIENDED, lore.growth),
     note: from(BEFRIENDED, { name: PEOPLE[lore.note.by], portrait: lore.note.by, text: lore.note.text }), trait: from(BEFRIENDED, traitOf(species)),
-    skills: from(BEFRIENDED, skillsFor(species).map(({ slot, name, description, element, target, anyone, cooldown }) => ({ slot, name, description, element, target, anyone, cooldown }))),
+    skills: from(BEFRIENDED, skillsFor(species).map(({ slot, name, description, element, target, anyone, cooldown, effects }) => ({ slot, name, description, element, target, anyone, cooldown, facts: explain(effects) }))),
+    ultimate: from(BEFRIENDED, ultimateView(species)),
     gift: from(TRUSTED, lore.gift), bondPage: from(SIGHTED, bondPageOf(species, closest)),
     secrets: level < SIGHTED ? [] : lore.secrets.map(({ hint, text }, i) => ({ hint, text: from(SECRETS_OPEN_AT[i]!, text), opensAt: SECRETS_OPEN_AT[i]! })),
   };

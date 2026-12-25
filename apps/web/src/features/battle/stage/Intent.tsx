@@ -8,7 +8,7 @@ const DANGER = { low: { level: 1, word: 'a light move' }, medium: { level: 2, wo
 function intentIcon(unit: UnitView, label: string) {
   const element = unit.skills.find((skill) => skill.name === label)?.element
   if (element) return elementIcon(element)
-  if (label === unit.finisher?.name) return statIcon('star')
+  if (label === unit.ultimate?.name) return statIcon('star')
   return statIcon(label === 'Attack' ? 'atk' : label === 'Defend' ? 'def' : 'power')
 }
 

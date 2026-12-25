@@ -69,9 +69,9 @@ const SIGNATURES: Record<string, Part[]> = {
   roomForAll: [dome('crystal', { count: 11, size: 2, radius: 52 }), drift('drop', { delay: 0.1 })],
   morningLoom: [cage('bar', { count: 10, size: 1 }), chain({ delay: 0.12 })],
 
-  // Every Finisher: gathers, then goes off
+  // Every Ultimate: gathers, then goes off
   windUp: [spiral('dot', true, { count: 40, size: 2, radius: 60, life: 0.3 })],
-  finisher: [rose('star', 8, { count: 56, size: 2, radius: 90 }), chorus('hoop', { count: 3, size: 2 }), geyser('streak', { count: 40, size: 2, radius: 40 }), slash(3, { size: 4 })],
+  ultimate: [rose('star', 8, { count: 56, size: 2, radius: 90 }), chorus('hoop', { count: 3, size: 2 }), geyser('streak', { count: 40, size: 2, radius: 40 }), slash(3, { size: 4 })],
 
   clapper: [chorus('hoop', { count: 4, size: 2 }), pillars('rock', { delay: 0.1 })],
   drinkDeep: [spiral('bubble', true, { count: 38, radius: 66 }), geyser('orb', { delay: 0.18 })],

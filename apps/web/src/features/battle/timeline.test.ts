@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeBattle } from '../../test/fixtures'
-import { finisherReady, targetableEnemies } from './commands'
+import { ultimateReady, targetableEnemies } from './commands'
 import { applyEvent, buildFrames } from './timeline'
 
 const unit = (battle: ReturnType<typeof makeBattle>, id: string) => battle.units.find((item) => item.id === id)!
@@ -123,9 +123,9 @@ describe('staging', () => {
     expect(first!.duration).toBeLessThan(second!.duration)
   })
 
-  it('cuts in for a finisher and shatters a spent barrier', () => {
+  it('cuts in for an ultimate and shatters a spent barrier', () => {
     const frames = buildFrames(makeBattle(), [
-      { t: 'move', unit: 'hero', name: 'Nova', target: 'foe', style: 'finisher', element: 'ember' },
+      { t: 'move', unit: 'hero', name: 'Nova', target: 'foe', style: 'ultimate', element: 'ember' },
       { ...hit('foe', 95), absorbed: 5 },
     ])
     expect(frames[0]!.cutIn).toBe(true)
@@ -146,8 +146,8 @@ describe('staging', () => {
 })
 
 describe('commands', () => {
-  it('unlocks the finisher at 100 momentum', () => {
-    expect(finisherReady(makeBattle({ momentum: [99, 100] }))).toBe(false)
-    expect(finisherReady(makeBattle({ momentum: [100, 0] }))).toBe(true)
+  it('unlocks the ultimate at 100 momentum', () => {
+    expect(ultimateReady(makeBattle({ momentum: [99, 100] }))).toBe(false)
+    expect(ultimateReady(makeBattle({ momentum: [100, 0] }))).toBe(true)
   })
 })

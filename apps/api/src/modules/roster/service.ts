@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { CreatureView, EvolveResult, RosterPage, RosterSort, TeamView } from '@hollowtide/contracts';
 import type { rosterQuerySchema } from '../../contracts/schemas.js';
 import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost, TEAM_SIZE } from '../../content/economy.js';
+import { ELEMENTS } from '../../content/elements.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
 import { getSpecies } from '../../content/species.js';
@@ -27,6 +28,7 @@ const comparators: Record<RosterSort, (a: CreatureView, b: CreatureView) => numb
   power: (a, b) => b.power - a.power,
   level: (a, b) => b.level - a.level || b.power - a.power,
   tier: (a, b) => b.species.tier - a.species.tier || b.power - a.power,
+  element: (a, b) => ELEMENTS.indexOf(a.species.elements[0]!) - ELEMENTS.indexOf(b.species.elements[0]!) || b.species.tier - a.species.tier || b.power - a.power,
   affinity: (a, b) => b.bond.affinity - a.bond.affinity || b.power - a.power,
   name: (a, b) => a.species.name.localeCompare(b.species.name),
 };
@@ -41,6 +43,7 @@ export async function listRoster(db: Db, playerId: string, query: z.output<typeo
     && (!query.element || species.elements.some((element) => element === query.element))
     && (!search || species.name.toLowerCase().includes(search)))
     .sort(comparators[query.sort]);
+  if (query.way === 'up') matches.reverse();
   const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
   const page = Math.min(query.page, pageCount);
   return { creatures: matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: matches.length, page, pageCount };

@@ -1,12 +1,13 @@
 import type { EffectKind, Receiver, SkillEffect } from '../../content/effects.js';
-import type { Element } from '@hollowtide/contracts';
+import type { DamageSource, Element } from '@hollowtide/contracts';
 import type { Foresight } from '../foresight.js';
 import { alive, foesOf, nextMate, weakestOf } from '../rules.js';
 import type { BattleState, Scene, Unit } from '../types.js';
 
-export interface Cast { scene: Scene; user: Unit; target: Unit; element: Element; boost: number; name: string; dodged: boolean }
+// Skilled ones add to a chain. A source means somebody strikes in the user's name
+export interface Cast { scene: Scene; user: Unit; target: Unit; element: Element; boost: number; name: string; dodged: boolean; skilled: boolean; id?: string; source?: DamageSource }
 // The same action, only thought about
-export interface Plan { state: BattleState; user: Unit; target: Unit; element: Element; boost: number; sight: Foresight }
+export interface Plan { state: BattleState; user: Unit; target: Unit; element: Element; boost: number; sight: Foresight; skilled: boolean }
 export interface Worth { score: number; damage: number }
 export type EffectOf<K extends EffectKind> = Extract<SkillEffect, { kind: K }>;
 // Worth is in shares of a health bar

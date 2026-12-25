@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { CODE_PATTERN, DUEL_TEAM } from '../content/duels.js';
+import { COMMAND_IDS, COMMAND_SLOTS } from '../content/captain.js';
 import { TEAM_SIZE } from '../content/economy.js';
+import { PRACTICE_IDS } from '../content/practice.js';
 import type {
-  AddFriendBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, SceneBody, StartBattleBody,
-  StartExpeditionBody, StartTowerBody, SwapBody, ThrowBody, TitleBody, UpgradeSkillBody,
+  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
+  StartExpeditionBody, StartTowerBody, SwapBody, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
 const id = z.uuid();
@@ -17,8 +19,15 @@ export const registerSchema = z.strictObject({
 }) satisfies z.ZodType<Credentials>;
 export const loginSchema = z.strictObject({ username, password: z.string().min(1).max(200) }) satisfies z.ZodType<Credentials>;
 export const starterSchema = z.strictObject({ speciesId: z.int().positive() }) satisfies z.ZodType<ChooseStarterBody>;
-export const drawSchema = z.strictObject({ currentEncounterId: id.nullable(), party: z.boolean().optional() }) satisfies z.ZodType<DrawBody>;
-export const throwSchema = z.strictObject({ encounterId: id, charm: z.enum(['reed', 'shell', 'pearl', 'moon']), failedThrows: z.int().min(0).optional() }) satisfies z.ZodType<ThrowBody>;
+const charm = z.enum(['reed', 'shell', 'pearl', 'moon']);
+const refusals = z.int().min(0);
+export const drawSchema = z.strictObject({ currentEncounterId: id.nullable(), lure: charm.optional() }) satisfies z.ZodType<DrawBody>;
+export const approachSchema = z.strictObject({ encounterId: id, charm, refusals }) satisfies z.ZodType<ApproachBody>;
+// More touches than any approach asks for are no play
+export const offerSchema = z.strictObject({ encounterId: id, refusals, touches: z.array(z.number().min(0).max(60_000)).max(30).nullable() }) satisfies z.ZodType<OfferBody>;
+const commandId = z.enum(COMMAND_IDS);
+export const commandsSchema = z.strictObject({ commandIds: z.array(commandId).min(1).max(COMMAND_SLOTS) }) satisfies z.ZodType<CommandsBody>;
+export const practiceParam = z.object({ practiceId: z.enum(PRACTICE_IDS) });
 export const evolveSchema = z.strictObject({ targetSpeciesId: z.int().positive() }) satisfies z.ZodType<EvolveBody>;
 export const upgradeSkillSchema = z.strictObject({ skillId: z.string().max(40) }) satisfies z.ZodType<UpgradeSkillBody>;
 export const loadoutSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<LoadoutBody>;
@@ -39,8 +48,8 @@ export const battleActionSchema = z.strictObject({
     z.strictObject({ type: z.literal('attack'), target: unitId }),
     z.strictObject({ type: z.literal('defend') }),
     z.strictObject({ type: z.literal('skill'), skillId: z.string().max(40), target: unitId }),
-    z.strictObject({ type: z.literal('item'), itemId: z.enum(['brew', 'anchor', 'fog', 'secondWind', 'balm', 'ward']) }),
-    z.strictObject({ type: z.literal('finisher'), target: unitId }),
+    z.strictObject({ type: z.literal('command'), commandId, target: unitId.optional() }),
+    z.strictObject({ type: z.literal('ultimate'), target: unitId }),
   ]),
 }) satisfies z.ZodType<BattleActionBody>;
 const duelTeam = z.array(id).length(DUEL_TEAM, `Choose ${DUEL_TEAM} driftkin`);
@@ -50,7 +59,8 @@ export const joinDuelSchema = z.strictObject({ creatureIds: duelTeam, code: z.st
 export const addFriendSchema = z.strictObject({ username }) satisfies z.ZodType<AddFriendBody>;
 export const rosterQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(1000).default(1),
-  sort: z.enum(['newest', 'power', 'level', 'tier', 'affinity', 'name']).default('newest'),
+  sort: z.enum(['newest', 'power', 'level', 'tier', 'element', 'affinity', 'name']).default('newest'),
+  way: z.enum(['down', 'up']).default('down'),
   role: z.enum(['Tanker', 'Combat', 'Support']).optional(),
   element: z.string().max(12).optional(),
   search: z.string().trim().max(30).optional(),

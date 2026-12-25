@@ -22,8 +22,8 @@ export function damageBeat(event: Damage, battle: BattleView, action?: Action): 
   const share = amount / (battle.units.find((unit) => unit.id === id)?.maxHp ?? amount)
   const shattered = absorbed > 0 && event.barrier === 0
   const stopped = absorbed >= amount
-  const finisher = action?.style === 'finisher'
-  const heavy = crit || finisher || source === 'boss' || share >= 0.3
+  const ultimate = action?.style === 'ultimate'
+  const heavy = crit || ultimate || source === 'boss' || share >= 0.3
   const element = SOURCE[source]?.element ?? action?.element ?? undefined
   const label = crit ? 'Critical' : (effect === 'weak' ? 'Weak' : effect === 'resist' ? 'Resists' : SOURCE[source]?.label) || undefined
   const popup: Popup = stopped
@@ -38,10 +38,10 @@ export function damageBeat(event: Damage, battle: BattleView, action?: Action): 
     sound: shattered ? 'shatter' : stopped ? 'barrier' : crit ? 'crit' : HIT_SOUND[effect],
     effects: [
       { kind: 'burst', to: [id], element, strong: heavy || action?.signature },
-      ...(finisher ? [{ kind: 'signature' as const, to: [id], from: id, element, skillId: 'finisher' }] : []),
+      ...(ultimate ? [{ kind: 'signature' as const, to: [id], from: id, element, skillId: 'ultimate' }] : []),
       ...(shattered ? [{ kind: 'shatter' as const, to: [id] }] : []),
     ],
     shake: heavy ? 'big' : share >= 0.12 ? 'small' : undefined,
-    duration: finisher ? 760 : heavy ? 520 : 400,
+    duration: ultimate ? 760 : heavy ? 520 : 400,
   }
 }

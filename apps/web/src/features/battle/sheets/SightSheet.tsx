@@ -5,7 +5,7 @@ import { Modal } from '../../../ui/Modal'
 import { TypeList } from '../../../ui/TypeBadge'
 import { marksOf } from '../stage/unitMarks'
 
-function Abilities({ skills, finisher }: Pick<UnitView, 'skills' | 'finisher'>) {
+function Abilities({ skills, ultimate }: Pick<UnitView, 'skills' | 'ultimate'>) {
   if (!skills.length) return <p className="muted">Nothing seen yet.</p>
   return (
     <ul className="sight-list" aria-label="Abilities">
@@ -18,14 +18,14 @@ function Abilities({ skills, finisher }: Pick<UnitView, 'skills' | 'finisher'>) 
           </p>
         </li>
       ))}
-      {finisher && <li><p><b>{finisher.name}</b> (Finisher)<br />{finisher.description}</p></li>}
+      {ultimate && <li><p><b>{ultimate.name}</b> (Ultimate)<br />{ultimate.description}</p></li>}
     </ul>
   )
 }
 
 // Everything known about one creature, in words
 export function SightSheet({ unit, onClose }: { unit: UnitView; onClose: () => void }) {
-  const { name, level, sprite, role, tier, hp, maxHp, barrier, stats, elements, weakTo, resists, intent, trait, passive, skills, finisher } = unit
+  const { name, level, sprite, role, tier, hp, maxHp, barrier, stats, elements, weakTo, resists, intent, trait, passive, skills, ultimate } = unit
   const marks = marksOf(unit)
   return (
     <Modal title={`Lv.${level} ${name}`} onClose={onClose} testId="sight-sheet" width="wide">
@@ -60,7 +60,7 @@ export function SightSheet({ unit, onClose }: { unit: UnitView; onClose: () => v
             </ul>
           ) : <p className="muted">Nothing unusual.</p>}
           <h3>Abilities</h3>
-          <Abilities skills={skills} finisher={finisher} />
+          <Abilities skills={skills} ultimate={ultimate} />
           <h3>Nature</h3>
           {trait && <p><b>{trait.name}:</b> {trait.description}</p>}
           <p><b>{passive.name}:</b> {passive.description}</p>

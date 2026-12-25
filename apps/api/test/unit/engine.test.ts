@@ -91,11 +91,11 @@ describe('battle rules', () => {
     state = applyAction(state, 0, { type: 'defend' }).state;
     expect(unit(applyAction(state, 1, { type: 'attack', target: 'a0' }).state, 'a0').hp).toBe(1);
   });
-  it('requires full momentum for a finisher and empties it', () => {
+  it('requires full momentum for an ultimate and empties it', () => {
     const { state } = duel({}, {});
-    expect(() => applyAction(state, 0, { type: 'finisher', target: 'b0' })).toThrow(/Momentum/);
+    expect(() => applyAction(state, 0, { type: 'ultimate', target: 'b0' })).toThrow(/Momentum/);
     state.momentum[0] = 100;
-    expect(applyAction(state, 0, { type: 'finisher', target: 'b0' }).state.momentum[0]).toBeLessThan(100);
+    expect(applyAction(state, 0, { type: 'ultimate', target: 'b0' }).state.momentum[0]).toBeLessThan(100);
   });
   it.each([
     ['dead target', { type: 'attack', target: 'b2' }], ['own side', { type: 'attack', target: 'a0' }],

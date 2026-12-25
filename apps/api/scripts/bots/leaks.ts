@@ -1,6 +1,6 @@
 import type { AdventureView, AlmanacPage, AlmanacView, CreatureView } from '@hollowtide/contracts';
 
-const SECRET_KEYS = /^(rng|seed|passwordHash|tokenHash|refreshToken|playerId|skillRanks|resolved|usedItems|outcomeRoll|stack|queue)$/;
+const SECRET_KEYS = /^(rng|seed|passwordHash|tokenHash|refreshToken|playerId|skillRanks|resolved|outcomeRoll|stack|queue)$/;
 
 // Anything a browser should never receive
 export function findSecrets(value: unknown, trail = ''): string[] {

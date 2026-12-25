@@ -7,8 +7,8 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, pageQuerySchema, registerSchema,
-  rosterQuerySchema, sceneSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, swapSchema, teamQuerySchema, throwSchema, titleSchema, upgradeSkillSchema,
+  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, practiceParam, registerSchema,
+  rosterQuerySchema, sceneSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, swapSchema, teamQuerySchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
@@ -20,6 +20,7 @@ import * as adventure from './modules/adventure/service.js';
 import * as auth from './modules/auth/service.js';
 import * as battle from './modules/battle/service.js';
 import * as bond from './modules/bond/service.js';
+import * as captain from './modules/captain/service.js';
 import * as cove from './modules/cove/service.js';
 import * as lobby from './modules/duel/lobby.js';
 import * as friends from './modules/friends/service.js';
@@ -29,6 +30,7 @@ import * as guide from './modules/guide/service.js';
 import * as almanac from './modules/journal/almanac.js';
 import * as journal from './modules/journal/service.js';
 import * as player from './modules/player/service.js';
+import * as practice from './modules/practice/service.js';
 import * as roster from './modules/roster/service.js';
 import * as tower from './modules/tower/service.js';
 
@@ -103,11 +105,16 @@ function gameRoutes(db: Db, random: Random) {
   routes.post('/starter', async (request, response) => void response.status(201).json(await player.chooseStarter(db, playerIdOf(request), parse(starterSchema, request.body).speciesId)));
 
   routes.get('/gacha', async (request, response) => void response.json(await gacha.gachaState(db, playerIdOf(request))));
-  routes.post('/gacha/draw', async (request, response) => void response.json(await gacha.drawGuests(db, random, playerIdOf(request), parse(drawSchema, request.body))));
+  routes.post('/gacha/draw', async (request, response) => void response.json(await gacha.drawGuest(db, random, playerIdOf(request), parse(drawSchema, request.body))));
   routes.get('/gacha/visitors', async (request, response) => void response.json(await gacha.visitorsPage(db, playerIdOf(request), parse(pageQuerySchema, request.query).page)));
-  routes.post('/gacha/throw', async (request, response) => {
-    response.json(await gacha.throwCharm(db, random, playerIdOf(request), parse(throwSchema, request.body)));
-  });
+  routes.post('/gacha/approach', async (request, response) => void response.json(await gacha.beginApproach(db, random, playerIdOf(request), parse(approachSchema, request.body))));
+  routes.post('/gacha/offer', async (request, response) => void response.json(await gacha.makeOffer(db, random, playerIdOf(request), parse(offerSchema, request.body))));
+
+  routes.get('/captain', async (request, response) => void response.json(await captain.captainSheet(db, playerIdOf(request))));
+  routes.put('/captain', async (request, response) => void response.json(await captain.saveCommands(db, playerIdOf(request), parse(commandsSchema, request.body).commandIds)));
+  routes.get('/practice', async (request, response) => void response.json(await practice.practiceBoard(db, playerIdOf(request))));
+  routes.post('/practice/:practiceId/start', async (request, response) => void response.status(201).json(await practice.startLesson(db, random, playerIdOf(request), parse(practiceParam, request.params).practiceId)));
+  routes.post('/practice/:practiceId/finish', async (request, response) => void response.json(await practice.endLesson(db, playerIdOf(request), parse(practiceParam, request.params).practiceId)));
 
   routes.get('/roster', async (request, response) => void response.json(await roster.listRoster(db, playerIdOf(request), parse(rosterQuerySchema, request.query))));
   routes.get('/roster/team', async (request, response) => void response.json(await roster.readTeam(db, playerIdOf(request), parse(teamQuerySchema, request.query).ids)));

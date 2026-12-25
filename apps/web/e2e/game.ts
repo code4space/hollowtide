@@ -104,7 +104,7 @@ export async function fillDeck(page: Page) {
   }
 }
 
-const STRONGEST_FIRST = ['finisher', 'signature', 'element']
+const STRONGEST_FIRST = ['ultimate', 'signature', 'element']
 
 // Strong moves first, as a person would
 export async function attackWell(page: Page) {

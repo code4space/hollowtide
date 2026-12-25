@@ -64,7 +64,7 @@ describe('battles', () => {
     expect((await p.call('post', '/battles', { mode: 'normal', creatureIds: [p.starterId] })).body.error.code).toBe('battle_active');
     expect((await other.call('post', `/battles/${battle.id}/actions`, { version: 0, action: { type: 'defend' } })).status).toBe(404);
     expect((await p.call('post', `/battles/${battle.id}/actions`, { version: 0, action: { type: 'attack', target: 'b0', damage: 9999 } })).status).toBe(400);
-    expect((await p.call('post', `/battles/${battle.id}/actions`, { version: 0, action: { type: 'finisher', target: 'b0' } })).body.error.code).toBe('illegal_action');
+    expect((await p.call('post', `/battles/${battle.id}/actions`, { version: 0, action: { type: 'ultimate', target: 'b0' } })).body.error.code).toBe('illegal_action');
   });
   it('draws new luck for every action, so a known seed predicts nothing', async () => {
     const { p, battle } = await ready();

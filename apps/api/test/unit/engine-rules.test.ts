@@ -70,13 +70,13 @@ describe('enemy intentions', () => {
     expect(next.round).toBe(2);
     expect(unit(next, 'b0').intent).toBeNull();
   });
-  it('plan one finisher per side', () => {
+  it('plan one ultimate per side', () => {
     const state = versusAi();
     state.momentum[1] = 100;
     Object.assign(unit(state, 'a0'), { hp: 100, maxHp: 100 });
     for (const foe of ['b0', 'b1']) unit(state, foe).status = { kind: 'sleep', turns: 1 };
     const next = act(state, defend).state;
-    const finishers = next.units.filter((u) => u.intent?.action.type === 'finisher');
+    const finishers = next.units.filter((u) => u.intent?.action.type === 'ultimate');
     expect(next.momentum[1]).toBe(100);
     expect(finishers).toHaveLength(1);
   });
@@ -159,14 +159,14 @@ describe('team effects', () => {
     const state = hurt(team());
     state.momentum[0] = 100;
     unit(state, 'a1').status = { kind: 'chill', turns: 3 };
-    const next = act(state, { type: 'finisher', target: 'a0' }).state;
+    const next = act(state, { type: 'ultimate', target: 'a0' }).state;
     each(next, (u) => expect(u.hp).toBe(1000 + Math.round(u.maxHp * 0.3)));
     expect(unit(next, 'a1').status).toBeNull();
   });
   it('chip two Guard and shield the team with Bulwark Slam', () => {
     const state = battle([make('Tanker', 900), make('Support', 2)], [make('Combat', 1)]);
     state.momentum[0] = 100;
-    const next = act(state, { type: 'finisher', target: 'b0' }).state;
+    const next = act(state, { type: 'ultimate', target: 'b0' }).state;
     expect(unit(next, 'b0').guard).toBe(1);
     each(next, (u) => expect(u.barrier).toBeGreaterThan(0));
   });

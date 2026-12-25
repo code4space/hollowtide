@@ -3,6 +3,7 @@ import { REACTION_MOMENTUM, SPLASH_OF_CONDUCT } from '../../content/reactions.js
 import { canSuffer, cure, tickAmount } from '../ailments.js';
 import { averageDamage, averageOf, blowOf, chipOf, isWeak, reactionFor, sharedBy, slipChance, strikesOf, type Blow } from '../damage.js';
 import { weaknessHit } from '../bosses.js';
+import { addLink } from '../chain.js';
 import { amountOf, conditionOf, elementOf, foesOf, leads, mates } from '../rules.js';
 import { bearer, canTip } from '../traits.js';
 import { counter, strike } from '../strike.js';
@@ -19,9 +20,9 @@ function land(cast: Cast, effect: HitEffect) {
   let landed = false;
   for (const foe of targets) {
     let struck = false;
-    for (const power of strikesOf(user, foe, effect)) {
+    for (const [i, power] of strikesOf(user, foe, effect).entries()) {
       if (foe.hp <= 0 || user.hp <= 0) break;
-      const result = strike(scene, user, foe, blowOf(effect, element, power * boost));
+      const result = strike(scene, user, foe, { ...blowOf(effect, element, power * boost, cast.skilled), ...(i && { opens: false }) });
       if (effect.spendsBarrier) dropBarrier(scene, user);
       if (!result) continue;
       struck = true;
@@ -30,6 +31,7 @@ function land(cast: Cast, effect: HitEffect) {
       // Only the first strike gets these
       if (user.next) Object.assign(user.next, { crit: false, guard: 0 });
     }
+    if (struck && cast.skilled) addLink(scene, user, foe);
     if (struck) counter(scene, user, foe);
     landed ||= struck;
   }
@@ -47,10 +49,10 @@ function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: 
   const others = foesOf(state, user).filter((other) => other !== foe);
   const reaction = reactionFor(foe, blow.element);
   let score = 0;
-  const chip = foe.broken ? 0 : chipOf(user, foe, blow);
+  const chip = foe.broken ? 0 : chipOf(state, user, foe, blow);
   if (chip < foe.guard) score += chip * PER_CHIP;
   else if (chip) score += 0.12 + sight.output(foe) * 0.7 + (leads(state, foe) && state.boss?.omen ? 0.5 : 0);
-  if (isWeak(blow.element, foe)) score += MOMENTUM.weakHit * PER_MOMENTUM;
+  if (isWeak(user, foe, blow)) score += MOMENTUM.weakHit * PER_MOMENTUM;
   if (reaction) {
     score += REACTION_MOMENTUM * PER_MOMENTUM;
     if (reaction.id === 'wildfire') score += sum(others.filter(({ status }) => !status), (other) => sight.statusWorth(other, 'burn'));
@@ -66,11 +68,11 @@ function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: 
 }
 type Unit = Plan['user'];
 function hitWorth(plan: Plan, foe: Unit, effect: HitEffect): Worth {
-  const { state, user, element, boost, sight } = plan;
-  const blow = blowOf(effect, element, effect.power * boost);
+  const { state, user, element, boost, sight, skilled } = plan;
+  const blow = blowOf(effect, element, effect.power * boost, skilled);
   const lands = 1 - slipChance(user, foe);
   const { group, share } = sharedBy(state, foe);
-  const damage = averageOf(state, user, foe, effect, element, boost) * share;
+  const damage = averageOf(state, user, foe, effect, element, boost, skilled) * share;
   const health = foe.hp + (effect.piercing ? 0 : foe.barrier);
   const fells = damage >= health && !foe.anchored && !canTip(foe);
   const splash = splashOf(state, effect);

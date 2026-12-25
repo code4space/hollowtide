@@ -64,7 +64,7 @@ export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {})
     effects: { taunting: false, anchored: false, fogged: false, brew: 0, extraTurn: false, hidden: false, coveredBy: null, nextHit: null },
     skills: [{ id: 'ember', name: 'Ember', description: 'Burns a foe.', target: 'enemy', element: 'ember', slot: 'element', signature: false, cooldown: 2, cooldownLeft: 0 }],
     items: [{ id: 'brew', name: 'Reckless Brew', description: 'Power up.' }],
-    finisher: { name: 'Nova', description: 'A huge strike.' },
+    ultimate: { name: 'Nova', description: 'A huge strike.' },
     intent: null,
     ...patch,
   }
@@ -94,7 +94,7 @@ export function makeDuel(patch: Partial<DuelView> = {}, battle: Partial<BattleVi
     id: 'd1', kind: 'ranked', counted: true, roundLimit: 15, turnLeft: 45_000, missesLeft: 3, opponentAway: null, result: null,
     you: { username: 'Marlow', title: null, rating: 1016 }, opponent: { username: 'Rowan', title: null, rating: 990 },
     battle: makeBattle({
-      id: 'd1', mode: 'duel', version: 0, units: [makeUnit('hero', 0), makeUnit('rival', 1, { items: [], skills: [], finisher: null })], order: ['hero', 'rival'], ...battle,
+      id: 'd1', mode: 'duel', version: 0, units: [makeUnit('hero', 0), makeUnit('rival', 1, { items: [], skills: [], ultimate: null })], order: ['hero', 'rival'], ...battle,
     }),
     ...patch,
   }

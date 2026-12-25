@@ -6,7 +6,7 @@ import { findNamed } from '../../content/finds.js';
 import type { Facts } from '../../content/goals.js';
 import { findIsland } from '../../content/islands.js';
 import { MEMORY_TEXT } from '../../content/memories.js';
-import { PASSIVES, skillsFor, type SkillDef } from '../../content/skills.js';
+import { PASSIVES, skillsFor, ultimateOf, type SkillDef } from '../../content/skills.js';
 import { speciesNamed, speciesView, youngest } from '../../content/species.js';
 import { traitOf } from '../../content/traits.js';
 import type { Db, Tx } from '../../db/client.js';
@@ -100,12 +100,12 @@ const needView = (step: Step): EvolutionNeedView => {
   };
 };
 
-const gift = ({ name, description }: SkillDef): PassiveView => ({ name, description });
+const gift = ({ name, description }: Pick<SkillDef, 'name' | 'description'>): PassiveView => ({ name, description });
 function changesOf({ to }: EvolutionPath, row: CreatureRow): EvolutionPathView['changes'] {
   const [knack, element, signature] = skillsFor(to);
   return {
     stats: creatureStats(to, row.level, row.star, row.temperament), role: to.role, trait: traitOf(to), passive: PASSIVES[to.role],
-    knack: gift(knack), element: gift(element), signature: gift(signature),
+    knack: gift(knack), element: gift(element), signature: gift(signature), ultimate: gift(ultimateOf(to)),
   };
 }
 

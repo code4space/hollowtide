@@ -1,6 +1,5 @@
 import { eq } from 'drizzle-orm';
 import { BOSS_RULES } from '../../content/bosses.js';
-import { ITEMS, itemsOf } from '../../content/skills.js';
 import { getSpecies, spriteOf } from '../../content/species.js';
 import { BOSS_EVERY, CHECKPOINT_EVERY, ELITE_EVERY, firstClear, MILESTONES, startKit, startPicks } from '../../content/tower.js';
 import type { ExpeditionMemberView, TowerFloorView, TowerRunView, TowerView } from '@hollowtide/contracts';
@@ -27,7 +26,6 @@ function memberView({ member, row }: Companion): ExpeditionMemberView {
   return {
     creatureId: row.id, name: species.name, sprite: spriteOf(species), element: species.elements[0]!, role: species.role, level: row.level,
     health: Math.ceil(member.health * 100),
-    items: itemsOf(species, member.usedItems).map((item) => ({ id: item, name: ITEMS[item].name })),
   };
 }
 const picksLeft = ({ floor, startFloor, boons, offers }: CurrentRun) =>

@@ -1,7 +1,7 @@
 import type { CSSProperties, PointerEvent } from 'react'
 import { percentOf } from '../../../lib/game'
 import { KeyCap } from '../../../ui/KeyCap'
-import { FINISHER_COST } from '../commands'
+import { ULTIMATE_COST } from '../commands'
 import type { Card } from './cards'
 
 interface Props {
@@ -15,15 +15,15 @@ interface Props {
   onPointerDown: (event: PointerEvent) => void
 }
 
-export function FinisherCard({ card, momentum, live, on, armed, onPress, onPoint, onPointerDown }: Props) {
-  const share = percentOf(momentum, FINISHER_COST)
+export function UltimateCard({ card, momentum, live, on, armed, onPress, onPoint, onPointerDown }: Props) {
+  const share = percentOf(momentum, ULTIMATE_COST)
   const full = share >= 100
   return (
     <button
       type="button"
-      className="move-card finisher-card"
+      className="move-card ultimate-card"
       data-card={card.id}
-      data-kind="finisher"
+      data-kind="ultimate"
       data-state={card.state}
       data-on={on}
       data-armed={armed}
@@ -31,7 +31,7 @@ export function FinisherCard({ card, momentum, live, on, armed, onPress, onPoint
       data-guide={full ? 'momentum' : undefined}
       aria-disabled={!live || !full || undefined}
       aria-keyshortcuts="F"
-      data-testid={live && full ? 'command-finisher' : undefined}
+      data-testid={live && full ? 'command-ultimate' : undefined}
       onClick={onPress}
       onPointerDown={onPointerDown}
       onPointerMove={(event) => event.pointerType === 'mouse' && onPoint()}
@@ -40,10 +40,10 @@ export function FinisherCard({ card, momentum, live, on, armed, onPress, onPoint
       <span className="tank" aria-hidden>
         <span className="tank-water" style={{ '--share': share / 100 } as CSSProperties} />
       </span>
-      <span className="finisher-text">
+      <span className="ultimate-text">
         <strong>{card.name}</strong>
-        <span className="finisher-share" role="meter" aria-label="Your momentum" aria-valuemin={0} aria-valuemax={FINISHER_COST} aria-valuenow={momentum}>
-          {full ? 'Ready!' : <>{momentum}<small>/{FINISHER_COST}</small></>}
+        <span className="ultimate-share" role="meter" aria-label="Your momentum" aria-valuemin={0} aria-valuemax={ULTIMATE_COST} aria-valuenow={momentum}>
+          {full ? 'Ready!' : <>{momentum}<small>/{ULTIMATE_COST}</small></>}
         </span>
       </span>
       <span className="move-key"><KeyCap name="f" /></span>

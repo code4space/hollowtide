@@ -31,7 +31,8 @@ function size(plan: Plan, unit: Unit, { id, turns, amount = CONDITIONS[id].amoun
       const slips = sight.hitsOn(unit) * power;
       return sight.threat(unit) * power * span + (readies ? sight.output(unit) * 0.4 * Math.min(1, slips) : 0) + slips * (rulesOf(unit).slipGives ?? 0) * PER_MOMENTUM;
     }
-    case 'guarded': return sight.threat(unit) * power * span;
+    case 'guarded': case 'braced': return sight.threat(unit) * power * span;
+    case 'pressed': return sight.output(unit) * power * 1.25;
     case 'linked': return sight.threat(unit) * power * span + (sight.threat(unit) > unit.hp / unit.maxHp ? 0.12 : 0.01);
     case 'mirror': return (Math.min(1, sight.hitsOn(unit)) * sight.threat(unit) * power) / Math.max(1, sight.hitsOn(unit));
     case 'counter': return Math.min(2.5, sight.hitsOn(unit) * span) * sight.output(unit) * power * 0.3;
@@ -55,8 +56,10 @@ export const conditionRule: Rule<'condition'> = {
   }),
 };
 export const stripRule: Rule<'strip'> = {
-  apply: ({ scene, target, dodged }) => { if (target.hp > 0 && !dodged) { dropBarrier(scene, target); takeBoon(scene, target); } },
-  worth: ({ target }) => (target.barrier / target.maxHp) * 0.8 + (target.conditions.some(isBoon) ? 0.06 : 0),
+  apply: (cast, { to }) => {
+    for (const unit of reached(cast, to ?? 'target')) { dropBarrier(cast.scene, unit); takeBoon(cast.scene, unit); }
+  },
+  worth: ({ state, user, target }, { to }) => sum(receivers(state, { user, target }, to ?? 'target'), (unit) => (unit.barrier / unit.maxHp) * 0.8 + (unit.conditions.some(isBoon) ? 0.06 : 0)),
 };
 export const stealRule: Rule<'steal'> = {
   apply: ({ scene, user, target, dodged }, { what }) => {

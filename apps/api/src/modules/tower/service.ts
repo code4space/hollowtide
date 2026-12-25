@@ -9,7 +9,7 @@ import type { Random } from '../gacha/odds.js';
 import { companions, rested } from '../journey/team.js';
 import { battleSetup } from '../roster/creature.js';
 import { ownedTeam } from '../roster/service.js';
-import { blessed, hindered, rollOffers, takeBoon } from './boons.js';
+import { blessed, hindered, rollOffers, takeBoon, totalOf } from './boons.js';
 import { floorFoes, floorPlan, GRADES, seeded } from './floors.js';
 import { currentRun, thisSeason, updateRun, type CurrentRun } from './run.js';
 import { checkpointsOf, towerView } from './view.js';
@@ -40,11 +40,11 @@ export const climb = (db: Db, random: Random, playerId: string, runId: string) =
   const run = await loadRun(tx, playerId, runId);
   if (run.offers.length) throw conflict('boon_waiting', 'Choose a boon before you climb on');
   const party = await companions(tx, run.team);
-  const standing = party.filter(({ member }) => member.health > 0).map(({ member, row }) => ({ ...battleSetup(row), health: member.health, usedItems: member.usedItems }));
+  const standing = party.filter(({ member }) => member.health > 0).map(({ member, row }) => ({ ...battleSetup(row), health: member.health }));
   if (!standing.length) throw rejected('no_team', 'Nobody on this team can fight. Leave and start again');
   const plan = floorPlan(run.season, run.floor);
   const battle = await openBattle(tx, random, player, {
-    mode: 'tower', towerRunId: run.id, grade: GRADES[plan.kind], boss: plan.rule ?? undefined, weather: plan.theme?.weather,
+    mode: 'tower', towerRunId: run.id, grade: GRADES[plan.kind], boss: plan.rule ?? undefined, weather: plan.theme?.weather, ahead: { resolve: totalOf(run.boons, 'team').resolve },
     team: blessed(standing, run.boons, party[0]!.row.id, standing.length < party.length),
     foes: hindered(floorFoes(run.season, plan), run.boons, plan.kind),
   });

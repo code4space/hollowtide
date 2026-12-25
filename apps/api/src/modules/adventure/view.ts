@@ -1,7 +1,6 @@
 import type { ExpeditionView, IslandNodeView, IslandView } from '@hollowtide/contracts';
 import { BOSS_RULES } from '../../content/bosses.js';
 import { findIsland, getNode, type Island, type IslandNode } from '../../content/islands.js';
-import { ITEMS, itemsOf } from '../../content/skills.js';
 import { getSpecies, speciesNamed, spriteOf } from '../../content/species.js';
 import { weatherKind } from '../../content/weather.js';
 import type { CreatureRow, ExpeditionMember, ExpeditionRow } from '../../db/schema.js';
@@ -68,7 +67,6 @@ export function expeditionView(expedition: ExpeditionRow, progress: Progress, te
       return {
         creatureId: row.id, name: species.name, sprite: spriteOf(species), element: species.elements[0]!, role: species.role, level: row.level,
         health: Math.ceil(member.health * 100),
-        items: itemsOf(species, member.usedItems).map((item) => ({ id: item, name: ITEMS[item].name })),
       };
     }),
   };

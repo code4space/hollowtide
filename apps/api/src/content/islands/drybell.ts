@@ -66,7 +66,7 @@ export const DRYBELL: Island = {
       before: [tell('With no water to hold it, the kelp should have fallen. It is still standing, and it is watching you.')],
       after: [tell('The stalks lean aside. Every one of them points at the tower.')],
       fight: { weather: 'springTide', grade: 'wild', level: 6, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['bloom'], tiers: [2, 3] }, { elements: ['tide'], tiers: [2, 3] }, { elements: ['stone', 'gloom'], tiers: [2, 3] }] },
-      first: { draw: 1, pearl: 1, dust: 20 }, repeat: { dust: 8 },
+      first: { draw: 1, shell: 2, dust: 20 }, repeat: { dust: 8 },
     },
     {
       id: 'cliffs', name: 'Gullwright Cliffs', kind: 'event', x: 62, y: 15, exits: ['belltower', 'stair'],
@@ -88,12 +88,12 @@ export const DRYBELL: Island = {
       before: [tell('Storm birds circle the gate, driven half mad by the ringing. They will not let anything past.')],
       after: [tell('The flock scatters inland. For a moment there is no sound at all. Then the bell starts again.')],
       fight: { grade: 'elite', level: 7, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['gale'], tiers: [2, 4] }, { elements: ['spark'], tiers: [2, 3] }, { elements: ['gale'], tiers: [2, 3] }] },
-      first: { draw: 2, pearl: 2, dust: 30, shard: 5 }, repeat: { dust: 12 },
+      first: { draw: 2, shell: 3, pearl: 1, dust: 30, shard: 5 }, repeat: { dust: 12 },
     },
     {
       id: 'stair', name: 'Dead Water Stair', kind: 'hidden', x: 78, y: 51, exits: ['bellfoot'], hidden: true,
       before: [tell('The stair is exactly where the log said, slick with weed that has not dried. Halfway up, a door stands ajar.')],
-      first: { draw: 2, shard: 10, dust: 20 },
+      first: { draw: 2, reed: 4, shard: 10, dust: 20 },
       choices: [
         { id: 'climb', label: 'Keep climbing', outcomes: [{ chance: 100, hint: 'Reach the tower unseen', text: 'You come out inside the walls, and the storm birds never notice.' }] },
         {
@@ -129,7 +129,7 @@ export const DRYBELL: Island = {
         grade: 'boss', level: 9, strength: 1, guard: 3, skillRank: 2, foes: [{ species: 'Tollgrim' }, { species: 'Cairnlet' }, { species: 'Dewmote' }],
         boss: { rule: 'tollingBell', bulk: 0.78, guard: 5 },
       },
-      first: { draw: 5, moon: 1, pearl: 3, dust: 60, shard: 20 }, repeat: { dust: 25, shard: 2 },
+      first: { draw: 4, moon: 1, shell: 5, pearl: 2, dust: 60, shard: 20 }, repeat: { dust: 25, shard: 2 },
     },
   ],
 };

@@ -5,8 +5,8 @@ import type { Rule } from './kinds.js';
 // A bird in the hand
 const LATE = 0.85;
 export const laterRule: Rule<'later'> = {
-  apply: ({ scene, user, target, element, boost, name }, { style, effects }) => {
-    user.late = [...(user.late ?? []), { name, style, element, boost, target: target.id, effects }];
+  apply: ({ scene, user, target, element, boost, name, id }, { style, effects }) => {
+    user.late = [...(user.late ?? []), { ...(id && { id }), name, style, element, boost, target: target.id, effects }];
     applyCondition(scene, user, { id: 'lit', turns: 0 }, user);
   },
   worth: (plan, { effects }) => {

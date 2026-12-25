@@ -34,21 +34,21 @@ export function actionOf(battle: BattleView, move: Move, rest: BattleEvent[]): A
 }
 
 const PLAIN_EFFECT: Record<MoveStyle, Effect['kind'] | null> = {
-  melee: null, ranged: 'travel', area: 'wave', support: 'glow', item: 'glow', guard: 'shield', finisher: 'travel',
+  melee: null, ranged: 'travel', area: 'wave', support: 'glow', item: 'glow', guard: 'shield', ultimate: 'travel',
 }
 
 function strikeEffects({ unit, style, element, targets, signature, skillId }: Action): Effect[] {
-  const shared = { from: unit, element: element ?? undefined, strong: signature || style === 'finisher' }
+  const shared = { from: unit, element: element ?? undefined, strong: signature || style === 'ultimate' }
   const kind = PLAIN_EFFECT[style]
-  if (style === 'finisher') return [{ ...shared, kind: targets.includes(unit) ? 'glow' : 'travel', to: targets }, { ...shared, kind: 'signature', to: [unit], skillId: 'windUp' }]
+  if (style === 'ultimate') return [{ ...shared, kind: targets.includes(unit) ? 'glow' : 'travel', to: targets }, { ...shared, kind: 'signature', to: [unit], skillId: 'windUp' }]
   return [
     ...(kind ? [{ ...shared, kind, to: style === 'guard' ? [unit] : targets }] : []),
     ...(signature && skillId ? [{ ...shared, kind: 'signature' as const, to: targets, skillId }] : []),
   ]
 }
 
-const STRIKE_TIME: Record<MoveStyle, number> = { melee: 170, ranged: 230, area: 280, support: 200, guard: 120, item: 160, finisher: 260 }
-const READY_TIME = { plain: 170, signature: 460, finisher: 800 }
+const STRIKE_TIME: Record<MoveStyle, number> = { melee: 170, ranged: 230, area: 280, support: 200, guard: 120, item: 160, ultimate: 260 }
+const READY_TIME = { plain: 170, signature: 460, ultimate: 800 }
 
 function moveSound({ style, element }: Action): SoundName {
   if (style === 'melee') return 'step'
@@ -59,23 +59,23 @@ function moveSound({ style, element }: Action): SoundName {
 // Windup first, then the blow lands
 export function moveBeats(battle: BattleView, move: Move, action: Action): Beat[] {
   const target = move.target && move.target !== move.unit ? ` on ${unitName(battle, move.target)}` : ''
-  const finisher = action.style === 'finisher'
+  const ultimate = action.style === 'ultimate'
   const element = action.element ?? undefined
   const ready: Beat = {
     message: `${unitName(battle, move.unit)} used ${move.name}${target}.`,
     action,
-    sound: finisher ? 'roar' : action.signature ? 'grow' : moveSound(action),
-    cutIn: finisher,
-    callout: finisher || action.name === 'Attack' ? undefined
+    sound: ultimate ? 'roar' : action.signature ? 'grow' : moveSound(action),
+    cutIn: ultimate,
+    callout: ultimate || action.name === 'Attack' ? undefined
       : { kind: action.signature ? 'signature' : 'plain', text: action.name, element, icon: element && elementIcon(element) },
-    duration: finisher ? READY_TIME.finisher : action.signature ? READY_TIME.signature : READY_TIME.plain,
+    duration: ultimate ? READY_TIME.ultimate : action.signature ? READY_TIME.signature : READY_TIME.plain,
   }
   const strike: Beat = {
     message: '',
     action: { ...action, phase: 'strike' },
     callout: action.signature ? ready.callout : undefined,
     effects: strikeEffects(action),
-    sound: (finisher || action.signature) && element ? castSound(element) : undefined,
+    sound: (ultimate || action.signature) && element ? castSound(element) : undefined,
     duration: STRIKE_TIME[action.style] + (action.signature ? 160 : 0),
   }
   return [ready, strike]

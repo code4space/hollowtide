@@ -1,12 +1,13 @@
 import { count as countRows, desc, eq } from 'drizzle-orm';
 import type { VisitorsPage, VisitorView } from '@hollowtide/contracts';
+import { TIERS } from '../../content/capture.js';
 import { getSpecies, speciesView } from '../../content/species.js';
 import type { Db } from '../../db/client.js';
 import { encounters, type EncounterRow } from '../../db/schema.js';
-import { TIERS } from './odds.js';
+
 
 const PAGE_SIZE = 30;
-const FATES: Record<EncounterRow['status'], VisitorView['fate']> = { open: 'here', waiting: 'here', caught: 'joined', skipped: 'left' };
+const FATES: Record<EncounterRow['status'], VisitorView['fate']> = { open: 'here', waiting: 'here', caught: 'joined', skipped: 'left', escaped: 'escaped' };
 
 // Everybody who ever stepped out of the hollow
 export async function visitorsPage(db: Db, playerId: string, wanted: number): Promise<VisitorsPage> {

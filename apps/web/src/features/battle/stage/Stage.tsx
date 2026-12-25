@@ -52,7 +52,7 @@ interface Props {
 function panOf(frame: Frame | undefined, battle: BattleView) {
   const actor = battle.units.find((unit) => unit.id === frame?.action?.unit)
   if (!actor || frame?.action?.phase === 'ready') return 0
-  return (actor.side === 0 ? 1 : -1) * (frame?.action?.style === 'finisher' ? 2 : 1)
+  return (actor.side === 0 ? 1 : -1) * (frame?.action?.style === 'ultimate' ? 2 : 1)
 }
 
 export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress, onHold, onPoint, onLeave, onField }: Props) {

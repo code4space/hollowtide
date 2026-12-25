@@ -10,7 +10,7 @@ export function HelpSheet({ mode, onClose }: { mode: BattleMode; onClose: () => 
       <p><b>Guard</b> is the row of shields. Hits on a weak element chip it. At zero the creature is Broken: it loses its turn and takes more damage.</p>
       <p><b>Above every foe</b> you see its next move and whom it means.</p>
       <p><b>Reactions:</b> hit a burned, chilled, shocked, poisoned or sleeping foe with the right element. The forecast names it.</p>
-      <p><b>Finisher:</b> your wave fills with every blow. At 100 it is ready.</p>
+      <p><b>Ultimate:</b> your wave fills with every blow. At 100 it is ready.</p>
       <p><b>Items</b> do not end your turn.</p>
       {mode === 'duel' && (
         <>

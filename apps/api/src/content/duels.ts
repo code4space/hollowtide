@@ -11,8 +11,8 @@ export const DUEL_ROUNDS = 15;
 export const PAID_FROM_ROUND = 3;
 export const PAID_DUELS_PER_DAY = 5;
 export const DUEL_PRIZES: DuelLobbyView['prizes'] = {
-  win: { draw: 2, shell: 2, pearl: 1, dust: 20 },
-  loss: { reed: 1, dust: 5 },
+  win: { draw: 1, shell: 2, dust: 25 },
+  loss: { reed: 1, dust: 8 },
 };
 // Turns missed in a row before losing
 export const MISSES_ALLOWED = 3;
@@ -26,8 +26,8 @@ export const CODE_LENGTH = 6;
 export const CODE_PATTERN = new RegExp(`^[${CODE_LETTERS}]{${CODE_LENGTH}}$`);
 
 const SECOND = 1000;
-export interface DuelClock { turn: number; afterItem: number; comeBack: number; lateness: number }
-export const DUEL_CLOCK: DuelClock = { turn: 45 * SECOND, afterItem: 20 * SECOND, comeBack: 60 * SECOND, lateness: 0.5 * SECOND };
+export interface DuelClock { turn: number; afterCommand: number; comeBack: number; lateness: number }
+export const DUEL_CLOCK: DuelClock = { turn: 45 * SECOND, afterCommand: 20 * SECOND, comeBack: 60 * SECOND, lateness: 0.5 * SECOND };
 
 const plainStats = (species: Species) => creatureStats(species, DUEL_LEVEL, 1, 'even');
 const DUEL_POWER = SPECIES.reduce((sum, species) => sum + powerRating(plainStats(species)), 0) / SPECIES.length;

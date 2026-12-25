@@ -1,9 +1,9 @@
 import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { DUEL_ROUNDS, duelSetup } from '../src/content/duels.js';
-import { ENCOUNTER_WEIGHTS } from '../src/content/economy.js';
+import { ENCOUNTER_WEIGHTS } from '../src/content/capture.js';
+import { FIRST_COMMANDS, RIVAL_COMMANDS } from '../src/content/captain.js';
 import { ISLANDS, type Island, type IslandNode } from '../src/content/islands.js';
 import { SPECIES, SPECIES_BY_TIER, WILD_SPECIES, type Species } from '../src/content/species.js';
-import { chooseIntent } from '../src/engine/ai.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
 import { buildEnemies, buildFight, DIFFICULTY } from '../src/engine/enemies.js';
 import { pick, roll, type RngHolder } from '../src/engine/rng.js';
@@ -59,7 +59,7 @@ function growth() {
     const cells = POLICIES.flatMap(([name, policy]) => [30, 3].map((howMany) => `${name}${howMany === 3 ? ', best' : ''} ${repeat((seed) => {
       const rng = { rng: seed * 7919 };
       const team = FULL_CREW.map((role) => ({ ...member(pick(rng, strongest(role, howMany)), level, star, rank), star }));
-      return finish(createBattle({ seed, teams: [team, buildEnemies(rng, mode, team)], ai: [null, DIFFICULTY[mode].grade] }).state, policy);
+      return finish(createBattle({ seed, teams: [team, buildEnemies(rng, mode, team)], ai: [null, DIFFICULTY[mode].grade], commands: [FIRST_COMMANDS, mode === 'highStakes' ? RIVAL_COMMANDS : null] }).state, policy);
     })}`));
     console.log(mode.padEnd(11), `L${level} star ${star} rank ${rank}`.padEnd(20), cells.join('   '));
   }
@@ -70,7 +70,7 @@ function arena() {
     const cells = [3, 15, 30, 60].map((level) => `L${level} ${repeat((seed) => {
       const rng = { rng: seed * 7919 };
       const team = trio(rng, SPECIES).map((s) => member(s, level));
-      return finish(createBattle({ seed, teams: [team, buildEnemies(rng, mode, team)], ai: [null, DIFFICULTY[mode].grade] }).state, policy);
+      return finish(createBattle({ seed, teams: [team, buildEnemies(rng, mode, team)], ai: [null, DIFFICULTY[mode].grade], commands: [FIRST_COMMANDS, mode === 'highStakes' ? RIVAL_COMMANDS : null] }).state, policy);
     })}`);
     console.log(mode.padEnd(11), name.padEnd(12), cells.join('   '));
   }
@@ -89,7 +89,7 @@ function teams() {
       const chosen: Species[] = [];
       for (const role of [a, b, c]) chosen.push(pick(rng, near.filter((s) => s.role === role && !chosen.includes(s))));
       const team = chosen.map((s) => member(s, 30));
-      return finish(createBattle({ seed, teams: [team, buildEnemies(rng, 'highStakes', team)], ai: [null, 'elite'] }).state, sensible);
+      return finish(createBattle({ seed, teams: [team, buildEnemies(rng, 'highStakes', team)], ai: [null, 'elite'], commands: [FIRST_COMMANDS, RIVAL_COMMANDS] }).state, sensible);
     });
     console.log([a, b, c].map((role) => SHORT[role]).join(''), String(tally));
   }
@@ -102,7 +102,7 @@ function species() {
       const rng = { rng: seed * 7919 + s.id };
       const team = [s, ...trio(rng, near).slice(0, 2)].map((entry) => member(entry, 30));
       const foes = trio(rng, near).map((entry) => member(entry, 30));
-      return finish(createBattle({ seed, teams: [team, foes], ai: [null, 'elite'] }).state, sensible);
+      return finish(createBattle({ seed, teams: [team, foes], ai: [null, 'elite'], commands: [FIRST_COMMANDS, RIVAL_COMMANDS] }).state, sensible);
     });
     return { s, tally };
   }).sort((a, b) => b.tally.rate - a.tally.rate);
@@ -129,7 +129,7 @@ function likelyTeam(rng: RngHolder, level: number, { catches, star, rank }: Grow
 
 function fightNode(seed: number, { id }: Island, { fight }: IslandNode, offset: number, policy: Policy) {
   const team = likelyTeam({ rng: seed * 7919 }, Math.max(1, fight!.level + offset), GROWN[id]!);
-  return finish(createBattle({ seed, teams: [team, buildFight({ rng: seed * 104_729 }, fight!, team.length)], ai: [null, fight!.grade], boss: fight!.boss?.rule, weather: fight!.weather }).state, policy);
+  return finish(createBattle({ seed, teams: [team, buildFight({ rng: seed * 104_729 }, fight!, team.length)], ai: [null, fight!.grade], boss: fight!.boss?.rule, weather: fight!.weather, commands: [FIRST_COMMANDS, null] }).state, policy);
 }
 function islands() {
   for (const island of ISLANDS.filter(({ id }) => !only || id === only)) {
@@ -160,11 +160,8 @@ function newcomers() {
 
 // Plans stay hidden, as between people
 function duel(seed: number, teams: [UnitSetup[], UnitSetup[]]) {
-  let { state } = createBattle({ seed, teams, ai: [null, null], roundLimit: DUEL_ROUNDS });
-  while (state.winner === null) {
-    const unit = activeUnit(state)!;
-    state = applyAction(state, unit.side, chooseIntent(state, unit, 'elite', 0).action).state;
-  }
+  let { state } = createBattle({ seed, teams, ai: [null, null], roundLimit: DUEL_ROUNDS, commands: [FIRST_COMMANDS, FIRST_COMMANDS] });
+  while (state.winner === null) state = applyAction(state, activeUnit(state)!.side, sensible(state)).state;
   return state;
 }
 

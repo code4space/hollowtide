@@ -29,7 +29,7 @@ export const LANTERNMIRE: Island = {
       before: [tell('The boards lie a hand deep under still water. Things have moved in beneath them, and they were asleep.')],
       after: [tell('They swim off in good order. The last one turns round to give you a look.')],
       fight: { grade: 'wild', level: 11, strength: 1.02, guard: 3, skillRank: 1, foes: [{ elements: ['venom'], tiers: [2, 4] }, { elements: ['venom', 'tide'], tiers: [2, 4] }, { elements: ['bloom'], tiers: [3, 4] }] },
-      first: { draw: 1, shell: 2, pearl: 1, dust: 15 }, repeat: { dust: 9 },
+      first: { draw: 1, shell: 2, dust: 20 }, repeat: { dust: 9 },
     },
     {
       id: 'osier', name: 'The Bottle Tree', kind: 'event', x: 32, y: 6, exits: ['hawthorn'],
@@ -99,7 +99,7 @@ export const LANTERNMIRE: Island = {
       before: [tell('Apple trees, up to their elbows in black water. Something has been eating the windfalls, and it does not plan to share.')],
       after: [tell('An apple bobs over to you. Only one bite is missing.')],
       fight: { weather: 'overgrowth', grade: 'wild', level: 14, strength: 0.98, guard: 3, skillRank: 1, foes: [{ elements: ['bloom'], tiers: [3, 5] }, { elements: ['venom'], tiers: [3, 5] }, { elements: ['bloom', 'gloom'], tiers: [3, 5] }] },
-      first: { draw: 1, pearl: 1, dust: 20 }, repeat: { dust: 10 },
+      first: { draw: 1, reed: 2, dust: 20 }, repeat: { dust: 10 },
     },
     {
       id: 'fennel', name: 'The Oil Shed', kind: 'event', x: 77, y: 32, exits: ['bryony', 'yarrow'],
@@ -121,12 +121,12 @@ export const LANTERNMIRE: Island = {
       before: [tell('There was no tree here a moment ago. Now there is a very old one, with a hollow face and a lantern in its branches, exactly in the way.')],
       after: [tell('The Mangrave picks up its roots, one at a time, and lets you by. It hangs the lantern on a low branch, where you can reach.')],
       fight: { grade: 'elite', level: 16, strength: 0.92, guard: 3, skillRank: 1, foes: [{ species: 'Mangrave' }, { elements: ['gloom'], tiers: [3, 5] }, { elements: ['bloom', 'venom'], tiers: [3, 5] }] },
-      first: { draw: 2, pearl: 2, dust: 30, shard: 7 }, repeat: { dust: 14 },
+      first: { draw: 2, shell: 3, pearl: 1, dust: 30, shard: 7 }, repeat: { dust: 14 },
     },
     {
       id: 'hazel', name: 'Lightless Channel', kind: 'hidden', x: 81, y: 53, exits: ['yarrow'], hidden: true,
       before: [tell('No lamp, no post, no note. Only a current, so slow that you have to hold your hand quite still to feel it.')],
-      first: { draw: 2, dust: 20, shard: 11 },
+      first: { draw: 2, reed: 4, dust: 20, shard: 11 },
       choices: [
         { id: 'drift', label: 'Let it carry you', outcomes: [{ chance: 100, hint: 'Find a little on the way', text: 'It takes you gently east, towards the open sea, as if something out there were drinking.', reward: { shell: 1, dust: 10 } }] },
         {
@@ -165,7 +165,7 @@ export const LANTERNMIRE: Island = {
         grade: 'boss', level: 18, strength: 0.92, guard: 3, skillRank: 2, foes: [{ species: 'Murkmother' }, { species: 'Lurelet' }, { species: 'Toadstork' }],
         boss: { rule: 'creepingSpores', bulk: 3, guard: 5 },
       },
-      first: { draw: 5, moon: 1, pearl: 3, dust: 60, shard: 21 }, repeat: { dust: 28, shard: 2 },
+      first: { draw: 4, moon: 1, shell: 5, pearl: 2, dust: 60, shard: 21 }, repeat: { dust: 28, shard: 2 },
     },
   ],
 };

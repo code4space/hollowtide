@@ -17,7 +17,7 @@ function countForTeam(feats: Feats, event: BattleEvent) {
   if (event.t === 'damage' && isFoe(event.unit) && event.effect === 'weak') feats.weaknessHits += 1;
   if (event.t === 'heal' && !isFoe(event.unit)) feats.healed += event.amount;
   if ((event.t === 'barrier' || byGlass(event)) && !isFoe(event.unit)) feats.shielded += event.amount;
-  if (event.t === 'move' && !isFoe(event.unit) && event.style === 'finisher') feats.finishers += 1;
+  if (event.t === 'move' && !isFoe(event.unit) && event.style === 'ultimate') feats.finishers += 1;
 }
 
 type Credit = (unit: string, feat: keyof UnitFeats, amount?: number) => void;

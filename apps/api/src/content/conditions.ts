@@ -41,5 +41,7 @@ export const CONDITIONS: Record<ConditionId, ConditionDef> = {
   echoes: { name: 'Echoes', good: true, amount: 0, bound: true, lasts: true, describe: (_, held) => `Holds ${held} swallowed ${held === 1 ? 'effect' : 'effects'}` },
   lit: { name: 'Lit', good: true, amount: 0, bound: true, lasts: true, describe: () => 'Something goes off at the start of its next turn, unless it faints first' },
   storm: { name: 'Storm Warning', good: true, amount: 1, bound: true, lasts: true, describe: (n) => `Whoever acts first next round is struck for ${n}%, as long as it stands` },
+  pressed: { name: 'Pressing', good: true, amount: 0.25, bound: true, describe: (n) => `Hits ${n}% harder on the captain's word` },
+  braced: { name: 'Bracing', good: true, amount: 0.35, bound: true, describe: (n) => `Takes ${n}% less damage on the captain's word` },
   tipped: { name: 'Tipped Over', good: false, amount: 0, bound: true, lasts: true, describe: () => 'Comes back up on its next turn, unless somebody finishes it first' },
 };

@@ -1,10 +1,9 @@
 import { COATS, FUSE_GROWS } from '../content/conditions.js';
-import { effectiveness } from '../content/elements.js';
 import { REACTION_MOMENTUM, SPLASH_OF_CONDUCT, type ReactionDef } from '../content/reactions.js';
 import { SET_UP } from '../content/set-up.js';
 import type { DamageSource } from '@hollowtide/contracts';
 import { applyCondition, cure, endConditions, inflict, tickAmount } from './ailments.js';
-import { critChance, expectedDamage, fullChipOf, isWeak, reactionFor, sharedBy, slipChance, type Blow } from './damage.js';
+import { critChance, effectOn, expectedDamage, fullChipOf, isWeak, reactionFor, sharedBy, slipChance, type Blow } from './damage.js';
 import { bossBroken } from './bosses.js';
 import { between, chance, pick } from './rng.js';
 import { activeUnit, conditionOf, elementOf, foesOf, unitOf } from './rules.js';
@@ -24,11 +23,11 @@ export function strike(scene: Scene, attacker: Unit, target: Unit, blow: Blow, {
   const { state } = scene;
   if (chance(state, slipChance(attacker, target))) { slip(scene, target); return null; }
 
-  const effect = effectiveness(blow.element, target.elements);
-  const weak = isWeak(blow.element, target);
+  const effect = effectOn(attacker, target, blow);
+  const weak = isWeak(attacker, target, blow);
   const reaction = reactionFor(target, blow.element);
   const crit = chance(state, critChance(state, attacker, target, blow));
-  const chip = fullChipOf(attacker, target, blow);
+  const chip = fullChipOf(state, attacker, target, blow);
   const damage = Math.max(1, Math.round(expectedDamage(state, attacker, target, blow) * (crit ? critDamageOf(attacker) : 1) * between(state, 0.93, 1.07)));
   for (const { unit } of hitChanges(state, attacker, target)) if (!unit.traitShown) traitWorks(scene, unit);
   const poisonLeft = target.status?.kind === 'poison' ? target.status.turns * tickAmount(state, target, 'poison') : 0;

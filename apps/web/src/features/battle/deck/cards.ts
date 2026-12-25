@@ -1,7 +1,7 @@
 import type { BattleAction, BattleView, Element, ForecastView, SkillSlot, SkillTarget, UnitView } from '@hollowtide/contracts'
-import { alliesOf, enemiesOf, FINISHER_COST, targetableEnemies } from '../commands'
+import { alliesOf, enemiesOf, ULTIMATE_COST, targetableEnemies } from '../commands'
 
-export type CardId = 'attack' | SkillSlot | 'guard' | 'items' | 'finisher'
+export type CardId = 'attack' | SkillSlot | 'guard' | 'items' | 'ultimate'
 export type Aim = SkillTarget | 'anyone' | 'none'
 export type CardState = 'ready' | 'cooling' | 'muffled' | 'locked' | 'empty' | 'charging'
 
@@ -19,7 +19,7 @@ export interface Card {
   action: string | null
 }
 
-export const CARD_KEYS: Record<CardId, string> = { attack: '1', knack: '2', element: '3', signature: '4', guard: '5', items: '6', finisher: 'f' }
+export const CARD_KEYS: Record<CardId, string> = { attack: '1', knack: '2', element: '3', signature: '4', guard: '5', items: '6', ultimate: 'f' }
 export const SLOTS: SkillSlot[] = ['knack', 'element', 'signature']
 export const AIM_NAMES: Record<Aim, string> = { enemy: 'One foe', foes: 'All foes', ally: 'One ally', anyone: 'Anyone', team: 'Your team', self: 'Itself', none: '' }
 
@@ -35,7 +35,7 @@ function skillCard(slot: SkillSlot, skill: Skill | undefined, muffled: boolean):
 export function cardsOf(battle: BattleView, actor: UnitView): Card[] {
   const muffled = actor.conditions.some(({ id }) => id === 'muffled')
   const [element = null] = actor.elements
-  const charged = battle.momentum[actor.side] >= FINISHER_COST
+  const charged = battle.momentum[actor.side] >= ULTIMATE_COST
   return [
     { id: 'attack', key: '1', name: 'Attack', text: 'A plain strike. Fills your Momentum.', element, aim: 'enemy', state: 'ready', wait: 0, action: 'attack' },
     ...SLOTS.map((slot) => skillCard(slot, actor.skills.find((skill) => skill.slot === slot), muffled)),
@@ -44,10 +44,10 @@ export function cardsOf(battle: BattleView, actor: UnitView): Card[] {
       id: 'items', key: '6', name: 'Items', element: null, aim: 'none', wait: 0, action: null,
       state: actor.items.length ? 'ready' : 'empty', text: actor.items.length ? 'Using one does not end the turn.' : 'The bag is empty.',
     },
-    ...(actor.finisher
+    ...(actor.ultimate
       ? [{
-          id: 'finisher' as const, key: CARD_KEYS.finisher, name: actor.finisher.name, text: actor.finisher.description, element,
-          aim: actor.role === 'Support' ? 'team' as const : 'enemy' as const, state: charged ? 'ready' as const : 'charging' as const, wait: 0, action: 'finisher',
+          id: 'ultimate' as const, key: CARD_KEYS.ultimate, name: actor.ultimate.name, text: actor.ultimate.description, element,
+          aim: actor.role === 'Support' ? 'team' as const : 'enemy' as const, state: charged ? 'ready' as const : 'charging' as const, wait: 0, action: 'ultimate',
         }]
       : []),
   ]
@@ -94,6 +94,6 @@ export function firstTarget(targets: UnitView[], card: Card, forecast: Map<strin
 export function toAction(card: Card, actor: UnitView, target: string): BattleAction | null {
   if (card.id === 'guard') return { type: 'defend' }
   if (card.id === 'items' || !card.action) return null
-  if (card.id === 'attack' || card.id === 'finisher') return { type: card.id, target }
+  if (card.id === 'attack' || card.id === 'ultimate') return { type: card.id, target }
   return { type: 'skill', skillId: card.action, target: card.aim === 'team' || card.aim === 'self' ? actor.id : target }
 }

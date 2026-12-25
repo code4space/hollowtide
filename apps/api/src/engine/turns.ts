@@ -1,6 +1,7 @@
 import { ageConditions, cure, endConditions, endPromises, tickAmount } from './ailments.js';
 import { runEffects } from './effects/index.js';
 import { bossRound, poisonTicked, slowestFirst } from './bosses.js';
+import { gatherResolve } from './captain.js';
 import { averageDamage } from './damage.js';
 import { chooseIntent } from './ai.js';
 import { setOrder } from './order.js';
@@ -8,6 +9,7 @@ import { chance } from './rng.js';
 import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
 import { covererOf } from './targets.js';
+import { summonsAct } from './summons.js';
 import { bearer, heldShare, rulesOf, traitWorks } from './traits.js';
 import type { BattleState, LateMove, Scene, Side, Unit } from './types.js';
 import { addBarrier, heal, loseHealth, stand } from './vitals.js';
@@ -37,6 +39,8 @@ export function startRound(scene: Scene): boolean {
   if (pressure) events.push({ t: 'pressure', percent: Math.round(pressure * 100) });
   ageWeather(scene);
   bossRound(scene);
+  gatherResolve(scene);
+  summonsAct(scene);
   settle(scene);
   state.turn = 0;
   if (state.winner !== null) return false;
@@ -82,8 +86,8 @@ function goOff(scene: Scene, unit: Unit) {
     const target = aimedLate(scene.state, unit, move);
     if (!target || unit.hp <= 0) return;
     const { name, style, element, boost, effects } = move;
-    scene.events.push({ t: 'move', unit: unit.id, name, target: style === 'area' ? null : target.id, style, element });
-    runEffects({ scene, user: unit, target, element, boost, name, dodged: false }, effects);
+    scene.events.push({ t: 'move', unit: unit.id, id: move.id ?? name, name, target: style === 'area' ? null : target.id, style, element });
+    runEffects({ scene, user: unit, target, element, boost, name, dodged: false, skilled: false }, effects);
   }
 }
 // Strikes whoever really gets to act first in a later round
@@ -135,16 +139,11 @@ function burn(scene: Scene, unit: Unit) {
 export function beginTurn(scene: Scene, unit: Unit): boolean {
   const { state, events } = scene;
   events.push({ t: 'turn', unit: unit.id });
-  Object.assign(unit, { taunting: false, fogged: false, hidden: false, covering: null });
+  Object.assign(unit, { taunting: false, hidden: false, covering: null });
   endPromises(scene, unit);
   if (unit.barrierRound < state.round) unit.barrier = Math.min(unit.barrier, Math.round(unit.maxHp * (rulesOf(unit).keepsBarrier ?? 0)));
   rightItself(scene, unit);
   for (const skill of unit.skills) if (skill.cooldown > 0) skill.cooldown -= 1;
-  if (unit.brew && --unit.brew.turns <= 0) {
-    unit.atk -= unit.brew.amount;
-    unit.def += unit.brew.amount;
-    unit.brew = null;
-  }
   recover(scene, unit);
   wither(scene, unit);
 

@@ -1,4 +1,5 @@
 import type { CreatureView, SkillView } from '@hollowtide/contracts';
+import { explain } from '../../content/facts.js';
 import { rankOf } from '../../content/affinity.js';
 import { skillUpgradeCost, starUpCost } from '../../content/economy.js';
 import { MAX_SKILL_RANK, PASSIVES, RANK_BONUS, SIGNATURE_LEVEL, skillsFor } from '../../content/skills.js';
@@ -9,6 +10,7 @@ import type { CreatureRow } from '../../db/schema.js';
 import { creatureStats, expToNext, levelCap, MAX_STAR, powerRating } from '../../engine/stats.js';
 import type { UnitSetup } from '../../engine/types.js';
 import { bondBrief, lookOf } from '../bond/view.js';
+import { ultimateView } from '../../engine/view.js';
 import { evolutionViews, type Deeds } from './evolution.js';
 
 // Same order as skillsFor
@@ -28,7 +30,7 @@ export function creatureView(row: CreatureRow, deeds: Deeds): CreatureView {
     const known = !signature || row.level >= SIGNATURE_LEVEL;
     return {
       id: skill.id, name: skill.name, description: skill.description, cooldown: skill.cooldown, target: skill.target, anyone: skill.anyone, element: skill.element,
-      slot: skill.slot, rankBonus: Math.round(RANK_BONUS * 100), grows: skill.grows, signature, rank, maxRank: MAX_SKILL_RANK, upgradeCost: known && rank < MAX_SKILL_RANK ? skillUpgradeCost(rank) : null, unlocksAt: known ? null : SIGNATURE_LEVEL,
+      slot: skill.slot, rankBonus: Math.round(RANK_BONUS * 100), grows: skill.grows, facts: explain(skill.effects), signature, rank, maxRank: MAX_SKILL_RANK, upgradeCost: known && rank < MAX_SKILL_RANK ? skillUpgradeCost(rank) : null, unlocksAt: known ? null : SIGNATURE_LEVEL,
     };
   });
   return {
@@ -36,7 +38,7 @@ export function creatureView(row: CreatureRow, deeds: Deeds): CreatureView {
     expToNext: row.level < cap ? expToNext(row.level) : null,
     star: row.star, maxStar: MAX_STAR, starUpCost: row.star < MAX_STAR ? starUpCost(row.star) : null,
     temperament: { id: row.temperament, ...TEMPERAMENTS[row.temperament] },
-    stats, power: powerRating(stats), skills, passive: PASSIVES[species.role], trait: traitOf(species),
+    stats, power: powerRating(stats), skills, ultimate: ultimateView(species), passive: PASSIVES[species.role], trait: traitOf(species),
     evolutions: evolutionViews(row, deeds), wins: row.memories.wins ?? 0, bond: bondBrief(row),
   };
 }

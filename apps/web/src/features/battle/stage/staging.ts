@@ -22,7 +22,7 @@ const DEPTH = 0.42
 
 function lunge(unit: UnitView, frame: Frame | undefined, places: Places, reach: Reach) {
   const action = frame?.action
-  const stepsOut = action && action.unit === unit.id && (action.style === 'melee' || action.style === 'finisher')
+  const stepsOut = action && action.unit === unit.id && (action.style === 'melee' || action.style === 'ultimate')
   const own = places[unit.id]!
   const target = stepsOut ? places[action.targets[0]!] : undefined
   if (!target || target === own || reach === 'stay' || action!.phase === 'ready') return { dx: 0, dy: 0 }
@@ -39,7 +39,7 @@ function poseOf(unit: UnitView, frame: Frame | undefined): SpritePose {
   if (unit.hp <= 0 || frame?.hurt === unit.id || frame?.crack === unit.id) return 'hurt'
   const action = frame?.action
   if (action?.unit !== unit.id) return 'idle'
-  const physical = action.style === 'melee' || action.style === 'finisher'
+  const physical = action.style === 'melee' || action.style === 'ultimate'
   if (!physical) return 'cast'
   return action.phase === 'ready' ? 'windup' : 'strike'
 }

@@ -29,7 +29,7 @@ const PUBLIC = new Set([
   'id', 'side', 'boss', 'name', 'level', 'elements[]', 'nature', 'rank', 'look', 'look.skin', 'look.accessory', 'look.voice', 'role', 'tier', 'sprite', 'hp', 'maxHp', 'barrier', 'guard', 'maxGuard', 'broken', 'stats.atk', 'stats.def', 'stats.spd',
   'weakTo[]', 'resists[]', 'status', 'status.kind', 'status.turns', 'conditions[].id', 'conditions[].name', 'conditions[].good', 'conditions[].turns', 'conditions[].description',
   'effects.taunting', 'effects.anchored', 'effects.fogged', 'effects.brew', 'effects.extraTurn', 'effects.hidden', 'effects.coveredBy', 'effects.nextHit',
-  'trait', 'trait.name', 'trait.description', 'passive.name', 'passive.description', 'intent', 'finisher',
+  'trait', 'trait.name', 'trait.description', 'passive.name', 'passive.description', 'intent', 'ultimate',
   ...['id', 'name', 'description', 'target', 'element', 'slot', 'signature', 'cooldown', 'cooldownLeft', 'anyone'].map((key) => `skills[].${key}`),
 ]);
 
@@ -43,7 +43,7 @@ function checkSecrets(state: BattleState, viewer: Side, known: Known) {
     const species = getSpecies(truth.speciesId);
     const paths = leaves(theirs).map(([path]) => path.replace(/^\./, ''));
     for (const path of paths) if (!['items', 'skills'].includes(path)) expect(PUBLIC).toContain(path);
-    expect(theirs).toMatchObject({ side: 1, items: [], finisher: null, intent: null, passive: PASSIVES[truth.role] });
+    expect(theirs).toMatchObject({ side: 1, items: [], ultimate: null, intent: null, passive: PASSIVES[truth.role] });
     expect(theirs.effects.nextHit).toBeNull();
     expect(theirs.trait?.name ?? null).toBe(known.traits.has(theirs.id) ? TRAITS[truth.kit].name : null);
     expect(theirs.skills.map(({ id }) => id).sort()).toEqual([...known.skills].filter((key) => key.startsWith(theirs.id)).map((key) => key.split('/')[1]).sort());
@@ -139,14 +139,14 @@ describe('the forecast', () => {
     unit(wet, 'b0').status = { kind: 'shock', turns: 2 };
     expect(see(wet).forecast[0]!.reaction).toEqual({ id: 'conduct', name: 'Conduct' });
   });
-  it('lists the finisher when it is ready, and only targets that may be picked', () => {
+  it('lists the ultimate when it is ready, and only targets that may be picked', () => {
     let state = battle([dummy(1)], [fighter('Cairnlet', { spd: 900 }), dummy(800)]);
     state = act(act(state, cast('stoneStare', 'b0')).state, defend).state;
     state.momentum[0] = 100;
     const { forecast } = see(state);
     // Only the area hit reaches past the wall
     expect([...new Set(forecast.filter(({ target }) => target === 'b1').map(({ action }) => action))]).toEqual(['openFlue']);
-    expect(forecast.map(({ action }) => action)).toContain('finisher');
+    expect(forecast.map(({ action }) => action)).toContain('ultimate');
   });
   it('is empty on the turn of somebody else, and after the end', () => {
     const state = battle([dummy(1)], [dummy(900)]);

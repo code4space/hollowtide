@@ -212,7 +212,7 @@ describe('a duel on screen', () => {
     { t: 'damage', unit: 'rival', amount: 30, hp: 70, barrier: 0, absorbed: 0, crit: false, effect: 'normal', source: 'hit' } as unknown as BattleEvent,
     { t: 'turn', unit: 'rival' },
   ]
-  const after = (patch: Partial<DuelView> = {}) => makeDuel(patch, { version: 1, activeUnit: 'rival', units: [makeUnit('hero', 0), makeUnit('rival', 1, { hp: 70, items: [], skills: [], finisher: null })] })
+  const after = (patch: Partial<DuelView> = {}) => makeDuel(patch, { version: 1, activeUnit: 'rival', units: [makeUnit('hero', 0), makeUnit('rival', 1, { hp: 70, items: [], skills: [], ultimate: null })] })
 
   it('sends only the choice, and plays an answer once although it arrives twice', async () => {
     const step = makeStep(after(), { events: strike })

@@ -1,6 +1,6 @@
 import type { BattleEvent } from '@hollowtide/contracts';
 import { RAINS } from '../content/weather.js';
-import { amountOf, barrierFor, conditionOf, FINISHER_COST, stampOf, underWeather, unitOf } from './rules.js';
+import { amountOf, barrierFor, conditionOf, ULTIMATE_COST, stampOf, underWeather, unitOf } from './rules.js';
 import { healingFactor, rulesOf } from './traits.js';
 import type { BattleState, Scene, Side, Unit } from './types.js';
 
@@ -76,14 +76,14 @@ export function stand(scene: Scene, unit: Unit) {
 }
 
 export function addMomentum({ state, events }: Scene, side: Side, amount: number) {
-  const value = Math.max(0, Math.min(FINISHER_COST, state.momentum[side] + Math.round(amount)));
+  const value = Math.max(0, Math.min(ULTIMATE_COST, state.momentum[side] + Math.round(amount)));
   if (value === state.momentum[side]) return;
   state.momentum[side] = value;
   events.push({ t: 'momentum', side, value });
 }
 
-export function store({ events }: Scene, unit: Unit, { power = 0, crit = false, guard = 0, hits = 0, burns = false }: Partial<NonNullable<Unit['next']>>, quiet = false) {
+export function store({ events }: Scene, unit: Unit, { power = 0, crit = false, guard = 0, hits = 0, burns = false, seeks = false }: Partial<NonNullable<Unit['next']>>, quiet = false) {
   const old = unit.next ?? { power: 0, crit: false, guard: 0, hits: 0 };
-  unit.next = { power: old.power + power, crit: old.crit || crit, guard: old.guard + guard, hits: old.hits + hits, ...((old.burns || burns) && { burns: true }) };
+  unit.next = { power: old.power + power, crit: old.crit || crit, guard: old.guard + guard, hits: old.hits + hits, ...((old.burns || burns) && { burns: true }), ...((old.seeks || seeks) && { seeks: true }) };
   if (!quiet) events.push({ t: 'effect', unit: unit.id, name: 'focus' });
 }

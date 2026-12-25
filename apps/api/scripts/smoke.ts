@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type {
   AdventureStep, AdventureView, ApiError, AuthResponse, BattleAction, BattleStep, BattleView, CareAct, CareResult, Charm, CreatureView, GachaState, GuideView,
-  IslandView, JournalView, PlayerView, RosterPage, StarterResponse, ThrowResult, Treat,
+  IslandView, JournalView, PlayerView, OfferResult, RosterPage, StarterResponse, Treat,
 } from '@hollowtide/contracts';
+import { touchesFor } from './touches.js';
 
 // A new player walks the whole guide over HTTP
 const BASE = process.env.API_URL ?? 'http://localhost:3101';
@@ -46,9 +47,9 @@ const teamIds = async () => (await crew()).slice(0, 3).map(({ id }) => id);
 function choose({ forecast, momentum, units }: BattleView): BattleAction {
   const isTaunting = (id: string) => units.some((unit) => unit.id === id && unit.effects.taunting);
   const worth = ({ damage, fells, breaks, target }: BattleView['forecast'][number]) => damage + (fells ? 1000 : 0) + (breaks ? 50 : 0) + (isTaunting(target) ? 5000 : 0);
-  const best = [...forecast].filter(({ action }) => action !== 'finisher').sort((a, b) => worth(b) - worth(a))[0];
+  const best = [...forecast].filter(({ action }) => action !== 'ultimate').sort((a, b) => worth(b) - worth(a))[0];
   const target = best?.target ?? units.find(({ side, hp }) => side === 1 && hp > 0)!.id;
-  if (momentum[0] >= 100) return { type: 'finisher', target };
+  if (momentum[0] >= 100) return { type: 'ultimate', target };
   return !best || best.action === 'attack' ? { type: 'attack', target } : { type: 'skill', skillId: best.action, target };
 }
 async function fight(opening: BattleStep): Promise<boolean> {
@@ -93,7 +94,9 @@ async function befriend() {
     const { encounter, balances } = gacha;
     const charm = CHARMS.find((option) => balances[option] > 0);
     if (!charm) return claimAll();
-    gacha = (await call<ThrowResult>('POST', '/gacha/throw', { encounterId: encounter.id, charm })).state;
+    const { id: encounterId, refusals } = encounter;
+    const { encounter: baited } = await call<GachaState>('POST', '/gacha/approach', { encounterId, charm, refusals });
+    gacha = (await call<OfferResult>('POST', '/gacha/offer', { encounterId, refusals, touches: touchesFor(baited!.approach!, 0.6) })).state;
   }
 }
 async function claimAll() {

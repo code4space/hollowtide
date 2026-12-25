@@ -18,7 +18,7 @@ export const VANE: Island = {
       ],
       after: [tell('Far above, something huge and made of iron turns its head.')],
       fight: { grade: 'wild', level: 29, strength: 1.1, guard: 3, skillRank: 2, foes: [{ elements: ['gale'], tiers: [3, 5] }, { elements: ['spark'], tiers: [3, 5] }, { elements: ['gale', 'frost'], tiers: [3, 5] }] },
-      first: { draw: 1, shell: 3, dust: 25 }, repeat: { dust: 12 },
+      first: { draw: 1, shell: 2, dust: 25 }, repeat: { dust: 12 },
     },
     {
       id: 'lowvane', name: 'The Low Vane', kind: 'vane', x: 16, y: 20, exits: ['gulls', 'kites', 'larder'], bridges: { kites: 'east', larder: 'west' },
@@ -34,14 +34,14 @@ export const VANE: Island = {
       before: [tell('Nests on every ledge, and every beak pointing into the wind. None of them likes to be walked behind.')],
       after: [tell('They turn back into the wind one after another, like pages.')],
       fight: { grade: 'wild', level: 30, strength: 1.07, guard: 3, skillRank: 2, foes: [{ elements: ['gale'], tiers: [4, 6] }, { elements: ['gale', 'lumen'], tiers: [3, 5] }, { elements: ['gale'], tiers: [3, 5] }] },
-      first: { draw: 1, shell: 3, pearl: 1, dust: 25 }, repeat: { dust: 12 },
+      first: { draw: 1, shell: 2, dust: 25 }, repeat: { dust: 12 },
     },
     {
       id: 'kites', name: 'The Kite Field', kind: 'battle', x: 32, y: 7, exits: ['perch'],
       before: [tell('Forty kites on forty strings, each with a little cup and a dial. At least six of them are alive.')],
       after: [tell('You untangle the strings. One dial has read zero for a week, and somebody has drawn a small frown on it.')],
       fight: { weather: 'thunderhead', grade: 'wild', level: 31, strength: 1.12, guard: 3, skillRank: 3, foes: [{ elements: ['spark'], tiers: [3, 6] }, { elements: ['gale'], tiers: [4, 6] }, { elements: ['spark', 'lumen'], tiers: [3, 5] }] },
-      first: { draw: 1, pearl: 2, dust: 30 }, repeat: { dust: 13 },
+      first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 13 },
     },
     {
       id: 'larder', name: 'The Rain Larder', kind: 'event', x: 36, y: 35, exits: ['perch'],
@@ -84,7 +84,7 @@ export const VANE: Island = {
       before: [tell('Nothing warm has blown here for days. The ice has grown sideways, the way the wind told it to.')],
       after: [tell('Behind you is a bridge that holds in a west wind. Ahead is one that holds in an east wind. Somebody thought this was funny.')],
       fight: { grade: 'wild', level: 33, strength: 1.1, guard: 3, skillRank: 3, foes: [{ elements: ['frost'], tiers: [3, 6] }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['gale', 'stone'], tiers: [4, 6] }] },
-      first: { draw: 1, pearl: 1, dust: 30 }, repeat: { dust: 13 },
+      first: { draw: 1, reed: 2, dust: 30 }, repeat: { dust: 13 },
     },
     {
       id: 'highvane', name: 'The High Vane', kind: 'vane', x: 58, y: 54, exits: ['shelf', 'eye'], bridges: { eye: 'west' },
@@ -100,12 +100,12 @@ export const VANE: Island = {
       before: [tell('Green light lies over the rock like a blanket. Then the blanket opens its eyes.')],
       after: [tell('The Borealynx stretches in every colour there is and walks off across the empty air. It was never in your way. You were in its bed.')],
       fight: { weather: 'longDusk', grade: 'elite', level: 35, strength: 0.99, guard: 3, skillRank: 3, foes: [{ species: 'Borealynx' }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['gale', 'spark'], tiers: [5, 6] }] },
-      first: { draw: 2, pearl: 3, dust: 45, shard: 9 }, repeat: { dust: 18 },
+      first: { draw: 2, shell: 3, pearl: 1, dust: 45, shard: 9 }, repeat: { dust: 18 },
     },
     {
       id: 'eye', name: 'The Place With No Dials', kind: 'hidden', x: 79, y: 53, exits: ['letters'], hidden: true,
       before: [tell('The ladder swings over once, and you jump. At the top, the wind simply stops. There is a chair here, and a blanket, and nothing to read.')],
-      first: { draw: 2, dust: 25, shard: 14 },
+      first: { draw: 2, reed: 4, dust: 25, shard: 14 },
       choices: [
         { id: 'sit', label: 'Sit for a while', outcomes: [{ chance: 100, hint: 'The team recovers 35% HP', text: 'You can hear yourself breathe. It must be the only thing up here that she never wrote down.', health: 0.35 }] },
         {
@@ -158,7 +158,7 @@ export const VANE: Island = {
         grade: 'boss', level: 38, strength: 0.84, guard: 3, skillRank: 3, foes: [{ species: 'Vanegloria' }, { species: 'Erminence' }, { species: 'Shiveryak' }],
         boss: { rule: 'turningWind', bulk: 6, guard: 5 },
       },
-      first: { draw: 6, moon: 1, pearl: 4, dust: 85, shard: 27 }, repeat: { dust: 36, shard: 3 },
+      first: { draw: 5, moon: 1, shell: 6, pearl: 3, dust: 85, shard: 27 }, repeat: { dust: 36, shard: 3 },
     },
   ],
 };

@@ -14,6 +14,9 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['*', /^\/starter$/, 'starter'],
   ['*', /^\/cove(\/|$)/, 'cove'],
   ['*', /^\/gacha(\/|$)/, 'encounter'],
+  ['*', /^\/captain$/, 'captain'],
+  // Each lesson has a gate of its own as well
+  ['*', /^\/practice(\/|$)/, 'harbour'],
 
   ['POST', /^\/roster\/[^/]+\/errand$/, 'bonds'],
   ['*', /^\/roster\/[^/]+\/(bond|care|look|scenes)$/, 'care'],

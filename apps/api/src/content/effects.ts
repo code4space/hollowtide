@@ -1,7 +1,8 @@
-import type { ConditionId, Element, MoveStyle, SkillTarget, StatusKind, WeatherId } from '@hollowtide/contracts';
+import type { ConditionId, Element, MoveStyle, SkillTarget, StatusKind, SummonId, WeatherId } from '@hollowtide/contracts';
 
 // Others are the foes beside the target, next is the teammate whose turn comes first
 export type Receiver = 'target' | 'self' | 'team' | 'foes' | 'others' | 'next' | 'weakest';
+
 export interface PerFoe { status: StatusKind; by: number }
 export interface HitEffect {
   kind: 'hit'; power: number; to?: 'foes'; hits?: number; critBonus?: number; guardDamage?: number; ignoreDefence?: number; piercing?: boolean;
@@ -32,7 +33,7 @@ export type SkillEffect =
   | { kind: 'status'; status: StatusKind; chance: number; to: Receiver }
   | { kind: 'spread'; status: StatusKind; from: 'target' | 'any' }
   | { kind: 'douse'; status: StatusKind; power: number }
-  | { kind: 'pass' }
+  | { kind: 'pass'; to?: 'team' }
   | { kind: 'heal'; share: number; to: Receiver; spills?: boolean; perFoe?: PerFoe; perHeld?: number }
   // Ties the target to the weakest other
   | { kind: 'tie'; share: number; turns: number }
@@ -40,7 +41,7 @@ export type SkillEffect =
   | { kind: 'barrier'; scale: number; to: Receiver; perFoe?: PerFoe }
   | { kind: 'mend'; guard: number; to: Receiver }
   | { kind: 'cure'; to: Receiver }
-  | { kind: 'strip' }
+  | { kind: 'strip'; to?: 'foes' }
   | { kind: 'steal'; what: 'boon' | 'barrier' }
   | { kind: 'devour' }
   | { kind: 'swallow' } | { kind: 'release' }
@@ -53,19 +54,38 @@ export type SkillEffect =
   | { kind: 'later'; style: MoveStyle; effects: SkillEffect[] }
   // Puts a status out, and gains from it
   | { kind: 'snuff'; status: StatusKind; gives: SkillEffect[] }
-  | { kind: 'ready'; to?: 'target'; power?: number; crit?: boolean; guard?: number; hits?: number; burns?: boolean }
+  | { kind: 'ready'; to?: 'target' | 'team'; power?: number; crit?: boolean; guard?: number; hits?: number; burns?: boolean; seeks?: boolean }
   | { kind: 'momentum'; amount: number }
   | { kind: 'sap'; amount: number }
   | { kind: 'refresh'; turns: number; to: Receiver }
   | { kind: 'hurry'; to: 'target' | 'self' | 'next' | 'team' }
-  | { kind: 'delay' }
+  | { kind: 'delay'; to?: 'foes' }
   // Keeps only extends weather already up
   | { kind: 'weather'; id: WeatherId | null; keeps?: number }
-  | { kind: 'taunt' } | { kind: 'lure' } | { kind: 'hide' } | { kind: 'cover' };
+  | { kind: 'taunt' } | { kind: 'lure' } | { kind: 'hide' } | { kind: 'cover' }
+  // Shots at random foes, the first at the target
+  | { kind: 'volley'; power: number; shots: number; critBonus?: number }
+  | { kind: 'summon'; id: SummonId; rounds: number }
+  // Teammates repeat their last skill, weaker
+  | { kind: 'encore'; share: number }
+  // Without anyone fallen it does the rest instead
+  | { kind: 'revive'; share: number; otherwise: SkillEffect[] }
+  // Boons of all foes and burdens of the team, all at once
+  | { kind: 'feast' }
+  // What a status still had to do happens now
+  | { kind: 'ripen'; status: 'poison' | 'burn' }
+  // One more turn once the target has fallen
+  | { kind: 'again' }
+  // Only takes Guard
+  | { kind: 'chip'; guard: number }
+  // Everyone strikes the target, on the captain's word
+  | { kind: 'muster'; power: number }
+  // Nobody drops below 1 HP until their next turn
+  | { kind: 'anchor'; to: 'self' | 'team' };
 export type EffectKind = SkillEffect['kind'];
 // Some effects hold others until later
 export const unfolded = (effects: SkillEffect[]): SkillEffect[] =>
-  effects.flatMap((effect) => [effect, ...unfolded(effect.kind === 'later' ? effect.effects : effect.kind === 'snuff' ? effect.gives : [])]);
+  effects.flatMap((effect) => [effect, ...unfolded(effect.kind === 'later' ? effect.effects : effect.kind === 'snuff' ? effect.gives : effect.kind === 'revive' ? effect.otherwise : [])]);
 
 export interface Skill {
   id: string; name: string; description: string; target: SkillTarget; cooldown: number; style: MoveStyle; element: Element | null; effects: SkillEffect[];
@@ -73,11 +93,14 @@ export interface Skill {
   anyone?: true;
 }
 export interface GrownClause { text: string; description: string; effects: SkillEffect[]; target: SkillTarget }
-export interface Kit { knack: Skill; signature: Skill & { grown?: GrownClause } }
+export interface Kit { knack: Skill; signature: Skill & { grown?: GrownClause }; ultimate: Skill }
 
 type Shape = [target: SkillTarget, style: MoveStyle, cooldown: number];
 export const skill = (id: string, name: string, description: string, [target, style, cooldown]: Shape, element: Element | null, ...effects: SkillEffect[]): Skill =>
   ({ id, name, description, target, style, cooldown, element, effects });
+// The one move of a family that needs a full bar
+export const ultimate = (id: string, name: string, description: string, target: SkillTarget, element: Element | null, ...effects: SkillEffect[]): Skill =>
+  ({ id, name, description, target, style: 'ultimate', cooldown: 0, element, effects });
 export const forAnyone = (base: Skill): Skill => ({ ...base, anyone: true });
 // The last form of a line adds to its signature
 export const grows = (base: Skill, text: string, ...extra: SkillEffect[]): Kit['signature'] =>

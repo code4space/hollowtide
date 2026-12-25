@@ -18,6 +18,7 @@ import { count, winsKey, type Tally } from '../journal/counters.js';
 import { companions } from '../journey/team.js';
 import { gainTrainerExp } from '../player/service.js';
 import { canEvolve, loadDeeds } from '../roster/evolution.js';
+import { finishLesson } from '../practice/progress.js';
 import { settleTowerBattle } from '../tower/progress.js';
 import { featsOf } from './feats.js';
 import { memoriesOf, remember } from './memory.js';
@@ -25,7 +26,7 @@ import { summaryOf } from './rewards.js';
 
 function winnings(mode: SoloMode, random: Random): Amounts {
   // Islands and the Tower pay per place, not per win
-  if (mode === 'adventure' || mode === 'tower') return {};
+  if (mode !== 'normal' && mode !== 'highStakes') return {};
   return random() < MOON_CHARM_CHANCE[mode] ? { ...WIN_REWARDS[mode], moon: 1 } : { ...WIN_REWARDS[mode] };
 }
 
@@ -53,6 +54,7 @@ async function readyIn(tx: Tx, playerId: string): Promise<CreatureRow[]> {
 }
 
 export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, row: BattleRow, state: BattleState, forfeited: boolean): Promise<BattleRewards> {
+  if (row.mode === 'practice') return settlePractice(tx, player, row, state);
   const readyBefore = new Set((await readyIn(tx, player.id)).map(({ id }) => id));
   const won = state.winner === 0;
   const consoled = !won && !forfeited && state.round >= LOSS_MIN_ROUNDS;
@@ -77,6 +79,12 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
   }).where(eq(players.id, player.id));
   const stirring = (await readyIn(tx, player.id)).filter(({ id }) => !readyBefore.has(id)).map(({ id, speciesId }) => ({ id, name: getSpecies(speciesId).name }));
   return { balances: combined(amounts, place.balances), story: place.story, trainerExp, ...team, summary: summaryOf(state), stirring };
+}
+
+// Nobody grows, and nothing is counted
+async function settlePractice(tx: Tx, player: PlayerRow, row: BattleRow, state: BattleState): Promise<BattleRewards> {
+  const balances = state.winner === 0 && row.lesson ? await finishLesson(tx, player, row.lesson) : {};
+  return { balances, story: [], trainerExp: 0, creatures: [], exiled: null, summary: summaryOf(state), stirring: [] };
 }
 
 interface Outcome { expGained: number; forfeited: boolean; boost: number }

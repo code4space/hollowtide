@@ -2,20 +2,22 @@ import type { BossRuleId } from '../content/bosses.js';
 import type { SkillEffect } from '../content/effects.js';
 import type { KitId } from '../content/roster.js';
 import type { SetUp } from '../content/set-up.js';
-import type { AffinityRank, BattleAction, BattleEvent, ConditionId, Element, ItemId, Look, MoveStyle, Role, StatusKind, Stats, Tier, WeatherId } from '@hollowtide/contracts';
+import type { AffinityRank, BattleAction, BattleEvent, CommandId, ConditionId, Element, Look, MoveStyle, Role, StatusKind, Stats, SummonId, Tier, WeatherId } from '@hollowtide/contracts';
 
 export type Side = 0 | 1;
 export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
 export interface UnitSetup {
   creatureId: string | null; speciesId: number; name: string; level: number; role: Role; elements: Element[]; tier: Tier; kit: KitId; grown: boolean;
   stats: Stats; skillRanks: Record<string, number>; maxGuard?: number;
-  health?: number; usedItems?: ItemId[];
+  health?: number;
   // Only for show
   look?: Look; rank?: AffinityRank;
   // Equal stats need no help for the young
   even?: boolean;
 }
-export interface Intent { action: BattleAction; danger: 'low' | 'medium' | 'high' }
+// A command never ends a turn, so nobody plans one
+export type TurnAction = Exclude<BattleAction, { type: 'command' }>;
+export interface Intent { action: TurnAction; danger: 'low' | 'medium' | 'high' }
 // Since marks the turn it began on, until the unit whose turn ends it
 export interface Condition {
   id: ConditionId; turns: number; amount: number; since: number; by?: string; until?: string;
@@ -26,16 +28,17 @@ export interface Condition {
   tied?: string;
 }
 // A move that waits for the next turn of its user
-export interface LateMove { name: string; style: MoveStyle; element: Element; boost: number; target: string; effects: SkillEffect[] }
+export interface LateMove { id?: string; name: string; style: MoveStyle; element: Element; boost: number; target: string; effects: SkillEffect[] }
 // Stored for one hit. Power is what it adds
-export interface NextHit { power: number; crit: boolean; guard: number; hits: number; burns?: boolean }
+// Seeks finds a weakness whatever the element
+export interface NextHit { power: number; crit: boolean; guard: number; hits: number; burns?: boolean; seeks?: boolean }
 export interface Status { kind: StatusKind; turns: number; by?: string; stirred?: boolean }
 export interface Unit {
   id: string; side: Side; creatureId: string | null; speciesId: number; name: string; level: number; role: Role;
   elements: Element[]; tier: Tier; kit: KitId; grown: boolean; young: boolean; maxHp: number; hp: number; atk: number; def: number; spd: number;
   barrier: number; barrierRound: number; guard: number; maxGuard: number; broken: boolean;
   status: Status | null; sleepWard: number; conditions: Condition[]; fainted: boolean;
-  next: NextHit | null; taunting: boolean; anchored: boolean; fogged: boolean; extraTurn: boolean; hidden: boolean;
+  next: NextHit | null; taunting: boolean; anchored: boolean; extraTurn: boolean; hidden: boolean;
   covering: string | null; luredTo: string | null; place: 'first' | 'last' | null; delayedIn: number;
   // For traits and skills that look back
   hitIn: number; wounds: [at: number, amount: number][]; actedAt: number; streak: { target: string; hits: number } | null;
@@ -43,8 +46,10 @@ export interface Unit {
   look?: Look; rank?: AffinityRank;
   // Only set while a forecast leaves its trait out
   masked?: boolean;
-  brew: { turns: number; amount: number } | null;
-  skills: { id: string; rank: number; cooldown: number; shown?: boolean }[]; items: ItemId[]; intent: Intent | null;
+  // Skills of one side that hit it this round, one after another
+  chain?: { round: number; side: Side; links: number; last: string };
+  lastSkill?: string;
+  skills: { id: string; rank: number; cooldown: number; shown?: boolean }[]; intent: Intent | null;
 }
 export interface Omen { rounds: number }
 // Count and flipped mean what the rule needs, wait counts down to the omen
@@ -55,12 +60,22 @@ export interface UnitFeats {
 }
 // Units only holds the player's side
 export interface Feats { guardsBroken: number; weaknessHits: number; healed: number; shielded: number; finishers: number; units?: Record<string, UnitFeats> }
+export interface Captain {
+  resolve: number;
+  // Round from which each can be given again
+  commands: { id: CommandId; readyIn: number }[];
+  // Round of the last word, one each round
+  spokeIn: number; spent: CommandId[];
+}
+export interface Summon { id: string; kind: SummonId; side: Side; by: string; rounds: number; boost: number }
 export interface BattleState {
   rng: number; round: number; order: string[]; turn: number; turnStarted: boolean; units: Unit[];
   momentum: [number, number]; bonuses: [string[], string[]]; ai: [Grade | null, Grade | null]; winner: Side | null;
   boss: BossState | null; weather: { id: WeatherId; rounds: number } | null; feats?: Feats; roundLimit?: number;
   // What hits of each side may cause
   setUps?: [SetUp | null, SetUp | null];
+  // Missing in battles from before they existed
+  captains?: [Captain | null, Captain | null]; summons?: Summon[];
   // Drawn by lot, going second in a tie pays a little
   tiesFrom?: Side;
 }

@@ -38,10 +38,10 @@ export const JOURNEY: JourneyStep[] = [
     id: 'landing', title: 'Drybell Landing', task: 'Sail to Drybell Cay and win the first fight', to: '/adventure', opens: ['harbour', 'adventure'],
     target: 1, measure: ({ places }) => places('drybell'),
     tip: 'The creatures on Drybell wake up scared. You will not be hurting them, only tiring them out.',
-    lesson: ['The row at the top shows who acts next.', 'Hits chip away Guard. An element they are weak to chips more, and at zero they break and lose a turn.', 'Momentum fills as you fight. At 100 you can use a finisher.'],
+    lesson: ['The row at the top shows who acts next.', 'Hits chip away Guard. An element they are weak to chips more, and at zero they break and lose a turn.', 'Momentum fills as you fight. At 100 you can use an ultimate.'],
   },
   {
-    id: 'company', title: 'A Second Friend', task: 'Draw at the shore and befriend another driftkin', to: '/encounter', opens: ['encounter', 'collection'],
+    id: 'company', title: 'A Second Friend', task: 'Draw at the shore and befriend another driftkin', to: '/encounter', opens: ['encounter', 'collection', 'captain'],
     target: 2, measure: ({ kin }) => kin.length,
     tip: 'One Familiar is brave. Two is a crew. Try the reeds.',
     lesson: ['A draw brings somebody out of the reeds. A charm is how you ask it to stay.', 'Better charms work more often, and every miss makes the next throw a little better.', 'Nothing here costs money, ever.'],
@@ -87,7 +87,7 @@ export const JOURNEY: JourneyStep[] = [
 export const OPEN_WATER: Feature[] = ['duels', 'highStakes', 'tides'];
 
 export const FEATURE_NAMES: Record<Feature, string> = {
-  cove: 'The Cove', starter: 'Your first partner', care: 'Looking after a Familiar', harbour: 'The harbour', adventure: 'Adventure', encounter: 'Encounter', collection: 'Collection',
+  cove: 'The Cove', starter: 'Your first partner', care: 'Looking after a Familiar', harbour: 'The harbour', adventure: 'Adventure', captain: 'Your commands', encounter: 'Encounter', collection: 'Collection',
   almanac: 'The Almanac', journal: 'The Journal', bonds: 'Wishes and presents', arena: 'The Arena', evolution: 'Evolution', tower: 'The Spire', duels: 'Duels and friends',
   highStakes: 'High Stakes', tides: 'Tide events',
 };

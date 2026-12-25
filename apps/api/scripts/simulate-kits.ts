@@ -3,7 +3,8 @@ import { DUEL_ROUNDS, duelSetup } from '../src/content/duels.js';
 import type { KitId } from '../src/content/roster.js';
 import { skillsFor } from '../src/content/skills.js';
 import { SPECIES, type Species } from '../src/content/species.js';
-import { chooseIntent, optionsFor, type Option } from '../src/engine/ai.js';
+import { FIRST_COMMANDS } from '../src/content/captain.js';
+import { chooseCommand, chooseIntent, optionsFor, type Option } from '../src/engine/ai.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
 import { pick, type RngHolder } from '../src/engine/rng.js';
 import { activeUnit, alive, conditionOf, unitOf } from '../src/engine/rules.js';
@@ -30,11 +31,16 @@ let reactions: [number, number] = [0, 0];
 interface Fight { seed: number; teams: [UnitSetup[], UnitSetup[]]; watch?: Watch; banned?: { id: string; slot: number }; lean?: { id: string; slot: number; by: number } }
 // Two equal minds that look again before every turn
 function play({ seed, teams, watch, banned, lean }: Fight): BattleState {
-  let { state } = createBattle({ seed, teams, ai: [null, null], roundLimit: DUEL_ROUNDS });
+  let { state } = createBattle({ seed, teams, ai: [null, null], roundLimit: DUEL_ROUNDS, commands: [FIRST_COMMANDS, FIRST_COMMANDS] });
   if (banned?.slot === TRAIT) unitOf(state, banned.id)!.masked = true;
   else if (banned) unitOf(state, banned.id)!.skills[banned.slot]!.cooldown = 999;
   while (state.winner === null) {
     const unit = activeUnit(state)!;
+    const word = chooseCommand(state, unit);
+    if (word) {
+      state = applyAction(state, unit.side, { type: 'command', commandId: word.id, target: word.target }).state;
+      continue;
+    }
     const { action } = lean?.id === unit.id ? leaning(state, lean) : chooseIntent(state, unit, 'elite', 0);
     if (watch?.id === unit.id) {
       watch.turns += 1;

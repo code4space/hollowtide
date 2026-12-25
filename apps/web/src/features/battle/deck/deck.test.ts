@@ -16,14 +16,14 @@ const card = (id: CardId, from = battle, actor = hero) => cardsOf(from, actor).f
 describe('ability cards', () => {
   it('keeps every key in its place, also for what is not learned yet', () => {
     expect(cardsOf(battle, hero).map(({ key, id, state }) => `${key} ${id} ${state}`)).toEqual([
-      '1 attack ready', '2 knack ready', '3 element locked', '4 signature cooling', '5 guard ready', '6 items ready', 'f finisher charging',
+      '1 attack ready', '2 knack ready', '3 element locked', '4 signature cooling', '5 guard ready', '6 items ready', 'f ultimate charging',
     ])
   })
 
   it('knows a muffled voice, an empty bag and a full wave', () => {
     const quiet = { ...hero, items: [], conditions: [{ id: 'muffled' as const, name: 'Muffled', description: '', turns: 1, good: false }] }
     const states = Object.fromEntries(cardsOf({ ...battle, momentum: [100, 0] }, quiet).map(({ id, state }) => [id, state]))
-    expect(states).toMatchObject({ attack: 'ready', knack: 'muffled', signature: 'muffled', items: 'empty', finisher: 'ready' })
+    expect(states).toMatchObject({ attack: 'ready', knack: 'muffled', signature: 'muffled', items: 'empty', ultimate: 'ready' })
   })
 
   it('aims only where the server allows it', () => {

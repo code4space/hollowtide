@@ -1,18 +1,22 @@
 import { eq } from 'drizzle-orm';
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleStep, Charm, ClaimResult, CreatureView, EvolveResult, GachaState, IslandView,
-  JournalView, MilestoneResult, PlayerView, Role, RosterPage, StarterResponse, ThrowResult, TowerStep, TowerView,
+  JournalView, MilestoneResult, PlayerView, Role, RosterPage, StarterResponse, OfferResult, TowerStep, TowerView,
 } from '@hollowtide/contracts';
 import { battles } from '../../src/db/schema.js';
 import type { Policy } from '../policies.js';
 import { finishGuide } from '../seed/guide.js';
+import { touchesFor } from '../touches.js';
 import { findEarlyPages, findNamedStrangers, findRiddlesSolved, findSecrets, findSpoilers } from './leaks.js';
 import type { World } from './world.js';
 
 const CHARMS: Charm[] = ['reed', 'shell', 'pearl', 'moon'];
 const ROLES: Role[] = ['Tanker', 'Combat', 'Support'];
 const GRIND_AFTER_LOSS = 3;
+// How well it catches, from 0 to 1
+const HANDS = 0.6;
 const WANDER_LIMIT = 80;
+const SPARE_REED = 14;
 const TIRED = 0.45;
 
 export interface Fight { mode: string; place: string; star: number; rank: number; won: boolean; rounds: number; team: number; foes: number; at: number }
@@ -26,7 +30,7 @@ export class Bot {
   readonly milestones: Milestone[] = [];
   readonly checkpoints: Checkpoint[] = [];
   readonly problems = new Set<string>();
-  readonly rolls = { draws: 0, throws: 0, caught: 0, goals: 0, expeditions: 0, wipes: 0 };
+  readonly rolls = { draws: 0, baited: 0, throws: 0, caught: 0, escaped: 0, held: 0, goals: 0, expeditions: 0, wipes: 0 };
   readonly name: string;
   playerId = '';
   private token = '';
@@ -77,20 +81,25 @@ export class Bot {
   private async prepare() {
     await this.claimGoals();
     let gacha = await this.call<GachaState>('GET', '/gacha');
-    while (gacha.balances.draw > 0 || gacha.encounter) {
+    while (gacha.encounter || gacha.balances.draw > 0 || gacha.balances.reed >= SPARE_REED) {
       if (!gacha.encounter) {
-        gacha = await this.call<GachaState>('POST', '/gacha/draw', { currentEncounterId: null });
-        this.rolls.draws += 1;
+        const lure = gacha.balances.draw ? undefined : 'reed';
+        gacha = await this.call<GachaState>('POST', '/gacha/draw', { currentEncounterId: null, lure });
+        this.rolls[lure ? 'baited' : 'draws'] += 1;
       }
       const { encounter, balances } = gacha;
-      const held = CHARMS.filter((charm) => balances[charm] > 0 && (charm !== 'moon' || encounter!.species.tier >= 6));
-      if (!held.length) break;
-      const charm = held.find((option) => encounter!.chances[option] >= 60) ?? held.at(-1)!;
-      const result = await this.call<ThrowResult>('POST', '/gacha/throw', { encounterId: encounter!.id, charm });
+      const { tier } = encounter!.species;
+      const best = tier >= 6 ? ['moon', 'pearl', 'shell', 'reed'] as const : tier >= 4 ? ['shell', 'reed', 'pearl'] as const : ['reed', 'shell'] as const;
+      const charm = best.find((option) => balances[option] > 0);
+      if (!charm) break;
+      const { encounter: baited } = await this.call<GachaState>('POST', '/gacha/approach', { encounterId: encounter!.id, charm, refusals: encounter!.refusals });
+      const result = await this.call<OfferResult>('POST', '/gacha/offer', { encounterId: encounter!.id, refusals: encounter!.refusals, touches: touchesFor(baited!.approach!, HANDS) });
       this.rolls.throws += 1;
       if (result.caught) this.rolls.caught += 1;
+      if (result.escaped) this.rolls.escaped += 1;
       gacha = result.state;
     }
+    this.rolls.held = CHARMS.reduce((sum, charm) => sum + gacha.balances[charm], 0);
     for (const creature of await this.team()) await this.grow(creature);
   }
 

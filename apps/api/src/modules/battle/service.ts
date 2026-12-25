@@ -1,19 +1,21 @@
 import { randomInt } from 'node:crypto';
 import { and, count, eq, isNull } from 'drizzle-orm';
 import type { BossRuleId } from '../../content/bosses.js';
-import type { BattleAction, BattleEvent, BattleStep, BattleView, SoloMode, StartBattleBody, WeatherId } from '@hollowtide/contracts';
+import { RIVAL_COMMANDS } from '../../content/captain.js';
+import type { BattleAction, BattleEvent, BattleStep, BattleView, CommandId, PracticeId, SoloMode, StartBattleBody, WeatherId } from '@hollowtide/contracts';
 import { MIN_WAGER_POWER } from '../../content/economy.js';
 import { getSpecies } from '../../content/species.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { battles, creatures, players, type BattleRow, type PlayerRow } from '../../db/schema.js';
-import { applyAction, createBattle } from '../../engine/battle.js';
+import { applyAction, createBattle, type HeadStart } from '../../engine/battle.js';
 import { buildEnemies, DIFFICULTY } from '../../engine/enemies.js';
 import { powerRating } from '../../engine/stats.js';
 import type { BattleState, Grade, UnitSetup } from '../../engine/types.js';
 import { battleView } from '../../engine/view.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
+import { chosenCommands } from '../captain/service.js';
 import type { Random } from '../gacha/odds.js';
-import { requireFeature } from '../guide/progress.js';
+import { hasFeature, requireFeature } from '../guide/progress.js';
 import { count as tallyUp, seenKey } from '../journal/counters.js';
 import { battleSetup } from '../roster/creature.js';
 import { ownedTeam } from '../roster/service.js';
@@ -51,13 +53,19 @@ export const startBattle = (db: Db, random: Random, playerId: string, { mode, cr
   return openBattle(tx, random, player, { mode, wagerId, team: setups, foes: buildEnemies({ rng: freshSeed() }, mode, rivals), grade: DIFFICULTY[mode].grade });
 });
 
-interface BattlePlan { mode: SoloMode; team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; wagerId?: string; expeditionId?: string; towerRunId?: string; islandId?: string; weather?: WeatherId }
+interface BattlePlan {
+  mode: SoloMode; team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; weather?: WeatherId; ahead?: HeadStart;
+  wagerId?: string; expeditionId?: string; towerRunId?: string; islandId?: string; lesson?: PracticeId;
+  // Lessons bring their own
+  commands?: CommandId[];
+}
 
-export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { mode, team, foes, grade, boss, wagerId, expeditionId, towerRunId, islandId, weather }: BattlePlan): Promise<BattleStep> {
+export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { mode, team, foes, grade, boss, weather, ahead, commands, ...ties }: BattlePlan): Promise<BattleStep> {
   if (await activeRow(tx, player.id)) throw battleActive();
-  const { state, events, opening } = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather });
-  await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
-  const [row] = await tx.insert(battles).values({ playerId: player.id, mode, state, wagerId, expeditionId, towerRunId, islandId }).returning();
+  const mine = commands ?? (mode !== 'practice' && await hasFeature(tx, player.id, 'captain') ? await chosenCommands(tx, player.id) : null);
+  const { state, events, opening } = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather, ahead, commands: [mine, mode === 'highStakes' ? RIVAL_COMMANDS : null] });
+  if (mode !== 'practice') await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
+  const [row] = await tx.insert(battles).values({ playerId: player.id, mode, state, ...ties }).returning();
   return { ...(await persist(tx, random, player, row!, state, events, 0)), opening: view({ ...row!, state: opening }) };
 }
 

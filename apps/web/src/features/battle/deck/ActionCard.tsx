@@ -3,13 +3,13 @@ import { elementIcon, itemIcon, statIcon, uiIcon } from '../../../lib/art'
 import { KeyCap } from '../../../ui/KeyCap'
 import { AIM_NAMES, isReady, type Card } from './cards'
 
-const TEST_IDS: Partial<Record<Card['id'], string>> = { attack: 'command-attack', guard: 'command-defend', finisher: 'command-finisher', items: 'command-item' }
+const TEST_IDS: Partial<Record<Card['id'], string>> = { attack: 'command-attack', guard: 'command-defend', ultimate: 'command-ultimate', items: 'command-item' }
 const STATE_WORDS = { ready: '', cooling: 'Ready in', muffled: 'Muffled', locked: 'Not learned', empty: 'Empty', charging: '' }
 
 const iconFor = ({ id, element }: Card) => {
   if (id === 'attack') return statIcon('atk')
   if (id === 'guard') return statIcon('def')
-  if (id === 'finisher') return statIcon('star')
+  if (id === 'ultimate') return statIcon('star')
   if (id === 'items') return itemIcon('balm')
   return element ? elementIcon(element) : uiIcon('lock')
 }

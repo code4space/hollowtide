@@ -3,7 +3,7 @@ import { bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, 
 import { START_RATING } from '../content/duels.js';
 import type { CareLog } from '../content/affinity.js';
 import type { Memories } from '../content/memories.js';
-import type { BattleRewards, DuelEnding, DuelKind, ItemId, Look, Resource, SoloMode, TemperamentId, Wind } from '@hollowtide/contracts';
+import type { ApproachView, BattleRewards, CommandId, DuelEnding, DuelKind, Look, PracticeId, Resource, SoloMode, TemperamentId, Wind } from '@hollowtide/contracts';
 import type { BattleState, Side } from '../engine/types.js';
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
@@ -27,6 +27,9 @@ export const players = pgTable('players', {
   duelsLost: integer('duels_lost').notNull().default(0),
   // Steps of the guide behind the player
   journeyStep: integer('journey_step').notNull().default(0),
+  // Commands taken into battle. Empty means the usual ones
+  commands: text().array().$type<CommandId[]>().notNull().default([]),
+  practised: text().array().$type<PracticeId[]>().notNull().default([]),
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('players_username_unique').on(sql`lower(${t.username})`)]);
 
@@ -85,12 +88,23 @@ export const encounters = pgTable('encounters', {
   playerId: owner(),
   speciesId: integer('species_id').notNull(),
   failedThrows: integer('failed_throws').notNull().default(0),
-  // Guests of one party wait together
-  status: text().$type<'open' | 'waiting' | 'caught' | 'skipped'>().notNull().default('open'),
+  // Its bait is spent, and it waits for the touches
+  approach: jsonb().$type<ApproachView>(),
+  trail: boolean().notNull().default(false),
+  favoured: boolean().notNull().default(false),
+  // Waiting ones came with an old party
+  status: text().$type<'open' | 'waiting' | 'caught' | 'skipped' | 'escaped'>().notNull().default('open'),
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [index('encounters_seen_idx').on(t.playerId, t.speciesId), uniqueIndex('encounters_one_open').on(t.playerId).where(sql`${t.status} = 'open'`)]);
 
-export interface ExpeditionMember { creatureId: string; health: number; usedItems: ItemId[] }
+// Kinds that got away, until one is caught
+export const trails = pgTable('trails', {
+  playerId: owner(),
+  speciesId: integer('species_id').notNull(),
+  escapes: integer().notNull().default(1),
+}, (t) => [primaryKey({ columns: [t.playerId, t.speciesId] })]);
+
+export interface ExpeditionMember { creatureId: string; health: number }
 // Each island uses only what its rule needs
 export interface Travel { heat?: number; wind?: Wind; walked?: string[]; knackSpent?: boolean }
 export const expeditions = pgTable('expeditions', {
@@ -164,6 +178,7 @@ export const battles = pgTable('battles', {
   expeditionId: uuid('expedition_id').references(() => expeditions.id),
   towerRunId: uuid('tower_run_id').references(() => towerRuns.id),
   islandId: text('island_id'),
+  lesson: text().$type<PracticeId>(),
   status: text().$type<'active' | 'won' | 'lost'>().notNull().default('active'),
   rewards: jsonb().$type<BattleRewards>(),
   createdAt: moment('created_at').notNull().defaultNow(),
