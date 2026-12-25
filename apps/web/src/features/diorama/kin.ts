@@ -1,5 +1,7 @@
-import { sheetOf } from '../../lib/art'
-import { css, loadPicture, makeSheet, type Ctx, type Rgb } from './canvas'
+import type { Shown } from '../../life/body'
+import { placeBody } from '../../life/portrayal'
+import { borrow, type Dress } from '../../life/sheets'
+import { css, type Ctx, type Rgb } from './canvas'
 import { PLACES, type DioramaPlace, type PlaceLook } from './places'
 
 const FRAME = 96
@@ -7,9 +9,8 @@ const FRAME = 96
 const STANDS = 86
 const SOLID = 100
 const INK: Rgb = [20, 18, 46]
-export const COLUMNS = { blink: 6, windup: 7, strike: 9, cast: 10, hurt: 11 } as const
-
-export interface Stance { column: number; back: boolean; lift: number; wide: number; tall: number }
+// Dressed for one home, kept for the way back
+const KEPT = 6
 
 function dress(data: Uint8ClampedArray, width: number, { light, ambient, rim, sun }: PlaceLook, unknown: boolean) {
   const solid = Uint8Array.from({ length: data.length / 4 }, (_, i) => (data[i * 4 + 3]! > SOLID ? 1 : 0))
@@ -47,10 +48,13 @@ export class Kin {
     private readonly look: PlaceLook,
   ) {}
 
-  static async load(sprite: string, place: DioramaPlace, unknown: boolean) {
-    const image = await loadPicture(sheetOf(sprite))
-    const { canvas, ctx } = makeSheet(image.width, image.height)
-    ctx.drawImage(image, 0, 0)
+  static async load(sprite: string, place: DioramaPlace, unknown: boolean, clothes: Dress) {
+    const { sheets, giveBack } = borrow(sprite, clothes)
+    await sheets.loaded
+    giveBack()
+    if (!sheets.ready) throw new Error(`No picture of ${sprite}`)
+    const canvas = sheets.strip()
+    const ctx = canvas.getContext('2d')!
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
     const low = lowestRow(pixels.data, canvas.width)
     const under = spreadOf(pixels.data, canvas.width, low)
@@ -74,32 +78,34 @@ export class Kin {
     }
   }
 
-  private put(ctx: Ctx, x: number, y: number, { column, back, wide, tall }: Stance, up: 1 | -1) {
-    const [width, height] = [Math.round(FRAME * wide), Math.round(FRAME * tall)]
+  private put(ctx: Ctx, x: number, y: number, shown: Shown, up: 1 | -1) {
     ctx.save()
     ctx.translate(Math.round(x), Math.round(y))
     ctx.scale(1, up)
-    ctx.drawImage(this.sheet, column * FRAME, back ? FRAME : 0, FRAME, FRAME, -Math.round(width / 2), -Math.round(this.feet * tall), width, height)
+    placeBody(ctx, shown, 0, 0)
+    ctx.drawImage(this.sheet, shown.frame * FRAME, shown.back ? FRAME : 0, FRAME, FRAME, -FRAME / 2, -this.feet, FRAME, FRAME)
     ctx.restore()
   }
 
   // x, y is the ground between the feet
-  draw(ctx: Ctx, x: number, y: number, stance: Stance) {
+  draw(ctx: Ctx, x: number, y: number, shown: Shown) {
     if (this.look.mirror) {
       ctx.globalAlpha = this.look.mirror
-      this.put(ctx, x, y + stance.lift + 1, stance, -1)
+      this.put(ctx, x, y + 1, shown, -1)
       ctx.globalAlpha = 1
     }
-    this.drawShadow(ctx, x, y, stance.lift)
-    this.put(ctx, x, y - stance.lift, stance, 1)
+    this.drawShadow(ctx, x + shown.dx, y, shown.lift)
+    this.put(ctx, x, y, shown, 1)
   }
 }
 
 const known = new Map<string, Promise<Kin>>()
-export function loadKin(sprite: string, place: DioramaPlace, unknown = false) {
-  const key = `${sprite} ${place} ${unknown}`
-  const loading = known.get(key) ?? Kin.load(sprite, place, unknown)
+export function loadKin(sprite: string, place: DioramaPlace, unknown = false, clothes: Dress = {}) {
+  const key = `${sprite} ${place} ${unknown} ${clothes.skin} ${clothes.accessory}`
+  const loading = known.get(key) ?? Kin.load(sprite, place, unknown, clothes)
+  known.delete(key)
   known.set(key, loading)
+  if (known.size > KEPT) known.delete(known.keys().next().value!)
   loading.catch(() => known.delete(key))
   return loading
 }
