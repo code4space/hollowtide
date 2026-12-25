@@ -28,6 +28,13 @@ describe('stageLayout', () => {
     for (const { body } of Object.values(stageLayout(width, height, team(3))).slice(3)) expect(body.y).toBeGreaterThan(40)
   })
 
+  it('keeps the faces of a phone team on the screen', () => {
+    for (const { body } of Object.values(stageLayout(375, 500, team(3), 3))) {
+      expect(body.x).toBeGreaterThan(body.w * -0.08)
+      expect(body.x + body.w).toBeLessThan(375 + body.w * 0.08)
+    }
+  })
+
   it('draws whole pixels, larger on larger screens', () => {
     expect(STAGES.map(([width, height]) => scaleFor(width, height))).toEqual([2, 1, 3, 3, 3, 4, 6])
   })

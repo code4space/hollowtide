@@ -62,6 +62,8 @@ export function scaleFor(width: number, height: number, density = 1) {
 
 // Keeps faces visible on narrow stages
 const SIDESTEP = 0.12
+// How much of a half body must stay inside
+const INSIDE = 0.94
 
 // The boss takes the middle
 function columns(team: Fighter[]) {
@@ -103,7 +105,8 @@ export function stageLayout(width: number, height: number, units: Fighter[], den
       const depth = (ranks[team.length - 1]?.[column] ?? 0) * scale
       const middle = Math.round(start + span / 2 + (column - (team.length - 1) / 2) * pitch)
       const half = ((cell.right - cell.left) * own) / 2
-      const centre = wide ? clamp(middle, half * 0.94, width - half * 0.94) : Math.round(middle + pitch * (enemy ? -SIDESTEP : SIDESTEP))
+      const room = half * INSIDE
+      const centre = clamp(wide ? middle : Math.round(middle + pitch * (enemy ? -SIDESTEP : SIDESTEP)), room, width - room)
       const feet = Math.round(line - (enemy && !wide ? depth * 0.5 : depth))
       placed[unit.id] = {
         x: Math.round(centre + (CELL / 2 - (cell.left + cell.right) / 2) * own),

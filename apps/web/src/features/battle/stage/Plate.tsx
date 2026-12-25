@@ -21,17 +21,26 @@ interface Props {
 
 const EFFECT_WORDS = { weak: 'Weak', resist: 'Resists', normal: null } as const
 
-function Outlook({ unit, preview }: { unit: UnitView; preview: ForecastView }) {
+// Narrow plates hold two words
+const NARROW = 150
+
+function Outlook({ unit, preview, width }: { unit: UnitView; preview: ForecastView; width: number }) {
   const effect = EFFECT_WORDS[preview.effect]
   const chain = preview.action === 'attack' ? null : chainHint(unit)
-  return (
-    <p className="outlook">
-      {preview.fells ? <b data-kind="fells">Fells</b> : preview.breaks && <b data-kind="breaks">Breaks</b>}
-      {chain && <b data-kind="chain"><img src={conditionIcon('linked')} alt="Chain" width={16} height={16} />{chain.more}</b>}
-      {effect && <b data-kind={preview.effect} data-guide={preview.effect}>{effect}</b>}
-      {preview.reaction && <b data-kind="reaction">{preview.reaction.name}</b>}
-    </p>
-  )
+  const news = [
+    preview.fells ? <b key="end" data-kind="fells">Fells</b> : preview.breaks && <b key="end" data-kind="breaks">Breaks</b>,
+    preview.reaction && <b key="reaction" data-kind="reaction">{preview.reaction.name}</b>,
+    effect && <b key="effect" data-kind={preview.effect} data-guide={preview.effect}>{effect}</b>,
+    chain && <b key="chain" data-kind="chain"><img src={conditionIcon('linked')} alt="Chain" width={16} height={16} />{chain.more}</b>,
+  ].filter(Boolean)
+  return <p className="outlook">{width < NARROW ? news.slice(0, 2) : news}</p>
+}
+
+// As many states as fit beside the elements
+function marksIn(width: number, unit: UnitView) {
+  const icon = width >= 300 ? 34 : 18
+  const weak = unit.side === 1 && width >= NARROW ? 40 + unit.weakTo.length * icon : 0
+  return Math.max(2, Math.min(5, Math.floor((width - 14 - unit.elements.length * icon - weak) / (icon + 11))))
 }
 
 function AimedBy({ battle, unit }: { battle: BattleView; unit: UnitView }) {
@@ -67,12 +76,12 @@ export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked
           </span>
           <GuardPips unit={unit} breaks={Boolean(preview?.breaks)} />
         </p>
-        {preview ? <Outlook unit={unit} preview={preview} /> : (
+        {preview ? <Outlook unit={unit} preview={preview} width={plate.w} /> : (
           <p className="plate-tags">
             <span className="plate-elements">
               {unit.elements.map((element) => <img key={element} src={elementIcon(element)} alt={element} title={element} width={16} height={16} />)}
             </span>
-            {fallen ? <span className="fainted-note">fainted</span> : <Marks unit={unit} />}
+            {fallen ? <span className="fainted-note">fainted</span> : <Marks unit={unit} limit={marksIn(plate.w, unit)} />}
             {enemy && !fallen && unit.weakTo.length > 0 && (
               <span className="plate-weak" title={`Weak to ${unit.weakTo.join(', ')}`}>
                 <small>Weak</small>

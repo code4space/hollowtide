@@ -170,7 +170,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
           <Helpers battle={battle} frame={frame} places={places} width={size.width} />
           <IntentLine battle={battle} unitId={lookedAt ?? aiming.main} places={places} />
           <FxLayer frame={frame} width={size.width} height={size.height} scale={scale} wide={wide} places={places} centre={centre} signals={signals} />
-          <Popups popups={popups} places={places} />
+          <Popups popups={popups} places={places} width={size.width} />
           {frame?.tally && <Tally tally={frame.tally} places={places} />}
         </div></div>
         {callout && <CalloutView key={callout.text} callout={callout} top={calloutTop} />}
