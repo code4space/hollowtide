@@ -53,11 +53,14 @@ Seluruh game bisa dimainkan dengan keyboard, mouse, atau sentuhan. Tekan `?` di 
 |---|---|
 | Panah, `Enter`, `Esc` | Pindah, pilih, kembali |
 | Panah atau `WASD`, `L` | Di the Cove: berjalan, daftar semua yang ada di sekitar |
-| `1` sampai `6`, `F` | Di battle: Attack, Knack, Element, Signature, Guard, Items, Finisher |
+| `1` sampai `5`, `F` | Di battle: Attack, Knack, Element, Signature, Guard, Ultimate |
+| `C`, `6` sampai `9` | Di battle: panel captain, keempat perintah captain |
 | `Q` dan `E`, `I` | Di battle: lihat makhluk lain, baca detailnya |
 | `R`, `P` | Di battle: kecepatan, menu |
-| `R`, `F` | Di Encounter: cari satu, cari lima sekaligus |
-| `1` sampai `4`, `Q` dan `E` | Di Encounter: tawarkan charm, ganti tamu |
+| `R`, `B` | Di Encounter: cari tamu, tebar umpan |
+| `1` sampai `4`, `F` | Di Encounter: pilih umpan, serahkan pada Familiar terdepan |
+| `Space` atau `Enter` | Saat mendekati tamu: sentuh lingkaran |
+| `1` sampai `3`, `U` | Di Collection dan pemilihan tim: ganti anggota, batalkan perubahan |
 | `O`, `V` | Di Encounter: peluang, daftar tamu |
 
 ## Aset dan lisensi

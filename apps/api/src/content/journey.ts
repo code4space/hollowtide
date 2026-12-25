@@ -41,10 +41,10 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['The row at the top shows who acts next.', 'Hits chip away Guard. An element they are weak to chips more, and at zero they break and lose a turn.', 'Momentum fills as you fight. At 100 you can use an ultimate.'],
   },
   {
-    id: 'company', title: 'A Second Friend', task: 'Draw at the shore and befriend another driftkin', to: '/encounter', opens: ['encounter', 'collection', 'captain'],
+    id: 'company', title: 'A Second Friend', task: 'Search the shore and befriend another driftkin', to: '/encounter', opens: ['encounter', 'collection', 'captain'],
     target: 2, measure: ({ kin }) => kin.length,
     tip: 'One Familiar is brave. Two is a crew. Try the reeds.',
-    lesson: ['A draw brings somebody out of the reeds. A charm is how you ask it to stay.', 'Better charms work more often, and every miss makes the next throw a little better.', 'Nothing here costs money, ever.'],
+    lesson: ['A search brings somebody out of the reeds. Bait gets you close.', 'Touch each ring as it meets the glow. Good hands more than double your chance, and every refusal makes it trust you more.', 'Nothing here costs money, ever.'],
   },
   {
     id: 'pages', title: 'Written Down', task: 'Collect a reward in the Journal', to: '/journal', opens: ['journal', 'almanac'],

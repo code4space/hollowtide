@@ -91,7 +91,7 @@ async function playTheFirstFourSteps(page: Page) {
     await page.reload()
   })
 
-  await hear(page, 'Encounter', 'Collection')
+  await hear(page, 'Encounter', 'Collection', 'Your commands')
   await expectTask(page, 'befriend another driftkin')
 }
 
