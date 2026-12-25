@@ -30,7 +30,11 @@
   border-image: url('/ui/tab.png') 6 5 4 / calc(6 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) stretch;
   clip-path: polygon(calc(3 * var(--u)) 0, calc(100% - 3 * var(--u)) 0, 100% calc(3 * var(--u)), 100% 100%, 0 100%, 0 calc(3 * var(--u)));
 }
+.tab > * { transition: transform var(--motion-fast) steps(2); }
 .tab:hover { background: #ecdcb0; color: var(--c-ink); }
+.tab[aria-selected='false']:is(:hover, :focus-visible) > :is(.icon, .tab-text) { transform: translateY(calc(-1 * var(--u))); }
+.tab[aria-selected='false']:active > :is(.icon, .tab-text) { transform: translateY(var(--u)); transition-duration: var(--motion-press); }
+.tab[aria-selected='true'] > .icon { animation: hop var(--motion-panel) steps(4); }
 .tab[aria-selected='true'] { z-index: 1; background: var(--c-paper); color: var(--c-ink); border-image-source: url('/ui/tab-on.png'); }
 .tab .badge-count { position: static; margin-right: -4px; }
 @media (max-width: 480px) {

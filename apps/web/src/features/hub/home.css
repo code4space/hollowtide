@@ -19,7 +19,7 @@
   height: auto;
   image-rendering: pixelated;
   opacity: 0;
-  transition: opacity 320ms steps(5);
+  transition: opacity var(--motion-med) steps(5);
 }
 .home-scene > canvas[data-ready='true'] { opacity: 1; }
 

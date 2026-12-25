@@ -1,0 +1,11 @@
+/* What comes, comes from --from. Never handed on to children */
+@property --from { syntax: '*'; inherits: false; }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--from, 12px)); } }
+@keyframes fade { from { opacity: 0; } }
+/* A small answer to a touch */
+@keyframes hop { 40% { transform: translateY(calc(-2 * var(--u))); } }
+/* Something waits here. Nothing else may do this */
+@keyframes beckon { 50% { opacity: 0.35; } }
+
+/* Siblings one after another, --i counts them */
+.rise { animation: rise var(--motion-med) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--motion-stagger)); }

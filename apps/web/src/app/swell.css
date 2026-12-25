@@ -1,0 +1,13 @@
+.swell { position: fixed; inset: 0; z-index: var(--z-toast); overflow: clip; pointer-events: none; }
+.swell i {
+  position: absolute;
+  inset-block: 0;
+  left: 100%;
+  width: calc(96 * var(--u));
+  background: url('/ui/swell.png') 0 0 / 100% auto repeat-y;
+  image-rendering: pixelated;
+  animation: swell-by var(--motion-page) linear both;
+}
+/* Mirrored, so the same way leads to the right */
+.swell[data-way='back'] i { left: auto; right: 100%; scale: -1 1; }
+@keyframes swell-by { to { transform: translateX(calc(-100vw - 100%)); } }

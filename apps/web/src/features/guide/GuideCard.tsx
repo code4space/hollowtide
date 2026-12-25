@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { JourneyStepView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
 import { personOf, uiIcon } from '../../lib/art'
+import { pressed } from '../../ui/feel'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
 import type { GuideMemory } from './memory'
@@ -65,7 +66,7 @@ function Card({ step, here, floats, onFold }: Pick<Props, 'step' | 'here' | 'flo
         <StepProgress step={step} />
       </div>
       <div className="guide-answers">
-        {!here && <Link className="btn btn-yellow" to={step.to} onClick={() => audio.play('click')} data-testid="guide-go">Take me there</Link>}
+        {!here && <Link className="btn btn-yellow" to={step.to} onClick={pressed} data-testid="guide-go">Take me there</Link>}
         <Button className="btn-icon" tone="white" aria-label="Fold away" aria-expanded onClick={onFold} data-testid="guide-fold">
           <Icon src={uiIcon('minus')} />
         </Button>

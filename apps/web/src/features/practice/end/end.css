@@ -4,7 +4,7 @@
 .lesson-end-slip > header { text-align: center; }
 .lesson-end-slip > header h2 { font-size: var(--pixel-lg); line-height: 1; }
 .lesson-end-lines { display: grid; gap: var(--space-2); counter-reset: line; }
-.lesson-end-lines li { display: grid; grid-template-columns: 28px 1fr; align-items: baseline; gap: var(--space-2); font-weight: 700; line-height: 1.4; animation: lesson-line 180ms var(--ease-out) var(--wait) backwards; }
+.lesson-end-lines li { display: grid; grid-template-columns: 28px 1fr; align-items: baseline; gap: var(--space-2); font-weight: 700; line-height: 1.4; animation: lesson-line var(--motion-panel) var(--ease-out) var(--wait) backwards; }
 .lesson-end-lines li::before { counter-increment: line; content: counter(line); background: var(--c-tide); color: var(--c-white); font: 400 var(--pixel-xs) / 22px var(--font-pixel); text-align: center; box-shadow: 0 0 0 2px var(--c-ink); }
 .lesson-end[data-won='false'] .lesson-end-lines li::before { background: var(--c-muted); }
 @keyframes lesson-line { from { opacity: 0; transform: translateX(calc(-4 * var(--u))); } }

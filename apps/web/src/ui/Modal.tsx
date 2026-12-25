@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { audio } from '../audio/AudioManager'
 import { Layer } from '../input/layer'
 import { uiIcon } from '../lib/art'
 import { Button } from './Button'
@@ -15,6 +16,10 @@ interface Props {
 export function Modal({ title, onClose, children, testId, width = 'normal' }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const close = () => {
+    audio.play('shut')
+    onClose()
+  }
 
   useEffect(() => {
     const dialog = ref.current
@@ -22,6 +27,7 @@ export function Modal({ title, onClose, children, testId, width = 'normal' }: Pr
     if (dialog && !dialog.open) {
       if (dialog.showModal) dialog.showModal()
       else dialog.setAttribute('open', '')
+      audio.play('open')
       dialog.querySelector<HTMLElement>('[data-focus-first]')?.focus()
     }
     return () => {
@@ -39,15 +45,15 @@ export function Modal({ title, onClose, children, testId, width = 'normal' }: Pr
       data-testid={testId}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        close()
       }}
-      onClick={(event) => event.target === ref.current && onClose()}
+      onClick={(event) => event.target === ref.current && close()}
     >
       <Layer value={ref}>
         <div className="pixel">
           <header className="modal-head">
             <h2 id={titleId}>{title}</h2>
-            <Button tone="dark" onClick={onClose} data-testid="modal-close">
+            <Button tone="dark" onClick={close} data-testid="modal-close">
               <Icon src={uiIcon('close')} />
               Close
             </Button>

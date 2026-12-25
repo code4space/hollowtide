@@ -55,7 +55,7 @@
   font: 400 2.25rem / 1 var(--font-pixel);
   text-shadow: 2px 2px 0 #0f0c22, -2px -2px 0 #0f0c22, -2px 2px 0 #0f0c22, 2px -2px 0 #0f0c22, 0 4px 0 #0f0c22;
   translate: -50% 0;
-  animation: match-pop 320ms steps(6) backwards;
+  animation: match-pop var(--motion-med) steps(6) backwards;
 }
 .match-number[data-effect='weak'] { color: var(--c-dmg-weak); font-size: 3rem; }
 .match-number[data-effect='resist'] { color: var(--c-dmg-resist); font-size: 1.625rem; }

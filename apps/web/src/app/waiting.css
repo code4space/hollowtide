@@ -5,7 +5,7 @@
 
 /* Quick loads never show it */
 .waiting-night,
-.waiting-words { animation: waiting-in 240ms steps(5) 160ms backwards; }
+.waiting-words { animation: waiting-in var(--motion-page) steps(5) var(--motion-panel) backwards; }
 
 .waiting-far,
 .waiting-near { left: calc(-192 * var(--u)); right: 0; bottom: 0; background: 0 0 / calc(192 * var(--u)) auto repeat-x; }

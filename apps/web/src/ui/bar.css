@@ -18,7 +18,7 @@
 .bar > .bar-over { bottom: 50%; }
 
 /* What was just lost drains a moment later */
-.bar-ghost { background: #fff0b8; transition: transform 520ms var(--ease-out) 380ms; }
+.bar-ghost { background: #fff0b8; transition: transform var(--motion-long) var(--ease-out) var(--motion-med); }
 
 .bar-ticks { background: linear-gradient(90deg, transparent calc(100% - var(--u)), rgb(15 12 34 / 0.34) 0) repeat-x; }
 

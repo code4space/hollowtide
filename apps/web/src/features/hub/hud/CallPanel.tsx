@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { audio } from '../../../audio/AudioManager'
 import { personOf, sceneOf } from '../../../lib/art'
+import { pressed } from '../../../ui/feel'
 import { StepProgress } from '../../guide/StepProgress'
 import type { Call } from '../call'
 import './call.css'
@@ -22,7 +22,7 @@ export function CallPanel({ call }: { call: Call }) {
           <p className="tide-call-text">{text}</p>
           {step && <StepProgress step={step} />}
         </div>
-        <Link className="btn btn-yellow btn-big tide-call-go" to={to} data-focus-first onClick={() => audio.play('click')} data-testid={testId}>
+        <Link className="btn btn-yellow btn-big tide-call-go" to={to} data-focus-first onClick={pressed} data-testid={testId}>
           {action}
           <span className="sr-only">: {title}. {text}</span>
         </Link>

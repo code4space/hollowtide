@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { audio } from '../../../audio/AudioManager'
 import { uiIcon, type Place } from '../../../lib/art'
+import { hovered, pressed } from '../../../ui/feel'
 import { Icon } from '../../../ui/Icon'
 import type { Mooring } from '../destinations'
 import { frame } from '../scene/camera'
@@ -25,9 +25,9 @@ export function Landmarks({ moorings, box, onLight }: Props) {
             key={place}
             style={{ left: (x - left) * scale, top: (y - top) * scale, width: width * scale, height: height * scale }}
             data-state={state}
-            onPointerEnter={() => { setNear(place); onLight(place) }}
+            onPointerEnter={(event) => { hovered(event); setNear(place); onLight(place) }}
             onPointerLeave={() => { setNear(null); onLight(null) }}
-            onClick={() => { audio.play('click'); void navigate(to) }}
+            onClick={() => { pressed(); void navigate(to) }}
           >
             {state === 'locked' && <span className="timber landmark-sign"><Icon src={uiIcon('lock')} />{near === place && opensWith}</span>}
             {state === 'new' && <span className="banner landmark-new">New</span>}

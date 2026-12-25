@@ -6,6 +6,7 @@ import { useAppSelector } from '../../../app/store'
 import { audio } from '../../../audio/AudioManager'
 import { personOf } from '../../../lib/art'
 import { Familiar } from '../../../life/Familiar'
+import { pressed } from '../../../ui/feel'
 import { Button } from '../../../ui/Button'
 import { RewardList } from '../../../ui/RewardList'
 import { ErrorAlert } from '../../../ui/states'
@@ -67,10 +68,10 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
         </div>
         <ErrorAlert error={error} />
         <nav className="lesson-end-answers" aria-label="Next">
-          <Link className="btn btn-orange" to="/practice" onClick={() => audio.play('click')} data-testid="lesson-board">All lessons</Link>
+          <Link className="btn btn-orange" to="/practice" onClick={pressed} data-testid="lesson-board">All lessons</Link>
           <Button weight={real || (won && next) ? 'normal' : 'primary'} disabled={starting !== null} onClick={again} data-focus-first={!won || !next || undefined} data-testid="lesson-again">{won ? 'Once more' : 'Try again'}</Button>
           {!real && won && next && <Button weight="primary" disabled={starting !== null} onClick={() => void begin(next)} data-focus-first data-testid="lesson-next">Next: {next.title}</Button>}
-          {real && <Link className="btn btn-yellow" to={real} onClick={() => audio.play('click')} data-focus-first data-testid="lesson-real">Now for real</Link>}
+          {real && <Link className="btn btn-yellow" to={real} onClick={pressed} data-focus-first data-testid="lesson-real">Now for real</Link>}
         </nav>
       </div>
     </section>

@@ -4,8 +4,7 @@
 .shallows-count { margin-top: 2px; color: var(--c-coral); font-family: var(--font-pixel); font-size: var(--pixel-sm); line-height: 1.2; }
 
 .slates { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-3); }
-.slate { --sprite-size: 96px; display: flex; flex: 0 1 250px; flex-direction: column; align-items: center; min-width: 0; animation: slate-up 180ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 30ms); }
-@keyframes slate-up { from { opacity: 0; transform: translateY(calc(4 * var(--u))); } }
+.slate { --sprite-size: 96px; display: flex; flex: 0 1 250px; flex-direction: column; align-items: center; min-width: 0; --from: calc(4 * var(--u)); animation: rise var(--motion-panel) var(--ease-out) backwards; animation-delay: calc(var(--i) * var(--motion-stagger)); }
 /* Feet on the upper edge of the slate */
 .slate-familiar { z-index: 1; margin-bottom: calc(-4 * var(--u)); }
 .slate[data-state='locked'] .slate-familiar { filter: brightness(0.6) saturate(0.5); }

@@ -33,4 +33,9 @@ describe('places at the harbour', () => {
   it('light up until the first visit', () => {
     expect(sights(newcomer, { visited: ['adventure'] })).toMatchObject({ adventure: { state: 'open' }, encounter: { state: 'new' } })
   })
+
+  it('keep the lid on until their news has been told', () => {
+    expect(sights(newcomer, { visited: ['adventure'], seen: ['adventure'] }).encounter).toMatchObject({ state: 'new', told: false })
+    expect(sights(newcomer, { visited: ['adventure'], seen: ['adventure', 'encounter'] }).encounter!.told).toBe(true)
+  })
 })

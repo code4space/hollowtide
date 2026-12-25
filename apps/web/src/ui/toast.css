@@ -24,8 +24,8 @@
   image-rendering: pixelated;
   border-image: url('/ui/paper.png') 8 8 10 / calc(8 * var(--u)) calc(8 * var(--u)) calc(10 * var(--u)) / calc(3 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u)) repeat;
   pointer-events: auto;
-  animation: toast-in 220ms var(--ease-out);
+  --from: calc(10 * var(--u));
+  animation: rise var(--motion-panel) var(--ease-out);
 }
 .toast[data-tone='good'] { --stripe: var(--c-leaf); }
 .toast[data-tone='bad'] { --stripe: var(--c-coral); }
-@keyframes toast-in { from { opacity: 0; transform: translateY(calc(10 * var(--u))); } }

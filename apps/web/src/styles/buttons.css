@@ -18,8 +18,12 @@
   background: var(--btn-bg, var(--c-paper));
   image-rendering: pixelated;
   border-image: url('/ui/btn.png') 6 6 8 / calc(6 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u)) / var(--u) var(--u) calc(3 * var(--u)) repeat;
+  transition: transform var(--motion-press) steps(2);
 }
 .btn:hover:not(:disabled) { border-image-source: url('/ui/btn-hover.png'); }
+/* The picture looks up when it is touched */
+.btn > .icon { transition: translate var(--motion-fast) steps(2); }
+.btn:is(:hover, :focus-visible):not(:disabled, [aria-disabled='true']) > .icon { translate: 0 calc(-1 * var(--u)); }
 .btn:active:not(:disabled) {
   transform: translateY(var(--u));
   border-image-source: url('/ui/btn-down.png');
@@ -38,7 +42,7 @@
   --btn-bg: var(--c-brass);
   background: url('/ui/glint.png') calc(6 * var(--u)) 50% / calc(40 * var(--u)) no-repeat var(--btn-bg);
   border-image-source: url('/ui/btn-brass.png');
-  transition: background-position var(--motion-med) steps(8);
+  transition: transform var(--motion-press) steps(2), background-position var(--motion-med) steps(8);
 }
 .btn-yellow:hover:not(:disabled) { --btn-bg: #ffc255; background-position: calc(100% - 6 * var(--u)) 50%; border-image-source: url('/ui/btn-brass-hover.png'); }
 .btn-yellow:active:not(:disabled) { --btn-bg: #d8942d; border-image-source: url('/ui/btn-brass-down.png'); }

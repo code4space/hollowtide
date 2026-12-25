@@ -12,6 +12,7 @@ import { ErrorState } from '../ui/states'
 import { Toasts } from '../ui/Toasts'
 import { Adrift } from './Adrift'
 import { Loading } from './Loading'
+import { Swell } from './Swell'
 import { useAppDispatch, useAppSelector } from './store'
 
 function Page() {
@@ -94,6 +95,7 @@ export function RootLayout() {
   return (
     <>
       <Gate />
+      <Swell />
       <Toasts />
       <Steering />
     </>

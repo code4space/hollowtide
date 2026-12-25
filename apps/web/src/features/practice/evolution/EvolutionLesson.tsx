@@ -17,7 +17,8 @@ import { DEEDS, kindsIn, LINE, NO_TAPS, purseOf, rehearse, tapsFor, type Taps } 
 import { Way } from './Way'
 import './rehearsal.css'
 
-const SWAP_MS = 700
+// As long as --motion-slow
+const SWAP_MS = 900
 const CHANGE_MS = 1500
 
 const SAYS = [

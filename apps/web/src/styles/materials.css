@@ -102,7 +102,7 @@
   border-image-source: url('/ui/paper-lit.png');
   transform: translateY(calc(-1 * var(--u)));
 }
-.pixel-link.pixel-link:active { transform: translateY(var(--u)); }
+.pixel-link.pixel-link:active { transform: translateY(var(--u)); transition-duration: var(--motion-press); }
 
 /* A well for an item, a creature or a skill */
 .slot {
