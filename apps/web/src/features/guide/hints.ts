@@ -17,8 +17,8 @@ export const HINTS: Hint[] = [
   { key: 'turn-order', at: 4, lasting: true, title: 'Who goes next', text: 'This row is the order of turns. Whoever stands first is acting now.' },
   { key: 'weak', at: 4, lasting: true, title: 'A weak spot', text: 'It is weak to this element. That hurts more, and wears its Guard down faster.' },
   { key: 'guard', at: 4, lasting: true, title: 'Its Guard is going', text: 'Hits chip it away. At zero it breaks, and loses a turn.' },
-  { key: 'draw', at: 5, title: 'Listen to the reeds', text: 'Spend a draw, and see who steps out.' },
-  { key: 'charm', at: 5, title: 'Ask it to stay', text: 'Better charms work more often. Every miss makes the next throw a little better.' },
+  { key: 'draw', at: 5, title: 'Listen to the reeds', text: 'Spend a search, and see who steps out.' },
+  { key: 'charm', at: 5, title: 'Ask it to stay', text: 'Lay down a bait, then touch each ring as it meets the glow. Every bait shows its chances.' },
   { key: 'claim', at: 6, title: 'Somebody is paying', text: 'You did this one already. Claim it, and the reward is yours.' },
 ]
 

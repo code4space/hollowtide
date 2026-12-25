@@ -35,7 +35,7 @@ export function Baits({ guest, balances, advice, laid, last, rules, onChoose }: 
             >
               <img src={resourceIcon(charm)} alt="" width={32} height={32} draggable={false} data-gone={laid === charm || undefined} />
               <span className="bait-name">{RESOURCE_NAMES[charm].replace(' Charm', '')}</span>
-              <span className="bait-least">{sure ? 'always' : `${formatChance(least)} to`}</span>
+              <span className="bait-least">{sure ? (best === 100 ? 'always' : 'a flat') : `${formatChance(least)} to`}</span>
               <strong>{formatChance(best)}</strong>
               <i className="bait-range" aria-hidden />
               <span className="bait-count">x{left}</span>

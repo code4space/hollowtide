@@ -10,11 +10,12 @@ interface Props {
   lead: string | null
   onGoOn: () => void
   onAsk: () => void
-  onEntrust: () => void
+  // Only for kinds the lead can speak to
+  onEntrust: (() => void) | null
 }
 
 // Somebody left in the middle of an approach, and nothing is lost
-export function BaitOut({ guest: { species: { name }, approach, meeting }, unheard, lead, onGoOn, onAsk, onEntrust }: Props) {
+export function BaitOut({ guest: { species: { name }, approach }, unheard, lead, onGoOn, onAsk, onEntrust }: Props) {
   const charm = approach!.charm
   return (
     <div className="bait-out rise" data-testid="bait-out">
@@ -26,7 +27,7 @@ export function BaitOut({ guest: { species: { name }, approach, meeting }, unhea
       {unheard
         ? <Button weight="primary" onClick={onAsk} data-focus-first data-testid="ask-again">Hear its answer</Button>
         : <Button weight="primary" onClick={onGoOn} data-focus-first data-testid="go-on">Go on</Button>}
-      {!unheard && meeting === 'crew' && lead && <Button onClick={onEntrust} hint="f" data-testid="entrust">Let {lead} do it</Button>}
+      {!unheard && onEntrust && <Button onClick={onEntrust} hint="f" data-testid="entrust">Let {lead} do it</Button>}
     </div>
   )
 }

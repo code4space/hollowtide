@@ -125,7 +125,7 @@
 @keyframes slip-in { from { opacity: 0; transform: translateY(calc(-4 * var(--u))); } }
 [data-size='tall'] .rumour-slip { position: static; margin-top: auto; translate: none; width: min(290px, calc(100vw - 48px)); }
 [data-size='low'] .rumour-slip { left: auto; right: 16px; top: 112px; translate: none; width: 210px; font-size: var(--text-xs); }
-@media (max-width: 699px) { [data-size='low'] .pity-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 919px) { [data-size='low'] .pity-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-height: 399px) { [data-size='low'] .rumour-slip { display: none; } }
 
 .skip-layer {
@@ -170,6 +170,9 @@
   background: linear-gradient(#ffe9a0 var(--u), #f0ae3c 0 calc(100% - var(--u)), #a86a1c 0);
   transition: transform 260ms steps(8);
 }
+@media (max-width: 349px) { .chance-meter { grid-template-columns: minmax(3.2em, auto) auto minmax(60px, 1fr) auto; } .chance-meter .icon { display: none; } }
+/* The great rings of a low screen need the place of the sign */
+body:has([data-size='low'] .glade-approach) .topbar .sign { visibility: hidden; }
 @keyframes meter-climb { from { scale: 1.35; } }
 
 /* What the harbour knows about the glade today */
@@ -194,7 +197,8 @@
 .glade-notice h3 { font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; line-height: 1.1; color: var(--c-brass); }
 .notice-line { display: flex; flex-direction: column; gap: 2px; }
 .notice-line > p:last-child { color: var(--c-night-muted); }
-.notice-tide, .notice-next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.notice-tide, .notice-next { display: flex; align-items: center; gap: var(--space-1) var(--space-2); }
+.notice-tide { flex-wrap: wrap; }
 .notice-next strong { color: var(--c-brass); }
 .notice-faces { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
 .notice-faces li { height: 40px; display: grid; place-items: center; }
@@ -206,5 +210,10 @@
 [data-size='tall'] .notice-line > p:last-child:not(.notice-next) { font-size: var(--text-xs); }
 [data-size='low'] .glade-notice { left: auto; right: 14px; top: 112px; translate: none; width: 230px; padding: var(--space-1) var(--space-3) var(--space-2); gap: var(--space-1); font-size: var(--text-xs); }
 [data-size='low'] :is(.rumour-slip, .notice-line > p:last-child:not(.notice-next)) { display: none; }
+/* Only today's news fits on a phone on its side, the rest is in the book */
+@media (max-height: 459px) {
+  [data-size='low'] .glade-notice { width: auto; }
+  [data-size='low'] :is(.notice-trails h3, .notice-line:last-child) { display: none; }
+}
 @media (max-height: 959px) { [data-size='tall'] .rumour-slip { display: none; } }
 @media (max-height: 739px) { [data-size='tall'] .notice-line > p:last-child:not(.notice-next) { display: none; } [data-size='tall'] .glade-notice { gap: var(--space-1); padding-block: var(--space-1) var(--space-2); } }

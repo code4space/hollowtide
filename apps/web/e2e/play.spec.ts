@@ -41,16 +41,18 @@ test('shows the same odds the server uses', async ({ page }) => {
   await joinWithStarter(page)
   await page.goto('/encounter')
   await searchGlade(page)
-  await expect(page.getByTestId('throw-moon')).toContainText('100%')
+  await expect(page.getByTestId('bait-moon')).toContainText('100%')
   const odds = await (await page.request.get('/api/gacha/odds')).json()
   await page.getByTestId('open-odds').click()
   const book = page.getByTestId('odds-sheet').locator('table')
   for (const { tier, chance } of odds.encounter) {
     await expect(book.locator('tbody tr').nth(tier - 1).locator('td').first()).toHaveText(`${chance}%`)
   }
-  await page.getByRole('tab', { name: 'Charms' }).click()
+  await page.getByRole('tab', { name: 'Who stays' }).click()
   for (const { tier, chances } of odds.catch) {
-    await expect(book.locator('tbody tr').nth(tier - 1).locator('td')).toHaveText(Object.values(chances).map((chance) => `${chance}%`))
+    // The first cell counts the tries
+    const told = Object.values(chances as Record<string, { least: number; best: number }>).map(({ least, best }) => (least === best ? `${best}%` : `${least}% to ${best}%`))
+    await expect(book.locator('tbody tr').nth(tier - 1).locator('td:nth-of-type(n + 2)')).toHaveText(told)
   }
 })
 

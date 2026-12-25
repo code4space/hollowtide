@@ -219,6 +219,7 @@
 [data-size='tall'] .belt-row { flex-direction: column; align-items: stretch; gap: var(--space-2); }
 [data-size='tall'] .recipe { gap: 0 var(--space-2); }
 [data-size='tall'] .entrust { flex: 1; padding-inline: var(--space-2); }
+@media (max-width: 349px) { [data-size='tall'] .entrust { flex-direction: column; gap: 0; line-height: 1; } [data-size='tall'] .belt-side { gap: 4px; } [data-size='tall'] :is(.scatter, .search-plate[data-small]) { padding-inline: 6px; } [data-size='tall'] .search-plate[data-small] .peep { display: none; } }
 /* The lead knows this kind, so the sum waits behind its sign */
 [data-size='tall'] .entrust + .recipe > :not(.recipe-more), [data-size='tall'] .entrust ~ .tries span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [data-size='tall'] .bait { grid-template: 'pic' 'name' 'least' 'best' 'range' / minmax(0, 1fr); justify-items: center; padding-inline: calc(2 * var(--u)); text-align: center; }
@@ -254,17 +255,19 @@
 [data-size='low'] .belt { max-width: 820px; padding: calc(5 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); gap: 2px; }
 [data-size='low'] .belt-row { gap: var(--space-2); }
 [data-size='low'] .belt-main { flex-direction: row; align-items: center; gap: var(--space-2); }
-[data-size='low'] .belt-facts { flex: none; width: 104px; flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; }
+[data-size='low'] .belt-facts { flex: none; width: 124px; flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; }
 [data-size='low'] .recipe { justify-content: center; }
 [data-size='low'] .recipe > :not([data-part='base'], .recipe-more) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [data-size='low'] .tries { justify-content: center; }
 [data-size='low'] .tries i { display: none; }
-[data-size='low'] .entrust { flex-direction: column; gap: 0; padding-inline: 4px; font-size: var(--pixel-xs); line-height: 1; white-space: normal; }
+[data-size='low'] .entrust { flex: none; flex-direction: column; gap: 0; min-height: 40px; padding-inline: 2px; font-size: var(--pixel-xs); line-height: 1; }
+[data-size='low'] .entrust ~ .tries { margin: -2px auto 0; }
 [data-size='low'] .baits { flex: 1; }
 [data-size='low'] .bait { grid-template: 'pic least' 'pic best' / 40px minmax(0, 1fr); padding: 6px 4px 4px 6px; }
 [data-size='low'] .bait img { width: 48px; height: 48px; margin: -4px 0 -4px -6px; }
 [data-size='low'] .bait strong { font-size: var(--pixel-md); }
 [data-size='low'] .bait-count { left: 4px; bottom: 4px; }
+[data-size='low'] .bait-advice { top: calc(-7 * var(--u)); }
 [data-size='low'] :is(.bait-name, .bait-range, .belt-side-word, .belt-side .belt-left, .joined > img, .joined-links, .lures-word) { display: none; }
 [data-size='low'] .belt-side { width: 118px; }
 [data-size='low'] .search-plate[data-small] { min-height: 40px; }
@@ -275,17 +278,24 @@
 [data-size='low'] .search-plate:not([data-small]) .peep { --dots: 2px; }
 [data-size='low'] .lure-plate { min-height: 62px; padding: 6px; }
 [data-size='low'] .lure-plate img { width: 32px; height: 32px; margin: 0; }
-[data-size='low'] .belt-purse { flex: none; width: 84px; flex-direction: column; flex-wrap: nowrap; font-size: var(--pixel-xs); line-height: 1; }
-[data-size='low'] .belt-purse li:not(:first-child) { display: none; }
+[data-size='low'] .belt-purse { flex: none; width: 52px; flex-direction: column; flex-wrap: nowrap; font-size: var(--pixel-xs); line-height: 1; }
+[data-size='low'] .belt-purse :is(li:not(:first-child), li > span) { display: none; }
 [data-size='low'] .let-go { min-height: 60px; font-size: var(--text-sm); }
 [data-size='low'] .stay-plate { min-height: 56px; }
 [data-size='low'] .bait-out { min-height: 60px; }
 @media (max-width: 720px) {
-  [data-size='low'] .belt-facts { width: 84px; }
+  [data-size='low'] .belt { padding-inline: calc(4 * var(--u)); }
+  [data-size='low'] .belt-facts { width: 112px; }
+  [data-size='low'] .baits { gap: 2px; }
+  [data-size='low'] .bait strong { font-size: var(--pixel-sm); }
+  [data-size='low'] .bait-count { background: none; }
   [data-size='low'] .belt-side { width: 92px; }
   [data-size='low'] .search-plate[data-small] .peep { display: none; }
-  [data-size='low'] .bait { grid-template-columns: 30px minmax(0, 1fr); }
-  [data-size='low'] .bait img { width: 32px; height: 32px; margin: 0 0 0 -4px; }
+  [data-size='low'] .bait { grid-template-columns: 26px minmax(0, 1fr); gap: 0 4px; padding-inline: 4px 0; }
+  [data-size='low'] .bait img { width: 32px; height: 32px; margin: -14px 0 0 -4px; }
+  [data-size='low'] .bait-least { font-size: 0.625rem; }
+  [data-size='low'] .search-plate[data-small] { padding-inline: 4px; }
+  [data-size='low'] .scatter { white-space: nowrap; padding-inline: 2px; }
   [data-size='low'] .search-plate:not([data-small]) { width: 124px; }
   [data-size='low'] :is(.belt-purse, .lure-text) { display: none; }
 }

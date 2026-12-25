@@ -72,7 +72,7 @@ export const TALL: Layout = {
 }
 
 // CSS pixels the belt needs below the feet: phone upright, phone on its side, larger screens
-const BELT = { tall: 292, low: 104, wide: 190 }
+const BELT = { tall: 300, low: 150, wide: 246 }
 // An upright tablet draws the same belt in larger pixels
 const TABLET = { from: 768, belt: 324 }
 const LOW = 680

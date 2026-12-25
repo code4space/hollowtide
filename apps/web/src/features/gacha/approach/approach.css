@@ -1,5 +1,5 @@
 /* The whole stage is the button */
-.approach { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.approach { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; container: approach / size; }
 .approach-stage {
   position: absolute;
   inset: 0;
@@ -76,6 +76,14 @@
 .approach-marks li[data-verdict='startled'] { background-position-x: calc(-4 * var(--size)); }
 .approach-marks li[data-verdict] { animation: approach-mark 200ms steps(4); }
 @keyframes approach-mark { from { scale: 1.8; opacity: 0; } }
+
+/* On a low stage the words stand beside the rings */
+@container approach (orientation: landscape) and (max-height: 679px) {
+  .approach-foot { display: grid; grid-template-columns: minmax(0, 1fr) calc(2 * var(--glow)) minmax(0, 1fr); align-items: end; gap: 6px var(--space-3); padding-block: 0 var(--space-2); }
+  .approach-hint { justify-self: end; font-size: var(--text-xs); }
+  .approach-marks { grid-column: 3; justify-self: start; flex-wrap: wrap; }
+  .approach-foot > :nth-child(n + 3) { grid-column: 1 / -1; justify-self: center; }
+}
 
 @media (prefers-reduced-motion: reduce) { .approach :is(.approach-count, .approach-word, .approach-marks li) { animation: none; } }
 :root[data-motion='reduced'] .approach :is(.approach-count, .approach-word, .approach-marks li) { animation: none; }
