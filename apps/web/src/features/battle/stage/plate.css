@@ -100,6 +100,9 @@
 .intent-level i:nth-child(3) { height: 12px; }
 .intent-level i[data-on='true'] { background: var(--danger); }
 .intent-aim { flex: none; display: inline-flex; height: 100%; margin-right: -6px; padding: 2px; background: #332d5e; }
+/* A changed plan turns its sign over */
+.intent { animation: intent-turns var(--motion-panel) steps(4) backwards; }
+@keyframes intent-turns { from { transform: scaleY(0); } }
 .intent-rest { gap: 6px; padding-inline: 8px; color: var(--c-night-muted); }
 
 @media (max-width: 699px) {

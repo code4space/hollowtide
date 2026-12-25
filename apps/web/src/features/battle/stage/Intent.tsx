@@ -1,7 +1,7 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
 import { conditionIcon, elementIcon, iconOf, statIcon, uiIcon } from '../../../lib/art'
 import { Tooltip } from '../../../ui/Tooltip'
-import { intentTargets } from './intentTargets'
+import { intentTargets, isAsleep } from './intentTargets'
 
 const DANGER = { low: { level: 1, word: 'a light move' }, medium: { level: 2, word: 'a solid hit' }, high: { level: 3, word: 'a heavy hit' } }
 
@@ -13,8 +13,7 @@ function intentIcon(unit: UnitView, label: string) {
 }
 
 function Resting({ unit }: { unit: UnitView }) {
-  const asleep = unit.status?.kind === 'sleep'
-  if (!unit.broken && !asleep) return null
+  if (!unit.broken && !isAsleep(unit)) return null
   return (
     <p className="intent intent-rest">
       <img src={unit.broken ? '/icons/condition/broken.png' : conditionIcon('sleep')} alt="" width={16} height={16} />
@@ -26,7 +25,12 @@ function Resting({ unit }: { unit: UnitView }) {
 export function Intent({ battle, unit }: { battle: BattleView; unit: UnitView }) {
   const { intent } = unit
   if (unit.hp <= 0) return null
-  if (!intent) return <Resting unit={unit} />
+  if (!intent || isAsleep(unit)) return <Resting unit={unit} />
+  if (intent.unsure) return (
+    <Tooltip tip={<><b>{intent.label}</b><br />Its plan fell through. It chooses again on its turn.</>}>
+      <p className="intent intent-rest"><img src={uiIcon('dots')} alt="" width={16} height={16} />{intent.label}</p>
+    </Tooltip>
+  )
   const targets = intentTargets(battle, unit)
   const { level, word } = DANGER[intent.danger]
   const [first] = targets
@@ -34,7 +38,7 @@ export function Intent({ battle, unit }: { battle: BattleView; unit: UnitView })
   const skill = unit.skills.find(({ name }) => name === intent.label)
   return (
     <Tooltip tip={<><b>{intent.label}</b><br />{skill?.description ?? 'A plain move.'}<br />Next turn: {word}{aim && ` on ${aim}`}.</>}>
-      <p className="intent" data-danger={intent.danger}>
+      <p key={`${intent.label} ${aim}`} className="intent" data-danger={intent.danger}>
         <span className="intent-icon">
           <img src={intentIcon(unit, intent.label)} alt="Next:" width={16} height={16} />
         </span>

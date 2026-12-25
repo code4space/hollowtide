@@ -23,6 +23,21 @@ async function enterBattle(battle = makeBattle()) {
 }
 const chosen = () => document.querySelector('.move-card[data-on="true"]')?.getAttribute('data-testid')
 
+describe('the sign above a foe', () => {
+  const foeWith = (patch: Partial<Parameters<typeof makeUnit>[2]>) => makeBattle({ units: [makeUnit('hero', 0), makeUnit('foe', 1, patch)] })
+  it('admits when a plan fell through', async () => {
+    await enterBattle(foeWith({ intent: { label: 'Thinking again', targetId: null, danger: 'low', unsure: true } }))
+    expect(document.querySelector('p.intent-rest')?.textContent).toBe('Thinking again')
+    expect(document.querySelector('.intent-aim, .aimed-by')).toBeNull()
+  })
+  it('announces nothing for somebody asleep', async () => {
+    await enterBattle(foeWith({ intent: { label: 'Strike', targetId: 'hero', danger: 'high' }, status: { kind: 'sleep', turns: 2 } }))
+    expect(document.querySelector('p.intent-rest')?.textContent).toBe('Asleep')
+    expect(screen.queryByText('Strike', { selector: '.intent-name' })).toBeNull()
+    expect(document.querySelector('.aimed-by')).toBeNull()
+  })
+})
+
 describe('battle by keyboard', () => {
   it('walks over cards and targets and attacks', async () => {
     const sent = await enterBattle()

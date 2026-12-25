@@ -91,7 +91,7 @@ Everything below is code in `apps/web/src/features/battle`: `ultimateBeats.ts` t
 ### Search
 
 - One search calls one guest. The five at once are gone. Guests of an old party that still wait keep coming one by one, none is lost.
-- At any time you can **scatter bait** instead of spending a search: 4 Reed calls anyone, 3 Shell makes tier 3 to 5 twice as likely, 3 Pearl makes tier 5 and up twice as likely. So spare bait is always worth something.
+- At any time you can **scatter bait** instead of spending a search: 4 Reed calls anyone, 3 Shell brings more of tiers 3 to 5 (about 62% instead of 45%, and fewer rare ones for it), 3 Pearl brings more of tier 5 and up (about 25% instead of 14%). The plate and the odds book show the exact numbers of the moment, with trails and the climbing rare chance in them. So spare bait is always worth something.
 - **Tide of the day:** two elements are twice as likely, and change at midnight UTC.
 - Rare guests come with standing: tier 6 from 6 kinds befriended, tier 7 from 14, tier 8 from 24. The screen says what opens next.
 
@@ -115,7 +115,7 @@ Rare means tier 6 and up. The guarantee stays at 30 searches, and from the 15th 
 3. How the rings move depends on the nature of the guest: a sleepy one is slow and long, a shy one lingers, a playful one rushes, a mischievous one sends decoys.
 4. The chance climbs on screen with every ring, and then the guest decides.
 
-The server draws the rings, keeps them with the encounter, judges the touches, and rolls. The browser only reports when it was touched. Leaving in the middle keeps the bait: the same approach waits. The server does not compare the touches with the clock on the wall, so a changed browser could report perfect ones. That stays a known limit while catching is not competitive: the best it can give is what good hands give, at most 95%.
+The server draws the rings, keeps them with the encounter, judges the touches, and rolls. The browser only reports when it was touched. Leaving in the middle keeps the bait: the same approach waits. Once the last ring has closed the touches are stored, so leaving cannot undo a miss. The server does not compare the touches with the clock on the wall, so a changed browser could report perfect ones. That stays a known limit while catching is not competitive: the best it can give is what good hands give, at most 95%.
 
 `chance = base × bait × approach × trust × standing × company`, at most 95%.
 

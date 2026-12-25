@@ -283,7 +283,8 @@ export interface UnitView {
   skills: { id: string; name: string; description: string; target: SkillTarget; element: Element | null; slot: SkillSlot; signature: boolean; cooldown: number; cooldownLeft: number; anyone?: boolean; facts: FactView[] }[];
   // Hidden for the units of another player
   ultimate: UltimateView | null;
-  intent: { label: string; targetId: string | null; danger: 'low' | 'medium' | 'high' } | null;
+  // Unsure when its plan fell through: it will choose again on its turn
+  intent: { label: string; targetId: string | null; danger: 'low' | 'medium' | 'high'; unsure?: true } | null;
 }
 
 export type CommandTarget = 'team' | 'ally' | 'fallen' | 'enemy' | 'self';

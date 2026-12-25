@@ -86,22 +86,23 @@ export function chooseCommand(state: BattleState, unit: Unit): { id: CommandId; 
   return best && best.gain > 0 ? best : null;
 }
 
-// Plans meet what happened since
-export function resolveIntent(state: BattleState, unit: Unit, grade: Grade): TurnAction {
-  const { action } = unit.intent ?? chooseIntent(state, unit, grade, 0);
-  const again = () => chooseIntent(state, unit, grade, 0).action;
+// The plan after all that happened since, or null when it fell through
+export function planNow(state: BattleState, unit: Unit, action: TurnAction, cooldownOffset = 1): TurnAction | null {
   if (action.type === 'defend') return action;
   // Plans of older battles
-  if (!PLANNED.includes(action.type)) return again();
-  if (action.type === 'ultimate' && state.momentum[unit.side] < ULTIMATE_COST) return again();
+  if (!PLANNED.includes(action.type)) return null;
+  if (action.type === 'ultimate' && state.momentum[unit.side] < ULTIMATE_COST) return null;
   const def = action.type === 'skill' ? skillDef(unit, action.skillId) : null;
-  if (action.type === 'skill' && (!def || conditionOf(unit, 'muffled') || unit.skills.find(({ id }) => id === action.skillId)?.cooldown !== 0)) return again();
-  if (def?.anyone) return standing(state, 'target' in action ? action.target : '') ? action : again();
+  const wait = action.type === 'skill' ? unit.skills.find(({ id }) => id === action.skillId)?.cooldown ?? Infinity : 0;
+  if (action.type === 'skill' && (!def || conditionOf(unit, 'muffled') || wait > cooldownOffset)) return null;
+  if (def?.anyone) return standing(state, 'target' in action ? action.target : '') ? action : null;
   const helps = def ? def.target !== 'enemy' : action.type === 'ultimate' && ultimateOf(unit).target !== 'enemy';
   const pool = !helps ? targetsFor(state, unit) : def?.target === 'ally' ? alive(state, unit.side) : null;
-  if (!pool || pool.some(({ id }) => id === action.target)) return action;
+  if (!pool?.length || pool.some(({ id }) => id === action.target)) return action;
   return { ...action, target: pool.reduce((low, foe) => (foe.hp < low.hp ? foe : low)).id };
 }
+export const resolveIntent = (state: BattleState, unit: Unit, grade: Grade): TurnAction =>
+  (unit.intent && planNow(state, unit, unit.intent.action, 0)) ?? chooseIntent(state, unit, grade, 0).action;
 
 export function describeAction(unit: Unit, action: TurnAction): string {
   switch (action.type) {
@@ -110,6 +111,6 @@ export function describeAction(unit: Unit, action: TurnAction): string {
     case 'skill': return skillDef(unit, action.skillId)?.name ?? 'Skill';
     case 'ultimate': return ultimateOf(unit).name;
     // Plans of older battles
-    default: return 'Something';
+    default: return 'Thinking again';
   }
 }

@@ -6,7 +6,7 @@ import { explain } from '../content/facts.js';
 import { PASSIVES, trainingOf, ultimateOf } from '../content/skills.js';
 import { getSpecies, spriteOf } from '../content/species.js';
 import { traitOf } from '../content/traits.js';
-import { describeAction } from './ai.js';
+import { describeAction, planNow } from './ai.js';
 import { bossView } from './bosses.js';
 import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
@@ -34,9 +34,14 @@ export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[]
   const { id, name, description, target, element, effects } = ultimateOf(unit);
   return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(skills) - 1) * 100) };
 }
+function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
+  if (!unit.intent) return null;
+  const action = planNow(state, unit, unit.intent.action);
+  if (!action) return { label: 'Thinking again', targetId: null, danger: 'low', unsure: true };
+  return { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: unit.intent.danger };
+}
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);
-  const { action, danger } = unit.intent ?? {};
   return {
     id: unit.id, side: relative(unit.side, viewer), boss: unit.id === state.boss?.lead, name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
     sprite: spriteOf(getSpecies(unit.speciesId)), nature: natureOf(getSpecies(unit.speciesId)), look: unit.look ?? null, rank: unit.rank ?? 0, hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
@@ -57,7 +62,7 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
       return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown, facts: explain(effects), ...(anyone && { anyone }) };
     }),
     ultimate: veiled ? null : ultimateView(unit, unit.skills),
-    intent: action && danger ? { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger } : null,
+    intent: intentView(state, unit),
   };
 }
 
