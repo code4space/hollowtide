@@ -15,7 +15,7 @@ const spire = (k: Rig, turns: number, wide: number, rise: number, thick: number,
 // Half way into its own move, or at the height of it
 export const early = (p: Pose) => (p.special > 0 && p.special < 0.7 ? 1 : 0)
 export const late = (p: Pose) => (p.special >= 0.7 ? 1 : 0)
-type Pull = readonly [amount: number, target: V3]
+export type Pull = readonly [amount: number, target: V3]
 export const drawn = (from: V3, ...pulls: Pull[]) => pulls.reduce<V3>((at, [amount, target]) => at.map((v, i) => v + (target[i]! - v) * amount) as V3, from)
 
 const cancelLean = (k: Rig, p: Pose, build: () => void) => k.at({ rot: [p.wind * 9 + p.hurt * 14 - p.strike * 16, 0, 0] }, build)
