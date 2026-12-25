@@ -46,7 +46,7 @@ A glass frog. You can see its heart through its belly, small and pink and always
 - It becomes what it is fed. Sweet food leads to **Nyamelody**, a music box with a lid of petals and a singing tongue. Bitter food leads to **Nyumbra**, a great dark bag with a throat full of stars that swallows light as well.
 
 ### TBoy, Buoyant
-A harbour buoy marked "T BUOY". The U washed off, so he is sure that this is his name. A round, heavy red and white base, a mast like a T, a bell under one arm and a lamp on the other. He cannot fall over: he tips, thinks about it and comes back up. He salutes every ship. No ship has come for eleven years.
+A harbour buoy marked "T BUOY". The U washed off, so he is sure that this is his name. A round, heavy red and white base, a mast like a T, a bell under one arm and a lamp on the other. He cannot fall over: he tips, thinks about it and comes back up. He salutes every ship. The channel he marks silted up years ago, so there has not been one.
 
 - **Never Stays Down:** once in each battle he tips over instead of fainting, and rights himself on his next turn unless a foe finishes him first.
 - **Storm Warning** marks the next round. Whoever acts first in it is struck.

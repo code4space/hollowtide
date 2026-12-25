@@ -16,6 +16,7 @@ export const TITLES = {
   'allergic-to-stairs': 'Allergic to Stairs',
   'good-company': 'Good Company',
   'spoken-for': 'Spoken For',
+  'delivers-letters': 'Delivers Letters',
 } as const;
 export type TitleId = keyof typeof TITLES;
 

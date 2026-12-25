@@ -3,6 +3,7 @@ import type { Amounts } from '../economy/ledger.js';
 import type { Counter } from '../modules/journal/counters.js';
 import type { FindId } from './finds.js';
 import { LADDERS } from './goals/ladders.js';
+import { MISSIONS } from './goals/missions.js';
 import { DAILY, DAILY_EASY, WEEKLY, WEEKLY_BIG } from './goals/rotating.js';
 import { SIDE } from './goals/side.js';
 import { STORY } from './goals/story.js';
@@ -31,7 +32,7 @@ export interface Goal {
   familiar?: string;
 }
 
-export const LASTING: Goal[] = [...STORY, ...SIDE, ...LADDERS];
+export const LASTING: Goal[] = [...STORY, ...MISSIONS, ...SIDE, ...LADDERS];
 export const GOALS: Goal[] = [...LASTING, ...DAILY_EASY, ...DAILY, ...WEEKLY_BIG, ...WEEKLY];
 const byId = new Map(GOALS.map((goal) => [goal.id, goal]));
 export const findGoal = (id: string) => byId.get(id);

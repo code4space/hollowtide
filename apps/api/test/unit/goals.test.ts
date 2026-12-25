@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_CHARM_CHANCE, WIN_REWARDS } from '../../src/content/economy.js';
 import { DAILY, DAILY_EASY, WEEKLY, WEEKLY_BIG } from '../../src/content/goals/rotating.js';
+import { MISSIONS } from '../../src/content/goals/missions.js';
 import { LADDERS } from '../../src/content/goals/ladders.js';
 import { SIDE } from '../../src/content/goals/side.js';
 import { STORY } from '../../src/content/goals/story.js';
@@ -148,6 +149,7 @@ describe('the economy', () => {
   it('pays side and story missions inside their range, more for later chapters', () => {
     between(SIDE, 1.25, 2.5);
     between(STORY, 2.8, 6);
+    between(MISSIONS, 1.8, 7);
     const wardens = STORY.filter(({ id }) => id.endsWith('warden')).map((goal) => inWins(goal));
     expect(wardens).toEqual([...wardens].sort((a, b) => a - b));
   });
