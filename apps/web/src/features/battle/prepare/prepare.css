@@ -1,8 +1,19 @@
-.prepare { display: grid; gap: var(--space-3); }
-@media (min-width: 1000px) {
-  .prepare { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .prepare > .lineup, .prepare > .alert { grid-column: 1 / -1; }
+.screen:has(> .screen-body > .prepare) { --page-width: calc(480 * var(--u)); }
+.prepare { display: grid; gap: var(--space-4); }
+.prepare-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.prepare-thought.prepare-thought { padding: var(--space-1) var(--space-3) var(--space-2); }
+.prepare-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.prepare-tools .btn { min-height: 44px; }
+.prepare-tools .roost-undo { margin-left: auto; }
+.prepare-dock { position: fixed; z-index: var(--z-bar); right: 0; bottom: 0; left: 0; padding: 0 calc(3 * var(--u)) calc(2 * var(--u) + env(safe-area-inset-bottom)); animation: dock-rise 180ms steps(5) backwards; }
+.prepare-dock > * { max-width: 760px; margin-inline: auto; }
+@keyframes dock-rise { from { transform: translateY(100%); } }
+/* The team stays in sight beside the shelves */
+@media (min-width: 1100px) {
+  .prepare { grid-template-columns: minmax(400px, 34%) minmax(0, 1fr); align-items: start; }
+  .prepare-side { position: sticky; top: calc(26 * var(--u)); max-height: calc(100dvh - 26 * var(--u)); margin: calc(-2 * var(--u)); padding: calc(2 * var(--u)); overflow-y: auto; scrollbar-width: thin; }
 }
+@media (max-width: 1099px) { .prepare { --dock-room: calc(84px + 7 * var(--u)); padding-bottom: 170px; } }
 
 .together { gap: var(--space-2); }
 .together-bonuses { font-size: var(--text-sm); line-height: 1.3; }

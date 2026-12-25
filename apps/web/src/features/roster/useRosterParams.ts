@@ -1,20 +1,28 @@
-import { useSearchParams } from 'react-router-dom'
-import type { RosterSort } from '@hollowtide/contracts'
-import type { RosterQuery } from '../../api/endpoints'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import type { Element, Role } from '@hollowtide/contracts'
 import { ELEMENTS, ROLES } from '../../lib/game'
 
-export const SORTS: RosterSort[] = ['newest', 'power', 'level', 'tier', 'affinity', 'name']
-
-export type RosterFilters = RosterQuery
-export type FilterChange = Partial<Record<'search' | 'role' | 'element' | 'sort' | 'ready' | 'page', string>>
+// Who is shown. In which order is a preference, see useOrder
+export interface RosterFilters {
+  page: number
+  search?: string
+  role?: Role
+  element?: Element
+  // Could evolve now
+  ready: boolean
+  // Only the chosen team
+  team: boolean
+}
+export type FilterName = Exclude<keyof RosterFilters, 'page'>
+export type FilterChange = Partial<Record<keyof RosterFilters, string>>
 
 export const readFilters = (params: URLSearchParams): RosterFilters => ({
   page: Math.max(1, Math.floor(Number(params.get('page'))) || 1),
-  sort: SORTS.find((sort) => sort === params.get('sort')) ?? 'newest',
   role: ROLES.find((role) => role === params.get('role')),
   element: ELEMENTS.find((element) => element === params.get('element')),
   search: params.get('search') || undefined,
   ready: params.get('ready') === '1',
+  team: params.get('team') === '1',
 })
 
 export function writeFilters(current: URLSearchParams, change: FilterChange) {
@@ -28,11 +36,13 @@ export function writeFilters(current: URLSearchParams, change: FilterChange) {
   return next
 }
 
-export const CLEARED: FilterChange = { search: '', role: '', element: '', ready: '' }
-export const activeFilters = ({ search, role, element, ready }: RosterFilters) => [search, role, element, ready].filter(Boolean).length
+const FILTERS: readonly FilterName[] = ['search', 'element', 'role', 'ready', 'team']
+export const CLEARED: FilterChange = { search: '', role: '', element: '', ready: '', team: '' }
+export const activeFilters = (filters: RosterFilters) => FILTERS.filter((name) => filters[name])
 
 export function useRosterParams() {
   const [params, setParams] = useSearchParams()
-  const update = (change: FilterChange) => setParams((current) => writeFilters(current, change), { replace: true, preventScrollReset: true })
+  const { state } = useLocation()
+  const update = (change: FilterChange) => setParams((current) => writeFilters(current, change), { replace: true, preventScrollReset: true, state })
   return { filters: readFilters(params), update }
 }

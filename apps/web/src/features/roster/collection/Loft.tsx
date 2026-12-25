@@ -1,25 +1,25 @@
 import { Link } from 'react-router-dom'
-import { useGetCreatureQuery } from '../../../api/endpoints'
+import type { CreatureView } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
+import { Familiar } from '../../../life/Familiar'
+import { whoIs } from '../../../life/who'
 import { uiIcon } from '../../../lib/art'
 import { TEAM_SIZE } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
-import { Familiar } from '../../../life/Familiar'
-import { whoIs } from '../../../life/who'
 import { StirringMark } from '../evolution/StirringMark'
 import { stirringOf } from '../evolution/needs'
 import type { TeamDraft } from './useTeamDraft'
 import './loft.css'
 
-function Member({ id, draft }: { id: string; draft: TeamDraft }) {
-  const { data: creature } = useGetCreatureQuery(id)
-  if (!creature) return <span className="roost-loft-kin" aria-hidden />
+function Kin({ creature, index, draft }: { creature: CreatureView; index: number; draft: TeamDraft }) {
   const { species, level } = creature
+  const { open, incoming, send } = draft.lineup
   const stirring = stirringOf(creature)
   const body = (
     <>
       <Familiar form={species.sprite} {...whoIs(creature)} className="creature-sprite roost-loft-body" scene={{ place: 'friend' }} />
       <span className="roost-loft-name">
+        <i className="roost-loft-number" aria-hidden>{index + 1}</i>
         <strong>{species.name}</strong>
         <small>Lv {level}</small>
         {stirring && <StirringMark state={stirring} />}
@@ -27,10 +27,14 @@ function Member({ id, draft }: { id: string; draft: TeamDraft }) {
     </>
   )
   if (draft.editing) {
-    return <button type="button" className="roost-loft-kin" aria-label={`Send ${species.name} back to the shelves`} onClick={() => draft.toggle(id)} data-testid="team-member">{body}</button>
+    return (
+      <button type="button" className="roost-loft-kin" data-asked={incoming !== null} aria-pressed={open === index} aria-label={`${species.name}, place ${index + 1}. Swap`} onClick={() => send({ type: 'berth', index })} data-testid="team-member">
+        {body}
+      </button>
+    )
   }
   return (
-    <Link className="roost-loft-kin" to={`/collection/${id}`} aria-label={`${species.name}, level ${level}, in your team${stirring === 'ready' ? ', ready to evolve' : ''}`} onClick={() => audio.play('click')} data-testid="team-member">
+    <Link className="roost-loft-kin" to={`/collection/${creature.id}`} aria-label={`${species.name}, level ${level}, place ${index + 1} in your team${stirring === 'ready' ? ', ready to evolve' : ''}`} onClick={() => audio.play('click')} data-testid="team-member">
       {body}
     </Link>
   )
@@ -38,13 +42,18 @@ function Member({ id, draft }: { id: string; draft: TeamDraft }) {
 
 // The team stands on the boards in front of the round window
 export function Loft({ draft }: { draft: TeamDraft }) {
-  const { team, editing } = draft
+  const { editing, members, lineup: { stage } } = draft
   return (
-    <section className="roost-loft" aria-label="Your team">
+    <section ref={stage} className="roost-loft" aria-label="Your team">
       <ul className="roost-loft-team">
         {Array.from({ length: TEAM_SIZE }, (_, index) => {
-          const id = team[index]
-          return <li key={id ?? `free-${index}`}>{id ? <Member id={id} draft={draft} /> : <span className="roost-loft-free">{editing ? 'Pick below' : 'Free'}</span>}</li>
+          const member = members[index]
+          return (
+            <li key={member?.id ?? `free-${index}`}>
+              {!member && <span className="roost-loft-free">{editing ? 'Pick below' : 'Free'}</span>}
+              {member && (member.data ? <Kin creature={member.data} index={index} draft={draft} /> : <span className="roost-loft-kin" aria-hidden />)}
+            </li>
+          )
         })}
       </ul>
       {!editing && (

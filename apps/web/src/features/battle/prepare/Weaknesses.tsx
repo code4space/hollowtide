@@ -1,7 +1,7 @@
 import type { CreatureView } from '@hollowtide/contracts'
 import { elementIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
-import { weaknessesOf } from './useTeam'
+import { weaknessesOf } from '../../roster/team/insight'
 
 export function Weaknesses({ team }: { team: CreatureView[] }) {
   const weak = weaknessesOf(team)

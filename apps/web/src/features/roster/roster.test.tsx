@@ -127,7 +127,7 @@ describe('evolving', () => {
 })
 
 describe('the collection', () => {
-  const crowd = (page: number) => Array.from({ length: 2 }, (_, index) => ({ ...creature, id: `p${page}-${index}` }))
+  const crowd = (page: number) => Array.from({ length: 2 }, (_, index) => ({ ...creature, id: `p${page}-${index}`, species: { ...species, id: 40 + index } }))
   const roster: Handlers = {
     'GET roster': (_body, request) => {
       const params = new URL(request.url).searchParams

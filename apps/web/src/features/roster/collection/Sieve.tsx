@@ -1,67 +1,59 @@
-import { useId, useState } from 'react'
-import { audio } from '../../../audio/AudioManager'
-import { elementIcon, roleIcon, uiIcon } from '../../../lib/art'
-import { ELEMENTS, ROLES } from '../../../lib/game'
+import { useState } from 'react'
+import { uiIcon } from '../../../lib/art'
+import { useMediaQuery } from '../../../lib/useMediaQuery'
 import { Button } from '../../../ui/Button'
-import { Icon } from '../../../ui/Icon'
-import { StirringMark } from '../evolution/StirringMark'
-import { activeFilters, CLEARED, type FilterChange, type RosterFilters } from '../useRosterParams'
+import { Modal } from '../../../ui/Modal'
+import type { Order } from '../sorts'
+import { activeFilters, CLEARED } from '../useRosterParams'
+import { Picks, type PicksProps } from './Picks'
 import { SearchField } from './SearchField'
 import { SortMenu } from './SortMenu'
 import './sieve.css'
 
-interface Props {
-  filters: RosterFilters
-  onChange: (change: FilterChange) => void
-  // Offers "Can evolve"
-  evolving?: boolean
+interface Props extends PicksProps {
+  order: Order
+  onOrder: (order: Order) => void
+  found?: number
+  comparing: boolean
+  onCompare: () => void
 }
 
-const named = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
+const NARROW = '(max-width: 767px)'
 
-export function Sieve({ filters, onChange, evolving = false }: Props) {
+function PicksSheet({ found, onClose, ...picks }: PicksProps & { found?: number; onClose: () => void }) {
+  return (
+    <Modal title="Who are you looking for?" onClose={onClose} testId="filter-sheet">
+      <div className="roost-picks-sheet">
+        <Picks {...picks} />
+        <div className="roost-picks-end">
+          <Button disabled={activeFilters(picks.filters).length === 0} onClick={() => picks.onChange(CLEARED)} data-testid="filter-sheet-clear">Clear</Button>
+          <Button weight="primary" onClick={onClose} data-testid="filter-sheet-done">{found === undefined ? 'Show' : `Show ${found}`}</Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+// One strip of night glass, at the thumb on a phone
+export function Sieve({ order, onOrder, found, comparing, onCompare, ...picks }: Props) {
   const [open, setOpen] = useState(false)
-  const drawer = useId()
-  const hidden = activeFilters({ ...filters, search: undefined })
-
-  const set = (change: FilterChange) => {
-    audio.play('select')
-    onChange(change)
-  }
+  const narrow = useMediaQuery(NARROW)
+  const { filters, onChange } = picks
+  const chosen = activeFilters({ ...filters, search: undefined }).length
 
   return (
-    <form className="pixel night roost-sieve" role="search" aria-label="Filter your Familiars" onSubmit={(event) => event.preventDefault()}>
+    <form className="pixel night roost-sieve" role="search" aria-label="Find a Familiar" onSubmit={(event) => event.preventDefault()}>
       <SearchField value={filters.search ?? ''} onChange={(search) => onChange({ search })} />
-      <Button tone="dark" className="roost-sieve-toggle" icon={uiIcon('filter')} aria-expanded={open} aria-controls={drawer} onClick={() => setOpen(!open)} data-testid="roster-filter">
-        <span className="roost-sieve-word">Filter</span>
-        {hidden > 0 && <span className="badge-count">{hidden}<span className="sr-only"> active</span></span>}
+      {narrow ? (
+        <Button tone="dark" className="roost-sieve-square" icon={uiIcon('filter')} aria-label={chosen ? `Filter, ${chosen} active` : 'Filter'} aria-haspopup="dialog" onClick={() => setOpen(true)} data-testid="roster-filter">
+          {chosen > 0 && <span className="badge-count" aria-hidden>{chosen}</span>}
+        </Button>
+      ) : <Picks {...picks} />}
+      <SortMenu order={order} onChoose={onOrder} />
+      <Button tone="dark" className="roost-sieve-compare" icon={uiIcon('coinflip')} aria-pressed={comparing} aria-label="Compare two Familiars" onClick={onCompare} data-testid="roster-compare">
+        <span className="roost-sieve-word">Compare</span>
       </Button>
-      <div className="roost-sieve-drawer" id={drawer} data-open={open}>
-        <div className="roost-sieve-row" role="group" aria-label="Element" data-testid="roster-element">
-          {ELEMENTS.map((element) => (
-            <button key={element} type="button" className="roost-sieve-pick" aria-pressed={filters.element === element} aria-label={named(element)} title={named(element)} onClick={() => set({ element: filters.element === element ? '' : element })} data-testid={`roster-element-${element}`}>
-              <Icon src={elementIcon(element)} />
-            </button>
-          ))}
-        </div>
-        <div className="roost-sieve-row" role="group" aria-label="Role" data-testid="roster-role">
-          {ROLES.map((role) => (
-            <button key={role} type="button" className="roost-sieve-pick" aria-pressed={filters.role === role} aria-label={role} title={role} onClick={() => set({ role: filters.role === role ? '' : role })} data-testid={`roster-role-${role}`}>
-              <Icon src={roleIcon(role)} />
-            </button>
-          ))}
-        </div>
-        {evolving && (
-          <button type="button" className="roost-sieve-ready" aria-pressed={filters.ready} onClick={() => set({ ready: filters.ready ? '' : '1' })} data-testid="roster-ready">
-            <StirringMark state="ready" />
-            Can evolve
-          </button>
-        )}
-        {activeFilters(filters) > 0 && (
-          <button type="button" className="roost-sieve-clear" onClick={() => set(CLEARED)} data-testid="roster-reset">Clear</button>
-        )}
-      </div>
-      <SortMenu value={filters.sort} onChange={(sort) => onChange({ sort })} />
+      {narrow && open && <PicksSheet {...picks} found={found} onClose={() => setOpen(false)} />}
     </form>
   )
 }

@@ -1,0 +1,48 @@
+/* The team in small, for the lower edge of the window */
+.roost-dock.roost-dock { padding: var(--space-1) var(--space-2) var(--space-2); }
+.roost-dock .roost-preview { min-height: 60px; }
+.roost-dock-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.roost-dock-places { display: flex; gap: calc(2 * var(--u)); }
+.roost-dock-place {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: #2b2654;
+  box-shadow: 0 0 0 var(--u) var(--c-ink), inset 0 2px 0 #474079;
+  color: var(--c-night-text);
+  cursor: pointer;
+  transition: transform var(--motion-fast) steps(3);
+}
+.roost-dock-place:is(:hover, :focus-visible) { transform: translateY(-2px); }
+.roost-dock-place:active { transform: translateY(2px); }
+.roost-dock-place[aria-pressed='true'], .roost-dock-place[data-asked='true'] { box-shadow: 0 0 0 2px var(--c-brass), 0 0 0 calc(2px + var(--u)) var(--c-ink); }
+.roost-dock-face { position: absolute; bottom: 14px; left: 50%; width: 48px; height: 48px; margin-left: -20px; object-fit: contain; image-rendering: pixelated; }
+.roost-dock-number { position: absolute; z-index: 1; top: 0; left: 0; min-width: 18px; padding: 3px 4px; background: var(--c-coral); box-shadow: 2px 2px 0 var(--c-ink); color: var(--c-white); font: 400 var(--pixel-xs) / 1 var(--font-pixel); text-align: center; }
+.roost-dock-kinds { position: absolute; top: 20px; left: 1px; display: grid; }
+.roost-dock-power { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 3px; height: 16px; background: var(--c-ink); font: 400 var(--pixel-xs) / 1 var(--font-pixel); }
+.roost-dock-power .icon { width: 12px; height: 12px; }
+.roost-dock-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.roost-undo { width: 44px; padding-inline: 0; }
+/* No height to spare: thoughts float above the filter strip */
+@media (max-width: 767px) {
+  .roost-dock .roost-preview {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 58px + 9 * var(--u));
+    left: 0;
+    min-height: 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--c-night);
+    box-shadow: inset 0 0 0 var(--u) var(--c-brass-deep), 0 0 0 var(--u) var(--c-ink);
+  }
+  .roost-dock .roost-preview[data-quiet='true'] { display: none; }
+}
+@media (max-width: 479px) {
+  .roost-dock-place { width: 60px; }
+  .roost-dock-face { margin-left: -18px; }
+  .roost-dock-acts { gap: var(--space-1); }
+  .roost-dock-acts .btn:not(.roost-undo) { padding-inline: var(--space-2); }
+}
