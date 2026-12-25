@@ -1,0 +1,2 @@
+.roost-rarity { display: inline-flex; align-items: center; justify-content: center; gap: calc(1.5 * var(--u)); white-space: nowrap; }
+.roost-rarity i { flex: none; width: calc(9 * var(--u)); height: calc(9 * var(--u)); background: url('/evolve/gems.png') calc(var(--gem) * -9 * var(--u)) 0 / auto 100%; image-rendering: pixelated; }

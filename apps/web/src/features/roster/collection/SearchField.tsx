@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { audio } from '../../../audio/AudioManager'
 import { useShortcuts } from '../../../input'
 import { uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
@@ -23,6 +24,13 @@ export function SearchField({ value, onChange }: { value: string; onChange: (val
     return () => clearTimeout(timer)
   })
 
+  function clear() {
+    audio.play('select')
+    setDraft({ text: '', sent: '' })
+    onChange('')
+    input.current?.focus()
+  }
+
   return (
     <label className="roost-sieve-search">
       <span className="sr-only">Look someone up by name</span>
@@ -38,7 +46,9 @@ export function SearchField({ value, onChange }: { value: string; onChange: (val
         onChange={(event) => setDraft({ text: event.target.value, sent: draft.sent })}
         data-testid="roster-search"
       />
-      <KeyHint name="f" />
+      {text
+        ? <button type="button" className="roost-sieve-wipe" aria-label="Clear the name" onClick={clear} data-testid="roster-search-clear"><Icon src={uiIcon('close')} /></button>
+        : <KeyHint name="f" />}
     </label>
   )
 }

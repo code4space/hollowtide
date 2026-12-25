@@ -17,6 +17,8 @@ interface Props {
   title: string
   children: ReactNode
   back?: string | null
+  // Travels with the way back
+  backState?: unknown
   testId: string
   hideTitle?: boolean
   // Picture in public/scenes, null when the screen paints its own
@@ -36,7 +38,7 @@ function useHarbour() {
   return data?.storyFinished ? 'harbor-tide' : 'harbor'
 }
 
-export function Screen({ title, children, back = '/', testId, hideTitle, scene, clearScene = false, track = 'harbor', tide = null }: Props) {
+export function Screen({ title, children, back = '/', backState, testId, hideTitle, scene, clearScene = false, track = 'harbor', tide = null }: Props) {
   useTrack(track)
   useAmbience(airOf(track), { tide })
   const harbour = useHarbour()
@@ -49,7 +51,7 @@ export function Screen({ title, children, back = '/', testId, hideTitle, scene, 
       <header className="topbar">
         <div>
           {back && (
-            <Link className="btn btn-orange btn-back" to={back} aria-keyshortcuts="Escape" data-back data-testid="nav-back">
+            <Link className="btn btn-orange btn-back" to={back} state={backState} aria-keyshortcuts="Escape" data-back data-testid="nav-back">
               <Icon src={uiIcon('arrow')} className="flip" />
               <span className="btn-back-text">Back</span>
               <KeyHint name="Escape" />

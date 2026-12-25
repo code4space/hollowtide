@@ -9,7 +9,8 @@ interface Props {
   onClose: () => void
   children: ReactNode
   testId?: string
-  width?: 'normal' | 'wide'
+  // A stage fills the screen
+  width?: 'normal' | 'wide' | 'stage'
 }
 
 export function Modal({ title, onClose, children, testId, width = 'normal' }: Props) {

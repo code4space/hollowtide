@@ -130,7 +130,7 @@ export const api = createApi({
       invalidatesTags: (_result, error) => (error ? ['Captain'] : []),
     }),
 
-    getRehearsal: build.query<Rehearsal, string>({ query: (id) => `roster/${id}/rehearsal` }),
+    getRehearsal: build.query<Rehearsal, { id: string; skill?: string }>({ query: ({ id, skill }) => ({ url: `roster/${id}/rehearsal`, params: skill ? { skill } : undefined }) }),
     getPractice: build.query<PracticeBoard, void>({ query: () => 'practice', providesTags: ['Practice'], keepUnusedDataFor: 0 }),
     startPractice: build.mutation<BattleStep, PracticeId>({
       query: (id) => ({ url: `practice/${id}/start`, method: 'POST' }),

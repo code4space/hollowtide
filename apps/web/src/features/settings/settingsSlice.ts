@@ -1,4 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { RosterSort, SortWay } from '@hollowtide/contracts'
+import { sortOf, wayOf } from '../roster/sorts'
 
 export type BattleSpeed = '1x' | '2x' | 'skip'
 
@@ -12,13 +14,16 @@ export interface Settings {
   muted: boolean
   reducedMotion: boolean
   battleSpeed: BattleSpeed
+  // Order of the Familiars, wherever they are listed
+  rosterSort: RosterSort
+  rosterWay: SortWay
 }
 
 export const SETTINGS_KEY = 'game.settings'
 
 const defaults: Settings = {
   musicVolume: 60, sfxVolume: 50, ambienceVolume: 60, musicOn: true, sfxOn: true, ambienceOn: true,
-  muted: false, reducedMotion: false, battleSpeed: '1x',
+  muted: false, reducedMotion: false, battleSpeed: '1x', rosterSort: 'newest', rosterWay: 'down',
 }
 
 const VOLUMES = ['musicVolume', 'sfxVolume', 'ambienceVolume'] as const
@@ -37,6 +42,8 @@ function upgrade(saved: Partial<Record<keyof Settings, unknown>>): Settings {
     if (typeof value === 'boolean') settings[key] = value
   }
   settings.battleSpeed = SPEEDS.find((speed) => speed === saved.battleSpeed) ?? defaults.battleSpeed
+  settings.rosterSort = sortOf(saved.rosterSort) ?? defaults.rosterSort
+  settings.rosterWay = wayOf(saved.rosterWay)
   return settings
 }
 

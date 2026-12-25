@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { BattleAction, BattleStep, BattleView, PracticeBoard, PracticeId, PracticeResult, Rehearsal } from '@hollowtide/contracts';
+import type { BattleAction, BattleStep, BattleView, CreatureView, PracticeBoard, PracticeId, PracticeResult, Rehearsal } from '@hollowtide/contracts';
 import { JOURNEY } from '../../src/content/journey.js';
 import { getLesson, LESSONS } from '../../src/content/practice.js';
 import { counters, creatures, ledger, players } from '../../src/db/schema.js';
@@ -127,5 +127,14 @@ describe('a rehearsal', () => {
     expect(after.momentum[0]).toBeLessThan(battle.momentum[0]);
     expect((await p.call('get', '/battles/active')).body.battle).toBeNull();
     expect((await p.call('get', `/roster/${other.starterId}/rehearsal`)).status).toBe(404);
+  });
+  it('shows any skill it has, also one that still sleeps, and nobody else\'s', async () => {
+    const p = await game.join();
+    const { skills } = (await p.call('get', `/roster/${p.starterId}`)).body as CreatureView;
+    for (const { id } of skills) {
+      const { events }: Rehearsal = (await p.call('get', `/roster/${p.starterId}/rehearsal?skill=${id}`)).body;
+      expect(events.find((event) => event.t === 'move')).toMatchObject({ id });
+    }
+    expect((await p.call('get', `/roster/${p.starterId}/rehearsal?skill=nothing`)).body.error.code).toBe('unknown_skill');
   });
 });

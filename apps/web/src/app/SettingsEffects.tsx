@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { audio } from '../audio/AudioManager'
-import { SETTINGS_KEY, toMix } from '../features/settings/settingsSlice'
-import { useAppSelector } from './store'
+import { loadSettings, SETTINGS_KEY, settingsChanged, toMix } from '../features/settings/settingsSlice'
+import { useAppDispatch, useAppSelector } from './store'
 import './app.css'
 
 export function SettingsEffects() {
   const settings = useAppSelector((state) => state.settings)
+  const dispatch = useAppDispatch()
 
   useEffect(() => {
     try {
@@ -16,6 +17,13 @@ export function SettingsEffects() {
     audio.configure(toMix(settings))
     document.documentElement.dataset.motion = settings.reducedMotion ? 'reduced' : 'full'
   }, [settings])
+
+  // An older tab must not write back what another one changed
+  useEffect(() => {
+    const follow = ({ key }: StorageEvent) => { if (key === SETTINGS_KEY) dispatch(settingsChanged(loadSettings())) }
+    window.addEventListener('storage', follow)
+    return () => window.removeEventListener('storage', follow)
+  }, [dispatch])
 
   // browsers require a user gesture
   useEffect(() => {

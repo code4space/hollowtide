@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { AlmanacPage, CreatureView, EvolveResult, SkillView, SpeciesSource } from '@hollowtide/contracts'
-import { creature, mockApi, player, signedInHandlers, species } from '../../test/fixtures'
+import { creature, makeBattle, mockApi, player, signedInHandlers, species } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
 
 type Handlers = typeof signedInHandlers
@@ -53,6 +53,25 @@ describe('the page of a driftkin', () => {
     expect(path.getByText('Reach level 16').closest('li')?.dataset.knot).toBe('loose')
     expect(path.getByText('It wants something clear.').closest('li')?.dataset.knot).toBe('sketch')
     expect(screen.queryByTestId('evolve-5')).toBeNull()
+  })
+
+  it('tells the facts of every ability and of the ultimate', async () => {
+    open('/collection/c1?page=abilities')
+    const ultimate = within(await screen.findByTestId('ultimate-card'))
+    expect(ultimate.getByText('Nova')).toBeTruthy()
+    expect(ultimate.getByText('240% damage').closest('li')!.querySelector('img')).toBeTruthy()
+    expect(screen.getAllByText('100% damage').length).toBe(ready.skills.length)
+  })
+
+  it('shows an ability on the stage, by the rules of the server', async () => {
+    const battle = makeBattle()
+    const calls = open('/collection/c1?page=abilities', { 'GET roster/c1/rehearsal': () => ({ body: { battle, after: { ...battle, version: 2 }, events: [] } }) })
+    fireEvent.click(await screen.findByRole('button', { name: 'Watch Nova' }))
+    expect(await screen.findByTestId('theatre')).toBeTruthy()
+    expect(within(screen.getByTestId('watch')).getByText('240% damage')).toBeTruthy()
+    expect(calls.filter(({ key }) => key === 'GET roster/c1/rehearsal')).toHaveLength(1)
+    fireEvent.click(screen.getByTestId('modal-close'))
+    expect(screen.queryByTestId('theatre')).toBeNull()
   })
 
   it('raises an ability through the server', async () => {
@@ -127,7 +146,7 @@ describe('evolving', () => {
 })
 
 describe('the collection', () => {
-  const crowd = (page: number) => Array.from({ length: 2 }, (_, index) => ({ ...creature, id: `p${page}-${index}` }))
+  const crowd = (page: number) => Array.from({ length: 2 }, (_, index) => ({ ...creature, id: `p${page}-${index}`, species: { ...species, id: 40 + index } }))
   const roster: Handlers = {
     'GET roster': (_body, request) => {
       const params = new URL(request.url).searchParams
@@ -151,6 +170,7 @@ describe('the collection', () => {
     } })
     await click('page-next')
     await waitFor(() => expect(seen.some((query) => query.includes('page=2'))).toBe(true))
+    await click('roster-filter')
     await click('roster-element-tide')
     await waitFor(() => expect(seen.at(-1)).toContain('element=tide'))
     expect(seen.at(-1)).toContain('page=1')

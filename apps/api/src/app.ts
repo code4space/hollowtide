@@ -7,7 +7,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, practiceParam, registerSchema,
+  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
   rosterQuerySchema, sceneSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, swapSchema, teamQuerySchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
@@ -119,7 +119,7 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/roster', async (request, response) => void response.json(await roster.listRoster(db, playerIdOf(request), parse(rosterQuerySchema, request.query))));
   routes.get('/roster/team', async (request, response) => void response.json(await roster.readTeam(db, playerIdOf(request), parse(teamQuerySchema, request.query).ids)));
   routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));
-  routes.get('/roster/:id/rehearsal', async (request, response) => void response.json(await practice.rehearseUltimate(db, playerIdOf(request), id(request.params))));
+  routes.get('/roster/:id/rehearsal', async (request, response) => void response.json(await practice.rehearseMove(db, playerIdOf(request), id(request.params), parse(rehearsalQuerySchema, request.query).skill)));
   routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));
   routes.post('/roster/:id/star', async (request, response) => void response.json(await roster.starUp(db, playerIdOf(request), id(request.params))));
   routes.post('/roster/:id/skill', async (request, response) => void response.json(await roster.upgradeSkill(db, playerIdOf(request), id(request.params), parse(upgradeSkillSchema, request.body).skillId)));

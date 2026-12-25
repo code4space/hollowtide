@@ -118,7 +118,8 @@ describe('signs on a portrait', () => {
     expect(await screen.findByTestId('tile-wish')).toBeTruthy()
     expect(screen.getByTestId('tile-gold')).toBeTruthy()
     const signs = [...tile.querySelectorAll('.tile-bond img')].map((icon) => icon.getAttribute('src'))
-    expect(signs).toEqual(['/icons/rank/5.png', '/icons/nature/playful.png'])
+    expect(signs).toEqual(['/icons/rank/5.png'])
+    expect(tile.getAttribute('aria-label')).toContain('playful')
   })
 
   it('stays plain and silent while the guide keeps them closed', async () => {

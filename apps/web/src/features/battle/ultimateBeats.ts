@@ -1,6 +1,7 @@
 import type { BattleEvent, BattleView } from '@hollowtide/contracts'
-import type { Action, Beat, CameraShot } from './frame'
+import { ultimateBeats as scoreOf } from '../../audio/AudioManager'
 import { cueOf } from './cue'
+import type { Action, Beat, CameraShot } from './frame'
 import type { Aim, Shot } from './fx/show/scene'
 import { sceneOf } from './fx/show/scenes'
 
@@ -25,8 +26,9 @@ export function ultimateBeats(battle: BattleView, action: Action, message: strin
   const shot = ({ on, zoom }: Shot, ms: number): CameraShot => ({ on: lookAt(battle, action, on), zoom, ms })
   const reach: Shot = isFriendly(battle, action) ? { on: 'team', zoom: 1.2 } : { on: action.targets.length > 1 ? 'foes' : 'target', zoom: 1.25 }
   const dark = staged.dark ?? DARK
+  const score = { id: action.skillId ?? '', by: action.unit, blowAt: staged.rise + staged.strike + (staged.shot ?? 0) }
   return [
-    { message, action, cutIn: true, cinema: dark, show: cueOf(action, 'rise'), camera: shot(staged.shots?.rise ?? CALL, 420), sound: 'ultCall', duration: staged.rise },
+    { message, action, score, cutIn: true, cinema: dark, show: cueOf(action, 'rise'), camera: shot(staged.shots?.rise ?? CALL, 420), sound: 'ultCall', duration: staged.rise },
     { message: '', action: { ...action, phase: 'strike' }, cutIn: true, cinema: dark, show: cueOf(action, 'strike'), camera: shot(staged.shots?.strike ?? reach, 260), duration: staged.strike },
   ]
 }
@@ -37,13 +39,19 @@ export const underLights = (beat: Beat, { skillId }: Action): Beat => ({
   ...beat,
 })
 
-const HIT = { among: 170, last: 460 }
+const HIT = { among: 170, last: 460, least: 90, most: 420 }
+// As long as the music takes from this blow to the next
+function untilNext(id: string, count: number, travel: number) {
+  const { blows } = scoreOf(id)
+  const [now, next] = [blows[count - 1], blows[count]]
+  return now === undefined || next === undefined ? HIT.among : Math.max(HIT.least, Math.min(HIT.most, Math.round((next - now) * 1000) - travel))
+}
 
 // The blows of an ultimate follow each other closely, each with its own way there
 export function ultimateHit(beat: Beat, event: BattleEvent, action: Action, count: number, more: boolean): Beat[] {
   if (!('unit' in event) || !action.skillId) return [beat]
   const { shot } = sceneOf(action.skillId)
   const lights = (one: Beat) => underLights(one, action)
-  const landing: Beat = { ...beat, show: cueOf(action, 'hit', event.unit, count), duration: more ? HIT.among : Math.max(HIT.last, Math.min(beat.duration, HIT.last)) }
+  const landing: Beat = { ...beat, show: cueOf(action, 'hit', event.unit, count), duration: more ? untilNext(action.skillId, count, shot ?? 0) : HIT.last }
   return shot ? [lights({ message: '', action, show: cueOf(action, 'shot', event.unit, count), duration: shot }), lights(landing)] : [lights(landing)]
 }

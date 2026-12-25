@@ -2,9 +2,9 @@ import { audio } from '../../../audio/AudioManager'
 import { TEAM_SIZE } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { Modal } from '../../../ui/Modal'
-import { TileFace } from '../../roster/CreatureTile'
+import { PickTile } from '../../roster/PickTile'
 import { RosterBrowser } from '../../roster/RosterBrowser'
-import { tileLabel } from '../../roster/tileLabel'
+import { placeOf } from '../../roster/team/lineupState'
 import { PickedRow } from './PickedRow'
 import './lineup.css'
 
@@ -31,21 +31,8 @@ export function PickSheet({ team, noun, onChange, onClose }: Props) {
       </div>
       <RosterBrowser
         renderTile={(creature) => {
-          const place = team.indexOf(creature.id)
-          return (
-            <button
-              type="button"
-              className="tile"
-              data-tier={creature.species.tier}
-              aria-pressed={place >= 0}
-              aria-label={tileLabel(creature)}
-              disabled={place < 0 && full}
-              onClick={() => toggle(creature.id)}
-              data-testid="pick-tile"
-            >
-              <TileFace creature={creature} />
-            </button>
-          )
+          const place = placeOf(team, creature.id)
+          return <PickTile creature={creature} place={place} pressed={place !== null} disabled={place === null && full} onPick={() => toggle(creature.id)} />
         }}
       />
     </Modal>

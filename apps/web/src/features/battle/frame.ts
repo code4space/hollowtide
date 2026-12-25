@@ -90,6 +90,8 @@ export interface Frame {
   fall?: { unit: string; style: DefeatStyle; great: boolean }
   // The blow that decides the fight
   finale?: boolean
+  // Its music, and when the first blow falls, in ms from here
+  score?: { id: string; by: string; blowAt: number }
   // Many small blows are counted together
   tally?: { unit: string; hits: number; total: number }
   // Boss enters its second phase

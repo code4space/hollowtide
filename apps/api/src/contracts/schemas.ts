@@ -66,6 +66,7 @@ export const rosterQuerySchema = z.object({
   search: z.string().trim().max(30).optional(),
   ready: z.literal('true').optional(),
 });
+export const rehearsalQuerySchema = z.object({ skill: z.string().max(40).optional() });
 export const pageQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(1000).default(1) });
 const treat = z.enum(['plum', 'kelp', 'nut', 'root', 'mint', 'ribbon', 'marble', 'whistle', 'pebble', 'posy']);
 export const careSchema = z.strictObject({ act: z.enum(['pet', 'feed', 'play', 'talk', 'rest', 'gift', 'practise']), item: treat.optional() }) satisfies z.ZodType<CareBody>;

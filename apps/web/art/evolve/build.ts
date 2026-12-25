@@ -7,6 +7,7 @@ import { Layer } from '../scenes/kit/layer.ts'
 import { FRAMES, TILE, tileFrame } from './frames.ts'
 import { loft, shelf, wall } from './loft.ts'
 import { ELEMENTS, NOOK, nook } from './nooks.ts'
+import { gems, pennant, scales } from './rarity.ts'
 import { book, knots, marks, page, stars, strangers } from './small.ts'
 
 const OUT = path.join(import.meta.dirname, '../../public/evolve')
@@ -29,7 +30,7 @@ function frames() {
 }
 
 const ART: Record<string, () => Layer> = {
-  frames, loft, shelf, wall, stars, marks, knots, strangers, page, book,
+  frames, loft, shelf, wall, stars, marks, knots, strangers, page, book, gems, pennant, scales,
   nooks: () => row(ELEMENTS.map((name) => nook(name))),
 }
 

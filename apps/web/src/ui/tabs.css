@@ -34,5 +34,5 @@
 .tab[aria-selected='true'] { z-index: 1; background: var(--c-paper); color: var(--c-ink); border-image-source: url('/ui/tab-on.png'); }
 .tab .badge-count { position: static; margin-right: -4px; }
 @media (max-width: 480px) {
-  .tab { flex: 1 1 0; padding-inline: var(--space-2); font-size: var(--pixel-xs); }
+  .tab { flex: 1 1 auto; padding-inline: var(--space-2); font-size: var(--pixel-xs); }
 }

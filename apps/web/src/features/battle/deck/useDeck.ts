@@ -61,7 +61,8 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
 
   function submit(action: BattleAction | null) {
     if (!action) return
-    audio.play(action.type === 'command' ? 'command' : 'select')
+    // An order has a call of its own
+    if (action.type !== 'command') audio.play('select')
     dispatch({ type: 'done' })
     setLook(null)
     act(action)

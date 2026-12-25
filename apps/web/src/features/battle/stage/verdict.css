@@ -1,5 +1,5 @@
 /* The end of a fight: a word, then the tide */
-.verdict { position: absolute; inset: 0; z-index: 1400; display: grid; justify-items: center; align-content: start; padding-top: 16vh; overflow: hidden; pointer-events: none; }
+.verdict { position: absolute; inset: 0; z-index: 1400; display: grid; justify-items: center; align-content: start; padding-top: 6vh; overflow: hidden; pointer-events: none; }
 .verdict p { display: flex; margin: 0; font-family: var(--font-pixel); font-size: clamp(5rem, 17vw, 13rem); line-height: 0.8; }
 .verdict b {
   font-weight: 400;

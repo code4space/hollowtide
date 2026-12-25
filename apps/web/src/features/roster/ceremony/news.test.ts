@@ -26,6 +26,11 @@ describe('what the ceremony tells', () => {
     ])
   })
 
+  it('a new ultimate, before trait and role gift', () => {
+    const next = { ...old, ultimate: { ...old.ultimate, id: 'dawn', name: 'Dawn' }, trait: { name: 'Swagger', description: 'Slips.' } }
+    expect(newsOf(old, { creature: next }).map(({ kind, name }) => [kind, name])).toEqual([['Ultimate', 'Dawn'], ['Trait', 'Swagger']])
+  })
+
   it('what the body gained', () => {
     const from = { species: old.species, stats: { hp: 100, atk: 80, def: 70, spd: 75 }, power: 1 }
     expect(gainsOf({ from, creature: old }).map(({ gain }) => gain)).toEqual([20, 0, -10, 0])

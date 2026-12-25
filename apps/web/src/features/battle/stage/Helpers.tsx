@@ -26,7 +26,7 @@ export function Helpers({ battle, frame, places, width }: Props) {
         if (!place) return null
         const own = moving?.summon.id === id ? moving : undefined
         const nth = all.filter((one) => one.owner === owner).findIndex((one) => one.id === id)
-        const size = ICON * Math.max(1, Math.round(place.scale * 0.75))
+        const size = ICON * Math.max(1, Math.round(place.scale))
         const { body } = place
         const x = Math.max(size / 2, Math.min(width - size / 2, body.x + body.w / 2 + (side === 0 ? 1 : -1) * (body.w / 2 + size * 0.1)))
         const y = body.y + body.h * (HEIGHT + nth * STEP)

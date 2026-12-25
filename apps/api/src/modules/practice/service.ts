@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { BattleStep, PracticeBoard, PracticeId, PracticeResult, Rehearsal } from '@hollowtide/contracts';
 import { openAt } from '../../content/journey.js';
 import { getLesson, LESSONS } from '../../content/practice.js';
+import { skillsFor } from '../../content/skills.js';
 import { getSpecies, speciesNamed } from '../../content/species.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { players } from '../../db/schema.js';
@@ -25,9 +26,11 @@ export async function practiceBoard(db: Db | Tx, playerId: string): Promise<Prac
   };
 }
 
-export async function rehearseUltimate(db: Db, playerId: string, creatureId: string): Promise<Rehearsal> {
-  const { speciesId } = await ownedCreature(db, playerId, creatureId);
-  return rehearse(getSpecies(speciesId));
+// The ultimate, or one of its skills
+export async function rehearseMove(db: Db, playerId: string, creatureId: string, skillId?: string): Promise<Rehearsal> {
+  const species = getSpecies((await ownedCreature(db, playerId, creatureId)).speciesId);
+  if (skillId && !skillsFor(species).some(({ id }) => id === skillId)) throw rejected('unknown_skill', 'This Familiar does not know that skill');
+  return rehearse(species, { skillId });
 }
 
 const fighter = (level: number) => (name: string) => {

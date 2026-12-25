@@ -1,6 +1,7 @@
 import type { CreatureView, PassiveView } from '@hollowtide/contracts'
 import { useGetPlayerQuery } from '../../../api/endpoints'
 import { roleIcon, uiIcon } from '../../../lib/art'
+import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
 import { TypeList } from '../../../ui/TypeBadge'
 import { StatRows } from './StatRows'
@@ -19,13 +20,16 @@ const Gift = ({ kicker, icon, gift }: { kicker: string; icon: string; gift: Pass
   </li>
 )
 
-export function NaturePanel({ creature }: { creature: CreatureView }) {
+export function NaturePanel({ creature, onCompare }: { creature: CreatureView; onCompare: () => void }) {
   const hasAlmanac = useGetPlayerQuery().data?.journey.open.includes('almanac') ?? false
   const { species, temperament, trait, passive, wins } = creature
   return (
     <>
       <section aria-labelledby="stats-title">
-        <h2 id="stats-title" className="roost-kin-title">Strengths</h2>
+        <header className="roost-kin-title">
+          <h2 id="stats-title">Strengths</h2>
+          <Button tone="dark" hint="c" onClick={onCompare} data-testid="compare-kin">Compare with...</Button>
+        </header>
         <StatRows creature={creature} />
         <p className="roost-nature-line"><strong>{temperament.name} temperament.</strong> {effectOf(temperament)}.</p>
       </section>

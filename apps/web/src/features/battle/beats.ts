@@ -14,8 +14,10 @@ const STATUS_ELEMENT: Record<StatusKind, Element> = { burn: 'ember', poison: 've
 const STATUS_WORD: Record<StatusKind, string> = { burn: 'Burn', poison: 'Poison', chill: 'Chill', shock: 'Shock', sleep: 'Sleep' }
 const HEALED_BY = { heartstring: ' along the string', threads: ' from the threads' } as const
 const CHAIN_SOUND: Record<number, SoundName> = { 2: 'chain2', 3: 'chain3' }
-// Your own horn sounds when you press the button
-const ORDER_SOUND: Partial<Record<CommandId, SoundName>> = { toll: 'bell', comeAbout: 'wind', turnTide: 'wave' }
+const ORDER_SOUND: Record<CommandId, SoundName> = {
+  press: 'commandPress', brace: 'commandBrace', mend: 'commandMend', gap: 'commandGap', toll: 'commandToll', notYet: 'commandNotYet',
+  allHands: 'commandAllHands', comeAbout: 'commandComeAbout', turnTide: 'commandTurnTide',
+}
 const SKIP_WORD = { broken: 'Reeling', sleep: 'Asleep', shock: 'Shocked' } as const
 
 export function describe(event: BattleEvent, battle: BattleView, action?: Action): Beat {
@@ -120,7 +122,7 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'command':
       return {
         message: `${event.side === 0 ? 'You call' : 'The other captain calls'}: ${event.name}.`, callout: { kind: 'command', text: event.name, detail: event.side === 0 ? 'You give the word' : 'Their captain gives the word', icon: commandIcon(event.id) },
-        sound: ORDER_SOUND[event.id] ?? (event.side === 0 ? undefined : 'command'), duration: 660,
+        sound: ORDER_SOUND[event.id], duration: 660,
         show: { id: event.id, element: null, caster: event.unit, target: event.target ?? undefined, phase: 'sketch' },
       }
     case 'chain':
