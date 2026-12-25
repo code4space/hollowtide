@@ -1,5 +1,6 @@
 import type { V2, V3 } from '../kit/math.ts'
 import { paint, tint, wave, type Creature, type Material, type Pose, type Rig } from '../kit/rig.ts'
+import { paperBow } from './gale.ts'
 
 const TAU = Math.PI * 2
 const steps = (count: number) => Array.from({ length: count + 1 }, (_, i) => i / count)
@@ -387,26 +388,44 @@ const brightBands = LIGHT.map((color) => paint(tint(color, '#f2fff0', 0.32), { g
 // Colours sink down the cloth while one bright fold travels
 const curtain = (p: Pose, fold: number, drop: number) => {
   const bright = Math.sin((p.t - fold * (1 + p.cast)) * TAU) > 0.45
+  const bands = p.sleep || p.sad ? dimBands : bright ? brightBands : lightBands
   return paint('#35dc95', { glow: true }, ([, y]) => {
     if (y > -0.07) return frost
     const s = -y / drop + Math.sin(fold * 17) * 0.05
     if (s > 0.95) return frost
     const band = Math.min(LIGHT.length - 1, Math.max(0, Math.floor(s * 0.96 * LIGHT.length )))
-    return (bright ? brightBands : lightBands)[band]!
+    return bands[band]!
   })
 }
 const edgeAt = (s: number, p: Pose) => 2.2 + Math.sin(s * 2.7) * 0.4 - s ** 4 * 0.5 + s * (p.wind * 0.62 + p.cast * 0.5 - p.strike * 0.2)
 const hemAt = (s: number, flow: number) => 1.12 - Math.sin(s * Math.PI * 2.6) * 0.27 - s * 0.24 + Math.sin(flow) * 0.05 - Math.max(0, s - 0.86) * 3.4
 const lobe = paint('#f0b94d', {}, ([, y]) => (y > 0.27 ? frost : null))
 const FOLDS = 12
+const dimBands = LIGHT.map((color) => paint(tint(color, '#34308a', 0.42)))
+const stepIce = paint('#cdeafb', { shade: '#5a6fd0', gloss: 0.4 }, ([, y]) => (y < 0 ? ice : null))
+// The cold that sifts down makes a stair of it
+const ICE_STEPS: V3[] = [[-0.95, 0.16, 0.5], [-0.3, 0.38, 0.66], [0.42, 0.66, 0.74], [1.1, 0.98, 0.66], [1.66, 1.34, 0.44]]
+function iceStair(k: Rig, p: Pose) {
+  ICE_STEPS.forEach(([x, y, z], i) => k.at({ pos: [x, y + wave(p, 0.025, i * 0.2), z], rot: [0, i * 9 - 18, 0] }, () => {
+    k.box([0, 0, 0], [0.32, 0.07, 0.22], 0.03, stepIce)
+    for (const [side, long] of [[-0.17, 0.12], [0.02, 0.2], [0.18, 0.1]] as const) k.cone([side, -0.04, 0.06], [side, -0.04 - long, 0.06], 0.05, ice)
+  }))
+}
 
 const auroray: Creature = {
-  id: 'auroray', size: 1, head: { at: [0, 2.28, 0.2], r: 0.8 },
+  id: 'auroray', size: 1, gait: 'drift', head: { at: [0, 2.28, 0.2], r: 0.8 },
   build(k, p) {
     const away = p.view === 'back' ? -1 : 1
-    cancelLean(k, p, () => k.at({ pos: [p.strike * 0.2 - (p.wind + p.hurt) * 0.22, wave(p, 0.05) - p.strike * 0.1, 0], rot: [p.strike * 8 - p.wind * 7 - p.hurt * 8, 0, wave(p, 1.5, 0.2) + p.strike * 17] }, () => {
+    const veiled = p.special === 0.5
+    const opened = p.special === 1
+    // Draws its curtains round itself like a shawl
+    const shawl = (veiled ? 2.5 : 0) + p.sleep * 2.1 + p.sad * 0.9 + p.rest * 0.7
+    const sunk = p.sleep * 0.24 + p.sad * 0.16 + p.rest * 0.12 + (opened ? 0.1 : 0)
+    if (opened) iceStair(k, p)
+    cancelLean(k, p, () => k.at({ pos: [p.strike * 0.2 - (p.wind + p.hurt) * 0.22, wave(p, 0.05) - p.strike * 0.1 - sunk, 0], rot: [p.strike * 8 - p.wind * 7 - p.hurt * 8, 0, wave(p, 1.5, 0.2) + p.strike * 17] }, () => {
       k.both((side) => {
-        const sweep = p.strike * (side === 1 ? -0.5 : 0.6) - p.wind * 0.6
+        const sweep = p.strike * (side === 1 ? -0.5 : 0.6) - p.wind * 0.6 + shawl - p.joy * 0.2 + p.walk * wave(p, 0.24)
+        const top = (s: number) => edgeAt(s, p) - Math.min(1, s * 2.4) * shawl * 0.34 + s * p.joy * 0.2
         const span = 1.84 - Math.abs(sweep) * 0.42
         const place = (s: number): V2 => [0.18 + s * span * Math.cos(sweep * s), -0.12 + s * span * Math.sin(sweep * s) * 0.8]
         for (let i = 0; i < FOLDS; i++) {
@@ -414,19 +433,19 @@ const auroray: Creature = {
           const yaw = (sweep * s * -170) / Math.PI
           const flow = (s * 1.7 - p.t + (side === 1 ? 0 : 0.35)) * TAU
           const [x, z] = place(s)
-          const [top, w] = [edgeAt(s, p), i === FOLDS - 1 ? 0.08 : 0.115]
-          const drop = top - hemAt(s, flow) - s * (p.wind * 0.3 + p.cast * 0.1)
-          k.plate([[-w, 0.03], [w, 0.0], [w * 0.95, -drop * 0.93], [0, -drop], [-w * 0.95, -drop * 0.93]], 0.03, curtain(p, s, drop), { pos: [x, top, z + Math.sin(flow) * 0.12 * (0.4 + s)], rot: [-4, yaw + Math.cos(flow) * 34, 0], round: 0.015 })
-          if (i < FOLDS - 2 && Math.abs(yaw) < 14) k.plate([[-0.09, -0.06], [0.09, -0.06], [0.09, -drop * 0.88], [-0.09, -drop * 0.88]], 0.02, deepNight, { pos: [x + Math.sin(sweep * s) * 0.17 * away, top - 0.03, z - Math.cos(sweep * s) * 0.17 * away], rot: [0, yaw, 0] })
+          const [edge, w] = [top(s), i === FOLDS - 1 ? 0.08 : 0.115]
+          const drop = edge - hemAt(s, flow) - s * (p.wind * 0.3 + p.cast * 0.1) - (opened ? 0.3 : 0)
+          k.plate([[-w, 0.03], [w, 0.0], [w * 0.95, -drop * 0.93], [0, -drop], [-w * 0.95, -drop * 0.93]], 0.03, curtain(p, s, drop), { pos: [x, edge, z + Math.sin(flow) * 0.12 * (0.4 + s)], rot: [-4, yaw + Math.cos(flow) * 34, 0], round: 0.015 })
+          if (i < FOLDS - 2 && Math.abs(yaw) < 14) k.plate([[-0.09, -0.06], [0.09, -0.06], [0.09, -drop * 0.88], [-0.09, -drop * 0.88]], 0.02, deepNight, { pos: [x + Math.sin(sweep * s) * 0.17 * away, edge - 0.03, z - Math.cos(sweep * s) * 0.17 * away], rot: [0, yaw, 0] })
         }
-        const rim = steps(8).map((s): V3 => [place(s)[0], edgeAt(s, p) + 0.02, place(s)[1]])
+        const rim = steps(8).map((s): V3 => [place(s)[0], top(s) + 0.02, place(s)[1]])
         k.tube(rim, 0.095, 0.045, frost)
         for (const [i, long, lean] of [[3, 0.24, 0.2], [4, 0.16, 0.3], [5, 0.34, 0.5], [6, 0.18, 0.7], [7, 0.3, 0.95], [8, 0.3, 1.45]] as const) {
           const [x, y, z] = rim[i]!
           k.cone([x, y - 0.02, z], [x + Math.sin(lean) * long, y + Math.cos(lean) * long, z - 0.04], 0.05 + long * 0.13, ice)
         }
-        k.at({ pos: [0.3, 2.44, 0.16], rot: [14, -8, -22 + wave(p, 5, 0.1) - p.hurt * 16] }, () => k.plate([[-0.12, -0.05], [0.12, -0.05], [0.18, 0.16], [0.13, 0.36], [0.0, 0.42], [-0.05, 0.18]], 0.1, lobe, { round: 0.05 }))
-        k.eye([0.22, 2.25, 0.42], [0.35, 0.02, 1], [0.135, 0.17], { style: 'bold', iris: '#7d68ea', dark: '#2c2560', tilt: -8 })
+        k.at({ pos: [0.3, 2.44, 0.16], rot: [14 + p.sad * 30 + p.sleep * 30, -8, -22 + wave(p, 5, 0.1) - p.hurt * 16 + p.joy * 14] }, () => k.plate([[-0.12, -0.05], [0.12, -0.05], [0.18, 0.16], [0.13, 0.36], [0.0, 0.42], [-0.05, 0.18]], 0.1, lobe, { round: 0.05 }))
+        k.eye([0.22, 2.25, 0.42], [0.35, 0.02, 1], [0.135, 0.17], { style: p.sad || p.rest ? 'calm' : 'bold', iris: '#7d68ea', dark: '#2c2560', tilt: -8 })
         if (!p.blink) k.line([[0.08, 2.4, 0.42], [0.18, 2.45, 0.4], [0.3, 2.43, 0.35], [0.38, 2.35, 0.3]], inkLine, [0.35, 0, 1])
         k.ball([0.33, 2.1, 0.36], [0.07, 0.04, 0.04], dawn, [0, 34, 0])
       })
@@ -440,9 +459,12 @@ const auroray: Creature = {
       const tail = steps(7).map((t): V3 => [Math.sin(t * 5 - p.t * TAU) * 0.13 * t, 0.98 - t * 0.84, -t * 0.2])
       k.tube(tail, 0.08, 0.03, paleShade)
       k.at({ pos: tail[5]!, rot: [0, 0, wave(p, 14)] }, () => {
+        if (k.skin) return paperBow(k)
         k.both(() => k.plate([[0, 0], [0.24, 0.13], [0.2, 0], [0.24, -0.13]], 0.05, coral))
         k.ball([0, 0, 0], 0.075, coral)
       })
+      if (k.skin) for (const [i, size] of [[1, 1.1], [3, 1.05]] as const) k.at({ pos: tail[i], rot: [0, 0, wave(p, 12, i * 0.1)], scale: size }, () => paperBow(k))
+      k.wear([0, 2.24, 0.12], [0.45, 0.35, 0.32])
       if (p.cast) for (const [x, y, size] of [[-1.35, 0.55, 0.1], [-0.8, 0.25, 0.14], [0.5, 0.35, 0.1], [1.0, 0.1, 0.14], [1.45, 0.7, 0.1]] as V3[]) {
         k.limb([x, y - size, 0.3], [x, y + size, 0.3], 0.028, 0.028, sparkle)
         k.limb([x - size, y, 0.3], [x + size, y, 0.3], 0.028, 0.028, sparkle)

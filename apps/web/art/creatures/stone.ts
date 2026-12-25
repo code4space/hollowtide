@@ -1,5 +1,28 @@
-import type { V2, V3 } from '../kit/math.ts'
-import { paint, wave, type Creature, type Pose, type Rig } from '../kit/rig.ts'
+import { apply, move, multiply, rotate, turn, type M34, type V2, type V3 } from '../kit/math.ts'
+import { paint, wave, type Creature, type Pose, type Prim, type Rig } from '../kit/rig.ts'
+
+const middleOf = ({ shape, matrix }: Prim): V3 => apply(matrix, shape.kind === 'limb' ? [0, shape.length / 2, 0] : [0, 0, 0])
+const raised = (by: number, matrix: M34) => multiply(move([0, by, 0]), matrix)
+// Undoes the kit's nod for the parts inside, so a body stays in one piece
+export function steady(k: Rig, p: Pose, { at, r }: Creature['head'], build: () => void) {
+  const [prims, eyes, marks] = [k.prims.length, k.eyes.length, k.marks.length]
+  build()
+  const degrees = p.sleep * 15 + p.eat * 24 + p.sad * 17 - p.joy * 9
+  if (!degrees) return
+  const neck: V3 = [at[0], at[1] - r * 0.85, at[2] - r * 0.35]
+  const unbend = multiply(multiply(move(neck), rotate([-degrees, 0, 0])), move([-neck[0], -neck[1], -neck[2]]))
+  const nods = ([x, y, z]: V3) => y > neck[1] && Math.hypot(x - at[0], y - at[1], z - at[2]) < r * 2.4
+  for (const prim of k.prims.slice(prims)) {
+    const middle = middleOf(prim)
+    if (!prim.worn && !nods(middle)) continue
+    const back = multiply(unbend, prim.matrix)
+    const [above, below] = [middle[1] - neck[1], neck[1] - middleOf({ ...prim, matrix: back })[1]]
+    // Too low to turn back: takes the shorter way over the line
+    prim.matrix = prim.worn || below < 0 ? back : above < below ? raised(-above - 0.001, prim.matrix) : raised(below + 0.001, back)
+  }
+  for (const eye of k.eyes.slice(eyes)) if (eye.worn || nods(eye.at)) Object.assign(eye, { at: apply(unbend, eye.at), right: turn(unbend, eye.right), up: turn(unbend, eye.up) })
+  for (const mark of k.marks.slice(marks)) if (mark.worn || nods(mark.points[0]!)) Object.assign(mark, { points: mark.points.map((point) => apply(unbend, point)), normal: turn(unbend, mark.normal) })
+}
 
 const INK = '#241a30'
 const moss = paint('#7f9f4a', { grain: 0.12 })
