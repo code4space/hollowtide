@@ -48,6 +48,7 @@ function standsAt(spot: Spot, unit: UnitView, frame: Frame, places: Places, reac
   if (spot === 'back') return reach === 'before' ? { dx: 0, dy: Math.round(near * 10 * own.scale) } : { dx: Math.round(-near * 14 * own.scale), dy: 0 }
   const id = spot === 'each' ? (frame.show?.at ?? frame.hurt) : frame.action?.targets[0]
   const target = id ? places[id] : undefined
+  if (spot === 'over') return target ? { dx: Math.round(middleOf(target) - middleOf(own)), dy: Math.round(target.feet - own.feet + near * 4 * own.scale) } : { dx: 0, dy: 0 }
   if (spot === 'target' || spot === 'each') return target && target !== own ? beside(target) : { dx: 0, dy: 0 }
   if (!foes.length) return { dx: 0, dy: 0 }
   const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
@@ -64,6 +65,8 @@ function inShow(unit: UnitView, frame: Frame, places: Places, reach: Reach): Par
   const half = action.phase === 'ready' ? rise : strike
   // Runs past them once, then stands at home again
   if (half.spot === 'beyond' && action.phase === 'impact') return { dx: 0, dy: 0, act: 'appear', pose: 'idle' }
+  // Lets go of what it had in its mouth
+  if (half.spot === 'over' && action.phase === 'impact') return { dx: 0, dy: 0, act: reach === 'stay' ? undefined : 'shrink', pose: 'idle' }
   return { ...standsAt(half.spot, unit, frame, places, reach), act: reach === 'stay' ? undefined : half.act, pose: half.pose }
 }
 
