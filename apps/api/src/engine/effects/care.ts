@@ -94,7 +94,9 @@ export const giveRule: Rule<'give'> = {
     const { state, user } = plan;
     const others = receivers(state, plan, effect.to).filter((unit) => unit !== user);
     if (!others.length) return shieldWorth(plan, user, givenBy(plan, effect) - user.barrier);
-    return sum(others, (mate) => shieldWorth(plan, mate, givenBy(plan, effect) * effect.share)) - (user.barrier / user.maxHp) * 0.4;
+    // Two shields are rarely both hit
+    const shields = sum(others, (mate) => shieldWorth(plan, mate, givenBy(plan, effect) * effect.share)) / others.length ** 0.7;
+    return shields * 0.75 - (user.barrier / user.maxHp) * 0.7;
   },
 };
 export const glassRule: Rule<'glass'> = {

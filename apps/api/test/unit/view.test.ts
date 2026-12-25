@@ -15,6 +15,7 @@ import { act, attack, average, battle, cast, defend, dummy, fighter, hitsOn, las
 const card = { id: 'x', mode: 'duel' as const, version: 0, rewards: null, islandId: null };
 const see = (state: BattleState, viewer: Side = 0): BattleView => battleView(state, viewer, card);
 const lines = [...new Set(SPECIES.map(({ kit }) => kit))];
+const MATCHES = 18;
 const crew = (nth: number): Species[] => [0, 1, 2].map((i) => lastOf(lines[(nth * 3 + i) % lines.length] as KitId));
 const duel = (nth: number, seed: number) =>
   createBattle({ seed, teams: [crew(nth).map(duelSetup), crew(nth + 5).map(duelSetup)], ai: [null, null], roundLimit: DUEL_ROUNDS });
@@ -29,7 +30,7 @@ const PUBLIC = new Set([
   'weakTo[]', 'resists[]', 'status', 'status.kind', 'status.turns', 'conditions[].id', 'conditions[].name', 'conditions[].good', 'conditions[].turns', 'conditions[].description',
   'effects.taunting', 'effects.anchored', 'effects.fogged', 'effects.brew', 'effects.extraTurn', 'effects.hidden', 'effects.coveredBy', 'effects.nextHit',
   'trait', 'trait.name', 'trait.description', 'passive.name', 'passive.description', 'intent', 'finisher',
-  ...['id', 'name', 'description', 'target', 'element', 'slot', 'signature', 'cooldown', 'cooldownLeft'].map((key) => `skills[].${key}`),
+  ...['id', 'name', 'description', 'target', 'element', 'slot', 'signature', 'cooldown', 'cooldownLeft', 'anyone'].map((key) => `skills[].${key}`),
 ]);
 
 interface Known { traits: Set<string>; skills: Set<string>; covers: Set<string> }
@@ -66,7 +67,10 @@ function learn(known: Known, events: BattleEvent[], state: BattleState) {
 }
 
 describe('the view of a duel', () => {
-  it.each(Array.from({ length: 14 }, (_, nth) => nth))('shows nothing the other player has not shown, match %i', (nth) => {
+  it('is checked for every kit there is', () => {
+    expect(new Set(Array.from({ length: MATCHES }, (_, nth) => crew(nth).map(({ kit }) => kit)).flat())).toEqual(new Set(lines));
+  });
+  it.each(Array.from({ length: MATCHES }, (_, nth) => nth))('shows nothing the other player has not shown, match %i', (nth) => {
     let { state, events } = duel(nth, nth * 71 + 3);
     const known: Known = { traits: new Set(), skills: new Set(), covers: new Set() };
     learn(known, events, state);
@@ -103,7 +107,7 @@ describe('the view of a duel', () => {
   });
   it('has no other event with a side in it', () => {
     const sided = new Set<string>();
-    for (let nth = 0; nth < 14; nth++) {
+    for (let nth = 0; nth < MATCHES; nth++) {
       let { state, events } = duel(nth, nth * 13 + 1);
       for (;;) {
         for (const event of events) if ('side' in event || 'winner' in event) sided.add(event.t);

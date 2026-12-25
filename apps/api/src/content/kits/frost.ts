@@ -30,8 +30,8 @@ export const FROST_KITS = {
   },
   floeling: {
     knack: skill('roomForOne', 'Room for One', 'Raise a barrier and give your whole barrier to a teammate. Aimed at yourself, you keep it', ['ally', 'guard', 1], 'frost',
-      { kind: 'give', scale: 2.2, share: 1, to: 'target' }),
-    signature: grows(skill('roomForAll', 'Room for All', 'Raise a barrier, then give it all up: each teammate gets a barrier 80% as strong', ['team', 'guard', 3], 'tide',
-      { kind: 'give', scale: 2, share: 0.8, to: 'team' }), 'Also restores 8% HP to the team', { kind: 'heal', share: 0.08, to: 'team' }),
+      { kind: 'give', scale: 4.5, share: 1, to: 'target' }),
+    signature: grows(skill('roomForAll', 'Room for All', 'Raise a barrier, then give it all up: each teammate gets a barrier as strong', ['team', 'guard', 3], 'tide',
+      { kind: 'give', scale: 5.2, share: 1, to: 'team' }), 'Also restores 12% HP to the team', { kind: 'heal', share: 0.12, to: 'team' }),
   },
 } satisfies Record<string, Kit>;

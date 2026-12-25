@@ -6,6 +6,7 @@ import { averageOf, blowOf, chipOf, reactionFor, sharedBy } from './damage.js';
 import { conditionOf, elementOf, FINISHER_COST, foesOf, skillDef } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
 import type { BattleState, Unit } from './types.js';
+import { canTip } from './traits.js';
 
 const isHit = (effect: SkillEffect): effect is HitEffect => effect.kind === 'hit';
 
@@ -17,7 +18,7 @@ function look(state: BattleState, unit: Unit, aimed: Unit, action: string, eleme
   const reaction = reactionFor(target, element);
   return {
     action, target: aimed.id, damage, effect: effect > 1.05 ? 'weak' : effect < 0.95 ? 'resist' : 'normal', reaction: reaction && { id: reaction.id, name: reaction.name },
-    breaks: !target.broken && chipOf(unit, target, blow) >= target.guard, fells: !target.anchored && damage >= target.hp + (hit.piercing ? 0 : target.barrier),
+    breaks: !target.broken && chipOf(unit, target, blow) >= target.guard, fells: !target.anchored && !canTip(target) && damage >= target.hp + (hit.piercing ? 0 : target.barrier),
   };
 }
 // What the acting unit would do on average

@@ -27,9 +27,9 @@ export const STONE_KITS = {
       { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.17, to: 'team' }, { kind: 'condition', id: 'defUp', turns: 3, to: 'team' }),
   },
   tumbleslate: {
-    knack: skill('roll', 'Roll', 'An 85% hit. Each turn in a row makes it 25% harder, up to 100%. Any other move ends the roll', ['enemy', 'melee', 0], 'stone',
-      { kind: 'hit', power: 0.85, roll: 1 }, { kind: 'roll', by: 0.25, upTo: 1 }),
-    signature: skill('fullStop', 'Full Stop', 'A 130% hit to which your roll counts double. Ends the roll', ['enemy', 'melee', 3], 'gale',
-      { kind: 'hit', power: 1.3, roll: 2 }),
+    knack: skill('roll', 'Roll', 'A 100% hit. Each turn in a row makes it 30% harder, up to 120%. Any other move ends the roll', ['enemy', 'melee', 0], 'stone',
+      { kind: 'hit', power: 1, roll: 1 }, { kind: 'roll', by: 0.3, upTo: 1.2 }),
+    signature: skill('fullStop', 'Full Stop', 'A 145% hit to which your roll counts double. Ends the roll', ['enemy', 'melee', 3], 'gale',
+      { kind: 'hit', power: 1.45, roll: 2 }),
   },
 } satisfies Record<string, Kit>;

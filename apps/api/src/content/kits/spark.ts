@@ -26,11 +26,11 @@ export const SPARK_KITS = {
       { kind: 'taunt' }, { kind: 'barrier', scale: 1.3, to: 'self' }, { kind: 'condition', id: 'static', turns: 3, to: 'self' }),
   },
   fizzard: {
-    knack: skill('slowMatch', 'Slow Match', 'A 95% hit now, and another of 90% at the start of your next turn', ['enemy', 'ranged', 1], 'spark',
-      { kind: 'hit', power: 0.95 }, { kind: 'later', style: 'ranged', effects: [{ kind: 'hit', power: 0.9 }] }),
-    signature: becomes(skill('grandFinale', 'Grand Finale', 'Light it now. At the start of your next turn it hits every foe for 120%, unless you faint first', ['foes', 'support', 4], 'spark',
-      { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 1.2, to: 'foes' }] }),
-    'It may also burn them', 'Light it now. At the start of your next turn it hits every foe for 120%, with a 50% chance to burn, unless you faint first',
-    [{ kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 1.2, to: 'foes' }, { kind: 'status', status: 'burn', chance: 0.5, to: 'foes' }] }]),
+    knack: skill('slowMatch', 'Slow Match', 'A 130% hit now, and another of 130% at the start of your next turn', ['enemy', 'ranged', 1], 'spark',
+      { kind: 'hit', power: 1.3 }, { kind: 'later', style: 'ranged', effects: [{ kind: 'hit', power: 1.3 }] }),
+    signature: becomes(skill('grandFinale', 'Grand Finale', 'Light it now. At the start of your next turn it hits every foe for 190%, unless you faint first', ['foes', 'support', 4], 'spark',
+      { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 1.9, to: 'foes' }] }),
+    'It also burns them', 'Light it now. At the start of your next turn it hits every foe for 190% and burns them, unless you faint first',
+    [{ kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 1.9, to: 'foes' }, { kind: 'status', status: 'burn', chance: 1, to: 'foes' }] }]),
   },
 } satisfies Record<string, Kit>;

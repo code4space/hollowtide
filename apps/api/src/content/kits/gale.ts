@@ -32,15 +32,15 @@ export const GALE_KITS = {
       { kind: 'hit', power: 0.45, to: 'foes', perHeld: 0.45 }, { kind: 'release' }), 'Also brings Long Dusk', { kind: 'weather', id: 'longDusk' }),
   },
   nyamelody: {
-    knack: forAnyone(skill('sweetTooth', 'Sweet Tooth', 'Swallow one effect from anyone: the bad first from friends, the good first from foes. Heal the weakest teammate by 22%', ['ally', 'support', 1], 'gale',
-      { kind: 'swallow' }, { kind: 'heal', share: 0.22, to: 'weakest' })),
+    knack: forAnyone(skill('sweetTooth', 'Sweet Tooth', 'Swallow one effect from anyone: the bad first from friends, the good first from foes. Heal the weakest teammate by 20%', ['ally', 'support', 1], 'gale',
+      { kind: 'swallow' }, { kind: 'heal', share: 0.2, to: 'weakest' })),
     signature: skill('musicBox', 'Music Box', 'Heal the team by 12%, and 6% more for each effect you hold. Lets them all out', ['team', 'support', 3], 'lumen',
       { kind: 'heal', share: 0.12, to: 'team', perHeld: 0.06 }, { kind: 'release' }),
   },
   parasquall: {
-    knack: skill('openUp', 'Open Up', 'A 140% hit. Brings a Thunderhead, or keeps the weather that is up for 2 more rounds', ['enemy', 'ranged', 2], 'gale',
-      { kind: 'hit', power: 1.4 }, { kind: 'weather', id: 'thunderhead', keeps: 2 }),
-    signature: grows(skill('cloudburst', 'Cloudburst', 'A 175% hit. In any weather, the other foes take half of it too', ['enemy', 'ranged', 3], 'gale',
-      { kind: 'hit', power: 1.75, splash: 0.5, splashInWeather: true }), 'Also poisons the target', { kind: 'status', status: 'poison', chance: 1, to: 'target' }),
+    knack: skill('openUp', 'Open Up', 'A 150% hit. Brings a Thunderhead, or keeps the weather that is up for 2 more rounds', ['enemy', 'ranged', 2], 'gale',
+      { kind: 'hit', power: 1.5 }, { kind: 'weather', id: 'thunderhead', keeps: 2 }),
+    signature: grows(skill('cloudburst', 'Cloudburst', 'A 195% hit. In any weather, the other foes take half of it too', ['enemy', 'ranged', 3], 'gale',
+      { kind: 'hit', power: 1.95, splash: 0.5, splashInWeather: true }), 'Also poisons every foe', { kind: 'status', status: 'poison', chance: 1, to: 'foes' }),
   },
 } satisfies Record<string, Kit>;

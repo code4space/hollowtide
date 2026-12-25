@@ -36,7 +36,7 @@ export const TIDE_KITS = {
   tboy: {
     knack: skill('stormWarning', 'Storm Warning', 'A 110% hit. Whoever acts first next round, friend or foe, is struck for 130%, if you still stand', ['enemy', 'melee', 2], 'spark',
       { kind: 'hit', power: 1.1 }, { kind: 'storm', power: 1.3 }),
-    signature: grows(skill('swingBack', 'Swing Back', 'A 195% hit, 50% harder once you have tipped over', ['enemy', 'melee', 3], 'tide',
-      { kind: 'hit', power: 1.95, bonus: { when: 'risen', by: 0.5 } }), 'Also gives 15 Momentum', { kind: 'momentum', amount: 15 }),
+    signature: grows(skill('swingBack', 'Swing Back', 'A 180% hit, 40% harder once you have tipped over', ['enemy', 'melee', 3], 'tide',
+      { kind: 'hit', power: 1.8, bonus: { when: 'risen', by: 0.4 } }), 'Also gives 15 Momentum', { kind: 'momentum', amount: 15 }),
   },
 } satisfies Record<string, Kit>;

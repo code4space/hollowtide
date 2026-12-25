@@ -70,7 +70,7 @@ export function targetsOf(battle: BattleView, actor: UnitView, card: Card | unde
     case 'foes': return enemiesOf(battle)
     case 'ally':
     case 'team': return alliesOf(battle)
-    case 'anyone': return [...targetableEnemies(battle), ...alliesOf(battle)]
+    case 'anyone': return [...enemiesOf(battle), ...alliesOf(battle)]
     case 'self': return [actor]
     case 'none': return []
   }
