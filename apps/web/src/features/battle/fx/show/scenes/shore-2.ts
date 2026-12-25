@@ -15,7 +15,7 @@ const LIGHTS = ['#9dffcf', '#46e0a8', '#38b8c8', '#6a7cf0', '#a85cf0'] as const
 
 // Everybody is under water, light from above and bubbles from below
 function flood(s: Kit, from: number, lasts: number, level: (share: number) => number) {
-  sea(s, from, lasts, level, { colors: ABYSS, layer: 'front', stays: false, alpha: 0.72 })
+  sea(s, from, lasts, level, { colors: ABYSS, layer: 'front', stays: false, alpha: 0.44 })
   s.paint(from, lasts, (b, k, t) => {
     const top = Math.max(0, level(k))
     if (top > s.height - 12) return
@@ -158,10 +158,12 @@ export const SHORE_COLD: Record<string, UltimateScene> = {
       // And it stays white
       s.foes.forEach((foe, i) => {
         s.paint(0.2 + i * 0.05, 0.4, (b, k) => { b.disc(foe.x, foe.feet + 3, foe.w * 0.78 * ease.out(k), '#b9d6ee', 1, 0.24); b.disc(foe.x, foe.feet + 1, foe.w * 0.74 * ease.out(k), '#ffffff', 1, 0.22) }, 'floor', true)
-        s.paint(0.26 + i * 0.05, 0.4, (b, k) => range(5).forEach((j) => b.disc(foe.x + (j / 4 - 0.5) * foe.w * 0.9, foe.feet + 3, (5 + luck(i * 5 + j) * 5) * ease.out(k), j % 2 ? '#ffffff' : '#e6f3fc', 1, 0.7)), 'front', true)
+        s.paint(0.26 + i * 0.05, 0.4, (b, k) => range(5).forEach((j) => b.disc(foe.x + (j / 4 - 0.5) * foe.w * 0.9, foe.feet, (5 + luck(i * 5 + j) * 4) * ease.out(k), j % 2 ? '#ffffff' : '#e6f3fc', 1, 0.5)), 'front', true)
       })
       s.paint(0.3, 0.3, (b, k) => { b.disc(spot.x, spot.feet + 1, 34 * ease.out(k), '#b9d6ee', 1, 0.26); b.disc(spot.x, spot.feet - 1, 32 * ease.out(k), '#ffffff', 1, 0.24) }, 'floor', true)
-      s.thing('snowman', 0.34, 0.26, (k) => ({ x: spot.x - s.ahead * 6, y: spot.feet, foot: true, flip: s.ahead < 0, tall: ease.back(k), wide: 0.7 + 0.3 * ease.back(k) }), 'back', true)
+      // Not behind the one who made him
+      const aside = s.cast.wide && Math.abs(s.me.x - spot.x) < 80 ? 10 : -6
+      s.thing('snowman', 0.34, 0.26, (k) => ({ x: spot.x + s.ahead * aside, y: spot.feet, foot: true, flip: s.ahead < 0, tall: ease.back(k), wide: 0.7 + 0.3 * ease.back(k) }), 'back', true)
     },
     onHit: (s, at) => s.burst(0, at, [rose('flake', 6, { count: 26, size: 2, radius: 50 }), rose('crystal', 4, { count: 12, radius: 36 })], POWDER),
   }),
@@ -227,7 +229,7 @@ export const SHORE_COLD: Record<string, UltimateScene> = {
       })
       const head = { x: s.me.x + s.ahead * s.me.w * 0.16, y: s.me.top - 6 }
       s.paint(0.42, 0.3, (b, k) => b.glow(head.x, head.y, 26 * k, '#ffe27a', 0.4), 'back', true)
-      s.thing('crown', 0.42, 0.34, (k, t) => ({ x: head.x, y: mix(-30, head.y, ease.back(k)) + (k === 1 ? Math.sin(t * 3) * 1.5 : 0) }), 'front', true)
+      s.thing('crown', 0.42, 0.34, (k, t) => ({ x: head.x, y: mix(-30, head.y, ease.back(k)) + (k === 1 ? Math.sin(t * 3) * 1.5 : 0) }), s.ahead > 0 ? 'front' : 'back', true)
       s.burst(0.72, head, rose('star', 5, { count: 20, radius: 40 }), ['#ffe27a', '#ffffff', '#8fe0ff'])
       s.burst(0.66, s.team, drift('star', { count: 9 }), ['#ffe27a', '#ffffff', '#cdeefb'])
     },

@@ -27,12 +27,11 @@ export function between2(s: Kit): Ground {
   return { x, y: feet - 34, feet }
 }
 
-// Where a thing comes from that enters behind the team
-export const behindTeam = (s: Kit, far = 90): Point =>
-  s.cast.wide ? { x: s.ahead > 0 ? -far : s.width + far, y: s.teamMid.feet } : { x: s.teamMid.x, y: s.ahead > 0 ? s.height + far : -far }
-
 interface Breaker { x: (share: number) => number; high: (share: number) => number; feet: number; curl?: (share: number) => number; way?: 1 | -1; colors?: Three; layer?: Layer; long?: number }
 const BACK: readonly [number, number][] = [[-2.3, 0], [-1.75, 0.1], [-1.15, 0.36], [-0.6, 0.74], [-0.15, 0.97]]
+
+// In turns, as a prop is laid
+export const pointing = (from: Point, to: Point) => Math.atan2(to.y - from.y, to.x - from.x) / TURN
 
 // One wave from the side, with a lip that comes over
 export function breaker(s: Kit, from: number, lasts: number, { x, high, feet, curl = () => 1, way = s.ahead, colors = WATER, layer = 'front', long = 1 }: Breaker) {

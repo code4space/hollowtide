@@ -6,7 +6,8 @@ import { cracks, sea, shock, splash } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
 import { SHORE_COLD } from './shore-2'
 import { SHORE_SKY } from './shore-3'
-import { behindTeam, between2, breaker, curve, FROST, shards, spikes, tone, WATER } from './shore-pieces'
+import { SHORE_POST } from './shore-4'
+import { between2, breaker, curve, FROST, shards, spikes, tone, WATER } from './shore-pieces'
 
 const RAINBOW = ['#ff7a8a', '#ffb45c', '#ffe27a', '#8fe08a', '#6cc7f2', '#a98ae8']
 const WRECK = ['#7b5a42', '#4b332c', '#a8815e'] as const
@@ -18,11 +19,20 @@ function glasses(s: Kit) {
   const count = s.cast.wide ? 7 : 5
   return range(count).map((i) => {
     const share = i / (count - 1)
-    if (!s.cast.wide) return { x: mix(s.width * 0.14, s.width * 0.86, share), y: between2(s).feet + 12 + (i % 2) * 5 }
+    if (!s.cast.wide) return { x: mix(s.width * 0.14, s.width * 0.86, share), y: between2(s).feet - 14 + (i % 2) * 5 }
     return { x: mix(s.me.x + s.ahead * 46, s.foeMid.x + s.ahead * s.foeMid.w * 0.34, share), y: mix(s.teamMid.feet + 14, s.foeMid.feet + 22, share) }
   })
 }
 const breaksAt = (i: number) => 0.2 + i * 0.045
+
+// Beside the target, on the side that has room
+function anchorAt(s: Kit, { x, feet }: { x: number; feet: number }) {
+  if (!s.cast.wide) return { x: x + (x < s.width / 2 ? 20 : -20), y: feet + 20, wide: 0.72, tall: 0.72 }
+  const ahead = x + s.ahead * 26
+  return { x: ahead > 24 && ahead < s.width - 24 ? ahead : x - s.ahead * 30, y: feet + 8, wide: 1, tall: 1 }
+}
+// On a narrow stage the ship takes the longer way
+const bound = (s: Kit) => (s.cast.wide ? s.ahead : s.target.x < s.width / 2 ? -1 : 1)
 
 // Upper half of a ring, painted from one side to the other
 function arch(b: Brush, x: number, y: number, radius: number, thick: number, color: string, sweep: number) {
@@ -37,6 +47,7 @@ function arch(b: Brush, x: number, y: number, radius: number, thick: number, col
 export const SHORE: Record<string, UltimateScene> = {
   ...SHORE_COLD,
   ...SHORE_SKY,
+  ...SHORE_POST,
   // One note, and every glass in the room gives up
   highC: scene({
     rise: 920, strike: 640, move: 'sing', dark: 0.55, shots: { rise: { on: 'all', zoom: 1.03 }, strike: { on: 'all', zoom: 1.08 } },
@@ -108,28 +119,30 @@ export const SHORE: Record<string, UltimateScene> = {
       range(12).forEach((i) => s.paint(0.1 + luck(i) * 0.5, 0.5, (b, k) => b.hoop(s.me.x + (luck(i + 3) - 0.5) * 90, deep - k * 60, 2 + (i % 3), '#bff5e4', 1, 1 - k)))
     },
     onStrike: (s) => {
-      const from = behindTeam(s, 150)
-      const wide = s.cast.wide
-      const bow = { x: s.target.x - s.ahead * (wide ? 58 : 0), y: s.target.feet - 2 }
+      // Always from the side, a ship does not climb
+      const side = bound(s)
+      const from = { x: side > 0 ? -150 : s.width + 150, y: s.cast.wide ? s.teamMid.feet - 20 : s.target.feet - 6 }
+      const bow = { x: s.target.x - side * 58, y: s.target.feet - 2 }
       const reach = 0.5
       const way = (t: number) => ease.in(span(t, 0, reach)) * 0.94 + span(t, reach, reach + 0.08) * 0.06
       const sink = (t: number) => ease.in(span(t, reach + 0.04, reach + 0.42))
       breaker(s, 0, 0.94, {
-        x: (k) => mix(from.x, bow.x + s.ahead * 30, way(k * 0.94)), high: (k) => 76 * ease.out(span(k, 0, 0.2)) * (1 - ease.in(span(k, 0.6, 1))),
+        x: (k) => mix(from.x, bow.x + side * 30, way(k * 0.94)), way: side, high: (k) => 76 * ease.out(span(k, 0, 0.2)) * (1 - ease.in(span(k, 0.6, 1))),
         feet: s.target.feet + 22, colors: DEEP, long: 1.3, layer: 'back',
       })
       s.thing('hull', 0, 0.94, (_, t) => ({
-        x: mix(from.x, bow.x, way(t)), y: mix(s.teamMid.feet - 20, bow.y, way(t)) - Math.sin(way(t) * Math.PI) * 30 + sink(t) * 60, foot: true, flip: s.ahead < 0,
-        turn: s.ahead * mix(-0.06, 0.05, way(t)) + s.ahead * sink(t) * 0.1, alpha: 1 - span(sink(t), 0.5, 1),
+        x: mix(from.x, bow.x, way(t)), y: mix(from.y, bow.y, way(t)) - Math.sin(way(t) * Math.PI) * 30 + sink(t) * 60, foot: true, flip: side < 0,
+        turn: side * mix(-0.06, 0.05, way(t)) + side * sink(t) * 0.1, alpha: 1 - span(sink(t), 0.5, 1),
       }))
       s.shake(reach, 'big')
-      shards(s, reach, { x: s.target.x - s.ahead * 14, y: s.target.y }, { count: 20, reach: 88, size: 9, colors: WRECK, lasts: 0.7 })
+      shards(s, reach, { x: s.target.x - side * 14, y: s.target.y }, { count: 20, reach: 88, size: 9, colors: WRECK, lasts: 0.7 })
       splash(s, reach, s.target, { wide: 54, tall: 62, lasts: 0.44, colors: DEEP })
-      s.thing('anchor', reach, 0.2, (k) => ({ x: s.target.x + s.ahead * mix(-40, 26, k), y: mix(s.target.top - 50, s.target.feet + 8, ease.in(k)), foot: true, turn: s.ahead * mix(-0.3, 0.06, k) }))
+      const bite = anchorAt(s, s.target)
+      s.thing('anchor', reach, 0.2, (k) => ({ ...bite, x: mix(s.target.x - side * 40, bite.x, k), y: mix(s.target.top - 50, bite.y, ease.in(k)), foot: true, turn: s.ahead * mix(-0.3, 0.06, k) }))
     },
     onHit: (s, at) => {
-      const spot = { x: at.x + s.ahead * 26, y: at.feet + 8 }
-      const ring = { x: spot.x + s.ahead * 24, y: spot.y - 60 }
+      const spot = anchorAt(s, at)
+      const ring = { x: spot.x + s.ahead * 24 * spot.wide, y: spot.y - 60 * spot.tall }
       const links = Math.ceil(Math.hypot(ring.x - s.me.x, ring.y - s.me.y) / 7)
       s.paint(0, 0.3, (b, k, t) => {
         // Taut at once, then it hangs
@@ -140,7 +153,7 @@ export const SHORE: Record<string, UltimateScene> = {
           else b.hoop(link.x, link.y, 5, '#8f9cc4', 2, 1, 0.8)
         })
       }, 'back', true)
-      s.thing('anchor', 0, 0.12, (k) => ({ ...spot, foot: true, turn: s.ahead * 0.07, tall: 1 - Math.sin(k * Math.PI) * 0.12 }), 'front', true)
+      s.thing('anchor', 0, 0.12, (k) => ({ ...spot, foot: true, turn: s.ahead * 0.07, tall: spot.tall * (1 - Math.sin(k * Math.PI) * 0.12) }), 'front', true)
       cracks(s, 0, { ...at, x: spot.x, feet: at.feet + 6 }, { reach: 74 })
       shock(s, 0, at, { reach: 120, color: '#bff5e4' })
       s.shake(0, 'big')
@@ -160,8 +173,9 @@ export const SHORE: Record<string, UltimateScene> = {
       for (const [side, lag] of [[-1, 0.12], [1, 0.05]] as const) {
         s.thing('cloud', 0, 2, (_, t) => ({ x: slide(lag, t) + side * s.teamMid.w * 0.36, y: high - 8 + Math.sin(t * 2.4 + side) * 2 + leaves(t - 0.08), frame: 2, flip: side > 0 }), 'back')
       }
+      // Its face looks out between two of them
       s.thing('cloud', 0, 2, (_, t) => ({
-        x: slide(0, t), y: high + Math.sin(t * 2.4) * 2 + leaves(t), frame: t > 0.84 ? 1 : 0, wide: 1 + Math.sin(span(t, 0.7, 0.9) * Math.PI) * 0.08, tall: 1 - Math.sin(span(t, 0.7, 0.9) * Math.PI) * 0.12,
+        x: slide(0, t) + s.ahead * s.teamMid.w * 0.17, y: high + Math.sin(t * 2.4) * 2 + leaves(t), frame: t > 0.84 ? 1 : 0, wide: 1 + Math.sin(span(t, 0.7, 0.9) * Math.PI) * 0.08, tall: 1 - Math.sin(span(t, 0.7, 0.9) * Math.PI) * 0.12,
       }), 'back')
     },
     onStrike: (s) => {
