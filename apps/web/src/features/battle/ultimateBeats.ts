@@ -1,0 +1,53 @@
+import type { BattleEvent, BattleView } from '@hollowtide/contracts'
+import type { Action, CameraShot, ShowCue } from './frame'
+import type { Aim, Shot } from './fx/show/scene'
+import { sceneOf } from './fx/show/scenes'
+import type { Beat } from './move'
+
+const CALL: Shot = { on: 'caster', zoom: 1.45 }
+const DARK = 0.55
+
+function lookAt(battle: BattleView, action: Action, aim: Aim): string[] {
+  const side = battle.units.find(({ id }) => id === action.unit)?.side
+  const standing = battle.units.filter(({ hp }) => hp > 0)
+  if (aim === 'caster') return [action.unit]
+  if (aim === 'target') return action.targets.slice(0, 1)
+  return standing.filter((unit) => aim === 'all' || (unit.side === side) === (aim === 'team')).map(({ id }) => id)
+}
+const isFriendly = (battle: BattleView, { unit, targets }: Action) => {
+  const sideOf = (id: string) => battle.units.find((one) => one.id === id)?.side
+  return targets.every((id) => sideOf(id) === sideOf(unit))
+}
+
+export function cueOf(action: Action, phase: ShowCue['phase'], at?: string, count?: number): ShowCue {
+  return { id: action.skillId ?? '', element: action.element, caster: action.unit, target: action.targets[0], phase, at, count }
+}
+
+// Called, then let go
+export function ultimateBeats(battle: BattleView, action: Action, message: string): Beat[] {
+  const staged = sceneOf(action.skillId ?? '')
+  const shot = ({ on, zoom }: Shot, ms: number): CameraShot => ({ on: lookAt(battle, action, on), zoom, ms })
+  const reach: Shot = isFriendly(battle, action) ? { on: 'team', zoom: 1.2 } : { on: action.targets.length > 1 ? 'foes' : 'target', zoom: 1.25 }
+  const dark = staged.dark ?? DARK
+  return [
+    { message, action, cutIn: true, cinema: dark, show: cueOf(action, 'rise'), camera: shot(staged.shots?.rise ?? CALL, 420), sound: 'ultCall', duration: staged.rise },
+    { message: '', action: { ...action, phase: 'strike' }, cutIn: true, cinema: dark, show: cueOf(action, 'strike'), camera: shot(staged.shots?.strike ?? reach, 260), duration: staged.strike },
+  ]
+}
+
+// The light stays low until the last effect. The camera is back, so every number is in sight
+export const underLights = (beat: Beat, { skillId }: Action): Beat => ({
+  cinema: Math.min(0.42, (sceneOf(skillId ?? '').dark ?? DARK) * 0.6),
+  ...beat,
+})
+
+const HIT = { among: 170, last: 460 }
+
+// The blows of an ultimate follow each other closely, each with its own way there
+export function ultimateHit(beat: Beat, event: BattleEvent, action: Action, count: number, more: boolean): Beat[] {
+  if (!('unit' in event) || !action.skillId) return [beat]
+  const { shot } = sceneOf(action.skillId)
+  const lights = (one: Beat) => underLights(one, action)
+  const landing: Beat = { ...beat, show: cueOf(action, 'hit', event.unit, count), duration: more ? HIT.among : Math.max(HIT.last, Math.min(beat.duration, HIT.last)) }
+  return shot ? [lights({ message: '', action, show: cueOf(action, 'shot', event.unit, count), duration: shot }), lights(landing)] : [lights(landing)]
+}

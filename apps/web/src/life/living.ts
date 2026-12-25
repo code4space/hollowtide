@@ -6,7 +6,7 @@ import type { Curve } from './curves'
 import { F } from './frames'
 import { gaitOf, leapBody, leapFrame, phaseOf, strideBody, strideFrame, strideOf, WINGBEATS, type Mode } from './gait'
 import { seeded, type Random } from './random'
-import { isUrgent, plainReactionOf, reactionOf, type Reactions } from './reactions'
+import { isUrgent, plainReactionOf, reactionOf, witnessOf, type Reactions } from './reactions'
 import type { Sign } from './signs'
 import { temperOf, weigh, type Scene, type Soul, type Temper, type Weights } from './temper'
 
@@ -135,7 +135,8 @@ export class Living {
       this.posture = 'up'
       this.playing = null
     }
-    this.perform(...(plain ? plainReactionOf(kind) : reactionOf(kind, this.temper.nature, this.soul.rank ?? 1)))
+    const witnessed = this.calm ? null : witnessOf(kind, this.temper.nature)
+    this.perform(...(witnessed ?? (plain ? plainReactionOf(kind) : reactionOf(kind, this.temper.nature, this.soul.rank ?? 1))))
   }
 
   // One after the other, in place of whatever it was doing

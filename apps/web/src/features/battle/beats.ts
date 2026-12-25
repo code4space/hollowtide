@@ -1,7 +1,8 @@
 import type { BattleEvent, BattleView, Element, StatusKind } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
-import { reactionIcon, uiIcon, weatherIcon } from '../../lib/art'
+import { commandIcon, reactionIcon, uiIcon, weatherIcon } from '../../lib/art'
 import { damageBeat } from './damageBeat'
+import { defeatOf, defeatSound, fallTime } from './stage/defeat/styles'
 import type { Action, EffectKind, Popup, PopupTone } from './frame'
 import type { Beat } from './move'
 import { CONDITION_NAMES, EFFECT_TEXT, HARMFUL, unitName } from './state'
@@ -116,21 +117,42 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
       return { message: '', duration: 0 }
     case 'command':
       return {
-        message: `${event.side === 0 ? 'You call' : 'The other captain calls'}: ${event.name}.`, callout: { kind: 'signature', text: event.name, detail: event.side === 0 ? 'Captain' : 'Rival captain' },
-        sound: 'bell', effects: [{ kind: 'glow', to: [event.target ?? event.unit] }], duration: 520,
+        message: `${event.side === 0 ? 'You call' : 'The other captain calls'}: ${event.name}.`, callout: { kind: 'command', text: event.name, detail: event.side === 0 ? 'You give the word' : 'Their captain gives the word', icon: commandIcon(event.id) },
+        sound: 'command', effects: [{ kind: 'glow', to: [event.target ?? event.unit] }], duration: 520,
       }
     case 'chain':
       return { message: `Chain of ${event.links} on ${name}.`, popup: popup(`Chain x${event.links}`, 'buff'), duration: 160 }
     case 'summon':
       return summonBeat(event, battle)
     case 'revive':
-      return { message: `${name} stands up again with ${event.hp} HP.`, popup: popup('Back up', 'heal'), sound: 'grow', effects: at('rise'), duration: 620 }
+      return { message: `${name} stands up again with ${event.hp} HP.`, popup: popup('Back up', 'heal'), sound: 'revive', effects: at('rise'), duration: 620 }
     case 'faint':
-      return { message: `${name} fainted.`, sound: 'faint', effects: at('faint'), duration: LONG + 60 }
+      return faintBeat(event.unit, battle)
     case 'boss':
       return bossBeat(event, battle)
     case 'end':
       return { message: event.winner === 0 ? 'You win the battle!' : 'You lost the battle.', duration: 700 }
+  }
+}
+
+// How much of a fall everybody waits for
+const WATCHED = 0.72
+const isLast = (battle: BattleView, id: string) => {
+  const side = battle.units.find((unit) => unit.id === id)?.side
+  return battle.units.every((unit) => unit.side !== side || unit.id === id || unit.hp <= 0)
+}
+
+function faintBeat(id: string, battle: BattleView): Beat {
+  const unit = battle.units.find((one) => one.id === id)
+  const style = defeatOf(unit?.sprite ?? '')
+  const great = unit?.boss ?? false
+  const last = isLast(battle, id)
+  const name = unitName(battle, id)
+  return {
+    message: `${name} fainted.`, sound: defeatSound(style), fall: { unit: id, style, great },
+    callout: last ? undefined : { kind: 'fall', text: unit?.name ?? '', detail: unit?.side === 0 ? 'cannot go on' : 'is out of the fight' },
+    camera: last || great ? { on: [id], zoom: great ? 1.3 : 1.35, ms: 300 } : undefined,
+    duration: Math.round(fallTime(style, great) * 1000 * (last || great ? 1 : WATCHED)),
   }
 }
 

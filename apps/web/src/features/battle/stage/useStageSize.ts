@@ -17,7 +17,7 @@ export function useStageSize() {
 
   useLayoutEffect(() => {
     const field = ref.current
-    const screen = field?.closest('main')
+    const screen = field?.closest('.battle')
     if (!field || !screen || typeof ResizeObserver === 'undefined') return
     const measure = () =>
       setSize({

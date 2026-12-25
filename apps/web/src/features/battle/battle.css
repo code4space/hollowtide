@@ -28,3 +28,5 @@
     font-size: var(--text-md);
   }
 }
+/* Where the deck would be */
+.theatre::after { content: ''; flex: none; height: 200px; background: #211d42; }

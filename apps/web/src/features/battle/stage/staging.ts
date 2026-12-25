@@ -2,6 +2,8 @@ import type { UnitView } from '@hollowtide/contracts'
 import type { SpritePose } from '../../../ui/CreatureSprite'
 import type { Frame } from '../frame'
 import type { Placement, Places } from './layout'
+import { MOVES, type Spot } from './moves'
+import { sceneOf } from '../fx/show/scenes'
 
 export interface Staging {
   pose: SpritePose
@@ -10,6 +12,8 @@ export interface Staging {
   dy: number
   hurtKey?: string
   shifting?: boolean
+  // Animation of an ultimate
+  act?: string
 }
 
 // Reduced motion stays in place
@@ -31,6 +35,37 @@ function lunge(unit: UnitView, frame: Frame | undefined, places: Places, reach: 
   return { dx: meet(own, target, near === 1 ? -1 : 1), dy: Math.round(target.feet - own.feet + near * 4 * own.scale) }
 }
 
+// Where an ultimate takes the caster
+function standsAt(spot: Spot, unit: UnitView, frame: Frame, places: Places, reach: Reach) {
+  const own = places[unit.id]!
+  const near = unit.side === 0 ? 1 : -1
+  const foes = frame.battle.units.filter(({ side, hp }) => side !== unit.side && hp > 0).map(({ id }) => places[id]!)
+  const beside = (target: Placement) =>
+    reach === 'before' ? { dx: Math.round(middleOf(target) - middleOf(own)), dy: Math.round(target.feet - own.feet + near * DEPTH * target.body.h) }
+      : { dx: meet(own, target, near === 1 ? -1 : 1), dy: Math.round(target.feet - own.feet + near * 4 * own.scale) }
+  if (reach === 'stay' || spot === 'home') return { dx: 0, dy: 0 }
+  if (spot === 'back') return reach === 'before' ? { dx: 0, dy: Math.round(near * 10 * own.scale) } : { dx: Math.round(-near * 14 * own.scale), dy: 0 }
+  const id = spot === 'each' ? (frame.show?.at ?? frame.hurt) : frame.action?.targets[0]
+  const target = id ? places[id] : undefined
+  if (spot === 'target' || spot === 'each') return target && target !== own ? beside(target) : { dx: 0, dy: 0 }
+  if (!foes.length) return { dx: 0, dy: 0 }
+  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
+  const middle = { dx: Math.round(mean(foes.map(middleOf)) - middleOf(own)), dy: Math.round(mean(foes.map(({ feet }) => feet)) - own.feet) }
+  if (spot === 'foes') return middle
+  return reach === 'before' ? { dx: Math.round(middle.dx * 1.4), dy: Math.round(middle.dy * 2.1) } : { dx: Math.round(middle.dx * 2.3), dy: middle.dy }
+}
+
+// The body in an ultimate, from its first breath to the last blow
+function inShow(unit: UnitView, frame: Frame, places: Places, reach: Reach): Partial<Staging> | null {
+  const { action } = frame
+  if (action?.style !== 'ultimate' || action.unit !== unit.id || !action.skillId || unit.hp <= 0) return null
+  const [rise, strike] = MOVES[sceneOf(action.skillId).move]
+  const half = action.phase === 'ready' ? rise : strike
+  // Runs past them once, then stands at home again
+  if (half.spot === 'beyond' && action.phase === 'impact') return { dx: 0, dy: 0, act: 'appear', pose: 'idle' }
+  return { ...standsAt(half.spot, unit, frame, places, reach), act: reach === 'stay' ? undefined : half.act, pose: half.pose }
+}
+
 const middleOf = ({ body }: Placement) => body.x + body.w / 2
 const meet = (own: Placement, target: Placement, away: 1 | -1) =>
   Math.round(middleOf(target) + (away * (target.body.w + own.body.w) * CONTACT) / 2 - middleOf(own))
@@ -49,6 +84,7 @@ export function stagingOf(unit: UnitView, frame: Frame | undefined, places: Plac
   return {
     ...lunge(unit, frame, places, reach),
     pose: shifting ? 'cast' : poseOf(unit, frame),
+    ...(frame && inShow(unit, frame, places, reach)),
     hurtKey: frame?.hurt === unit.id ? beat : undefined,
     shifting,
   }

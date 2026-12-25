@@ -4,7 +4,7 @@ import { DEVOTED } from './temper'
 
 export const REACTIONS = [
   'loved', 'liked', 'shy', 'bored', 'disliked', 'fed', 'petted', 'played', 'talked', 'rested', 'gifted', 'practised',
-  'win', 'lose', 'hurt', 'levelUp', 'evolve', 'greet', 'startled', 'wish',
+  'win', 'lose', 'hurt', 'levelUp', 'evolve', 'greet', 'startled', 'wish', 'friendFell', 'foeFell',
 ] as const
 export type Reaction = (typeof REACTIONS)[number]
 // Several run into each other
@@ -13,13 +13,13 @@ export type Reactions = Reaction | readonly Reaction[]
 const CORE: Record<Reaction, readonly ActName[]> = {
   loved: ['adore'], liked: ['pleased'], shy: ['blush'], bored: ['sigh'], disliked: ['refuse', 'turnBack'],
   fed: ['munch'], petted: ['leanIn'], played: ['romp'], talked: ['listen'], rested: ['flop'], gifted: ['receive'], practised: ['drill'],
-  win: ['cheer'], lose: ['droop'], hurt: ['wince'], levelUp: ['swellUp'], evolve: ['gather'], greet: ['hello'], startled: ['jolt'], wish: ['ask'],
+  win: ['cheer'], lose: ['droop'], hurt: ['wince'], levelUp: ['swellUp'], evolve: ['gather'], greet: ['hello'], startled: ['jolt'], wish: ['ask'], friendFell: ['droop'], foeFell: ['sizeUp'],
 }
 
 type Tone = 'warm' | 'thing' | 'active' | 'cold' | 'jump' | 'big' | 'calm'
 const TONES: Record<Reaction, Tone> = {
   loved: 'warm', liked: 'warm', petted: 'warm', talked: 'warm', greet: 'warm', fed: 'thing', gifted: 'thing', played: 'active', practised: 'active',
-  bored: 'cold', disliked: 'cold', lose: 'cold', hurt: 'jump', startled: 'jump', win: 'big', levelUp: 'big', evolve: 'big', rested: 'calm', shy: 'calm', wish: 'calm',
+  bored: 'cold', disliked: 'cold', lose: 'cold', hurt: 'jump', startled: 'jump', win: 'big', levelUp: 'big', evolve: 'big', rested: 'calm', shy: 'calm', wish: 'calm', friendFell: 'jump', foeFell: 'active',
 }
 
 // What each nature does before and after
@@ -40,6 +40,24 @@ const DISLIKED: Record<NatureId, readonly ActName[]> = {
   mischievous: ['feint', 'refuse', 'sneak'], protective: ['stamp', 'refuse', 'scan'], affectionate: ['refuse', 'droop', 'gaze'],
 }
 
+const allOf = (kinds: Reactions) => (typeof kinds === 'string' ? [kinds] : kinds)
+
+// Seeing somebody fall
+const WITNESS: Record<'friendFell' | 'foeFell', Record<NatureId, readonly ActName[]>> = {
+  friendFell: {
+    playful: ['jolt', 'droop'], shy: ['shrink', 'peek'], curious: ['jolt', 'tilt'], sleepy: ['jolt', 'nod'],
+    mischievous: ['wince', 'stamp'], protective: ['standFront', 'stamp'], affectionate: ['wince', 'gaze', 'droop'],
+  },
+  foeFell: {
+    playful: ['bounce'], shy: ['peek'], curious: ['inspect'], sleepy: ['yawn'], mischievous: ['snicker'], protective: ['guard'], affectionate: ['gaze'],
+  },
+}
+const isWitnessed = (kind: Reaction): kind is keyof typeof WITNESS => kind in WITNESS
+export const witnessOf = (kinds: Reactions, nature: NatureId): ActName[] | null => {
+  const seen = allOf(kinds).find(isWitnessed)
+  return seen ? [...WITNESS[seen][nature]] : null
+}
+
 function wayOf(kind: Reaction, nature: NatureId, rank: AffinityRank = 1): ActName[] {
   if (kind === 'greet' && rank >= DEVOTED) return ['rush', ...CORE.greet, ...WAYS[nature].warm[1], 'own']
   if (kind === 'disliked') return [...DISLIKED[nature]]
@@ -48,7 +66,6 @@ function wayOf(kind: Reaction, nature: NatureId, rank: AffinityRank = 1): ActNam
   const wary = rank === 0 && TONES[kind] === 'warm' ? (['glance'] as const) : []
   return [...new Set([...wary, ...before, ...CORE[kind], ...after])]
 }
-const allOf = (kinds: Reactions) => (typeof kinds === 'string' ? [kinds] : kinds)
 export const reactionOf = (kinds: Reactions, nature: NatureId, rank?: AffinityRank): ActName[] => [...new Set(allOf(kinds).flatMap((kind) => wayOf(kind, nature, rank)))]
 // Without the frills, in the middle of a fight or for those who want it calm
 export const plainReactionOf = (kinds: Reactions): ActName[] => allOf(kinds).flatMap((kind) => CORE[kind])

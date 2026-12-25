@@ -1,5 +1,6 @@
 import type { BattleView, ConditionId, Element, MoveStyle, StatusKind, WeatherId } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
+import type { DefeatStyle } from './stage/defeat/styles'
 
 export type PopupTone = 'normal' | 'weak' | 'resist' | 'crit' | 'miss' | 'heal' | 'barrier' | 'status' | 'buff' | 'debuff'
 
@@ -38,7 +39,7 @@ export interface Effect {
   skillId?: string
 }
 
-export type CalloutKind = 'plain' | 'signature' | 'reaction' | 'break' | 'weather' | 'tide' | 'boss' | 'shift'
+export type CalloutKind = 'plain' | 'signature' | 'reaction' | 'break' | 'weather' | 'tide' | 'boss' | 'shift' | 'fall' | 'command'
 export interface Callout {
   kind: CalloutKind
   text: string
@@ -46,6 +47,19 @@ export interface Callout {
   icon?: string
   element?: Element
 }
+
+// One moment of an ultimate on the stage
+export interface ShowCue {
+  id: string
+  element: Element | null
+  caster: string
+  target?: string
+  phase: 'rise' | 'strike' | 'shot' | 'hit'
+  // Who a single blow is meant for, and the how many it is
+  at?: string
+  count?: number
+}
+export interface CameraShot { on: string[]; zoom: number; ms?: number }
 
 export interface Frame {
   battle: BattleView
@@ -66,6 +80,16 @@ export interface Frame {
   tag?: { unit: string; text: string }
   sweep?: WeatherId | 'clear'
   cutIn?: boolean
+  show?: ShowCue
+  camera?: CameraShot
+  // Bars close in and the light goes down, 0 to 1
+  cinema?: number
+  // Falls in its own way
+  fall?: { unit: string; style: DefeatStyle; great: boolean }
+  // The blow that decides the fight
+  finale?: boolean
+  // Many small blows are counted together
+  tally?: { unit: string; hits: number; total: number }
   // Boss enters its second phase
   shift?: boolean
   // Both teams step in

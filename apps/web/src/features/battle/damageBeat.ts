@@ -38,10 +38,9 @@ export function damageBeat(event: Damage, battle: BattleView, action?: Action): 
     sound: shattered ? 'shatter' : stopped ? 'barrier' : crit ? 'crit' : HIT_SOUND[effect],
     effects: [
       { kind: 'burst', to: [id], element, strong: heavy || action?.signature },
-      ...(ultimate ? [{ kind: 'signature' as const, to: [id], from: id, element, skillId: 'ultimate' }] : []),
       ...(shattered ? [{ kind: 'shatter' as const, to: [id] }] : []),
     ],
     shake: heavy ? 'big' : share >= 0.12 ? 'small' : undefined,
-    duration: ultimate ? 760 : heavy ? 520 : 400,
+    duration: heavy ? 520 : 400,
   }
 }

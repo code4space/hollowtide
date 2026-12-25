@@ -1,0 +1,65 @@
+/* What a body does in an ultimate. The place it goes to is set by staging.ts */
+.actor-act { width: 100%; height: 100%; transform-origin: var(--middle) var(--ground); }
+.actor[data-act] { transition-duration: calc(110ms * var(--tempo)); }
+.actor[data-act='dash'] { transition: transform calc(150ms * var(--tempo)) cubic-bezier(0.7, 0, 1, 0.5); }
+.actor[data-act='arc'] { transition: transform calc(300ms * var(--tempo)) linear; }
+.actor:is([data-act='plunge'], [data-act='appear'], [data-act='burstOut']) { transition: none; }
+.actor:is([data-act='spin'], [data-act='gallop']) { transition: transform calc(520ms * var(--tempo)) cubic-bezier(0.5, 0, 0.8, 0.7); }
+.actor[data-act='gulp'] { transition: transform calc(260ms * var(--tempo)) ease-in; }
+.actor:is([data-act='cut'], [data-act='swoop']) { transition: transform calc(70ms * var(--tempo)) linear; }
+
+[data-act='brace'] .actor-act { animation: act-brace calc(700ms * var(--tempo)) ease-out both; }
+@keyframes act-brace { 35% { transform: scale(1.08, 0.86); } 70% { transform: scale(0.96, 1.07); } to { transform: none; } }
+[data-act='proclaim'] .actor-act { animation: act-proclaim calc(420ms * var(--tempo)) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes act-proclaim { 30% { transform: scale(1.14, 1.12); } }
+[data-act='sway'] .actor-act { animation: act-sway calc(640ms * var(--tempo)) ease-in-out infinite; }
+@keyframes act-sway { 25% { transform: rotate(-5deg) translateY(calc(-2 * var(--s))); } 75% { transform: rotate(5deg) translateY(calc(-2 * var(--s))); } }
+[data-act='lift'] .actor-act { animation: act-lift calc(620ms * var(--tempo)) ease-out both; }
+@keyframes act-lift { 20% { transform: scale(1.06, 0.9); } to { transform: translateY(calc(-16 * var(--s))); } }
+[data-act='hover'] .actor-act { transform: translateY(calc(-16 * var(--s))); animation: act-hover calc(700ms * var(--tempo)) ease-in-out infinite alternate; }
+@keyframes act-hover { from { transform: translateY(calc(-14 * var(--s))); } to { transform: translateY(calc(-19 * var(--s))); } }
+[data-act='tremble'] .actor-act { animation: act-tremble calc(90ms * var(--tempo)) steps(2) infinite; }
+@keyframes act-tremble { from { transform: translateX(calc(-1 * var(--s))) scale(1.03, 0.94); } to { transform: translateX(var(--s)) scale(1.03, 0.94); } }
+[data-act='dash'] .actor-act { animation: act-dash calc(220ms * var(--tempo)) ease-out both; }
+@keyframes act-dash { 40% { transform: skewX(calc(var(--push) * 14deg)) scale(1.18, 0.9); } }
+[data-act='crouch'] .actor-act { animation: act-crouch calc(420ms * var(--tempo)) ease-out forwards; }
+@keyframes act-crouch { to { transform: scale(1.12, 0.74); } }
+[data-act='arc'] .actor-act { animation: act-arc calc(300ms * var(--tempo)) linear both; }
+@keyframes act-arc {
+  0% { transform: scale(0.9, 1.14); }
+  50% { transform: translateY(calc(-64 * var(--s))); animation-timing-function: ease-in; }
+  92% { transform: scale(0.92, 1.12); }
+  100% { transform: scale(1.12, 0.84); }
+}
+[data-act='skyward'] .actor-act { animation: act-skyward calc(620ms * var(--tempo)) forwards; }
+@keyframes act-skyward { 38% { transform: scale(1.14, 0.7); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); } 90%, to { transform: translateY(calc(-190 * var(--s))) scale(0.84, 1.24); } }
+[data-act='plunge'] .actor-act { animation: act-plunge calc(420ms * var(--tempo)) both; }
+@keyframes act-plunge {
+  0% { transform: translateY(calc(-220 * var(--s))) scale(0.86, 1.2); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.8); }
+  66% { transform: scale(1.26, 0.62); }
+  100% { transform: none; }
+}
+[data-act='swoop'] .actor-act { animation: act-swoop calc(150ms * var(--tempo)) ease-in both; }
+@keyframes act-swoop { from { transform: translateY(calc(-60 * var(--s))) rotate(calc(var(--push) * -24deg)); } }
+[data-act='cut'] .actor-act { animation: act-cut calc(120ms * var(--tempo)) steps(3) both; }
+@keyframes act-cut { from { opacity: 0.2; transform: skewX(calc(var(--push) * 24deg)); } }
+[data-act='vanish'] .actor-act { animation: act-vanish calc(460ms * var(--tempo)) steps(7) forwards; }
+@keyframes act-vanish { to { opacity: 0; transform: translateY(calc(-3 * var(--s))) scale(0.86, 1.08); } }
+[data-act='hidden'] .actor-act { opacity: 0; }
+[data-act='appear'] .actor-act { animation: act-appear calc(260ms * var(--tempo)) steps(5) both; }
+@keyframes act-appear { from { opacity: 0; transform: scale(1.3, 0.8); } }
+[data-act='spinUp'] .actor-act { transform-origin: var(--middle) calc(var(--ground) - var(--tall) / 2); animation: act-spin calc(260ms * var(--tempo)) linear infinite; }
+[data-act='spin'] .actor-act { transform-origin: var(--middle) calc(var(--ground) - var(--tall) / 2); animation: act-spin calc(150ms * var(--tempo)) linear infinite; }
+@keyframes act-spin { to { transform: rotate(calc(var(--push) * -360deg)); } }
+[data-act='paw'] .actor-act { animation: act-paw calc(300ms * var(--tempo)) steps(3) infinite; }
+@keyframes act-paw { 50% { transform: translateY(calc(-3 * var(--s))) rotate(calc(var(--push) * 5deg)); } }
+[data-act='gallop'] .actor-act { animation: act-gallop calc(170ms * var(--tempo)) ease-in-out infinite; }
+@keyframes act-gallop { 50% { transform: translateY(calc(-9 * var(--s))) rotate(calc(var(--push) * -7deg)); } }
+[data-act='sink'] .actor-act { animation: act-sink calc(520ms * var(--tempo)) steps(9) forwards; }
+@keyframes act-sink { to { transform: scale(1.2, 0.02); opacity: 0; } }
+[data-act='burstOut'] .actor-act { animation: act-burst calc(320ms * var(--tempo)) both; }
+@keyframes act-burst { from { transform: translateY(calc(20 * var(--s))) scale(0.7, 0.2); } 45% { transform: translateY(calc(-34 * var(--s))) scale(0.9, 1.2); } }
+[data-act='swell'] .actor-act { animation: act-swell calc(760ms * var(--tempo)) steps(10) forwards; }
+@keyframes act-swell { 20% { transform: scale(1.1, 0.8); } to { transform: scale(1.7); } }
+[data-act='gulp'] .actor-act { animation: act-gulp calc(420ms * var(--tempo)) both; }
+@keyframes act-gulp { from { transform: scale(1.7); } 45% { transform: scale(2, 1.7); } 62% { transform: scale(2.1, 1.3); } to { transform: scale(1.7); } }

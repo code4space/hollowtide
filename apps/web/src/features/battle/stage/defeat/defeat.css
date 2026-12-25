@@ -1,0 +1,12 @@
+.fallen { position: relative; display: block; width: var(--sprite-size, 96px); aspect-ratio: 1; }
+/* The board reaches 62 px to each side, 60 above and 14 below */
+.fallen canvas {
+  position: absolute;
+  top: calc(-60 / 96 * 100%);
+  left: calc(-62 / 96 * 100%);
+  width: calc(220 / 96 * 100%);
+  max-width: none;
+  height: calc(170 / 96 * 100%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}

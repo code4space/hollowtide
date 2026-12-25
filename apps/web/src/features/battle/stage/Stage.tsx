@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useCallback, useMemo, useRef, type CSSProperties } from 'react'
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
 import { FxLayer } from '../fx/FxLayer'
 import { prefersReducedMotion } from '../../../lib/motion'
+import { cssOf, STILL, viewOf } from '../camera'
 import type { Frame } from '../frame'
 import type { Sheets } from '../useSheets'
 import { CalloutView } from './CalloutView'
@@ -13,14 +14,18 @@ import { Popups } from './Popups'
 import { sceneFor } from './sceneFor'
 import { SceneView } from './SceneView'
 import { stagingOf } from './staging'
+import { Tally } from './Tally'
 import { TitleCard } from './TitleCard'
 import type { Mark } from './UnitButton'
+import { useFlash } from './useFlash'
 import { usePopups } from './usePopups'
-import { useShake } from './useShake'
+import { shake, useShake } from './useShake'
 import type { useStageSize } from './useStageSize'
 import { Weather } from './Weather'
 import './stage.css'
 import './actor.css'
+import './moves.css'
+import './camera.css'
 import './plate.css'
 import './callout.css'
 import './popup.css'
@@ -58,6 +63,10 @@ function panOf(frame: Frame | undefined, battle: BattleView) {
 export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress, onHold, onPoint, onLeave, onField }: Props) {
   const { ref, size } = stage
   const world = useRef<HTMLDivElement>(null)
+  const light = useRef<HTMLDivElement>(null)
+  const flash = useFlash(light)
+  const jolt = useCallback((power: 'small' | 'big') => shake(world.current, power), [])
+  const signals = useMemo(() => ({ shake: jolt, flash }), [jolt, flash])
   const popups = usePopups(frame)
   useShake(world, frame)
 
@@ -82,6 +91,12 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const weather = battle.weather?.id ?? null
   const sky = { id: weather, scale: scene.scale, far: size.top + farFeet, near: size.top + nearFeet }
   const callout = frame?.cutIn ? undefined : frame?.callout
+  const view = still ? STILL : viewOf(frame, places, size)
+  const cinema = frame?.cinema !== undefined
+  const lens = { '--shot': `${frame?.camera?.ms ?? 260}ms`, '--dark': frame?.cinema } as CSSProperties
+  // The caster, and whoever the last blow is for
+  const { action } = frame ?? {}
+  const lit = frame?.finale ? [frame.hurt] : action?.phase === 'ready' ? [action.unit] : action ? [action.unit, ...action.targets] : []
 
   const markOf = ({ id }: UnitView): Mark => {
     if (id === aiming.main) return 'main'
@@ -95,7 +110,11 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
         name={sceneFor(battle)}
         box={scene}
         pan={still ? 0 : panOf(frame, battle)}
-        dim={Boolean(frame?.cutIn || frame?.crack || (frame?.action?.signature && frame.action.phase !== 'impact') || frame?.entrance === 'boss')}
+        dim={Boolean(cinema || frame?.crack || (frame?.action?.signature && frame.action.phase !== 'impact') || frame?.entrance === 'boss')}
+        view={view}
+        top={size.top}
+        screen={{ width: size.screenWidth, height: size.screenHeight }}
+        lens={lens}
         heat={weather === 'kilnHeat'}
       />
       <Weather layer="back" {...sky} />
@@ -108,9 +127,12 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
         data-loading={sheets && !sheets.ready}
         data-entrance={frame?.entrance}
         data-sky={weather ?? undefined}
+        data-cinema={cinema || undefined}
+        data-cut={frame?.cutIn || undefined}
+        style={lens}
         data-testid="battle-field"
       >
-        <div className="world" ref={world}>
+        <div className="camera" style={{ transform: cssOf(view) }}><div className="world" ref={world}>
           {([1, 0] as const).map((side) => (
             <ul key={side} className="side" aria-label={side === 1 ? 'Enemies' : 'Your team'}>
               {team(side).map((unit) => (
@@ -125,6 +147,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
                   preview={aiming.forecast.get(unit.id)}
                   mark={markOf(unit)}
                   friendly={aiming.friendly.includes(unit.id)}
+                  lit={lit.includes(unit.id)}
                   looked={unit.id === lookedAt}
                   missing={Boolean(sheets?.failed.includes(unit.sprite))}
                   onPress={() => onPress(unit)}
@@ -136,14 +159,17 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
             </ul>
           ))}
           <IntentLine battle={battle} unitId={lookedAt ?? aiming.main} places={places} />
-          <FxLayer frame={frame} width={size.width} height={size.height} scale={scale} centre={centre} />
+          <FxLayer frame={frame} width={size.width} height={size.height} scale={scale} wide={wide} places={places} centre={centre} signals={signals} />
           <Popups popups={popups} places={places} />
-        </div>
+          {frame?.tally && <Tally tally={frame.tally} places={places} />}
+        </div></div>
         {callout && <CalloutView key={callout.text} callout={callout} top={calloutTop} />}
       </div>
       <Weather layer="front" {...sky} />
       {frame?.sweep && <div className="sweep" data-weather={frame.sweep} aria-hidden />}
-      {caster && frame?.action && <CutIn unit={caster} name={frame.action.name} />}
+      <div className="flash" ref={light} aria-hidden />
+      {!still && (frame?.cutIn || frame?.finale) && <div className="bars" aria-hidden><i /><i /></div>}
+      {caster && frame?.action && <CutIn key={caster.id} unit={caster} name={frame.action.name} />}
       {frame?.entrance === 'boss' && <TitleCard battle={battle} />}
     </>
   )

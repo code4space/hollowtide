@@ -129,7 +129,37 @@ describe('staging', () => {
       { ...hit('foe', 95), absorbed: 5 },
     ])
     expect(frames[0]!.cutIn).toBe(true)
-    expect(frames[2]!.effects?.map((effect) => effect.kind)).toEqual(['burst', 'signature', 'shatter'])
+    expect(frames.map(({ show }) => show?.phase)).toEqual(['rise', 'strike', 'hit'])
+    expect(frames[2]!.effects?.map((effect) => effect.kind)).toEqual(['burst', 'shatter'])
+  })
+
+  it('adds up many blows of one move, and starts over with the next', () => {
+    const move = (id: string) => ({ t: 'move', unit: 'hero', id, name: id, target: 'foe', style: 'ultimate', element: 'ember' }) as const
+    const frames = buildFrames(makeBattle(), [move('one'), hit('foe', 90), hit('foe', 80), hit('tank', 90), hit('foe', 70), move('two'), hit('foe', 60)])
+    const landed = frames.filter(({ show }) => show?.phase === 'hit')
+    expect(landed.map(({ tally }) => tally)).toEqual([undefined, { unit: 'foe', hits: 2, total: 20 }, undefined, { unit: 'foe', hits: 3, total: 30 }, undefined])
+    expect(landed.map(({ show }) => show?.count)).toEqual([1, 2, 3, 4, 1])
+    expect(landed[0]!.duration).toBeLessThan(landed[3]!.duration)
+  })
+
+  it('keeps the light low while an ultimate still works, and only then', () => {
+    const frames = buildFrames(makeBattle(), [
+      { t: 'move', unit: 'hero', id: 'nova', name: 'Nova', target: 'foe', style: 'ultimate', element: 'ember' },
+      hit('foe', 90), { t: 'heal', unit: 'hero', amount: 10, hp: 100 }, { t: 'turn', unit: 'foe' },
+    ])
+    expect(frames.map(({ cinema }) => cinema !== undefined)).toEqual([true, true, true, true, false])
+  })
+
+  it('lets everyone fall in their own way, and stops the clock for the blow that decides it', () => {
+    const start = makeBattle()
+    const foes = start.units.filter(({ side }) => side === 1).map(({ id }) => id)
+    const frames = buildFrames(start, foes.flatMap((id) => [hit(id, 0), { t: 'faint', unit: id } as const]))
+    const blows = frames.filter(({ hurt }) => hurt)
+    expect(blows.map(({ finale }) => Boolean(finale))).toEqual(foes.map((_, i) => i === foes.length - 1))
+    const falls = frames.filter(({ fall }) => fall)
+    expect(falls.map(({ fall }) => fall!.unit)).toEqual(foes)
+    expect(falls.at(-1)!.camera?.on).toEqual([foes.at(-1)])
+    expect(falls[0]!.camera).toBeUndefined()
   })
 
   it.each(['melee', 'ranged', 'area'] as const)('plays a full %s enemy round in under 4 seconds', (style) => {

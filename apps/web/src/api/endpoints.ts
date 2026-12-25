@@ -3,7 +3,7 @@ import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
-  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult, PlayerView, PracticeBoard, PracticeId, PracticeResult, Role, RosterPage, RosterSort, SearchResult, SortWay, SwapBody, TeamView,
+  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult, PlayerView, PracticeBoard, PracticeId, PracticeResult, Rehearsal, Role, RosterPage, RosterSort, SearchResult, SortWay, SwapBody, TeamView,
   StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, TowerStep, TowerView, VisitorsPage,
 } from '@hollowtide/contracts'
 import { signedIn, signedOut } from './session'
@@ -130,6 +130,7 @@ export const api = createApi({
       invalidatesTags: (_result, error) => (error ? ['Captain'] : []),
     }),
 
+    getRehearsal: build.query<Rehearsal, string>({ query: (id) => `roster/${id}/rehearsal` }),
     getPractice: build.query<PracticeBoard, void>({ query: () => 'practice', providesTags: ['Practice'], keepUnusedDataFor: 0 }),
     startPractice: build.mutation<BattleStep, PracticeId>({
       query: (id) => ({ url: `practice/${id}/start`, method: 'POST' }),
@@ -396,7 +397,7 @@ export const {
   useGetPlayerQuery, useSaveLoadoutMutation, useGetStarterQuery, useChooseStarterMutation,
   useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery,
   useGetRosterQuery, useGetCreatureQuery, useGetTeamQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
-  useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
+  useGetRehearsalQuery, useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
   useGetGuideQuery, useLookAtLandmarkMutation, useGetCoveQuery, useSearchSpotMutation, useSwapTreatsMutation,
   useGetActiveBattleQuery, useStartBattleMutation, useBattleActionMutation, useForfeitBattleMutation,
   useGetAdventureQuery, useStartExpeditionMutation, useMoveExpeditionMutation, useChooseOptionMutation, useLeaveExpeditionMutation,

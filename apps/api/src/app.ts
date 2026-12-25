@@ -119,6 +119,7 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/roster', async (request, response) => void response.json(await roster.listRoster(db, playerIdOf(request), parse(rosterQuerySchema, request.query))));
   routes.get('/roster/team', async (request, response) => void response.json(await roster.readTeam(db, playerIdOf(request), parse(teamQuerySchema, request.query).ids)));
   routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));
+  routes.get('/roster/:id/rehearsal', async (request, response) => void response.json(await practice.rehearseUltimate(db, playerIdOf(request), id(request.params))));
   routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));
   routes.post('/roster/:id/star', async (request, response) => void response.json(await roster.starUp(db, playerIdOf(request), id(request.params))));
   routes.post('/roster/:id/skill', async (request, response) => void response.json(await roster.upgradeSkill(db, playerIdOf(request), id(request.params), parse(upgradeSkillSchema, request.body).skillId)));

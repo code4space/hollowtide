@@ -232,6 +232,9 @@ export interface PracticeBoard { lessons: PracticeView[] }
 // Balances holds what a first time pays
 export interface PracticeResult { board: PracticeBoard; balances: Partial<Balances> }
 
+// One move played before an audience, for its owner to look at
+export interface Rehearsal { battle: BattleView; after: BattleView; events: BattleEvent[] }
+
 export interface VisitorView { id: string; species: SpeciesView; fate: 'joined' | 'left' | 'escaped' | 'here'; refusals: number; cameAt: string }
 export interface VisitorsPage { visitors: VisitorView[]; tally: { tier: Tier; met: number; joined: number }[]; total: number; page: number; pageCount: number }
 

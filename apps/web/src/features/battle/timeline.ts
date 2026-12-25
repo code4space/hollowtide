@@ -1,8 +1,9 @@
 import type { BattleEvent, BattleView } from '@hollowtide/contracts'
 import { describe } from './beats'
 import type { Action, Frame } from './frame'
-import { actionOf, moveBeats } from './move'
+import { actionOf, moveBeats, type Beat } from './move'
 import { applyEvent } from './state'
+import { ultimateHit, underLights } from './ultimateBeats'
 
 export type { Frame, PopupTone } from './frame'
 export { applyEvent, CONDITION_NAMES, unitName } from './state'
@@ -22,7 +23,26 @@ function cascades(event: BattleEvent, later: BattleEvent[]) {
 const LAST_BLOW = 300
 const fells = (event: BattleEvent, later: BattleEvent[]) => {
   const next = later.find(({ t }) => !BOOKKEEPING.includes(t))
-  return event.t === 'damage' && next?.t === 'faint' && next.unit === event.unit
+  return (event.t === 'damage' || event.t === 'tick') && next?.t === 'faint' && next.unit === event.unit
+}
+
+// Unless it decides the fight
+const FINALE = { stop: 180, duration: 1100, zoom: 1.5, dark: 0.45 }
+function decides(event: BattleEvent, later: BattleEvent[], battle: BattleView) {
+  if (!fells(event, later) || !('unit' in event)) return false
+  const side = battle.units.find(({ id }) => id === event.unit)?.side
+  return battle.units.every((unit) => unit.side !== side || unit.id === event.unit || unit.hp <= 0)
+}
+const asFinale = (beat: Beat, unit: string): Beat => ({
+  ...beat, finale: true, stop: FINALE.stop, shake: 'big', cinema: FINALE.dark, camera: { on: [unit], zoom: FINALE.zoom, ms: 220 }, duration: FINALE.duration,
+})
+
+// How many blows one body took from the same move
+interface Tally { hits: number; total: number }
+const isBlow = (event: BattleEvent) => event.t === 'damage' && event.source === 'hit'
+function moreBlows(later: BattleEvent[]) {
+  const end = later.findIndex(({ t }) => ['move', 'turn', 'round', 'end', 'boss'].includes(t))
+  return (end < 0 ? later : later.slice(0, end)).some((event) => isBlow(event) || event.t === 'miss')
 }
 
 // Events never tell the new order
@@ -36,11 +56,15 @@ function orderOf(later: BattleEvent[], shown: BattleView, final: BattleView | un
 export function buildFrames(start: BattleView, events: BattleEvent[], final?: BattleView): Frame[] {
   let battle = start
   let action: Action | undefined
+  let blows = 0
+  let tallies = new Map<string, Tally>()
   const frames = events.flatMap((event, index): Frame[] => {
     const later = events.slice(index + 1)
     if (event.t === 'move') {
       const started = actionOf(battle, event, later)
       action = { ...started, phase: 'impact' }
+      blows = 0
+      tallies = new Map()
       const beats = moveBeats(battle, event, started)
       battle = applyEvent(battle, event)
       return beats.map((beat) => ({ ...beat, battle }))
@@ -49,9 +73,18 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
     const beat = describe(event, battle, action)
     battle = applyEvent(battle, event, action?.unit ?? null)
     if (event.t === 'round') battle = { ...battle, order: orderOf(later, battle, final) }
+    if (isBlow(event) && event.t === 'damage') {
+      const { hits, total } = tallies.get(event.unit) ?? { hits: 0, total: 0 }
+      tallies.set(event.unit, { hits: hits + 1, total: total + event.amount })
+      if (hits > 0) beat.tally = { unit: event.unit, hits: hits + 1, total: total + event.amount }
+    }
+    if (decides(event, later, battle) && 'unit' in event) return [{ ...asFinale(beat, event.unit), action, battle }]
+    if (action?.style === 'ultimate' && (isBlow(event) || event.t === 'miss')) {
+      return ultimateHit(beat, event, action, ++blows, moreBlows(later)).map((item) => ({ ...item, action, battle }))
+    }
     const limit = cascades(event, later) ? CASCADE : fells(event, later) ? LAST_BLOW : Infinity
     const duration = Math.min(beat.duration, limit)
-    return [{ ...beat, action, duration, battle }]
+    return [{ ...(action?.style === 'ultimate' ? underLights(beat, action) : beat), action, duration, battle }]
   })
   // hand control back at once
   const last = frames.at(-1)

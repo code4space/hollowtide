@@ -1,11 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { useAppSelector } from '../../../app/store'
+import { borrow, type Sheets } from '../../../life/sheets'
 import { prefersReducedMotion } from '../../../lib/motion'
-import type { Frame } from '../frame'
-import type { Point } from './elements'
+import type { Frame, ShowCue } from '../frame'
+import type { Places } from '../stage/layout'
+import { LOOKS, type Point } from './elements'
 import { drawParticle } from './glyphs'
 import { createPool, step } from './particles'
 import { emit } from './recipes'
+import { bodyOn, castOf } from './show/cast'
+import { Kit, type Signals } from './show/kit'
+import { loadProps } from './show/props'
+import { sceneOf } from './show/scenes'
 
 interface Props {
   frame?: Frame
@@ -13,54 +19,116 @@ interface Props {
   height: number
   // CSS pixels per effect pixel
   scale: number
+  wide: boolean
+  places: Places
   // Body centre in CSS pixels
   centre: (id: string) => Point | undefined
+  signals: Signals
 }
 
-// One small canvas, idle when empty
-export function FxLayer({ frame, width, height, scale, centre }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const engine = useRef({ pool: createPool(), request: 0, last: 0, hold: 0 })
-  const pace = useAppSelector((state) => (state.settings.battleSpeed === '2x' ? 2 : 1))
-  const locate = useRef(centre)
+// Time nearly stands still at the last blow
+const SLOW = 0.32
+const LONGEST_STEP = 0.05
+
+function useSheetsOf(frame: Frame | undefined) {
+  const shelf = useRef(new Map<string, { sheets: Sheets; giveBack: () => void }>())
+  const wanted = [...new Set(frame?.battle.units.map(({ sprite }) => sprite) ?? [])].sort().join()
   useEffect(() => {
-    locate.current = centre
+    const own = shelf.current
+    for (const sprite of wanted.split(',').filter(Boolean)) if (!own.has(sprite)) own.set(sprite, borrow(sprite))
+  }, [wanted])
+  useEffect(() => {
+    const own = shelf.current
+    void loadProps()
+    return () => {
+      own.forEach(({ giveBack }) => giveBack())
+      own.clear()
+    }
+  }, [])
+  return (sprite: string) => shelf.current.get(sprite)?.sheets
+}
+
+// Two small canvases, before and behind the creatures, idle when empty
+export function FxLayer({ frame, width, height, scale, wide, places, centre, signals }: Props) {
+  const front = useRef<HTMLCanvasElement>(null)
+  const back = useRef<HTMLCanvasElement>(null)
+  const engine = useRef({ pool: createPool(), show: null as Kit | null, request: 0, last: 0, hold: 0, slow: 0 })
+  const pace = useAppSelector((state) => (state.settings.battleSpeed === '2x' ? 2 : 1))
+  const sheetOf = useSheetsOf(frame)
+  const world = useRef({ centre, signals, places, wide, sheetOf })
+  useEffect(() => {
+    world.current = { centre, signals, places, wide, sheetOf }
   })
 
   useEffect(() => {
     const state = engine.current
-    if (!frame?.effects?.length || typeof CanvasRenderingContext2D === 'undefined' || prefersReducedMotion()) return
-    const context = canvas.current?.getContext('2d')
-    if (!context) return
+    const [ahead, behind] = [front.current, back.current].map((canvas) => (typeof CanvasRenderingContext2D === 'undefined' ? null : canvas?.getContext('2d')))
+    if (!ahead || !behind || prefersReducedMotion()) return
 
     const at = (id: string) => {
-      const point = locate.current(id)
+      const point = world.current.centre(id)
       return point && { x: point.x / scale, y: point.y / scale }
     }
-    for (const effect of frame.effects) emit(state.pool, effect, at)
-    state.hold = performance.now() + (frame.stop ?? 0) / pace
-    if (state.request) return
+    const play = ({ id, element, caster, target, phase, at: struck, count = 1 }: ShowCue, battle: Frame['battle']) => {
+      const staged = sceneOf(id)
+      if (phase === 'rise' || !state.show) {
+        const cast = castOf(battle, caster, target, { ...world.current, scale, width, height })
+        if (!cast) return
+        state.show = new Kit(cast, LOOKS[element ?? 'lumen'].colors, state.pool, { shake: (power) => world.current.signals.shake(power), flash: (color, strength) => world.current.signals.flash(color, strength) })
+      }
+      const { show } = state
+      const unit = battle.units.find((one) => one.id === struck)
+      const body = unit && world.current.places[unit.id] ? bodyOn(unit, world.current.places, scale) : show.target
+      show.begin((kit) => {
+        if (phase === 'rise') staged.onRise?.(kit)
+        if (phase === 'strike') staged.onStrike?.(kit)
+        if (phase === 'shot') staged.onShot?.(kit, body, count)
+        if (phase === 'hit') staged.onHit?.(kit, body, count)
+      })
+    }
+
+    if (frame?.action?.style !== 'ultimate') state.show?.end()
+    if (frame?.show) play(frame.show, frame.battle)
+    for (const effect of frame?.effects ?? []) emit(state.pool, effect, at)
+    state.hold = performance.now() + (frame?.stop ?? 0) / pace
+    state.slow = frame?.finale ? performance.now() + frame.duration / pace : 0
+    if (state.request || (!state.show && !frame?.effects?.length)) return
 
     const draw = (now: number) => {
       // everything hangs at the moment of contact
-      const seconds = now < state.hold ? 0 : Math.min(0.05, Math.max(0, now - state.last) / 1000) * pace
+      const flow = now < state.hold ? 0 : now < state.slow ? SLOW : 1
+      const seconds = Math.min(LONGEST_STEP, Math.max(0, now - state.last) / 1000) * pace * flow
       state.last = now
+      state.show?.step(seconds)
       const live = step(state.pool, seconds)
-      context.clearRect(0, 0, context.canvas.width, context.canvas.height)
+      if (state.show?.over) state.show = null
+      for (const context of [ahead, behind]) {
+        context.globalAlpha = 1
+        context.clearRect(0, 0, context.canvas.width, context.canvas.height)
+      }
+      state.show?.draw(behind, 'floor')
+      state.show?.draw(behind, 'back')
+      state.show?.draw(ahead, 'front')
       for (let i = 0; i < state.pool.length; i++) {
         const particle = state.pool[i]!
-        if (particle.alive && particle.age >= 0) drawParticle(context, particle)
+        if (particle.alive && particle.age >= 0) drawParticle(ahead, particle)
       }
-      state.request = live ? requestAnimationFrame(draw) : 0
+      state.request = live || state.show ? requestAnimationFrame(draw) : 0
     }
     state.last = performance.now()
     state.request = requestAnimationFrame(draw)
-  }, [frame, scale, pace])
+  }, [frame, scale, pace, width, height])
 
   useEffect(() => {
     const state = engine.current
     return () => cancelAnimationFrame(state.request)
   }, [])
 
-  return <canvas ref={canvas} className="fx" width={Math.ceil(width / scale)} height={Math.ceil(height / scale)} aria-hidden />
+  const size = { width: Math.ceil(width / scale), height: Math.ceil(height / scale) }
+  return (
+    <>
+      <canvas ref={back} className="fx" data-layer="back" {...size} aria-hidden />
+      <canvas ref={front} className="fx" data-layer="front" {...size} aria-hidden />
+    </>
+  )
 }

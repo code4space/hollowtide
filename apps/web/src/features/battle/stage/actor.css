@@ -49,25 +49,10 @@
 .actor[data-broken='true'] .actor-body { transform: rotate(calc(var(--push) * 6deg)) translateY(calc(2 * var(--s))); transition: transform 200ms steps(3); }
 .actor[data-broken='true'] .creature-sprite { filter: saturate(0.35) brightness(0.85); }
 .actor[data-fogged='true'] .actor-body { opacity: 0.55; }
-/* Knocked up, rolls onto its side, fades */
-.actor[data-fainted='true'] .actor-body {
-  --fallen: translateX(calc(var(--push) * -0.5 * var(--tall))) rotate(calc(var(--push) * 86deg));
-  transform-origin: calc(var(--middle) + var(--push) * var(--half)) var(--ground);
-  opacity: 0;
-  transform: var(--fallen);
-  animation: topple calc(640ms * var(--tempo)) steps(1);
-}
+/* What is left stays on the ground, see defeat/ */
+.actor[data-fainted='true'] .fallen { opacity: 0.8; transition: opacity 600ms steps(4) 900ms; }
+.actor[data-fainted='true'] .actor-body > .creature-img { opacity: 0; }
 .actor[data-fainted='true'] .ground-shadow { opacity: 0; transition-delay: 300ms; }
-@keyframes topple {
-  0% { opacity: 1; transform: translateY(calc(-4 * var(--s))) rotate(calc(var(--push) * 6deg)); }
-  12% { opacity: 1; transform: translate(calc(var(--push) * -0.12 * var(--tall)), calc(-8 * var(--s))) rotate(calc(var(--push) * 24deg)); }
-  26% { opacity: 1; transform: translate(calc(var(--push) * -0.34 * var(--tall)), calc(-5 * var(--s))) rotate(calc(var(--push) * 58deg)); }
-  40% { opacity: 1; transform: var(--fallen); }
-  50% { opacity: 1; transform: translateY(calc(-4 * var(--s))) var(--fallen); }
-  60% { opacity: 1; transform: var(--fallen); }
-  80% { opacity: 0.6; transform: var(--fallen); }
-  92% { opacity: 0.25; transform: var(--fallen); }
-}
 .actor[data-shifting='true'] .actor-body { animation: shift calc(1s * var(--tempo)) var(--ease-out); }
 @keyframes shift {
   20% { transform: scale(0.94, 0.86); }

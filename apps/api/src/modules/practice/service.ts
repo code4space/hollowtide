@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
-import type { BattleStep, PracticeBoard, PracticeId, PracticeResult } from '@hollowtide/contracts';
+import type { BattleStep, PracticeBoard, PracticeId, PracticeResult, Rehearsal } from '@hollowtide/contracts';
 import { openAt } from '../../content/journey.js';
 import { getLesson, LESSONS } from '../../content/practice.js';
-import { speciesNamed } from '../../content/species.js';
+import { getSpecies, speciesNamed } from '../../content/species.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { players } from '../../db/schema.js';
 import { unitSetup } from '../../engine/setup.js';
@@ -12,7 +12,9 @@ import { openBattle } from '../battle/service.js';
 import type { Random } from '../gacha/odds.js';
 import { advance, requireFeature } from '../guide/progress.js';
 import { loadSnapshot } from '../journal/snapshot.js';
+import { ownedCreature } from '../roster/service.js';
 import { finishLesson } from './progress.js';
+import { rehearse } from './rehearsal.js';
 
 export async function practiceBoard(db: Db | Tx, playerId: string): Promise<PracticeBoard> {
   const { facts, journeyStep } = await loadSnapshot(db, playerId);
@@ -21,6 +23,11 @@ export async function practiceBoard(db: Db | Tx, playerId: string): Promise<Prac
   return {
     lessons: LESSONS.map(({ id, title, text, feature, reward, fight }) => ({ id, title, text, feature, reward, battle: Boolean(fight), open: open.includes(feature), done: player!.practised.includes(id) })),
   };
+}
+
+export async function rehearseUltimate(db: Db, playerId: string, creatureId: string): Promise<Rehearsal> {
+  const { speciesId } = await ownedCreature(db, playerId, creatureId);
+  return rehearse(getSpecies(speciesId));
 }
 
 const fighter = (level: number) => (name: string) => {

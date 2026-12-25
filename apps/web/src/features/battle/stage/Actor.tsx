@@ -4,6 +4,9 @@ import { Familiar } from '../../../life/Familiar'
 import { whoFights } from '../../../life/who'
 import { CreatureImage } from '../../../ui/CreatureImage'
 import type { Condition } from './condition'
+import { Fallen } from './defeat/Fallen'
+import { defeatOf, fallTime } from './defeat/styles'
+import { useFall } from './defeat/useFall'
 import type { Placement } from './layout'
 import type { Staging } from './staging'
 
@@ -13,6 +16,7 @@ interface Props {
   staging: Staging
   index: number
   active: boolean
+  lit: boolean
   missing: boolean
   cracked: boolean
   condition: Condition
@@ -36,8 +40,12 @@ function useRecoil(hurtKey: string | undefined) {
   return body
 }
 
-export function Actor({ unit, place, staging, index, active, missing, cracked, condition: { scene, hold, react } }: Props) {
+export function Actor({ unit, place, staging, index, active, lit, missing, cracked, condition: { scene, hold, react, fallen } }: Props) {
   const recoil = useRecoil(staging.hurtKey)
+  // Falls after the blow has landed
+  const down = unit.hp <= 0 && !staging.hurtKey
+  const { lying, seconds } = useFall(down)
+  const fallsBy = defeatOf(unit.sprite)
   const { x, feet, size, scale, body } = place
   const view = unit.side === 0 ? 'back' : 'front'
   const moving = staging.dx !== 0 || staging.dy !== 0
@@ -61,8 +69,9 @@ export function Actor({ unit, place, staging, index, active, missing, cracked, c
       className="actor"
       style={style}
       data-side={unit.side}
-      // falls after the blow lands
-      data-fainted={unit.hp <= 0 && !staging.hurtKey}
+      data-act={staging.act}
+      data-lit={lit || undefined}
+      data-fainted={down}
       data-broken={unit.broken}
       data-fogged={unit.effects.hidden}
       data-taunting={unit.effects.taunting}
@@ -73,8 +82,10 @@ export function Actor({ unit, place, staging, index, active, missing, cracked, c
       <span className="ground-shadow" data-size={width > 74 ? 'large' : width > 54 ? 'middle' : 'small'} />
       {(active || unit.effects.taunting) && unit.hp > 0 && <span className="ground-ring" />}
       <div className="actor-body">
-        <div ref={recoil} className="actor-hit">
-          {missing ? (
+        <div className="actor-act"><div ref={recoil} className="actor-hit">
+          {lying && !missing ? (
+            <Fallen form={unit.sprite} dress={unit.look ?? {}} back={view === 'back'} style={fallsBy} seconds={lying === 'up' ? seconds : fallTime(fallsBy, unit.boss)} way={lying} />
+          ) : missing ? (
             <CreatureImage sprite={unit.sprite} name={unit.name} element={unit.elements[0]!} alt="" />
           ) : (
             <Familiar
@@ -84,10 +95,10 @@ export function Actor({ unit, place, staging, index, active, missing, cracked, c
               view={view}
               hold={hold}
               scene={scene}
-              react={react && { kind: react, key: unit.id }}
+              react={react && { kind: react, key: `${unit.id}-${fallen ?? ''}` }}
             />
           )}
-        </div>
+        </div></div>
         {unit.barrier > 0 && <span className="shell" style={{ width: body.w + 10 * scale, height: body.h + 6 * scale }} />}
         {cracked && <span className="crack" />}
       </div>
