@@ -156,12 +156,12 @@
 .cove-story {
   position: absolute;
   z-index: 3;
-  top: calc(var(--space-2) + env(safe-area-inset-top));
   right: 0;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
   left: 0;
   display: flex;
   justify-content: center;
-  padding-inline: 150px;
+  padding-inline: 190px;
   pointer-events: none;
 }
 .cove-story > .pixel {
@@ -176,7 +176,7 @@
 .cove-story h2 { margin: 0; font-size: var(--pixel-md); }
 .cove-story p { margin: 0; font-weight: 600; text-wrap: pretty; }
 .cove-story .btn { flex: none; }
-@keyframes cove-tell { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes cove-tell { from { opacity: 0; transform: translateY(12px); } }
 
 .cove-places {
   position: absolute;
@@ -242,11 +242,12 @@
 
 @media (max-width: 1000px) and (min-height: 461px) {
   .cove-stranger.cove-stranger { top: calc(72px + env(safe-area-inset-top)); bottom: auto; }
-  .cove-story { top: calc(120px + env(safe-area-inset-top)); padding-inline: var(--space-3); }
+  /* Above the button in the corner */
+  .cove-story { bottom: calc(76px + env(safe-area-inset-bottom)); padding-inline: var(--space-3); }
 }
 @media (max-width: 640px) {
   /* The sky has room, the beach has the three */
-  .cove-stranger.cove-stranger { top: calc(60px + env(safe-area-inset-top)); right: 0; bottom: auto; left: 0; width: auto; max-height: 50vh; padding: var(--space-3); }
+  .cove-stranger.cove-stranger { top: calc(66px + var(--guide-room, 0px) + env(safe-area-inset-top)); right: 0; bottom: auto; left: 0; width: auto; max-height: 50vh; padding: var(--space-3); }
   .cove-story > .pixel { flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
   .cove-story > .pixel > div { flex: 1 1 100%; }
 }

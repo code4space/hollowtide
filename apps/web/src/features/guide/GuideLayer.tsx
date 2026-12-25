@@ -16,7 +16,9 @@ import { wordsOf } from './words'
 const SCENES = ['/battle', '/duel/battle', '/starter']
 const HARBOUR = '/'
 // Maps fill the page and have sea to spare
-const MAPS = ['/adventure']
+const MAPS = ['/adventure', '/cove']
+// The Cove has stories and cards of its own
+const STORIES = ['/cove']
 
 // These show the task themselves
 const showsTask = (pathname: string, search: string) => pathname === HARBOUR || (pathname === '/journal' && new URLSearchParams(search).get('tab') === 'lessons')
@@ -62,7 +64,7 @@ export function GuideLayer({ player }: { player: PlayerView }) {
           key={`${step.id} ${step.to === pathname}`}
           step={step}
           here={step.to === pathname}
-          aside={shown !== null}
+          aside={shown !== null || (hushed && STORIES.includes(pathname))}
           floats={MAPS.includes(pathname)}
           memory={memory}
           remember={remember}
