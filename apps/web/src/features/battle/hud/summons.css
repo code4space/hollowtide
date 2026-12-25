@@ -48,3 +48,10 @@
   .helpers[data-side='0'] { top: 90px; }
   .hud:has(> .helpers[data-side='0']) .boss-corner { top: 160px; }
 }
+/* Three a side only fit with the number on the icon */
+@media (max-width: 599px) {
+  .helpers:has(> :nth-child(3)) { gap: 2px; }
+  .helpers:has(> :nth-child(3)) .helper { padding: 0 6px 0 2px; }
+  .helpers:has(> :nth-child(3)) .helper::before { inset-inline: -1px; }
+  .helpers:has(> :nth-child(3)) .helper b { position: absolute; right: 1px; bottom: -3px; text-shadow: 1px 0 #0f0c22, -1px 0 #0f0c22, 0 1px #0f0c22, 0 -1px #0f0c22; }
+}
