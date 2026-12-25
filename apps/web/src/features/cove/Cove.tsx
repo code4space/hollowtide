@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import type { CoveView, PlayerView, SpeciesView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
 import { useVoices } from '../../audio/useVoices'
@@ -70,13 +70,19 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
     landmarks: ashore ? LANDMARK_NAMES.map(([id, name]) => ({ id, name, seen: seen.includes(id) })) : [],
   }), [cove, searching, tide, player.storyFinished, player.needsStarter, hour, ashore, seen])
 
+  // Whoever arrives late still joins an open list
+  const listAgain = useCallback(() => setPlaces((open) => open && (stage?.listed() ?? [])), [stage])
+
   useEffect(() => stage?.set(state), [stage, state])
   useEffect(() => stage?.frame(width, height, window.devicePixelRatio), [stage, width, height, state])
-  useEffect(() => void stage?.invite(cove.crew), [stage, cove.crew])
+  useEffect(() => void stage?.invite(cove.crew).then(listAgain), [stage, cove.crew, listAgain])
   useEffect(() => {
     if (!stage || ashore || !player.needsStarter || !strangers.length) return
-    void stage.strand(strangers).then(() => tellNext({ text: COMPANY, stays: true }))
-  }, [stage, ashore, player.needsStarter, strangers, tellNext])
+    void stage.strand(strangers).then(() => {
+      listAgain()
+      tellNext({ text: COMPANY, stays: true })
+    })
+  }, [stage, ashore, player.needsStarter, strangers, tellNext, listAgain])
   useEffect(() => {
     const { at } = coveWishes()
     if (at) stage?.put(at)

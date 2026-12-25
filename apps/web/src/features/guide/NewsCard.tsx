@@ -21,7 +21,7 @@ export function NewsCard({ news, onSeen, onGoodbye }: Props) {
 // Beside the game, never in its way
 function Card({ label, onDone, children }: { label: string; onDone: () => void; children: ReactNode }) {
   useBack(onDone)
-  useEffect(() => audio.play('notify'), [])
+  useEffect(() => { audio.play('notify') }, [])
   return (
     <section className="pixel news-card" aria-label={label} data-testid="news-card">
       {children}

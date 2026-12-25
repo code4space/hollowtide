@@ -227,3 +227,16 @@ it('leads through the first morning, from the boat to a friend', async () => {
   expect(calls.find(({ key }) => key === 'POST starter')!.body).toEqual({ speciesId: 2 })
   expect(stage.part).toHaveBeenCalledWith('stranger:2')
 })
+
+it('lists a Familiar that arrives while the list is open', async () => {
+  let arrive = () => {}
+  const everybody = stage.listed
+  stage.listed = () => everybody().filter(({ kind }) => kind !== 'familiar')
+  stage.invite.mockImplementation(() => new Promise<void>((done) => { arrive = done }))
+  open()
+  fireEvent.click(await screen.findByTestId('cove-places'))
+  expect(screen.queryByTestId('cove-go-familiar:c1')).toBeNull()
+  stage.listed = everybody
+  await act(async () => arrive())
+  expect(screen.getByTestId('cove-go-familiar:c1')).toBeTruthy()
+})
