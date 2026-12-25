@@ -12,11 +12,14 @@ export type Colors = readonly [string, string, string]
 // Runs from 0 to 1 while it lasts
 export type Path = (share: number, seconds: number) => Look
 
+// Stays as it is at 1 until the curtain, or only until the next phase takes over
+export type Stays = boolean | 'phase'
+
 interface Item {
   from: number
   lasts: number
-  // Stays as it is at 1 until the curtain
-  stays: boolean
+  stays: Stays
+  phase: number
   layer: Layer
   draw: (brush: Brush, share: number, seconds: number) => void
 }
@@ -45,7 +48,7 @@ export const luck = (seed: number) => {
   return value - Math.floor(value)
 }
 
-export interface EchoLook { frame?: number; of?: Body; view?: 'front' | 'back'; layer?: Layer; stays?: boolean; tint?: string }
+export interface EchoLook { frame?: number; of?: Body; view?: 'front' | 'back'; layer?: Layer; stays?: Stays; tint?: string }
 
 const FADES = 0.28
 
@@ -55,6 +58,7 @@ export class Kit {
   private cues: Cue[] = []
   private clock = 0
   private phase = 0
+  private phases = 0
   private ending = Infinity
 
   constructor(readonly cast: Cast, readonly colors: Colors, private readonly pool: Particle[], private readonly signals: Signals) {}
@@ -70,6 +74,7 @@ export class Kit {
   get height() { return this.cast.height }
 
   begin(phase: (kit: Kit) => void) {
+    this.phases++
     this.phase = this.clock
     phase(this)
   }
@@ -85,10 +90,10 @@ export class Kit {
   at(seconds: number, run: () => void) {
     this.cues.push({ at: this.phase + seconds, run })
   }
-  paint(from: number, lasts: number, draw: Item['draw'], layer: Layer = 'front', stays = false) {
-    this.items.push({ from: this.phase + from, lasts: Math.max(0.001, lasts), stays, layer, draw })
+  paint(from: number, lasts: number, draw: Item['draw'], layer: Layer = 'front', stays: Stays = false) {
+    this.items.push({ from: this.phase + from, lasts: Math.max(0.001, lasts), stays, phase: this.phases, layer, draw })
   }
-  thing(name: PropName, from: number, lasts: number, path: Path, layer: Layer = 'front', stays = false) {
+  thing(name: PropName, from: number, lasts: number, path: Path, layer: Layer = 'front', stays: Stays = false) {
     this.paint(from, lasts, (brush, share, seconds) => brush.thing(name, path(share, seconds)), layer, stays)
   }
 
@@ -128,7 +133,8 @@ export class Kit {
     const brush = new Brush(ctx, this.width, this.height, fading)
     for (const item of this.items) {
       const age = this.clock - item.from
-      if (item.layer !== layer || age < 0 || (!item.stays && age > item.lasts)) continue
+      const gone = item.stays === 'phase' ? item.phase !== this.phases : !item.stays && age > item.lasts
+      if (item.layer !== layer || age < 0 || gone) continue
       item.draw(brush, Math.min(1, age / item.lasts), age)
     }
     ctx.globalAlpha = 1

@@ -47,7 +47,7 @@ const brick = prop({ id: 'brick', tall: 13, frames: turning(4, 2), build: (k) =>
 const copper = paint('#d9803a', { gloss: 0.5 })
 const brass = paint('#e8b04a', { gloss: 0.45 })
 const kettle = prop({
-  id: 'kettle', tall: 88, view: [8, -10, 0],
+  id: 'kettle', tall: 76, view: [8, -10, 0],
   build(k) {
     k.soft(0.12, () => {
       k.ball([0, 0.86, 0], [1.02, 0.78, 0.98], copper)

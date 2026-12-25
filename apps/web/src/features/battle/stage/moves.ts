@@ -1,7 +1,7 @@
 import type { SpritePose } from '../../../ui/CreatureSprite'
 
-// Where it stands: at home, a step back, at its target, in the middle of the foes, past them, or at whoever is hit next
-export type Spot = 'home' | 'back' | 'target' | 'foes' | 'beyond' | 'each'
+// Where it stands: at home, a step back, at its target, right on top of it, in the middle of the foes, past them, or at whoever is hit next
+export type Spot = 'home' | 'back' | 'target' | 'over' | 'foes' | 'beyond' | 'each'
 interface Half { spot: Spot; act: string; pose: SpritePose }
 const half = (spot: Spot, act: string, pose: SpritePose): Half => ({ spot, act, pose })
 
@@ -21,5 +21,7 @@ export const MOVES = {
   blink: [half('home', 'tremble', 'windup'), half('each', 'cut', 'strike')],
   burrow: [half('home', 'sink', 'windup'), half('target', 'burstOut', 'strike')],
   giant: [half('home', 'swell', 'windup'), half('target', 'gulp', 'strike')],
+  devour: [half('home', 'swell', 'windup'), half('over', 'gobble', 'strike')],
+  stomp: [half('home', 'crouch', 'windup'), half('home', 'stomp', 'strike')],
 } as const satisfies Record<string, readonly [Half, Half]>
 export type MoveName = keyof typeof MOVES
