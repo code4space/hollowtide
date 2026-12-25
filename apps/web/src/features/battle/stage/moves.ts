@@ -20,6 +20,8 @@ export const MOVES = {
   dive: [half('home', 'skyward', 'windup'), half('each', 'swoop', 'strike')],
   blink: [half('home', 'tremble', 'windup'), half('each', 'cut', 'strike')],
   burrow: [half('home', 'sink', 'windup'), half('target', 'burstOut', 'strike')],
+  howl: [half('home', 'proclaim', 'cast'), half('target', 'arc', 'strike')],
+  hiccup: [half('home', 'swell', 'cast'), half('home', 'hiccup', 'cast')],
   giant: [half('home', 'swell', 'windup'), half('target', 'gulp', 'strike')],
 } as const satisfies Record<string, readonly [Half, Half]>
 export type MoveName = keyof typeof MOVES
