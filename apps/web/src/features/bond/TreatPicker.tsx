@@ -23,7 +23,7 @@ interface Props {
 
 const Sources = () => (
   <p className="bond-treat-sources">
-    Look around the Cove, it hides something new every day. Errands in the <Link to="/journal">journal</Link> pay in treats too.
+    Look around <Link to="/cove">the Cove</Link>, it hides something new every day. Errands in the <Link to="/journal">journal</Link> pay in treats too.
   </p>
 )
 

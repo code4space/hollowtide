@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Balances, GoalView } from '@hollowtide/contracts'
+import type { Balances, CreatureView, GoalView } from '@hollowtide/contracts'
 import { useClaimGoalMutation } from '../../api/endpoints'
 import { audio } from '../../audio/AudioManager'
 import { flyToPurse } from './flight'
@@ -12,6 +12,9 @@ export interface Claims {
   result: Claimed | null
   // Entries stamped since the journal was opened
   fresh: ReadonlySet<string>
+  // Friends who joined, still waiting to be met
+  joined: readonly CreatureView[]
+  greet: () => void
   collect: (goals: GoalView[], from?: Element | null) => Promise<void>
   close: () => void
 }
@@ -20,6 +23,7 @@ export function useClaims(): Claims {
   const [claim, { error }] = useClaimGoalMutation()
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<Claimed | null>(null)
+  const [joined, setJoined] = useState<readonly CreatureView[]>([])
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
 
   async function collect(goals: GoalView[], from?: Element | null) {
@@ -31,10 +35,12 @@ export function useClaims(): Claims {
     for (const goal of goals) {
       const { data } = await claim(goal.id)
       if (!data) break
-      won.push({ goal, balances: data.balances })
+      const { balances, familiar } = data
+      won.push({ goal, balances })
+      if (familiar) setJoined((waiting) => [...waiting, familiar])
       audio.play('claim')
       setFresh((before) => new Set(before).add(goal.id))
-      void flyToPurse(data.balances, start)
+      void flyToPurse(balances, start)
     }
     setBusy(false)
     if (!won.length) return
@@ -46,5 +52,5 @@ export function useClaims(): Claims {
     }))
   }
 
-  return { busy, error, result, fresh, collect, close: () => setResult(null) }
+  return { busy, error, result, fresh, joined, greet: () => setJoined(([, ...rest]) => rest), collect, close: () => setResult(null) }
 }

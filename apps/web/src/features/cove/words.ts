@@ -8,8 +8,6 @@ export const signText = (corner: CornerId, opensWith: string | null) =>
   `${{ shore: 'The sign is blank.', grove: 'The reeds are thicker than your arm, and they are not moving.', cave: 'The water in the cave mouth is deep, and very cold.', jetty: 'Most of the jetty has gone to live elsewhere.' }[corner]}${opensWith ? ` Under it somebody wrote: "${opensWith} first."` : ''}`
 
 export const ACT_NAMES: Record<CareAct, string> = { pet: 'Pet', feed: 'Feed', play: 'Play', talk: 'Talk', rest: 'Rest', gift: 'Gift', practise: 'Practise' }
-// Until the care icons are drawn
-export const ACT_STAND_INS: Record<CareAct, string> = { pet: 'paw', feed: 'heart', play: 'coinflip', talk: 'speech', rest: 'sleep', gift: 'chest', practise: 'target' }
 
 export const STEPS: Record<Surface, readonly [SoundName, number]> = {
   sand: ['step', 0.78], grass: ['step', 0.92], stone: ['step', 1.2], wood: ['step', 1.04], mud: ['step', 0.62], water: ['wave', 2.2],

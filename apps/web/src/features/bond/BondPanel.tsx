@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CareAct, CompanionView, CreatureView, Treat } from '@hollowtide/contracts'
-import { useFinishErrandMutation, useGetCompanionQuery, useWatchSceneMutation } from '../../api/endpoints'
+import { useFinishErrandMutation, useGetCompanionQuery, useGetCoveQuery, useWatchSceneMutation } from '../../api/endpoints'
 import { moodIcon, natureIcon } from '../../lib/art'
 import { CARE_ACTS, NATURE_NAMES } from '../../lib/game'
 import { Icon } from '../../ui/Icon'
@@ -31,6 +31,7 @@ function Together({ companion, onReact }: { companion: CompanionView } & CareEve
   const { creature, nature, moodText, says, tastes, wishes, wishesEndAt, ladder, scenes, errand } = companion
   const { species, bond } = creature
   const wishing = useFeature('bonds')
+  const tide = useGetCoveQuery(undefined, { skip: !useFeature('tides') }).data?.tide
   const care = useCare(creature.id, { onReact })
   const [finish, finishing] = useFinishErrandMutation()
   const [watch, watching] = useWatchSceneMutation()
@@ -72,6 +73,7 @@ function Together({ companion, onReact }: { companion: CompanionView } & CareEve
           done={companion.spent}
           wishes={wishes}
           tastes={tastes}
+          favours={tide?.favours}
         />
         <ErrorAlert error={care.error} />
         <p className="muted">Each of these counts once a day. After that it is just nice.</p>

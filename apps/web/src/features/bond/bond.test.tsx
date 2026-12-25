@@ -165,7 +165,7 @@ describe('treats', () => {
     const { calls } = open(companionAt(32), playing({ ...player, balances: { ...balances, ribbon: 0 } }))
     await click('care-gift')
     expect(await screen.findByTestId('treats-empty')).toBeTruthy()
-    expect(screen.getByText(/Look around the Cove/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'the Cove' })).toBeTruthy()
     expect(sent(calls, CARE)).toHaveLength(0)
   })
 })

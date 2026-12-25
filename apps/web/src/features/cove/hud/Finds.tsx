@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FindView } from '@hollowtide/contracts'
 import { Button } from '../../../ui/Button'
 import { Modal } from '../../../ui/Modal'
-import { FindPicture } from './Art'
+import { FindPicture } from './FindPicture'
 
 export const FindCard = ({ find, onClose }: { find: FindView; onClose: () => void }) => (
   <Modal title={find.name} onClose={onClose} testId="cove-find">

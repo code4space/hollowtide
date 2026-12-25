@@ -4,11 +4,10 @@ import type { Balances, CareAct, CompanionView, CreatureView, Treat } from '@hol
 import { useGetCompanionQuery } from '../../../api/endpoints'
 import { audio } from '../../../audio/AudioManager'
 import { useBack } from '../../../input'
-import { resourceIcon, uiIcon } from '../../../lib/art'
+import { careIcon, resourceIcon, uiIcon } from '../../../lib/art'
 import { FOODS, GIFTS, RESOURCE_NAMES } from '../../../lib/game'
 import { Icon } from '../../../ui/Icon'
-import { ACT_NAMES, ACT_STAND_INS } from '../words'
-import { Art } from './Art'
+import { ACT_NAMES } from '../words'
 
 const ACTS: readonly CareAct[] = ['pet', 'feed', 'play', 'talk', 'rest', 'gift', 'practise']
 const LATER: readonly CareAct[] = ['gift', 'practise']
@@ -64,7 +63,7 @@ export function CareWheel({ creature, balances, bonded, busy, onSkip, onCare, on
               data-guide={`cove-${act}`}
               data-testid={`care-${act}`}
             >
-              <Art src={`/icons/care/${act}.png`} standIn={uiIcon(ACT_STAND_INS[act])} />
+              <Icon src={careIcon(act)} />
               <span>{ACT_NAMES[act]}</span>
               {wish && <i className="cove-wish"><Icon src={uiIcon('heart')} size={24} label="It wishes for this" /></i>}
             </button>
@@ -93,7 +92,7 @@ function Bag({ kind, balances, companion, busy, onPick, onBack }: BagProps) {
         {treats.map((treat, i) => (
           <li key={treat}>
             <button type="button" className="slot" autoFocus={i === 0} disabled={busy} onClick={() => onPick(treat)} data-testid={`bag-${treat}`}>
-              <Art src={resourceIcon(treat)} standIn={uiIcon(kind === 'feed' ? 'heart' : 'chest')} />
+              <Icon src={resourceIcon(treat)} />
               <span>{RESOURCE_NAMES[treat]}</span>
               <span className="num">{balances[treat]}</span>
               {treat === favourite && <Icon src={uiIcon('heart')} label="Its favourite" />}

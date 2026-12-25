@@ -1,13 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { makeSheet, packPalette } from '../../hub/scene/canvas'
 import { loadCove } from '../scene/data'
-import { Icon } from '../../../ui/Icon'
-
-// Shows the stand-in while a picture is not drawn yet
-export function Art({ src, standIn, size = 24 }: { src: string; standIn: string; size?: number }) {
-  const [missing, setMissing] = useState(false)
-  return missing ? <Icon src={standIn} size={size} /> : <img src={src} alt="" width={size} height={size} className="icon" draggable={false} onError={() => setMissing(true)} />
-}
 
 const DAY = 2
 async function drawFind(canvas: HTMLCanvasElement, id: string) {

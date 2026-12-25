@@ -80,3 +80,6 @@
   .victor-title { display: grid; place-content: center; min-height: 2.4em; }
   .level-up { top: calc(-10 * var(--u)); font-size: var(--pixel-xs); }
 }
+
+.growth .growth-bond { justify-content: flex-start; align-items: center; margin-top: 4px; color: #ffd9e6; }
+.growth-bond[data-closer='true'] { color: var(--c-brass); font: 400 var(--pixel-sm) / 1.2 var(--font-pixel); }

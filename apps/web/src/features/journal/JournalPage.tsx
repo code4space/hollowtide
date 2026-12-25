@@ -15,6 +15,7 @@ import { firstReadyPage, goalsOn, pageNamed, PAGES, readyOnes, type PageId } fro
 import { journalArt } from './journalArt'
 import { LessonsPage } from './LessonsPage'
 import { Office } from './Office'
+import { Joined } from '../bond'
 import { Bare, Pencilled } from './parts'
 import { StampsPage } from './StampsPage'
 import { StoryPage } from './StoryPage'
@@ -34,6 +35,7 @@ function Log({ journal, onReset }: { journal: JournalView; onReset: () => void }
   const claims = useClaims()
   const balances = useGetPlayerQuery().data?.balances
   const ready = readyOnes(journal.goals)
+  const [newcomer] = claims.joined
   const goals = goalsOn(journal.goals, page)
   const open = (id: PageId) => setParams({ tab: id }, { replace: true })
 
@@ -82,6 +84,7 @@ function Log({ journal, onReset }: { journal: JournalView; onReset: () => void }
         </div>
         <Gained claimed={claims.result} onClose={claims.close} />
       </footer>
+      {newcomer && <Joined key={newcomer.id} creature={newcomer} onDone={claims.greet} />}
     </div>
   )
 }

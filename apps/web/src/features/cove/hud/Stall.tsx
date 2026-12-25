@@ -2,12 +2,12 @@ import { useState } from 'react'
 import type { Balances, Treat } from '@hollowtide/contracts'
 import { useSwapTreatsMutation } from '../../../api/endpoints'
 import { audio } from '../../../audio/AudioManager'
-import { personOf, resourceIcon, uiIcon } from '../../../lib/art'
-import { FOODS, RESOURCE_NAMES, TREATS } from '../../../lib/game'
+import { personOf, resourceIcon } from '../../../lib/art'
+import { RESOURCE_NAMES, TREATS } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
+import { Icon } from '../../../ui/Icon'
 import { Modal } from '../../../ui/Modal'
 import { ErrorAlert } from '../../../ui/states'
-import { Art } from './Art'
 
 interface ShelfProps { label: string; treats: readonly Treat[]; balances: Balances; picked: Treat | null; empties: boolean; onPick: (treat: Treat) => void }
 
@@ -18,7 +18,7 @@ const Tray = ({ label, treats, balances, picked, empties, onPick }: ShelfProps) 
       {treats.map((treat) => (
         <li key={treat}>
           <button type="button" className="slot" aria-pressed={picked === treat} disabled={empties && !balances[treat]} onClick={() => onPick(treat)}>
-            <Art src={resourceIcon(treat)} standIn={uiIcon(FOODS.some((food) => food === treat) ? 'heart' : 'chest')} />
+            <Icon src={resourceIcon(treat)} />
             <span>{RESOURCE_NAMES[treat]}</span>
             <span className="num">{balances[treat]}</span>
           </button>

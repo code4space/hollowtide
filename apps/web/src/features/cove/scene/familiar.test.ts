@@ -30,7 +30,7 @@ describe('a Familiar on the beach', () => {
   it('only goes where its nature would go, and never into the sea', () => {
     const seen = new Set<string>()
     const one = live('curious', [1010, 400])
-    stroll(one, { x: 1040, y: 404 }, 240, () => {
+    stroll(one, { x: 1130, y: 410 }, 240, () => {
       if (one.errand.kind === 'spot') seen.add(one.errand.spot.id)
       expect(isFree(ground, one.x, one.y)).toBe(true)
     })
