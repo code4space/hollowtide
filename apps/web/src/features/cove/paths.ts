@@ -3,6 +3,8 @@ import { isFree, nearestFree, type Ground } from './ground'
 
 const [CELL_X, CELL_Y] = [12, 7]
 const TOP = 272
+// Finer than any corner it could cut
+const LOOK = 1
 const [COLUMNS, ROWS] = [Math.ceil(COVE.right / CELL_X), Math.ceil((450 - TOP) / CELL_Y)]
 const WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const
 const spotOf = (cell: number): Point => [((cell % COLUMNS) + 0.5) * CELL_X, TOP + (Math.floor(cell / COLUMNS) + 0.5) * CELL_Y]
@@ -10,7 +12,7 @@ const columnOf = (x: number) => Math.min(COLUMNS - 1, Math.max(0, Math.floor(x /
 const rowOf = (y: number) => Math.min(ROWS - 1, Math.max(0, Math.floor((y - TOP) / CELL_Y)))
 
 function clear(ground: Ground, [ax, ay]: Point, [bx, by]: Point) {
-  const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / 3)
+  const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / LOOK)
   for (let i = 1; i < steps; i++) if (!isFree(ground, ax + ((bx - ax) * i) / steps, ay + ((by - ay) * i) / steps)) return false
   return true
 }
@@ -43,6 +45,7 @@ export class Paths {
         const [column, row] = [(cell % COLUMNS) + dx, Math.floor(cell / COLUMNS) + dy]
         const other = row * COLUMNS + column
         if (column < 0 || row < 0 || column >= COLUMNS || row >= ROWS || next[other] !== -1 || !this.free[other]) continue
+        if (dx && dy && !(this.free[other - dx] && this.free[cell + dx])) continue
         next[other] = cell
         reached.push(other)
       }
