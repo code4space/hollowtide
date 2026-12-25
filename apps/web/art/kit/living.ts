@@ -55,11 +55,8 @@ function rangeOf(prim: Prim): [low: number, high: number] {
 
 interface Leg { parts: Set<number>; side: number; hip: number; depth: number; row: number }
 export interface Build {
-  legs: Iterable<Leg>
+  legs: readonly Leg[]
   height: number
-  // Only older sculptures still say these
-  middle?: number
-  fourLegged?: boolean
 }
 
 // Which parts carry it. Taken from the still body

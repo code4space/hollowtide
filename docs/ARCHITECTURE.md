@@ -100,6 +100,14 @@ src/http        errors and middleware
 
 **Art is code.** Sprites, scenes and icons are drawn by scripts in `art/` and written to `public/` with `npm run art`. A creature is a rig of parts with idle, attack, cast, hurt and faint poses, exported as one sheet. A palette change is one edit, and there are no source files to lose.
 
+**One engine moves every creature.** `apps/web/src/life` decides what a Familiar does next from its nature, mood, rank and place, never the same act twice in a row, and blends one pose into the next. The Cove, the harbour, the glade, battles, results and every page draw from it, so a shy one is shy everywhere. The core knows no React and no pictures, the same seed gives the same story, and tests walk through it frame by frame. A creature only moves while somebody can see it. Its [README](../apps/web/src/life/README.md) shows how to use it.
+
+**Life has its own sheet.** `life.png` holds walking, sleeping, eating, joy, sorrow, rest and the signature move, fourteen frames from the front and fourteen from the back. It is a second file, because a sheet is zoomed until every frame fits, and more frames would have shrunk the art of the battle. It is loaded when a creature comes to life, not before.
+
+**An outfit is sculpted, not tinted.** `art/outfits` gives each family one skin and one accessory. Both are parts of the rig, so a hat bends with the head and hides behind an ear. `skin/` and `wear/` hold the finished sheets, and a creature with both draws them on top of each other.
+
+**The guide is data on the server and a layer on the page.** The server says which step a player is on and what is open. `features/guide` shows it over whatever screen is there, points at anything marked with `data-guide`, and keeps quiet while a scene calls `useHush`. A page that asks for something still closed gets a 403, and the browser tests fail when that happens.
+
 **Music is code.** `src/audio` holds thirteen tracks as notes and instruments. A worker renders them on the player's device, so the soundtrack, every effect and every voice together cost 43 KB to download. Music, effects and surroundings have separate volumes.
 
 **A voice is a description.** `src/audio/voices` gives each creature a throat: a wave, a pitch, a contour such as a croak or a chirp, syllables and grit. Eight calls are sung from it through a coarse sample rate, and every family has a second voice for a close friend. They are rendered when a creature appears and kept in a small cache. A test compares the finished sound of all 95 and fails when two are too alike. At most five voices sound at once and only one of them idles, and leaving a scene ends them all.

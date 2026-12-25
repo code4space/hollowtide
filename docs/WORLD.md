@@ -83,7 +83,7 @@ Large driftkin that stand with their Warden. They cannot be befriended.
 
 Ninety driftkin. The first sixty can be met, six to an element: a line of three (A), a line of two (B) and one alone (C). Sixteen later arrivals can be met too. Eleven are hidden forms, a second path that a player has to earn. Three come only with a mission. Ids are the lower case names.
 
-The full page of every creature (story, home, temper, secrets) is in `src/content/lore`, one file per element.
+The full page of every creature (story, home, temper, secrets) is in `apps/api/src/content/lore`, one file per element.
 
 | Name | Elements | Role | Tier | Look |
 |---|---|---|---|---|

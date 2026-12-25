@@ -1,5 +1,4 @@
-import { enliven } from '../kit/living.ts'
-import { apply, invert, multiply, turn, type V2, type V3 } from '../kit/math.ts'
+import type { V2, V3 } from '../kit/math.ts'
 import { viewOf } from '../kit/render.ts'
 import { paint, Rig, smooth, tint, wave, type Creature, type Material, type Pose } from '../kit/rig.ts'
 
@@ -23,30 +22,6 @@ const reach = (home: V3, ...goals: [strength: number, goal: V3][]) =>
 
 const around = (k: Rig, n: number, build: (i: number) => void, from = 0) => count(n).forEach((i) => k.at({ rot: [0, from + (i * 360) / n, 0] }, () => build(i)))
 
-// Undoes the kit nod, which tears looms
-const bowsAlone = (self: Creature): Creature => ({
-  ...self,
-  build(k, p) {
-    self.build(k, p)
-    const probe = new Rig()
-    probe.ball(self.head.at, 1, silk)
-    const before = probe.prims[0]!.matrix
-    probe.prims.push(...k.prims.map((prim) => ({ ...prim })))
-    probe.eyes.push(...k.eyes.map((eye) => ({ ...eye })))
-    probe.marks.push(...k.marks.map((mark) => ({ ...mark })))
-    enliven(probe, self, { ...p, walk: 0 }, { height: 1, legs: new Set(), middle: 0, fourLegged: false })
-    const undo = multiply(before, invert(probe.prims[0]!.matrix))
-    k.prims.forEach((prim, i) => {
-      if (probe.prims[i + 1]!.matrix !== prim.matrix) prim.matrix = multiply(undo, prim.matrix)
-    })
-    k.eyes.forEach((eye, i) => {
-      if (probe.eyes[i]!.at !== eye.at) Object.assign(eye, { at: apply(undo, eye.at), right: turn(undo, eye.right), up: turn(undo, eye.up) })
-    })
-    k.marks.forEach((mark, i) => {
-      if (probe.marks[i]!.normal !== mark.normal) Object.assign(mark, { points: mark.points.map((point) => apply(undo, point)), normal: turn(undo, mark.normal) })
-    })
-  },
-})
 const bowOf = (p: Pose) => p.sleep * 12 + p.eat * 15 + p.sad * 14 - p.joy * 8
 const tilted = (k: Rig, [x, y, z]: V3, rot: V3, build: () => void) => k.at({ pos: [x, y, z], rot }, () => k.at({ pos: [-x, -y, -z] }, build))
 
@@ -969,4 +944,4 @@ const glasshush: Creature = {
   },
 }
 
-export const NEW_C: Creature[] = [threadle, loominous, trumpetal, elephanfare, parasquall, krakenopy, glasshush].map(bowsAlone)
+export const NEW_C: Creature[] = [threadle, loominous, trumpetal, elephanfare, parasquall, krakenopy, glasshush]

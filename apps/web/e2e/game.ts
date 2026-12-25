@@ -112,8 +112,9 @@ export async function attackWell(page: Page) {
   const ability = ready[open.indexOf(true)]
   if (!ability) return attack(page)
   await ability.click()
-  const target = page.locator('[data-testid^="command-target-"]').first()
-  await ((await target.isVisible()) ? target : ability).click()
+  // A mouse fires at once when there is nobody to choose, a finger is asked again
+  const next = page.locator('[data-testid^="command-target-"], .move-card[data-armed="true"]').first()
+  if (await next.isVisible()) await next.click()
 }
 
 // Attacks with 1 and Enter until somebody wins

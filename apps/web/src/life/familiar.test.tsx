@@ -30,7 +30,7 @@ describe('the sheets', () => {
   it('are drawn for the gait the creature walks with', () => {
     const DRAWN = { hop: ['hop', 'drift'], trot: ['step'], heavy: ['step', 'drift'], glide: ['drift'] }
     // The sculpture moves these legs, not the kit
-    const OWN_LEGS = ['threadle', 'loominous']
+    const OWN_LEGS = ['threadle', 'loominous', 'hollowulf']
     for (const creature of CREATURES.filter(({ id }) => !OWN_LEGS.includes(id))) expect(DRAWN[gaitOf(creature.id, habitOf(creature.id).gait)], creature.id).toContain(mannerOf(creature).gait)
   })
 })
