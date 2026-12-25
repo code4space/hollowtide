@@ -21,6 +21,8 @@ export interface Cast {
   // Still standing, from the caster's point of view
   foes: Body[]
   team: Body[]
+  // Own side, out of the fight
+  fallen?: Body[]
   foeMid: Body
   teamMid: Body
   // 1 when the foes stand to the right
@@ -58,10 +60,11 @@ export function castOf({ units }: Pick<BattleView, 'units'>, caster: string, tar
     return (up.length ? up : all).map((unit) => bodyOn(unit, places, scale))
   }
   const [team, foes] = [standing(actor.side), standing(1 - actor.side)]
+  const fallen = units.filter(({ side, hp }) => side === actor.side && hp <= 0).map((unit) => bodyOn(unit, places, scale))
   const me = bodyOn(actor, places, scale)
   const aimed = units.find(({ id }) => id === target)
   return {
-    me, team, foes, target: aimed ? bodyOn(aimed, places, scale) : me, teamMid: middleOf(team), foeMid: middleOf(foes),
+    me, team, foes, fallen, target: aimed ? bodyOn(aimed, places, scale) : me, teamMid: middleOf(team), foeMid: middleOf(foes),
     ahead: actor.side === 0 ? 1 : -1, wide, width: width / scale, height: height / scale, sheetOf,
   }
 }
