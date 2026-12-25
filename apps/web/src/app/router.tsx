@@ -12,6 +12,7 @@ const HubPage = lazy(() => import('../features/hub/HubPage'))
 const GachaPage = lazy(() => import('../features/gacha/GachaPage'))
 const CollectionPage = lazy(() => import('../features/roster/CollectionPage'))
 const CreaturePage = lazy(() => import('../features/roster/CreaturePage'))
+const PracticePage = lazy(() => import('../features/practice/PracticePage'))
 const PreparePage = lazy(() => import('../features/battle/PreparePage'))
 const BattlePage = lazy(() => import('../features/battle/BattlePage'))
 const AdventurePage = lazy(() => import('../features/adventure/AdventurePage'))
@@ -34,6 +35,10 @@ export const routes: RouteObject[] = [
       { path: '/encounter', element: <GachaPage /> },
       { path: '/collection', element: <CollectionPage /> },
       { path: '/collection/:id', element: <CreaturePage /> },
+      { path: '/practice', element: <PracticePage /> },
+      { path: '/practice/evolution', element: <PracticePage lesson="evolution" /> },
+      { path: '/practice/catching', element: <PracticePage lesson="catching" /> },
+      { path: '/practice/:id', element: <PracticePage /> },
       { path: '/prepare', element: <PreparePage /> },
       { path: '/battle', element: <BattlePage /> },
       { path: '/adventure', element: <AdventurePage /> },

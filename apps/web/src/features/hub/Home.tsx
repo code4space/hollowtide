@@ -57,6 +57,12 @@ export function Home({ player, call, callers, locks }: Props) {
           <Icon src={nodeIcon('spring')} />
           The Cove
         </Link>
+        {player.journey.open.includes('harbour') && (
+          <Link className="btn btn-dark btn-small home-practice" data-cover to="/practice" onClick={() => audio.play('click')} data-testid="hub-practice">
+            <Icon src={menuIcon('practice')} />
+            Practice
+          </Link>
+        )}
         <Supplies balances={player.balances} />
       </header>
       <div

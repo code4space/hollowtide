@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import type { GuideView, JourneyStepView, LessonView } from '@hollowtide/contracts'
-import { useGetGuideQuery } from '../../api/endpoints'
+import { useGetGuideQuery, useGetPracticeQuery } from '../../api/endpoints'
 import { audio } from '../../audio/AudioManager'
-import { personOf } from '../../lib/art'
+import { menuIcon, personOf } from '../../lib/art'
 import { ErrorState } from '../../ui/states'
 import { StepProgress } from '../guide/StepProgress'
 import { Pencilled } from './parts'
@@ -42,6 +42,27 @@ const Lesson = ({ id, number, title, text }: Learned) => (
   </article>
 )
 
+// The same things, played instead of read
+function Played() {
+  const { data } = useGetPracticeQuery()
+  if (!data) return null
+  const done = data.lessons.filter((lesson) => lesson.done).length
+  const next = data.lessons.find((lesson) => lesson.open && !lesson.done)
+  return (
+    <aside className="lesson-played" aria-label="Lessons to play" data-testid="lessons-played">
+      <img src={menuIcon('practice')} alt="" width={48} height={48} draggable={false} />
+      <div>
+        <strong>Rather play than read?</strong>
+        <p>{next ? `Next at Slack Water: ${next.title}. ${done} of ${data.lessons.length} learned.` : `${done} of ${data.lessons.length} learned. All of them can be played again.`}</p>
+      </div>
+      <nav aria-label="Lessons to play">
+        <Link className="btn btn-dark btn-small" to="/practice" onClick={() => audio.play('click')} data-testid="lessons-practice">To Slack Water</Link>
+        <Link className="btn btn-white btn-small" to="/practice/elements" onClick={() => audio.play('click')} data-testid="lessons-elements">The wheel of elements</Link>
+      </nav>
+    </aside>
+  )
+}
+
 function Book({ journey: { step }, lessons }: GuideView) {
   const learned = lessons.map((lesson, i) => ({ ...lesson, number: i + 1 })).filter(({ state }) => state === 'done').reverse()
   // The current step fills about two lessons
@@ -51,6 +72,7 @@ function Book({ journey: { step }, lessons }: GuideView) {
     <>
       <section className="log-page" data-side="left" aria-label={step ? 'Now, and lately' : 'Lately'}>
         {step && <Now step={step} text={lessons.find(({ state }) => state === 'now')?.text ?? []} />}
+        <Played />
         {left.map((lesson) => <Lesson key={lesson.id} {...lesson} />)}
       </section>
       <section className="log-page" data-side="right" aria-label="Before that">

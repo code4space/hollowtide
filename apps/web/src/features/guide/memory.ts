@@ -9,6 +9,8 @@ export interface GuideMemory {
   // Places that were entered
   visited: Feature[]
   hints: string[]
+  // Features whose lesson was offered
+  offered: Feature[]
   // Last step the player was told about
   told: string | null
   folded: boolean
@@ -45,6 +47,7 @@ export const firstMemory = ({ open, step }: JourneyView): GuideMemory => ({
   seen: open,
   visited: open,
   hints: HINTS.filter(({ at }) => step === null || at < step.at).map(({ key }) => key),
+  offered: open,
   told: null,
   folded: false,
   goodbye: step === null,

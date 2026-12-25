@@ -1,0 +1,646 @@
+[
+ {
+  "id": "rehearsal-brinepup",
+  "species": {
+   "id": 2101,
+   "name": "Brinepup",
+   "sprite": "brinepup",
+   "elements": [
+    "tide"
+   ],
+   "role": "Tanker",
+   "tier": 2,
+   "base": {
+    "hp": 63,
+    "atk": 48,
+    "def": 65,
+    "spd": 34
+   },
+   "source": "wild",
+   "weakTo": [
+    "frost",
+    "venom"
+   ],
+   "resists": [
+    "ember",
+    "spark"
+   ]
+  },
+  "level": 16,
+  "exp": 0,
+  "levelCap": 30,
+  "expToNext": 344,
+  "star": 1,
+  "maxStar": 5,
+  "starUpCost": 20,
+  "temperament": {
+   "id": "even",
+   "name": "Even",
+   "up": null,
+   "down": null
+  },
+  "stats": {
+   "hp": 318,
+   "atk": 111,
+   "def": 125,
+   "spd": 100
+  },
+  "power": 412,
+  "skills": [
+   {
+    "id": "shieldOath",
+    "name": "Shield Oath",
+    "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder",
+    "cooldown": 2,
+    "target": "ally",
+    "element": "tide",
+    "slot": "knack",
+    "rankBonus": 8,
+    "grows": null,
+    "facts": [
+     {
+      "icon": "stance",
+      "text": "Takes every hit meant for the target until its next turn"
+     },
+     {
+      "icon": "barrier",
+      "text": "Barrier, self"
+     },
+     {
+      "icon": "buff",
+      "text": "Next hit of the target: 25% harder"
+     }
+    ],
+    "signature": false,
+    "rank": 1,
+    "maxRank": 5,
+    "upgradeCost": 40,
+    "unlocksAt": null
+   },
+   {
+    "id": "riptideCoil",
+    "name": "Riptide Coil",
+    "description": "Wash away barriers and one helpful effect, then hit for 140%. Raises a thin barrier",
+    "cooldown": 2,
+    "target": "enemy",
+    "element": "tide",
+    "slot": "element",
+    "rankBonus": 8,
+    "grows": null,
+    "facts": [
+     {
+      "icon": "debuff",
+      "text": "Washes away the barrier and one buff, target"
+     },
+     {
+      "icon": "damage",
+      "text": "140% damage, one foe"
+     },
+     {
+      "icon": "barrier",
+      "text": "Thin barrier, self"
+     }
+    ],
+    "signature": false,
+    "rank": 1,
+    "maxRank": 5,
+    "upgradeCost": 40,
+    "unlocksAt": null
+   },
+   {
+    "id": "shellParry",
+    "name": "Shell Parry",
+    "description": "Raise a strong barrier. For 2 turns, the whole team returns 35% of each hit",
+    "cooldown": 3,
+    "target": "self",
+    "element": "tide",
+    "slot": "signature",
+    "rankBonus": 8,
+    "grows": "Attackers are slowed",
+    "facts": [
+     {
+      "icon": "barrier",
+      "text": "Barrier, self"
+     },
+     {
+      "icon": "buff",
+      "text": "Thorns, whole team, 2 turns: Returns 35% of each hit to the attacker"
+     }
+    ],
+    "signature": true,
+    "rank": 1,
+    "maxRank": 5,
+    "upgradeCost": 40,
+    "unlocksAt": null
+   }
+  ],
+  "ultimate": {
+   "id": "underOath",
+   "name": "Under Oath",
+   "description": "Plant the shield: a 160% hit that chips 2 Guard. The whole team gets a barrier, and foes must target you until your next turn",
+   "target": "enemy",
+   "element": "tide",
+   "facts": [
+    {
+     "icon": "damage",
+     "text": "160% damage, one foe"
+    },
+    {
+     "icon": "guard",
+     "text": "Chips 2 more Guard"
+    },
+    {
+     "icon": "barrier",
+     "text": "Barrier, whole team"
+    },
+    {
+     "icon": "stance",
+     "text": "Foes must target it until its next turn"
+    }
+   ]
+  },
+  "passive": {
+   "name": "Hard Skin",
+   "description": "Takes 25% less damage"
+  },
+  "trait": {
+   "name": "Salt Worn",
+   "description": "The first hit it takes each round deals 30% less"
+  },
+  "evolutions": [
+   {
+    "speciesId": 2102,
+    "species": {
+     "id": 2102,
+     "name": "Brinehelm",
+     "sprite": "brinehelm",
+     "elements": [
+      "tide"
+     ],
+     "role": "Tanker",
+     "tier": 4,
+     "base": {
+      "hp": 86,
+      "atk": 66,
+      "def": 88,
+      "spd": 46
+     },
+     "source": "wild",
+     "weakTo": [
+      "frost",
+      "venom"
+     ],
+     "resists": [
+      "ember",
+      "spark"
+     ]
+    },
+    "whisper": "The shell on its head has become a tight fit. It has started to look at bigger ones.",
+    "needs": [
+     {
+      "kind": "level",
+      "text": "Reach level 16",
+      "known": true,
+      "met": true,
+      "progress": 16,
+      "target": 16,
+      "cost": null
+     },
+     {
+      "kind": "dust",
+      "text": "50 dust",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 50,
+      "cost": "dust"
+     },
+     {
+      "kind": "memory",
+      "text": "Win 8 battles together",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 8,
+      "cost": null
+     }
+    ],
+    "ready": false,
+    "changes": {
+     "stats": {
+      "hp": 355,
+      "atk": 126,
+      "def": 143,
+      "spd": 110
+     },
+     "role": "Tanker",
+     "trait": {
+      "name": "Salt Worn",
+      "description": "The first hit it takes each round deals 30% less"
+     },
+     "passive": {
+      "name": "Hard Skin",
+      "description": "Takes 25% less damage"
+     },
+     "knack": {
+      "name": "Shield Oath",
+      "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder"
+     },
+     "element": {
+      "name": "Riptide Coil",
+      "description": "Wash away barriers and one helpful effect, then hit for 140%. Raises a thin barrier"
+     },
+     "signature": {
+      "name": "Shell Parry",
+      "description": "Raise a strong barrier. For 2 turns, the whole team returns 35% of each hit"
+     },
+     "ultimate": {
+      "name": "Under Oath",
+      "description": "Plant the shield: a 160% hit that chips 2 Guard. The whole team gets a barrier, and foes must target you until your next turn"
+     }
+    }
+   }
+  ],
+  "wins": 0,
+  "bond": {
+   "affinity": 60,
+   "rank": 2,
+   "rankName": "Friendly",
+   "from": 60,
+   "next": 130,
+   "nature": "protective",
+   "mood": "content",
+   "look": {
+    "accessory": false,
+    "voice": false,
+    "skin": false
+   }
+  }
+ },
+ {
+  "id": "rehearsal-brinehelm",
+  "species": {
+   "id": 2102,
+   "name": "Brinehelm",
+   "sprite": "brinehelm",
+   "elements": [
+    "tide"
+   ],
+   "role": "Tanker",
+   "tier": 4,
+   "base": {
+    "hp": 86,
+    "atk": 66,
+    "def": 88,
+    "spd": 46
+   },
+   "source": "wild",
+   "weakTo": [
+    "frost",
+    "venom"
+   ],
+   "resists": [
+    "ember",
+    "spark"
+   ]
+  },
+  "level": 34,
+  "exp": 0,
+  "levelCap": 60,
+  "expToNext": 1064,
+  "star": 2,
+  "maxStar": 5,
+  "starUpCost": 50,
+  "temperament": {
+   "id": "even",
+   "name": "Even",
+   "up": null,
+   "down": null
+  },
+  "stats": {
+   "hp": 519,
+   "atk": 191,
+   "def": 216,
+   "spd": 168
+  },
+  "power": 698,
+  "skills": [
+   {
+    "id": "shieldOath",
+    "name": "Shield Oath",
+    "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder",
+    "cooldown": 2,
+    "target": "ally",
+    "element": "tide",
+    "slot": "knack",
+    "rankBonus": 8,
+    "grows": null,
+    "facts": [
+     {
+      "icon": "stance",
+      "text": "Takes every hit meant for the target until its next turn"
+     },
+     {
+      "icon": "barrier",
+      "text": "Barrier, self"
+     },
+     {
+      "icon": "buff",
+      "text": "Next hit of the target: 25% harder"
+     }
+    ],
+    "signature": false,
+    "rank": 1,
+    "maxRank": 5,
+    "upgradeCost": 40,
+    "unlocksAt": null
+   },
+   {
+    "id": "riptideCoil",
+    "name": "Riptide Coil",
+    "description": "Wash away barriers and one helpful effect, then hit for 140%. Raises a thin barrier",
+    "cooldown": 2,
+    "target": "enemy",
+    "element": "tide",
+    "slot": "element",
+    "rankBonus": 8,
+    "grows": null,
+    "facts": [
+     {
+      "icon": "debuff",
+      "text": "Washes away the barrier and one buff, target"
+     },
+     {
+      "icon": "damage",
+      "text": "140% damage, one foe"
+     },
+     {
+      "icon": "barrier",
+      "text": "Thin barrier, self"
+     }
+    ],
+    "signature": false,
+    "rank": 1,
+    "maxRank": 5,
+    "upgradeCost": 40,
+    "unlocksAt": null
+   },
+   {
+    "id": "shellParry",
+    "name": "Shell Parry",
+    "description": "Raise a strong barrier. For 2 turns, the whole team returns 35% of each hit",
+    "cooldown": 3,
+    "target": "self",
+    "element": "tide",
+    "slot": "signature",
+    "rankBonus": 8,
+    "grows": "Attackers are slowed",
+    "facts": [
+     {
+      "icon": "barrier",
+      "text": "Barrier, self"
+     },
+     {
+      "icon": "buff",
+      "text": "Thorns, whole team, 2 turns: Returns 35% of each hit to the attacker"
+     }
+    ],
+    "signature": true,
+    "rank": 1,
+    "maxRank": 5,
+    "upgradeCost": 40,
+    "unlocksAt": null
+   }
+  ],
+  "ultimate": {
+   "id": "underOath",
+   "name": "Under Oath",
+   "description": "Plant the shield: a 160% hit that chips 2 Guard. The whole team gets a barrier, and foes must target you until your next turn",
+   "target": "enemy",
+   "element": "tide",
+   "facts": [
+    {
+     "icon": "damage",
+     "text": "160% damage, one foe"
+    },
+    {
+     "icon": "guard",
+     "text": "Chips 2 more Guard"
+    },
+    {
+     "icon": "barrier",
+     "text": "Barrier, whole team"
+    },
+    {
+     "icon": "stance",
+     "text": "Foes must target it until its next turn"
+    }
+   ]
+  },
+  "passive": {
+   "name": "Hard Skin",
+   "description": "Takes 25% less damage"
+  },
+  "trait": {
+   "name": "Salt Worn",
+   "description": "The first hit it takes each round deals 30% less"
+  },
+  "evolutions": [
+   {
+    "speciesId": 2103,
+    "species": {
+     "id": 2103,
+     "name": "Maelshield",
+     "sprite": "maelshield",
+     "elements": [
+      "tide",
+      "stone"
+     ],
+     "role": "Tanker",
+     "tier": 6,
+     "base": {
+      "hp": 107,
+      "atk": 82,
+      "def": 110,
+      "spd": 57
+     },
+     "source": "wild",
+     "weakTo": [
+      "bloom",
+      "frost",
+      "venom"
+     ],
+     "resists": [
+      "ember",
+      "spark",
+      "lumen"
+     ]
+    },
+    "whisper": "Half a shield covers half a friend. It has been doing the sums.",
+    "needs": [
+     {
+      "kind": "level",
+      "text": "Reach level 34",
+      "known": true,
+      "met": true,
+      "progress": 34,
+      "target": 34,
+      "cost": null
+     },
+     {
+      "kind": "dust",
+      "text": "150 dust",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 150,
+      "cost": "dust"
+     }
+    ],
+    "ready": false,
+    "changes": {
+     "stats": {
+      "hp": 566,
+      "atk": 209,
+      "def": 241,
+      "spd": 181
+     },
+     "role": "Tanker",
+     "trait": {
+      "name": "Salt Worn",
+      "description": "The first hit it takes each round deals 30% less"
+     },
+     "passive": {
+      "name": "Hard Skin",
+      "description": "Takes 25% less damage"
+     },
+     "knack": {
+      "name": "Shield Oath",
+      "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder"
+     },
+     "element": {
+      "name": "Scree Fall",
+      "description": "A 140% hit that chips 1 more Guard. Raises a thin barrier"
+     },
+     "signature": {
+      "name": "Shell Parry",
+      "description": "Raise a strong barrier. For 2 turns, the whole team returns 35% of each hit and slows the attacker"
+     },
+     "ultimate": {
+      "name": "Under Oath",
+      "description": "Plant the shield: a 160% hit that chips 2 Guard. The whole team gets a barrier, and foes must target you until your next turn"
+     }
+    }
+   },
+   {
+    "speciesId": 2107,
+    "species": {
+     "id": 2107,
+     "name": "Buccanotter",
+     "sprite": "buccanotter",
+     "elements": [
+      "tide",
+      "gale"
+     ],
+     "role": "Combat",
+     "tier": 6,
+     "base": {
+      "hp": 78,
+      "atk": 107,
+      "def": 60,
+      "spd": 110
+     },
+     "source": "branch",
+     "weakTo": [
+      "frost",
+      "venom"
+     ],
+     "resists": [
+      "ember",
+      "bloom",
+      "gloom"
+     ]
+    },
+    "whisper": "Some oaths are broken on purpose. It keeps looking at the horizon, and then at the rope.",
+    "needs": [
+     {
+      "kind": "level",
+      "text": "Reach level 32",
+      "known": true,
+      "met": true,
+      "progress": 32,
+      "target": 32,
+      "cost": null
+     },
+     {
+      "kind": "keepsake",
+      "text": "1 Bell Shard",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 1,
+      "cost": "bell"
+     },
+     {
+      "kind": "memory",
+      "text": "Knock out 25 foes",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 25,
+      "cost": null
+     }
+    ],
+    "ready": false,
+    "changes": {
+     "stats": {
+      "hp": 500,
+      "atk": 238,
+      "def": 184,
+      "spd": 241
+     },
+     "role": "Combat",
+     "trait": {
+      "name": "Swagger",
+      "description": "Slipping a hit gives 15 Momentum"
+     },
+     "passive": {
+      "name": "Critical",
+      "description": "Weakness hits deal 15% more damage"
+     },
+     "knack": {
+      "name": "Feint",
+      "description": "Foes must target you until your next turn, and you slip 50% of their hits. After a slip, your next hit is critical"
+     },
+     "element": {
+      "name": "Squall Dive",
+      "description": "A 140% hit with a much higher critical chance. A critical hit is 15% more likely"
+     },
+     "signature": {
+      "name": "Boarding Action",
+      "description": "Two hits of 48%. Two more if you are faster than the target"
+     },
+     "ultimate": {
+      "name": "Full Broadside",
+      "description": "Seven cannonballs of 58% at random foes, the first at your target, each with a higher critical chance"
+     }
+    }
+   }
+  ],
+  "wins": 0,
+  "bond": {
+   "affinity": 60,
+   "rank": 2,
+   "rankName": "Friendly",
+   "from": 60,
+   "next": 130,
+   "nature": "protective",
+   "mood": "content",
+   "look": {
+    "accessory": false,
+    "voice": false,
+    "skin": false
+   }
+  }
+ }
+]

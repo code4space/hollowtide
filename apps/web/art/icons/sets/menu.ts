@@ -156,5 +156,15 @@ const help = () => {
     .fill(float, 'crimson', { bevel: 4, clip: bands, seam: false })
 }
 
+// A slate, and somebody has chalked a ring on it
+const practice = () => page()
+  .fill(box(2, 4.4, 27.4, 28.4, 1.6), 'wood', { bevel: 2.4 })
+  .fill(box(5, 7.4, 24.4, 25.4, 0.6), 'night', { flat: 1 })
+  .fill(cut(disc(14.6, 16.4, 7), disc(14.6, 16.4, 5.4)), 'cream', { flat: 4, seam: false })
+  .fill(disc(14.6, 16.4, 2.4), 'brass', { bevel: 2, lift: 0.1 })
+  .stamp(7, 9, ['#  ', ' ##'], { '#': 'cream3' })
+  .fill(stroke([[20.4, 27, 2.2], [28.6, 17.6, 2.2]]), 'cream', { bevel: 2.4, lift: 0.12 })
+  .fill(stroke([[27.4, 19, 2.4], [28.8, 17.4, 2.4]]), 'coral', { bevel: 2.4 })
+
 // The Arena and the duels keep their first names too
-export const menu = { adventure, arena: battle, battle, duels: duel, duel, tower, encounter, collection, almanac, journal, settings, sound, muted, team, rank, friends, help }
+export const menu = { adventure, arena: battle, battle, duels: duel, duel, tower, encounter, collection, almanac, journal, settings, sound, muted, team, rank, friends, help, practice }
