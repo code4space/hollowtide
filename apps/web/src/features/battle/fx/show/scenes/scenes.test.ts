@@ -21,6 +21,7 @@ describe('ultimates', () => {
     const { rise, strike } = sceneOf(id)
     expect(rise).toBeGreaterThanOrEqual(RISE.least)
     expect(rise).toBeLessThanOrEqual(RISE.most)
+    expect(strike).toBeGreaterThanOrEqual(STRIKE.least)
     expect(strike).toBeLessThanOrEqual(STRIKE.most)
     expect(rise + strike).toBeLessThanOrEqual(LONGEST)
   })

@@ -15,10 +15,10 @@
 /* Bars close in */
 .bars { position: absolute; inset: 0; z-index: 1235; pointer-events: none; overflow: hidden; }
 .bars i { position: absolute; inset-inline: 0; height: clamp(28px, 7vh, 72px); background: #0f0c22; }
-.bars i:first-child { top: 0; animation: bar-top calc(240ms * var(--tempo)) steps(8); }
-.bars i:last-child { bottom: 0; animation: bar-low calc(240ms * var(--tempo)) steps(8); }
-@keyframes bar-top { from { transform: translateY(-100%); } }
-@keyframes bar-low { from { transform: translateY(100%); } }
+.bars i:first-child { top: 0; animation: bars-top calc(240ms * var(--tempo)) steps(8); }
+.bars i:last-child { bottom: 0; animation: bars-low calc(240ms * var(--tempo)) steps(8); }
+@keyframes bars-top { from { transform: translateY(-100%); } }
+@keyframes bars-low { from { transform: translateY(100%); } }
 .battle:has(.bars) :is(.hud, .deck) { opacity: 0.25; transition: opacity calc(200ms * var(--tempo)) steps(5); }
 
 .tally {

@@ -25,6 +25,6 @@ export interface UltimateScene {
   onHit?: (kit: Kit, at: Body, count: number) => void
 }
 export const RISE = { least: 600, most: 1100 }
-export const STRIKE = { least: 250, most: 1300 }
+export const STRIKE = { least: 150, most: 1300 }
 export const LONGEST = 2100
 export const scene = (one: UltimateScene) => one

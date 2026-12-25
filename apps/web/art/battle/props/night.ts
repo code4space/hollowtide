@@ -111,7 +111,7 @@ function bloom(k: Rig, pos: V3, size: number) {
   })
 }
 const rose = prop({
-  id: 'rose', tall: 26, view: [22, -20, 0],
+  id: 'thrownRose', tall: 26, view: [22, -20, 0],
   build(k) {
     bloom(k, [0, 1.3, 0], 1.25)
     k.limb([0, 1, 0], [0.06, -0.5, 0], 0.08, 0.07, leafy)

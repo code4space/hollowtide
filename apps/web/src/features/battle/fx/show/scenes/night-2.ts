@@ -102,8 +102,8 @@ export const LIGHT: Record<string, UltimateScene> = {
         const start = { x: s.width * luck(seed), y: s.height + 6 }
         const land = { x: one.x + (i - 2) * 13 + luck(seed + 9) * 6, y: one.feet - 1 + (i % 2) * 6 }
         const go = 0.04 + luck(seed + 4) * 0.26
-        s.thing('rose', go, 0.42, (k) => ({ ...between(start, land, k, 74 + luck(seed + 2) * 40), turn: mix(-s.ahead * 1.4, s.ahead * 0.21, k) }))
-        s.thing('rose', go + 0.42, 0.1, () => ({ ...land, turn: s.ahead * 0.21 }), 'back', true)
+        s.thing('thrownRose', go, 0.42, (k) => ({ ...between(start, land, k, 74 + luck(seed + 2) * 40), turn: mix(-s.ahead * 1.4, s.ahead * 0.21, k) }))
+        s.thing('thrownRose', go + 0.42, 0.1, () => ({ ...land, turn: s.ahead * 0.21 }), 'back', true)
       }))
       s.thing('bouquet', 0.12, 0.4, (k) => ({ ...between({ x: s.width * 0.5, y: s.height + 10 }, { x: s.me.x, y: s.me.y }, k, 80), turn: s.ahead * (1 - k) * -0.8 }))
       s.burst(0.52, s.me, [rose('petal', 5, { count: 40, radius: 62, size: 2 }), twinkle('star', { count: 8 })], ['#ff6f91', '#e0335a', '#fff3e0'])
