@@ -170,6 +170,7 @@ export class Living {
       this.stride = { mode, round: this.stride?.round ?? this.random() }
     }
     this.playing = null
+    this.posture = 'up'
     this.walked = true
     this.stride.round += distance / strideOf(this.gait, mode, this.height)
   }
@@ -179,6 +180,7 @@ export class Living {
     if (this.stride?.mode !== 'leap') this.begun++
     this.stride = { mode: 'leap', round: share }
     this.playing = null
+    this.posture = 'up'
     this.walked = true
   }
 

@@ -1,61 +1,91 @@
-import type { Kin } from '../crew/kin'
-import { poseOf } from './poses'
+import type { ActName, Call } from '../../../life/acts'
+import type { Shown as Look } from '../../../life/body'
+import { Living } from '../../../life/living'
+import type { Sign } from '../../../life/signs'
+import { actOfShow } from '../../../life/temper'
+import type { Act, Kin } from '../crew/kin'
+import { leapTime } from '../crew/live'
+import { soulOf } from '../crew/souls'
 
 // Ready to draw: sideways values already point left or right
-export interface Look { frame: number; dx: number; lift: number; wide: number; tall: number; lean: number; flip: boolean; back: boolean }
 export interface Shown extends Kin { look: Look }
 
-const [BLEND, TURN, THIN] = [0.22, 0.2, 0.3]
-const SMOOTH = ['dx', 'lift', 'wide', 'tall', 'lean'] as const
+interface Seen { living: Living; doing: Doing; kin: Kin; time: number }
+type Doing = Act | 'waiting' | 'rising' | 'leap'
 
-interface Seen { act: string; age: number; since: number; from: Look; turned: number; was: Look; now: Look }
-
-function lookOf(kin: Kin): Look {
-  const { turn = false, dx, lean, ...rest } = poseOf(kin)
-  const side = turn ? -kin.side : kin.side
-  // Front rows face left, back rows face right. Turning never moves the feet.
-  return { ...rest, dx: dx * kin.side, lean: lean * side, flip: kin.back ? side < 0 : side > 0, back: kin.back && !turn }
+export interface Ears {
+  onCall?: (id: string, call: Call) => void
+  onSign?: (id: string, sign: Sign, living: Living) => void
+  heightOf?: (kin: Kin) => number | undefined
 }
 
-const faces = (a: Look, b: Look) => a.flip === b.flip && a.back === b.back
+// What goes on until the world decides otherwise. The rest it chooses itself
+const HELD: Partial<Record<Doing, ActName>> = { sleep: 'slumber', warm: 'lounge', splash: 'splash', watch: 'watch', nibble: 'nibble', tumble: 'pounce' }
+const ONCE: Partial<Record<Doing, ActName>> = { look: 'look', stretch: 'stretch', shake: 'shake' }
+const WALKS = new Set<Doing>(['walk', 'chase', 'flee'])
+// Rows are further apart than they look
+const DEEP = 1.6
+const LONGEST = 0.1
 
-// Nobody snaps from one pose into the next
+function doingOf({ act, age, leap }: Kin): Doing {
+  if (leap) return leap.age < 0 ? 'rising' : 'leap'
+  if (age < 0) return act === 'greet' ? 'waiting' : 'rising'
+  return act
+}
+
+// Gives every kin on the quay a body of its own
 export class Motion {
   private readonly seen = new Map<string, Seen>()
+
+  constructor(private readonly ears: Ears = {}) {}
 
   forget() {
     this.seen.clear()
   }
 
-  still = (kin: Kin): Shown => ({ ...kin, look: lookOf(kin) })
-
-  show(kin: Kin, time: number): Shown {
-    const aim = lookOf(kin)
-    const act = kin.leap ? 'leap' : kin.act
-    const old = this.seen.get(kin.id) ?? { act, age: kin.age, since: -1, from: aim, turned: -1, was: aim, now: aim }
-    const seen = { ...old }
+  show(kin: Kin, time: number, calm = false): Shown {
+    const old = this.seen.get(kin.id)
+    const living = old?.living ?? this.enliven(kin)
+    const doing = doingOf(kin)
     // The same act once more counts as new
-    if (old.act !== act || kin.age < old.age) Object.assign(seen, { act, since: time, from: old.now })
-    if (!faces(old.now, aim) && !faces(old.was, aim)) Object.assign(seen, { turned: time, was: old.now })
-    const look = this.turn(this.blend(aim, seen, time), seen, time)
-    if (time - seen.turned >= TURN) seen.was = aim
-    this.seen.set(kin.id, { ...seen, age: kin.age, now: look })
+    if (!old || old.doing !== doing || kin.age < old.kin.age) this.begin(living, kin, doing)
+    living.calm = calm
+    living.be(soulOf(kin.id))
+    living.height = this.ears.heightOf?.(kin) ?? living.height
+    living.face(kin.side, kin.back)
+    if (doing === 'rising') living.mayWalk()
+    if (doing === 'leap') living.leap(Math.min(1, kin.leap!.age / leapTime(kin.leap!)))
+    if (old && WALKS.has(doing)) this.walk(living, kin, old.kin)
+    const look = this.pass(living, old ? time - old.time : 0)
+    this.seen.set(kin.id, { living, doing, kin, time })
     return { ...kin, look }
   }
 
-  private blend(aim: Look, { from, since }: Seen, time: number): Look {
-    const share = Math.min(1, (time - since) / BLEND)
-    if (share >= 1) return aim
-    const look = { ...aim }
-    for (const key of SMOOTH) look[key] = from[key] + (aim[key] - from[key]) * share
-    return look
+  private enliven({ id, sprite }: Kin) {
+    const { onCall, onSign } = this.ears
+    return new Living({ form: sprite, seed: id, ...soulOf(id) }, {
+      scene: { place: 'standing' },
+      onCall: (call) => onCall?.(id, call),
+      onSign: (sign, living) => onSign?.(id, sign, living),
+    })
   }
 
-  // Thin in the middle of a turn, like a card
-  private turn(aim: Look, { was, turned }: Seen, time: number): Look {
-    const share = (time - turned) / TURN
-    if (share >= 1) return aim
-    const wide = aim.wide * (THIN + (1 - THIN) * Math.abs(1 - share * 2))
-    return share < 0.5 ? { ...aim, wide, flip: was.flip, back: was.back } : { ...aim, wide }
+  private begin(living: Living, { habit }: Kin, doing: Doing) {
+    living.hold(doing === 'quirk' ? actOfShow(habit.quirk.show) : (HELD[doing] ?? null))
+    const once = ONCE[doing]
+    if (once) living.perform(once)
+    if (doing === 'greet') living.react('greet')
+    if (doing === 'petted') living.react('petted')
+  }
+
+  private walk(living: Living, now: Kin, before: Kin) {
+    const distance = Math.hypot(now.x - before.x, (now.y - before.y) * DEEP)
+    if (distance > 0.01) living.travel(distance, now.act === 'walk' ? 'walk' : 'run')
+  }
+
+  // Slow frames are shown in small steps
+  private pass(living: Living, seconds: number) {
+    for (let left = seconds; left > LONGEST; left -= LONGEST) living.step(LONGEST)
+    return living.step(seconds % LONGEST)
   }
 }

@@ -1,10 +1,10 @@
-import type { Kin } from '../crew/kin'
 import { Atlas } from './atlas'
 import { blendAt, css, lightAt, type Light } from './light'
 import type { Camera } from './camera'
 import { makeSheet, type Ctx, type Sheet } from './canvas'
 import { drawCast, type Shot } from './cast'
 import { drawKin, emit } from './crewView'
+import type { Shown } from './motion'
 import type { SceneData } from './data'
 import { Ferry } from './ferry'
 import { Fire } from './fire'
@@ -43,6 +43,7 @@ export class Painting {
   private mirror: Sheet = makeSheet(1, 1)
   private dressed = ''
   private embers = 0
+  private before = new Map<string, Shown>()
 
   constructor(data: SceneData, private readonly random: Random) {
     this.atlas = new Atlas(data)
@@ -80,8 +81,9 @@ export class Painting {
     this.mirror = makeSheet(width, Math.max(1, HORIZON - top))
   }
 
-  step(dt: number, { left, width, layout }: Camera, kin: readonly Kin[], time: number, tide: boolean) {
-    for (const one of kin) emit(one, dt, this.bits)
+  step(dt: number, { left, width, layout }: Camera, kin: readonly Shown[], time: number, tide: boolean) {
+    for (const one of kin) emit(one, this.before.get(one.id), this.bits)
+    this.before = new Map(kin.map((one) => [one.id, one]))
     if (!tide) this.wave.step(dt)
     this.fire.step(dt)
     this.chimneys.step(dt, this.bits)
