@@ -55,13 +55,30 @@ it('answers once somebody pushes the lantern off', () => {
   expect(scene.targets()).toEqual([])
 })
 
-it('answers without any time passing, for those who want no motion', () => {
-  const gulls = open('gullRaid')
-  gulls.scene.act('tide:gulls')
-  gulls.scene.step(0, [drifter], 0)
-  gulls.scene.step(0, [drifter], 0)
-  expect(gulls.say).toHaveBeenCalledTimes(1)
-  expect(gulls.scene.targets()).toEqual([])
+describe('for those who want no motion', () => {
+  const still = (id: TideId) => {
+    const opened = open(id)
+    const pass = (seconds: number) => { for (let i = 0; i < seconds * 20; i++) opened.scene.step(1 / 20, [drifter], 0, true) }
+    return { ...opened, pass }
+  }
+  it('lands the gulls at once, and takes them away at once', () => {
+    const { scene, say, pass } = still('gullRaid')
+    pass(0.1)
+    // The crust and three gulls
+    expect(scene.items(0)).toHaveLength(4)
+    scene.act('tide:gulls')
+    pass(0.1)
+    expect(say).toHaveBeenCalledTimes(1)
+    expect([scene.targets(), scene.items(0).length]).toEqual([[], 1])
+    pass(30)
+    expect(scene.targets()).toHaveLength(1)
+  })
+  it.each(['lanternNight', 'fogBell', 'fallingStars'] as const)('still has something to do in %s', (id) => {
+    const { scene, say, pass } = still(id)
+    for (let i = 0; i < 40 && !scene.targets().length; i++) pass(1)
+    scene.act(scene.targets()[0]!.id)
+    expect(say).toHaveBeenCalledTimes(1)
+  })
 })
 
 it('brings its own evening only by day', () => {

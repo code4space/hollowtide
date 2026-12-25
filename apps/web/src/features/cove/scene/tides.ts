@@ -18,6 +18,8 @@ export interface TideKit extends Tools {
   reach: Point
 }
 export interface TideScene extends Living {
+  // Calm skips the way, never what happens
+  step: (dt: number, guests: readonly Guest[], time: number, calm?: boolean) => void
   // On the sea, before the sand
   behind?: (ctx: Ctx, camera: Camera, time: number) => void
   // Over the finished picture
@@ -48,8 +50,8 @@ class LanternNight implements TideScene {
     return { x, y: Math.max(backAt(x) + 3, tideAt(x) + 14) }
   }
 
-  step(dt: number, _guests: readonly Guest[], time: number) {
-    for (const lantern of this.afloat) {
+  step(dt: number, _guests: readonly Guest[], time: number, calm = false) {
+    if (!calm) for (const lantern of this.afloat) {
       lantern.x += lantern.speed * dt
       lantern.y += Math.sin(time * 0.4 + lantern.beat) * 0.6 * dt
       if (lantern.x > 1760) lantern.x = 780
@@ -233,7 +235,7 @@ class FallingStars implements TideScene {
 
   constructor(private readonly kit: TideKit) {}
 
-  step(dt: number, guests: readonly Guest[]) {
+  step(dt: number, guests: readonly Guest[], _time: number, calm = false) {
     const { random, sound, bits, isFree, reach } = this.kit
     const drifter = drifterOf(guests)
     this.wait -= dt
@@ -245,7 +247,7 @@ class FallingStars implements TideScene {
     }
     for (const star of this.stars) {
       if (star.z > 0) {
-        star.z = Math.max(0, star.z - 260 * dt)
+        star.z = calm ? 0 : Math.max(0, star.z - 260 * dt)
         if (star.z === 0) { sound('castLumen', { pitch: 1.5 }); for (let i = 0; i < 4; i++) bits.mark('gleam', star.x, star.y - 6) }
       } else star.fallen += dt
       if (drifter && star.z === 0 && star.fallen < BURNS && gap(drifter, star.x, star.y) < 20) this.take(star)
@@ -331,7 +333,7 @@ class GullRaid implements TideScene {
     this.thieves = Array.from({ length: THIEVES }, (_, i) => ({ x: CRUST[0] + (i - 1) * 24 + 160, y: CRUST[1] + (i % 2) * 9 - 3, z: 150 + i * 40, vx: 0, away: 0, beat: i * 2 }))
   }
 
-  step(dt: number, guests: readonly Guest[], time: number) {
+  step(dt: number, guests: readonly Guest[], time: number, calm = false) {
     const { sound, say, bits } = this.kit
     if (this.wait > 0) {
       this.wait -= dt
@@ -342,12 +344,12 @@ class GullRaid implements TideScene {
     this.thieves.forEach((thief, i) => {
       if (thief.away) {
         thief.x += thief.vx * dt
-        thief.z = dt ? thief.z + 130 * dt : GONE
+        thief.z = calm ? GONE : thief.z + 130 * dt
         return
       }
       const aim = CRUST[0] + (i - 1) * 21
-      thief.x += (aim - thief.x) * (1 - Math.exp(-dt * 1.6))
-      thief.z = Math.max(0, thief.z - 74 * dt)
+      thief.x += (aim - thief.x) * (calm ? 1 : 1 - Math.exp(-dt * 1.6))
+      thief.z = calm ? 0 : Math.max(0, thief.z - 74 * dt)
       if (runner && Math.abs(runner.x - thief.x) < 58) {
         Object.assign(thief, { away: 1, vx: (thief.x < runner.x ? -1 : 1) * (80 + i * 20) })
         sound('wind', { pitch: 1.8 })

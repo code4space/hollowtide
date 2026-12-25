@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 
-// The machine is shared with others
-const WORKERS = Math.max(1, Math.min(3, Math.floor(availableParallelism() / 2)));
+// The machine is shared with others, SIM_WORKERS=9 asks for more
+const WORKERS = Number(process.env.SIM_WORKERS) || Math.max(1, Math.min(3, Math.floor(availableParallelism() / 2)));
 
 export interface Shard { index: number; of: number }
 const read = (text = ''): Shard | null => {

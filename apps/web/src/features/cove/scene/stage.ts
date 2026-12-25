@@ -348,8 +348,7 @@ export class CoveStage {
     this.meet()
     this.moveFamiliars(dt)
     if (!this.calm) for (const life of this.living) life.step(dt, this.guests, this.time)
-    // Without time it still knows who is where
-    this.tide?.step(this.calm ? 0 : dt, this.guests, this.time)
+    this.tide?.step(dt, this.guests, this.time, this.calm)
     this.painter.step(dt, this.guests, this.state!.tideBack, this.calm)
     const heading = this.calm ? 0 : Math.max(-1, Math.min(1, walker.vx / 122))
     const focus = this.attended ? (this.being(this.attended)?.x ?? null) : null
