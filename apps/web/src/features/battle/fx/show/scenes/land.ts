@@ -28,8 +28,7 @@ export const LAND: Record<string, UltimateScene> = {
   redHotExit: scene({
     rise: 900, strike: 360, move: 'charge', dark: 0.6, shots: { rise: { on: 'caster', zoom: 1.3 }, strike: { on: 'all', zoom: 1.04 } },
     onRise: (s) => {
-      const spot = s.cast.wide ? { x: s.me.x + s.ahead * 64, y: s.me.feet + 6 } : { x: s.me.x, y: s.me.feet - 34 }
-      const layer = s.cast.wide ? 'front' : 'back'
+      const { spot, layer } = masonry(s)
       const shiver = (k: number, t: number) => (k > 0.5 ? Math.round(Math.sin(t * 70) * (k - 0.4) * 3) : 0)
       s.thing('wall', 0, 0.2, (k) => ({ x: spot.x, y: mix(-10, spot.y, ease.in(k)), foot: true, flip: s.ahead < 0 }), layer)
       s.thing('wall', 0.2, 0.7, (k, t) => ({ x: spot.x + shiver(k, t), y: spot.y, foot: true, flip: s.ahead < 0, frame: k < 0.24 ? 0 : k < 0.56 ? 1 : 2, tall: 1 - Math.sin(Math.min(1, t / 0.1) * Math.PI) * 0.08 }), layer, 'phase')
@@ -40,9 +39,9 @@ export const LAND: Record<string, UltimateScene> = {
       range(12).forEach((i) => s.paint(0.4 + i * 0.035, 0.4, (b, k) => b.rect(spot.x + (luck(i) - 0.5) * 90, spot.y - 20 - luck(i + 4) * 60 - k * 34, 2, 2, i % 2 ? FIRE[1] : FIRE[0], 1 - k), layer))
     },
     onStrike: (s) => {
-      const spot = s.cast.wide ? { x: s.me.x + s.ahead * 64, y: s.me.feet + 6 } : { x: s.me.x, y: s.me.feet - 34 }
+      const { spot, layer } = masonry(s)
       const heart = { x: spot.x, y: spot.y - 44 }
-      s.thing('wall', 0.02, 0.9, (k) => ({ ...spot, foot: true, flip: s.ahead < 0, frame: 3, alpha: 1 - span(k, 0.7, 1) }), s.cast.wide ? 'front' : 'back')
+      s.thing('wall', 0.02, 0.9, (k) => ({ ...spot, foot: true, flip: s.ahead < 0, frame: 3, alpha: 1 - span(k, 0.7, 1) }), layer)
       blast(s, 0.02, heart, { reach: 74, lasts: 0.3 })
       debris(s, 0.02, heart, spot.y, 'brick', { count: 26, reach: 150, up: 170, spread: 64, way: s.cast.wide ? s.ahead : 0 })
       s.shake(0.02, 'big')
@@ -183,7 +182,7 @@ export const LAND: Record<string, UltimateScene> = {
         const passed = 0.04 + 0.42 * share ** 0.6
         // Low at first, then all of it at once
         const flare = (t: number) => mix(16, wide ? 66 : 44, ease.out(span(t, 0.58 - passed, 0.72 - passed)) * (1 - ease.in(span(t, 0.8 - passed, 1.15 - passed)))) * (0.8 + luck(i) * 0.4)
-        fire(s, passed, (wide ? 1.7 : 1.4) - passed, at, { wide: row, tall: flare, seed: i * 3, layer: wide && i % 2 ? 'front' : 'back' })
+        fire(s, passed, 1.35 - passed, at, { wide: row, tall: flare, seed: i * 3, layer: wide && i % 2 ? 'front' : 'back' })
         s.echo(passed, 0.2, (k) => ({ x: at.x, y: at.y - 6, alpha: 0.7 * (1 - k) }), { tint: i % 2 ? '#ff7a2a' : '#ffd84a' })
       })
       s.shake(0.2)
@@ -259,6 +258,12 @@ export const LAND: Record<string, UltimateScene> = {
     },
   }),
 }
+
+// Behind everybody who stands nearer to the viewer
+const masonry = (s: Kit) => ({
+  spot: s.cast.wide ? { x: s.me.x + s.ahead * 64, y: s.me.feet + 6 } : { x: s.me.x, y: s.me.feet - 34 },
+  layer: s.cast.wide && s.ahead > 0 ? 'front' as const : 'back' as const,
+})
 
 // Two lines of hooves, and a whole row of fire at the end where there is no room beside it
 function tracks(s: Kit) {

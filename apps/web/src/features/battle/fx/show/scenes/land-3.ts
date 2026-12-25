@@ -18,10 +18,10 @@ export const STONE: Record<string, UltimateScene> = {
     onRise: (s) => {
       const door = gate(s)
       s.paint(0, 0.24, (b, k) => b.disc(door.x, door.y, 20 + k * 46, '#0f0c22', 0.5 * k, 0.2), 'floor')
-      s.thing('stoneDoor', 0.06, 0.2, (k) => ({ x: door.x, y: mix(-10, door.y, ease.in(k)), foot: true, flip: s.ahead < 0 }), 'back')
+      s.thing('stoneDoor', 0.06, 0.2, (k) => ({ x: door.x, y: mix(-10, door.y, ease.in(k)), foot: true, flip: s.ahead < 0, tall: door.fit, wide: door.fit }), 'back')
       s.thing('stoneDoor', 0.26, 0.78, (k, t) => ({
         x: door.x + (k > 0.36 && k < 0.62 ? Math.round(Math.sin(t * 60)) : 0), y: door.y, foot: true, flip: s.ahead < 0, frame: span(k, 0.6, 0.7) * 1.1 + span(k, 0.9, 1) * 0.9,
-        tall: 1 - Math.sin(Math.min(1, t / 0.12) * Math.PI) * 0.1, wide: 1 + Math.sin(Math.min(1, t / 0.12) * Math.PI) * 0.06,
+        tall: door.fit * (1 - Math.sin(Math.min(1, t / 0.12) * Math.PI) * 0.1), wide: door.fit * (1 + Math.sin(Math.min(1, t / 0.12) * Math.PI) * 0.06),
       }), 'back', 'phase')
       s.shake(0.26, 'big')
       shock(s, 0.26, { ...door, feet: door.y }, { reach: 120, color: '#e0cba4' })
@@ -32,10 +32,13 @@ export const STONE: Record<string, UltimateScene> = {
       const slit = { x: door.x + s.ahead * 22, y: door.y - 46 }
       s.paint(0.74, 0.3, (b, k) => {
         const far = ease.out(k)
-        // Falls across the ground in a wedge
-        for (const [share, color, alpha] of [[1, COLD[0], 0.36], [0.6, COLD[1], 0.4]] as const) {
-          b.poly([{ x: slit.x - 3, y: door.y - 5 }, { x: slit.x + 3, y: door.y - 5 }, { x: slit.x + s.ahead * 180 * far, y: door.y + mix(14, 6, share) }, { x: slit.x + s.ahead * 150 * far, y: door.y + mix(20, 38, share) * far }], color, alpha)
-        }
+        // Falls across the ground and is lost there
+        const pieces = 12
+        range(pieces).forEach((i) => {
+          const [near, away] = [i / pieces, (i + 1) / pieces]
+          const at = (share: number, side: number) => ({ x: slit.x + s.ahead * 190 * far * share, y: door.y - 5 + (side ? 34 : 10) * share })
+          b.poly([at(near, 0), at(away, 0), at(away, 1), at(near, 1)], i < 5 ? COLD[1] : COLD[0], 0.55 * (1 - near) ** 1.4)
+        })
       }, 'back', 'phase')
       range(16).forEach((i) => s.paint(0.76 + luck(i) * 0.16, 0.5, (b, k) => b.disc(slit.x + s.ahead * k * (30 + luck(i) * 90), mix(slit.y + (luck(i + 5) - 0.5) * 60, door.y, k), 2 + luck(i) * 3, i % 2 ? COLD[1] : '#a8cfe8', 0.8 * (1 - k)), 'back'))
     },
@@ -46,10 +49,10 @@ export const STONE: Record<string, UltimateScene> = {
       const left = aim.x < from.x
       // Points away from the door, never upside down
       const turn = (left ? Math.atan2(from.y - aim.y, from.x - aim.x) : Math.atan2(aim.y - from.y, aim.x - from.x)) / TURN
-      s.thing('stoneDoor', 0, 0.12, (k) => ({ ...door, foot: true, flip: s.ahead < 0, frame: 2 + k * 2.9 }), 'back', false)
-      s.thing('stoneDoor', 0.12, 0.6, () => ({ ...door, foot: true, flip: s.ahead < 0, frame: 4 }), 'back')
+      s.thing('stoneDoor', 0, 0.12, (k) => ({ ...door, tall: door.fit, wide: door.fit, foot: true, flip: s.ahead < 0, frame: 2 + k * 2.9 }), 'back', false)
+      s.thing('stoneDoor', 0.12, 0.6, () => ({ ...door, tall: door.fit, wide: door.fit, foot: true, flip: s.ahead < 0, frame: 4 }), 'back')
       // Shut again, and it stays where it is
-      s.thing('stoneDoor', 0.72, 0.16, (k) => ({ ...door, foot: true, flip: s.ahead < 0, frame: 4.9 * (1 - ease.in(k)) }), 'back', true)
+      s.thing('stoneDoor', 0.72, 0.16, (k) => ({ ...door, tall: door.fit, wide: door.fit, foot: true, flip: s.ahead < 0, frame: 4.9 * (1 - ease.in(k)) }), 'back', true)
       s.shake(0.88)
       s.paint(0.02, 0.5, (b, k) => range(7).forEach((i) => {
         const angle = (i / 7) * TURN + 0.3
@@ -93,7 +96,7 @@ export const STONE: Record<string, UltimateScene> = {
       s.shake(0.27, 'big')
       shock(s, 0.27, s.me, { reach: 90, color: DUST[0] })
       puffs(s, 0.27, { x: s.me.x, y: s.me.feet + 3 }, { wide: 56 })
-      const near = (x: number) => Math.abs(x - s.foeMid.x) < s.foeMid.w * 0.5 + 26
+      const near = (x: number) => Math.abs(x - s.foeMid.x) < s.foeMid.w * 0.5 - 8
       teeth(s).forEach(({ x, y, i }) => {
         if (!near(x)) return s.thing('stalactite', 0, 0.7, (k, t) => ({ x: x + Math.round(Math.sin(t * 55 + i) * (1 - k)), y: y - ease.in(k) * 70, flip: i % 2 > 0 }), 'back')
         const starts = 0.29 + luck(i) * 0.16
@@ -109,7 +112,7 @@ export const STONE: Record<string, UltimateScene> = {
       s.foes.forEach((foe, i) => range(2).forEach((n) => {
         const starts = 0.36 + i * 0.05 + n * 0.16
         const x = foe.x + (n ? 22 : -18)
-        s.thing('boulder', starts, 0.8, (k, t) => ({ x: x + (n ? 1 : -1) * span(t, 0.22, 0.7) * 16, y: t < 0.22 ? mix(-30, foe.feet - 6, (t / 0.22) ** 2) : foe.feet - 6 - Math.abs(Math.sin(span(t, 0.22, 0.6) * Math.PI)) * 16, frame: Math.floor(Math.min(t, 0.6) * 10 + n) % 4, alpha: 1 - span(k, 0.86, 1), size: 1 }), n ? 'front' : 'back')
+        s.thing('boulder', starts, 0.8, (k, t) => ({ x: x + (n ? 1 : -1) * span(t, 0.22, 0.7) * 16, y: t < 0.22 ? mix(-30, foe.feet - 14, (t / 0.22) ** 2) : foe.feet - 14 - Math.abs(Math.sin(span(t, 0.22, 0.6) * Math.PI)) * 16, frame: Math.floor(Math.min(t, 0.6) * 10 + n) % 4, alpha: 1 - span(k, 0.86, 1), size: 1 }), n ? 'front' : 'back')
       }))
       s.shake(0.5, 'big')
       s.shake(0.66)
@@ -267,7 +270,9 @@ export const STONE: Record<string, UltimateScene> = {
 
 const gate = (s: Kit) => {
   const { x, feet } = amid(s, s.cast.wide ? 0.26 : 0.5)
-  return { x: inside(s, x, 63), y: s.cast.wide ? feet - 14 : feet - 4 }
+  // The far side has less room above it
+  const far = s.cast.wide && s.ahead < 0
+  return { x: inside(s, x, 63), y: feet + (far ? 2 : s.cast.wide ? -14 : -4), fit: far ? 0.88 : 1 }
 }
 
 // Rock overhead. How far it has come down, 1 is as low as it hangs

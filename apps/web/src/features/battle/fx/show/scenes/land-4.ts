@@ -247,7 +247,7 @@ function sign(s: Kit, from: number, lasts: number, at: Point, size: number, held
 
 const phial = (s: Kit) => {
   const { x, feet } = amid(s, s.cast.wide ? 0.42 : 0.4)
-  return { x: s.cast.wide ? x : inside(s, s.width * 0.82, 34), y: s.cast.wide ? feet - 54 : Math.max(84, feet - 54) }
+  return { x: s.cast.wide ? x : inside(s, s.width * 0.82, 34), y: Math.max(s.cast.wide ? 70 : 84, feet - 54) }
 }
 // Something bad that would rather stay
 function wisp(s: Kit, from: number, a: Point, z: Point, seed: number) {
