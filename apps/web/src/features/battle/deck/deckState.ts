@@ -1,3 +1,4 @@
+import { isCall } from './calls'
 import type { CardId } from './cards'
 
 export type Step = 'cards' | 'target'
@@ -24,7 +25,8 @@ export type DeckEvent =
 export const FRESH: DeckState = { step: 'cards', card: 'attack', target: null, armed: false, cardOf: {}, lastTargets: [] }
 const RESTING = { step: 'cards', target: null, armed: false } as const
 
-const remember = (state: DeckState, unit: string, card: CardId) => ({ ...state.cardOf, [unit]: card })
+// A command belongs to nobody's own cards
+const remember = ({ cardOf }: DeckState, unit: string, card: CardId) => (isCall(card) ? cardOf : { ...cardOf, [unit]: card })
 
 export function deckReducer(state: DeckState, event: DeckEvent): DeckState {
   switch (event.type) {
@@ -44,8 +46,8 @@ export function deckReducer(state: DeckState, event: DeckEvent): DeckState {
     case 'back':
       return { ...state, ...RESTING }
     case 'done': {
-      const { target, step, lastTargets } = state
-      return { ...state, ...RESTING, lastTargets: target && step === 'target' ? [target, ...lastTargets.filter((id) => id !== target)] : lastTargets }
+      const { target, step, card, lastTargets } = state
+      return { ...state, ...RESTING, card: isCall(card) ? 'attack' : card, lastTargets: target && step === 'target' ? [target, ...lastTargets.filter((id) => id !== target)] : lastTargets }
     }
   }
 }

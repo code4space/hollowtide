@@ -6,6 +6,7 @@ import { audio } from '../../audio/AudioManager'
 import { useShortcuts } from '../../input'
 import { TEAM_SIZE } from '../../lib/game'
 import { ErrorAlert } from '../../ui/states'
+import { CommandChoice } from '../battle/prepare/CommandChoice'
 import { BellPlate } from './BellPlate'
 import { isRunning } from './duelSlice'
 import { FriendsBoard } from './FriendsBoard'
@@ -57,7 +58,7 @@ export function Lobby({ lobby, heardAt, onStale, ring, tall }: Props) {
 
   const props = { lobby, heardAt, ready, team, actions, onStale }
   const bell = <BellPlate key="bell" {...props} onRing={callRival} />
-  const word = <div key="word" className="quay-papers"><WordSlip {...props} /><HouseRules lobby={lobby} /></div>
+  const word = <div key="word" className="quay-papers"><CommandChoice /><WordSlip {...props} /><HouseRules lobby={lobby} /></div>
   return (
     <>
       <RedCorner team={team} members={members} onChange={setPicked} />

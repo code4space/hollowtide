@@ -8,6 +8,7 @@ import { BossStrip, OmenBanner } from './hud/BossStrip'
 import { Chips } from './hud/Chips'
 import { Corner } from './hud/Corner'
 import { EnemyMomentum } from './hud/EnemyMomentum'
+import { Summons } from './hud/Summons'
 import { TurnRope } from './hud/TurnRope'
 import { BossSheet } from './sheets/BossSheet'
 import { ForfeitSheet } from './sheets/ForfeitSheet'
@@ -60,8 +61,10 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
           <TurnRope battle={battle} />
           <div className="hud-side">
             <Corner busy={busy} onForfeit={() => setSheet('forfeit')} onMenu={() => setSheet('menu')} />
-            <EnemyMomentum value={battle.momentum[1]} />
+            <EnemyMomentum value={battle.momentum[1]} resolve={battle.rivalResolve} />
+            <Summons battle={battle} side={1} />
           </div>
+          <Summons battle={battle} side={0} />
           {versus}
           {battle.boss && (
             <div className="boss-corner">

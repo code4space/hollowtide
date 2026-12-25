@@ -126,5 +126,5 @@ const cloth = (hue: Hue, band: Hue, tones: readonly [Tone, Tone, Tone], rim?: Hu
 export const command = { press, brace, mend, gap, toll, notYet, allHands, comeAbout, turnTide }
 export const captain = {
   horn, resolve: () => lamp(true), resolveOut: () => lamp(false), resolveRival: rivalLamp,
-  cloth: () => cloth('cream', 'crimson', [5, 4, 2]), clothOn: () => cloth('lumen', 'crimson', [5, 5, 3], 'gold'), clothOff: () => cloth('slate', 'slate', [3, 2, 1]),
+  cloth: () => cloth('cream', 'crimson', [5, 4, 2]), clothOn: () => cloth('cream', 'crimson', [5, 5, 3], 'gold'), clothOff: () => cloth('slate', 'slate', [3, 2, 1]),
 }

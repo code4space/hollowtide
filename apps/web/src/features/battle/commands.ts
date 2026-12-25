@@ -7,6 +7,9 @@ export const isAlive = (unit: UnitView) => unit.hp > 0
 export const alliesOf = (battle: BattleView) => battle.units.filter((unit) => unit.side === 0 && isAlive(unit))
 export const enemiesOf = (battle: BattleView) => battle.units.filter((unit) => unit.side === 1 && isAlive(unit))
 
+export const fallenOf = (battle: BattleView) => battle.units.filter((unit) => unit.side === 0 && !isAlive(unit))
+export const isVisible = (unit: UnitView) => !unit.effects.hidden
+
 // taunting enemies must be targeted
 export function targetableEnemies(battle: BattleView): UnitView[] {
   const enemies = enemiesOf(battle)
