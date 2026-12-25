@@ -22,7 +22,7 @@ function targetText(battle: BattleView, card: Card, id: string): string {
   const notes = [
     row.effect === 'weak' && 'a weak spot', row.effect === 'resist' && 'it resists', row.reaction && `sets off ${row.reaction.name}`,
     chain && `chain ${chain.more}${chain.cracks ? ' and cracks Guard' : ''}`,
-    row.breaks && 'breaks its Guard', row.fells && 'fells it', row.holds && 'but it cannot fall yet',
+    unit.side === 1 && unit.effects.taunting && 'it draws every attack', row.breaks && 'breaks its Guard', row.fells && 'fells it', row.holds && 'but it cannot fall yet',
   ].filter(Boolean)
   return `about ${row.damage} damage${notes.length ? `, ${notes.join(', ')}` : ''}`
 }

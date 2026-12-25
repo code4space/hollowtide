@@ -11,14 +11,14 @@ import { activeUnit } from '../src/engine/rules.js';
 import { unitSetup } from '../src/engine/setup.js';
 import { creatureStats, powerRating } from '../src/engine/stats.js';
 import type { BattleState, UnitSetup } from '../src/engine/types.js';
-import { attackOnly, sensible, type Policy } from './policies.js';
+import { attackOnly, biggestNumber, sensible, type Policy } from './policies.js';
 
 // npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island or mode] [place or level]
 // npm run sim -- [lines|forms|abilities|leanings|synergy|company] [runs] lives in simulate-kits.ts
 const [scope = 'arena', runs = '600', only, place] = process.argv.slice(2);
 const RUNS = Number(runs);
 
-const POLICIES = [['attack only', attackOnly], ['sensible', sensible]] as const;
+const POLICIES = [['attack only', attackOnly], ['biggest number', biggestNumber], ['sensible', sensible]] as const;
 
 const member = (s: Species, level: number, star = 1, rank = 1): UnitSetup => unitSetup(s, level, creatureStats(s, level, star, 'even'), rank, { creatureId: String(s.id) });
 
@@ -136,7 +136,7 @@ function islands() {
     console.log(`\n${island.name}`);
     for (const node of island.nodes.filter(({ id, fight }) => fight && (!place || id === place))) {
       const cells = POLICIES.flatMap(([, policy]) => [-1, 1].map((offset) => String(repeat((seed) => fightNode(seed, island, node, offset, policy)))));
-      console.log(`  ${node.id.padEnd(12)} L${String(node.fight!.level).padEnd(3)} attack -1/+1: ${cells[0]!.padEnd(10)} ${cells[1]!.padEnd(12)} sensible -1/+1: ${cells[2]!.padEnd(10)} ${cells[3]}`);
+      console.log(`  ${node.id.padEnd(12)} L${String(node.fight!.level).padEnd(3)} attack -1/+1: ${cells[0]!.padEnd(10)} ${cells[1]!.padEnd(10)} biggest number: ${cells[2]!.padEnd(10)} ${cells[3]!.padEnd(10)} sensible: ${cells[4]!.padEnd(10)} ${cells[5]}`);
     }
   }
 }

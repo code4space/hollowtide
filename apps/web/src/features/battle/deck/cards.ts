@@ -94,16 +94,17 @@ const richest = (targets: UnitView[]) => [...targets].sort((a, b) => effectsOn(b
 const DANGER = { low: 1, medium: 2, high: 3 }
 const dangerOf = ({ intent }: UnitView) => (intent ? DANGER[intent.danger] : 0)
 
-// Last target, sure kill, hardest hit, most hurt
+// Sure kill, last target, hardest hit, most hurt
 export function firstTarget(targets: UnitView[], card: Card, forecast: Map<string, ForecastView>, last: string | null): string | null {
+  const doomed = targets.filter(({ id }) => forecast.get(id)?.fells)
   const known = targets.find(({ id }) => id === last)
-  if (known) return known.id
+  if (known && (!doomed.length || doomed.includes(known))) return known.id
   if (card.aim === 'anyone') return richest(targets)
   if (card.aim === 'ally') return [...targets].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]?.id ?? null
   if (card.call) return [...targets].sort((a, b) => dangerOf(b) - dangerOf(a))[0]?.id ?? null
   // More than it has left is wasted
-  const worth = ({ id, hp, barrier }: UnitView) => (forecast.get(id)?.fells ? 1e6 : 0) + Math.min(forecast.get(id)?.damage ?? 0, hp + barrier)
-  return [...targets].sort((a, b) => worth(b) - worth(a))[0]?.id ?? null
+  const worth = ({ id, hp, barrier }: UnitView) => Math.min(forecast.get(id)?.damage ?? 0, hp + barrier)
+  return [...(doomed.length ? doomed : targets)].sort((a, b) => worth(b) - worth(a))[0]?.id ?? null
 }
 
 export function toAction(card: Card, actor: UnitView, target: string): BattleAction | null {
