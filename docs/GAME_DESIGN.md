@@ -93,6 +93,83 @@ Evolving is a choice, never automatic, and it follows from how a driftkin was pl
 - **Before choosing**, the player sees every stat and ability that would change.
 - **Staying small is fine.** A driftkin that can still evolve deals more damage to foes of a higher tier (Pluck) and earns 25% more EXP, and three of them together get a team bonus (Small Fry). Neither works in duels.
 
+## Affinity
+
+A driftkin that joins becomes a **Familiar**, and affinity says how close the two of you are. Each Familiar has its own.
+
+Three promises, and the game says them out loud:
+
+- Affinity **never raises stats**. It unlocks looks, voices, scenes and stories. The one exception belongs to Cupidkodok, is small and capped, and is off in duels.
+- It **never goes down**. A missed day costs nothing.
+- It **cannot be ground out**. An act counts once a day for each Familiar. After that it still gets an answer, only no points.
+
+| Rank | From | Brings |
+|---|---|---|
+| Wary | 0 | |
+| Curious | 20 | Its favourite food, more to say |
+| Friendly | 60 | An emote (also in fights), a second idle |
+| Close | 130 | An accessory, the first scene |
+| Devoted | 240 | A greeting, another voice, an errand of its own |
+| Soulbound | 400 | A skin, the last scene, the last page of the Almanac, a gold frame |
+
+**Ways to grow it.** Seven acts: pet, feed, play, talk, rest, give a present, practise. Up to three wishes a day, worth three times a plain act. Fights won together (the first five of a day count for more), landing on its home island, its errand, and each scene once.
+
+**Tastes.** Every family has a favourite food and present, an act it loves and one it cannot stand. The player finds these out by trying, and they are written down.
+
+**Mood** is worked out from the hour, its nature, its last fight and when it last ate. There is nothing to keep up.
+
+A Familiar keeps its affinity, looks and memories when it evolves.
+
+### Natures
+
+| Nature | On an expedition, as the leader |
+|---|---|
+| Playful | Once, a bad turn at an event is played again |
+| Shy | Foes start the first wild fight with less Guard |
+| Curious | Sees one place further, and stops near something hidden |
+| Sleepy | The team gets some health back at places without a fight |
+| Mischievous | Brings an extra treat from every find |
+| Protective | Heat and accidents cost half as much health |
+| Affectionate | The team gains half as much affinity again |
+
+## The Cove
+
+Where Familiars live, and the first place a new player sees. Up to six of them are there: the team first, then whoever is closest. It has four corners. The shore is open from the start, and Drybell, Lanternmire and the Kiln each open one more.
+
+Every spot gives a treat once a day. What it holds is worked out from the player and the date, so asking twice changes nothing.
+
+**Tide events** take turns, one a day, the same for everybody: Lantern Night, Gull Raid, Fog Bell, Market Day and Falling Stars. Each changes the light, the sound, what the spots hold and which acts mean more.
+
+## Missions with somebody at the end
+
+Two Familiars cannot be drawn, met or offered as a partner. They are earned.
+
+- **TBoy** lies in the harbour mud after Drybell. He joins once his bell, his lamp and his rope are found. His missing U is on Kiln Atoll, and evolves him.
+- **Cupidkodok** comes after Lanternmire. Four Wardens each hid a letter in a place nobody goes. Read them at a hidden pool, with a Close Familiar beside you.
+
+Finds only turn up while their mission is on the board, so nobody carries around a thing without a reason.
+
+## The guide
+
+A new player gets one new thing at a time, by doing it. The steps and what each opens are in `content/journey.ts`, and nothing else decides it. One table gates every route on the server and every page in the browser. A locked page says what opens it.
+
+| Step | The player | Opens |
+|---|---|---|
+| Ashore | looks at three things on the beach | the Cove |
+| Somebody There | chooses one of three driftkin | the first partner |
+| Something in Common | pets it and feeds it | care |
+| Drybell Landing | wins a first fight | harbour, adventure |
+| A Second Friend | befriends another | encounter, collection |
+| Written Down | collects a reward | journal, almanac |
+| What It Would Like | reaches Curious with anyone | wishes and presents |
+| Three Hooks | has three kinds | |
+| Ropes and Chalk | wins a practice fight | arena |
+| Whoever Has the Rope | beats Tollgrim | |
+| Further Out | reaches a camp on Lanternmire | evolution, the Spire |
+| After that | | duels, High Stakes, tide events |
+
+What is open stays open. Every lesson can be read again in the Journal.
+
 ## The Almanac
 
 One page for each of the 70 driftkin and 5 Warden beasts, in ten chapters by element and one for the Wardens. A page opens in steps, by familiarity:
