@@ -1,14 +1,21 @@
+import { beds } from './ambience/beds.ts'
+import { LOOP_RATE, renderBed } from './ambience/loop.ts'
+import { renderMoment } from './ambience/moments.ts'
 import { RATE } from './engine/dsp.ts'
 import { renderSong } from './engine/render.ts'
-import type { JingleName, ScoreName, SoundName } from './names.ts'
+import type { Call, Form, JingleName, MomentName, Scene, ScoreName, SoundName } from './names.ts'
 import { songs } from './score/index.ts'
 import { jingles } from './score/jingles.ts'
 import { renderSound } from './sounds/bank.ts'
+import { renderVoice } from './voices/index.ts'
 
 export type Job =
   | { kind: 'track'; name: ScoreName }
   | { kind: 'jingle'; name: JingleName }
   | { kind: 'sound'; name: SoundName }
+  | { kind: 'voice'; form: Form; call: Call; variant: number; own: boolean }
+  | { kind: 'bed'; name: Scene; part: 0 | 1 }
+  | { kind: 'moment'; name: MomentName }
 
 export interface Rendering {
   rate: number
@@ -20,11 +27,18 @@ export interface Rendering {
   meter: number
 }
 
+const effect = (channels: Float32Array[], rate = RATE): Rendering => ({ rate, channels, danger: null, beat: 0, meter: 0 })
+
 export function perform(job: Job): Rendering {
-  if (job.kind === 'sound') {
-    return { rate: RATE, channels: [renderSound(job.name)], danger: null, beat: 0, meter: 0 }
+  switch (job.kind) {
+    case 'sound': return effect([renderSound(job.name)])
+    case 'voice': return effect(renderVoice(job.form, job.call, job.variant, job.own))
+    case 'bed': return effect(renderBed(beds[job.name][job.part], `${job.name}${job.part}`), LOOP_RATE)
+    case 'moment': return effect([renderMoment(job.name)])
+    default: {
+      const song = job.kind === 'track' ? songs[job.name] : jingles[job.name]
+      const { rate, base, danger, beat, meter } = renderSong(song, { loop: job.kind === 'track' })
+      return { rate, channels: base, danger, beat, meter }
+    }
   }
-  const song = job.kind === 'track' ? songs[job.name] : jingles[job.name]
-  const { rate, base, danger, beat, meter } = renderSong(song, { loop: job.kind === 'track' })
-  return { rate, channels: base, danger, beat, meter }
 }

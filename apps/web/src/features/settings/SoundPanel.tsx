@@ -40,6 +40,14 @@ export function SoundPanel() {
         onVolume={(sfxVolume) => change({ sfxVolume })}
         onRelease={() => audio.play('select')}
       />
+      <SoundChannel
+        label="Surroundings"
+        id="ambience"
+        on={settings.ambienceOn}
+        volume={settings.ambienceVolume}
+        onToggle={(ambienceOn) => change({ ambienceOn })}
+        onVolume={(ambienceVolume) => change({ ambienceVolume })}
+      />
     </Panel>
   )
 }
