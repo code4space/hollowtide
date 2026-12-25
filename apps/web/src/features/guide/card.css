@@ -58,7 +58,7 @@
   box-shadow: 0 0 0 2px var(--c-ink);
 }
 
-:root:has(.guide-card, .guide-token) .screen > .screen-body { margin-top: calc(var(--guide-room, 0px) + var(--space-2)); }
+:root:has(.guide-card, .guide-token) .screen > .screen-body { margin-top: calc(var(--guide-room, 0px) + 8 * var(--u)); }
 
 @media (max-width: 599px) {
   .pixel.guide-card { width: calc(100% - 6 * var(--u)); padding: 6px var(--space-2); }
