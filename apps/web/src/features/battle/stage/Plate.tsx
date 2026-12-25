@@ -25,7 +25,7 @@ function Outlook({ preview }: { preview: ForecastView }) {
   return (
     <p className="outlook">
       {preview.fells ? <b data-kind="fells">Fells</b> : preview.breaks && <b data-kind="breaks">Breaks</b>}
-      {effect && <b data-kind={preview.effect}>{effect}</b>}
+      {effect && <b data-kind={preview.effect} data-guide={preview.effect}>{effect}</b>}
       {preview.reaction && <b data-kind="reaction">{preview.reaction.name}</b>}
     </p>
   )

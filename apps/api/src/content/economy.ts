@@ -47,6 +47,7 @@ export const WIN_REWARDS: Record<ArenaMode, Amounts> = {
 export const MIN_WAGER_POWER = 0.8;
 export const MOON_CHARM_CHANCE: Record<ArenaMode, number> = { normal: 0, highStakes: 0.15 };
 export const LOSS_REWARDS: Amounts = { reed: 1, dust: 5 };
+export const TEAM_SIZE = 3;
 export const LOSS_MIN_ROUNDS = 3;
 export const LOSS_EXP_SHARE = 0.3;
 export const enemyExp = (level: number) => 18 + 6 * level;

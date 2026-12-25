@@ -3,6 +3,7 @@ import type { CoveView, PlayerView, SpeciesView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
 import { useBack, useOwnArrows, useShortcuts } from '../../input'
 import { ErrorState } from '../../ui/states'
+import { useHush } from '../guide/hush'
 import { firstColors } from '../hub/scene/firstColors'
 import { useViewport } from '../hub/viewport'
 import { Bubble } from './hud/Bubble'
@@ -109,6 +110,8 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
   }
   const told = waking ? { text: WAKING, stays: true } : tale
   const answerKey = () => (told?.stays ? goOn() : target && goTo(target.id))
+  // The care wheel has hints of its own
+  useHush(told?.stays === true || answer !== null || (panel !== null && panel.kind !== 'care'))
   const lookAround = () => setPlaces((open) => (open ? null : (stage?.listed() ?? [])))
 
   useWalkKeys(stage, free)

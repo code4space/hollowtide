@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { CreatureView, EvolveResult, RosterPage, RosterSort, TeamView } from '@hollowtide/contracts';
 import type { rosterQuerySchema } from '../../contracts/schemas.js';
-import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost } from '../../content/economy.js';
+import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost, TEAM_SIZE } from '../../content/economy.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
 import { getSpecies } from '../../content/species.js';
@@ -74,12 +74,19 @@ export async function ownedTeam(db: Db | Tx, playerId: string, ids: string[]): P
 
 export const readTeam = async (db: Db, playerId: string, ids: string[]): Promise<TeamView> => teamView((await ownedTeam(db, playerId, ids)).map(battleSetup));
 
+// New kinds only, so a team never holds two alike
+async function joinTeam(tx: Tx, playerId: string, id: string) {
+  const [player] = await tx.select({ loadout: players.loadout }).from(players).where(eq(players.id, playerId));
+  if (player!.loadout.length < TEAM_SIZE) await tx.update(players).set({ loadout: [...player!.loadout, id] }).where(eq(players.id, playerId));
+}
+
 export async function addCreature(tx: Tx, playerId: string, speciesId: number, key: string) {
   await count(tx, playerId, { [kinKey(speciesId)]: 1 });
   const [existing] = await tx.select().from(creatures).where(and(owned(playerId), eq(creatures.speciesId, speciesId))).orderBy(desc(creatures.star), desc(creatures.level)).limit(1);
   if (!existing) {
     const temperament = TEMPERAMENT_IDS[randomInt(TEMPERAMENT_IDS.length)]!;
     const [created] = await tx.insert(creatures).values({ playerId, speciesId, temperament }).returning();
+    await joinTeam(tx, playerId, created!.id);
     return { creature: created!, duplicate: null };
   }
   const starGained = existing.star < DUPLICATE_STAR_LIMIT;

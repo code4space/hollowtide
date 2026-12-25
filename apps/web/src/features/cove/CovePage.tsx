@@ -24,7 +24,7 @@ export default function CovePage() {
 
   return (
     <div className="cove-page" style={{ '--u': `${pixel}px` } as CSSProperties}>
-      <Screen title="The Cove" hideTitle back={alone ? null : '/'} scene={null} testId="screen-cove">
+      <Screen title="The Cove" hideTitle back={player.data?.journey.open.includes('harbour') ? '/' : null} scene={null} testId="screen-cove">
         {broken && <ErrorState error={broken.error} onRetry={broken.refetch} />}
         {!broken && !ready && <div className="cove" style={{ background: firstColors(hourNow()) }} role="status" data-testid="skeleton"><span className="sr-only">Loading</span></div>}
         {ready && !broken && <Cove cove={cove.data!} player={player.data!} strangers={starter.data?.options ?? NOBODY} lost={met && starter.isError ? starter : null} refetch={cove.refetch} />}

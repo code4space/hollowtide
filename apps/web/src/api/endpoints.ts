@@ -162,7 +162,7 @@ export const api = createApi({
     }),
     finishErrand: build.mutation<CompanionView, { id: string }>({ query: ({ id }) => ({ url: `roster/${id}/errand`, method: 'POST' }), ...afterBonding }),
 
-    getGuide: build.query<GuideView, void>({ query: () => 'guide', providesTags: ['Guide'], keepUnusedDataFor: 0 }),
+    getGuide: build.query<GuideView, void>({ query: () => 'guide', providesTags: ['Guide', 'Player'], keepUnusedDataFor: 0 }),
     lookAtLandmark: build.mutation<LandmarkResult, string>({
       query: (landmarkId) => ({ url: 'guide/landmarks', method: 'POST', body: { landmarkId } }),
       invalidatesTags: ['Player', 'Guide'],
@@ -221,7 +221,8 @@ export const api = createApi({
         const result = await queryFulfilled.catch(() => null)
         if (result) dispatch(api.util.upsertQueryData('getJournal', undefined, result.data.journal))
       },
-      invalidatesTags: (_result, error) => (error ? ['Journal'] : ['Player', 'Gacha']),
+      // A goal may bring a Familiar
+      invalidatesTags: (_result, error) => (error ? ['Journal'] : ['Player', 'Gacha', 'Roster']),
     }),
     setTitle: build.mutation<JournalView, string | null>({
       query: (titleId) => ({ url: 'journal/title', method: 'PUT', body: { titleId } }),
@@ -284,24 +285,35 @@ type Lifecycle<T> = {
   queryFulfilled: PromiseLike<{ data: T }>
 }
 
+type Overview = 'getAdventure' | 'getTower' | 'getLobby' | 'getFriends'
+
+// An older answer still on its way must not win
+async function keep(dispatch: Lifecycle<unknown>['dispatch'], overview: Overview, write: () => unknown) {
+  const older = dispatch(api.util.getRunningQueryThunk(overview, undefined))
+  write()
+  if (!older) return
+  await older
+  write()
+}
+
 async function storeAdventure({ dispatch, queryFulfilled }: Lifecycle<AdventureStep>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getAdventure', undefined, result.data.adventure))
+  if (result) await keep(dispatch, 'getAdventure', () => dispatch(api.util.upsertQueryData('getAdventure', undefined, result.data.adventure)))
 }
 
 async function storeTower({ dispatch, queryFulfilled }: Lifecycle<TowerStep>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getTower', undefined, result.data.tower))
+  if (result) await keep(dispatch, 'getTower', () => dispatch(api.util.upsertQueryData('getTower', undefined, result.data.tower)))
 }
 
 async function storeLobby({ dispatch, queryFulfilled }: Lifecycle<DuelLobbyView>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getLobby', undefined, result.data))
+  if (result) await keep(dispatch, 'getLobby', () => dispatch(api.util.upsertQueryData('getLobby', undefined, result.data)))
 }
 
 async function storeFriends({ dispatch, queryFulfilled }: Lifecycle<FriendsView>) {
   const result = await Promise.resolve(queryFulfilled).catch(() => null)
-  if (result) dispatch(api.util.upsertQueryData('getFriends', undefined, result.data))
+  if (result) await keep(dispatch, 'getFriends', () => dispatch(api.util.upsertQueryData('getFriends', undefined, result.data)))
 }
 
 function keepCompanion(dispatch: Lifecycle<unknown>['dispatch'], companion: CompanionView) {

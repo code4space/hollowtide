@@ -1,23 +1,26 @@
 import { expect, type Page } from '@playwright/test'
-
-export const PASSWORD = 'long-enough-1'
+import { enroll, newName, PASSWORD } from './accounts'
 
 export async function register(page: Page) {
-  const username = `e2e_${crypto.randomUUID().slice(0, 8)}`
+  const username = newName()
   await page.goto('/')
   await page.getByTestId('auth-tab-register').click()
   await page.getByTestId('auth-username').fill(username)
   await page.getByTestId('auth-password').fill(PASSWORD)
   await page.getByTestId('auth-submit').click()
-  await expect(page.getByTestId('screen-starter')).toBeVisible()
+  // Everybody begins on the beach
+  await expect(page.getByTestId('screen-cove')).toBeVisible()
   return username
 }
 
 // Text on the starter's button, name first
 const starters = new WeakMap<Page, string>()
 
+// An old hand, who has the guide behind them
 export async function joinWithStarter(page: Page) {
-  const username = await register(page)
+  const username = await enroll(page)
+  await page.goto('/')
+  await expect(page.getByTestId('screen-starter')).toBeVisible()
   const pick = page.getByTestId('starter-pick-combat')
   starters.set(page, await pick.innerText())
   await pick.click()
@@ -74,6 +77,15 @@ export async function attack(page: Page) {
   await page.locator('[data-testid^="command-target-b"]').first().click()
 }
 
+// Element ability first, as a person would
+export async function attackWell(page: Page) {
+  const ability = page.locator('[data-testid="command-element"]:not([aria-disabled])')
+  if (!(await ability.isVisible())) return attack(page)
+  await ability.click()
+  const target = page.locator('[data-testid^="command-target-"]').first()
+  await ((await target.isVisible()) ? target : ability).click()
+}
+
 // Attacks with 1 and Enter until somebody wins
 export async function playWithKeys(page: Page) {
   const result = page.getByTestId('screen-result')
@@ -92,14 +104,32 @@ export async function playWithKeys(page: Page) {
   throw new Error('The battle did not end')
 }
 
-export async function playToTheEnd(page: Page) {
+export async function playToTheEnd(page: Page, strike = attack) {
   await page.getByTestId('speed-skip').click()
   const result = page.getByTestId('screen-result')
   const command = page.getByTestId('command-attack')
   for (let turn = 0; turn < 120; turn++) {
     await expect(result.or(command)).toBeVisible()
     if (await result.isVisible()) return
-    await attack(page)
+    await strike(page)
   }
   throw new Error('The battle did not end')
+}
+
+// Losses teach, so a new team gets there
+export async function winTheLanding(page: Page, inFirstFight = async () => {}) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.goto('/adventure')
+    await page.getByTestId('set-out').click()
+    await page.getByTestId('node-go').click()
+    await expect(page.getByTestId('screen-battle')).toBeVisible()
+    if (attempt === 0) await inFirstFight()
+    await playToTheEnd(page, attackWell)
+    const won = await page.getByRole('heading', { name: 'YOU WIN' }).isVisible()
+    if (!won) await expect(page.getByText('The expedition ends here')).toBeVisible()
+    await page.getByTestId('result-map').click()
+    if (won) return
+    await expect(page.getByTestId('set-out')).toBeVisible()
+  }
+  throw new Error('The landing was never won')
 }

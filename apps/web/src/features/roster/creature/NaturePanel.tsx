@@ -1,4 +1,5 @@
 import type { CreatureView, PassiveView } from '@hollowtide/contracts'
+import { useGetPlayerQuery } from '../../../api/endpoints'
 import { roleIcon, uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { TypeList } from '../../../ui/TypeBadge'
@@ -19,6 +20,7 @@ const Gift = ({ kicker, icon, gift }: { kicker: string; icon: string; gift: Pass
 )
 
 export function NaturePanel({ creature }: { creature: CreatureView }) {
+  const hasAlmanac = useGetPlayerQuery().data?.journey.open.includes('almanac') ?? false
   const { species, temperament, trait, passive, wins } = creature
   return (
     <>
@@ -41,7 +43,7 @@ export function NaturePanel({ creature }: { creature: CreatureView }) {
       <section aria-labelledby="story-title">
         <h2 id="story-title" className="roost-kin-title">Its story</h2>
         <p>{wins === 0 ? 'You have not won a battle together yet.' : wins === 1 ? 'You have won one battle together.' : `You have won ${wins} battles together.`}</p>
-        <StoryTeaser species={species} />
+        {hasAlmanac && <StoryTeaser species={species} />}
       </section>
     </>
   )

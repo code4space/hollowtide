@@ -53,7 +53,7 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
 
   return (
     <>
-      <main className="battle" data-speed={speed} data-boss={Boolean(battle.boss)} data-own-arrows="" data-testid="screen-battle" ref={root}>
+      <main className="battle" data-speed={speed} data-boss={Boolean(battle.boss)} data-own-arrows="" data-guide-wait={busy || undefined} data-testid="screen-battle" ref={root}>
         <h1 className="sr-only">Battle</h1>
         <header className="hud" data-hud onClick={(event) => event.detail > 0 && deck.refocus()}>
           <Chips battle={battle} roundLimit={roundLimit} />

@@ -47,7 +47,7 @@ export const chooseStarter = (db: Db, playerId: string, speciesId: number) => wi
   if (!starterOptions(playerId).some((option) => option.id === speciesId)) throw rejected('invalid_starter', 'Pick one of the three partners');
   const { creature } = await addCreature(tx, playerId, speciesId, 'starter');
   await grantReward(tx, playerId, STARTER_PANTRY, 'starter', 'starter-pantry');
-  await tx.update(players).set({ starterTaken: true, loadout: [creature.id] }).where(eq(players.id, playerId));
+  await tx.update(players).set({ starterTaken: true }).where(eq(players.id, playerId));
   return viewOf(tx, creature);
 });
 

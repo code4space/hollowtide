@@ -7,6 +7,7 @@ import { RouteError } from './RouteError'
 
 const AuthPage = lazy(() => import('../features/auth/AuthPage'))
 const StarterPage = lazy(() => import('../features/starter/StarterPage'))
+const CovePage = lazy(() => import('../features/cove/CovePage'))
 const HubPage = lazy(() => import('../features/hub/HubPage'))
 const GachaPage = lazy(() => import('../features/gacha/GachaPage'))
 const CollectionPage = lazy(() => import('../features/roster/CollectionPage'))
@@ -19,7 +20,6 @@ const AlmanacPage = lazy(() => import('../features/almanac/AlmanacPage'))
 const TowerPage = lazy(() => import('../features/tower/TowerPage'))
 const DuelPage = lazy(() => import('../features/duel/DuelPage'))
 const DuelBattlePage = lazy(() => import('../features/duel/DuelBattlePage'))
-const CovePage = lazy(() => import('../features/cove/CovePage'))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
 
 export const routes: RouteObject[] = [

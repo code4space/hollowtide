@@ -1,10 +1,11 @@
-import type { AdventureView, BattleView, DuelView, IslandNodeView, IslandView, PlayerView, TowerRunView } from '@hollowtide/contracts'
+import type { AdventureView, BattleView, DuelView, IslandNodeView, IslandView, JourneyStepView, PlayerView, TowerRunView } from '@hollowtide/contracts'
 import type { Place } from '../../lib/art'
 import { MODE_NAMES } from '../../lib/game'
 
 export interface Call {
   to: string
-  place: Place
+  // The Cove has no place on the quay
+  place: Place | null
   // Picture in public/scenes
   picture: string
   kicker: string
@@ -12,8 +13,9 @@ export interface Call {
   text: string
   action: string
   testId: string
-  // Perrin's nudge for new drifters
+  // Perrin's words while the guide runs
   tip?: string
+  step?: JourneyStepView
 }
 
 interface Board {
@@ -23,8 +25,6 @@ interface Board {
   duel?: DuelView | null
   adventure?: AdventureView | null
 }
-
-const isNewcomer = ({ trainerLevel, creatureCount }: PlayerView) => trainerLevel === 1 && creatureCount <= 2
 
 const ISLANDS = new Set(['drybell', 'lanternmire', 'kiln', 'vane', 'stillwater'])
 const pictureOf = (islandId: string | null | undefined) => `battle/${islandId && ISLANDS.has(islandId) ? islandId : 'drybell'}`
@@ -49,6 +49,23 @@ function sail({ islands, expedition }: AdventureView): Pick<Call, 'kicker' | 'ti
   return { kicker: 'Next landing', title: island.name, text: stop ? `Ahead: ${describe(stop)}` : island.tagline, action: 'Set sail', picture: pictureOf(island.id) }
 }
 
+const LESSONS: Record<string, { place: Place | null; picture: string }> = {
+  '/cove': { place: null, picture: 'battle/drybell' },
+  '/adventure': { place: 'adventure', picture: 'battle/drybell' },
+  '/encounter': { place: 'encounter', picture: 'encounter' },
+  '/journal': { place: 'journal', picture: 'harbor' },
+  '/prepare': { place: 'arena', picture: 'battle/arena' },
+}
+
+function lesson(step: JourneyStepView, adventure: AdventureView | null): Call {
+  const { place, picture } = LESSONS[step.to] ?? LESSONS['/cove']!
+  const landing = place === 'adventure' && adventure ? sail(adventure) : null
+  return {
+    to: step.to, place, picture: landing?.picture ?? picture, testId: 'hub-lesson',
+    kicker: `Step ${step.at} of ${step.of}`, title: step.title, text: step.task, action: 'Go there', tip: step.tip, step,
+  }
+}
+
 export function pickCall({ player, battle = null, run = null, duel = null, adventure = null }: Board): Call {
   if (duel) {
     return {
@@ -69,21 +86,12 @@ export function pickCall({ player, battle = null, run = null, duel = null, adven
       kicker: 'The Spire', title: `Floor ${run.floor}`, text: run.next.theme?.name ?? 'Your crew is on the stairs', action: 'Climb on',
     }
   }
-  if (isNewcomer(player) && player.balances.draw > 0) {
-    return {
-      to: '/encounter', place: 'encounter', picture: 'encounter', testId: 'hub-encounter',
-      kicker: 'The reeds are rustling', title: 'A second friend', text: `${player.balances.draw} draws ready`, action: 'Go and look',
-      tip: 'One driftkin is brave. Two is a crew. Start here.',
-    }
-  }
+  if (player.journey.step) return lesson(player.journey.step, adventure)
   const base = { to: '/adventure', place: 'adventure', testId: 'hub-adventure' } as const
   const landing = adventure && sail(adventure)
-  if (landing) return { ...base, ...landing, tip: isNewcomer(player) ? `${landing.title} is waiting. Hop in.` : undefined }
+  if (landing) return { ...base, ...landing }
   if (player.storyFinished) {
     return { ...base, picture: 'battle/stillwater', kicker: 'The tide is back', title: 'The islands', text: 'It brought things with it', action: 'Set sail' }
   }
-  return {
-    ...base, picture: 'battle/drybell', kicker: 'Next landing', title: 'The islands', text: 'Find out why the tide stopped', action: 'Set sail',
-    tip: isNewcomer(player) ? 'Drybell Cay is waiting. Hop in.' : undefined,
-  }
+  return { ...base, picture: 'battle/drybell', kicker: 'Next landing', title: 'The islands', text: 'Find out why the tide stopped', action: 'Set sail' }
 }

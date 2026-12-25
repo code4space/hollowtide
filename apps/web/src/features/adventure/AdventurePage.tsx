@@ -38,7 +38,7 @@ export default function AdventurePage() {
         {(view) => island ? (
           <>
             {hasChart && (
-              <Button tone="orange" className="to-chart" icon={uiIcon('compass')} onClick={() => show(CHART)} data-testid="open-chart">Sea chart</Button>
+              <Button tone="orange" className="to-chart" icon={uiIcon('compass')} onClick={() => show(CHART)} data-guide-below data-testid="open-chart">Sea chart</Button>
             )}
             <IslandView key={island.id} latest={{ island, expedition }} fighting={battle?.mode ?? null} />
           </>

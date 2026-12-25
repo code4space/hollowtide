@@ -1,4 +1,4 @@
-import type { PlayerView } from '@hollowtide/contracts'
+import type { GuideView, PlayerView } from '@hollowtide/contracts'
 import type { Place } from '../../lib/art'
 
 export interface Destination {
@@ -7,12 +7,29 @@ export interface Destination {
   label: string
   note: string
   testId: string
+  // New until the first visit
+  state: 'open' | 'new' | 'locked'
+  // What has to be done first
+  opensWith?: string
   badge?: { count: number; label: string }
 }
 export interface Mooring { name: string; places: Destination[] }
 
-export function destinationsFor({ balances, towerBest, creatureCount, goalsReady }: PlayerView, callers = 0): Mooring[] {
-  return [
+interface Harbour { callers?: number; visited?: readonly string[]; locks?: GuideView['locks'] }
+type Sight = Omit<Destination, 'state' | 'opensWith'>
+
+const NOTHING_DONE = 'Follow the guide a little further'
+
+export function destinationsFor(player: PlayerView, { callers = 0, visited, locks = [] }: Harbour = {}): Mooring[] {
+  const { balances, towerBest, creatureCount, goalsReady, journey } = player
+
+  function berth(sight: Sight): Destination {
+    if (journey.open.includes(sight.place)) return { ...sight, state: visited && !visited.includes(sight.place) ? 'new' : 'open' }
+    const opensWith = locks.find(({ feature }) => feature === sight.place)?.opensWith ?? NOTHING_DONE
+    return { ...sight, state: 'locked', opensWith, note: opensWith === journey.step?.task ? 'Opens next' : 'Opens later', badge: undefined }
+  }
+
+  const moorings: { name: string; places: Sight[] }[] = [
     {
       name: 'Go out',
       places: [
@@ -43,4 +60,5 @@ export function destinationsFor({ balances, towerBest, creatureCount, goalsReady
       ],
     },
   ]
+  return moorings.map(({ name, places }) => ({ name, places: places.map(berth) }))
 }

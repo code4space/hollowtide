@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Apart from npm run dev
-const PORT = 5310
+const PORT = Number(process.env.E2E_PORT ?? 5310)
 const BUILD = 'node_modules/.cache/e2e'
 
 export default defineConfig({

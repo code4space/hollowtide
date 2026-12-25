@@ -5,6 +5,8 @@ import { useShortcuts } from '../../input/shortcuts'
 import { prefersReducedMotion } from '../../lib/motion'
 import { ErrorAlert } from '../../ui/states'
 import { ResumeBattle } from '../battle/ResumeBattle'
+import { teamPageOf } from '../guide/doors'
+import { useHush } from '../guide/hush'
 import type { BattleMode } from '@hollowtide/contracts'
 import { LeaveSheet } from './LeaveSheet'
 import { IslandMap } from './map/IslandMap'
@@ -24,12 +26,15 @@ const BELLS = ['warden', 'lamp', 'seal']
 interface Props { latest: Scene; fighting: BattleMode | null }
 
 export function IslandView({ latest, fighting }: Props) {
-  const loadout = useGetPlayerQuery().data?.loadout ?? []
+  const player = useGetPlayerQuery().data
+  const loadout = player?.loadout ?? []
+  const teamPage = teamPageOf(player?.journey.open ?? [])
   const [picked, setPicked] = useState<string | null>(null)
   const [leaving, setLeaving] = useState(false)
   const paper = useRef<HTMLDivElement>(null)
   const steps = useExpeditionSteps(latest, () => setPicked(null))
   const { island, expedition } = steps
+  useHush(steps.busy)
   const changes = useChanges(island, expedition)
 
   const nodeOf = (id: string | null | undefined) => island.nodes.find((node) => node.id === id)
@@ -84,10 +89,10 @@ export function IslandView({ latest, fighting }: Props) {
           </div>
         )}
         {!expedition && (
-          <SetOutSlip key={`${island.id}-${island.camps.length}`} island={island} teamSize={loadout.length} busy={steps.busy} onSetOut={(campId) => void steps.start(campId, loadout)} />
+          <SetOutSlip key={`${island.id}-${island.camps.length}`} island={island} teamSize={loadout.length} teamPage={teamPage} busy={steps.busy} onSetOut={(campId) => void steps.start(campId, loadout)} />
         )}
       </div>
-      {expedition ? <TravelBar team={expedition.team} busy={steps.busy || expedition.inBattle} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} />}
+      {expedition ? <TravelBar team={expedition.team} busy={steps.busy || expedition.inBattle} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} teamPage={teamPage} />}
       {leaving && expedition && (
         <LeaveSheet
           onClose={() => setLeaving(false)}

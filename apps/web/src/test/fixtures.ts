@@ -1,6 +1,9 @@
 import { vi } from 'vitest'
 import { EVERY_FEATURE } from '../features/guide/features'
-import type { Balances, BattleView, CompanionView, CoveView, CreatureView, DuelLobbyView, DuelStep, DuelView, FriendsView, LiveEvent, PlayerView, SpeciesView, UnitView } from '@hollowtide/contracts'
+import type {
+  Balances, BattleView, CompanionView, CoveView, CreatureView, DuelLobbyView, DuelStep, DuelView, Feature, FriendsView, GuideView, JourneyStepView, LiveEvent, PlayerView,
+  SpeciesView, UnitView,
+} from '@hollowtide/contracts'
 
 export const balances: Balances = {
   draw: 4, dust: 300, shard: 12, reed: 5, shell: 3, pearl: 1, moon: 0, bell: 1, wick: 0, glass: 0, feather: 0, drop: 0,
@@ -14,6 +17,21 @@ export const player: PlayerView = {
   // The guide is behind this player
   journey: { step: null, open: [...EVERY_FEATURE] },
 }
+
+// Somebody in the middle of the guide
+export const learner = (open: Feature[], step: Partial<JourneyStepView> = {}): PlayerView => ({
+  ...player,
+  journey: { open, step: { id: 'landing', at: 4, of: 11, title: 'A Landing', task: 'Win the first fight', tip: 'Go on.', to: '/adventure', progress: 0, target: 1, ...step } },
+})
+export const guideFor = ({ journey }: PlayerView, opensWith = 'Win the first fight'): GuideView => ({
+  journey,
+  lessons: [
+    { id: 'ashore', title: 'Ashore', text: ['Walk about.'], feature: 'cove', state: 'done' },
+    { id: 'landing', title: 'A Landing', text: ['Hits chip away Guard.'], feature: 'adventure', state: 'now' },
+    { id: 'company', title: 'A Friend', text: [], feature: 'encounter', state: 'ahead' },
+  ],
+  locks: EVERY_FEATURE.filter((feature) => !journey.open.includes(feature)).map((feature) => ({ feature, name: feature, opensWith })),
+})
 
 export const species: SpeciesView = {
   id: 4, name: 'Testkin', sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 3,
