@@ -1,5 +1,6 @@
 import type { V2, V3 } from '../kit/math.ts'
 import { paint, tint, wave, type Creature, type Material, type Pose, type Rig } from '../kit/rig.ts'
+import { glassRuff } from '../outfits/ember.ts'
 import { lifebuoy } from '../outfits/tide.ts'
 import { drawn, early, late } from './tide.ts'
 
@@ -199,8 +200,13 @@ const earIn = paint('#c4492c', {}, ([x, y]) => (((x - 0.25) / 0.2) ** 2 + ((y - 
 const OUTER = [2, 3, 4, 5, 5]
 const INNER = [0, 0, 1, 2, 3]
 
+// Every fire on it burns as high as it feels
+const spirits = (p: Pose) => 1 - p.sleep * 0.42 - p.sad * 0.5 - p.rest * 0.15 - early(p) * 0.68 + late(p) * 0.18
+
 // One tongue of fire bending in the wind
-function tongue(k: Rig, p: Pose, root: V3, reach: V3, thick: number, delay: number, { bend = 0.12, count = 6, curl = 0.16, tones = [0, 1, 2, 3, 4, 5] } = {}) {
+function tongue(k: Rig, p: Pose, root: V3, stretch: V3, width: number, delay: number, { bend = 0.12, count = 6, curl = 0.16, tones = [0, 1, 2, 3, 4, 5] } = {}) {
+  const reach = stretch.map((v) => v * spirits(p)) as V3
+  const thick = width * (0.4 + spirits(p) * 0.6)
   const length = Math.hypot(...reach)
   const points = steps(count).map((t): V3 => {
     const roll = Math.sin((t * 0.9 - p.t + delay) * TAU) * bend * t * length
@@ -208,18 +214,37 @@ function tongue(k: Rig, p: Pose, root: V3, reach: V3, thick: number, delay: numb
   })
   for (let i = 0; i < count; i++) {
     const wide = (t: number) => thick * (1 - t) ** 0.7 * (0.75 + Math.sin(t * 5) * 0.3) + 0.012
-    k.limb(points[i]!, points[i + 1]!, wide(i / count), wide((i + 1) / count), FIRE[tones[Math.round((i / (count - 1)) * (tones.length - 1))]!]!)
+    k.limb(points[i]!, points[i + 1]!, wide(i / count), wide((i + 1) / count), (early(p) ? EMBERS : FIRE)[tones[Math.round((i / (count - 1)) * (tones.length - 1))]!]!)
   }
 }
+const EMBERS = ['#d9583a', '#c24a34', '#a33e34', '#7d3338', '#5a2c3a', '#452638'].map((color) => paint(color))
 
+const melonFlesh = paint('#ff6f7d', { gloss: 0.4 }, ([x, y]) => (y < -0.19 + x * x * 0.5 ? melonRind : Math.abs(Math.sin(x * 22) * Math.cos(y * 26)) > 0.86 ? soot : null))
+const melonRind = paint('#5fb06a')
+const melon = (k: Rig, at: V3) => k.plate([[-0.26, 0.06], [0.26, 0.06], [0.2, -0.12], [0, -0.22], [-0.2, -0.12]], 0.08, melonFlesh, { pos: at, rot: [0, 40, 0], round: 0.03 })
+
+// All of it comes back at once
+function flashover(k: Rig, p: Pose) {
+  k.at({ pos: [0, 1.62, 0.1], rot: [0, 56, 0] }, () => {
+    for (let i = 0; i < 12; i++) k.at({ rot: [0, 0, i * 30 + 12] }, () => {
+      const far = i % 2 ? 1.06 : 1.22
+      k.tube([[0, far, 0], [0.05, far + 0.14, 0], [-0.03, far + 0.3 + wave(p, 0.04, i / 5), 0]], 0.1, 0.015, FIRE[i % 2 ? 2 : 1]!)
+    })
+  })
+}
+
+const shallowSea = paint('#5fb7d4', { gloss: 0.5 })
+
+// Buck that sleeps with its legs in the sea
 const blazehart: Creature = {
   id: 'blazehart', size: 1, head: { at: [0.1, 2.6, 0.95], r: 0.98 },
   build(k, p) {
     const skin = emberPelt(p.t)
     const run = p.strike
     const gather = p.wind
-    const rear = p.cast
-    cancelLean(k, p, () => k.at({ rot: [0, p.view === 'front' ? -22 : -16, 0], pos: [0, run * 0.05 - gather * 0.02, run * 0.1] }, () => k.at({ pos: [0, 0, -0.8], rot: [run * 3 - rear * 11 - gather * 2 - p.hurt * 5, 0, 0] }, () => k.at({ pos: [0, 0, 0.8] }, () => {
+    const [holds, bursts] = [early(p), late(p)]
+    const rear = p.cast + p.joy * 0.3 + bursts * 0.35
+    cancelLean(k, p, () => k.at({ rot: [0, p.view === 'front' ? -22 : -16, 0], pos: [0, run * 0.05 - gather * 0.02 - p.joy * 0.02, run * 0.1] }, () => k.at({ pos: [0, 0, -0.8], rot: [run * 3 - rear * 11 - gather * 2 - p.hurt * 5, 0, 0] }, () => k.at({ pos: [0, 0, 0.8] }, () => {
       k.soft(0.16, () => {
         k.ball([0, 1.52, 0.4], [0.26, 0.36, 0.34], chest)
         k.ball([0, 1.56, -0.08], [0.21, 0.23, 0.52], skin)
@@ -250,7 +275,7 @@ const blazehart: Creature = {
         tongue(k, p, [0, 1.66, -0.74], [0, -0.12, -0.8], 0.15, 0.35, { bend: 0.16, tones: OUTER })
         k.both(() => tongue(k, p, [0.06, 1.72, -0.72], [0.02, 0.1, -0.62], 0.13, 0.2, { bend: 0.14, tones: INNER }))
       })
-      k.at({ pos: [0, 1.72, 0.52], rot: [run * 34 - gather * 12 + rear * 12 + p.hurt * -10, p.view === 'front' ? 14 : -6, 0] }, () => {
+      k.at({ pos: [0, 1.72, 0.52], rot: [run * 34 - gather * 12 + rear * 12 + p.hurt * -10 - holds * 10 + p.sleep * 22 + p.sad * 14 + p.joy * 6, p.view === 'front' ? 14 + p.rest * 116 : -6 + p.rest * 150, 0] }, () => {
         k.soft(0.1, () => {
           k.limb([0, -0.1, -0.06], [0, 0.52, 0.24], 0.23, 0.13, hide)
           k.ball([0, 0.68, 0.34], [0.2, 0.21, 0.23], hide)
@@ -266,8 +291,8 @@ const blazehart: Creature = {
           k.both(() => tongue(k, p, [0.05, y + 0.06, z + 0.02], [0.05, reach[1], reach[2] * 0.55], thick * 0.85, delay, { bend: 0.13, curl: 0.18, tones: INNER }))
         }
         k.both((side) => {
-          k.eye([0.17, 0.7, 0.47], [0.9, 0.04, 0.8], [0.11, 0.125], { style: 'calm', iris: '#ffa726', dark: '#2a1020', tilt: -8 })
-          k.plate([[0, 0.05], [0.16, 0.13], [0.36, 0.12], [0.52, 0.03], [0.34, -0.06], [0.14, -0.08], [0, -0.05]], 0.05, earIn, { pos: [0.17, 0.78, 0.26], rot: [0, 34, wave(p, 7) + 20 - p.hurt * 40 - run * 18], round: 0.02 })
+          k.eye([0.17, 0.7, 0.47], [0.9, 0.04, 0.8], [0.11, 0.125], { style: 'calm', iris: '#ffa726', dark: '#2a1020', tilt: -8, look: [0, p.sad * -0.6] })
+          k.plate([[0, 0.05], [0.16, 0.13], [0.36, 0.12], [0.52, 0.03], [0.34, -0.06], [0.14, -0.08], [0, -0.05]], 0.05, earIn, { pos: [0.17, 0.78, 0.26], rot: [0, 34, wave(p, 7) + 20 - p.hurt * 40 - run * 18 - p.sad * 44 - p.sleep * 24], round: 0.02 })
           const beam = [[0.08, 0.86, 0.34], [0.16, 1.12, 0.2], [0.28, 1.3, -0.1], [0.38, 1.42, -0.46], [0.42, 1.62, -0.84]] as V3[]
           k.soft(0.03, () => {
             for (let i = 0; i < 4; i++) k.limb(beam[i]!, beam[i + 1]!, 0.075 - i * 0.008, 0.067 - i * 0.012, FIRE[4 - i]!)
@@ -277,8 +302,17 @@ const blazehart: Creature = {
             tongue(k, p, beam[3]!, [0.1, 0.42, 0.0], 0.07, 0.7 + side * 0.1, tines)
           })
         })
+        if (p.eat) melon(k, [0, 0.4 - (1 - p.eat) * 0.12, 0.86])
+        if (k.skin) k.at({ pos: [0, 0.14, 0.06], rot: [26, 0, 0] }, () => glassRuff(k, p, 0.42))
+        k.wear([0, 0.7, 0.34], 0.27)
         k.line([[-0.06, 0.45, 0.76], [0.06, 0.45, 0.76]], sootInk)
       })
+      if (p.sleep) k.at({ pos: [0, 0.13, -0.32] }, () => {
+        k.ball([0, 0, 0], [0.5, 0.03, 0.98], shallowSea)
+        k.ring([-0.18, 0.02, 0.7], 0.14, 0.025, bib)
+        k.ring([-0.18, 0.02, -0.78], 0.14, 0.025, bib)
+      })
+      if (bursts) flashover(k, p)
     }))))
   },
 }
