@@ -4,9 +4,13 @@ RPG koleksi makhluk berbasis browser: 90 Familiar yang masing-masing punya sifat
 
 Pemain baru mulai di the Cove, pantai tempat Familiar tinggal, berjalan, dan dirawat. Pemandu membuka fitur satu per satu. Semakin akrab dengan satu Familiar, semakin banyak yang terbuka: kostum, aksesori, suara, gerakan, dan cerita. Tidak ada yang menambah kekuatan, dan tidak ada yang hilang kalau absen.
 
-<img src="./docs/images/harbour.png" width="640" alt="Pelabuhan Hollowtide di malam hari, dengan tiga makhluk di sekitar api"/>
+<img src="./docs/images/cove.png" width="640" alt="The Cove saat Lantern Night: pemain berdiri di antara enam Familiar, lentera mengapung di laut"/>
 
-<img src="./docs/images/battle.png" width="640" alt="Battle di arena, tiga lawan tiga, dengan urutan giliran di atas"/>
+<img src="./docs/images/harbour.png" width="640" alt="Pelabuhan Hollowtide di malam hari, dengan Familiar di sekitar api"/>
+
+<img src="./docs/images/battle.png" width="640" alt="Battle di arena: Cupidkodok, Buoyant, dan Nyumbra melawan tiga makhluk, dengan urutan giliran di atas"/>
+
+<img src="./docs/images/glade.png" width="640" alt="Encounter: lima tamu menunggu di depan pohon berongga"/>
 
 ## Untuk mulai
 

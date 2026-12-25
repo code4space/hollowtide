@@ -288,15 +288,16 @@ One draw per fight won in the story, two in the arena, the rest from missions an
 
 | After fights | Team level | Kinds befriended |
 |---|---|---|
-| 0 | 1 | 9 of 70 |
-| 10 to 19 | 15 | 37 |
-| 30 to 39 | 32 | 49 |
-| 50 to 59 | 40 | 54 |
-| About 100 | 59 | 58 |
+| 0 | 1 | 10 of 90 |
+| 10 to 19 | 18 | 44 |
+| 30 to 39 | 26 | 56 |
+| 50 to 59 | 41 | 62 |
+| 90 to 99 | 50 | 69 |
+| About 125 | 64 | 74 |
 
-The main team has two stars after Drybell, three in Lanternmire, four on the Vane Stacks and all five at the top of the Spire. Ten kinds come only from evolving, so nobody fills the Almanac by drawing.
+The main team has almost three stars in Lanternmire, four on the Vane Stacks and all five in the Spire. Eleven kinds come only from evolving and three only from missions, so nobody fills the Almanac by drawing.
 
-Six bots finished every island in 124 to 138 fights each. They won 92% of 785 fights, 93% in the arena, and needed one to three tries for a Warden.
+Six bots finished every island after about 70 fights each and then climbed the Spire up to floor 56. They won 93% of 783 fights and 92% in the arena, and needed one to three tries for a Warden.
 
 ## Balance
 
@@ -306,53 +307,59 @@ Arena, `npm run sim -- growth 600`, one of each role. "Best" is a team of the th
 
 | Mode | Team | Attack only | Sensible | Rounds | Sensible, best | Rounds |
 |---|---|---|---|---|---|---|
-| Normal | Level 8, new | 27% | 94% | 6.5 | 98% | 5.3 |
-| Normal | Level 20, 2 stars | 17% | 92% | 6.2 | 98% | 5.2 |
-| Normal | Level 35, 3 stars | 10% | 94% | 6.3 | 97% | 5.4 |
-| Normal | Level 60, 5 stars | 5% | 88% | 6.3 | 95% | 5.6 |
-| High Stakes | Level 8, new | 4% | 66% | 8.1 | 74% | 7.5 |
-| High Stakes | Level 20, 2 stars | 2% | 73% | 7.9 | 80% | 7.3 |
-| High Stakes | Level 35, 3 stars | 1% | 73% | 7.7 | 81% | 7.2 |
-| High Stakes | Level 60, 5 stars | 0% | 72% | 7.5 | 75% | 7.0 |
+| Normal | Level 8, new | 30% | 95% | 6.0 | 97% | 5.4 |
+| Normal | Level 20, 2 stars | 21% | 95% | 5.8 | 96% | 5.4 |
+| Normal | Level 35, 3 stars | 13% | 94% | 5.8 | 95% | 5.4 |
+| Normal | Level 60, 5 stars | 6% | 91% | 6.0 | 94% | 5.6 |
+| High Stakes | Level 8, new | 3% | 68% | 8.0 | 76% | 7.3 |
+| High Stakes | Level 20, 2 stars | 2% | 74% | 7.6 | 81% | 7.2 |
+| High Stakes | Level 35, 3 stars | 1% | 76% | 7.3 | 81% | 7.0 |
+| High Stakes | Level 60, 5 stars | 0% | 70% | 7.0 | 78% | 6.9 |
 
-The strongest three win only 3 to 8% more than any three. A plan is worth more. `npm run sim -- synergy 5000` sends teams built around one idea against equal teams without one:
+The strongest three win only 1 to 8% more than any three. A plan is worth more. `npm run sim -- synergy 5000` sends teams built around one idea against equal teams without one:
 
 | Idea | Wins | Reactions a fight |
 |---|---|---|
-| Wildfire | 55 to 59% | 1.0 to 1.3 |
-| Shatter | 54 to 58% | 2.3 to 2.4 |
-| Conduct | 60 to 63% | 0.7 to 0.8 |
-| Flashpoint | 55 to 56% | 1.4 |
-| Rude Awakening | 57% | 0.8 to 0.9 |
-| Shield and glass: one draws the foes, one hits hard | 61% | 1.2 |
-| Kiln Heat, Long Dusk | 58%, 57% | 1.1, 1.2 |
-| Thunderhead, Spring Tide | 57%, 53% | 0.4, 0.3 |
-| Poison garden, pack hunters | 57%, 55% | none |
-| First and last, a wall | 54%, 53% | 0.4, 0.5 |
+| Wildfire | 52 to 58% | 1.0 to 1.5 |
+| Shatter | 57% | 2.0 |
+| Conduct | 60 to 61% | 1.1 |
+| Flashpoint | 53 to 54% | 1.3 |
+| Rude Awakening | 55% | 0.9 |
+| Shield and glass: one draws the foes, one hits hard | 62% | 1.1 |
+| Kiln Heat, Long Dusk | 58%, 58% | 1.1, 1.2 |
+| Thunderhead, Spring Tide | 57%, 54% | 0.4, 0.3 |
+| Poison garden, pack hunters | 58%, 57% | none |
+| One held breath: echoes and weather that stays | 57% | 0.3 |
+| First and last, a wall | 51%, 52% | 0.4, 0.6 |
+| Two on a string: Cupidkodok and somebody worth healing | 48% | 0.5 |
+| Fire put out twice, a marching band | 47%, 46% | 0.5, 0.7 |
+| Nothing gets through: glass, threads and somebody who will not fall | 43% | 1.1 |
+
+The last four are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would.
 
 Islands, `npm run sim -- islands 400`, a team one level under the fight, grown as far as bots are by then:
 
 | Island | Wild fights, sensible | Rival and elite, sensible | Warden, sensible | Warden, attack only |
 |---|---|---|---|---|
-| Drybell Cay | 97 to 100%, 3 to 7 rounds | 84 to 90%, 6 to 9 | 75%, 9 rounds | 10% |
-| Lanternmire | 94 to 98%, 5 | 82 to 91%, 7 | 66%, 8 | 0% |
-| Kiln Atoll | 92 to 97%, 5 to 6 | 82 to 85%, 5 to 7 | 59%, 8 | 0% |
-| The Vane Stacks | 91 to 98%, 4 to 7 | 79 to 87%, 5 to 7 | 71%, 8 | 0% |
-| The Standing Sea | 93 to 98%, 5 to 6 | 81 to 89%, 5 to 7 | 66%, 9 | 0% |
+| Drybell Cay | 97 to 100%, 3 to 7 rounds | 83 to 91%, 5 to 8 | 73%, 9 rounds | 6% |
+| Lanternmire | 94 to 97%, 4 to 5 | 88 to 91%, 6 to 7 | 61%, 7 | 0% |
+| Kiln Atoll | 86 to 97%, 5 to 6 | 80 to 83%, 5 to 7 | 56%, 8 | 0% |
+| The Vane Stacks | 87 to 97%, 4 to 7 | 74 to 83%, 5 to 7 | 60%, 8 | 0% |
+| The Standing Sea | 93 to 97%, 5 to 6 | 83 to 84%, 5 to 7 | 68%, 9 | 0% |
 
-First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 98 to 100% of the first two fights in 3 to 11 rounds. With two friends the second fight is harder, 90 to 94%, because the foes come in threes too.
+First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 99 to 100% of the first two fights in 3 to 11 rounds. With two friends the second fight is harder, 91 to 94%, because the foes come in threes too.
 
 Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play well and hide their plans:
 
 | Teams | First side wins | Rounds | Decided by the round limit |
 |---|---|---|---|
-| The same team twice | 50% | 10.7 | 22% |
-| Any teams | 52% | 9.0 | 8% |
-| Tier 6 and up against tier 1 to 3 | 50% | 9.3 | 10% |
+| The same team twice | 49% | 10.3 | 19% |
+| Any teams | 51% | 8.6 | 7% |
+| Tier 6 and up against tier 1 to 3 | 51% | 8.9 | 7% |
 
-Over 1200 duels each, every form of every family wins 44 to 56% against other families (`npm run sim -- forms 1200`). Two forms of one family can still counter each other: Sporrow beats Toadstork in 86% of duels and Stormanta beats Kitelet in 84%, mostly because bloom is strong against venom and spark against gale. Without those advantages it is 61% and 63%.
+Over 1200 duels each, all 90 forms win 44 to 57% against other families (`npm run sim -- forms 1200`). The strongest four were measured again over 5000 duels and win 54 or 55%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 86% of duels, Stormanta beats Kitelet in 89% and Hopfuse beats Thunderjack in 75%, mostly because of their elements.
 
-Every signature and family ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin. Bait and False Harbour, which used to add nothing, now store a harder hit. Without them the win rate falls to 45% and 44%.
+Every signature and family ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show. Music Box (Nyamelody) adds the least: 49% without it over 3000 duels.
 
 "Sensible" is a bot that sees everything and rarely errs. People will win less.
 
@@ -361,7 +368,7 @@ Every signature and family ability is worth using (`npm run sim -- abilities 100
 - Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
 - A driftkin alone in the arena wins 62 to 76% with good play. The harbour sends new players to find a friend first.
 - Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
-- Two traits make no difference that can be measured in 4000 bot fights: Live Wire (Thunderjack) and Sandman (Lullamoth).
+- Some traits make no difference that bots can show: those of Rimeregent, Toadstork, Lullamoth, Loominous and Cupidkodok win 50% with and without. People may find more in them.
 - Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.
 - Someone with many accounts can still collect five prizes a day by beating each of them once.
 
