@@ -189,7 +189,7 @@ export const LIGHT: Record<string, UltimateScene> = {
       s.burst(0, at, rose('star', 3 + count, { count: 10 + count * 2, radius: 46 + count * 5 }), [color, '#ffffff'])
       s.shake(0, last ? 'big' : 'small')
       if (!last) return
-      s.paint(0.2, 0.5, (b, k) => RAINBOW.forEach((one, i) => arch(b, foot, 100 - i * 8, 8, Math.floor(k * 9) % 2 ? one : '#ffffff', { alpha: 0.9 * (1 - k) })), 'back')
+      s.paint(0.2, 0.5, (b, k) => RAINBOW.forEach((_, i) => arch(b, foot, 100 - i * 8, 8, '#ffffff', { alpha: 0.8 * (1 - ease.out(k)) })), 'back')
       shine(s, 0.1, 0.6, foot, { rays: 14, reach: 520, color: '#fff6cf', alpha: 0.34, layer: 'floor' })
       shock(s, 0.04, at, { reach: 150, rings: 3, color: '#ffffff' })
       s.flash(0.06, '#ffffff', 0.4)

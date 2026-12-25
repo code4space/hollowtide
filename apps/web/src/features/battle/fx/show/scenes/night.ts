@@ -107,7 +107,6 @@ export const DARK: Record<string, UltimateScene> = {
         b.ray(tail, head, 0, 7, '#fffbe0', 1)
       }, 'back')
       const heart = { x: target.x, y: target.y + 4 }
-      s.paint(0.17, 0.06, (b) => b.wash('#fffbe0', 0.85))
       explosion(s, 0.18, heart, { reach: Math.min(116, s.height * 0.72), lasts: 0.5 })
       shock(s, 0.2, target, { reach: 210, rings: 3, color: '#ffd84a', lasts: 0.55 })
       s.shake(0.18, 'big')
