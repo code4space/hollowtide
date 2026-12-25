@@ -51,6 +51,8 @@ describe('gacha', () => {
   });
   it('charges once when a draw or throw is sent in parallel', async () => {
     const p = await game.join();
+    // Never the kind of a starter
+    game.dice.next = 0.999;
     const draws = await Promise.all(Array.from({ length: 5 }, () => p.call('post', '/gacha/draw', { currentEncounterId: null })));
     expect(draws.map((r) => r.status).sort()).toEqual([200, 409, 409, 409, 409]);
     const { encounter } = draws.find((r) => r.status === 200)!.body;
@@ -58,6 +60,7 @@ describe('gacha', () => {
     const throws = await Promise.all(Array.from({ length: 5 }, () => p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' })));
     expect(throws.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await p.call('get', '/player')).body).toMatchObject({ creatureCount: 2, balances: { draw: WELCOME.draw! - 1, moon: 0 } });
+    expect(await game.db.select().from(creatures).where(and(eq(creatures.playerId, p.id), eq(creatures.speciesId, encounter.species.id)))).toMatchObject([{ star: 1 }]);
     await ledgerMatches(p.id);
   });
   it('ignores client-made odds, stats and foreign encounters', async () => {
