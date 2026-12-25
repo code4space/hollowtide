@@ -9,7 +9,7 @@ function intentIcon(unit: UnitView, label: string) {
   const element = unit.skills.find((skill) => skill.name === label)?.element
   if (element) return elementIcon(element)
   if (label === unit.ultimate?.name) return statIcon('star')
-  return statIcon(label === 'Attack' ? 'atk' : label === 'Defend' ? 'def' : 'power')
+  return statIcon(label === 'Attack' ? 'atk' : label === 'Guard' ? 'def' : 'power')
 }
 
 function Resting({ unit }: { unit: UnitView }) {

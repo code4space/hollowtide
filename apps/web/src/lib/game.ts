@@ -23,7 +23,7 @@ export const TEAM_SIZE = 3
 
 export const MODE_NAMES: Record<BattleMode, string> = { normal: 'Normal', highStakes: 'High Stakes', adventure: 'Adventure', tower: 'Tower', practice: 'Practice', duel: 'Duel' }
 export const RESOURCE_NAMES: Record<Resource, string> = {
-  draw: 'Draws', reed: 'Reed Charm', shell: 'Shell Charm', pearl: 'Pearl Charm', moon: 'Moon Charm', dust: 'Dust', shard: 'Shards',
+  draw: 'Searches', reed: 'Reed Charm', shell: 'Shell Charm', pearl: 'Pearl Charm', moon: 'Moon Charm', dust: 'Dust', shard: 'Shards',
   bell: 'Bell Shard', wick: 'Unburnt Wick', glass: 'Kiln Glass', feather: 'Vane Feather', drop: 'Still Drop',
   plum: 'Dew Plum', kelp: 'Kelp Cracker', nut: 'Ember Nut', root: 'Grumble Root', mint: 'Frost Mint',
   ribbon: 'Sail Ribbon', marble: 'Tide Marble', whistle: 'Reed Whistle', pebble: 'Warm Pebble', posy: 'Shore Posy',

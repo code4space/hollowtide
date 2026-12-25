@@ -9,7 +9,7 @@ const REQUESTS: Omit<Goal, 'kind'>[] = [
   },
   {
     id: 'side-perrin-umbrella', topic: 'combat', title: 'The Good Umbrella', measure: 'shielded', target: 300,
-    text: 'Perrin says the trick with an umbrella is to open it before the wave. Defend, or use a skill that shields, until your barriers add up to 300.',
+    text: 'Perrin says the trick with an umbrella is to open it before the wave. Guard, or use a skill that shields, until your barriers add up to 300.',
     reward: { draw: 2, shell: 2, dust: 35, shard: 3 },
   },
   {

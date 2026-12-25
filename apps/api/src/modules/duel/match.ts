@@ -117,7 +117,7 @@ export const playTurn = (db: Db, playerId: string, duelId: string, version: numb
   return save(tx, match, { state, events }, clock);
 });
 
-// The clock plays Defend for a silent player
+// The clock guards for a silent player
 export const missTurn = (db: Db, duelId: string, clock: DuelClock): Promise<Played | null> => withDuel(db, duelId, async (tx, match) => {
   const { duel, seats } = match;
   if (duel.ending || duel.turnEndsAt.getTime() > Date.now()) return null;

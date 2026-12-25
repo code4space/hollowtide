@@ -47,7 +47,7 @@ export function destinationsFor(player: PlayerView, { callers = 0, visited, seen
     {
       name: 'Crew',
       places: [
-        { place: 'encounter', to: '/encounter', label: 'Encounter', note: `${balances.draw} draws ready`, testId: 'hub-encounter' },
+        { place: 'encounter', to: '/encounter', label: 'Encounter', note: `${balances.draw} searches ready`, testId: 'hub-encounter' },
         { place: 'collection', to: '/collection', label: 'Collection', note: `${creatureCount} caught`, testId: 'hub-collection' },
         { place: 'almanac', to: '/almanac', label: 'Almanac', note: 'Field guide', testId: 'hub-almanac' },
       ],

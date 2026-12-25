@@ -106,7 +106,7 @@ export function resolveIntent(state: BattleState, unit: Unit, grade: Grade): Tur
 export function describeAction(unit: Unit, action: TurnAction): string {
   switch (action.type) {
     case 'attack': return 'Attack';
-    case 'defend': return 'Defend';
+    case 'defend': return 'Guard';
     case 'skill': return skillDef(unit, action.skillId)?.name ?? 'Skill';
     case 'ultimate': return ultimateOf(unit).name;
 

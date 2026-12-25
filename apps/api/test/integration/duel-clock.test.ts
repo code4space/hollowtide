@@ -20,7 +20,7 @@ describe('the turn clock', () => {
     // Whoever was silent, a slow machine may be late to look
     const [player, own, others] = seenByA.missed === 0 ? [a, seenByA, seenByB] : [b, seenByB, seenByA];
     expect(own).toMatchObject({ missed: 0, duel: { missesLeft: 2, result: null } });
-    expect(own.events).toContainEqual(expect.objectContaining({ t: 'move', name: 'Defend' }));
+    expect(own.events).toContainEqual(expect.objectContaining({ t: 'move', name: 'Guard' }));
     expect(others).toMatchObject({ missed: 1, duel: { missesLeft: 3 } });
     await until(async () => {
       const turn = await arena.turnOf(a, b);

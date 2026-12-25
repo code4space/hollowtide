@@ -7,7 +7,7 @@ const every = (kind: GoalKind, goals: Omit<Goal, 'kind'>[]): Goal[] => goals.map
 export const DAILY_EASY = every('daily', [
   {
     id: 'daily-draw', topic: 'collect', title: 'What the Water Left', measure: 'draws', target: 2,
-    text: 'Draw 2 times. The shore is never quite empty.', reward: { reed: 4, dust: 20 },
+    text: 'Search the shore 2 times. The shore is never quite empty.', reward: { reed: 4, dust: 20 },
   },
   {
     id: 'daily-friend', topic: 'collect', title: 'One More at the Table', measure: 'befriended', target: 1,
@@ -15,7 +15,7 @@ export const DAILY_EASY = every('daily', [
   },
   {
     id: 'daily-shield', topic: 'combat', title: 'Behind Me', measure: 'shielded', target: 150,
-    text: 'Raise barriers worth 150 in battle. Defend counts.', reward: { draw: 1, reed: 2, dust: 15 },
+    text: 'Raise barriers worth 150 in battle. Guard counts.', reward: { draw: 1, reed: 2, dust: 15 },
   },
 ]);
 // Two a day
@@ -93,7 +93,7 @@ export const WEEKLY = every('weekly', [
   },
   {
     id: 'weekly-draws', topic: 'collect', title: 'Low Water, Long Walk', measure: 'draws', target: 10,
-    text: 'Draw 10 times this week.', reward: { draw: 2, reed: 4, shell: 2, pearl: 1, dust: 50 },
+    text: 'Search the shore 10 times this week.', reward: { draw: 2, reed: 4, shell: 2, pearl: 1, dust: 50 },
   },
   {
     id: 'weekly-wishes', topic: 'bond', title: 'Whatever You Say', measure: 'wishesGranted', target: 8,

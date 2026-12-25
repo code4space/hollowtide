@@ -137,7 +137,7 @@ function perform(scene: Scene, unit: Unit, action: TurnAction) {
       break;
     }
     case 'defend':
-      events.push({ t: 'move', unit: unit.id, id: 'defend', name: 'Defend', target: null, style: 'guard', element: null });
+      events.push({ t: 'move', unit: unit.id, id: 'defend', name: 'Guard', target: null, style: 'guard', element: null });
       addBarrier(scene, unit, unit.role === 'Tanker' ? 1.6 : 1.2);
       if (unit.guard < unit.maxGuard) restoreGuard(scene, unit, unit.guard + 1);
       addMomentum(scene, unit.side, MOMENTUM.defend);
