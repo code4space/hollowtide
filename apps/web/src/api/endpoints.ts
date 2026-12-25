@@ -162,7 +162,7 @@ export const api = createApi({
     }),
     finishErrand: build.mutation<CompanionView, { id: string }>({ query: ({ id }) => ({ url: `roster/${id}/errand`, method: 'POST' }), ...afterBonding }),
 
-    getGuide: build.query<GuideView, void>({ query: () => 'guide', providesTags: ['Guide'], keepUnusedDataFor: 0 }),
+    getGuide: build.query<GuideView, void>({ query: () => 'guide', providesTags: ['Guide', 'Player'], keepUnusedDataFor: 0 }),
     lookAtLandmark: build.mutation<LandmarkResult, string>({
       query: (landmarkId) => ({ url: 'guide/landmarks', method: 'POST', body: { landmarkId } }),
       invalidatesTags: ['Player', 'Guide'],
