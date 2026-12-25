@@ -12,7 +12,7 @@ export function StuckPages({ title, next, small = false }: Props) {
         <h3><Icon src={uiIcon('lock')} /> {title}</h3>
         <p>
           The sea got to these pages and they are stuck together.
-          {next && <> They loosen as you get to know each other. Next step: <strong>{next.name}</strong>.</>}
+          {next && <> They loosen as your knowledge grows. Next step: <strong>{next.name}</strong>.</>}
         </p>
         {!small && next && <ul>{next.needs.map(({ text }) => <li key={text}>{text}</li>)}</ul>}
       </div>
