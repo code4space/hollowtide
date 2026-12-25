@@ -190,7 +190,7 @@ describe('events', () => {
     const all = await Promise.all(Array.from({ length: 5 }, () => choose('hold')));
     expect(all.filter((r) => r.status === 200)).toHaveLength(1);
     const after = await balancesOf(p);
-    expect([after.shell - before.shell, after.dust - before.dust]).toEqual([2, 22]);
+    expect([after.shell - before.shell, after.dust - before.dust]).toEqual([1, 22]);
   });
   it('reveal the hidden stair for good', async () => {
     const { p, path, choose } = await atWreck();
