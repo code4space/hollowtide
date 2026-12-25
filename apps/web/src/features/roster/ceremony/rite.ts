@@ -6,9 +6,9 @@ import { loadKin, type Kin } from '../../diorama/kin'
 import { drawHalo } from '../../diorama/light'
 import { paintDusk, paintPlace } from './backdrop'
 import type { RiteFrame } from './frame'
-import { LOOKS, type RiteLook } from './looks'
+import { LOOKS, type ElementLook } from '../../../stage/looks'
 import { LightBody, loadForm, type Form } from './silhouette'
-import { shockwave, type Air } from './strokes'
+import { shockwave, type Air } from '../../../stage/strokes'
 import { BEATS, momentAt, type Moment } from './timeline'
 
 export interface Actor { sprite: string; element: Element }
@@ -17,7 +17,7 @@ interface Role { kin: Kin; form: Form; place: HTMLCanvasElement }
 const between = (from: number, to: number, share: number) => from + (to - from) * share
 const PROUD = { from: 1, to: 1.75 }
 
-async function cast({ sprite, element }: Actor, frame: RiteFrame, look: RiteLook): Promise<Role> {
+async function cast({ sprite, element }: Actor, frame: RiteFrame, look: ElementLook): Promise<Role> {
   const [kin, form, place] = await Promise.all([loadKin(sprite, element), loadForm(sprite), paintPlace(element, frame, look.dusk)])
   return { kin, form, place }
 }
@@ -27,7 +27,7 @@ export class Rite {
   private readonly light: LightBody
   private readonly dusk: HTMLCanvasElement
 
-  private constructor(readonly frame: RiteFrame, readonly look: RiteLook, private readonly old: Role, private readonly young: Role) {
+  private constructor(readonly frame: RiteFrame, readonly look: ElementLook, private readonly old: Role, private readonly young: Role) {
     this.light = new LightBody(old.form, young.form, look.glow)
     this.dusk = paintDusk(frame, look.dusk)
   }

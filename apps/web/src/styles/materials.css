@@ -17,6 +17,8 @@
   margin: calc(3 * var(--u));
   background: url('/ui/grain.png') 0 0 / calc(64 * var(--u)) var(--fill);
   color: var(--c-ink);
+  /* Wood hands its shadow down */
+  text-shadow: none;
 }
 
 /* Rarity runs along the top edge */
@@ -84,6 +86,7 @@
   padding: calc(5 * var(--u)) calc(7 * var(--u));
   background: url('/ui/glint.png') calc(10 * var(--u)) 50% / calc(40 * var(--u)) no-repeat var(--c-brass);
   color: var(--c-ink);
+  text-shadow: none;
   border-image-source: url('/ui/brass.png');
 }
 
@@ -105,6 +108,7 @@
 .slot {
   position: relative;
   background: var(--slot, #e2cfa0);
+  text-shadow: none;
   image-rendering: pixelated;
   border-image: url('/ui/slot.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
 }
@@ -122,6 +126,7 @@ button.slot:hover:not(:disabled) { background-color: var(--slot-lit, #f6e6bb); }
   padding: calc(2 * var(--u)) calc(13 * var(--u));
   background: var(--cloth);
   color: var(--el-ink, var(--c-white));
+  text-shadow: none;
   font-family: var(--font-pixel);
   font-size: var(--pixel-md);
   font-weight: 400;

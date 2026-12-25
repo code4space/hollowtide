@@ -1,11 +1,11 @@
 import { add, drive, envelope, filter, gainCurve, noise, osc, seconds, TAU, type Random } from '../engine/dsp.ts'
-import { drop, gust, shaker, surf, wood } from '../engine/drums.ts'
-import { bass, brass, chime, choir, flute, glass, handBell, lead, marimba, musicBox, pad, pluck, pulse, towerBell } from '../engine/instruments.ts'
+import { gust, shaker, surf, wood } from '../engine/drums.ts'
+import { bass, brass, chime, choir, flute, glass, handBell, lead, marimba, musicBox, pad, pulse, towerBell } from '../engine/instruments.ts'
 import type { SoundName } from '../names.ts'
 import { cook, type Recipe } from './cook.ts'
-import { hiss, layers, path, run, scatter, sweep, thud } from './kit.ts'
+import { encounter } from './encounter.ts'
+import { bubbles, harp, hiss, layers, path, run, scatter, sweep, thud } from './kit.ts'
 
-const harp = () => pluck({ bright: 0.6, fade: 1.1, release: 0.3 })
 const impact = (next: Random, weight = 1) =>
   drive(layers(0.32,
     [thud(210 * weight, 62, 0.26), 0.75],
@@ -21,15 +21,6 @@ function growl(next: Random) {
   const mouth = filter(throat.slice(), 'band', path([0, 320], [0.22, 900], [0.95, 280]), 2.2)
   add(mouth, filter(throat, 'low', 380), 0.22)
   return envelope(drive(mouth, 3), 0.5, { attack: 0.06, release: 0.45 })
-}
-
-function bubbles(next: Random, count: number, length: number, low: number, high: number) {
-  const out = seconds(length)
-  for (let i = 0; i < count; i++) {
-    const freq = low + next() * (high - low)
-    add(out, drop().play({ freq, gate: 0, random: next }), 0.5 + next() * 0.5, (i / count) * (length - 0.2) + next() * 0.03)
-  }
-  return out
 }
 
 function zap(next: Random, length: number) {
@@ -60,6 +51,7 @@ function purr(next: Random) {
 }
 
 export const bank: Record<SoundName, Recipe> = {
+  ...encounter,
   click: { gain: -11, make: (next) => run(next, wood(), 'e6', 0, 0, 0.09) },
   tick: { gain: -19, make: (next) => run(next, wood(), 'b5', 0, 0, 0.05) },
   select: { gain: -9, make: (next) => run(next, marimba(0.5), 'a5 d6', 0.045, 0.1, 0.28) },

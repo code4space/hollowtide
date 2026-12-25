@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { joinWithStarter, playToTheEnd, throwUntilCaught } from './game'
+import { joinWithStarter, playToTheEnd, searchGlade, throwUntilCaught } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -12,7 +12,7 @@ test('befriending fills the almanac, and the journal pays once', async ({ page }
   await joinWithStarter(page)
   await page.goto('/encounter')
   for (let caught = 0; caught < 5; caught++) {
-    await page.getByTestId('draw-next').click()
+    await searchGlade(page)
     await throwUntilCaught(page)
   }
 

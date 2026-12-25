@@ -4,18 +4,18 @@ import { Living, type LivingOptions } from '../life/living'
 import { Signs } from '../life/signs'
 import type { Soul } from '../life/temper'
 import type { Ctx } from './canvas'
-import { loadCreature, type CreatureArt } from './creature'
+import { loadCreature, type CreatureArt, type Look } from './creature'
 
 // As often as useStage paints
 const STILL = 0.16
 
 // 1 is a shape in the dark
-export interface Limelight { flip?: boolean; dark?: number; lift?: number }
+export interface Limelight extends Pick<Look, 'flip' | 'dark' | 'lit' | 'lean' | 'wide' | 'tall'> { lift?: number }
 
 // A living creature on the canvas of a scene
 export class Performer {
   readonly living: Living
-  private art: CreatureArt | null = null
+  art: CreatureArt | null = null
   private readonly signs = new Signs()
 
   constructor(soul: Soul, options: LivingOptions = {}) {
@@ -30,10 +30,6 @@ export class Performer {
     }).catch(() => undefined)
   }
 
-  get here() {
-    return this.art !== null
-  }
-
   step(dt: number, calm = false): Shown {
     this.living.calm = calm
     this.signs.step(dt)
@@ -46,9 +42,9 @@ export class Performer {
   }
 
   // x, y is the ground between the feet
-  draw(ctx: Ctx, x: number, y: number, { dark = 0, lift = 0 }: Limelight = {}) {
+  draw(ctx: Ctx, x: number, y: number, { dark = 0, lift = 0, lit, lean = 0, wide = 1, tall = 1 }: Limelight = {}) {
     const { shown } = this.living
-    this.art?.draw(ctx, x + shown.dx, y - lift - shown.lift, { ...shown, wide: shown.wide * shown.thin, dark })
+    this.art?.draw(ctx, x + shown.dx, y - lift - shown.lift, { ...shown, lean: shown.lean + lean, wide: shown.wide * shown.thin * wide, tall: shown.tall * tall, dark, lit })
     if (dark) return
     ctx.save()
     ctx.translate(Math.round(x), Math.round(y - lift))

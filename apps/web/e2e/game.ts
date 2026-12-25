@@ -29,35 +29,49 @@ export async function joinWithStarter(page: Page) {
   return username
 }
 
+// The page listens again once nothing moves any more
+export const gladeRests = (page: Page) => expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeVisible({ timeout: 20_000 })
+
+export async function searchGlade(page: Page, { party = false, skip = true } = {}) {
+  await gladeRests(page)
+  const drawn = page.waitForResponse((response) => response.url().includes('/gacha/draw'))
+  await page.getByTestId(party ? 'draw-party' : 'draw-next').click()
+  const leave = page.getByTestId('let-go')
+  if (await leave.isVisible()) await leave.click()
+  await drawn
+  const card = page.getByTestId('encounter-card')
+  // Somebody rare takes two taps
+  while (skip && !(await card.isVisible())) await page.getByTestId('skip-search').click({ timeout: 1000 }).catch(() => undefined)
+  await expect(card).toBeVisible({ timeout: 20_000 })
+  await gladeRests(page)
+}
+
 export async function catchWithMoonCharm(page: Page) {
   await page.goto('/encounter')
   const name = page.getByTestId('encounter-card').getByRole('heading')
   // Another starter would only add a star
   for (let draws = 0; draws < 3; draws++) {
-    const drawn = page.waitForResponse((response) => response.url().includes('/gacha/draw'))
-    await page.getByTestId('draw-next').click()
-    await drawn
+    await searchGlade(page)
     if (!starters.get(page)?.startsWith(await name.innerText())) break
   }
   await page.getByTestId('throw-moon').click()
-  await expect(page.getByTestId('throw-result')).toContainText('CONGRATS')
+  await expect(page.getByTestId('throw-result')).toHaveAttribute('data-caught', 'true')
 }
 
 const CHARMS = ['pearl', 'shell', 'reed', 'moon']
 
 export async function throwUntilCaught(page: Page) {
-  const joined = page.getByTestId('throw-result').filter({ hasText: 'CONGRATS' })
   // The belt leaves the page once it is caught
   const canThrow = (charm: string) => page.getByTestId(`throw-${charm}`).isEnabled({ timeout: 1000 }).catch(() => false)
   for (let throws = 0; throws < 20; throws++) {
-    if (await joined.isVisible()) return
+    await gladeRests(page)
+    const answered = page.waitForResponse((response) => response.url().includes('/gacha/throw'))
     for (const charm of CHARMS) {
       if (await canThrow(charm)) { await page.getByTestId(`throw-${charm}`).click(); break }
     }
-    const skip = page.getByTestId('skip-throw')
-    if (await skip.isVisible().catch(() => false)) await skip.click().catch(() => {})
-    await expect(page.getByTestId('throw-result')).toBeVisible()
-    if ((await page.getByTestId('throw-result').innerText()).includes('CONGRATS')) return
+    const { caught } = await (await answered).json()
+    await expect(page.getByTestId('throw-result').and(page.locator(`[data-caught="${caught}"]`))).toBeVisible()
+    if (caught) return
   }
   throw new Error('Never caught it')
 }
@@ -77,10 +91,26 @@ export async function attack(page: Page) {
   await page.locator('[data-testid^="command-target-b"]').first().click()
 }
 
-// Element ability first, as a person would
+// Brings along whoever has room in the deck
+export async function fillDeck(page: Page) {
+  await expect(page.getByTestId('start-battle')).toBeVisible()
+  const tiles = page.getByTestId('pick-tile')
+  const [picked, free] = ['true', 'false'].map((pressed) => tiles.and(page.locator(`[aria-pressed="${pressed}"]`)))
+  while (await picked!.count() < Math.min(3, await tiles.count())) {
+    const before = await picked!.count()
+    await free!.first().click()
+    await expect(picked!).toHaveCount(before + 1)
+  }
+}
+
+const STRONGEST_FIRST = ['finisher', 'signature', 'element']
+
+// Strong moves first, as a person would
 export async function attackWell(page: Page) {
-  const ability = page.locator('[data-testid="command-element"]:not([aria-disabled])')
-  if (!(await ability.isVisible())) return attack(page)
+  const ready = STRONGEST_FIRST.map((move) => page.locator(`[data-testid="command-${move}"]:not([aria-disabled])`))
+  const open = await Promise.all(ready.map((move) => move.isVisible()))
+  const ability = ready[open.indexOf(true)]
+  if (!ability) return attack(page)
   await ability.click()
   const target = page.locator('[data-testid^="command-target-"]').first()
   await ((await target.isVisible()) ? target : ability).click()

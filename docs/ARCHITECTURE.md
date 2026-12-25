@@ -96,6 +96,8 @@ src/http        errors and middleware
 
 **Style names belong to one screen.** Every stylesheet is loaded once and stays, so two screens using the same class would restyle each other. `src/styles/scope.test.ts` fails when a class or an animation name is claimed twice.
 
+**A search is told, not decided, on the page.** The server answers first. Then a `Director` in `features/gacha/show` turns the answer into a script: seconds for every colour, shape, leap and sound. Picture, sounds and words read the same clock, so they cannot drift apart, and tests turn that clock by hand. Requests live in a `Visit` outside the page. Leaving, reloading or losing an answer never repeats a payment, and what the player has not seen yet is told when they return. A throw names the number of refusals it counts on, so a repeated one is turned down. Between entrances the guests belong to the life engine: `scene/Company.ts` only says where each stands and what it should feel.
+
 **Art is code.** Sprites, scenes and icons are drawn by scripts in `art/` and written to `public/` with `npm run art`. A creature is a rig of parts with idle, attack, cast, hurt and faint poses, exported as one sheet. A palette change is one edit, and there are no source files to lose.
 
 **Music is code.** `src/audio` holds thirteen tracks as notes and instruments. A worker renders them on the player's device, so the soundtrack, every effect and every voice together cost 43 KB to download. Music, effects and surroundings have separate volumes.

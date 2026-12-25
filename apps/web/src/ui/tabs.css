@@ -1,5 +1,6 @@
 /* Sits on the upper edge of the sheet it opens */
 .tabs {
+  flex: none;
   display: flex;
   gap: var(--space-1);
   margin: 0 calc(3 * var(--u)) calc(-4 * var(--u));

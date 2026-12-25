@@ -20,6 +20,14 @@ export interface PlayOptions {
   pitch?: number
   /** Milliseconds to wait. */
   delay?: number
+  /** Share of the usual loudness. */
+  level?: number
+}
+
+/** One sounding clip. */
+export interface Voice {
+  /** Fades out over `fade` seconds. Safe to repeat. */
+  stop(fade?: number): void
 }
 
 interface Clip {
@@ -51,6 +59,13 @@ const REPEAT_GUARD = 0.03
 // a screen change is not a goodbye
 const LINGER = 300
 const RELEASE = 0.12
+const STOP_FADE = 0.08
+// anything shorter clicks
+const SHORTEST_FADE = 0.005
+const JINGLE_HANDOVER = 0.25
+// pace of music after a stopped jingle
+const MUSIC_RETURN = 0.15
+const SILENT: Voice = { stop: () => undefined }
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const
 
 // places pick up where they stopped
@@ -82,6 +97,7 @@ export class AudioManager {
   private context: AudioContext | null = null
   private musicBus: GainNode | null = null
   private duck: GainNode | null = null
+  private hushed: Fader | null = null
   private sfxBus: GainNode | null = null
   private ambienceBus: GainNode | null = null
 
@@ -106,7 +122,8 @@ export class AudioManager {
   private loading = false
   private warm = false
   private intensity: 0 | 1 = 0
-  private ringing: { source: AudioBufferSourceNode; gain: GainNode } | null = null
+  private ringing: Voice | null = null
+  private hushLevel = 1
 
   private musicVolume = 60
   private sfxVolume = 50
@@ -123,8 +140,10 @@ export class AudioManager {
     limiter.connect(context.destination)
     this.sfxBus = context.createGain()
     this.sfxBus.connect(limiter)
+    this.hushed = new Fader(context, this.hushLevel)
+    this.hushed.node.connect(limiter)
     this.duck = context.createGain()
-    this.duck.connect(limiter)
+    this.duck.connect(this.hushed.node)
     this.musicBus = context.createGain()
     this.musicBus.connect(this.duck)
     this.ambienceBus = context.createGain()
@@ -173,18 +192,22 @@ export class AudioManager {
     danger.gain.setTargetAtTime(intensity, Math.max(now, origin + beats * clip.beat), intensity ? 0.06 : 0.35)
   }
 
-  play(name: SoundName, { pitch = 1, delay = 0 }: PlayOptions = {}) {
+  /** Holds the music at a share of its volume. */
+  hush(level: number, seconds = 0.4) {
+    this.hushLevel = Math.min(1, Math.max(0, level))
+    this.hushed?.fadeTo(this.hushLevel, Math.max(SHORTEST_FADE, seconds))
+  }
+
+  play(name: SoundName, { pitch = 1, delay = 0, level = 1 }: PlayOptions = {}): Voice {
     const clip = this.sounds.get(name)
-    if (!clip || !this.context || !this.sfxBus || !this.hasSfx() || document.hidden) return
+    if (!clip || !this.context || !this.hasSfx() || document.hidden) return SILENT
     const at = this.context.currentTime + Math.max(0, delay) / 1000
-    if (Math.abs(at - (this.lastPlayed.get(name) ?? -1)) < REPEAT_GUARD) return
+    if (Math.abs(at - (this.lastPlayed.get(name) ?? -1)) < REPEAT_GUARD) return SILENT
     this.lastPlayed.set(name, at)
-    const source = this.context.createBufferSource()
-    source.buffer = clip.buffer
-    source.playbackRate.value = pitch * (1 + (Math.random() * 2 - 1) * (LOOSE[name] ?? 0))
-    source.connect(this.sfxBus)
-    source.onended = () => source.disconnect()
-    source.start(at)
+    const rate = pitch * (1 + (Math.random() * 2 - 1) * (LOOSE[name] ?? 0))
+    return this.sounding(clip.buffer, { at, rate, level }, () => {
+      if (this.lastPlayed.get(name) === at) this.lastPlayed.delete(name)
+    })
   }
 
   /** Loops an effect until the returned function is called. */
@@ -238,9 +261,19 @@ export class AudioManager {
   }
 
   /** Ducks the music for the length of a short theme. */
-  jingle(name: JingleName) {
-    if (!this.context || !this.hasSfx()) return
-    void this.loadJingle(name).then((clip) => this.ring(clip), () => undefined)
+  jingle(name: JingleName): Voice {
+    if (!this.context || !this.hasSfx()) return SILENT
+    let voice: Voice | null = null
+    let stopped = false
+    void this.loadJingle(name).then((clip) => {
+      if (!stopped) voice = this.ring(clip)
+    }, () => undefined)
+    return {
+      stop: (fade) => {
+        stopped = true
+        voice?.stop(fade)
+      },
+    }
   }
 
   private hasMusic = () => !this.muted && this.musicVolume > 0
@@ -370,25 +403,57 @@ export class AudioManager {
     sources[0]!.onended = () => fader.node.disconnect()
   }
 
-  private ring(clip: Clip) {
-    const { context, duck, sfxBus } = this
-    if (!context || !duck || !sfxBus || !this.hasSfx() || document.hidden) return
-    const now = context.currentTime
-    if (this.ringing) {
-      this.ringing.gain.gain.setTargetAtTime(0, now, 0.05)
-      this.ringing.source.stop(now + 0.4)
-    }
+  /** Has its own gain, to fade alone. */
+  private sounding(buffer: AudioBuffer, { at, rate, level }: { at: number; rate: number; level: number }, onStop: () => void): Voice {
+    const context = this.context!
     const gain = context.createGain()
-    gain.connect(sfxBus)
+    gain.gain.value = level
+    gain.connect(this.sfxBus!)
     const source = context.createBufferSource()
-    source.buffer = clip.buffer
+    source.buffer = buffer
+    source.playbackRate.value = rate
     source.connect(gain)
-    source.start(now + 0.05)
-    source.onended = () => gain.disconnect()
-    this.ringing = { source, gain }
+    source.start(at)
+    let over = false
+    source.onended = () => {
+      over = true
+      source.disconnect()
+      gain.disconnect()
+    }
+    return {
+      stop: (fade = STOP_FADE) => {
+        if (over) return
+        over = true
+        const now = context.currentTime
+        const end = now + Math.max(SHORTEST_FADE, fade)
+        gain.gain.setValueAtTime(level, now)
+        gain.gain.linearRampToValueAtTime(0, end)
+        source.stop(end)
+        onStop()
+      },
+    }
+  }
+
+  private ring(clip: Clip): Voice {
+    const { context, duck } = this
+    if (!context || !duck || !this.hasSfx() || document.hidden) return SILENT
+    this.ringing?.stop(JINGLE_HANDOVER)
+    const now = context.currentTime
+    const voice = this.sounding(clip.buffer, { at: now + 0.05, rate: 1, level: 1 }, () => {
+      if (this.ringing === voice) this.releaseDuck()
+    })
+    this.ringing = voice
     duck.gain.cancelScheduledValues(now)
     duck.gain.setTargetAtTime(DUCKED, now, 0.06)
     duck.gain.setTargetAtTime(1, now + Math.max(0.5, clip.buffer.duration - RING_OUT), 0.45)
+    return voice
+  }
+
+  private releaseDuck() {
+    this.ringing = null
+    const now = this.context!.currentTime
+    this.duck!.gain.cancelScheduledValues(now)
+    this.duck!.gain.setTargetAtTime(1, now, MUSIC_RETURN)
   }
 }
 

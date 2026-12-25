@@ -4,7 +4,7 @@ import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleActionBody, BattleStep, CareBody, CareResult, ClaimResult, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
   DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, PlayerView, Role, RosterPage, RosterSort, SearchResult, SwapBody, TeamView,
-  StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, ThrowBody, ThrowResult, TowerStep, TowerView,
+  StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, ThrowBody, ThrowResult, TowerStep, TowerView, VisitorsPage,
 } from '@hollowtide/contracts'
 import { signedIn, signedOut } from './session'
 
@@ -92,6 +92,7 @@ export const api = createApi({
 
     getGacha: build.query<GachaState, void>({ query: () => 'gacha', providesTags: ['Gacha'] }),
     getOdds: build.query<OddsResponse, void>({ query: () => 'gacha/odds' }),
+    getVisitors: build.query<VisitorsPage, number>({ query: (page) => ({ url: 'gacha/visitors', params: { page } }), keepUnusedDataFor: 0 }),
     draw: build.mutation<GachaState, DrawBody>({
       query: (body) => ({ url: 'gacha/draw', method: 'POST', body }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
@@ -359,7 +360,7 @@ async function storeCreature({ dispatch, queryFulfilled }: Lifecycle<CreatureVie
 export const {
   useRestoreSessionMutation, useRegisterMutation, useLoginMutation, useLogoutMutation,
   useGetPlayerQuery, useSaveLoadoutMutation, useGetStarterQuery, useChooseStarterMutation,
-  useGetGachaQuery, useGetOddsQuery, useDrawMutation, useThrowCharmMutation,
+  useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery,
   useGetRosterQuery, useGetCreatureQuery, useGetTeamQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
   useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
   useGetGuideQuery, useLookAtLandmarkMutation, useGetCoveQuery, useSearchSpotMutation, useSwapTreatsMutation,

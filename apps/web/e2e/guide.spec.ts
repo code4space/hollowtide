@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { enroll } from './accounts'
 import { careFor, goTo, kneelBy, lookAt, readOn } from './cove'
-import { attack, attackWell, playToTheEnd, register, throwUntilCaught, winTheLanding } from './game'
+import { attack, attackWell, fillDeck, gladeRests, playToTheEnd, register, searchGlade, throwUntilCaught, winTheLanding } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -105,7 +105,7 @@ test('a second friend, the first reward and the first wishes', async ({ page }) 
   await page.goto('/')
   await page.getByTestId('hub-lesson').click()
   await expectHint(page, 'draw')
-  await page.getByTestId('draw-next').click()
+  await searchGlade(page)
   await expectHint(page, 'charm')
   await page.reload()
   await expect(page.getByTestId('encounter-card')).toBeVisible()
@@ -255,7 +255,8 @@ async function befriendUntil(page: Page, news: string) {
   const card = page.getByTestId('news-card')
   // A second one of a kind changes nothing
   for (let caught = 0; caught < 9; caught++) {
-    if (!(await page.getByTestId('encounter-card').isVisible())) await page.getByTestId('draw-next').click()
+    await gladeRests(page)
+    if (!(await page.getByTestId('encounter-card').isVisible())) await searchGlade(page)
     await throwUntilCaught(page)
     await page.goto('/encounter')
     await expect(guideOf(page).or(card)).toBeVisible()
@@ -267,6 +268,7 @@ async function befriendUntil(page: Page, news: string) {
 async function winInTheArena(page: Page) {
   for (let attempt = 0; attempt < 8; attempt++) {
     await page.goto('/prepare')
+    await fillDeck(page)
     await page.getByTestId('start-battle').click()
     await expect(page.getByTestId('screen-battle')).toBeVisible()
     await playToTheEnd(page, attackWell)

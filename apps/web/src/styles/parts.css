@@ -72,6 +72,7 @@
   padding: 1px 8px 1px 4px;
   background: var(--el-bg);
   color: var(--el-ink);
+  text-shadow: none;
   image-rendering: pixelated;
   border-image: url('/ui/badge.png') 4 / 8px stretch;
   font-weight: 800;
@@ -105,6 +106,7 @@
   padding: 2px var(--space-3);
   background: var(--c-night);
   color: var(--c-night-text);
+  text-shadow: none;
   image-rendering: pixelated;
   border-image: url('/ui/pill.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
   font-weight: 800;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SkillView } from '@hollowtide/contracts'
 import { creature } from '../../../test/fixtures'
 import { cuesOf } from './cues'
-import { LOOKS } from './looks'
+import { LOOKS } from '../../../stage/looks'
 import { gainsOf, newsOf } from './news'
 import { SWAPS } from './timeline'
 

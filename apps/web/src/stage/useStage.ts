@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from '../lib/motion'
-import type { Ctx } from './canvas'
+import { clamp, type Ctx, type Spot } from './canvas'
 import { currentView, type View } from './view'
 
 export interface Play {
@@ -11,11 +11,24 @@ export interface Play {
   draw: (ctx: Ctx) => void
   // True while something quick happens
   readonly busy: boolean
+  // A closer look at one place
+  camera?: () => Shot | null
 }
+export interface Shot { zoom: number; at: Spot }
 
 const CALM = 1000 / 24
 const STILL = 160
 const LONGEST = 0.1
+
+// Drawn pixels keep a whole size on the glass, whatever the zoom
+function transformFor({ zoom, at }: Shot, { scale, width, height }: View) {
+  const density = window.devicePixelRatio || 1
+  const dots = Math.max(1, Math.round(scale * density))
+  const size = Math.round(dots * zoom) / dots
+  if (size <= 1) return ''
+  const slide = (place: number, dotsAcross: number, room: number) => Math.round(clamp(room / 2 - place * scale * size, room - dotsAcross * scale * size, 0) * density) / density
+  return `translate(${slide(at[0], width, window.innerWidth)}px, ${slide(at[1], height, window.innerHeight)}px) scale(${size})`
+}
 
 // Paints until the returned function is called
 function run(board: HTMLCanvasElement, play: Play, view: View) {
@@ -28,8 +41,12 @@ function run(board: HTMLCanvasElement, play: Play, view: View) {
   let handle = 0
   let last = performance.now()
   let still = prefersReducedMotion()
+  let aimed = ''
   const paint = () => {
     if (still) play.settle()
+    const shot = still ? null : play.camera?.()
+    const transform = shot ? transformFor(shot, view) : ''
+    if (transform !== aimed) board.style.transform = aimed = transform
     play.draw(ctx)
   }
   const tick = (now: number) => {
@@ -43,7 +60,10 @@ function run(board: HTMLCanvasElement, play: Play, view: View) {
   }
   paint()
   handle = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(handle)
+  return () => {
+    cancelAnimationFrame(handle)
+    board.style.transform = ''
+  }
 }
 
 // One scene on one canvas. Without a scene the page still works.

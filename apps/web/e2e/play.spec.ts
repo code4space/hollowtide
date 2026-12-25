@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { PASSWORD } from './accounts'
-import { catchWithMoonCharm, joinWithStarter, playToTheEnd, playWithKeys, register, startBattle } from './game'
+import { catchWithMoonCharm, joinWithStarter, playToTheEnd, playWithKeys, register, searchGlade, startBattle } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -41,16 +41,17 @@ test('new player joins, catches, builds a team, fights and returns later', async
 test('shows the same odds the server uses', async ({ page }) => {
   await joinWithStarter(page)
   await page.goto('/encounter')
-  await page.getByTestId('draw-next').click()
+  await searchGlade(page)
   await expect(page.getByTestId('throw-moon')).toContainText('100%')
   const odds = await (await page.request.get('/api/gacha/odds')).json()
   await page.getByTestId('open-odds').click()
-  const [encounterTable, catchTable] = [page.locator('table').first(), page.locator('table').last()]
+  const book = page.getByTestId('odds-sheet').locator('table')
   for (const { tier, chance } of odds.encounter) {
-    await expect(encounterTable.locator('tbody tr').nth(tier - 1).locator('td').first()).toHaveText(`${chance}%`)
+    await expect(book.locator('tbody tr').nth(tier - 1).locator('td').first()).toHaveText(`${chance}%`)
   }
+  await page.getByRole('tab', { name: 'Charms' }).click()
   for (const { tier, chances } of odds.catch) {
-    await expect(catchTable.locator('tbody tr').nth(tier - 1).locator('td')).toHaveText(Object.values(chances).map((chance) => `${chance}%`))
+    await expect(book.locator('tbody tr').nth(tier - 1).locator('td')).toHaveText(Object.values(chances).map((chance) => `${chance}%`))
   }
 })
 

@@ -1,10 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AudioManager } from './AudioManager'
-import { fakeAudio, hide, LOUD, settle, type FakeAudio, type FakeGain } from './testing/fakes'
+import { fakeAudio, hide, LOUD, settle, type FakeAudio, type FakeGain, type FakeSource } from './testing/fakes'
 
 let fake: FakeAudio
 const tracksRendered = () => fake.jobs.filter((job) => job.kind === 'track').map((job) => job.name)
 const loops = () => fake.context.sources.filter((source) => source.loop)
+const effects = () => fake.context.sources.filter((source) => !source.loop)
+const fadeOf = (source: FakeSource) => (source.targets[0] as FakeGain).gain
+
+/** Gains the music passes on its way out. */
+function musicPath(source: FakeSource) {
+  const bus = source.targets[0]!.targets[0]!
+  const duck = bus.targets[0] as FakeGain
+  return { duck: duck.gain, hushed: (duck.targets[0] as FakeGain).gain }
+}
 
 async function playing(name: Parameters<AudioManager['setTrack']>[0]) {
   const audio = new AudioManager()
@@ -120,6 +129,135 @@ describe('AudioManager', () => {
     expect(down![1]).toBeLessThan(0.3)
     expect(up![1]).toBe(1)
     expect(up![2]).toBeGreaterThan(down![2])
+  })
+
+  it('fades a stopped effect out once', async () => {
+    const audio = await playing(null)
+    const voice = audio.play('riser')
+    const [source] = effects()
+    fake.context.currentTime = 1
+    voice.stop(0.5)
+    expect(fadeOf(source!).last).toEqual(['ramp', 0, 1.5])
+    expect(source!.stopped).toBe(1.5)
+    fake.context.currentTime = 1.2
+    voice.stop()
+    expect(source!.stopped).toBe(1.5)
+  })
+
+  it('stops with a short fade by default', async () => {
+    const audio = await playing(null)
+    audio.play('riser').stop()
+    expect(effects()[0]!.stopped).toBeCloseTo(0.08)
+  })
+
+  it('lets go of an effect that has ended', async () => {
+    const audio = await playing(null)
+    const voice = audio.play('heart')
+    const [source] = effects()
+    const gain = source!.targets[0]!
+    source!.onended!()
+    expect([source!.targets, gain.targets]).toEqual([[], []])
+    voice.stop()
+    expect(source!.stopped).toBeNull()
+  })
+
+  it('plays an effect again right after it was stopped', async () => {
+    const audio = await playing(null)
+    audio.play('reeds')
+    audio.play('reeds')
+    expect(effects()).toHaveLength(1)
+    audio.play('heart').stop()
+    audio.play('heart')
+    expect(effects()).toHaveLength(3)
+  })
+
+  it('returns a harmless handle when nothing sounds', async () => {
+    const audio = new AudioManager()
+    audio.configure(LOUD)
+    audio.play('drop').stop()
+    audio.jingle('rare').stop()
+    audio.unlock()
+    audio.play('drop').stop()
+    await settle()
+    hide(true)
+    audio.play('drop').stop()
+    const theme = audio.jingle('rare')
+    await settle()
+    theme.stop()
+    hide(false)
+    audio.configure({ ...LOUD, muted: true })
+    audio.play('drop').stop()
+    audio.jingle('rare').stop()
+    await settle()
+    expect(effects()).toEqual([])
+  })
+
+  it('cancels a jingle that is stopped before it has loaded', async () => {
+    const audio = await playing('harbor')
+    const { duck } = musicPath(loops()[0]!)
+    audio.jingle('ancient').stop()
+    await settle()
+    expect(effects()).toEqual([])
+    expect(duck.calls).toEqual([])
+  })
+
+  it('returns the music as soon as a jingle is stopped', async () => {
+    const audio = await playing('harbor')
+    const { duck } = musicPath(loops()[0]!)
+    const theme = audio.jingle('legend')
+    await settle()
+    fake.context.currentTime = 2
+    theme.stop()
+    expect(effects()[0]!.stopped).toBeCloseTo(2.08)
+    expect(duck.last).toEqual(['target', 1, 2])
+  })
+
+  it('keeps the music down for a jingle that replaced the stopped one', async () => {
+    const audio = await playing('harbor')
+    const { duck } = musicPath(loops()[0]!)
+    const first = audio.jingle('rare')
+    await settle()
+    fake.context.currentTime = 1
+    audio.jingle('epic')
+    await settle()
+    expect(effects()[0]!.stopped).toBeCloseTo(1.25)
+    const planned = duck.calls.length
+    first.stop()
+    expect(duck.calls).toHaveLength(planned)
+    expect(duck.last![2]).toBeGreaterThan(2)
+  })
+
+  it('remembers a hush from before the unlock and keeps it across tracks', async () => {
+    const audio = new AudioManager()
+    audio.configure(LOUD)
+    audio.hush(0.2)
+    audio.setTrack('harbor')
+    audio.unlock()
+    await settle()
+    const { hushed } = musicPath(loops()[0]!)
+    expect(hushed.value).toBe(0.2)
+    audio.setTrack('battle')
+    await settle()
+    expect(musicPath(loops()[2]!).hushed).toBe(hushed)
+    expect(hushed.calls).toEqual([])
+    fake.context.currentTime = 3
+    audio.hush(1, 0.5)
+    expect(hushed.last![0]).toBe('ramp')
+    expect(hushed.last![1]).toBeCloseTo(1)
+    expect(hushed.last![2]).toBeCloseTo(3.5)
+  })
+
+  it('hushes and ducks independently', async () => {
+    const audio = await playing('harbor')
+    const { duck, hushed } = musicPath(loops()[0]!)
+    audio.hush(-1, 0)
+    expect(hushed.last![1]).toBeCloseTo(0)
+    expect(duck.calls).toEqual([])
+    const planned = hushed.calls.length
+    audio.jingle('ancient')
+    await settle()
+    expect(duck.last![1]).toBe(1)
+    expect(hushed.calls).toHaveLength(planned)
   })
 
   it('pauses while the tab is hidden', async () => {

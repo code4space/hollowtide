@@ -18,17 +18,27 @@ export interface Look {
   lean?: number
   // 1 is a shape in the dark with open eyes
   dark?: number
+  // A body made of light, or of stone
+  lit?: { ink: string; share: number }
+  // Rows still hidden under the ground
+  sink?: number
 }
 
 const NIGHT = '#0b1830'
 const EDGE = '#3f6484'
 
-function shapeOf(image: HTMLCanvasElement): Sheet {
+function filled(image: HTMLCanvasElement, ink: string): Sheet {
   const sheet = makeSheet(image.width, image.height)
   sheet.ctx.drawImage(image, 0, 0)
   sheet.ctx.globalCompositeOperation = 'source-in'
-  sheet.ctx.fillStyle = NIGHT
+  sheet.ctx.fillStyle = ink
   sheet.ctx.fillRect(0, 0, image.width, image.height)
+  sheet.ctx.globalCompositeOperation = 'source-over'
+  return sheet
+}
+
+function shapeOf(image: HTMLCanvasElement): Sheet {
+  const sheet = filled(image, NIGHT)
   rim(sheet)
   return sheet
 }
@@ -60,19 +70,36 @@ function eyesOf(image: HTMLCanvasElement): Sheet {
 
 const alphaAt = ({ data }: ImageData, x: number, y: number) => (x < 0 || y < 0 || x >= FRAME || y >= FRAME ? 0 : data[(y * FRAME + x) * 4 + 3]!)
 
-function lowestRow(image: ImageData) {
-  for (let y = FRAME - 1; y > 0; y--) for (let x = 0; x < FRAME; x++) if (alphaAt(image, x, y) > 100) return y
-  return FRAME - 1
+// First and last row and column with something in them
+function boundsOf(image: ImageData) {
+  const box = { left: FRAME, right: 0, top: FRAME, low: 0 }
+  for (let y = 0; y < FRAME; y++) for (let x = 0; x < FRAME; x++) {
+    if (alphaAt(image, x, y) <= 100) continue
+    Object.assign(box, { left: Math.min(box.left, x), right: Math.max(box.right, x), top: Math.min(box.top, y), low: y })
+  }
+  return box
 }
 
 export class CreatureArt {
   private dark: { shape: Sheet; eyes: Sheet } | null = null
+  private readonly lights = new Map<string, Sheet>()
   // Row of the sheet that touches the ground
   private readonly feet: number
+  // Half the width and the height of the body
+  readonly half: number
+  readonly tall: number
 
   private constructor(private readonly image: HTMLCanvasElement, readonly height: number) {
-    const low = lowestRow(frameOf(image, 0))
+    const { left, right, top, low } = boundsOf(frameOf(image, 0))
     this.feet = low + 1 + Math.max(0, STANDS - low)
+    this.half = Math.min(44, Math.max(20, (right - left) / 2))
+    this.tall = Math.max(38, low - top)
+  }
+
+  private lightOf(ink: string) {
+    const light = this.lights.get(ink) ?? filled(this.image, ink)
+    this.lights.set(ink, light)
+    return light
   }
 
   static async load(sprite: string, dress?: Dress) {
@@ -90,17 +117,25 @@ export class CreatureArt {
   }
 
   // x, y is the ground between the feet
-  draw(ctx: Ctx, x: number, y: number, { frame = 0, back = false, flip = false, wide = 1, tall = 1, lean = 0, dark = 0 }: Look = {}) {
+  draw(ctx: Ctx, x: number, y: number, { frame = 0, back = false, flip = false, wide = 1, tall = 1, lean = 0, dark = 0, lit, sink = 0 }: Look = {}) {
+    const rows = sink > 0 ? Math.max(0, Math.round(this.feet - sink)) : FRAME
+    if (!rows) return
     ctx.save()
     ctx.translate(Math.round(x), Math.round(y))
     ctx.transform(flip ? -wide : wide, 0, -lean, tall, 0, 0)
-    const put = (source: CanvasImageSource) => ctx.drawImage(source, frame * FRAME, back ? FRAME : 0, FRAME, FRAME, -FRAME / 2, -this.feet, FRAME, FRAME)
-    if (dark < 1) put(this.image)
+    const top = rows < FRAME ? -rows : -this.feet
+    const put = (source: CanvasImageSource) => ctx.drawImage(source, frame * FRAME, back ? FRAME : 0, FRAME, rows, -FRAME / 2, top, FRAME, rows)
+    if (dark < 1 && !(lit && lit.share >= 1)) put(this.image)
     if (dark > 0) {
       ctx.globalAlpha = dark
       put(this.shadow.shape.canvas)
       ctx.globalAlpha = 1
-      if (!back && (frame < BLINK || frame >= SHEET_COLUMNS)) ctx.drawImage(this.shadow.eyes.canvas, -FRAME / 2, -this.feet)
+      if (!back && !sink && (frame < BLINK || frame >= SHEET_COLUMNS)) ctx.drawImage(this.shadow.eyes.canvas, -FRAME / 2, -this.feet)
+    }
+    if (lit && lit.share > 0) {
+      ctx.globalAlpha = Math.min(1, lit.share)
+      put(this.lightOf(lit.ink).canvas)
+      ctx.globalAlpha = 1
     }
     ctx.restore()
   }

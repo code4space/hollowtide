@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TRACKS, type ScoreName } from '../names'
+import { TRACKS, type JingleName, type ScoreName } from '../names'
 import { songs } from '../score/index'
 import { jingles } from '../score/jingles'
 import { seconds, TAU, RATE } from './dsp'
@@ -51,10 +51,21 @@ describe('rendered tracks', () => {
   it('lets jingles ring out to silence', () => {
     for (const song of Object.values(jingles)) {
       const { base: [left] } = renderSong(song, { loop: false })
-      expect(left.length / RATE).toBeLessThan(9)
+      expect(left.length / RATE).toBeLessThan(13)
       expect(peak(left)).toBeLessThanOrEqual(0.9)
       expect(peak(left.subarray(-320))).toBeLessThan(0.02)
     }
+  })
+
+  it('swells the encounter themes with their rarity', () => {
+    const loudest = (name: JingleName) => {
+      const { base } = renderSong(jingles[name], { loop: false })
+      const moments = Array.from({ length: Math.floor(base[0].length / RATE) }, (_, second) =>
+        loudness(base.map((side) => side.subarray(second * RATE, (second + 1) * RATE))))
+      return Math.max(...moments)
+    }
+    const levels = (['rare', 'epic', 'legend', 'ancient'] as const).map(loudest)
+    levels.slice(1).forEach((level, i) => expect(level).toBeGreaterThan(levels[i]! + 0.5))
   })
 })
 

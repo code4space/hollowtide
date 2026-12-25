@@ -192,6 +192,19 @@ Befriending 10, 25, 40, 55, 70 and all 90 pays once each. Only the last one need
 - Tier 6 or higher is guaranteed within 30 draws.
 - Each failed throw adds 5% to the next.
 - The odds screen reads the same table the server rolls.
+- Searching for five is five ordinary draws at once: same price each, same chances, same guarantee. All five stay until the next search, so nothing is lost by taking them together, and nothing is won either.
+- The glade remembers every visitor and what became of them.
+- Kinds that only join by their own story never step out of the reeds, not even in a party.
+
+The meeting may be as grand as it likes, but it never lies:
+
+- The spiral over the hollow climbs one colour for each tier and stops at the true one. It never hints at more than came, and a guaranteed guest skips the colours that were never possible.
+- Only the tier is told early. Element and name stay hidden until the guest steps out.
+- The beats before an answer follow the tier and the published chance, never the answer. A charm with 100% has none.
+- A refusal has no sad theme, no "almost" and no countdown. It shows the old chance and the better one.
+- Length follows rarity. Tier 1 takes about one second, tier 4 two, tier 6 five, tier 7 eight and tier 8 thirteen. Somebody met before takes about two thirds of that. Every arrival can be skipped, the rare ones in two taps.
+- A duplicate says exactly what it brought: a star up to the third, shards after that, and dust each time.
+- Guests are alive while they wait. Each looks round, fidgets and calls by its own nature, sulks after a refusal, and walks off to the harbour once it has joined.
 
 ## High Stakes
 

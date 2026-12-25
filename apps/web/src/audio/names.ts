@@ -13,9 +13,11 @@ export const SOUNDS = [
   'stepHop', 'stepTrot', 'stepGlide', 'stepHeavy',
   'munch', 'pet', 'purr', 'toss', 'gift', 'wish', 'affinity',
   'dig', 'splash', 'find', 'lamp', 'flower', 'shell',
+  'summon', 'reeds', 'climb', 'riser', 'omenRare', 'omenEpic', 'omenLegend', 'omenLast', 'heart', 'breath', 'drop',
+  'helloPlain', 'helloFine', 'quake', 'airStep', 'boardWood', 'boardNight', 'boardBrass', 'boardTide', 'starFly', 'shards',
 ] as const
 
-export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked'] as const
+export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient'] as const
 
 export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'] as const
 

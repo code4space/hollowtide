@@ -1,5 +1,5 @@
 import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
-import { joinWithStarter, throwUntilCaught } from './game'
+import { joinWithStarter, searchGlade, throwUntilCaught } from './game'
 
 export interface Duelist {
   page: Page
@@ -12,7 +12,7 @@ async function gatherTeam(page: Page) {
   // A second catch of one species adds none
   for (let caught = 1; caught <= 8; caught++) {
     await page.goto('/encounter')
-    await page.getByTestId('draw-next').click()
+    await searchGlade(page)
     await throwUntilCaught(page)
     if (caught < 2) continue
     await page.goto('/prepare')
