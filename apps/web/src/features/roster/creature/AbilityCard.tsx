@@ -1,6 +1,7 @@
-import type { SkillView } from '@hollowtide/contracts'
+import type { SkillView, UltimateView } from '@hollowtide/contracts'
 import { elementIcon, resourceIcon, uiIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
+import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import './ability.css'
 
@@ -26,7 +27,7 @@ const Rank = ({ rank, max }: { rank: number; max: number }) => (
 const rests = (turns: number) => (turns === 0 ? 'Ready every turn' : `Rests ${turns} ${turns === 1 ? 'turn' : 'turns'}`)
 
 export function AbilityCard({ skill, dust, busy, raised, onRaise }: Props) {
-  const { id, name, slot, element, description, cooldown, target, anyone, rank, maxRank, rankBonus, unlocksAt, grows, upgradeCost } = skill
+  const { id, name, slot, element, description, cooldown, target, anyone, rank, maxRank, rankBonus, unlocksAt, grows, upgradeCost, facts } = skill
   const short = upgradeCost !== null && dust !== undefined && dust < upgradeCost
   return (
     <li className="roost-ability" data-locked={unlocksAt !== null} data-raised={raised} data-slot={slot}>
@@ -36,6 +37,7 @@ export function AbilityCard({ skill, dust, busy, raised, onRaise }: Props) {
         <Rank rank={rank} max={maxRank} />
       </div>
       <p>{description}.</p>
+      <Facts facts={facts} />
       <p className="roost-ability-facts">{unlocksAt !== null ? `Wakes at level ${unlocksAt}` : `${rests(cooldown)}, for ${anyone ? 'anyone on the field' : TARGETS[target]}`}</p>
       {grows && <p className="roost-ability-grown"><Icon src={uiIcon('turn')} /><span><strong>Once it has grown:</strong> {grows.charAt(0).toLowerCase() + grows.slice(1)}.</span></p>}
       {upgradeCost !== null && (
@@ -51,3 +53,13 @@ export function AbilityCard({ skill, dust, busy, raised, onRaise }: Props) {
     </li>
   )
 }
+
+export const UltimateCard = ({ ultimate: { name, description, element, target, facts } }: { ultimate: UltimateView }) => (
+  <li className="roost-ability" data-slot="ultimate" data-testid="ultimate-card">
+    <span className="roost-ability-tag"><Icon src={element ? elementIcon(element) : uiIcon('seal')} />Ultimate</span>
+    <div className="roost-ability-head"><h3>{name}</h3></div>
+    <p>{description}.</p>
+    <Facts facts={facts} />
+    <p className="roost-ability-facts">Waits for a full bar of momentum, for {TARGETS[target]}</p>
+  </li>
+)

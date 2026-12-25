@@ -51,7 +51,7 @@ interface Props {
 
 export function Words({ entry, page, family }: Props) {
   if (!page) return <><Heading entry={entry} creatureId={null} /><div className="creature-waiting" aria-busy="true" aria-label="Unfolding the page">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></>
-  const { origin, nature, habitat, diet, gift, growth, note, skills, trait, passive, secrets, knowledge } = page
+  const { origin, nature, habitat, diet, gift, growth, note, skills, ultimate, trait, passive, secrets, knowledge } = page
   const closed = !origin && !nature && !growth && !skills
   return (
     <article className="creature-words">
@@ -69,7 +69,7 @@ export function Words({ entry, page, family }: Props) {
       <Passage title="What makes it special" text={gift} />
       {!closed && !gift && <StuckPages title="What makes it special" next={knowledge.next} small />}
       <Passage title="Growing up" text={growth} />
-      <Abilities skills={skills} trait={trait} passive={passive} />
+      <Abilities skills={skills} ultimate={ultimate} trait={trait} passive={passive} />
       {secrets.length > 0 && <Secrets id={entry.id} secrets={secrets} />}
       {family.length > 1 && <FamilyTree family={family} />}
       <Knowledge {...knowledge} />

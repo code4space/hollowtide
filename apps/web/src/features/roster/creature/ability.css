@@ -2,6 +2,8 @@
 .roost-ability { position: relative; display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); background: #f3e6c6; box-shadow: inset calc(2 * var(--u)) 0 0 var(--c-tide), inset 0 0 0 var(--u) var(--c-paper-line); line-height: 1.4; }
 .roost-ability[data-slot='element'] { box-shadow: inset calc(2 * var(--u)) 0 0 #8a5a10, inset 0 0 0 var(--u) var(--c-paper-line); }
 .roost-ability[data-slot='signature'] { box-shadow: inset calc(2 * var(--u)) 0 0 var(--c-coral), inset 0 0 0 var(--u) var(--c-paper-line); }
+.roost-ability[data-slot='ultimate'] { background: #ffe9b4; box-shadow: inset calc(2 * var(--u)) 0 0 var(--c-brass), inset 0 0 0 var(--u) var(--c-brass-deep); }
+.roost-ability .facts { margin-block: var(--space-1); }
 .roost-ability[data-locked='true'] { background: none; }
 .roost-ability[data-locked='true'] > :not(.roost-ability-tag, .roost-ability-facts) { opacity: 0.72; }
 .roost-ability[data-raised='true'] { animation: roost-ability-raise var(--motion-slow) steps(6); }

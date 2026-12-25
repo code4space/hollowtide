@@ -4,7 +4,7 @@ import { useUpgradeSkillMutation } from '../../../api/endpoints'
 import { audio } from '../../../audio/AudioManager'
 import { Purse } from '../../../ui/Purse'
 import { ErrorAlert } from '../../../ui/states'
-import { AbilityCard } from './AbilityCard'
+import { AbilityCard, UltimateCard } from './AbilityCard'
 
 export function AbilitiesPanel({ creature, balances }: { creature: CreatureView; balances: Balances | undefined }) {
   const [upgradeSkill, upgrade] = useUpgradeSkillMutation()
@@ -35,6 +35,7 @@ export function AbilitiesPanel({ creature, balances }: { creature: CreatureView;
             onRaise={() => raise(skill.id)}
           />
         ))}
+        <UltimateCard ultimate={creature.ultimate} />
       </ul>
       <p className="roost-ability-news" role="status">{raised && `${raised.name} is now rank ${raised.rank}.`}</p>
       <ErrorAlert error={upgrade.error} />
