@@ -1,6 +1,6 @@
 import type { NatureId } from '@hollowtide/contracts'
 import type { ActName, Goal } from './acts'
-import { blocked, type Ground, type Step } from './ground'
+import type { Land, Step } from './ground'
 import type { Living, Side } from './living'
 import { seeded, seedOf, type Random } from './random'
 import type { Reaction } from './reactions'
@@ -14,10 +14,24 @@ export interface Spot {
   acts: readonly ActName[]
   side?: Side
   back?: boolean
+  // Until somebody calls it away
+  stays?: boolean
 }
 // Whoever they follow
-export interface Leader { x: number; y: number; side: Side; moving: boolean }
-export interface World { ground: Ground; spots?: readonly Spot[] }
+export interface Leader {
+  x: number
+  y: number
+  side: Side
+  moving: boolean
+  // Pixels a second, so nobody is left behind
+  speed?: number
+}
+export interface World {
+  land: Land
+  spots?: readonly Spot[]
+  // Something they all look up at
+  wonder?: { x: number; y: number } | null
+}
 
 interface Manner {
   // Behind the leader, or ahead of it if below 0
@@ -42,13 +56,18 @@ const MANNERS: Record<NatureId, Manner> = {
   sleepy: { behind: 84, slack: 60, haste: 260, strays: 0.1, slow: 1.8, naps: true },
 }
 const [THINKS_EVERY, STILL_FOR, SIGHT] = [0.45, 4, 190]
+// Turns its back to see what is up there
+const WAY_UP = 30
 const FAR_TOO_FAR = 420
+const CATCHES_UP = 1.12
 
 type Errand = { kind: 'follow' } | { kind: 'spot'; spot: Spot; begun: boolean } | { kind: 'goal'; goal: Goal }
 
 // One that comes along, in the way of its nature
 export class Follower extends Walker {
   errand: Errand = { kind: 'follow' }
+  // Stays while somebody cares for it
+  held = false
   private readonly random: Random
   private thinks: number
   private noticed = 0
@@ -70,7 +89,17 @@ export class Follower extends Walker {
     this.living.react(kind)
   }
 
+  // Goes to do something there. False if there is no way
+  visit(land: Land, spot: Spot): boolean {
+    if (!this.goTo(land, [spot.x, spot.y])) return false
+    this.living.hold(null)
+    this.errand = { kind: 'spot', spot, begun: false }
+    return true
+  }
+
   follow(dt: number, world: World, leader: Leader, pack: Pack) {
+    this.hurry = leader.moving ? (leader.speed ?? 0) * CATCHES_UP : 0
+    if (this.held) return this.wait(dt, leader)
     this.wish = this.living.goal ?? this.wish
     this.thinks -= dt
     if (this.thinks <= 0) {
@@ -81,8 +110,18 @@ export class Follower extends Walker {
     this.step(dt, pack.members)
   }
 
+  private wait(dt: number, leader: Leader) {
+    this.stop()
+    this.wish = null
+    this.errand = { kind: 'follow' }
+    this.living.hold(null)
+    if (!this.living.busy) this.lookAt(leader)
+    this.step(dt)
+  }
+
   private think(world: World, leader: Leader, pack: Pack) {
     if (this.living.busy) return
+    if (this.errand.kind === 'spot' && this.errand.spot.stays) return void (this.wish = null)
     if (this.wish) return this.grant(world, leader, this.wish)
     if (this.errand.kind === 'goal' && this.going) return
     const far = farOf(this, leader)
@@ -102,50 +141,48 @@ export class Follower extends Walker {
       this.noticed = 0
       if (this.going) return
       if (naps && pack.stillFor > STILL_FOR && !this.living.asleep) this.living.hold('sleep')
-      if (pack.stillFor > 0.6 && !naps) this.lookAt(leader)
+      if (world.wonder && !this.living.asleep) this.living.face(world.wonder.x < this.x ? -1 : 1, world.wonder.y < this.y - WAY_UP)
+      else if (pack.stillFor > 0.6 && !naps) this.lookAt(leader)
       return
     }
     this.noticed += THINKS_EVERY
     if (this.noticed < slow && !this.going) return
     this.living.hold(null)
     this.errand = { kind: 'follow' }
-    this.goTo(world.ground, place, far > FAR_TOO_FAR ? 'fly' : off > haste ? 'run' : 'walk')
+    this.goTo(world.land, place, far > FAR_TOO_FAR ? 'fly' : off > haste ? 'run' : 'walk')
   }
 
   private crowded = (pack: Pack) => pack.members.some((other) => other !== this && !other.going && other.id < this.id && farOf(this, other) < ELBOW)
 
-  private placeBy({ ground }: World, leader: Leader, pack: Pack): Step {
+  private placeBy({ land }: World, leader: Leader, pack: Pack): Step {
     const { behind, hides } = this.manner
-    const cover = hides && this.cover(ground, leader)
+    const cover = hides && this.cover(land, leader)
     if (cover) return cover
     const row = pack.members.filter((other) => other.id < this.id && Math.abs(MANNERS[other.living.temper.nature].behind - behind) < ELBOW).length
     // Next to each other, not on top
     const aside = (row % 2 ? 1 : -1) * Math.ceil(row / 2) * 17 + (row ? 0 : 5)
-    return onFreeGround(ground, leader.x - leader.side * (behind + row * 12), leader.y + aside)
+    return land.near(leader.x - leader.side * (behind + row * 12), leader.y + aside)
   }
 
   // Something to look out from behind of
-  private cover(ground: Ground, leader: Leader): Step | null {
-    const spots = ground.solids.map((solid): Step => {
-      const away = Math.sign(solid.x - leader.x) || 1
-      return [solid.x + away * (solid.halfX + 16), Math.max(ground.back, solid.y - 3)]
-    }).filter(([x, y]) => x > ground.left && x < ground.right && !blocked(ground, x, y))
-    const near = spots.map((spot) => ({ spot, far: farOf(leader, { x: spot[0], y: spot[1] }) })).filter(({ far }) => far > 60 && far < SIGHT)
-    return near.sort((a, b) => a.far - b.far)[0]?.spot ?? null
+  private cover({ solids, isFree }: Land, leader: Leader): Step | null {
+    const spots = solids.map((solid) => {
+      const [x, y] = [solid.x + (Math.sign(solid.x - leader.x) || 1) * (solid.halfX + 16), solid.y - 3]
+      return { x, y, far: farOf(leader, { x, y }) }
+    }).filter(({ far }) => far > 60 && far < SIGHT)
+    const best = spots.sort((a, b) => a.far - b.far).find(({ x, y }) => isFree(x, y))
+    return best ? [best.x, best.y] : null
   }
 
-  private stray({ ground, spots = [] }: World, leader: Leader, pack: Pack): boolean {
+  private stray({ land, spots = [] }: World, leader: Leader, pack: Pack): boolean {
     const open = spots.filter((spot) => farOf(leader, spot) < SIGHT && !pack.isTaken(spot, this))
     const spot = open[Math.floor(this.random() * open.length)]
-    if (!spot || !this.goTo(ground, [spot.x, spot.y])) return false
-    this.living.hold(null)
-    this.errand = { kind: 'spot', spot, begun: false }
-    return true
+    return spot !== undefined && this.visit(land, spot)
   }
 
   private enjoy(errand: Errand & { kind: 'spot' }) {
     if (this.going || this.living.busy) return
-    if (errand.begun) {
+    if (errand.begun && !errand.spot.stays) {
       this.errand = { kind: 'follow' }
       return
     }
@@ -156,24 +193,12 @@ export class Follower extends Walker {
   }
 
   // What the last act was leading up to
-  private grant({ ground }: World, leader: Leader, wish: Goal) {
+  private grant({ land }: World, leader: Leader, wish: Goal) {
     this.wish = null
     const away = Math.sign(this.x - leader.x) || 1
     const to: Record<Goal, number> = { near: leader.x + away * 30, front: leader.x + leader.side * 40, back: this.x + away * 44, away: this.x + away * 130 }
-    if (this.goTo(ground, onFreeGround(ground, to[wish], this.y), wish === 'away' || wish === 'near' ? 'run' : 'walk')) this.errand = { kind: 'goal', goal: wish }
+    if (this.goTo(land, land.near(to[wish], this.y), wish === 'away' || wish === 'near' ? 'run' : 'walk')) this.errand = { kind: 'goal', goal: wish }
   }
-}
-
-function onFreeGround(ground: Ground, x: number, y: number): Step {
-  const [left, right, back, front] = [ground.left, ground.right, ground.back, ground.front]
-  const into = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
-  const at: Step = [into(x, left, right), into(y, back, front)]
-  if (!blocked(ground, ...at)) return at
-  for (let far = 12; far < 160; far += 12) for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]] as const) {
-    const near: Step = [into(at[0] + dx * far, left, right), into(at[1] + (dy * far) / 2, back, front)]
-    if (!blocked(ground, ...near)) return near
-  }
-  return at
 }
 
 // Everybody who walks with the same leader

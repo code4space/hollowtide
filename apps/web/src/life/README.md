@@ -51,18 +51,70 @@ sheets.paint(ctx, living.shown.frame, living.shown.back, -48, -sheets.feet)
 
 ## A scene to walk in
 
+A `Follower` is a `Living` with a place in the world. A `Pack` is everybody who walks with the same leader.
+
 ```ts
 const pack = new Pack()
-pack.add(new Follower(living, form, id, x, y))
-pack.step(dt, { ground, spots }, { x, y, side, moving })   // the player leads
-for (const one of pack.members) draw(one.living.shown, one.x, one.y - one.z)
+for (const creature of team) {
+  const form = creature.species.sprite
+  const living = new Living({ form, ...whoIs(creature) }, { scene: { place: 'standing' }, onCall, onSign })
+  pack.add(new Follower(living, form, creature.id, x, y))
+}
+
+pack.step(dt, { land, spots, wonder }, { x, y, side, moving, speed })   // the player leads
+for (const { living, x, y, z } of pack.members) {
+  ctx.save()
+  placeBody(ctx, living.shown, x, y - z)
+  sheets.paint(ctx, living.shown.frame, living.shown.back, -48, -sheets.feet)
+  ctx.restore()
+}
 ```
 
-- `ground` is a `Ground` (edges and solids, see `ground.ts`). Depth `y` counts double.
-- `spots` are places to do something: `{ id, x, y, acts: ['inspect', 'nibble'], side?, back? }`. One at a time, curious ones go most.
-- Distance by nature: affectionate close behind, playful near and running, protective just ahead, mischievous far ahead, curious away to the spots, shy at a distance and behind solids, sleepy last and asleep when you stand still.
-- `follower.react(kind)` also moves it: off with a present, back a few steps, or up to you.
-- `Walker` alone has `goTo(ground, [x, y], 'walk' | 'run' | 'fly')`, `leapTo(x, y, z)`, `stop()`, `lookAt()`. Only `canFly(form)` flies, others run.
+`x, y` are the feet, `z` the height above the ground. Depth `y` counts double, as in every scene of the game. Sort by `y` yourself.
+
+### The world
+
+- `land` says where one can stand: `{ solids, isFree(x, y), near(x, y), route(from, to) }`. `near` gives the closest free point, `route` the corners of the way or `null`. Bring your own for a crooked shore, or take `landOf({ left, right, back, front, solids })` for a rectangle. Shy ones hide next to the `solids`.
+- `spots` are places to do something: `{ id, x, y, acts: ['inspect', 'nibble'], side?, back?, stays? }`. One creature at a time, and curious ones go most. Pass only those that suit the hour.
+- `wonder` is something they all look up at, a star or a lantern.
+- `speed` of the leader, in pixels a second, keeps slow ones from falling behind. Without it a heavy one runs at its own 59.
+
+### What they do by themselves
+
+| Nature | Keeps |
+|---|---|
+| affectionate | close behind |
+| playful | near, and runs a lot |
+| protective | just ahead |
+| mischievous | far ahead |
+| curious | near, but off to the spots |
+| shy | at a distance, next to something to hide behind |
+| sleepy | last, and asleep when you stand still |
+
+They make room for each other, get up before they leave, and only `canFly(form)` flies.
+
+### What you ask of them
+
+| Call | Does |
+|---|---|
+| `one.react(kind)` | the answer to a treat, a greeting, a fright. It moves too: off with the present, back a few steps, or up to you |
+| `one.held = true` | stays and looks at the leader while somebody cares for it. Set it back to `false` afterwards |
+| `one.visit(land, spot)` | sends it somewhere. With `stays` it goes on there until `react`, `held` or another `visit` |
+| `one.errand` | `follow`, `spot` or `goal`, to see what it is up to |
+| `one.living.be({ mood, rank })` | keeps up with the server |
+| `one.living.set({ hour, tired })` | night falls, a long day |
+| `one.living.calm = true` | reduced motion |
+| `one.x = x; one.y = y; one.stop()` | puts it elsewhere, out of sight only |
+
+Reactions are listed in `REACTIONS`. The outcomes of care (`loved, liked, bored, shy, disliked`) have the same names there.
+
+Somebody without a leader, a passer-by or a stranger, is a `Walker`: `goTo(land, [x, y], 'walk' | 'run' | 'fly')` is `false` if there is no way, then `leapTo(x, y, z)`, `stop()`, `lookAt({ x })` and `step(dt, others)`.
+
+### Pictures
+
+`borrow(form, look)` once for each creature, `giveBack()` when it leaves. A new look needs a new `borrow`. Set `living.height = sheets.height` once `sheets.loaded` is done, so its steps fit its legs. If the light of the scene dyes them, start from `sheets.strip()`, as `hub/scene/kinSheets.ts` does.
+
+`onSign(sign, living)` tells when a heart or a note should rise. `Particles.mark(sign, x, y)` of the harbour takes them all, or draw one with `drawSign` of `signs.ts`.
 
 ## Adding an act
 

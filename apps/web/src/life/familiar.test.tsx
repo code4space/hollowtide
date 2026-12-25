@@ -19,7 +19,7 @@ const sizeOf = (file: string) => {
 
 describe('the sheets', () => {
   it('are there for every creature, in one size', () => {
-    expect(CREATURES.length).toBe(75)
+    expect(CREATURES.map(({ id }) => id)).toEqual(expect.arrayContaining(Object.keys(HABITS)))
     for (const { id } of CREATURES) {
       expect(sizeOf(`${id}/sheet.png`), id).toEqual([SHEET_COLUMNS * CELL, CELL * 2])
       expect(sizeOf(`${id}/life.png`), id).toEqual([LIFE_COLUMNS * CELL, CELL * 2])
@@ -29,8 +29,9 @@ describe('the sheets', () => {
   // Feet that hop have to be drawn hopping
   it('are drawn for the gait the creature walks with', () => {
     const DRAWN = { hop: ['hop', 'drift'], trot: ['step'], heavy: ['step', 'drift'], glide: ['drift'] }
-    for (const creature of CREATURES) expect(DRAWN[gaitOf(creature.id, habitOf(creature.id).gait)], creature.id).toContain(mannerOf(creature).gait)
-    expect(Object.keys(HABITS).length).toBe(70)
+    // The sculpture moves these legs, not the kit
+    const OWN_LEGS = ['threadle', 'loominous']
+    for (const creature of CREATURES.filter(({ id }) => !OWN_LEGS.includes(id))) expect(DRAWN[gaitOf(creature.id, habitOf(creature.id).gait)], creature.id).toContain(mannerOf(creature).gait)
   })
 })
 

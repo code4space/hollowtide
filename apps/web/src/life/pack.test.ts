@@ -1,22 +1,22 @@
 import type { NatureId } from '@hollowtide/contracts'
 import { describe, expect, it } from 'vitest'
-import type { Ground } from './ground'
+import { landOf } from './ground'
 import { Living } from './living'
 import { Follower, Pack, type Leader, type Spot, type World } from './pack'
 import { farOf, Walker } from './walker'
 
 const TICK = 1 / 60
-const GROUND: Ground = { left: 0, right: 1200, back: 100, front: 220, solids: [{ x: 420, y: 150, halfX: 26, halfY: 8 }, { x: 760, y: 130, halfX: 30, halfY: 8 }] }
+const LAND = landOf({ left: 0, right: 1200, back: 100, front: 220, solids: [{ x: 420, y: 150, halfX: 26, halfY: 8 }, { x: 760, y: 130, halfX: 30, halfY: 8 }] })
 const SPOTS: Spot[] = [{ id: 'pool', x: 560, y: 190, acts: ['inspect'] }, { id: 'crate', x: 640, y: 130, acts: ['nibble', 'tilt'] }]
-const WORLD: World = { ground: GROUND, spots: SPOTS }
+const WORLD: World = { land: LAND, spots: SPOTS }
 const NATURES: NatureId[] = ['playful', 'shy', 'curious', 'sleepy', 'mischievous', 'protective', 'affectionate']
 
 const follower = (nature: NatureId, form = 'brinepup', x = 480) => new Follower(new Living({ form, seed: nature, nature, rank: 3 }, { scene: { place: 'standing' } }), form, `${nature}-${form}`, x, 160)
 const leaderAt = (x: number, moving = false): Leader => ({ x, y: 170, side: 1, moving })
 
-function wait(pack: Pack, leader: Leader, seconds: number, each: () => void = () => undefined) {
+function wait(pack: Pack, leader: Leader, seconds: number, each: () => void = () => undefined, world = WORLD) {
   for (let i = 0; i < seconds / TICK; i++) {
-    pack.step(TICK, WORLD, leader)
+    pack.step(TICK, world, leader)
     each()
   }
 }
@@ -37,7 +37,7 @@ function usualDistance(nature: NatureId) {
 describe('walkers', () => {
   it('arrive on their own feet, around what is in the way', () => {
     const walker = new Walker(new Living({ form: 'strandelope' }), 'strandelope', 340, 150)
-    expect(walker.goTo(GROUND, [520, 150])).toBe(true)
+    expect(walker.goTo(LAND, [520, 150])).toBe(true)
     let steps = 0
     while (walker.going && steps++ < 60 * 30) {
       const before = { x: walker.x, y: walker.y }
@@ -63,11 +63,20 @@ describe('walkers', () => {
     for (let i = 0; i < 300; i++) walker.step(TICK)
     expect(walker.living.asleep).toBe(true)
     walker.living.perform()
-    walker.goTo(GROUND, [300, 160])
+    walker.goTo(LAND, [300, 160])
     walker.step(TICK)
     expect(walker.x).toBe(100)
     for (let i = 0; i < 1200; i++) walker.step(TICK)
     expect(walker.x).toBe(300)
+  })
+
+  it('are never pushed into things', () => {
+    const [walker, inTheWay] = [160.5, 170].map((y, i) => new Walker(new Living({ form: 'brinepup' }), 'brinepup', 340 + i * 80, y))
+    walker!.goTo(LAND, [520, 160.5])
+    while (walker!.going) {
+      walker!.step(TICK, [walker!, inTheWay!])
+      expect(LAND.isFree(walker!.x, walker!.y)).toBe(true)
+    }
   })
 
   it('leap up and land where they meant to', () => {
@@ -122,6 +131,33 @@ describe('a pack', () => {
       const taken = pack.members.flatMap(({ errand }) => (errand.kind === 'spot' ? [errand.spot.id] : []))
       expect(new Set(taken).size).toBe(taken.length)
     })
+  })
+
+  it('keeps up with a quick leader, even on heavy feet', () => {
+    const { pack, one } = alone('affectionate', 'cairnox')
+    const leader = { ...leaderAt(480, true), speed: 122 }
+    for (; leader.x < 1150; leader.x += leader.speed * TICK) pack.step(TICK, WORLD, leader)
+    expect(farOf(one, leader)).toBeLessThan(150)
+  })
+
+  it('stays while it is cared for, and where it was sent', () => {
+    const { pack, one } = alone('playful')
+    one.held = true
+    wait(pack, leaderAt(1000), 10)
+    expect([one.x, one.living.side]).toEqual([480, 1])
+    one.held = false
+    expect(one.visit(LAND, { ...SPOTS[0]!, stays: true })).toBe(true)
+    wait(pack, leaderAt(1100), 60)
+    expect(farOf(one, SPOTS[0]!)).toBeLessThan(2)
+    one.react('greet')
+    wait(pack, leaderAt(1100), 30)
+    expect(farOf(one, leaderAt(1100))).toBeLessThan(200)
+  })
+
+  it('looks up at a wonder together', () => {
+    const { pack, one } = alone('affectionate')
+    wait(pack, leaderAt(560), 20, undefined, { ...WORLD, wonder: { x: 100, y: 20 } })
+    expect([one.living.side, one.living.shown.back]).toEqual([-1, true])
   })
 
   it('does not stand on each other', () => {

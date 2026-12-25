@@ -16,6 +16,8 @@ const MANNERS: Record<string, Manner> = Object.fromEntries([
   ...table({ gait: 'hop' }, 'brambloom brinehelm brinepup cairnlet cinderkid erminkle hopfuse jackafuse kettlewren murkmother prismite quarrat shortfuse sporrow stoatiletto thimbloom tonicat yaklet'),
   // Stiff robe
   ...table({ nod: 0.3 }, 'rimeregent'),
+  // Bow in their own way
+  ...table({ nod: 0 }, 'threadle loominous trumpetal elephanfare parasquall krakenopy glasshush'),
 ])
 export const mannerOf = ({ id, gait, life }: Creature): Required<Manner> => ({ gait: 'step', stride: 1, nod: 1, ...MANNERS[id], ...(gait && { gait }), ...life })
 
@@ -52,7 +54,13 @@ function rangeOf(prim: Prim): [low: number, high: number] {
 }
 
 interface Leg { parts: Set<number>; side: number; hip: number; depth: number; row: number }
-export interface Build { legs: Leg[]; height: number }
+export interface Build {
+  legs: Iterable<Leg>
+  height: number
+  // Only older sculptures still say these
+  middle?: number
+  fourLegged?: boolean
+}
 
 // Which parts carry it. Taken from the still body
 export function studyLegs({ prims }: Rig): Build {

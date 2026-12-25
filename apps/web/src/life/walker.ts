@@ -1,6 +1,6 @@
 import { clamp } from './body'
 import { canFly, speedOf, type Mode } from './gait'
-import { route, type Ground, type Step } from './ground'
+import type { Land, Step } from './ground'
 import type { Living, Side } from './living'
 
 // Two bodies side by side, depth counts double
@@ -20,6 +20,9 @@ export class Walker {
   // Height above the ground, on a crate or in the air
   z = 0
   mode: Mode = 'walk'
+  // Runs at least this fast, whatever its legs say
+  hurry = 0
+  private land: Land | null = null
   private path: Step[] = []
   private pace = 0
   private airborne: Leap | null = null
@@ -34,10 +37,11 @@ export class Walker {
   }
 
   // False if there is no way. Only wings may fly
-  goTo(ground: Ground, to: Step, mode: Mode = 'walk'): boolean {
+  goTo(land: Land, to: Step, mode: Mode = 'walk'): boolean {
     const flies = mode === 'fly' && canFly(this.form)
-    const way = flies ? [to] : route(ground, [this.x, this.y], to)
+    const way = flies ? [to] : land.route([this.x, this.y], to)
     if (!way) return false
+    this.land = land
     this.path = [...way]
     this.mode = mode === 'fly' && !flies ? 'run' : mode
     return true
@@ -79,7 +83,8 @@ export class Walker {
 
   private walk(dt: number, others: readonly Walker[]) {
     this.pace = Math.min(1, this.pace + dt / SOFT_START)
-    let left = speedOf(this.living.gait, this.mode) * this.living.temper.tempo * this.pace * dt
+    const own = speedOf(this.living.gait, this.mode) * this.living.temper.tempo
+    let left = Math.max(own, this.mode === 'walk' ? 0 : this.hurry) * this.pace * dt
     const before = { x: this.x, y: this.y }
     while (left > 0 && this.path.length) {
       const [x, y] = this.path[0]!
@@ -113,8 +118,8 @@ export class Walker {
       if (far >= ELBOW) continue
       const push = (1 - far / ELBOW) * 60 * dt
       const [dx, dy] = far > 0.5 ? [(this.x - other.x) / far, (this.y - other.y) / far] : [1, 0]
-      this.x += dx * push
-      this.y += (Math.abs(dy) < 0.15 ? 0.3 : dy) * push
+      const [x, y] = [this.x + dx * push, this.y + (Math.abs(dy) < 0.15 ? 0.3 : dy) * push]
+      if (this.land?.isFree(x, y)) Object.assign(this, { x, y })
     }
   }
 }

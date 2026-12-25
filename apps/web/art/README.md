@@ -37,6 +37,7 @@ They come by themselves. The kit finds the legs, bends the space around them and
 
 - `gait` on a creature says how it gets about: `step` (legs in turn), `hop` (both at once) or `drift` (feet stay as they are). The table `MANNERS` does it for sculptures that do not say so.
 - `life: { stride, nod }` makes steps longer or the bow of the head smaller. A stiff robe wants `nod: 0.3`.
+- `life: { nod: 0 }` leaves the head alone. Take it for long parts near the head (looms, horns, canopies, rockets) and bow yourself with `p.sleep`, `p.eat`, `p.sad` and `p.joy`.
 - `p.walk`, `p.sleep`, `p.eat`, `p.joy`, `p.sad`, `p.rest` and `p.special` are there for creatures that want to add something: wings that open, a lamp that goes out.
 - Walk frames: 0 the leg reaches forward, 1 it carries, 2 it pushes off, 3 it swings through the air.
 
