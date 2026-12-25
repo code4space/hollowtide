@@ -12,6 +12,8 @@ export interface UltimateScene {
   strike: number
   // What the caster itself does
   move: MoveName
+  // What its teammates do while it strikes, an act of moves.css
+  crew?: string
   // How dark it gets, 0 to 1
   dark?: number
   shots?: { rise?: Shot; strike?: Shot }

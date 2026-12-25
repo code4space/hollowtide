@@ -66,6 +66,13 @@ function inShow(unit: UnitView, frame: Frame, places: Places, reach: Reach): Par
   return { ...standsAt(half.spot, unit, frame, places, reach), act: reach === 'stay' ? undefined : half.act, pose: half.pose }
 }
 
+// Teammates who join in
+function inCrew(unit: UnitView, { action, battle }: Frame, reach: Reach): Partial<Staging> | null {
+  if (action?.style !== 'ultimate' || action.phase !== 'strike' || !action.skillId || action.unit === unit.id || unit.hp <= 0 || reach === 'stay') return null
+  const { crew } = sceneOf(action.skillId)
+  return crew && battle.units.find(({ id }) => id === action.unit)?.side === unit.side ? { act: crew } : null
+}
+
 const middleOf = ({ body }: Placement) => body.x + body.w / 2
 const meet = (own: Placement, target: Placement, away: 1 | -1) =>
   Math.round(middleOf(target) + (away * (target.body.w + own.body.w) * CONTACT) / 2 - middleOf(own))
@@ -85,6 +92,7 @@ export function stagingOf(unit: UnitView, frame: Frame | undefined, places: Plac
     ...lunge(unit, frame, places, reach),
     pose: shifting ? 'cast' : poseOf(unit, frame),
     ...(frame && inShow(unit, frame, places, reach)),
+    ...(frame && inCrew(unit, frame, reach)),
     hurtKey: frame?.hurt === unit.id ? beat : undefined,
     shifting,
   }
