@@ -8,9 +8,10 @@ import { HIDDEN_A } from './hidden-a.ts'
 import { HIDDEN_B } from './hidden-b.ts'
 import { LUMEN } from './lumen.ts'
 import { NEW_A } from './new-a.ts'
+import { NEW_B } from './new-b.ts'
 import { SPARK } from './spark.ts'
 import { STONE } from './stone.ts'
 import { TIDE } from './tide.ts'
 import { VENOM } from './venom.ts'
 
-export const CREATURES: Creature[] = [...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...HIDDEN_A, ...HIDDEN_B, ...NEW_A]
+export const CREATURES: Creature[] = [...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...HIDDEN_A, ...HIDDEN_B, ...NEW_A, ...NEW_B]
