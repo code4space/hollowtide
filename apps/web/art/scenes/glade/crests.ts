@@ -43,7 +43,11 @@ const MARKS: readonly Sketch[] = [
   new Sketch(MARK).fill(star(C, C, 8, 6.2, 3.7), 'crimson', { bevel: 2 }).stamp(6, 3, ['a', 'a', 'a', 'a', ' ', 'a'], { a: 'pearl5' }).outline(),
 ]
 
+// A step somebody left in the grass
+const PAW = new Sketch(12).fill(oval(6, 8, 2.9, 2.3), 'gale', { bevel: 2 }).fill(disc(2.6, 5, 1.1), 'gale', { flat: 4 }).fill(disc(6, 3, 1.2), 'gale', { flat: 4 }).fill(disc(9.4, 5, 1.1), 'gale', { flat: 4 }).outline()
+
 export function drawCrests() {
   row('crests', SIZE, CRESTS)
   row('marks', MARK, MARKS)
+  row('paw', 12, [PAW])
 }
