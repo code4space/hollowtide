@@ -19,6 +19,7 @@ const AlmanacPage = lazy(() => import('../features/almanac/AlmanacPage'))
 const TowerPage = lazy(() => import('../features/tower/TowerPage'))
 const DuelPage = lazy(() => import('../features/duel/DuelPage'))
 const DuelBattlePage = lazy(() => import('../features/duel/DuelBattlePage'))
+const CovePage = lazy(() => import('../features/cove/CovePage'))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
 
 export const routes: RouteObject[] = [
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/login', element: <AuthPage /> },
       { path: '/', element: <HubPage /> },
+      { path: '/cove', element: <CovePage /> },
       { path: '/starter', element: <StarterPage /> },
       { path: '/encounter', element: <GachaPage /> },
       { path: '/collection', element: <CollectionPage /> },

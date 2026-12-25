@@ -31,7 +31,7 @@ function StarterGate() {
       </Adrift>
     )
   }
-  if (player.data.needsStarter && pathname !== '/starter' && pathname !== '/settings') {
+  if (player.data.needsStarter && pathname !== '/starter' && pathname !== '/cove' && pathname !== '/settings') {
     return <Navigate to="/starter" replace />
   }
   return (
