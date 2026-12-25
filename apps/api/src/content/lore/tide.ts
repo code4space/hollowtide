@@ -155,4 +155,70 @@ export const TIDE: Record<string, Lore> = {
     ],
     note: { by: 'orla', text: 'Arrival recorded before departure. Checked the clock. Checked the other clock. The clocks are fine.' },
   },
+  cupidkodok: {
+    epithet: 'Addressed to Whoever Needs It',
+    size: '0.4 m, 1 kg',
+    diet: 'Gnats, dew, the gum off old envelopes',
+    habitat: 'A pool off the Lightless Channel on Lanternmire, which is only there when something is being read out beside it. Otherwise, anywhere with two people and a silence.',
+    rumour: 'On the Lightless Channel there is some water that blushes if you read to it. Bring somebody who is fond of you.',
+    origin: 'Four Wardens each wrote a letter, and each of them put it away: one to a mother, one to the next night watch, one to a wave, one to an old man. Such things do not lie quietly in a drawer. When they were read aloud, the pool went pink, and two green leaves opened that had never been leaves.',
+    nature: 'You can see straight into it, heart and all, so it has never had a secret of its own. It is very good with other people\'s. Its bow is a bent reed and its arrows are only drops. It has never missed. Ask who it was aiming at, and it studies its feet.',
+    gift: 'It ties a thread between two friends, and after that, what does one good does the other good too. Strangers get an arrow. It does not hurt. They only remember that you have a kind face, and their next blow arrives with an apology in it.',
+    growth: 'It was never a tadpole. It came out complete, the way a thing does when you have been not saying it for half your life. There is post every day, and it has seen how long people can wait.',
+    secrets: [
+      {
+        hint: 'How do you know if it has shot you?',
+        text: 'There is no mark. The arrow is a drop of water, and by the time you feel it, it has dried. But look at your hands an hour later. If they are holding a pen, or a kettle with enough in it for two, or a gate open for somebody who is still a long way off, then yes.',
+      },
+      {
+        hint: 'One of the four letters has been answered.',
+        text: 'Nettie wrote to whoever has the night watch after her, and asked them to come early. There is nobody after her. But every evening now, a good hour before dark, something small and pink is sitting on the last post. She takes out two cups. Neither of them has mentioned the letter.',
+      },
+    ],
+    note: { by: 'isolde', text: 'I told it that she has been dead for years. It nodded, as if that were an address.' },
+  },
+  tboy: {
+    epithet: 'Upright, Eventually',
+    size: '1.2 m, 190 kg',
+    diet: 'Barnacles. He does not take lunch breaks',
+    habitat: 'The harbour mud below Drybell Landing, at the mouth of a channel that is not there any more. He will travel, but he likes to be told which way the sea is.',
+    rumour: 'In the mud at Drybell Landing something red and white falls over every morning. By noon it is standing up again.',
+    origin: 'There was a deep channel into Drybell once, and a buoy to mark it. T BUOY, it said on his side. Then the channel filled with sand, and the ships went round the other way. The U washed off. His rope was borrowed for a bridge, and a crab moved into his bell. Nobody rowed out to tell him.',
+    nature: 'He believes that his name is TBoy, and that somebody chose it with care. He salutes every ship. There has not been one for years, so he keeps his arm in with gulls. He cannot fall over. He tips, lies there thinking about it, and comes back up embarrassed.',
+    gift: 'Knock him flat and he is not beaten, he is leaning. Turn your back, and there is a creak, and a bell, and there he is. When his lamp blinks there is a storm coming, and it picks whoever is in the biggest hurry.',
+    growth: 'All that is wrong with him is one letter. People take a thing that shape for a horseshoe, and nail it over a door. Find the right door. He will hold it to the gap, go very quiet, and read himself from left to right.',
+    secrets: [
+      {
+        hint: 'He remembers the day he was named.',
+        text: 'A man rowed out with a brush in his teeth, looked at him for a good while, and painted. TBoy can describe the hat. The bill for that morning is still in the harbour book, and it says five letters, at a penny each. TBoy has only ever mentioned four. He supposes that one of them was a present.',
+      },
+      {
+        hint: 'Every evening somebody takes his report.',
+        text: 'At sundown he calls it across the mud. Ships in, none. Ships out, none. All well. Oddment stands by the harbour board and writes it down, on a page that was struck out years ago. When it rains, Oddment brings an umbrella. It would not be right, says Oddment, if he thought that nobody was taking it down.',
+      },
+    ],
+    note: { by: 'perrin', text: 'He saluted my ferry. I said that it was not a ship. He said that he would not tell anybody.' },
+  },
+  buoyant: {
+    epithet: 'He Can Spell It Now',
+    size: '3.1 m, 1100 kg',
+    diet: 'Barnacles, and toast on a long watch',
+    habitat: 'The seaward end of Drybell Landing, facing out. On thick nights he goes wherever somebody is rowing and cannot see the other oar.',
+    rumour: 'When the fog is down at Drybell Landing, three bells ring in turn. Row for the one in the middle.',
+    origin: 'The missing letter was over a shed door on Kiln Atoll, upside down, being lucky. He held it to the gap and read himself out loud, twice. It had never been a name. It was only what he was, and which one. "Ah," said TBoy. He looked at the sea for an hour. Then he asked for the paint.',
+    nature: 'He has a cage for a tower, a proper light and three bells: one for fog, one for supper, and one for you. He knows now. He still introduces himself as TBoy, and looks you in the eye, and people find that they have saluted.',
+    gift: 'His light goes round once, and everybody can see that there is weather coming, and where it will land. It lands on the first one to move. If you get him down, stand well clear. A tower lying on the ground has only one way to go.',
+    growth: 'He never wanted to be grand. He wanted the gap filled in. The tower and the bells came the same night, as if they had been waiting for somebody to spell him properly. He has been through the rest of the alphabet since, and there is nothing else missing.',
+    secrets: [
+      {
+        hint: 'Ask him what the T is for.',
+        text: 'There was an A once, and a B, and so on all the way in, twenty buoys to mark one safe road through the water. T was the last. When you had reached T, you were home. He is the only one left, and he has thought about it a good deal. It stands for "there you are", he says.',
+      },
+      {
+        hint: 'Moth asked him, straight out.',
+        text: 'Moth wanted to know why he keeps a name that was only ever a label with a hole in it. He thought about this for so long that he tipped over. Moth waited. "Because everybody I like has called me by it," said the voice from the ground, and then the rest of him came up.',
+      },
+    ],
+    note: { by: 'odd', text: 'Lost property: one letter U, claimed by owner. He signed for it twice, to see it spelled.' },
+  },
 };

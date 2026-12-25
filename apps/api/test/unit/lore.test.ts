@@ -7,11 +7,11 @@ const words = (text: string) => text.trim().split(/\s+/).length;
 const linesOf = ({ secrets, note, ...texts }: ReturnType<typeof loreOf>) => [...Object.values(texts), ...secrets.flatMap(({ hint, text }) => [hint, text]), note.text];
 
 describe('the lore', () => {
-  it('is written for all 75, and for nobody else', () => {
-    expect(ROSTER).toHaveLength(75);
+  it('is written for all 95, and for nobody else', () => {
+    expect(ROSTER).toHaveLength(95);
     expect(Object.keys(LORE).sort()).toEqual(ROSTER.map(({ name }) => name.toLowerCase()).sort());
   });
-  it('calls no two of them the same', () => expect(new Set(ROSTER.map((species) => loreOf(species).epithet)).size).toBe(75));
+  it('calls no two of them the same', () => expect(new Set(ROSTER.map((species) => loreOf(species).epithet)).size).toBe(95));
   it.each(ROSTER.map((species) => [species.name, species] as const))('of %s keeps to the rules', (name, species) => {
     const lore = loreOf(species);
     for (const line of linesOf(lore)) {
