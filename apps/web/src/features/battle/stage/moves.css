@@ -59,6 +59,9 @@
 @keyframes act-sink { to { transform: scale(1.2, 0.02); opacity: 0; } }
 [data-act='burstOut'] .actor-act { animation: act-burst calc(320ms * var(--tempo)) both; }
 @keyframes act-burst { from { transform: translateY(calc(20 * var(--s))) scale(0.7, 0.2); } 45% { transform: translateY(calc(-34 * var(--s))) scale(0.9, 1.2); } }
+/* Comes up again under the flood */
+[data-act='surface'] .actor-act { animation: act-surface calc(1000ms * var(--tempo)) both; }
+@keyframes act-surface { 0%, 58% { opacity: 0; transform: translateY(calc(26 * var(--s))) scale(1.1, 0.7); } 59% { opacity: 1; } 84% { opacity: 1; transform: translateY(calc(-6 * var(--s))) scale(0.97, 1.05); } }
 [data-act='swell'] .actor-act { animation: act-swell calc(760ms * var(--tempo)) steps(10) forwards; }
 @keyframes act-swell { 20% { transform: scale(1.1, 0.8); } to { transform: scale(1.7); } }
 [data-act='gulp'] .actor-act { animation: act-gulp calc(420ms * var(--tempo)) both; }
