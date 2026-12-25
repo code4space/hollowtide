@@ -1,0 +1,35 @@
+import { matchPath } from 'react-router-dom'
+import type { Feature } from '@hollowtide/contracts'
+
+export type Door = Feature | 'open'
+
+// Every page address and what it needs, first match wins
+export const DOORS: Record<string, Door> = {
+  '/login': 'open',
+  '/': 'harbour',
+  '/cove': 'cove',
+  '/starter': 'starter',
+  '/encounter': 'encounter',
+  '/collection': 'collection',
+  '/collection/:id': 'collection',
+  '/prepare': 'arena',
+  // A fight has passed the door it began at
+  '/battle': 'open',
+  '/adventure': 'adventure',
+  '/journal': 'journal',
+  '/almanac': 'almanac',
+  '/almanac/:id': 'almanac',
+  '/tower': 'tower',
+  '/duel': 'duels',
+  '/duel/battle': 'duels',
+  '/settings': 'open',
+  '/dev/gallery': 'open',
+  '*': 'open',
+}
+
+export function doorOf(pathname: string): Door {
+  const path = Object.keys(DOORS).find((pattern) => matchPath(pattern, pathname))
+  return path ? DOORS[path]! : 'open'
+}
+
+export const isOpen = (door: Door, open: readonly Feature[]) => door === 'open' || open.includes(door)

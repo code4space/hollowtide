@@ -12,7 +12,7 @@ export function NotFound() {
         <h2>Nothing but wet sand here</h2>
         <p>The chart shows no such place.</p>
         <Link className="btn btn-yellow" to="/">
-          Back to the harbour
+          Take me back
         </Link>
       </div>
     </Screen>

@@ -7,6 +7,7 @@ import { RouteError } from './RouteError'
 
 const AuthPage = lazy(() => import('../features/auth/AuthPage'))
 const StarterPage = lazy(() => import('../features/starter/StarterPage'))
+const CovePage = lazy(() => import('../features/cove/CovePage'))
 const HubPage = lazy(() => import('../features/hub/HubPage'))
 const GachaPage = lazy(() => import('../features/gacha/GachaPage'))
 const CollectionPage = lazy(() => import('../features/roster/CollectionPage'))
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/login', element: <AuthPage /> },
       { path: '/', element: <HubPage /> },
+      { path: '/cove', element: <CovePage /> },
       { path: '/starter', element: <StarterPage /> },
       { path: '/encounter', element: <GachaPage /> },
       { path: '/collection', element: <CollectionPage /> },

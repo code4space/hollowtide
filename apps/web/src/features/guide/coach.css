@@ -1,0 +1,43 @@
+.coach-mark {
+  position: fixed;
+  z-index: var(--z-tip);
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: var(--space-1);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  image-rendering: pixelated;
+  border-image: url('/ui/tip.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+.coach-mark strong { color: var(--c-tide); font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; line-height: 1.1; }
+.coach-mark .btn { justify-self: end; }
+.coach-mark::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--point, 50%) - 4 * var(--u));
+  width: calc(8 * var(--u));
+  height: calc(4 * var(--u));
+  background: #ad701f;
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 87.5% 25%, 87.5% 50%, 75% 50%, 75% 75%, 62.5% 75%, 62.5% 100%, 37.5% 100%, 37.5% 75%, 25% 75%, 25% 50%, 12.5% 50%, 12.5% 25%, 0 25%);
+}
+.coach-mark[data-side='above']::after { top: 100%; }
+.coach-mark[data-side='below']::after { bottom: 100%; scale: 1 -1; background: #f0ae3c; }
+.coach-ring {
+  position: fixed;
+  z-index: var(--z-tip);
+  top: 0;
+  left: 0;
+  outline: var(--u) solid var(--c-brass);
+  outline-offset: calc(2 * var(--u));
+  box-shadow: 0 0 0 calc(2 * var(--u)) rgb(15 12 34 / 0.55);
+  pointer-events: none;
+  animation: coach-pulse 1.2s steps(4) infinite alternate;
+}
+.coach-ring[hidden] { display: none; }
+@keyframes coach-pulse { to { outline-offset: calc(4 * var(--u)); } }

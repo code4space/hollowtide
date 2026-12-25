@@ -3,6 +3,8 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { api, useGetPlayerQuery, useRestoreSessionMutation } from '../api/endpoints'
 import { checking } from '../api/session'
 import { LiveLink } from '../features/duel/LiveLink'
+import { Doorway } from '../features/guide/Doorway'
+import { GuideLayer } from '../features/guide/GuideLayer'
 import { Steering } from '../input/Steering'
 import { preloadArt } from '../ui/preloadArt'
 import { ErrorState } from '../ui/states'
@@ -19,7 +21,7 @@ function Page() {
   )
 }
 
-function StarterGate() {
+function PlayerGate() {
   const player = useGetPlayerQuery()
   const { pathname } = useLocation()
 
@@ -31,13 +33,18 @@ function StarterGate() {
       </Adrift>
     )
   }
-  if (player.data.needsStarter && pathname !== '/starter' && pathname !== '/settings') {
+  const { needsStarter, journey } = player.data
+  // The guide has its own way to a first partner
+  if (needsStarter && !journey.step && pathname !== '/starter' && pathname !== '/settings') {
     return <Navigate to="/starter" replace />
   }
   return (
     <>
-      <Page />
-      {!player.data.needsStarter && <LiveLink />}
+      <Doorway player={player.data}>
+        <Page />
+      </Doorway>
+      <GuideLayer player={player.data} />
+      {!needsStarter && journey.open.includes('duels') && <LiveLink />}
     </>
   )
 }
@@ -77,7 +84,7 @@ function Gate() {
   }
   if (status === 'signedOut') return pathname === '/login' ? <Page /> : <Navigate to="/login" replace />
   if (pathname === '/login') return <Navigate to="/" replace />
-  return <StarterGate />
+  return <PlayerGate />
 }
 
 export function RootLayout() {

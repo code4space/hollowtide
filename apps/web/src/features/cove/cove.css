@@ -1,0 +1,5 @@
+.cove-says { min-height: 3em; font-style: italic; }
+.cove-partner { display: grid; grid-template-columns: minmax(88px, 160px) 1fr; align-items: start; }
+.cove-wishes { display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.cove-wishes li[data-granted='true'] { text-decoration: line-through; }
+@media (max-width: 599px) { .cove-partner { grid-template-columns: 1fr; } .cove-partner > :first-child { width: 120px; margin-inline: auto; } }
