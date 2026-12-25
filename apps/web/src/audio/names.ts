@@ -3,7 +3,16 @@ export const TRACKS = [
   'battle', 'rival', 'warden', 'finale', 'tower',
 ] as const
 
+export const INTERFACE = ['hover', 'press', 'open', 'shut', 'unlock', 'teamIn', 'teamOut', 'sortTurn'] as const
+export const CAPTAIN = ['command', 'resolve', 'chain2', 'chain3', 'chain4', 'summonIn', 'summonAct', 'summonOut', 'revive', 'waveFull', 'ultCall', 'ultRise'] as const
+export const SHORE = ['baitDown', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
+export const DEFEATS = [
+  'defeatDissolve', 'defeatBurnOut', 'defeatWilt', 'defeatBlowAway', 'defeatCrumble', 'defeatShortOut', 'defeatShatter',
+  'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
+] as const
+
 export const SOUNDS = [
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',

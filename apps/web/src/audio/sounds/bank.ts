@@ -4,6 +4,7 @@ import { bass, brass, chime, choir, flute, glass, handBell, lead, marimba, music
 import type { SoundName } from '../names.ts'
 import { cook, type Recipe } from './cook.ts'
 import { encounter } from './encounter.ts'
+import { overhaul } from './overhaul.ts'
 import { bubbles, harp, hiss, layers, path, run, scatter, sweep, thud } from './kit.ts'
 
 const impact = (next: Random, weight = 1) =>
@@ -52,6 +53,7 @@ function purr(next: Random) {
 
 export const bank: Record<SoundName, Recipe> = {
   ...encounter,
+  ...overhaul,
   click: { gain: -11, make: (next) => run(next, wood(), 'e6', 0, 0, 0.09) },
   tick: { gain: -19, make: (next) => run(next, wood(), 'b5', 0, 0, 0.05) },
   select: { gain: -9, make: (next) => run(next, marimba(0.5), 'a5 d6', 0.045, 0.1, 0.28) },
