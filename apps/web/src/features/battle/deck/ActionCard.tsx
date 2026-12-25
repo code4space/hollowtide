@@ -1,26 +1,17 @@
-import type { PointerEvent } from 'react'
 import { elementIcon, statIcon, uiIcon } from '../../../lib/art'
+import { Facts } from '../../../ui/Facts'
 import { KeyCap } from '../../../ui/KeyCap'
+import type { CardProps } from './CallTile'
 import { AIM_NAMES, isReady, type Card } from './cards'
 
 const TEST_IDS: Partial<Record<Card['id'], string>> = { attack: 'command-attack', guard: 'command-defend', ultimate: 'command-ultimate' }
-const STATE_WORDS = { ready: '', cooling: 'Ready in', muffled: 'Muffled', locked: 'Not learned', charging: '' }
+const STATE_WORDS = { ready: '', cooling: 'Ready in', muffled: 'Muffled', locked: 'Not learned', charging: '', blocked: '' }
 
 const iconFor = ({ id, element }: Card) => {
   if (id === 'attack') return statIcon('atk')
   if (id === 'guard') return statIcon('def')
   if (id === 'ultimate') return statIcon('star')
   return element ? elementIcon(element) : uiIcon('lock')
-}
-
-interface Props {
-  card: Card
-  live: boolean
-  on: boolean
-  armed: boolean
-  onPress: (event: { detail: number }) => void
-  onPoint: () => void
-  onPointerDown: (event: PointerEvent) => void
 }
 
 function CardState({ card }: { card: Card }) {
@@ -35,8 +26,8 @@ function CardState({ card }: { card: Card }) {
   return <span className="move-aim">{STATE_WORDS[card.state] || AIM_NAMES[card.aim]}</span>
 }
 
-export function ActionCard({ card, live, on, armed, onPress, onPoint, onPointerDown }: Props) {
-  const { id, name, text, element, state, key } = card
+export function ActionCard({ card, live, on, armed, onPress, onPoint, onPointerDown }: CardProps) {
+  const { id, name, text, facts, element, state, key } = card
   const ability = id === 'knack' || id === 'element' || id === 'signature'
   const testId = TEST_IDS[id] ?? `command-${id}`
   return (
@@ -61,7 +52,7 @@ export function ActionCard({ card, live, on, armed, onPress, onPoint, onPointerD
         <img src={iconFor(card)} alt="" width={24} height={24} />
         <strong>{name}</strong>
       </span>
-      {ability && <span className="move-text">{text}</span>}
+      {ability && (facts.length > 0 ? <Facts facts={facts} size="small" brief limit={3} className="move-facts" /> : <span className="move-text">{text}</span>)}
       <span className="move-foot">
         <CardState card={card} />
         <span className="move-key"><KeyCap name={key} /></span>

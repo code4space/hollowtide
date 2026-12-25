@@ -22,6 +22,7 @@ export const resourceIcon = (resource: Resource) => file(`icons/${folderOf(resou
 export const elementIcon = (element: Element) => file(`icons/element/${element}`)
 export const roleIcon = (role: Role) => file(`icons/role/${role.toLowerCase()}`)
 export const commandIcon = (id: CommandId) => file(`icons/command/${id}`)
+export const captainIcon = (name: 'horn') => file(`icons/captain/${name}`)
 export const summonIcon = (id: SummonId) => file(`icons/summon/${id}`)
 export const factIcon = (icon: FactIcon) => file(`icons/fact/${icon}`)
 export const nodeIcon = (kind: NodeKind) => file(`icons/node/${kind}`)

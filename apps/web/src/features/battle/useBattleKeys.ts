@@ -27,6 +27,8 @@ export function useBattleKeys({ deck, onMenu, onSight }: Options) {
     '4': { label: 'Signature', run: () => choose('signature', 'key') },
     '5': { label: 'Guard', run: () => choose('guard', 'key') },
     f: { label: 'Ultimate', run: () => choose('ultimate', 'key') },
+    ...(deck.calls.length > 0 && { c: { label: 'Your commands', run: () => choose('captain', 'key') } }),
+    ...Object.fromEntries(deck.calls.map(({ id, key, name }) => [key, { label: `Command: ${name}`, run: () => choose(id, 'key') }])),
     q: { label: 'Look at the one before', run: () => survey(-1) },
     e: { label: 'Look at the next one', run: () => survey(1) },
     i: { label: 'Read all about it', run: () => onSight(deck.sight) },

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import type { BattleView } from '@hollowtide/contracts'
 import { uiIcon } from '../../../lib/art'
+import { useMediaQuery } from '../../../lib/useMediaQuery'
 import { Button } from '../../../ui/Button'
+import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { KeyHint } from '../../../ui/KeyCap'
 import { lineOf } from './lineOf'
@@ -18,7 +20,8 @@ interface Props {
 }
 
 export function DeckLine({ battle, deck, playing, message, waiting, status, onSkip }: Props) {
-  const { live, card, state } = deck
+  const { live, card, state, calling, spread } = deck
+  const roomy = useMediaQuery('(min-width: 1000px)')
   if (!live) {
     return (
       <div className="deck-line" data-waiting="true">
@@ -28,15 +31,18 @@ export function DeckLine({ battle, deck, playing, message, waiting, status, onSk
       </div>
     )
   }
-  const { title, aim, text } = lineOf(battle, card, state)
-  const deeper = state.step !== 'cards' || state.armed
+  const { title, aim, text, facts } = lineOf(battle, card, state)
+  const deeper = state.step !== 'cards' || state.armed || (calling && !spread)
   return (
-    <div className="deck-line" aria-live="polite">
-      <p className="deck-detail">
-        <strong>{title}</strong>
-        {aim && <span className="deck-aim">{aim}</span>}
-        <span className="deck-text">{text}</span>
-      </p>
+    <div className="deck-line" aria-live="polite" data-voice={card.call ? 'captain' : undefined}>
+      <div className="deck-detail">
+        <p className="deck-title">
+          <strong>{title}</strong>
+          {aim && <span className="deck-aim">{aim}</span>}
+          {text && <span className="deck-text">{text}</span>}
+        </p>
+        <Facts facts={facts} size="small" layout="line" brief={!roomy} />
+      </div>
       {status}
       {deeper && (
         <Button tone="dark" size="small" className="deck-back" onClick={() => deck.back()} aria-label="Back" data-testid="command-back">

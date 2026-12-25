@@ -11,7 +11,9 @@ export function HelpSheet({ mode, onClose }: { mode: BattleMode; onClose: () => 
       <p><b>Above every foe</b> you see its next move and whom it means.</p>
       <p><b>Reactions:</b> hit a burned, chilled, shocked, poisoned or sleeping foe with the right element. The forecast names it.</p>
       <p><b>Ultimate:</b> your wave fills with every blow. At 100 it is ready.</p>
-      <p><b>Commands</b> are your own voice. They cost Resolve and do not end the turn.</p>
+      <p><b>Commands</b> are your own voice, one each round. They cost Resolve, the row of lamps, and do not end the turn.</p>
+      <p><b>Resolve</b> starts at 2. You gain 1 each round, and 1 when a teammate falls.</p>
+      <p><KeyCap name="C" /> leads to your commands, <KeyCap name="6" /> to <KeyCap name="9" /> call one at once.</p>
       <p><b>Chain:</b> when teammates hit the same foe with abilities in one round, each hits harder than the last.</p>
       {mode === 'duel' && (
         <>

@@ -394,7 +394,7 @@ async function storeCreature({ dispatch, queryFulfilled }: Lifecycle<CreatureVie
 
 export const {
   useRestoreSessionMutation, useRegisterMutation, useLoginMutation, useLogoutMutation,
-  useGetPlayerQuery, useSaveLoadoutMutation, useGetStarterQuery, useChooseStarterMutation,
+  useGetPlayerQuery, useSaveLoadoutMutation, useGetCaptainQuery, useSaveCommandsMutation, useGetStarterQuery, useChooseStarterMutation,
   useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery,
   useGetRosterQuery, useGetCreatureQuery, useGetTeamQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
   useGetRehearsalQuery, useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,

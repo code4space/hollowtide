@@ -3,7 +3,9 @@ import type { BattleAction, BattleView, UnitView } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
 import { nearest } from '../../../input/geometry'
 import { inputMode } from '../../../input/mode'
+import { useMediaQuery } from '../../../lib/useMediaQuery'
 import type { Aiming } from '../stage/Stage'
+import { callsOf, CAPTAIN_CARD, isCall } from './calls'
 import { cardsOf, firstTarget, forecastOf, isAimed, isReady, targetsOf, toAction, type Card, type CardId } from './cards'
 import { deckReducer, FRESH, neighbour } from './deckState'
 import { boxOf, inOrder } from './reach'
@@ -26,15 +28,23 @@ export type Press = 'click' | 'touch' | 'key'
 interface Look { id: string; by: 'focus' | 'hover' }
 
 const NO_AIM: Aiming = { legal: [], reached: [], main: null, friendly: [], forecast: new Map() }
+// Room for the captain beside the cards, as in captain.css
+const SPREAD = '(min-width: 1340px)'
 
 export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }: Options) {
   const [state, dispatch] = useReducer(deckReducer, FRESH)
   const [look, setLook] = useState<Look | null>(null)
   const [queued, setQueued] = useState<CardId | null>(null)
+  const spread = useMediaQuery(SPREAD)
   const { own, actor } = useActor(battle)
   const live = own !== null && !busy
   const cards = cardsOf(battle, actor)
-  const card = cards.find(({ id }) => id === state.card) ?? cards[0]!
+  const calls = callsOf(battle)
+  const all = [...cards, ...calls, ...(calls.length && !spread ? [CAPTAIN_CARD] : [])]
+  const card = all.find(({ id }) => id === state.card) ?? cards[0]!
+  const calling = live && isCall(card.id)
+  // What the arrows walk over
+  const within = spread ? all : all.filter(({ id }) => isCall(id) === calling)
 
   const turn = live ? `${battle.id} ${battle.version}` : null
   const [seen, setSeen] = useState<string | null>(null)
@@ -42,7 +52,7 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
     setSeen(turn)
     setLook(null)
     setQueued(null)
-    dispatch({ type: 'turn', unit: actor.id, usable: cards.filter(isReady).map(({ id }) => id), queued })
+    dispatch({ type: 'turn', unit: actor.id, usable: all.filter(isReady).map(({ id }) => id), queued })
   }
 
   const targets = live ? targetsOf(battle, actor, card) : []
@@ -51,28 +61,51 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
 
   function submit(action: BattleAction | null) {
     if (!action) return
-    audio.play('select')
+    audio.play(action.type === 'command' ? 'command' : 'select')
     dispatch({ type: 'done' })
     setLook(null)
     act(action)
   }
-  const fire = (chosen: Card, target: string | null) => submit(toAction(chosen, actor, target ?? actor.id))
+  // Nothing to choose when only one lies there
+  function soleOf(chosen: Card) {
+    const [first, second] = chosen.aim === 'fallen' ? targetsOf(battle, actor, chosen) : []
+    return first && !second ? first.id : null
+  }
+  const fire = (chosen: Card, target: string | null) => submit(toAction(chosen, actor, target ?? soleOf(chosen) ?? actor.id))
+  const point = (id: CardId) => dispatch({ type: 'point', card: id, unit: actor.id })
+
+  function enterCalls() {
+    audio.play('open')
+    setLook(null)
+    point((calls.find(isReady) ?? calls[0]!).id)
+  }
+  function leaveCalls() {
+    audio.play('shut')
+    setLook(null)
+    point(spread ? (state.cardOf[actor.id] ?? 'attack') : 'captain')
+  }
+  function toggleCalls() {
+    if (playing) return skipAhead?.()
+    if (!live || !calls.length) return
+    return calling ? leaveCalls() : enterCalls()
+  }
 
   function choose(id: CardId, press: Press) {
+    if (id === 'captain') return toggleCalls()
     if (playing) {
       setQueued(id)
       return skipAhead?.()
     }
-    const chosen = cards.find((one) => one.id === id)
+    const chosen = all.find((one) => one.id === id)
     if (!live || !chosen) return
     setLook(null)
     const again = state.card === id && (state.step !== 'cards' || state.armed)
     if (!isReady(chosen)) {
       audio.play('miss')
-      return dispatch({ type: 'point', card: id, unit: actor.id })
+      return point(id)
     }
     if (again) return confirm()
-    if (isAimed(chosen)) {
+    if (isAimed(chosen) && !soleOf(chosen)) {
       audio.play('select')
       const legal = targetsOf(battle, actor, chosen)
       const last = state.lastTargets.find((target) => legal.some((unit) => unit.id === target)) ?? null
@@ -96,24 +129,21 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
     if (!live) return
     audio.play('tick')
     setLook(null)
-    if (state.step === 'cards') {
-      const next = neighbour(cards.map(({ id }) => id), card.id, step)
-      return dispatch({ type: 'point', card: next!, unit: actor.id })
-    }
+    if (state.step === 'cards') return point(neighbour(within.map(({ id }) => id), card.id, step)!)
     const next = neighbour<string>(inOrder(root.current, targets.map(({ id }) => id)), state.target, step)
     if (next) dispatch({ type: 'target', target: next })
   }
 
-  // Between the two rows of a phone
+  // Between the rows of the cards
   function climb(direction: 'up' | 'down') {
     if (playing) return skipAhead?.()
     if (!live || state.step !== 'cards') return steer(direction === 'up' ? -1 : 1)
     audio.play('tick')
     setLook(null)
-    const others = cards.filter(({ id }) => id !== card.id)
+    const others = within.filter(({ id }) => id !== card.id)
     const boxes = others.map(({ id }) => boxOf(root.current, id))
     const next = others[nearest(boxOf(root.current, card.id), boxes, direction)]
-    if (next) dispatch({ type: 'point', card: next.id, unit: actor.id })
+    if (next) point(next.id)
   }
 
   // Q and E walk over everybody still standing
@@ -128,7 +158,8 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
   // False lets the battle menu open
   function back(): boolean {
     if (look?.by === 'focus') return (setLook(null), true)
-    if (!live || (state.step === 'cards' && !state.armed)) return false
+    if (!live) return false
+    if (state.step === 'cards' && !state.armed) return calling && (leaveCalls(), true)
     audio.play('click')
     dispatch({ type: 'back' })
     return true
@@ -152,7 +183,7 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
   }
 
   const looking = look?.by === 'focus'
-  const area = live && !looking && (card.aim === 'foes' || card.aim === 'team' || (card.aim === 'self' && state.armed))
+  const area = live && !looking && (card.aim === 'foes' || card.aim === 'team' || (card.aim === 'self' && (state.armed || calling)))
   const aiming: Aiming = live
     ? { legal, reached: area ? targets.map(({ id }) => id) : [], main: state.step === 'target' && !looking ? state.target : null, friendly: targets.filter(({ side }) => side === actor.side).map(({ id }) => id), forecast: looking ? new Map() : forecast }
     : NO_AIM
@@ -162,9 +193,11 @@ export function useDeck({ root, battle, busy, playing, act, skipAhead, onSight }
   }, [live, state.armed])
 
   return {
-    live, looking, actor, cards, card, state, aiming, look,
+    live, looking, actor, cards, calls, card, state, aiming, look, spread, calling,
+    // Lying down, so no body to press
+    lying: state.step === 'target' && card.aim === 'fallen' ? targets : [],
     sight: look?.id ?? (state.step === 'target' ? state.target : null) ?? actor.id,
-    point: (id: CardId) => live && dispatch({ type: 'point', card: id, unit: actor.id }),
+    point: (id: CardId) => live && point(id),
     unlook: () => setLook(null),
     choose, confirm, steer, climb, survey, back, press, pointAt, refocus,
   }

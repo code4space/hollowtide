@@ -72,6 +72,7 @@
 .outlook [data-kind='breaks'] { background: var(--c-brass); }
 .outlook [data-kind='weak'] { background: #ffd35c; }
 .outlook [data-kind='resist'] { background: #b9aed6; }
+.outlook [data-kind='chain'] { display: inline-flex; align-items: center; gap: 2px; background: #ffe98c; }
 .outlook [data-kind='reaction'] { background: #a8efdc; }
 
 .aimed-by { position: absolute; bottom: calc(100% - var(--u)); right: calc(2 * var(--u)); display: flex; }

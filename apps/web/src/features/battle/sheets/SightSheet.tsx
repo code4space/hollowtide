@@ -1,24 +1,34 @@
-import type { UnitView } from '@hollowtide/contracts'
+import type { Element, FactView, UnitView } from '@hollowtide/contracts'
 import { elementIcon, portraitOf } from '../../../lib/art'
 import { Bar } from '../../../ui/Bar'
+import { Facts } from '../../../ui/Facts'
 import { Modal } from '../../../ui/Modal'
 import { TypeList } from '../../../ui/TypeBadge'
 import { marksOf } from '../stage/unitMarks'
+
+interface AbilityProps { name: string; kind?: string; element: Element | null; facts: FactView[]; wait: string }
+
+const Ability = ({ name, kind, element, facts, wait }: AbilityProps) => (
+  <li className="sight-ability" data-kind={kind?.toLowerCase()}>
+    <p className="sight-ability-head">
+      {element && <img src={elementIcon(element)} alt={element} width={24} height={24} />}
+      <b>{name}</b>{kind && <span className="pill">{kind}</span>}
+      <small>{wait}</small>
+    </p>
+    <Facts facts={facts} label={`What ${name} does`} />
+  </li>
+)
+
+const rests = (rounds: number) => (rounds > 0 ? `Rests ${rounds} ${rounds === 1 ? 'round' : 'rounds'}` : 'No rest needed')
 
 function Abilities({ skills, ultimate }: Pick<UnitView, 'skills' | 'ultimate'>) {
   if (!skills.length) return <p className="muted">Nothing seen yet.</p>
   return (
     <ul className="sight-list" aria-label="Abilities">
-      {skills.map(({ id, name, description, element, cooldownLeft, signature }) => (
-        <li key={id}>
-          {element && <img src={elementIcon(element)} alt={element} width={24} height={24} />}
-          <p>
-            <b>{name}</b>{signature && ' (Signature)'}{cooldownLeft > 0 && `, ready in ${cooldownLeft}`}
-            <br />{description}
-          </p>
-        </li>
+      {skills.map(({ id, name, facts, element, cooldown, cooldownLeft, signature }) => (
+        <Ability key={id} name={name} kind={signature ? 'Signature' : undefined} element={element} facts={facts} wait={cooldownLeft > 0 ? `Ready in ${cooldownLeft}` : rests(cooldown)} />
       ))}
-      {ultimate && <li><p><b>{ultimate.name}</b> (Ultimate)<br />{ultimate.description}</p></li>}
+      {ultimate && <Ability name={ultimate.name} kind="Ultimate" element={ultimate.element} facts={ultimate.facts} wait="At 100 Momentum" />}
     </ul>
   )
 }

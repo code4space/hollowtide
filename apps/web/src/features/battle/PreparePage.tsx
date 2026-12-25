@@ -10,6 +10,7 @@ import { TileFace } from '../roster/CreatureTile'
 import { RosterBrowser } from '../roster/RosterBrowser'
 import { tileLabel } from '../roster/tileLabel'
 import { useRosterParams } from '../roster/useRosterParams'
+import { CommandChoice } from './prepare/CommandChoice'
 import { Lineup } from './prepare/Lineup'
 import { ModeChoice } from './prepare/ModeChoice'
 import { Together } from './prepare/Together'
@@ -59,6 +60,7 @@ function Prepare({ loadout, activeBattle }: { loadout: string[]; activeBattle: B
           </Button>
         </Lineup>
         <ErrorAlert error={saving.error} />
+        <CommandChoice />
         <ModeChoice mode={mode} onChange={setMode} wagerName={members.find(({ id }) => id === wagerId)?.data?.species.name}>
           <ErrorAlert error={starting.error} />
           <Button

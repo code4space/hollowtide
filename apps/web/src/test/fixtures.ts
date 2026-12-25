@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import { EVERY_FEATURE } from '../features/guide/features'
 import type {
-  Balances, BattleView, CompanionView, CoveView, CreatureView, DuelLobbyView, DuelStep, DuelView, Feature, FriendsView, GuideView, JourneyStepView, LiveEvent, PlayerView,
+  Balances, BattleView, CaptainSheet, CaptainView, CommandInfo, CommandView, CompanionView, CoveView, CreatureView, DuelLobbyView, DuelStep, DuelView, Feature, FriendsView, GuideView, JourneyStepView, LiveEvent, PlayerView,
   SpeciesView, UnitView,
 } from '@hollowtide/contracts'
 
@@ -82,6 +82,25 @@ export function makeBattle(patch: Partial<BattleView> = {}): BattleView {
     ...patch,
   }
 }
+
+const order = (id: CommandInfo['id'], name: string, patch: Partial<CommandInfo> = {}): CommandInfo =>
+  ({ id, name, description: `${name}.`, cost: 2, rest: 3, once: false, facts: [{ icon: 'special', text: `What ${name} does` }], ...patch })
+const ORDERS = [
+  order('press', 'Press the Attack'), order('brace', 'Hold the Line'), order('mend', 'Catch Your Breath'), order('gap', 'Find the Gap'),
+  order('toll', 'Sound the Bell'), order('notYet', 'Not Yet', { cost: 4, once: true }),
+]
+const TARGETS: Partial<Record<CommandInfo['id'], CommandView['target']>> = { press: 'team', mend: 'ally', gap: 'self', toll: 'enemy', notYet: 'fallen' }
+
+// A voice for the given commands, all of them ready
+export const makeCaptain = (ids: CommandInfo['id'][], patch: Partial<CaptainView> = {}): CaptainView => ({
+  resolve: 5, most: 5, spoken: false,
+  commands: ORDERS.filter(({ id }) => ids.includes(id)).map((command) => ({ ...command, target: TARGETS[command.id] ?? 'team', restLeft: 0, blocked: null })),
+  ...patch,
+})
+export const makeCaptainSheet = (chosen: CommandInfo['id'][] = ['press', 'brace', 'mend', 'gap']): CaptainSheet => ({
+  slots: 4, resolve: { start: 2, most: 5 },
+  commands: ORDERS.map((command) => ({ ...command, known: command.id !== 'notYet', chosen: chosen.includes(command.id), learnedFrom: command.id === 'notYet' ? 'Lanternmire' : null })),
+})
 
 export const lobby: DuelLobbyView = {
   rating: 1016, record: { wins: 4, losses: 2 }, level: 50, turnTime: 45_000, roundLimit: 15,
@@ -170,4 +189,5 @@ export const signedInHandlers: Record<string, Handler> = {
   'GET friends': () => ({ body: friends }),
   'GET cove': () => ({ body: cove }),
   'GET roster/c1/bond': () => ({ body: companion }),
+  'GET captain': () => ({ body: makeCaptainSheet() }),
 }

@@ -1,5 +1,6 @@
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
-import { elementIcon, iconOf } from '../../../lib/art'
+import { conditionIcon, elementIcon, iconOf } from '../../../lib/art'
+import { chainHint } from '../chainHint'
 import { GuardPips } from './GuardPips'
 import { HpBar } from './HpBar'
 import { Intent } from './Intent'
@@ -20,11 +21,13 @@ interface Props {
 
 const EFFECT_WORDS = { weak: 'Weak', resist: 'Resists', normal: null } as const
 
-function Outlook({ preview }: { preview: ForecastView }) {
+function Outlook({ unit, preview }: { unit: UnitView; preview: ForecastView }) {
   const effect = EFFECT_WORDS[preview.effect]
+  const chain = preview.action === 'attack' ? null : chainHint(unit)
   return (
     <p className="outlook">
       {preview.fells ? <b data-kind="fells">Fells</b> : preview.breaks && <b data-kind="breaks">Breaks</b>}
+      {chain && <b data-kind="chain"><img src={conditionIcon('linked')} alt="Chain" width={16} height={16} />{chain.more}</b>}
       {effect && <b data-kind={preview.effect} data-guide={preview.effect}>{effect}</b>}
       {preview.reaction && <b data-kind="reaction">{preview.reaction.name}</b>}
     </p>
@@ -64,7 +67,7 @@ export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked
           </span>
           <GuardPips unit={unit} breaks={Boolean(preview?.breaks)} />
         </p>
-        {preview ? <Outlook preview={preview} /> : (
+        {preview ? <Outlook unit={unit} preview={preview} /> : (
           <p className="plate-tags">
             <span className="plate-elements">
               {unit.elements.map((element) => <img key={element} src={elementIcon(element)} alt={element} title={element} width={16} height={16} />)}

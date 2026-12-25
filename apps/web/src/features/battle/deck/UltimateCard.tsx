@@ -1,23 +1,22 @@
-import type { CSSProperties, PointerEvent } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { audio } from '../../../audio/AudioManager'
+import { elementIcon, statIcon } from '../../../lib/art'
 import { percentOf } from '../../../lib/game'
+import { Facts } from '../../../ui/Facts'
 import { KeyCap } from '../../../ui/KeyCap'
 import { ULTIMATE_COST } from '../commands'
-import type { Card } from './cards'
+import type { CardProps } from './CallTile'
 
-interface Props {
-  card: Card
-  momentum: number
-  live: boolean
-  on: boolean
-  armed: boolean
-  onPress: (event: { detail: number }) => void
-  onPoint: () => void
-  onPointerDown: (event: PointerEvent) => void
-}
-
-export function UltimateCard({ card, momentum, live, on, armed, onPress, onPoint, onPointerDown }: Props) {
+// The wave of the team, in the hands of whoever is up
+export function UltimateCard({ card, momentum, live, on, armed, onPress, onPoint, onPointerDown }: CardProps & { momentum: number }) {
   const share = percentOf(momentum, ULTIMATE_COST)
   const full = share >= 100
+  const wasFull = useRef(full)
+  useEffect(() => {
+    if (full && !wasFull.current) audio.play('waveFull')
+    wasFull.current = full
+  }, [full])
+
   return (
     <button
       type="button"
@@ -41,7 +40,11 @@ export function UltimateCard({ card, momentum, live, on, armed, onPress, onPoint
         <span className="tank-water" style={{ '--share': share / 100 } as CSSProperties} />
       </span>
       <span className="ultimate-text">
-        <strong>{card.name}</strong>
+        <span className="ultimate-name">
+          <img src={card.element ? elementIcon(card.element) : statIcon('star')} alt="" width={24} height={24} />
+          <strong>{card.name}</strong>
+        </span>
+        <Facts facts={card.facts} size="small" brief limit={2} className="move-facts" />
         <span className="ultimate-share" role="meter" aria-label="Your momentum" aria-valuemin={0} aria-valuemax={ULTIMATE_COST} aria-valuenow={momentum}>
           {full ? 'Ready!' : <>{momentum}<small>/{ULTIMATE_COST}</small></>}
         </span>

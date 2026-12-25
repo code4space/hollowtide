@@ -4,6 +4,7 @@ import { audio } from '../../audio/AudioManager'
 import { useShortcuts } from '../../input/shortcuts'
 import { prefersReducedMotion } from '../../lib/motion'
 import { ErrorAlert } from '../../ui/states'
+import { CommandChoice } from '../battle/prepare/CommandChoice'
 import { ResumeBattle } from '../battle/ResumeBattle'
 import { teamPageOf } from '../guide/doors'
 import { useHush } from '../guide/hush'
@@ -91,6 +92,7 @@ export function IslandView({ latest, fighting }: Props) {
         {!expedition && (
           <SetOutSlip key={`${island.id}-${island.camps.length}`} island={island} teamSize={loadout.length} teamPage={teamPage} busy={steps.busy} onSetOut={(campId) => void steps.start(campId, loadout)} />
         )}
+        {!expedition && <CommandChoice />}
       </div>
       {expedition ? <TravelBar team={expedition.team} busy={steps.busy || expedition.inBattle} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} teamPage={teamPage} />}
       {leaving && expedition && (

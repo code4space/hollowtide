@@ -5,6 +5,7 @@ import { audio } from '../../audio/AudioManager'
 import { TEAM_SIZE } from '../../lib/game'
 import { Screen } from '../../ui/Screen'
 import { ErrorAlert, QueryState } from '../../ui/states'
+import { CommandChoice } from '../battle/prepare/CommandChoice'
 import { ResumeBattle } from '../battle/ResumeBattle'
 import { HeldBoons, Offers } from './Boons'
 import { ClimbTeam } from './ClimbTeam'
@@ -91,6 +92,7 @@ function Gate({ tower, actions }: Omit<PartProps, 'fighting'>) {
             void actions.run(actions.start({ creatureIds: team, floor }))
           }}
         />
+        <CommandChoice />
       </div>
     </>
   )
