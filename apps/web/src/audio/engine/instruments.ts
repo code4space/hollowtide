@@ -240,16 +240,6 @@ export const organ = (bright = 4200): Instrument => tone({
   breath: 0.05,
 })
 
-/** Lips, not metal. */
-export const whistler = (): Instrument => tone({
-  blend: [{ wave: 'sine', gain: 1 }, { wave: 'sine', gain: 0.06, octave: 1 }],
-  shape: { attack: 0.03, decay: 0.2, sustain: 0.9, release: 0.07 },
-  open: [6000, 7000, 7000],
-  vibrato: [24, 5.8, 0.12],
-  scoop: 90,
-  breath: 0.12,
-})
-
 export const tremolo = (rate = 12, bright = 1800): Instrument => tone({
   blend: [{ wave: 'saw', gain: 0.5, detune: -9 }, { wave: 'saw', gain: 0.5, detune: 9 }],
   shape: { attack: 0.25, release: 0.4 },
