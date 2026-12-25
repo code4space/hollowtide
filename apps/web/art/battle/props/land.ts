@@ -175,9 +175,9 @@ const stalactite = prop({
 })
 
 const crag = (k: Rig, seed: number, stone: ReturnType<typeof paint>) => k.soft(0.12, () => {
-  k.box([0, 0, 0], [0.78, 0.7, 0.72], 0.3, stone, [12, 20, 8])
-  for (const [i, angle] of around(5).entries()) k.box([Math.cos(angle) * 0.42, Math.sin(angle) * 0.4, (luck(seed + i) - 0.5) * 0.5], [0.42, 0.38, 0.42], 0.16, stone, [luck(i) * 60, i * 40, luck(i + seed) * 80])
+  k.ball([0, 0, 0], [0.92, 0.84, 0.88], stone)
+  for (const [i, angle] of around(6).entries()) k.box([Math.cos(angle) * 0.5, Math.sin(angle) * 0.46, (luck(seed + i) - 0.5) * 0.7], [0.4, 0.34, 0.38], 0.2, stone, [luck(i) * 60, i * 40, luck(i + seed) * 80])
 })
-const boulder = prop({ id: 'boulder', tall: 44, view: [0, 0, 0], frames: turning(4, 2), build: (k) => crag(k, 3, paint('#8f8172', { grain: 0.3 }, ([x, y]) => (Math.abs(x * 0.6 - y + 0.1) < 0.05 ? paint('#6b5d54') : null))) })
+const boulder = prop({ id: 'boulder', tall: 44, view: [0, 0, 0], frames: turning(4, 2), build: (k) => crag(k, 3, paint('#94867a', { grain: 0.08 }, ([x, y]) => (Math.abs(x * 0.6 - y + 0.1 + Math.sin(x * 9) * 0.06) < 0.04 ? paint('#6b5d54') : null))) })
 
 export const LAND: Prop[] = [wall, brick, kettle, cup, kilnDoor, bottle, cork, stoneDoor, lightFist, stalactite, boulder, ...GROWN]

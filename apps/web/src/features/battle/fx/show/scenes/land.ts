@@ -1,10 +1,11 @@
 import { F } from '../../../../../life/frames'
 import { rainfall, rose, twinkle } from '../../parts'
-import { between, ease, luck, mix, range, span } from '../kit'
+import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { cracks, shock, smoke } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
 import { LEAF } from './land-2'
 import { STONE } from './land-3'
+import { MIRE } from './land-4'
 import { blast, blend, debris, fire, FIRE, HEAT, inside, puffs } from './land-kit'
 
 const STEAM = ['#fff8ea', '#f0dcc0', '#c9a98a'] as const
@@ -21,6 +22,7 @@ const spoutAt = (x: number, y: number, lean: number, ahead: number) => {
 export const LAND: Record<string, UltimateScene> = {
   ...LEAF,
   ...STONE,
+  ...MIRE,
 
   // A wall. For a moment
   redHotExit: scene({
@@ -176,15 +178,12 @@ export const LAND: Record<string, UltimateScene> = {
       s.paint(0.3, 0.46, (b, k) => b.disc(s.me.x, s.me.feet, 20 + k * 42, FIRE[0], 0.36 * k, 0.24), 'floor', 'phase')
     },
     onStrike: (s) => {
-      const [a, z] = [{ x: s.me.x, y: s.me.feet + 2 }, s.cast.wide ? { x: s.width * (s.ahead > 0 ? 1 : 0), y: s.foeMid.feet + 5 } : { x: s.foeMid.x, y: s.foeMid.feet + 5 }]
-      const count = s.cast.wide ? 13 : 6
-      range(count).forEach((i) => {
-        const share = (i + 0.4) / count
-        const at = between(a, z, share)
+      const { wide } = s.cast
+      tracks(s).forEach(({ i, share, at, row }) => {
         const passed = 0.04 + 0.42 * share ** 0.6
         // Low at first, then all of it at once
-        const flare = (t: number) => mix(16, s.cast.wide ? 66 : 50, ease.out(span(t, 0.58 - passed, 0.72 - passed)) * (1 - ease.in(span(t, 0.8 - passed, 1.15 - passed)))) * (0.8 + luck(i) * 0.4)
-        fire(s, passed, 1.7 - passed, at, { wide: s.cast.wide ? 50 : s.foeMid.w * (0.4 + share * 0.7), tall: flare, seed: i * 3, layer: i % 2 ? 'front' : 'back' })
+        const flare = (t: number) => mix(16, wide ? 66 : 44, ease.out(span(t, 0.58 - passed, 0.72 - passed)) * (1 - ease.in(span(t, 0.8 - passed, 1.15 - passed)))) * (0.8 + luck(i) * 0.4)
+        fire(s, passed, (wide ? 1.7 : 1.4) - passed, at, { wide: row, tall: flare, seed: i * 3, layer: wide && i % 2 ? 'front' : 'back' })
         s.echo(passed, 0.2, (k) => ({ x: at.x, y: at.y - 6, alpha: 0.7 * (1 - k) }), { tint: i % 2 ? '#ff7a2a' : '#ffd84a' })
       })
       s.shake(0.2)
@@ -259,4 +258,16 @@ export const LAND: Record<string, UltimateScene> = {
       s.burst(0, at, twinkle('flame', { count: 9, radius: 32, size: 2 }), [HEAT, FIRE[1], FIRE[0]])
     },
   }),
+}
+
+// Two lines of hooves, and a whole row of fire at the end where there is no room beside it
+function tracks(s: Kit) {
+  const start = { x: s.me.x, y: s.me.feet + 2 }
+  if (s.cast.wide) return range(13).map((i) => ({ i, share: (i + 0.4) / 13, at: between(start, { x: s.width * (s.ahead > 0 ? 1 : 0), y: s.foeMid.feet + 5 }, (i + 0.4) / 13), row: 50 }))
+  const end = { x: s.foeMid.x, y: s.foeMid.feet + 4 }
+  const run = range(10).map((i) => {
+    const at = between(start, end, (i + 0.4) / 10)
+    return { i, share: (i + 0.4) / 10, at: { x: at.x + (i % 2 ? 9 : -9), y: at.y }, row: 24 + i }
+  })
+  return [...run, { i: 10, share: 1, at: end, row: s.foeMid.w * 1.1 }].sort((a, b) => a.at.y - b.at.y)
 }

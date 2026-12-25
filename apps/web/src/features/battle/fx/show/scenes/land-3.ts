@@ -1,5 +1,5 @@
 import type { Point } from '../../elements'
-import { dome, drift, rose, slash, twinkle } from '../../parts'
+import { dome, drift, rose, twinkle } from '../../parts'
 import { between, ease, luck, mix, range, span, type Kit, type Stays } from '../kit'
 import { cracks, shock, sky } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
@@ -8,8 +8,6 @@ import { amid, blast, debris, inside, puffs, type Three } from './land-kit'
 const COLD: Three = ['#4f9fdc', '#c4ecff', '#ffffff']
 const DUST: Three = ['#d8c6a8', '#b09a7c', '#7d6a56']
 const RUNE = '#c8ffb0'
-const CORAL: Three = ['#c9486a', '#ff8f7a', '#ffd8c2']
-const PANES = ['#8ff0e0', '#ffe27a', '#ff9ec4', '#a99cff'] as const
 const BRONZE = { light: '#ffe9b0', body: '#d9b45c', dark: '#7d6638' }
 const TURN = Math.PI * 2
 
@@ -44,8 +42,10 @@ export const STONE: Record<string, UltimateScene> = {
     onStrike: (s) => {
       const door = gate(s)
       const from = { x: door.x + s.ahead * 8, y: door.y - 46 }
-      const aim = s.cast.wide ? { x: s.target.x - s.ahead * 34, y: s.target.y } : { x: s.target.x, y: s.target.y - 34 * s.ahead * -1 }
-      const turn = s.cast.wide ? 0 : -0.25 * s.ahead
+      const aim = between(s.target, from, 30 / Math.max(30, Math.hypot(s.target.x - from.x, s.target.y - from.y)))
+      const left = aim.x < from.x
+      // Points away from the door, never upside down
+      const turn = (left ? Math.atan2(from.y - aim.y, from.x - aim.x) : Math.atan2(aim.y - from.y, aim.x - from.x)) / TURN
       s.thing('stoneDoor', 0, 0.12, (k) => ({ ...door, foot: true, flip: s.ahead < 0, frame: 2 + k * 2.9 }), 'back', false)
       s.thing('stoneDoor', 0.12, 0.6, () => ({ ...door, foot: true, flip: s.ahead < 0, frame: 4 }), 'back')
       // Shut again, and it stays where it is
@@ -53,7 +53,7 @@ export const STONE: Record<string, UltimateScene> = {
       s.shake(0.88)
       s.paint(0.02, 0.5, (b, k) => range(7).forEach((i) => {
         const angle = (i / 7) * TURN + 0.3
-        b.ray(from, { x: from.x + Math.cos(angle) * 130, y: from.y + Math.sin(angle) * 90 }, 3, 16, COLD[1], 0.3 * (1 - k))
+        b.ray(from, { x: from.x + Math.cos(angle) * 300, y: from.y + Math.sin(angle) * 300 }, 3, 40, COLD[1], 0.24 * (1 - k))
       }), 'floor')
       s.flash(0.04, '#dff6ff', 0.42)
       const punch = (t: number) => ease.in(span(t, 0.08, 0.38))
@@ -63,14 +63,14 @@ export const STONE: Record<string, UltimateScene> = {
         b.ray(from, now, 4, 11, COLD[1], 0.9 * (1 - span(k, 0.7, 1)))
       })
       s.thing('lightFist', 0.06, 0.66, (k, t) => ({
-        ...between(from, aim, punch(t + 0.06)), flip: s.cast.wide && s.ahead < 0, turn: s.cast.wide ? turn : turn, size: 1, wide: mix(0.3, 1.25, span(t, 0, 0.3)), tall: mix(0.3, 1.25, span(t, 0, 0.3)), alpha: 1 - span(k, 0.7, 1),
+        ...between(from, aim, punch(t + 0.06)), flip: left, turn, wide: mix(0.3, 1.25, span(t, 0, 0.3)), tall: mix(0.3, 1.25, span(t, 0, 0.3)), alpha: 1 - span(k, 0.7, 1),
       }))
       s.burst(0.3, s.team, dome('rock', { count: 16 }), ['#b99a72', '#c4ecff', '#7f8294'])
     },
     onHit: (s, at) => {
       blast(s, 0, at, { reach: 62, colors: COLD, points: 10 })
       shock(s, 0, at, { reach: 120, rings: 3, color: COLD[1] })
-      debris(s, 0, at, at.feet, 'boulder', { count: 4, reach: 70, up: 150, size: 0.5 })
+      debris(s, 0, at, at.feet, 'boulder', { count: 4, reach: 130, up: 170, size: 0.5, lasts: 0.55 })
       s.shake(0, 'big')
     },
   }),
@@ -82,11 +82,7 @@ export const STONE: Record<string, UltimateScene> = {
       roof(s, 0, 0.92, (t) => ease.out(span(t, 0, 0.42)), 'phase')
       teeth(s).forEach(({ x, y, i }) => s.thing('stalactite', 0.04 + luck(i) * 0.1, 0.88 - luck(i) * 0.1, (k, t) => ({ x: x + (k > 0.55 ? Math.round(Math.sin(t * 55 + i)) : 0), y: mix(-60, y, ease.out(span(t, 0, 0.4))), flip: i % 2 > 0 }), 'back', 'phase'))
       // Sand runs before anything falls
-      range(9).forEach((i) => s.paint(0.3 + luck(i) * 0.3, 0.6, (b, k, t) => {
-        const x = s.width * ((i + luck(i)) / 9)
-        const [top, low] = [30 + (k > 0.7 ? span(k, 0.7, 1) * 120 : 0), 30 + Math.min(1, t / 0.24) * (s.height - 60)]
-        range(Math.max(0, Math.ceil((low - top) / 5))).forEach((n) => b.rect(x + Math.round(Math.sin(n * 3 + t * 40)), top + n * 5, 2, 4, n % 2 ? DUST[0] : DUST[1], 0.85))
-      }, i % 2 ? 'front' : 'back'))
+      range(8).forEach((i) => sand(s, 0.24 + luck(i) * 0.3, s.width * ((i + luck(i)) / 8), mix(s.foeMid.feet, s.teamMid.feet, luck(i + 6)) + 8, i))
       s.shake(0.34)
       s.shake(0.62)
       // The lamps swing
@@ -113,7 +109,7 @@ export const STONE: Record<string, UltimateScene> = {
       s.foes.forEach((foe, i) => range(2).forEach((n) => {
         const starts = 0.36 + i * 0.05 + n * 0.16
         const x = foe.x + (n ? 22 : -18)
-        s.thing('boulder', starts, 0.95, (k, t) => ({ x: x + (n ? 1 : -1) * span(t, 0.22, 0.7) * 16, y: t < 0.22 ? mix(-30, foe.feet - 6, (t / 0.22) ** 2) : foe.feet - 6 - Math.abs(Math.sin(span(t, 0.22, 0.6) * Math.PI)) * 16, frame: Math.floor(Math.min(t, 0.6) * 10 + n) % 4, alpha: 1 - span(k, 0.86, 1), size: 1 }), n ? 'front' : 'back')
+        s.thing('boulder', starts, 0.8, (k, t) => ({ x: x + (n ? 1 : -1) * span(t, 0.22, 0.7) * 16, y: t < 0.22 ? mix(-30, foe.feet - 6, (t / 0.22) ** 2) : foe.feet - 6 - Math.abs(Math.sin(span(t, 0.22, 0.6) * Math.PI)) * 16, frame: Math.floor(Math.min(t, 0.6) * 10 + n) % 4, alpha: 1 - span(k, 0.86, 1), size: 1 }), n ? 'front' : 'back')
       }))
       s.shake(0.5, 'big')
       s.shake(0.66)
@@ -122,7 +118,7 @@ export const STONE: Record<string, UltimateScene> = {
     },
     onHit: (s, at) => {
       blast(s, 0, at, { reach: 34, colors: ['#6a4c2c', '#b99a72', '#f0e0c0'], points: 8 })
-      debris(s, 0, { x: at.x, y: at.top + 10 }, at.feet, 'boulder', { count: 3, reach: 70, up: 120, size: 0.5, spread: 20 })
+      debris(s, 0, { x: at.x, y: at.top + 10 }, at.feet, 'boulder', { count: 3, reach: 110, up: 140, size: 0.5, spread: 20, lasts: 0.55 })
       s.shake(0)
     },
   }),
@@ -223,50 +219,7 @@ export const STONE: Record<string, UltimateScene> = {
     },
     onHit: (s, at, count) => {
       blast(s, 0, at, { reach: 36 + count * 5, colors: ['#6a4c2c', '#b99a72', '#f0e0c0'], points: 7 + count })
-      debris(s, 0, at, at.feet, 'boulder', { count: 4, reach: 90, up: 170, size: 0.5, way: s.cast.wide ? s.ahead * 0.6 : 0 })
-    },
-  }),
-
-  // Built in one breath, with windows
-  coralCathedral: scene({
-    rise: 1100, strike: 460, move: 'blink', dark: 0.55, shots: { rise: { on: 'team', zoom: 1.03 }, strike: { on: 'all', zoom: 1.03 } },
-    onRise: (s) => {
-      const nave = { x: inside(s, s.teamMid.x, 64), y: s.teamMid.feet - 6 }
-      s.thing('coralFront', 0.08, 0.5, (k) => ({ ...nave, foot: true, tall: Math.max(0.01, ease.back(k)), wide: 0.7 + 0.3 * ease.out(k) }), 'back', true)
-      puffs(s, 0.06, nave, { count: 14, wide: 90, colors: ['#ffd8c2', '#f0a898', '#c9707e'], layer: 'back' })
-      towers(s).forEach(({ x, y, high }, i) => {
-        s.thing('coralSpire', 0.26 + i * 0.07, 0.46, (k) => ({ x, y, foot: true, flip: i % 2 > 0, frame: ease.out(k) * (high + 0.9), tall: 0.8 + 0.2 * ease.back(k), alpha: span(k, 0, 0.1) }), 'back', true)
-        puffs(s, 0.26 + i * 0.07, { x, y }, { count: 5, wide: 26, size: 7, colors: ['#ffd8c2', '#f0a898', '#c9707e'], layer: 'back' })
-      })
-      s.shake(0.1)
-      s.shake(0.34)
-      s.shake(0.52, 'big')
-      // Morning behind the glass
-      const glass = { x: nave.x, y: nave.y - 66 }
-      s.paint(0.66, 0.44, (b, k) => PANES.forEach((color, i) => b.ray(glass, { x: glass.x + (i - 1.5) * 64 + s.ahead * 20, y: nave.y + 24 }, 5, 6 + 22 * ease.out(k), color, 0.3 * k)), 'back', true)
-      s.paint(0.66, 0.44, (b, k) => PANES.forEach((color, i) => b.disc(glass.x + (i - 1.5) * 64 + s.ahead * 20, nave.y + 12, 28 * ease.out(k), color, 0.34, 0.24)), 'floor', true)
-      s.burst(0.7, s.team, twinkle('star', { count: 8, radius: 34 }), PANES)
-    },
-    onStrike: (s) => {
-      // All four colours turn towards one of them
-      const glass = { x: inside(s, s.teamMid.x, 64), y: s.teamMid.feet - 72 }
-      s.paint(0, 0.4, (b, k) => b.disc(glass.x, glass.y, 6 + 22 * ease.back(k), '#fff6d8', 0.5 * (1 - span(k, 0.6, 1))), 'back')
-      PANES.forEach((color, i) => s.paint(0.04 + i * 0.05, 0.34, (b, k) => {
-        const end = between({ x: glass.x + (i - 1.5) * 64, y: s.teamMid.feet + 20 }, { x: s.target.x + (i - 1.5) * 9, y: s.target.feet }, ease.both(k))
-        b.ray(glass, end, 4, 15, color, 0.42)
-      }, 'back', true))
-      s.paint(0.3, 0.16, (b, k) => b.disc(s.target.x, s.target.feet, 40 * ease.out(k), '#fff6d8', 0.5, 0.24), 'floor', true)
-      s.burst(0.3, s.target, twinkle('star', { count: 10, radius: 30 }), PANES)
-    },
-    onHit: (s, at) => {
-      range(6).forEach((i) => s.echo(i * 0.014, 0.28, (k) => ({ ...between({ x: s.me.x, y: s.me.feet }, { x: at.x - s.ahead * 30, y: at.feet }, i / 6, 20), alpha: 0.75 * (1 - k) }), { tint: PANES[i % 4] }))
-      for (const [i, way] of [-1, 1].entries()) s.thing('coralSpire', 0.02 + i * 0.05, 1, (k, t) => ({ x: at.x + way * 30, y: at.feet + (way > 0 ? -8 : -4), foot: true, flip: way > 0, frame: Math.min(4.5 - i, t * 26), tall: Math.max(0.01, 1 - ease.in(span(k, 0.8, 1))) }), 'back')
-      puffs(s, 0, { x: at.x, y: at.feet + 3 }, { wide: 60, colors: ['#ffd8c2', '#f0a898', '#c9707e'] })
-      blast(s, 0, at, { reach: 56, colors: CORAL, points: 10 })
-      shards(s, 0, at)
-      s.burst(0, at, slash(1, { size: 4 }), ['#ffffff', PANES[0], PANES[1]])
-      s.shake(0, 'big')
-      s.flash(0, '#ffe0d0', 0.36)
+      debris(s, 0, at, at.feet, 'boulder', { count: 4, reach: 130, up: 170, size: 0.5, lasts: 0.55, way: s.cast.wide ? s.ahead * 0.6 : 0 })
     },
   }),
 
@@ -329,6 +282,18 @@ function roof(s: Kit, from: number, lasts: number, low: (seconds: number) => num
     b.poly(shape(19), '#2a2130')
   }, 'back', stays)
 }
+// Trickles, frays on its way down, and leaves a little heap
+function sand(s: Kit, from: number, x: number, ground: number, seed: number) {
+  s.paint(from, 0.64, (b, k, t) => {
+    const [top, low] = [mix(30, ground, ease.in(span(k, 0.66, 1))), mix(30, ground, ease.in(Math.min(1, t / 0.22)))]
+    if (low - top > 2) b.stroke([{ x, y: top }, { x: x + 1, y: mix(top, low, 0.5) }, { x, y: low }], DUST[1], 1, 4, 0.5)
+    range(12).forEach((n) => {
+      const share = (t * 2.2 + luck(n + seed)) % 1
+      b.rect(x + (luck(n * 3 + seed) - 0.5) * 9 * share, mix(top, low, share), 1 + (n % 2), 2 + (n % 3), n % 3 ? DUST[0] : DUST[2], 0.9)
+    })
+    if (t > 0.22) b.disc(x, ground, 4 + 5 * span(t, 0.22, 0.6), DUST[0], 0.8 * (1 - span(k, 0.85, 1)), 0.36)
+  }, seed % 2 ? 'front' : 'back')
+}
 const teeth = (s: Kit) => {
   const count = Math.max(6, Math.round(s.width / 40))
   return range(count).map((i) => ({ i, x: ((i + 0.3 + luck(i + 2) * 0.5) / count) * s.width, y: 46 + luck(i + 5) * 14 }))
@@ -353,22 +318,6 @@ function slope(s: Kit, share: number): Point {
 
 // Lands behind the team first
 const heap = (s: Kit) => range(5).map((i) => ({ i, x: s.teamMid.x + (i - 2) * s.teamMid.w * 0.21 - s.ahead * 10, y: s.teamMid.feet - 32 - (i % 2) * 10 }))
-
-const towers = (s: Kit) => {
-  const reach = s.teamMid.w / 2
-  return [[-0.98, -10, 3], [0.98, -10, 4], [-0.6, -2, 2], [0.62, 0, 2]].map(([way, low, high]) => ({ x: s.teamMid.x + way! * reach, y: s.teamMid.feet + low!, high: high! }))
-}
-
-// A window in pieces
-function shards(s: Kit, from: number, at: Point) {
-  range(18).forEach((i) => s.paint(from, 0.6 + luck(i) * 0.3, (b, k, t) => {
-    const angle = (i / 18) * TURN
-    const far = 30 + luck(i) * 70
-    const [x, y] = [at.x + Math.cos(angle) * far * ease.out(k), at.y + Math.sin(angle) * far * 0.7 * ease.out(k) + 90 * t * t]
-    const [spin, size] = [t * 12 + i, 4 + luck(i + 3) * 5]
-    b.poly(range(3).map((n) => ({ x: x + Math.cos(spin + n * 2.1) * size, y: y + Math.sin(spin + n * 2.1) * size })), PANES[i % 4]!, 1 - span(k, 0.75, 1))
-  }))
-}
 
 const PULL = 1
 // Too large for the picture wherever there is room for that
