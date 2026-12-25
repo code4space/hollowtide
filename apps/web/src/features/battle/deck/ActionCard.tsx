@@ -19,7 +19,7 @@ function CardState({ card }: { card: Card }) {
     return (
       <span className="move-wait">
         <i className="move-clock" style={{ '--quarter': 4 - Math.min(4, card.wait) } as React.CSSProperties} aria-hidden />
-        <span className="sr-only">{STATE_WORDS.cooling} </span>{card.wait}<span className="sr-only"> turns</span>
+        <span className="sr-only">{STATE_WORDS.cooling} </span>{card.wait}<span className="sr-only"> {card.wait === 1 ? 'turn' : 'turns'}</span>
       </span>
     )
   }

@@ -15,9 +15,9 @@ describe('lineupReducer', () => {
     expect(play(start(['a', 'b', 'c']), { type: 'berth', index: 1 }, { type: 'tile', id: 'd' })).toEqual(start(['a', 'd', 'c']))
   })
 
-  it('trades with a member while a place is open, and takes out its own', () => {
+  it('trades with a member while a place is open, and leaves the asked one where it is', () => {
     expect(play(start(['a', 'b', 'c']), { type: 'berth', index: 1 }, { type: 'tile', id: 'a' }).team).toEqual(['b', 'a', 'c'])
-    expect(play(start(['a', 'b', 'c']), { type: 'berth', index: 1 }, { type: 'tile', id: 'b' }).team).toEqual(['a', 'c'])
+    expect(play(start(['a', 'b', 'c']), { type: 'berth', index: 1 }, { type: 'tile', id: 'b' })).toEqual(start(['a', 'b', 'c']))
   })
 
   it('swaps from the newcomer to the place once the team is full', () => {

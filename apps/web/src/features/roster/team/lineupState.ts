@@ -32,8 +32,7 @@ export function seat(team: string[], index: number, { id, twin }: Newcomer): str
 
 function onTile(state: LineupState, { id, twin }: Newcomer): LineupState {
   const { team, open, incoming } = state
-  const asked = open !== null && open < team.length && team[open] !== id
-  if (asked) return settled(seat(team, open, { id, twin }))
+  if (open !== null && open < team.length) return settled(team[open] === id ? team : seat(team, open, { id, twin }))
   if (team.includes(id)) return settled(team.filter((member) => member !== id))
   if ((twin && team.includes(twin)) || team.length < TEAM_SIZE) return settled(seat(team, team.length, { id, twin }))
   return { ...state, incoming: incoming === id ? null : id }

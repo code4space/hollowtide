@@ -93,7 +93,8 @@ test('filters leave the order alone, and the way back leads to the same shelf', 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   await page.getByTestId('nav-back').click()
   await expect(page.getByTestId('chip-role')).toBeAttached()
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top)
+  // Browsers round to a pixel
+  await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - top)).toBeLessThan(3)
   await expect(page.getByTestId('creature-tile').nth(17)).toHaveAttribute('aria-label', name)
   expect(new Set(orders)).toEqual(new Set(['name up']))
 
@@ -133,6 +134,9 @@ test('a mouse may drag, and keys do it all', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Needs a mouse and a keyboard')
   await arrive(page)
   await openShelves(page, '/prepare')
+  // The rarest two are not in the first team
+  await orderBy(page, 'tier')
+  await expect(page.getByTestId('pick-tile').first()).toHaveAttribute('aria-label', /tier 8/)
   const free = page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]'))
   const dragged = (await free.first().getAttribute('aria-label'))!.split(',')[0]!
   await free.first().dragTo(page.getByTestId('berth-0'))

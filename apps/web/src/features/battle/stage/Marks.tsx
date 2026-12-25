@@ -1,4 +1,5 @@
 import type { UnitView } from '@hollowtide/contracts'
+import { turnsOf } from '../../../lib/game'
 import { Tooltip } from '../../../ui/Tooltip'
 import { marksOf } from './unitMarks'
 
@@ -11,9 +12,9 @@ export function Marks({ unit, limit = SHOWN }: { unit: UnitView; limit?: number 
   return (
     <span className="marks">
       {shown.map(({ key, icon, label, text, turns, bad }) => (
-        <Tooltip key={key} tip={<><b>{label}</b>{turns !== undefined && ` (${turns} turns)`}<br />{text}</>}>
+        <Tooltip key={key} tip={<><b>{label}</b>{turns !== undefined && ` (${turnsOf(turns)})`}<br />{text}</>}>
           <span className="mark" data-bad={bad}>
-            <img src={icon} alt={turns ? `${label}, ${turns} turns` : label} width={16} height={16} />
+            <img src={icon} alt={turns ? `${label}, ${turnsOf(turns)}` : label} width={16} height={16} />
             {turns !== undefined && <span aria-hidden>{turns}</span>}
           </span>
         </Tooltip>

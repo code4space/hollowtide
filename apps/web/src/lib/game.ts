@@ -32,5 +32,7 @@ export const RESOURCE_NAMES: Record<Resource, string> = {
 // server sends percent, 0 to 100
 export const formatChance = (chance: number) => `${Number(chance.toFixed(2))}%`
 
+export const turnsOf = (turns: number) => `${turns} ${turns === 1 ? 'turn' : 'turns'}`
+
 export const percentOf = (value: number, max: number) =>
   max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0

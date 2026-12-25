@@ -1,5 +1,6 @@
 import type { Element, FactView, UnitView } from '@hollowtide/contracts'
 import { elementIcon, portraitOf } from '../../../lib/art'
+import { turnsOf } from '../../../lib/game'
 import { Bar } from '../../../ui/Bar'
 import { Facts } from '../../../ui/Facts'
 import { Modal } from '../../../ui/Modal'
@@ -64,7 +65,7 @@ export function SightSheet({ unit, onClose }: { unit: UnitView; onClose: () => v
               {marks.map(({ key, icon, label, text, turns }) => (
                 <li key={key}>
                   <img src={icon} alt="" width={16} height={16} />
-                  <p><b>{label}</b>{turns !== undefined && `, ${turns} turns`}: {text}</p>
+                  <p><b>{label}</b>{turns !== undefined && `, ${turnsOf(turns)}`}: {text}</p>
                 </li>
               ))}
             </ul>
