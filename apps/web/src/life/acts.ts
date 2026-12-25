@@ -178,6 +178,7 @@ export const ACTS = defineActs({
   struck: { frames: [[F.strike, 0.13], [F.follow, 2]], calm: true },
   casting: { frames: [[F.cast, 1]], lift: swell(1.5), calm: true },
   reeling: { frames: [[F.hurt, 1]], calm: true },
+  trudge: { frames: [[F.walk[0], 0.24], [F.walk[1], 0.24], [F.walk[2], 0.24], [F.walk[3], 0.24]], squash: swell(-0.03, 2), lean: around(0.02, sway(0.01)), calm: true },
   fallen: { frames: [[F.asleep, 2.4]], posture: 'asleep', calm: true },
 
   // How the natures put it

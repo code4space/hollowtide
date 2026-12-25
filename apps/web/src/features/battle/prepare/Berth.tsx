@@ -1,7 +1,8 @@
 import type { CreatureView } from '@hollowtide/contracts'
 import { errorMessage } from '../../../api/errors'
 import { elementIcon, roleIcon, uiIcon } from '../../../lib/art'
-import { CreatureSprite } from '../../../ui/CreatureSprite'
+import { Familiar } from '../../../life/Familiar'
+import { whoIs } from '../../../life/who'
 import { Icon } from '../../../ui/Icon'
 import { KeyHint } from '../../../ui/KeyCap'
 
@@ -25,7 +26,7 @@ export function Berth({ index, id, creature, error, open, asked, wagerable, wage
   return (
     <li className="berth" data-open={open} data-asked={asked} data-wagered={wagerable && wagered}>
       <button type="button" className="berth-spot" aria-pressed={open} aria-label={`${name}, place ${index + 1}. Swap`} aria-keyshortcuts={String(index + 1)} onClick={onPress} data-testid={`berth-${index}`}>
-        {creature && <CreatureSprite sprite={creature.species.sprite} view="front" />}
+        {creature && <Familiar key={creature.id} form={creature.species.sprite} {...whoIs(creature)} className="creature-sprite" scene={{ place: 'player' }} react={asked ? { kind: 'wish', key: id } : null} />}
         <span className="berth-plate">
           {creature ? (
             <>

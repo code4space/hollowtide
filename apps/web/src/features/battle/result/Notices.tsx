@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import type { BattleRewards, UnitView } from '@hollowtide/contracts'
 import { elementIcon, uiIcon } from '../../../lib/art'
-import { CreatureSprite } from '../../../ui/CreatureSprite'
+import { Familiar } from '../../../life/Familiar'
+import { whoFights } from '../../../life/who'
 import { Icon } from '../../../ui/Icon'
 import type { Lesson } from './lesson'
 
@@ -35,7 +36,7 @@ export function Farewell({ exiled, unit }: { exiled: { name: string }; unit?: Un
     <section className="farewell" role="alert" data-testid="exile-notice">
       {unit && (
         <span className="farewell-body">
-          <CreatureSprite sprite={unit.sprite} view="back" />
+          <Familiar form={unit.sprite} {...whoFights(unit)} className="creature-sprite" view="back" hold="trudge" />
         </span>
       )}
       <p>

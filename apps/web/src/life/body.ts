@@ -9,6 +9,8 @@ export interface Body {
   tall: number
 }
 export const UPRIGHT: Body = { dx: 0, lift: 0, lean: 0, wide: 1, tall: 1 }
+// Standing there, for scenes that only need a picture
+export const AT_REST: Shown = { ...UPRIGHT, frame: 0, flip: false, back: false, thin: 1 }
 export const BODY_KEYS = ['dx', 'lift', 'lean', 'wide', 'tall'] as const
 
 // Ready to draw
