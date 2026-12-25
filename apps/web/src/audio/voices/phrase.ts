@@ -40,7 +40,7 @@ function plain(voice: Voice, call: 'curious' | 'sleepy' | 'hurt' | 'faint' | 'gr
     curious: `${first} ${first}+3~`,
     sleepy: `${first}~ ${first}-4,`,
     hurt: `${first}' ${first}-3;`,
-    faint: `${first}+3; ${first}-2~`,
+    faint: `${first}+3 ${first}-3~,`,
     grow: `${first} ${first}+4 ${first}+7 ${first}+12~'`,
   }[call]
 }

@@ -13,9 +13,11 @@ export interface Mood {
   breath: number
   /** Muffled above this share of the usual top. */
   dull: number
+  /** Share of the melody within its syllables. */
+  glide: number
 }
 
-const calm: Mood = { pitch: 0, pace: 1, tilt: 0, lift: 0, grit: 0, breath: 0, dull: 1 }
+const calm: Mood = { pitch: 0, pace: 1, tilt: 0, lift: 0, grit: 0, breath: 0, dull: 1, glide: 1 }
 
 export const MOODS: Record<Call, Mood> = {
   idle: calm,
@@ -25,6 +27,6 @@ export const MOODS: Record<Call, Mood> = {
   attack: { ...calm, pitch: -1, pace: 1.2, tilt: -4, grit: 2 },
   skill: { ...calm, grit: 0.4 },
   hurt: { ...calm, pitch: 5, pace: 1.35, tilt: -8, grit: 1.2, breath: 0.1 },
-  faint: { ...calm, pitch: 1, pace: 0.95, tilt: -7, breath: 0.18, dull: 0.55 },
+  faint: { ...calm, pitch: 1, pace: 0.9, tilt: -8, breath: 0.18, dull: 0.55, glide: 0.25 },
   grow: { ...calm, pitch: 1, tilt: 1 },
 }

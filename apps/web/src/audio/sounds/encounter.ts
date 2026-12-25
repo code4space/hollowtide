@@ -95,7 +95,7 @@ export const encounter = {
       [swell(hiss(next, 'band', path([0, 1500], [1, 360]), 1.05, { q: 1.2, hold: 1.05 }), 0.2, 1), 0.5]),
   },
   omenEpic: {
-    gain: -3.5, room: 0.4,
+    gain: -2.5, room: 0.4,
     make: (next) => layers(1.95,
       [clang(110, GONG, 1.95, 0.02), 0.32],
       [clang(110, GONG_BLOOM, 1.95, 0.3), 0.75],

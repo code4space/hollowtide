@@ -14,6 +14,9 @@ export const LONGEST: Record<Call, number> = {
   idle: 1.25, happy: 1.25, curious: 1.2, sleepy: 1.8, attack: 0.85, skill: 1.8, hurt: 0.7, faint: 1, grow: 1.8,
 }
 
+/** A last word takes its time. */
+const LEAST: Partial<Record<Call, number>> = { faint: 0.6 }
+
 const REST = 0.09
 const GAP = 0.03
 const SHORTEST = 0.12
@@ -77,7 +80,7 @@ function say(voice: Voice, spoken: Spoken, mood: Mood, lift: number, pace: numbe
   const base = spoken.steps + mood.pitch + (next() - 0.5) * 0.4
   const pitchOf = (offset: number): Curve => (t) => {
     const share = t / length
-    const steps = along(syllable.glide, share, syllable.stepped) + base + offset + mood.tilt * share + lift * share ** 2 + moving(t)
+    const steps = along(syllable.glide, share, syllable.stepped) * mood.glide + base + offset + mood.tilt * share + lift * share ** 2 + moving(t)
     return voice.pitch * 2 ** (steps / 12)
   }
   const source = syllable.wave ?? voice.wave
@@ -124,7 +127,8 @@ function plan({ sounds, gap = GAP }: Voice, beats: Spoken[][]) {
 function speak(voice: Voice, call: Call, variant: number, mood: Mood, next: Random) {
   const beats = parse(phraseOf(voice, call, variant))
   const { starts, end } = plan(voice, beats)
-  const pace = Math.max((voice.pace ?? 1) * mood.pace, end / LONGEST[call])
+  const usual = Math.min((voice.pace ?? 1) * mood.pace, end / (LEAST[call] ?? SHORTEST))
+  const pace = Math.max(usual, end / LONGEST[call])
   const last = beats.findLastIndex((beat) => beat.length > 0)
   const out = seconds(Math.max(SHORTEST, end / pace))
   beats.forEach((beat, i) => {
