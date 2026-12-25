@@ -1,40 +1,57 @@
+import type { LureView } from '@hollowtide/contracts'
+import { audio } from '../../../audio/AudioManager'
 import { resourceIcon } from '../../../lib/art'
+import { RESOURCE_NAMES } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
-import { countOf } from '../words'
+import { KeyHint } from '../../../ui/KeyCap'
 
 interface Props {
-  party: boolean
-  price: number
   draws: number
-  // Two small ones share a corner while somebody waits
+  // Guests of an old party are already paid for
+  waiting: number
+  // A small one stands in the corner while somebody is here
   small?: boolean
   onPress: () => void
 }
 
 // A window into the reeds. Whoever sits there looks back
-export function SearchPlate({ party, price, draws, small = false, onPress }: Props) {
-  const short = draws < price
-  const word = party ? `Search for ${countOf(price)}` : 'Search'
+export function SearchPlate({ draws, waiting, small = false, onPress }: Props) {
+  const short = draws < 1 && !waiting
+  const price = waiting ? 'free' : '1 search'
   return (
     <Button
-      weight={party || small ? 'normal' : 'primary'}
-      tone="orange"
-      className="search-plate"
-      hint={party ? 'f' : 'r'}
-      disabled={short}
-      onClick={onPress}
-      aria-label={`${word}, costs ${price} ${price === 1 ? 'draw' : 'draws'}${short ? ', not enough draws' : ''}`}
-      data-guide={!party && !small && !short ? 'draw' : undefined}
-      data-small={small || undefined}
-      data-focus-first={(!party && !small && !short) || undefined}
-      data-testid={party ? 'draw-party' : 'draw-next'}
+      weight={small ? 'normal' : 'primary'} tone="orange" className="search-plate" hint="r" disabled={short} onClick={onPress}
+      aria-label={`${waiting ? 'Meet the next guest' : 'Search'}, costs ${waiting ? 'nothing' : price}${short ? ', none left' : ''}`}
+      data-guide={!small && !short ? 'draw' : undefined} data-small={small || undefined} data-focus-first={(!small && !short) || undefined} data-testid="draw-next"
     >
-      <i className="peep" data-party={party || undefined} aria-hidden />
+      <i className="peep" aria-hidden />
       <span className="plate-words">
-        {!small && <strong>{party ? <>Search<span className="plate-more"> for {countOf(price)}</span><span className="plate-few"> x{price}</span></> : 'Search'}</strong>}
-        <span className="plate-price">{short && !small ? `Needs ${price} ${price === 1 ? 'draw' : 'draws'}` : <><Icon src={resourceIcon('draw')} />{price}</>}</span>
+        <strong>{waiting ? 'Next guest' : 'Search'}</strong>
+        <span className="plate-price">{waiting ? `${waiting} waiting` : short ? 'None left' : <><Icon src={resourceIcon('draw')} />1</>}</span>
       </span>
     </Button>
+  )
+}
+
+interface LureProps { lure: LureView; index: number; stock: number; onPress: () => void }
+
+// Bait that calls instead of a search
+export function LurePlate({ lure: { charm, cost, text }, index, stock, onPress }: LureProps) {
+  const short = stock < cost
+  const name = RESOURCE_NAMES[charm].replace(' Charm', '')
+  return (
+    <button
+      type="button" className="lure-plate" disabled={short} onClick={() => { audio.play('click'); onPress() }} aria-keyshortcuts={String(index + 1)} data-testid={`lure-${charm}`}
+      aria-label={`Scatter ${cost} ${name} Charms. ${text}. You have ${stock}${short ? ', not enough' : ''}`}
+    >
+      <img src={resourceIcon(charm)} alt="" width={32} height={32} draggable={false} />
+      <span className="lure-words">
+        <strong>{cost} {name}</strong>
+        <span className="lure-text">{text}</span>
+        {short && <span className="lure-stock">You have {stock}</span>}
+      </span>
+      <KeyHint name={String(index + 1)} />
+    </button>
   )
 }

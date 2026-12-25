@@ -1,119 +1,108 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Charm, EncounterView, GachaState } from '@hollowtide/contracts'
+import { useEffect, useRef, useState } from 'react'
+import type { GachaState } from '@hollowtide/contracts'
+import { useGetOddsQuery } from '../../api/endpoints'
+import { useVoices } from '../../audio/useVoices'
 import { useShortcuts } from '../../input'
 import type { View } from '../../stage/view'
-import { useVoices } from '../../audio/useVoices'
 import { useHush } from '../guide/hush'
+import { ApproachStage } from './approach/ApproachStage'
 import { Belt } from './belt/Belt'
+import { RecipeSheet } from './belt/Recipe'
 import { OddsBook, type Chapter } from './book/OddsBook'
+import { ChanceMeter } from './ChanceMeter'
+import { keepFocus } from './keepFocus'
 import { NameBoard } from './NameBoard'
-import { Others } from './Others'
+import { Notice } from './Notice'
 import { PityRow } from './PityRow'
 import { Refusal } from './Refusal'
 import { RumourSlip } from './RumourSlip'
 import type { Glade } from './scene/Glade'
-import { keepFocus } from './keepFocus'
-import { seatsFor, sizeOf } from './scene/layout'
-import { sameSeats, seated, type Seats } from './seating'
+import { feetOf, sizeOf } from './scene/layout'
 import type { Snapshot } from './show/Director'
-import { inOrder, isGreatest } from './show/script'
+import { isGreatest } from './show/script'
 import type { Trouble, Visit } from './show/Visit'
 import { SkipLayer } from './SkipLayer'
+import { useLead } from './useLead'
 import { useHeld } from './useVisit'
+import { MEETING_NOTES, RARITY } from './words'
 
 interface Props { state: GachaState; visit: Visit; show: Snapshot; trouble: Trouble; glade: Glade | null; view: View }
 
 function newsOf({ act, arrived }: Snapshot): string {
-  if (act.kind === 'call') return 'Something moves in the reeds'
-  if (act.kind === 'offer') return `${act.guest.species.name} looks at the charm`
-  return inOrder(arrived.map(({ species }) => species)).map(({ name, tier }) => `${name}, tier ${tier}`).join('. ')
-}
-
-// Who stands where. A new friend keeps the front until it leaves
-function useCompany(guests: readonly EncounterView[], friend: EncounterView | null) {
-  const [chosen, choose] = useState<string | null>(null)
-  const order = inOrder(guests.map((guest) => ({ guest, tier: guest.species.tier }))).map(({ guest }) => guest)
-  const front = order.find(({ id }) => id === chosen) ?? order.at(-1) ?? null
-  const [seats, setSeats] = useState<Seats>(new Map())
-  const cast = useMemo(() => (friend ? [...guests.filter(({ id }) => id !== friend.id), friend] : guests), [guests, friend])
-  const next = seated((friend ? cast : order).map(({ id }) => id), (friend ?? front)?.id ?? null, seats)
-  if (!sameSeats(next, seats)) setSeats(next)
-  return { order, front, cast, seats, choose }
+  if (act.kind === 'call') return act.lure ? 'You scatter bait. Something moves in the reeds' : 'Something moves in the reeds'
+  if (act.kind === 'bait') return `${act.guest.species.name} looks at the bait`
+  if (act.kind === 'decide') return `${act.guest.species.name} is thinking about it`
+  if (!arrived) return ''
+  const { species: { name, tier, elements }, meeting, trail, favoured } = arrived
+  return [`${name}, ${RARITY[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
 }
 
 export function GladeView({ state: fresh, visit, show, trouble, glade, view }: Props) {
-  const { act, stage, skippable, ready, late, cheering } = show
+  const { act, stage, skippable, ready, late, cheering, verdicts } = show
   const unfolding = act.kind === 'call' || (act.kind === 'reveal' && stage !== 'named')
+  const thinking = act.kind === 'bait' || act.kind === 'approach' || act.kind === 'decide'
   // After the greatest only the name comes down at first
-  const alone = unfolding || (act.kind === 'reveal' && isGreatest(act.script.grade))
-  const state = useHeld(fresh, unfolding || act.kind === 'offer' || trouble.checking, visit.known)
-  const { guests, balances, partySize, pity } = state
-  const joined = act.kind === 'answer' && act.result.caught ? act : null
-  const { order, front, cast, seats, choose } = useCompany(guests, joined && cheering ? joined.guest : null)
+  const alone = unfolding || act.kind === 'approach' || (act.kind === 'reveal' && isGreatest(act.script.grade))
+  const state = useHeld(fresh, unfolding || act.kind === 'bait' || act.kind === 'decide' || trouble.checking, visit.known)
+  const { data: odds } = useGetOddsQuery()
+  const lead = useLead()
   const [chapter, setChapter] = useState<Chapter | null>(null)
+  const [recipe, setRecipe] = useState(false)
   const size = sizeOf(view)
-  const refused = act.kind === 'answer' && !act.result.caught ? act : null
-  const rests = ready && !trouble.checking
-  const refusal = front && refused?.guest.id === front.id ? <Refusal before={refused.guest} now={front} charm={refused.charm} /> : null
 
-  useEffect(() => glade?.host(cast, seats), [glade, cast, seats])
+  const answer = act.kind === 'answer' && (act.result.caught || act.result.escaped) ? act : null
+  const refused = act.kind === 'answer' && !answer ? act : null
+  // Whoever comes next waits until the answer has been read
+  const guest = answer ? null : state.encounter
+  const standing = answer ? (cheering ? answer.guest : null) : guest
+  const rests = ready && !trouble.checking
+  const refusal = guest && refused?.guest.id === guest.id ? <Refusal before={refused.guest} now={guest} charm={refused.charm} result={refused.result} /> : null
+
+  useEffect(() => glade?.host(standing), [glade, standing])
   useHush(!rests)
-  useVoices(fresh.guests.map(({ species: { sprite } }) => ({ form: sprite })))
+  useVoices(fresh.encounter ? [{ form: fresh.encounter.species.sprite }] : [])
 
   // Whatever covered the page took the focus with it
   const foot = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (rests && !chapter) keepFocus(foot.current)
-  }, [rests, act.kind, chapter, front?.id])
+    if (rests && !chapter && !recipe) keepFocus(foot.current)
+  }, [rests, act.kind, chapter, recipe, guest?.id])
 
-  const offer = (charm: Charm) => { if (front && balances[charm] > 0) void visit.offer(front, charm) }
-  // Whoever comes forward ends the talk about a new friend
-  const comeForward = (id: string) => {
-    choose(id)
-    if (joined) visit.director.dismiss()
-  }
-  const turn = (step: number) => {
-    if (order.length < 2 || !front) return
-    comeForward(order[(order.indexOf(front) + step + order.length) % order.length]!.id)
-  }
-  useShortcuts(Object.fromEntries([
-    ...(order.length > 1 ? [['q', { label: 'The guest before', run: () => turn(-1) }], ['e', { label: 'The next guest', run: () => turn(1) }]] : []),
-    ['o', { label: 'Show the odds', run: () => setChapter('who') }],
-    ['v', { label: 'Everybody who came', run: () => setChapter('visitors') }],
-  ]), { active: rests })
+  useShortcuts({ o: { label: 'Show the odds', run: () => setChapter('who') }, v: { label: 'Everybody who came', run: () => setChapter('visitors') } }, { active: rests })
 
   return (
     <>
       <div className="glade-sky">
         <div className="glade-top" data-away={alone} inert={!rests}>
-          <PityRow pity={pity} low={size === 'low'} onOpen={setChapter} />
+          <PityRow state={state} low={size === 'low'} onOpen={setChapter} />
         </div>
-        {front && !joined && !unfolding && (
-          <NameBoard key={front.id} guest={front} size={size} refused={refusal !== null}>
-            {size === 'tall' && refusal}
-          </NameBoard>
-        )}
-        {!guests.length && !joined && act.kind === 'rest' && !trouble.checking && <RumourSlip pity={pity} />}
+        {guest && !unfolding && !thinking && <NameBoard key={guest.id} guest={guest} size={size}>{size === 'tall' && refusal}</NameBoard>}
+        {!state.encounter && act.kind === 'rest' && !trouble.checking && <><Notice state={state} /><RumourSlip /></>}
       </div>
-
-      {order.length > 1 && size !== 'tall' && !cheering && !alone && (
-        <Others guests={order} seats={seats} spots={seatsFor(view)} inert={!rests} onChoose={comeForward} />
-      )}
 
       <p className="sr-only" role="status">{newsOf(show)}</p>
       {late && <p className="pill glade-late" role="status">The reeds take their time today. Still listening.</p>}
 
-      <div className="glade-foot" ref={foot} data-away={alone} inert={!rests} data-ready={rests}>
+      {act.kind === 'approach' && act.guest.approach && (
+        <div className="glade-approach">
+          <ApproachStage rings={act.guest.approach.rings} nature={act.guest.nature} name={act.guest.species.name} spot={feetOf(view)} onStep={(_, told) => visit.director.heed(told)} onAgain={() => visit.director.heed([])} onDone={(touches) => void visit.finish(touches)}>
+            <ChanceMeter guest={act.guest} charm={act.charm} verdicts={verdicts} rules={odds} />
+          </ApproachStage>
+        </div>
+      )}
+
+      <div className="glade-foot" ref={foot} data-away={alone || act.kind === 'decide'} inert={!rests} data-ready={rests}>
         {size !== 'tall' && refusal}
         <Belt
-          guests={order} front={front} balances={balances} partySize={partySize} rareTier={pity.rareTier} trouble={trouble} rests={rests}
-          rail={size === 'tall'} joined={joined} thrown={act.kind === 'offer' ? act.charm : null} last={refused?.charm ?? null}
-          onOffer={offer} onChoose={comeForward} onNext={visit.director.dismiss} onSearch={(party) => void visit.search(party)}
+          state={state} guest={guest} answer={answer} odds={odds} lead={lead} trouble={trouble} rests={rests && !chapter && !recipe} laid={act.kind === 'bait' ? act.charm : null} last={refused?.charm ?? null}
+          onSearch={(lure) => void visit.search(lure)} onBait={(who, charm) => void visit.begin(who, charm)} onEntrust={(who, charm) => void visit.entrust(who, charm)} onRetry={() => void visit.retry()}
+          onNext={visit.next} onRecipe={() => setRecipe(true)}
         />
       </div>
 
-      {skippable && <SkipLayer onSkip={() => visit.director.skip()} testId={act.kind === 'reveal' ? 'skip-search' : 'skip-throw'} />}
-      {chapter && <OddsBook chapter={chapter} onTurn={setChapter} onClose={() => setChapter(null)} />}
+      {skippable && <SkipLayer onSkip={() => visit.director.skip()} testId={act.kind === 'reveal' ? 'skip-search' : 'skip-answer'} />}
+      {chapter && <OddsBook chapter={chapter} state={state} onTurn={setChapter} onClose={() => setChapter(null)} />}
+      {recipe && guest && <RecipeSheet guest={guest} odds={odds} onClose={() => setRecipe(false)} />}
     </>
   )
 }

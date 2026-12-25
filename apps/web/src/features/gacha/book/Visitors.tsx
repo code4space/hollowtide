@@ -4,14 +4,15 @@ import { useGetVisitorsQuery } from '../../../api/endpoints'
 import { iconOf } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { QueryState, Skeleton } from '../../../ui/states'
+import { TierMark } from './TierMark'
 
-const FATES: Record<VisitorView['fate'], string> = { joined: 'Joined you', left: 'Went on its way', here: 'Still here' }
+const FATES: Record<VisitorView['fate'], string> = { joined: 'Joined you', left: 'Went on its way', escaped: 'Got away, left a trail', here: 'Still here' }
 const when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 const Tally = ({ tally }: Pick<VisitorsPage, 'tally'>) => (
   <ul className="visitor-tally" aria-label="Guests of each tier">
     {tally.map(({ tier, met, joined }) => (
-      <li key={tier}><span className="who-tier" data-tier={tier}>{tier}</span><strong>{met}</strong><small>{joined} joined</small></li>
+      <li key={tier}><TierMark tier={tier} /><strong>{met}</strong><small>{joined} joined</small></li>
     ))}
   </ul>
 )
@@ -19,7 +20,7 @@ const Tally = ({ tally }: Pick<VisitorsPage, 'tally'>) => (
 const Visitor = ({ visitor: { species, fate, refusals, cameAt } }: { visitor: VisitorView }) => (
   <li className="visitor" data-fate={fate}>
     <img src={iconOf(species.sprite)} alt="" width={48} height={48} loading="lazy" />
-    <span className="who-tier" data-tier={species.tier} aria-label={`Tier ${species.tier}`}>{species.tier}</span>
+    <TierMark tier={species.tier} />
     <strong>{species.name}</strong>
     <span>{FATES[fate]}{refusals > 0 && `, said no ${refusals === 1 ? 'once' : `${refusals} times`}`}</span>
     <time dateTime={cameAt}>{when.format(new Date(cameAt))}</time>

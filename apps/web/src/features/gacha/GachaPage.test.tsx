@@ -1,51 +1,62 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { EncounterView, GachaState, ThrowResult, VisitorsPage } from '@hollowtide/contracts'
+import type { EncounterView, GachaState, OddsResponse, OfferResult, VisitorsPage } from '@hollowtide/contracts'
 import { creature, learner, mockApi, player, signedInHandlers } from '../../test/fixtures'
-import { makeAnswer, makeGlade, makeGuest, refusedOnce } from '../../test/guests'
+import { baited, makeAnswer, makeGlade, makeGuest, makeOdds, makeRing, refusedOnce } from '../../test/guests'
 import { renderApp } from '../../test/renderApp'
-import { markSeen } from './show/memory'
+import { markOffer, markSeen } from './show/memory'
 
 type Failure = { status: number; body: unknown }
 let current: GachaState
 let drawn: GachaState | Failure | undefined
-let answer: ThrowResult | Failure | undefined
+let laid: GachaState | Failure | undefined
+let answer: OfferResult | Failure | undefined
 let visitors: VisitorsPage
+let odds: OddsResponse
 
 const isFailure = (reply: object): reply is Failure => 'status' in reply
 const replyOf = (reply: object | undefined) => (!reply ? { status: 500, body: {} } : isFailure(reply) ? reply : { body: reply })
 const failure = (code: string, message: string, status = 500): Failure => ({ status, body: { error: { code, message } } })
+// One quick ring, so a test does not wait for five
+const quickly = (guest: EncounterView): EncounterView => ({ ...guest, approach: { ...baited(guest).approach!, rings: [makeRing(60, { opens: 0, perfect: 20, good: 40 })] } })
 
-function open(guests: EncounterView[], patch: Partial<GachaState> = {}, who = player) {
-  current = makeGlade(guests, patch)
+function open(here: EncounterView | null, patch: Partial<GachaState> = {}, who = player) {
+  current = makeGlade(here, patch)
   // Whoever is here has been seen before
-  markSeen(guests)
+  if (here) markSeen(here)
   const calls = mockApi({
     ...signedInHandlers,
     'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: who } }),
     'GET player': () => ({ body: who }),
+    'GET roster/c1': () => ({ body: creature }),
     'GET gacha': () => ({ body: current }),
+    'GET gacha/odds': () => ({ body: odds }),
     'GET gacha/visitors': () => ({ body: visitors }),
     'POST gacha/draw': () => replyOf(drawn),
-    'POST gacha/throw': () => replyOf(answer),
+    'POST gacha/approach': () => replyOf(laid),
+    'POST gacha/offer': () => replyOf(answer),
   })
   return { calls, posts: (path: string) => calls.filter(({ key }) => key === `POST gacha/${path}`) }
 }
-const rested = () => waitFor(() => expect(document.querySelector('.glade-foot')?.getAttribute('data-ready')).toBe('true'))
+const rested = () => waitFor(() => expect(document.querySelector('.glade-foot')?.getAttribute('data-ready')).toBe('true'), { timeout: 3000 })
 const skipSearch = async () => fireEvent.click(await screen.findByTestId('skip-search'))
 const press = (testId: string) => fireEvent.click(screen.getByTestId(testId))
+const key = (name: string) => fireEvent.keyDown(document.body, { key: name })
+const card = () => screen.getByTestId('encounter-card').textContent
+const LONG = { timeout: 6000 }
 
 beforeEach(() => {
   localStorage.clear()
   sessionStorage.clear()
-  drawn = answer = undefined
+  drawn = laid = answer = undefined
   visitors = { visitors: [], tally: [], total: 0, page: 1, pageCount: 1 }
+  odds = makeOdds()
 })
 
 describe('a search', () => {
   it('says nothing about guest, purse or lanterns before the guest is there', async () => {
-    open([])
-    drawn = makeGlade([makeGuest(7)], { pity: { drawsSinceRare: 0, guaranteedAt: 30, rareTier: 6 }, balances: { ...player.balances, draw: 3 } })
+    open(null)
+    drawn = makeGlade(makeGuest(7), { pity: { drawsSinceRare: 0, guaranteedAt: 30, rareTier: 6, chance: 6 }, balances: { ...player.balances, draw: 3 } })
     renderApp('/encounter')
     fireEvent.click(await screen.findByTestId('draw-next'))
     const skip = await screen.findByTestId('skip-search')
@@ -60,49 +71,25 @@ describe('a search', () => {
   })
 
   it('costs one draw however often the button is pressed', async () => {
-    const { posts } = open([])
-    drawn = makeGlade([makeGuest(1)])
+    const { posts } = open(null)
+    drawn = makeGlade(makeGuest(1))
     renderApp('/encounter')
     const search = await screen.findByTestId('draw-next')
     for (let i = 0; i < 6; i++) fireEvent.click(search)
-    fireEvent.keyDown(document.body, { key: 'r' })
+    key('r')
     await screen.findByTestId('encounter-card')
     await rested()
-    expect(posts('draw')).toHaveLength(1)
-    expect(posts('draw')[0]!.body).toEqual({ currentEncounterId: null, party: false })
-  })
-
-  it('brings five who can be asked to come forward', async () => {
-    const { posts } = open([], { balances: { ...player.balances, draw: 9 } })
-    drawn = makeGlade([1, 2, 6, 3, 4].map((tier) => makeGuest(tier as 1)), { balances: { ...player.balances, draw: 4 } })
-    renderApp('/encounter')
-    fireEvent.click(await screen.findByTestId('draw-party'))
-    await skipSearch()
-    await skipSearch()
-    await rested()
-    expect(posts('draw')[0]!.body).toMatchObject({ party: true })
-    expect(screen.getByTestId('encounter-card').textContent).toContain('Testkin 6')
-    press('guest-guest-3')
-    expect(screen.getByTestId('encounter-card').textContent).toContain('Testkin 3')
-  })
-
-  it('cannot be paid without enough draws', async () => {
-    const { posts } = open([], { balances: { ...player.balances, draw: 4 } })
-    renderApp('/encounter')
-    expect(await screen.findByTestId<HTMLButtonElement>('draw-party')).toHaveProperty('disabled', true)
-    fireEvent.keyDown(document.body, { key: 'f' })
-    expect(screen.getByTestId<HTMLButtonElement>('draw-next').disabled).toBe(false)
-    expect(posts('draw')).toHaveLength(0)
+    expect(posts('draw').map(({ body }) => body)).toEqual([{ currentEncounterId: null }])
   })
 
   it('tells what went wrong and lets the player try again', async () => {
-    const { posts } = open([])
+    const { posts } = open(null)
     drawn = failure('internal', 'The glade is asleep')
     renderApp('/encounter')
     fireEvent.click(await screen.findByTestId('draw-next'))
     expect((await screen.findByRole('alert')).textContent).toContain('The glade is asleep')
     await rested()
-    drawn = makeGlade([makeGuest(1)])
+    drawn = makeGlade(makeGuest(1))
     press('draw-next')
     await screen.findByTestId('encounter-card')
     expect(posts('draw')).toHaveLength(2)
@@ -110,22 +97,79 @@ describe('a search', () => {
   })
 
   it('shows the guest who came although the answer was lost', async () => {
-    const { posts } = open([])
+    const { posts } = open(null)
     drawn = failure('internal', 'Lost on the way')
     renderApp('/encounter')
     const search = await screen.findByTestId('draw-next')
-    current = makeGlade([makeGuest(2)])
+    current = makeGlade(makeGuest(2))
     fireEvent.click(search)
     expect((await screen.findByTestId('encounter-card')).textContent).toContain('Testkin 2')
     expect(posts('draw')).toHaveLength(1)
     expect(screen.queryByRole('alert')).toBeNull()
   })
+
+  it('names rarity, meeting, trail and tide in words', async () => {
+    open(makeGuest(6, { trail: true, favoured: true }))
+    renderApp('/encounter')
+    await screen.findByTestId('encounter-card')
+    for (const words of ['Rare', 'Tier 6', 'New kind', 'It came back', "Today's tide", 'Playful']) expect(card()).toContain(words)
+  })
 })
 
-describe('somebody rare', () => {
-  it('only leaves after a clear yes', async () => {
-    const { posts } = open([makeGuest(7)])
-    drawn = makeGlade([makeGuest(2)])
+describe('scattered bait', () => {
+  it('calls without a search and says which bait it was', async () => {
+    const { posts } = open(null, { balances: { ...player.balances, draw: 0 } })
+    drawn = makeGlade(makeGuest(2))
+    renderApp('/encounter')
+    expect(await screen.findByTestId<HTMLButtonElement>('draw-next')).toHaveProperty('disabled', true)
+    press('lure-shell')
+    await screen.findByTestId('encounter-card')
+    expect(posts('draw').map(({ body }) => body)).toEqual([{ currentEncounterId: null, lure: 'shell' }])
+  })
+
+  it('is closed to those who have too little of it, by hand and by key', async () => {
+    const { posts } = open(null)
+    renderApp('/encounter')
+    const pearl = await screen.findByTestId<HTMLButtonElement>('lure-pearl')
+    expect(pearl.disabled).toBe(true)
+    expect(pearl.textContent).toContain('You have 1')
+    key('3')
+    expect(posts('draw')).toHaveLength(0)
+  })
+
+  it('can be chosen while somebody common stands there, and be thought over', async () => {
+    const { posts } = open(makeGuest(3, { meeting: 'known' }))
+    drawn = makeGlade(makeGuest(2))
+    renderApp('/encounter')
+    fireEvent.click(await screen.findByTestId('scatter'))
+    press('stay')
+    expect(screen.getByTestId('bait-reed')).toBeTruthy()
+    press('scatter')
+    press('lure-reed')
+    await waitFor(() => expect(posts('draw')).toHaveLength(1))
+    expect(posts('draw')[0]!.body).toEqual({ currentEncounterId: 'guest-3', lure: 'reed' })
+  })
+})
+
+describe('what the glade knows today', () => {
+  it('names the tide, those who got away and what opens next', async () => {
+    open(null, { trails: [{ species: makeGuest(6).species, escapes: 2 }], standing: { kinds: 2, tier: 5, next: { tier: 6, at: 6 }, newcomer: 1 } })
+    renderApp('/encounter')
+    const notice = await screen.findByTestId('notice')
+    expect(notice.textContent).toContain('ember')
+    expect(within(notice).getByRole('img', { name: 'Testkin 6, got away 2 times' })).toBeTruthy()
+    expect(notice.textContent).toContain('2 kinds befriended')
+    expect(notice.textContent).toContain('Rare ones come from 6')
+    expect(screen.getByTestId('newcomer').textContent).toContain('one more kind')
+    // Nobody rare can come yet, so nothing is promised
+    expect(screen.getByTestId('pity-count').textContent).toContain('Tier 6+ comes from 6 kinds befriended')
+  })
+})
+
+describe('letting somebody go', () => {
+  it('takes a clear yes when they are rare', async () => {
+    const { posts } = open(makeGuest(7))
+    drawn = makeGlade(makeGuest(2))
     renderApp('/encounter')
     fireEvent.click(await screen.findByTestId('draw-next'))
     expect(screen.getByRole('alertdialog').textContent).toContain('Let Testkin 7 go?')
@@ -133,7 +177,7 @@ describe('somebody rare', () => {
     press('let-go')
     expect(posts('draw')).toHaveLength(0)
     press('stay')
-    expect(screen.getByTestId('throw-reed')).toBeTruthy()
+    expect(screen.getByTestId('bait-reed')).toBeTruthy()
 
     press('draw-next')
     await waitFor(() => expect(screen.getByTestId<HTMLButtonElement>('let-go').disabled).toBe(false))
@@ -141,84 +185,204 @@ describe('somebody rare', () => {
     await waitFor(() => expect(posts('draw')).toHaveLength(1))
   })
 
-  it('is asked about for a party too, but nobody asks for the common', async () => {
-    const { posts } = open([makeGuest(3)])
-    drawn = makeGlade([makeGuest(2)])
+  it.each([[{ meeting: 'new' }, true], [{ meeting: 'known', trail: true }, true], [{ meeting: 'known' }, false], [{ meeting: 'crew' }, false]] as const)('asks for %o: %s', async (patch, asks) => {
+    const { posts } = open(makeGuest(3, patch))
+    drawn = makeGlade(makeGuest(2))
     renderApp('/encounter')
     fireEvent.click(await screen.findByTestId('draw-next'))
+    expect(screen.queryByRole('alertdialog') !== null).toBe(asks)
+    if (!asks) await waitFor(() => expect(posts('draw')).toHaveLength(1))
+  })
+
+  it('is taken back with Escape, without leaving the page', async () => {
+    open(makeGuest(7))
+    renderApp('/encounter')
+    fireEvent.click(await screen.findByTestId('draw-next'))
+    expect(document.activeElement).toBe(screen.getByTestId('stay'))
+    key('Escape')
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    await waitFor(() => expect(posts('draw')).toHaveLength(1))
+    expect(screen.getByTestId('screen-encounter')).toBeTruthy()
   })
 })
 
-it('asks beside a new friend too, while somebody rare still waits', async () => {
-  const { posts } = open([makeGuest(7), makeGuest(6)])
-  answer = makeAnswer(true, makeGlade([makeGuest(6)]), { creature })
-  renderApp('/encounter')
-  fireEvent.click(await screen.findByTestId('throw-shell'))
-  await screen.findByTestId('throw-result')
-  await rested()
-  press('draw-next')
-  expect(screen.getByRole('alertdialog').textContent).toContain('Let Testkin 6 go?')
-  expect(document.activeElement).toBe(screen.getByTestId('stay'))
-  fireEvent.keyDown(document.body, { key: 'Escape' })
-  expect(screen.queryByRole('alertdialog')).toBeNull()
-  expect(screen.getByTestId('screen-encounter')).toBeTruthy()
-  expect(posts('draw')).toHaveLength(0)
+describe('choosing a bait', () => {
+  it('shows the whole range, what is left and one honest advice', async () => {
+    open(makeGuest(3))
+    renderApp('/encounter')
+    const shell = await screen.findByTestId('bait-shell')
+    expect(shell.textContent).toContain('25% to')
+    expect(shell.textContent).toContain('62.5%')
+    expect(shell.textContent).toContain('x3')
+    expect(shell.getAttribute('data-advised')).toBe('true')
+    expect(document.querySelectorAll('[data-advised]')).toHaveLength(1)
+    expect(await screen.findByRole('button', { name: /^Pearl Charm, chance from 56% to 80%, 1 left\. Forgives/ })).toBeTruthy()
+  })
+
+  it('says what the chance is made of, in short and in full', async () => {
+    open(makeGuest(6, { parts: [{ id: 'base', name: 'This kind', factor: 1 }, { id: 'trust', name: 'Trust from earlier attempts', factor: 1.5 }, { id: 'newcomer', name: "Newcomer's luck: never below 60%", factor: 1 }] }))
+    renderApp('/encounter')
+    const recipe = await screen.findByTestId('recipe')
+    expect(recipe.textContent).toContain('20% kind')
+    expect(recipe.textContent).toContain('x1.5 trust')
+    expect(recipe.textContent).toContain("newcomer's luck")
+    key('i')
+    const sheet = await screen.findByTestId('recipe-sheet')
+    for (const words of ['Trust from earlier attempts', 'x1 to x2.5', '25% to 62.5%', 'never below 60%', 'Never more than 95%']) expect(sheet.textContent).toContain(words)
+  })
+
+  it('never offers what is not in the purse', async () => {
+    const { posts } = open(makeGuest(3))
+    renderApp('/encounter')
+    expect((await screen.findByTestId<HTMLButtonElement>('bait-moon')).disabled).toBe(true)
+    key('4')
+    expect(posts('approach')).toHaveLength(0)
+  })
 })
 
-describe('a charm', () => {
-  it('tells a refusal with the old and the new chance of the server', async () => {
-    const { posts } = open([makeGuest(3)])
-    answer = makeAnswer(false, makeGlade([refusedOnce(makeGuest(3))]))
+describe('an approach', () => {
+  it('leads from the bait over the rings to an answer', async () => {
+    const guest = makeGuest(3)
+    const { posts } = open(guest)
+    laid = makeGlade(quickly(guest))
+    answer = makeAnswer(false, makeGlade(refusedOnce(guest)))
     renderApp('/encounter')
-    fireEvent.click(await screen.findByTestId('throw-reed'))
-    fireEvent.click(screen.getByTestId('throw-shell'))
-    const result = await screen.findByTestId('throw-result')
+    fireEvent.click(await screen.findByTestId('bait-reed'))
+    fireEvent.click(screen.getByTestId('bait-shell'))
+    const stage = await screen.findByTestId('approach-stage')
+    expect(document.activeElement).toBe(stage)
+    expect(screen.queryByTestId('encounter-card')).toBeNull()
+    expect(screen.getByRole('meter', { name: 'Chance that it stays' }).getAttribute('aria-valuetext')).toBe('20%')
+
+    const result = await screen.findByTestId('throw-result', undefined, LONG)
     expect(result.getAttribute('data-caught')).toBe('false')
-    expect(result.textContent).toContain('40% to 45%')
-    expect(screen.getByTestId('throw-reed').textContent).toContain('45%')
-    expect(posts('throw').map(({ body }) => body)).toEqual([{ encounterId: 'guest-3', charm: 'reed', failedThrows: 0 }])
+    expect(result.textContent).toContain('You were at 40%')
+    expect(result.textContent).toContain('up to 50%, now 55%')
+    expect(screen.getByTestId('bait-reed').textContent).toContain('55%')
+    expect(screen.getByTestId('tries').textContent).toContain('3 tries left')
+    expect(posts('approach').map(({ body }) => body)).toEqual([{ encounterId: 'guest-3', charm: 'reed', refusals: 0 }])
+    expect(posts('offer').map(({ body }) => body)).toEqual([{ encounterId: 'guest-3', refusals: 0, touches: [] }])
   })
 
-  it('welcomes a new friend and leads to the next guest', async () => {
-    open([makeGuest(3), makeGuest(2)])
-    answer = makeAnswer(true, makeGlade([makeGuest(2)]), { creature })
+  it('that was left keeps its bait and goes on', async () => {
+    const guest = quickly(makeGuest(3))
+    const { posts } = open(guest)
+    answer = makeAnswer(true, makeGlade(null), { creature })
     renderApp('/encounter')
-    fireEvent.click(await screen.findByTestId('throw-shell'))
-    const result = await screen.findByTestId('throw-result')
-    expect(result.getAttribute('data-caught')).toBe('true')
-    expect(result.textContent).toContain('Testkin 3 is coming with you')
-    expect(within(result).getByRole('link', { name: /See/ }).getAttribute('href')).toBe('/collection/c1')
+    expect((await screen.findByTestId('bait-out')).textContent).toContain('Your Reed Charm is still out')
+    // Nothing else can be started meanwhile
+    expect(screen.queryByTestId('draw-next')).toBeNull()
+    key('r')
+    press('go-on')
+    await screen.findByTestId('approach-stage')
+    await screen.findByTestId('throw-result', undefined, LONG)
+    expect([posts('approach').length, posts('draw').length, posts('offer').length]).toEqual([0, 0, 1])
+  })
+
+  it('asks once more when the answer got lost', async () => {
+    const guest = quickly(makeGuest(3))
+    const { posts } = open(guest)
+    answer = failure('internal', 'Lost on the way')
+    renderApp('/encounter')
+    fireEvent.click(await screen.findByTestId('go-on'))
+    const again = await screen.findByTestId('ask-again', undefined, LONG)
     await rested()
-    fireEvent.click(await screen.findByTestId('next-guest'))
-    expect(screen.getByTestId('encounter-card').textContent).toContain('Testkin 2')
+    answer = makeAnswer(true, makeGlade(null), { creature })
+    fireEvent.click(again)
+    expect((await screen.findByTestId('throw-result', undefined, LONG)).getAttribute('data-caught')).toBe('true')
+    expect(posts('offer')).toHaveLength(2)
+  })
+
+  it('is over at once with a moon', async () => {
+    const guest = makeGuest(8)
+    const { posts } = open(guest, { balances: { ...player.balances, moon: 1 } })
+    laid = makeGlade(baited(guest, 'moon'))
+    answer = makeAnswer(true, makeGlade(null), { creature, chance: 100 })
+    renderApp('/encounter')
+    fireEvent.click(await screen.findByTestId('bait-moon'))
+    await screen.findByTestId('throw-result', undefined, LONG)
+    expect(screen.queryByTestId('approach-stage')).toBeNull()
+    expect(posts('offer')[0]!.body).toMatchObject({ touches: [] })
+  })
+})
+
+describe('a known face', () => {
+  it('can be left to the lead, with one tap and no rings', async () => {
+    const guest = makeGuest(3, { meeting: 'crew' })
+    const { posts } = open(guest)
+    laid = makeGlade(baited(guest, 'shell'))
+    answer = makeAnswer(true, makeGlade(null), { creature })
+    renderApp('/encounter')
+    const button = await screen.findByTestId('entrust')
+    await waitFor(() => expect(button.textContent).toContain('Let Testkin do it'))
+    // Every ring Good: 20 x 1.25 x 1.75
+    await waitFor(() => expect(button.textContent).toContain('Shell, 43.8%'))
+    key('f')
+    await screen.findByTestId('throw-result', undefined, LONG)
+    expect(posts('approach')[0]!.body).toMatchObject({ charm: 'shell' })
+    expect(posts('offer').map(({ body }) => body)).toEqual([{ encounterId: 'guest-3', refusals: 0, touches: null }])
+  })
+
+  it('is the only one the lead can speak to', async () => {
+    const { posts } = open(makeGuest(3, { meeting: 'known' }))
+    renderApp('/encounter')
+    await screen.findByTestId('bait-reed')
+    expect(screen.queryByTestId('entrust')).toBeNull()
+    key('f')
+    expect(posts('approach')).toHaveLength(0)
+  })
+})
+
+// The touches were sent already, so the answer comes by itself
+async function hear(guest: EncounterView, result: OfferResult) {
+  const waiting = baited(guest)
+  markOffer({ guest: waiting, charm: 'reed', touches: [700, 1500] })
+  answer = result
+  open(waiting)
+  renderApp('/encounter')
+  return screen.findByTestId('throw-result', undefined, LONG)
+}
+
+describe('an answer', () => {
+  it('welcomes a new friend with everything about it', async () => {
+    const result = await hear(makeGuest(3), makeAnswer(true, makeGlade(null), { creature }))
+    for (const words of ['Testkin 3 is coming with you', 'Uncommon', 'ember', 'Combat', 'The first of its kind', 'left glove', 'It said yes at 40%']) expect(result.textContent).toContain(words)
+    expect(within(result).getByRole('link', { name: /See/ }).getAttribute('href')).toBe('/collection/c1')
+    expect(within(result).getByRole('link', { name: 'New in your Almanac' })).toBeTruthy()
   })
 
   it.each([
     [{ starGained: true, shards: 0, dust: 10 }, 'gained a star'],
     [{ starGained: false, shards: 20, dust: 10 }, '20 shards'],
   ])('says what a second of its kind brings: %o', async (duplicate, words) => {
-    open([makeGuest(3, { meeting: 'crew' })])
-    answer = makeAnswer(true, makeGlade([]), { creature, duplicate })
-    renderApp('/encounter')
-    fireEvent.click(await screen.findByTestId('throw-shell'))
-    expect((await screen.findByTestId('duplicate-result')).textContent).toContain(words)
+    await hear(makeGuest(3, { meeting: 'crew' }), makeAnswer(true, makeGlade(null), { creature, duplicate }))
+    expect(screen.getByTestId('duplicate-result').textContent).toContain(words)
   })
 
-  it('that is not in the purse is never offered', async () => {
-    const { posts } = open([makeGuest(3)])
-    renderApp('/encounter')
-    expect((await screen.findByTestId<HTMLButtonElement>('throw-moon')).disabled).toBe(true)
-    fireEvent.keyDown(document.body, { key: '4' })
-    expect(posts('throw')).toHaveLength(0)
+  it('consoles when the guest got away for good', async () => {
+    const result = await hear(makeGuest(4, { refusals: 3 }), makeAnswer(false, makeGlade(null), { escaped: true, chance: 38, consolation: { dust: 10 } }))
+    for (const words of ['Testkin 4 got away', 'still playing', '38% of the time', 'You will meet again', '10 Dust']) expect(result.textContent).toContain(words)
+    await rested()
+    expect(screen.getByTestId<HTMLButtonElement>('draw-next').disabled).toBe(false)
+    expect(screen.queryByTestId('encounter-card')).toBeNull()
+  })
+
+  it('leads to the next guest of an old party', async () => {
+    await hear(makeGuest(3), makeAnswer(true, makeGlade(makeGuest(2)), { creature }))
+    await rested()
+    press('next-guest')
+    await waitFor(() => expect(card()).toContain('Testkin 2'))
+  })
+
+  it('warns before the last try', async () => {
+    await hear(makeGuest(4, { refusals: 2 }), makeAnswer(false, makeGlade(refusedOnce(makeGuest(4, { refusals: 2 })))))
+    expect(screen.getByTestId('tries').textContent).toContain('Last try')
   })
 })
 
 describe('leaving the page', () => {
   it('during a search shows the guest on return, paid once', async () => {
-    const { posts } = open([])
-    drawn = makeGlade([makeGuest(2)])
+    const { posts } = open(null)
+    drawn = makeGlade(makeGuest(2))
     const { router } = renderApp('/encounter')
     fireEvent.click(await screen.findByTestId('draw-next'))
     await act(() => router.navigate('/settings'))
@@ -228,53 +392,84 @@ describe('leaving the page', () => {
     expect(posts('draw')).toHaveLength(1)
   })
 
-  it('during an offer tells the answer on return, once', async () => {
-    const { posts } = open([makeGuest(3)])
-    answer = makeAnswer(false, makeGlade([refusedOnce(makeGuest(3))]))
+  it('in the middle of the rings keeps the bait', async () => {
+    const guest = makeGuest(3)
+    const { posts } = open(guest)
+    laid = current = makeGlade(baited(guest))
     const { router } = renderApp('/encounter')
-    fireEvent.click(await screen.findByTestId('throw-reed'))
+    fireEvent.click(await screen.findByTestId('go-on'))
+    await screen.findByTestId('approach-stage')
     await act(() => router.navigate('/settings'))
     await screen.findByTestId('screen-settings')
-    await waitFor(() => expect(posts('throw')).toHaveLength(1))
     await act(() => router.navigate('/encounter'))
-    await screen.findByTestId('throw-result')
-    await rested()
-    await act(() => router.navigate('/settings'))
-    await act(() => router.navigate('/encounter'))
-    await screen.findByTestId('encounter-card')
-    expect(screen.queryByTestId('throw-result')).toBeNull()
+    expect(await screen.findByTestId('bait-out')).toBeTruthy()
+    expect(posts('offer')).toHaveLength(0)
   })
 })
 
-it('opens the odds and the visitors from the keyboard', async () => {
-  open([makeGuest(3)])
-  renderApp('/encounter')
-  await screen.findByTestId('throw-reed')
-  fireEvent.keyDown(document.body, { key: 'o' })
-  expect(await screen.findByTestId('odds-sheet')).toBeTruthy()
-  fireEvent.keyDown(document.body, { key: 'Escape' })
-  await waitFor(() => expect(screen.queryByTestId('odds-sheet')).toBeNull())
+describe('the book of the glade', () => {
+  it('opens from the keyboard and closes again', async () => {
+    open(makeGuest(3))
+    renderApp('/encounter')
+    await screen.findByTestId('bait-reed')
+    key('o')
+    expect(await screen.findByTestId('odds-sheet')).toBeTruthy()
+    key('Escape')
+    await waitFor(() => expect(screen.queryByTestId('odds-sheet')).toBeNull())
+  })
+
+  it('says who comes, with what is still closed', async () => {
+    open(null)
+    renderApp('/encounter')
+    fireEvent.click(await screen.findByTestId('open-odds'))
+    const row = (await screen.findByText('Legendary')).closest('tr')!
+    expect(row.textContent).toContain('from 14 kinds')
+    expect(row.getAttribute('data-closed')).toBe('true')
+    const sheet = screen.getByTestId('odds-sheet').textContent
+    for (const words of ['From search 15', 'search 30 is certain', 'Right now it is 6%', '20% of all searches follow a trail', '2 times as often today', '3 Shell Charms: tiers 3 to 5']) expect(sheet).toContain(words)
+  })
+
+  it('says who stays, from least to best and with every rule', async () => {
+    open(null)
+    renderApp('/encounter')
+    fireEvent.click(await screen.findByTestId('open-odds'))
+    fireEvent.click(await screen.findByTestId('glade-book-tab-stay'))
+    const sheet = screen.getByTestId('odds-sheet')
+    await waitFor(() => expect(sheet.textContent).toContain('12% x1.6 x2.5 x1.25 = 60%'))
+    const cells = within(sheet).getAllByRole('row').at(-1)!.textContent
+    for (const words of ['15% to 37.5%', '33.6% to 48%', '100%']) expect(cells).toContain(words)
+    for (const words of ['Each refusal adds 25%', 'adds 1%, up to 30%', 'adds 10%', 'no chance is below 60%', 'above 95%']) expect(sheet.textContent).toContain(words)
+  })
+
+  it('remembers who got away', async () => {
+    visitors = { visitors: [{ id: 'v1', species: makeGuest(6).species, fate: 'escaped', refusals: 3, cameAt: '2026-01-01T00:00:00Z' }], tally: [], total: 1, page: 1, pageCount: 1 }
+    open(null)
+    renderApp('/encounter')
+    fireEvent.click(await screen.findByTestId('open-visitors'))
+    expect((await screen.findByTestId('visitors')).textContent).toContain('Got away, left a trail')
+  })
 })
 
 describe('before the guide has opened the Almanac and the Journal', () => {
   const newcomer = learner(['cove', 'care', 'harbour', 'adventure', 'encounter', 'collection'])
 
   it('asks for neither', async () => {
-    const { calls } = open([], { balances: { ...player.balances, draw: 0 } }, newcomer)
+    const { calls } = open(null, { balances: { ...player.balances, draw: 0, reed: 0, shell: 0, pearl: 0 } }, newcomer)
     renderApp('/encounter')
-    expect((await screen.findByRole('link', { name: 'Fights pay in them' })).getAttribute('href')).toBe('/adventure')
-    fireEvent.keyDown(document.body, { key: 'o' })
+    expect((await screen.findByRole('link', { name: 'Fights pay in searches' })).getAttribute('href')).toBe('/adventure')
+    key('o')
     expect(await screen.findByTestId('odds-sheet')).toBeTruthy()
     expect(screen.queryByRole('columnheader', { name: 'Who' })).toBeNull()
-    expect(calls.filter(({ key }) => /almanac|journal/.test(key))).toEqual([])
+    expect(calls.filter(({ key: path }) => /almanac|journal/.test(path))).toEqual([])
   })
 
   it('does not send a new friend there', async () => {
-    open([makeGuest(3)], {}, newcomer)
-    answer = makeAnswer(true, makeGlade([]), { creature })
+    const guest = baited(makeGuest(3))
+    markOffer({ guest, charm: 'reed', touches: [] })
+    open(guest, {}, newcomer)
+    answer = makeAnswer(true, makeGlade(null), { creature })
     renderApp('/encounter')
-    fireEvent.click(await screen.findByTestId('throw-shell'))
-    const links = within(await screen.findByTestId('throw-result')).getAllByRole('link')
+    const links = within(await screen.findByTestId('throw-result', undefined, LONG)).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/collection/c1'])
   })
 })

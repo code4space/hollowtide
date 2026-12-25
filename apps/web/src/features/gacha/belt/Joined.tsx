@@ -1,10 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import type { EncounterView, ThrowResult } from '@hollowtide/contracts'
-import { portraitOf, resourceIcon } from '../../../lib/art'
+import type { EncounterView } from '@hollowtide/contracts'
+import { portraitOf, resourceIcon, roleIcon } from '../../../lib/art'
+import { formatChance } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
+import { TypeBadge } from '../../../ui/TypeBadge'
 import { useFeature } from '../../bond'
+import { Crest } from '../Crest'
+import type { Heard } from '../show/Director'
+import { firstImpression, RARITY } from '../words'
 
 function Stars({ star, most }: { star: number; most: number }) {
   return (
@@ -15,8 +20,9 @@ function Stars({ star, most }: { star: number; most: number }) {
 }
 
 // What came of it, in the words of the server
-function Outcome({ name, result: { duplicate, creature } }: { name: string; result: ThrowResult }) {
-  if (!duplicate) return <p>{creature ? 'The first of its kind in your crew.' : 'It found your crew while you were away.'}</p>
+function Outcome({ guest: { species: { name }, nature }, result: { duplicate, creature } }: { guest: EncounterView; result: Heard }) {
+  if (!creature) return <p>It found your crew while the answer was on its way.</p>
+  if (!duplicate) return <p>The first of its kind in your crew. {firstImpression(nature)}</p>
   const { starGained, shards, dust } = duplicate
   if (!starGained) {
     return (
@@ -26,17 +32,14 @@ function Outcome({ name, result: { duplicate, creature } }: { name: string; resu
       </p>
     )
   }
-  return (
-    <p data-testid="duplicate-result">
-      They got on at once. Your {name} gained a star, and you gained {dust} dust.
-    </p>
-  )
+  return <p data-testid="duplicate-result">They got on at once. Your {name} gained a star, and you gained {dust} dust.</p>
 }
 
-interface Props { guest: EncounterView; result: ThrowResult; others: number; onNext: () => void }
+interface Props { guest: EncounterView; result: Heard; more: boolean; onNext: () => void }
 
-export function Joined({ guest: { species: { name, sprite, tier }, meeting }, result, others, onNext }: Props) {
-  const { creature, duplicate } = result
+export function Joined({ guest, result, more, onNext }: Props) {
+  const { species: { name, sprite, tier, role, elements }, meeting } = guest
+  const { creature, duplicate, chance } = result
   const collecting = useFeature('almanac')
   const paper = useRef<HTMLDivElement>(null)
   // Newer browsers answer with a promise
@@ -46,14 +49,20 @@ export function Joined({ guest: { species: { name, sprite, tier }, meeting }, re
       <img src={portraitOf(sprite)} alt="" width={96} height={96} draggable={false} />
       <div className="joined-words">
         <h2>{name} is coming with you</h2>
-        {duplicate?.starGained && creature && <Stars star={creature.star} most={creature.maxStar} />}
-        <Outcome name={name} result={result} />
+        <p className="joined-traits">
+          <span className="who-tier" data-tier={tier}><Crest tier={tier} />{RARITY[tier]}</span>
+          {elements.map((element) => <TypeBadge key={element} element={element} />)}
+          <span><Icon src={roleIcon(role)} /> {role}</span>
+          {duplicate?.starGained && creature && <Stars star={creature.star} most={creature.maxStar} />}
+        </p>
+        <Outcome guest={guest} result={result} />
         <p className="joined-links">
           {creature && <Link to={`/collection/${creature.id}`}>See {name}</Link>}
           {meeting === 'new' && collecting && <Link to="/almanac">New in your Almanac</Link>}
+          {chance !== null && chance < 100 && <span>It said yes at {formatChance(chance)}</span>}
         </p>
       </div>
-      {others > 0 && <Button weight="primary" onClick={onNext} data-focus-first data-testid="next-guest">{others === 1 ? 'One more waits' : `${others} more wait`}</Button>}
+      {more && <Button weight="primary" onClick={onNext} data-focus-first data-testid="next-guest">Next guest</Button>}
     </div>
   )
 }

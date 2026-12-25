@@ -1,120 +1,146 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { Balances, Charm, EncounterView, ThrowResult, Tier } from '@hollowtide/contracts'
+import type { Balances, Charm, EncounterView, GachaState, OddsResponse } from '@hollowtide/contracts'
 import { errorMessage } from '../../../api/errors'
-import { useShortcuts } from '../../../input'
-import { resourceIcon } from '../../../lib/art'
-import { CHARMS, RESOURCE_NAMES } from '../../../lib/game'
-import { Icon } from '../../../ui/Icon'
+import { useBack, useShortcuts } from '../../../input'
+import { CHARMS, formatChance, RESOURCE_NAMES } from '../../../lib/game'
+import { Button } from '../../../ui/Button'
 import { useFeature } from '../../bond'
+import { adviceFor, chanceAt, STEADY } from '../chance'
 import { keepFocus } from '../keepFocus'
+import type { Heard } from '../show/Director'
 import type { Trouble } from '../show/Visit'
-import { countOf } from '../words'
-import { CharmPockets } from './CharmPockets'
+import { isLastTry, triesLeft } from '../words'
+import { Baits } from './Baits'
+import { BaitOut } from './BaitOut'
+import { Escaped } from './Escaped'
 import { Joined } from './Joined'
 import { LetGo } from './LetGo'
-import { Rail } from './Rail'
+import { Recipe } from './Recipe'
+import { SearchPanel } from './SearchPanel'
 import { SearchPlate } from './SearchPlate'
 
 interface Props {
-  // Lowest tier first
-  guests: readonly EncounterView[]
-  front: EncounterView | null
-  balances: Balances
-  partySize: number
-  rareTier: Tier
+  state: GachaState
+  // Nobody while an answer is being read
+  guest: EncounterView | null
+  answer: { guest: EncounterView; result: Heard } | null
+  odds: OddsResponse | undefined
+  lead: string | null
   trouble: Trouble
   // Nothing moves, so the keys work
   rests: boolean
-  // Phones show those who wait in the belt
-  rail: boolean
-  joined: { guest: EncounterView; result: ThrowResult } | null
-  thrown: Charm | null
+  laid: Charm | null
   // Turned down a moment ago
   last: Charm | null
-  onOffer: (charm: Charm) => void
-  onChoose: (id: string) => void
+  onSearch: (lure: Charm | null) => void
+  onBait: (guest: EncounterView, charm: Charm) => void
+  onEntrust: (guest: EncounterView, charm: Charm) => void
+  onRetry: () => void
   onNext: () => void
-  onSearch: (party: boolean) => void
+  onRecipe: () => void
 }
 
-const Purse = ({ balances }: { balances: Balances }) => (
-  <ul className="belt-purse" aria-label="What you carry">
-    <li data-testid="draw-count"><Icon src={resourceIcon('draw')} />{balances.draw}<span className="sr-only"> draws</span></li>
-    {CHARMS.map((charm) => <li key={charm}><Icon src={resourceIcon(charm)} />{balances[charm]}<span className="sr-only"> {RESOURCE_NAMES[charm]}</span></li>)}
-  </ul>
-)
+const isBroke = (balances: Balances) => CHARMS.every((charm) => balances[charm] < 1)
 
-function Note({ trouble, balances, front }: Pick<Props, 'trouble' | 'balances' | 'front'>) {
+function Note({ trouble, state: { balances, lures, waiting }, guest }: Pick<Props, 'trouble' | 'state' | 'guest'>) {
   const journal = useFeature('journal')
   if (trouble.checking) return <p className="belt-note" role="status">The glade did not answer. Looking again before anything is spent twice.</p>
   if (trouble.error) return <p className="belt-note" data-bad role="alert">{errorMessage(trouble.error)}</p>
-  if (front && CHARMS.every((charm) => balances[charm] < 1)) return <p className="belt-note">No charms left. {front.species.name} will wait. {journal ? <Link to="/journal">Goals pay in charms</Link> : <Link to="/adventure">Fights pay in charms</Link>}</p>
-  if (balances.draw < 1) return <p className="belt-note">No draws left. {journal ? <Link to="/journal">Fights and errands pay in them</Link> : <Link to="/adventure">Fights pay in them</Link>}</p>
+  if (guest && isBroke(balances) && !guest.approach) return <p className="belt-note">No charms left. {guest.species.name} will wait. {journal ? <Link to="/journal">Goals pay in charms</Link> : <Link to="/adventure">Fights pay in charms</Link>}</p>
+  if (!guest && !waiting && balances.draw < 1 && lures.every(({ charm, cost }) => balances[charm] < cost)) return <p className="belt-note">Nothing left to call with. {journal ? <Link to="/journal">Fights and errands pay in searches</Link> : <Link to="/adventure">Fights pay in searches</Link>}</p>
   return null
 }
 
+interface Asked { lure: Charm | null; about: string }
+
 export function Belt(props: Props) {
-  const { guests, front, balances, partySize, rareTier, trouble, rests, rail, joined, thrown, last, onOffer, onChoose, onNext, onSearch } = props
-  const [asked, setAsked] = useState<{ party: boolean; about: string } | null>(null)
-  const about = [joined?.guest.id, ...guests.map(({ id, failedThrows }) => `${id} ${failedThrows}`)].join()
-  // The question is over as soon as anything changes
-  const asks = asked?.about === about && !thrown ? asked : null
-  const rare = guests.filter(({ species }) => species.tier >= rareTier)
-  const stay = useCallback(() => setAsked(null), [])
+  const { state, guest, answer, odds, lead, trouble, rests, laid, last, onSearch, onBait, onEntrust, onRetry, onNext, onRecipe } = props
+  const { balances, lures, waiting, pity: { rareTier } } = state
+  const about = `${answer?.guest.id} ${guest?.id} ${guest?.refusals}`
+  // A question is over as soon as anything changes
+  const [asked, setAsked] = useState<Asked | null>(null)
+  const [scatters, setScatters] = useState('')
+  const asks = guest && asked?.about === about ? asked : null
+  const calling = !guest || scatters === about
+  const open = guest?.approach ? guest : null
+  const steady = guest && !open && guest.meeting === 'crew' && lead ? adviceFor(guest, balances) : null
+  const stay = useCallback(() => { setAsked(null); setScatters('') }, [])
   const box = useRef<HTMLDivElement>(null)
-  const asking = asks !== null
-  useEffect(() => keepFocus(box.current), [asking])
+  const inside = asks ? 'ask' : answer ? 'answer' : open ? 'open' : calling ? 'search' : 'guest'
+  useEffect(() => keepFocus(box.current), [inside])
 
-  const go = (party: boolean) => {
-    setAsked(null)
-    onSearch(party)
+  const precious = guest !== null && (guest.species.tier >= rareTier || guest.trail || guest.meeting === 'new')
+  const go = (lure: Charm | null) => {
+    stay()
+    onSearch(lure)
   }
-  const search = (party: boolean) => {
-    if (balances.draw < (party ? partySize : 1)) return
-    if (rare.length) setAsked({ party, about })
-    else go(party)
+  const search = (lure: Charm | null) => {
+    const price = lure ? lures.find(({ charm }) => charm === lure) : undefined
+    const affordable = waiting > 0 || (price ? balances[price.charm] >= price.cost : balances.draw > 0)
+    if (!affordable || open) return
+    if (precious) setAsked({ lure, about })
+    else go(lure)
   }
-  useShortcuts(Object.fromEntries([
-    ['r', { label: 'Search', run: () => search(false) }],
-    ['f', { label: `Search for ${countOf(partySize)}`, run: () => search(true) }],
-    ...CHARMS.map((charm, i) => [String(i + 1), { label: `Offer a ${RESOURCE_NAMES[charm]}`, run: () => { if (!joined) onOffer(charm) } }]),
-  ]), { active: rests && !asking })
+  const bait = (charm: Charm) => { if (guest && balances[charm] > 0) onBait(guest, charm) }
+  const entrust = () => {
+    const charm = open ? open.approach!.charm : steady
+    if (guest && charm && guest.meeting === 'crew') onEntrust(guest, charm)
+  }
 
-  const plates = (small: boolean) => [false, true].map((party) => (
-    <SearchPlate key={String(party)} party={party} price={party ? partySize : 1} draws={balances.draw} small={small} onPress={() => search(party)} />
-  ))
+  const canScatter = !waiting && lures.some(({ charm, cost }) => balances[charm] >= cost)
+  const keys: [string, string, () => void][] = [
+    ...(!open ? [['r', waiting ? 'Next guest' : 'Search', () => search(null)] satisfies [string, string, () => void]] : []),
+    ...(guest && !open && canScatter ? [['b', 'Scatter bait instead', () => setScatters(calling ? '' : about)] satisfies [string, string, () => void]] : []),
+    ...((guest && !open && !calling) ? CHARMS.map((charm, i): [string, string, () => void] => [String(i + 1), `Offer a ${RESOURCE_NAMES[charm]}`, () => bait(charm)]) : []),
+    ...(calling && !open && !waiting ? lures.map(({ charm }, i): [string, string, () => void] => [String(i + 1), `Scatter ${RESOURCE_NAMES[charm]}s`, () => search(charm)]) : []),
+    ...(guest?.meeting === 'crew' && (steady || open) ? [['f', `Let ${lead} do it`, entrust] satisfies [string, string, () => void]] : []),
+    ...(guest && !open && !calling ? [['i', 'What the chance is made of', onRecipe] satisfies [string, string, () => void]] : []),
+  ]
+  useShortcuts(Object.fromEntries(keys.map(([key, label, run]) => [key, { label, run }])), { active: rests && !asks })
+  useBack(guest && scatters === about && !asks ? stay : null)
 
-  const inside = (): ReactNode => {
-    if (asks) return <LetGo rare={rare} onStay={stay} onGo={() => go(asks.party)} />
-    if (!joined && !front) {
-      return (
-        <>
-          <p className="belt-word" data-testid="empty-state">Only rustling grass. Somebody may be listening.</p>
-          <div className="search-plates">{plates(false)}</div>
-          <Purse balances={balances} />
-        </>
-      )
+  const side = (
+    <div className="belt-side">
+      <p className="belt-side-word">{guest ? 'Let it go, and' : 'Once more'}</p>
+      <div className="search-plates">
+        <SearchPlate small draws={balances.draw} waiting={waiting} onPress={() => search(null)} />
+        {canScatter && guest && <Button size="small" tone="dark" hint="b" className="scatter" onClick={() => setScatters(about)} data-testid="scatter">Scatter bait</Button>}
+      </div>
+      <p className="belt-left" data-testid="draw-count">{balances.draw} <span>{balances.draw === 1 ? 'search' : 'searches'} </span>left</p>
+    </div>
+  )
+
+  const content = (): ReactNode => {
+    if (asks) return <LetGo guest={guest!} onStay={stay} onGo={() => go(asks.lure)} />
+    if (answer) {
+      const Result = answer.result.caught ? Joined : Escaped
+      return <><Result key={answer.guest.id} guest={answer.guest} result={answer.result} more={waiting > 0 || state.encounter !== null} onNext={onNext} />{!state.encounter && side}</>
     }
+    if (open) return <BaitOut guest={open} unheard={trouble.unheard} lead={lead} onGoOn={() => onBait(open, open.approach!.charm)} onAsk={onRetry} onEntrust={entrust} />
+    if (calling) return <><SearchPanel state={state} onSearch={search} />{guest && <Button size="small" tone="dark" onClick={stay} className="stay-with" data-testid="stay">Stay with {guest.species.name}</Button>}</>
     return (
       <>
-        {joined
-          ? <Joined key={joined.guest.id} guest={joined.guest} result={joined.result} others={guests.length} onNext={onNext} />
-          : front && <CharmPockets guest={front} balances={balances} thrown={thrown} last={last} onOffer={onOffer} />}
-        <div className="belt-side">
-          <p className="belt-side-word">{guests.length ? (guests.length > 1 ? 'Let them go, search again' : 'Let it go, search again') : 'Search again'}</p>
-          <div className="search-plates" data-small>{plates(true)}</div>
-          <p className="belt-left" data-testid="draw-count">{balances.draw} {balances.draw === 1 ? 'draw' : 'draws'} left</p>
+        <div className="belt-main">
+          <div className="belt-facts">
+            {steady && <Button tone="green" hint="f" className="entrust" onClick={entrust} data-testid="entrust">Let {lead} do it<span className="entrust-chance">{RESOURCE_NAMES[steady].replace(' Charm', '')}, {formatChance(chanceAt(guest, steady, STEADY, odds))}</span></Button>}
+            <Recipe guest={guest} onOpen={onRecipe} />
+            <p className="tries" data-last={isLastTry(guest) || undefined} data-testid="tries">
+              {Array.from({ length: guest.attempts }, (_, i) => <i key={i} data-used={i < guest.refusals || undefined} aria-hidden />)}
+              <span>{triesLeft(guest)}</span>
+            </p>
+          </div>
+          <Baits guest={guest} balances={balances} advice={adviceFor(guest, balances)} laid={laid} last={last} rules={odds?.charms} onChoose={bait} />
         </div>
+        {side}
       </>
     )
   }
 
   return (
-    <div className="belt" ref={box} data-kind={asks ? 'ask' : joined ? 'joined' : front ? 'guest' : 'empty'}>
-      <Note trouble={trouble} balances={balances} front={joined ? null : front} />
-      {rail && front && guests.length > 1 && !joined && !asks && <Rail guests={guests} front={front.id} size={partySize} onChoose={onChoose} />}
-      <div className="belt-row">{inside()}</div>
+    <div className="belt" ref={box} data-kind={inside}>
+      <Note trouble={trouble} state={state} guest={answer ? null : guest} />
+      <div className="belt-row">{content()}</div>
     </div>
   )
 }

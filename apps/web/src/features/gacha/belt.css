@@ -1,7 +1,7 @@
 /* A leather strap across the foot of the screen */
 .belt {
   width: 100%;
-  max-width: 860px;
+  max-width: 900px;
   padding: calc(8 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u));
   display: flex;
   flex-direction: column;
@@ -10,111 +10,192 @@
   border-image: url('/scenes/glade/belt.png') 12 14 13 fill / calc(12 * var(--u)) calc(14 * var(--u)) calc(13 * var(--u)) repeat;
   color: var(--c-night-text);
 }
-.belt[data-kind='empty'] { max-width: 640px; }
-.belt-row { display: flex; align-items: center; gap: var(--space-2) var(--space-4); }
-.belt[data-kind='empty'] .belt-row { flex-direction: column; gap: var(--space-2); }
-.belt-word { font-family: var(--font-pixel); font-size: var(--pixel-md); line-height: 1; text-align: center; }
+.belt[data-kind='open'] { max-width: 700px; }
+.belt-row { display: flex; align-items: center; justify-content: center; gap: var(--space-2) var(--space-4); }
 .belt-note { margin: 0; font-size: var(--text-sm); font-weight: 700; text-align: center; color: var(--c-night-muted); }
 .belt-note a { color: var(--c-brass); }
 .belt-note[data-bad] { color: #ffb8a4; }
 
-/* Four pockets with what is left in them */
-.charm-belt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(2 * var(--u)); flex: 1; }
-.charm-belt li { display: flex; min-width: 0; }
-.charm-pocket {
+/* What speaks for the player, and how long it stays */
+.belt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.belt-facts { display: flex; align-items: center; gap: var(--space-2) var(--space-3); min-height: 32px; }
+.recipe {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  min-width: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--c-night-muted);
+  font: 700 var(--text-xs) / 1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+/* Room for a finger */
+.recipe::after { content: ''; position: absolute; inset: -8px 0; }
+.recipe strong { color: var(--c-night-text); font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-sm); line-height: 1; }
+.recipe [data-part='trust'] strong { color: #8fe0b8; }
+.recipe [data-part='newcomer'] { color: var(--c-brass); }
+.recipe-more { align-self: center; width: 20px; height: 20px; display: grid; place-items: center; background: var(--c-night-soft); color: var(--c-night-text); font-family: var(--font-pixel); font-size: var(--pixel-xs); line-height: 1; }
+.recipe:is(:hover, :focus-visible) .recipe-more { background: var(--c-brass); color: var(--c-ink); }
+.tries { flex: none; margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
+.tries i { width: calc(4 * var(--u)); height: calc(4 * var(--u)); background: var(--c-brass); box-shadow: inset 0 calc(-1 * var(--u)) 0 #a86a1c, 0 0 0 var(--u) #120d26; margin-right: var(--u); }
+.tries i[data-used] { background: #3a2c44; box-shadow: 0 0 0 var(--u) #120d26; }
+.tries[data-last] { color: #ffb8a4; }
+.entrust { flex: 0 1 auto; min-width: 0; gap: var(--space-2); min-height: 44px; padding-block: 0 var(--u); white-space: nowrap; }
+.entrust-chance { font-size: var(--pixel-xs); opacity: 0.85; }
+
+/* Four pockets, each with its whole range */
+.baits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(2 * var(--u)); }
+.baits li { display: flex; min-width: 0; }
+.bait {
   position: relative;
   flex: 1;
   min-width: 0;
-  padding: calc(3 * var(--u)) 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template: 'pic name' 'pic least' 'pic best' 'range range' / 56px minmax(0, 1fr);
   align-items: center;
+  justify-items: start;
+  gap: 0 6px;
+  padding: calc(2 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
   border: 0;
   background: none;
   color: inherit;
+  text-align: left;
   cursor: pointer;
   image-rendering: pixelated;
   border-image: url('/scenes/glade/pocket.png') 5 fill / calc(5 * var(--u)) stretch;
 }
-.charm-pocket img { width: 64px; height: 64px; margin: -6px 0 -8px; transition: transform var(--motion-fast) steps(3); }
-.charm-pocket img[data-gone] { opacity: 0.25; }
-.charm-pocket strong { font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-lg); line-height: 1; }
-.charm-name { font-size: var(--text-xs); font-weight: 700; line-height: 1.3; color: var(--c-night-muted); }
-.charm-count {
+.bait img { grid-area: pic; width: 64px; height: 64px; margin: -4px 0 -4px -6px; transition: transform var(--motion-fast) steps(3); }
+.bait img[data-gone] { opacity: 0.25; }
+.bait-name { grid-area: name; font-family: var(--font-pixel); font-size: var(--pixel-sm); line-height: 1; }
+.bait-least { grid-area: least; font-size: var(--text-xs); font-weight: 700; line-height: 1.2; color: var(--c-night-muted); white-space: nowrap; }
+.bait strong { grid-area: best; font-family: var(--font-pixel); font-weight: 400; font-size: calc(var(--pixel-lg) * 0.9); line-height: 0.95; white-space: nowrap; }
+.bait-range { grid-area: range; position: relative; justify-self: stretch; height: calc(3 * var(--u)); margin-top: 3px; background: #1c1430; overflow: hidden; }
+.bait-range::before { content: ''; position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--best)); background: linear-gradient(#ffd98a var(--u), #f0ae3c 0); }
+.bait-range::after { content: ''; position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--least)); background: #a86a1c; }
+.bait-count { position: absolute; left: calc(3 * var(--u)); bottom: calc(7 * var(--u) + 1px); padding: 0 3px 1px; background: #1c1430; font-family: var(--font-pixel); font-size: var(--pixel-xs); line-height: 1.05; }
+.bait-advice {
   position: absolute;
-  top: calc(2 * var(--u));
+  top: calc(-3 * var(--u));
   right: calc(3 * var(--u));
-  font-family: var(--font-pixel);
-  font-size: var(--pixel-xs);
-  line-height: 1.1;
-  padding: 0 2px 1px 3px;
-  background: #1c1430;
+  padding: 0 6px 1px;
+  background: var(--c-tide-light);
+  color: #0d2b2a;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  line-height: 1.3;
 }
-.charm-pocket:is(:hover, :focus-visible):enabled { border-image-source: url('/scenes/glade/pocket-lit.png'); }
-.charm-pocket:is(:hover, :focus-visible):enabled img { transform: translateY(calc(-3 * var(--u))); }
-.charm-pocket:active:enabled img { transform: translateY(0); }
-.charm-pocket:disabled { cursor: default; }
-.charm-pocket:disabled img { opacity: 0.45; }
-.charm-pocket > .key-hint { position: absolute; top: -8px; left: -4px; }
+.bait:is(:hover, :focus-visible):enabled { border-image-source: url('/scenes/glade/pocket-lit.png'); }
+.bait:is(:hover, :focus-visible):enabled img { transform: translateY(calc(-2 * var(--u))); }
+.bait:active:enabled img { transform: translateY(0); }
+.bait:disabled { cursor: default; }
+.bait:disabled > :not(.bait-count) { opacity: 0.45; }
+.bait > .key-hint { position: absolute; top: -8px; left: -4px; opacity: 1; }
 
 /* A window into the reeds */
-.search-plates { display: flex; justify-content: center; gap: var(--space-3); }
-.search-plate.search-plate { width: 270px; min-height: 74px; justify-content: flex-start; gap: var(--space-3); padding: var(--space-1) var(--space-3) calc(var(--space-1) + var(--u)); }
+.search-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.search-ways { width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: var(--space-4); }
+.search-plate.search-plate { flex: none; width: 210px; min-height: 84px; justify-content: flex-start; gap: var(--space-3); padding: var(--space-1) var(--space-3) calc(var(--space-1) + var(--u)); }
 .peep {
   --wide: calc(22 * var(--dots, var(--u)));
   --high: calc(16 * var(--dots, var(--u)));
   flex: none;
   width: var(--wide);
   height: var(--high);
-  background: url('/scenes/glade/window.png') 0 var(--row, 0) / calc(5 * var(--wide)) calc(2 * var(--high));
+  background: url('/scenes/glade/window.png') 0 0 / calc(5 * var(--wide)) calc(2 * var(--high));
   image-rendering: pixelated;
   animation: peep 5.4s infinite;
 }
-.peep[data-party] { --row: calc(-1 * var(--high)); animation-delay: -2.3s; }
 @keyframes peep {
-  0%, 30% { background-position: 0 var(--row, 0); }
-  30.01%, 48% { background-position: calc(-1 * var(--wide)) var(--row, 0); }
-  48.01%, 58% { background-position: 0 var(--row, 0); }
-  58.01%, 78% { background-position: calc(-2 * var(--wide)) var(--row, 0); }
-  78.01%, 94% { background-position: 0 var(--row, 0); }
-  94.01%, 97% { background-position: calc(-3 * var(--wide)) var(--row, 0); }
-  97.01%, 100% { background-position: 0 var(--row, 0); }
+  0%, 30% { background-position: 0 0; }
+  30.01%, 48% { background-position: calc(-1 * var(--wide)) 0; }
+  48.01%, 58% { background-position: 0 0; }
+  58.01%, 78% { background-position: calc(-2 * var(--wide)) 0; }
+  78.01%, 94% { background-position: 0 0; }
+  94.01%, 97% { background-position: calc(-3 * var(--wide)) 0; }
+  97.01%, 100% { background-position: 0 0; }
 }
-.search-plate:is(:hover, :focus-visible) .peep { animation: none; background-position: 0 var(--row, 0); }
-.search-plate:active .peep { animation: none; background-position: calc(-3 * var(--wide)) var(--row, 0); }
-.search-plate:disabled .peep { animation: none; background-position: calc(-4 * var(--wide)) var(--row, 0); }
+.search-plate:is(:hover, :focus-visible) .peep { animation: none; background-position: 0 0; }
+.search-plate:active .peep { animation: none; background-position: calc(-3 * var(--wide)) 0; }
+.search-plate:disabled .peep { animation: none; background-position: calc(-4 * var(--wide)) 0; }
 .plate-words { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
 .plate-words strong { font-weight: 400; font-size: var(--pixel-md); line-height: 1; white-space: nowrap; }
 .plate-price { display: inline-flex; align-items: center; gap: 2px; font-size: var(--pixel-sm); line-height: 1; white-space: nowrap; }
 .plate-price .icon { margin: -4px 0; }
-.plate-few { display: none; }
+
+.lures { flex: 1; min-width: 0; }
+.lures-word { margin-bottom: 2px; font-size: var(--text-xs); font-weight: 700; color: var(--c-night-muted); }
+.lure-plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(2 * var(--u)); }
+.lure-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 84px;
+  min-width: 0;
+  padding: calc(2 * var(--u)) calc(3 * var(--u));
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  image-rendering: pixelated;
+  border-image: url('/scenes/glade/pocket.png') 5 fill / calc(5 * var(--u)) stretch;
+}
+.lure-plate img { flex: none; width: 48px; height: 48px; margin: -4px; transition: transform var(--motion-fast) steps(3); }
+.lure-words { min-width: 0; display: flex; flex-direction: column; font-size: var(--text-xs); font-weight: 700; line-height: 1.2; }
+.lure-words strong { font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-sm); line-height: 1; }
+.lure-stock { color: #ffb8a4; }
+.lure-plate:is(:hover, :focus-visible):enabled { border-image-source: url('/scenes/glade/pocket-lit.png'); }
+.lure-plate:is(:hover, :focus-visible):enabled img { transform: rotate(-8deg) translateY(calc(-2 * var(--u))); }
+.lure-plate:active:enabled img { transform: none; }
+.lure-plate:disabled { cursor: default; }
+.lure-plate:disabled > :is(img, .lure-words) { opacity: 0.5; }
+.lure-plate > .key-hint { position: absolute; top: -8px; left: -4px; }
 .belt-purse { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-4); font-family: var(--font-pixel); font-size: var(--pixel-sm); }
 .belt-purse li { display: inline-flex; align-items: center; gap: 2px; }
+.belt-purse li span { margin-left: 4px; }
 
-.belt-side { flex: none; width: 224px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+/* Send it away and call the next */
+.belt-side { flex: none; width: 168px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .belt-side-word { font-size: var(--text-xs); font-weight: 700; color: var(--c-night-muted); }
 .belt-left { font-family: var(--font-pixel); font-size: var(--pixel-sm); line-height: 1; }
-.search-plates[data-small] { gap: 2px; }
-.search-plate[data-small] { width: 106px; min-height: 58px; justify-content: center; gap: 4px; padding-inline: 6px; }
+.search-plates { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.search-plate[data-small] { width: 100%; min-height: 52px; gap: var(--space-2); padding-inline: var(--space-2); }
 .search-plate[data-small] .peep { --dots: 2px; animation: none; }
+.search-plate[data-small] .plate-words strong { font-size: var(--pixel-sm); }
+.scatter { width: 100%; }
+.stay-with { flex: none; align-self: flex-end; }
+
+/* The bait is laid, and somebody has to go on */
+.bait-out { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-height: 84px; }
+.bait-out > img { image-rendering: pixelated; }
+.bait-out p { flex: 1; font-size: var(--text-sm); }
+.bait-out strong { display: block; font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-md); line-height: 1.1; }
+.bait-out .btn { flex: none; min-height: 52px; }
 
 .let-go { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-4); min-height: 92px; padding-inline: var(--space-3); }
 .let-go p { max-width: 42ch; }
 .let-go p strong { display: block; font-family: var(--font-pixel); font-size: var(--pixel-md); font-weight: 400; line-height: 1.1; }
 .let-go .btn { flex: none; min-width: 92px; }
-.stay-plate { width: 210px; min-height: 74px; font-size: var(--pixel-md); }
+.stay-plate { width: 100%; min-height: 74px; font-size: var(--pixel-md); }
 
-/* The paper of a new friend */
-.joined.joined { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); }
+/* The paper of a new friend, and of somebody who got away */
+.joined.joined { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); box-shadow: inset 0 calc(2 * var(--u)) 0 var(--rarity, transparent); }
 .joined > img { flex: none; width: 96px; height: 96px; margin: -12px 0; object-fit: contain; image-rendering: pixelated; }
 .joined-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); }
 .joined-words h2 { font-size: var(--pixel-md); line-height: 1.05; }
-.joined-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.joined-traits { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-2); font-weight: 700; }
+.joined-traits > span { display: inline-flex; align-items: center; gap: 4px; }
+.joined-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); color: var(--c-muted); }
 .joined-links a { min-height: 32px; display: inline-flex; align-items: center; }
 .joined-shards { display: flex; align-items: center; gap: var(--space-1); }
 .joined > .btn { flex: none; }
-.joined-stars { display: inline-flex; gap: 2px; }
-.joined-stars i { width: 24px; height: 24px; background: url('/icons/stat/star.png') 0 0 / 100%; image-rendering: pixelated; filter: grayscale(1) brightness(0.72); opacity: 0.5; }
+.joined-stars i { display: inline-block; width: 24px; height: 24px; background: url('/icons/stat/star.png') 0 0 / 100%; image-rendering: pixelated; filter: grayscale(1) brightness(0.72); opacity: 0.5; }
 .joined-stars i[data-on] { filter: none; opacity: 1; }
 .joined-stars i[data-new] { animation: star-lands 560ms var(--ease-out) 900ms backwards; }
 @keyframes star-lands {
@@ -122,88 +203,95 @@
   70% { transform: none; opacity: 1; }
   82% { transform: scale(1.5); }
 }
-
-/* Those who wait look out of the belt on a phone */
-.guest-rail { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 6px; }
-.guest-seat {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  image-rendering: pixelated;
-  border-image: url('/scenes/glade/seat-waiting.png') 6 6 8 fill / calc(6 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u)) repeat;
-}
-.guest-seat img { width: 48px; height: 48px; margin-top: -4px; opacity: 0.75; image-rendering: pixelated; }
-.guest-seat[aria-pressed='true'] { border-image-source: url('/scenes/glade/seat-chosen.png'); }
-.guest-seat[aria-pressed='true'] img { opacity: 1; }
-.guest-seat[data-gone] { border-image-source: url('/scenes/glade/seat-gone.png'); cursor: default; }
+.escaped > img { filter: brightness(0) opacity(0.42); }
+.escaped-trail { display: flex; align-items: center; gap: var(--space-2); }
+.escaped-comfort { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--c-muted); }
+.escaped-comfort > span { display: inline-flex; align-items: center; gap: 2px; }
+.escaped-comfort > span:first-child { color: var(--c-ink); font-weight: 800; }
+.paw { flex: none; width: 24px; height: 24px; background: url('/scenes/glade/paw.png') 0 0 / 100%; image-rendering: pixelated; }
 
 @media (min-width: 768px) {
-  .belt { padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u)); }
+  .belt { padding: calc(7 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); }
 }
 
-/* Upright phones stack the plates under the pockets */
+/* Upright phones stack everything */
 [data-size='tall'] .belt { max-width: 560px; }
 [data-size='tall'] .belt-row { flex-direction: column; align-items: stretch; gap: var(--space-2); }
-[data-size='tall'] .belt-side { width: 100%; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 0 var(--space-3); }
-[data-size='tall'] .belt-side > * { grid-column: 1; text-align: right; }
-[data-size='tall'] .belt-side-word { align-self: end; line-height: 1.25; }
-[data-size='tall'] .belt-left { align-self: start; margin-top: 2px; white-space: nowrap; }
-[data-size='tall'] .belt-side .search-plates { grid-area: 1 / 2 / 3; }
-[data-size='tall'] .search-plates:not([data-small]) { gap: var(--space-1); }
-[data-size='tall'] .search-plate:not([data-small]) { flex: 1; width: auto; max-width: 200px; gap: var(--space-2); padding-inline: var(--space-2); }
-:is([data-size='tall'], [data-size='low']) .plate-more { display: none; }
-:is([data-size='tall'], [data-size='low']) .plate-few { display: inline; }
-[data-size='tall'] .belt[data-kind='empty'] { padding-block: calc(11 * var(--u)) calc(12 * var(--u)); }
+[data-size='tall'] .recipe { gap: 0 var(--space-2); }
+[data-size='tall'] .entrust { flex: 1; padding-inline: var(--space-2); }
+/* The lead knows this kind, so the sum waits behind its sign */
+[data-size='tall'] .entrust + .recipe > :not(.recipe-more), [data-size='tall'] .entrust ~ .tries span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-size='tall'] .bait { grid-template: 'pic' 'name' 'least' 'best' 'range' / minmax(0, 1fr); justify-items: center; padding-inline: calc(2 * var(--u)); text-align: center; }
+[data-size='tall'] .bait img { width: 48px; height: 48px; margin: -2px 0 -4px; }
+[data-size='tall'] .bait-count { left: auto; bottom: auto; top: calc(3 * var(--u)); right: calc(2 * var(--u)); }
+[data-size='tall'] .bait-advice { top: calc(-6 * var(--u)); right: auto; left: 50%; translate: -50% 0; white-space: nowrap; }
+[data-size='tall'] .bait strong { font-size: var(--pixel-md); }
+[data-size='tall'] .belt-side { width: 100%; flex-direction: row; justify-content: space-between; gap: var(--space-2); }
+[data-size='tall'] .belt-side-word { display: none; }
+[data-size='tall'] .belt-left { order: -1; white-space: nowrap; }
+[data-size='tall'] .belt-left span { display: none; }
+[data-size='tall'] .search-plates { flex: 1; flex-direction: row; justify-content: flex-end; }
+[data-size='tall'] .search-plate[data-small] { width: auto; min-height: 44px; }
+[data-size='tall'] .search-plate[data-small] .peep { --dots: 1px; }
+[data-size='tall'] .search-plate[data-small] .plate-words { flex-direction: row; align-items: center; gap: 6px; }
+[data-size='tall'] .scatter { width: auto; min-height: 44px; white-space: nowrap; }
+[data-size='tall'] .search-ways { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+[data-size='tall'] .search-plate:not([data-small]) { width: 100%; min-height: 60px; justify-content: center; }
+[data-size='tall'] .lure-plate { flex-direction: column; gap: 0; min-height: 96px; padding-inline: calc(2 * var(--u)); text-align: center; }
+[data-size='tall'] .lure-plate img { margin: -6px 0 -4px; }
+[data-size='tall'] .lure-words { align-items: center; }
 [data-size='tall'] .let-go { min-height: 0; padding-block: var(--space-3); }
 [data-size='tall'] .joined { flex-wrap: wrap; gap: var(--space-2); }
 [data-size='tall'] .joined > img { display: none; }
 [data-size='tall'] .joined > .btn { flex: 1 1 100%; }
-[data-size='tall'] .stay-plate { width: 100%; max-width: 280px; min-height: 60px; }
-
-@media (max-width: 379px) {
-  [data-size='tall'] .belt-left { font-size: var(--pixel-xs); }
-  [data-size='tall'] .belt-side { gap: 0 var(--space-2); }
-}
-@media (max-width: 349px) {
-  [data-size='tall'] .search-plate[data-small] { width: 88px; gap: 2px; padding-inline: 2px; }
-  .guest-rail { gap: 2px; }
-  .guest-seat { width: 52px; height: 52px; }
-  [data-size='tall'] .search-plate:not([data-small]) .peep { --dots: 1px; }
-}
+[data-size='tall'] .stay-plate { min-height: 60px; }
+[data-size='tall'] .stay-with { align-self: center; }
+[data-size='tall'] .bait-out { flex-wrap: wrap; }
+[data-size='tall'] .bait-out .btn { flex: 1 1 40%; }
+@media (max-width: 379px) { [data-size='tall'] :is(.recipe, .tries) { font-size: 0.6875rem; } [data-size='tall'] .bait-least { font-size: 0.6875rem; } }
 
 /* On its side there is only one row */
-[data-size='low'] .belt { max-width: 760px; padding-block: calc(6 * var(--u)) calc(7 * var(--u)); gap: 2px; }
-[data-size='low'] .belt-word { display: none; }
-[data-size='low'] .belt[data-kind='empty'] .belt-row { flex-direction: row; justify-content: center; }
-[data-size='low'] .search-plate:not([data-small]) { width: 200px; min-height: 58px; }
-[data-size='low'] .belt-purse { max-width: 190px; font-size: var(--pixel-xs); }
-[data-size='low'] .charm-pocket { display: grid; grid-template-columns: auto auto; place-content: center; place-items: center; gap: 0 4px; padding-block: 2px; }
-[data-size='low'] .charm-pocket img { grid-area: 1 / 1 / 3; width: 48px; height: 48px; margin: 0; }
-[data-size='low'] .charm-pocket strong { grid-area: 2 / 2; font-size: var(--pixel-md); }
-[data-size='low'] .charm-count { grid-area: 1 / 2; position: static; padding: 0; background: none; }
-[data-size='low'] .charm-name { display: none; }
-[data-size='low'] :is(.belt-side-word, .joined > img, .joined-links) { display: none; }
-[data-size='low'] .search-plate[data-small] { min-height: 44px; }
+[data-size='low'] .belt { max-width: 820px; padding: calc(5 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); gap: 2px; }
+[data-size='low'] .belt-row { gap: var(--space-2); }
+[data-size='low'] .belt-main { flex-direction: row; align-items: center; gap: var(--space-2); }
+[data-size='low'] .belt-facts { flex: none; width: 104px; flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; }
+[data-size='low'] .recipe { justify-content: center; }
+[data-size='low'] .recipe > :not([data-part='base'], .recipe-more) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-size='low'] .tries { justify-content: center; }
+[data-size='low'] .tries i { display: none; }
+[data-size='low'] .entrust { flex-direction: column; gap: 0; padding-inline: 4px; font-size: var(--pixel-xs); line-height: 1; white-space: normal; }
+[data-size='low'] .baits { flex: 1; }
+[data-size='low'] .bait { grid-template: 'pic least' 'pic best' / 40px minmax(0, 1fr); padding: 6px 4px 4px 6px; }
+[data-size='low'] .bait img { width: 48px; height: 48px; margin: -4px 0 -4px -6px; }
+[data-size='low'] .bait strong { font-size: var(--pixel-md); }
+[data-size='low'] .bait-count { left: 4px; bottom: 4px; }
+[data-size='low'] :is(.bait-name, .bait-range, .belt-side-word, .belt-side .belt-left, .joined > img, .joined-links, .lures-word) { display: none; }
+[data-size='low'] .belt-side { width: 118px; }
+[data-size='low'] .search-plate[data-small] { min-height: 40px; }
+[data-size='low'] .search-plate[data-small] .peep { --dots: 1px; }
+[data-size='low'] .search-panel { flex-direction: row; gap: var(--space-3); }
+[data-size='low'] .search-ways { flex: 1; align-items: stretch; gap: var(--space-2); }
+[data-size='low'] .search-plate:not([data-small]) { width: 150px; min-height: 62px; gap: var(--space-2); }
+[data-size='low'] .search-plate:not([data-small]) .peep { --dots: 2px; }
+[data-size='low'] .lure-plate { min-height: 62px; padding: 6px; }
+[data-size='low'] .lure-plate img { width: 32px; height: 32px; margin: 0; }
+[data-size='low'] .belt-purse { flex: none; width: 84px; flex-direction: column; flex-wrap: nowrap; font-size: var(--pixel-xs); line-height: 1; }
+[data-size='low'] .belt-purse li:not(:first-child) { display: none; }
 [data-size='low'] .let-go { min-height: 60px; font-size: var(--text-sm); }
 [data-size='low'] .stay-plate { min-height: 56px; }
+[data-size='low'] .bait-out { min-height: 60px; }
 @media (max-width: 720px) {
-  [data-size='low'] .charm-pocket img { width: 32px; height: 32px; }
-  [data-size='low'] .search-plate:not([data-small]) { width: 170px; }
-  [data-size='low'] .belt-side { width: 178px; }
-  [data-size='low'] .search-plate[data-small] { width: 88px; }
+  [data-size='low'] .belt-facts { width: 84px; }
+  [data-size='low'] .belt-side { width: 92px; }
+  [data-size='low'] .search-plate[data-small] .peep { display: none; }
+  [data-size='low'] .bait { grid-template-columns: 30px minmax(0, 1fr); }
+  [data-size='low'] .bait img { width: 32px; height: 32px; margin: 0 0 0 -4px; }
+  [data-size='low'] .search-plate:not([data-small]) { width: 124px; }
+  [data-size='low'] :is(.belt-purse, .lure-text) { display: none; }
 }
 
 /* Wall-sized screens get a larger drawn pixel */
 @media (min-width: 2200px) and (min-height: 1100px) {
   .belt { max-width: 1160px; }
-  .belt[data-kind='empty'] { max-width: 860px; }
-  .charm-pocket img { width: 96px; height: 96px; margin-block: -10px -12px; }
-  .belt-side { width: 290px; }
-  .search-plate:not([data-small]) { width: 340px; min-height: 96px; }
-  .search-plate[data-small] { width: 134px; min-height: 72px; }
+  .belt-side { width: 220px; }
 }
