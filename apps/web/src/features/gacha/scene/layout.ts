@@ -72,7 +72,7 @@ export const TALL: Layout = {
 }
 
 // CSS pixels the belt needs below the feet: phone upright, phone on its side, larger screens
-const BELT = { tall: 292, low: 104, wide: 190 }
+const BELT = { tall: 300, low: 150, wide: 246 }
 // An upright tablet draws the same belt in larger pixels
 const TABLET = { from: 768, belt: 324 }
 const LOW = 680
@@ -90,14 +90,17 @@ export function layoutFor(view: View): Layout {
   return { ...layout, floor: clamp(belt / view.scale / view.height, layout.floor, 0.46) }
 }
 
-// One in front, up to six behind, spread as far as the view allows
-export function seatsFor({ width }: View): Spot[] {
-  const outer = Math.min(158, width / 2 - 44)
-  const inner = outer * 0.56
-  return [[0, 8], [-inner, -2], [inner, -2], [-outer, 4], [outer, 4], [-inner * 0.5, -10], [inner * 0.5, -10]].map(([x, y]): Spot => [Math.round(x!), y!])
-}
+// Everybody outside stands on a lower step than the tree
+export const FEET = 8
+// Where the guest stands, from there
+export const SEAT: Spot = [0, 8]
 
-// Where the guest stands, in screen pixels
+// The ground before the tree, in screen pixels
 export function spotOf(view: View): Spot {
   return [Math.round(view.width / 2) * view.scale, Math.round(view.height * (1 - layoutFor(view).floor)) * view.scale]
+}
+// The ground below the guest
+export function feetOf(view: View): Spot {
+  const [x, y] = spotOf(view)
+  return [x + SEAT[0] * view.scale, y + (FEET + SEAT[1]) * view.scale]
 }

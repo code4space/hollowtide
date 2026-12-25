@@ -1,9 +1,12 @@
-import type { AlmanacEntry, OddsResponse, Tier } from '@hollowtide/contracts'
+import type { AlmanacEntry, GachaState, OddsResponse } from '@hollowtide/contracts'
 import { useGetOddsQuery } from '../../../api/endpoints'
 import { iconOf } from '../../../lib/art'
-import { formatChance } from '../../../lib/game'
+import { formatChance, RESOURCE_NAMES } from '../../../lib/game'
 import { QueryState } from '../../../ui/states'
+import { TypeBadge } from '../../../ui/TypeBadge'
 import { useAlmanacEntries } from '../useAlmanacEntries'
+import { RARITY } from '../words'
+import { TierMark } from './TierMark'
 
 type Row = OddsResponse['encounter'][number]
 
@@ -16,44 +19,45 @@ function Faces({ tier, speciesCount, entries }: Pick<Row, 'tier' | 'speciesCount
           <img src={iconOf(species!.sprite)} alt={state === 'befriended' ? species!.name : `${species!.name}, met`} title={species!.name} width={48} height={48} loading="lazy" />
         </li>
       ))}
-      {Array.from({ length: Math.max(0, speciesCount - seen.length) }, (_, i) => <li key={`new-${i}`} data-state="unknown" aria-hidden>?</li>)}
+      {speciesCount > seen.length && <li data-state="unknown" aria-hidden>{speciesCount - seen.length} not met</li>}
     </ul>
   )
 }
 
-// On the sure draw the lower tiers stay at home
-function sureChance(odds: readonly Row[], rareTier: Tier, { tier, chance }: Row) {
-  const total = odds.filter((row) => row.tier >= rareTier).reduce((sum, row) => sum + row.chance, 0)
-  return tier >= rareTier && total ? formatChance((chance / total) * 100) : '0%'
-}
-
-export function WhoComes() {
+export function WhoComes({ state: { standing, pity, favoured, lures } }: { state: GachaState }) {
   const odds = useGetOddsQuery()
   const entries = useAlmanacEntries()
   return (
     <QueryState query={odds}>
-      {({ encounter, pity: { rareTier, guaranteedAt } }) => (
+      {({ encounter, pity: { rareTier, guaranteedAt, growsFrom, growsBy }, trailChance, favouredFactor }) => (
         <>
-          <p>
-            Every guest costs one draw and comes with the same chances, alone or in a party. Within {guaranteedAt} draws a tier {rareTier} or higher is sure to come.
-            Draws and charms are only earned by playing.
-          </p>
+          <p>One search brings one guest. The share of a tier that is still closed to you goes to all the others. Searches and charms are only earned by playing.</p>
           <table className="table who-table">
             <thead>
-              <tr><th scope="col">Tier</th><th scope="col">Chance</th><th scope="col">On the sure draw</th><th scope="col">Each kind</th>{entries && <th scope="col">Who</th>}</tr>
+              <tr><th scope="col">Tier</th><th scope="col">Share</th><th scope="col">Each kind</th><th scope="col">Comes</th>{entries && <th scope="col">Who</th>}</tr>
             </thead>
             <tbody>
               {encounter.map((row) => (
-                <tr key={row.tier}>
-                  <th scope="row"><span className="who-tier" data-tier={row.tier}>{row.tier}</span></th>
+                <tr key={row.tier} data-closed={standing.kinds < row.kindsNeeded || undefined}>
+                  <th scope="row"><TierMark tier={row.tier} /> <span className="who-word">{RARITY[row.tier]}</span></th>
                   <td>{formatChance(row.chance)}</td>
-                  <td>{sureChance(encounter, rareTier, row)}</td>
                   <td>{row.speciesCount ? formatChance(row.chance / row.speciesCount) : ''}</td>
+                  <td className="who-from">{row.kindsNeeded ? `from ${row.kindsNeeded} kinds` : 'always'}</td>
                   {entries && <td><Faces tier={row.tier} speciesCount={row.speciesCount} entries={entries} /></td>}
                 </tr>
               ))}
             </tbody>
           </table>
+          <dl className="rules">
+            <dt>The rare one</dt>
+            <dd>From search {growsFrom} without tier {rareTier} or higher, each search adds {growsBy} points to its chance, and search {guaranteedAt} is certain. Right now it is <strong>{formatChance(pity.chance)}</strong>. This needs tier {rareTier} to be open to you.</dd>
+            <dt>Trails</dt>
+            <dd>While somebody who got away is still about, {formatChance(trailChance)} of all searches follow a trail and bring one of them back.</dd>
+            <dt>The tide of the day</dt>
+            <dd className="rules-tide">{favoured.elements.map((element) => <TypeBadge key={element} element={element} />)} <span>Within a tier, these come {favouredFactor} times as often today.</span></dd>
+            <dt>Scattered bait</dt>
+            <dd>{lures.map(({ charm, cost, text }) => `${cost} ${RESOURCE_NAMES[charm]}s: ${text.charAt(0).toLowerCase()}${text.slice(1)}`).join('. ')}.</dd>
+          </dl>
         </>
       )}
     </QueryState>

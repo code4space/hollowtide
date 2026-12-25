@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import type { GachaState, OfferResult, RingView } from '@hollowtide/contracts'
 import { enroll, newName, PASSWORD } from './accounts'
 
 export async function register(page: Page) {
@@ -32,10 +33,10 @@ export async function joinWithStarter(page: Page) {
 // The page listens again once nothing moves any more
 export const gladeRests = (page: Page) => expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeVisible({ timeout: 20_000 })
 
-export async function searchGlade(page: Page, { party = false, skip = true } = {}) {
+export async function searchGlade(page: Page, { skip = true } = {}) {
   await gladeRests(page)
   const drawn = page.waitForResponse((response) => response.url().includes('/gacha/draw'))
-  await page.getByTestId(party ? 'draw-party' : 'draw-next').click()
+  await page.getByTestId('draw-next').click()
   const leave = page.getByTestId('let-go')
   if (await leave.isVisible()) await leave.click()
   await drawn
@@ -54,22 +55,43 @@ export async function catchWithMoonCharm(page: Page) {
     await searchGlade(page)
     if (!starters.get(page)?.startsWith(await name.innerText())) break
   }
-  await page.getByTestId('throw-moon').click()
+  await page.getByTestId('bait-moon').click()
   await expect(page.getByTestId('throw-result')).toHaveAttribute('data-caught', 'true')
 }
 
-const CHARMS = ['pearl', 'shell', 'reed', 'moon']
-
-export async function throwUntilCaught(page: Page) {
-  // The belt leaves the page once it is caught
-  const canThrow = (charm: string) => page.getByTestId(`throw-${charm}`).isEnabled({ timeout: 1000 }).catch(() => false)
-  for (let throws = 0; throws < 20; throws++) {
-    await gladeRests(page)
-    const answered = page.waitForResponse((response) => response.url().includes('/gacha/throw'))
-    for (const charm of CHARMS) {
-      if (await canThrow(charm)) { await page.getByTestId(`throw-${charm}`).click(); break }
+// Touches every honest ring at its moment, on the clock of the page
+export async function playRings(page: Page, rings: readonly RingView[]) {
+  await expect(page.getByTestId('approach-stage')).toBeVisible()
+  await page.evaluate(async (moments) => {
+    // The first ring opens after a breath of three beats
+    const BREATH = 1260
+    const stage = document.querySelector<HTMLElement>('[data-testid="approach-stage"]')!
+    const [counting] = document.querySelector('.approach-count')?.getAnimations() ?? []
+    const beaten = 3 - Number(document.querySelector('.approach-count')?.textContent ?? 0)
+    const start = performance.now() - beaten * (BREATH / 3) - Number(counting?.currentTime ?? 0)
+    for (const meets of moments) {
+      await new Promise((touch) => setTimeout(touch, start + BREATH + meets - performance.now()))
+      stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
     }
-    const { caught } = await (await answered).json()
+  }, rings.filter(({ decoy }) => !decoy).map(({ meets }) => meets))
+}
+
+const BAITS = ['pearl', 'shell', 'reed', 'moon']
+
+// The best bait there is and a good hand
+export async function throwUntilCaught(page: Page) {
+  const canOffer = (charm: string) => page.getByTestId(`bait-${charm}`).isEnabled({ timeout: 1000 }).catch(() => false)
+  for (let offers = 0; offers < 20; offers++) {
+    await gladeRests(page)
+    // Whoever got away makes room for the next one
+    if (!(await page.getByTestId('encounter-card').isVisible())) await searchGlade(page)
+    const [laid, answered] = ['approach', 'offer'].map((path) => page.waitForResponse((response) => response.url().endsWith(`/gacha/${path}`)))
+    for (const charm of BAITS) {
+      if (await canOffer(charm)) { await page.getByTestId(`bait-${charm}`).click(); break }
+    }
+    const { rings } = ((await (await laid!).json()) as GachaState).encounter!.approach!
+    if (rings.length) await playRings(page, rings)
+    const { caught } = (await (await answered!).json()) as OfferResult
     await expect(page.getByTestId('throw-result').and(page.locator(`[data-caught="${caught}"]`))).toBeVisible()
     if (caught) return
   }

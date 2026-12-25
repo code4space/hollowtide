@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Tier } from '@hollowtide/contracts'
-import { makeAnswer, makeGlade, makeGuest } from '../../../test/guests'
+import { baited, makeAnswer, makeGlade, makeGuest } from '../../../test/guests'
+import { cheerFor, LAID, SCATTERED } from './deciding'
 import { Director, type Act } from './Director'
-import { cheerFor } from './throwing'
 
 let calm: boolean
 let log: string[]
@@ -18,7 +18,7 @@ const sounds = {
 }
 const pass = (seconds: number, step = 1 / 60) => { for (let t = 0; t < seconds - 1e-9; t += step) director.tick(step) }
 const now = () => director.getSnapshot()
-const reveal = (...tiers: Tier[]) => director.reveal(tiers.map((tier) => makeGuest(tier)))
+const reveal = (tier: Tier) => director.reveal(makeGuest(tier))
 
 beforeEach(() => {
   // The test turns the clock by hand
@@ -33,15 +33,24 @@ beforeEach(() => {
 
 describe('a search', () => {
   it('lets the reeds move for a moment, however fast the server is', () => {
-    director.call(false)
+    director.call(null)
     reveal(1)
     expect(now().act.kind).toBe('call')
     pass(0.5)
     expect(now().act.kind).toBe('reveal')
   })
 
+  it('gives scattered bait the time to be found', () => {
+    director.call('reed')
+    reveal(1)
+    pass(SCATTERED - 0.05)
+    expect(now().act.kind).toBe('call')
+    pass(0.1)
+    expect(now().act.kind).toBe('reveal')
+  })
+
   it('waits for a slow server and says so', () => {
-    director.call(false)
+    director.call(null)
     pass(2.8)
     expect(now()).toMatchObject({ late: false, ready: false, skippable: false })
     pass(0.4)
@@ -98,11 +107,11 @@ describe('skipping', () => {
     expect(log.at(-1)).toBe('music 1')
   })
 
-  it('hurries a charm on to its answer', () => {
-    director.offer(makeGuest(7), 'reed')
-    director.answer(makeGuest(7), 'reed', makeAnswer(false, makeGlade([])))
+  it('hurries a guest on to its answer', () => {
+    director.decide(makeGuest(7), 'reed')
+    director.answer(makeGuest(7), 'reed', makeAnswer(false, makeGlade(null)))
     pass(0.45)
-    expect(now().act.kind).toBe('offer')
+    expect(now().act.kind).toBe('decide')
     director.skip()
     expect(now().act.kind).toBe('answer')
   })
@@ -119,24 +128,50 @@ describe('skipping', () => {
   })
 })
 
-describe('an offered charm', () => {
-  it('beats the same for a yes and for a no', () => {
+describe('an approach', () => {
+  it('waits for the bait to land, however fast the server is', () => {
+    director.bait(makeGuest(3), 'reed')
+    director.approach(baited(makeGuest(3)), 'reed')
+    pass(LAID - 0.05)
+    expect(now().act.kind).toBe('bait')
+    pass(0.1)
+    expect(now()).toMatchObject({ act: { kind: 'approach' }, ready: false, skippable: false })
+  })
+
+  it('keeps the mood of the rings until the answer, and no longer', () => {
+    director.approach(baited(makeGuest(3)), 'reed')
+    director.heed(['perfect', 'startled'])
+    director.decide(makeGuest(3), 'reed')
+    expect(now().verdicts).toEqual(['perfect', 'startled'])
+    director.leave()
+    expect(now().verdicts).toEqual([])
+  })
+
+  it('ends in the same thoughts for a yes and for a no', () => {
     const answers = [true, false].map((caught) => {
       director.leave()
-      director.offer(makeGuest(6), 'reed')
+      director.decide(makeGuest(6), 'reed')
       const before = log.length
-      director.answer(makeGuest(6), 'reed', makeAnswer(caught, makeGlade([])))
-      let seconds = 0
-      while (now().act.kind === 'offer') { pass(1 / 60); seconds++ }
-      return { seconds, heard: log.slice(before).filter((name) => name === 'charmShake').length }
+      director.answer(makeGuest(6), 'reed', makeAnswer(caught, makeGlade(null)))
+      let frames = 0
+      while (now().act.kind === 'decide') { pass(1 / 60); frames++ }
+      return { frames, heard: log.slice(before).filter((name) => name === 'heart').length }
     })
     expect(answers[0]).toEqual(answers[1])
-    expect(answers[0]!.heard).toBe(3)
+    expect(answers[0]!.heard).toBeGreaterThan(1)
+  })
+
+  it('takes about a second when the lead does it', () => {
+    director.bait(makeGuest(3), 'reed')
+    director.decide(makeGuest(3), 'reed', true)
+    director.answer(makeGuest(3), 'reed', makeAnswer(true, makeGlade(null)))
+    pass(1.05)
+    expect(now().act.kind).toBe('answer')
   })
 
   it('holds the new friend until it has been glad', () => {
-    director.offer(makeGuest(8), 'moon')
-    director.answer(makeGuest(8), 'moon', makeAnswer(true, makeGlade([])))
+    director.decide(makeGuest(8), 'moon')
+    director.answer(makeGuest(8), 'moon', makeAnswer(true, makeGlade(null)))
     pass(0.7)
     expect(now()).toMatchObject({ act: { kind: 'answer' }, cheering: true })
     pass(cheerFor(8))
@@ -148,7 +183,7 @@ describe('an offered charm', () => {
 
 describe('leaving', () => {
   it('ends every long sound and gives the music back', () => {
-    director.call(false)
+    director.call(null)
     pass(1.5)
     director.leave()
     expect(stopped).toContain('reeds')
@@ -157,7 +192,7 @@ describe('leaving', () => {
   })
 
   it('forgets an answer that was still to come', () => {
-    director.call(false)
+    director.call(null)
     reveal(8)
     director.leave()
     pass(2)
@@ -176,11 +211,11 @@ it('goes on where it was after the tab has slept', () => {
 
 it('shows everything at once to those who want less motion', () => {
   calm = true
-  director.call(true)
-  reveal(3, 8)
+  director.call(null)
+  reveal(8)
   expect(now().act.kind).toBe('rest')
   expect(told).toHaveLength(1)
-  expect(now().arrived).toHaveLength(2)
+  expect(now().arrived?.species.tier).toBe(8)
   expect(log).toContain('theme ancient')
   expect(log).not.toContain('breath')
 })

@@ -22,6 +22,9 @@ const FULL: Record<Grade, Partial<Mood>> = {
 // While somebody stands there
 const LINGERS: Record<Grade, Partial<Mood>> = { 1: {}, 2: {}, 3: { dusk: 0.16 }, 4: { dusk: 0.34 }, 5: { night: 0.72, flood: 0.85 }, 6: { night: 0.9, flood: 1 } }
 
+// Only the guest and the rings count now
+const FOCUS = 0.7
+
 const scaled = (mood: Partial<Mood>, share: number): Mood => {
   const all = { ...DAY, ...mood }
   return { charms: all.charms * share, dusk: all.dusk * share, night: all.night * share, flood: all.flood * share, dark: 0 }
@@ -39,7 +42,9 @@ function revealMood(script: Script, t: number): Mood {
 
 export const moodOf = (act: Act, t: number, standing: Grade | null): Mood => {
   if (act.kind === 'reveal') return revealMood(act.script, t)
-  return act.kind === 'call' || !standing ? DAY : { ...DAY, ...LINGERS[standing] }
+  if (act.kind === 'call' || !standing) return DAY
+  const mood = { ...DAY, ...LINGERS[standing] }
+  return act.kind === 'approach' || act.kind === 'decide' ? { ...mood, dusk: Math.max(FOCUS, mood.dusk) } : mood
 }
 
 // The dark comes at once, everything else flows

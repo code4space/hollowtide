@@ -1,7 +1,7 @@
 import type { Charm, EncounterView } from '@hollowtide/contracts'
 
-// What must survive a reload: who was seen arriving, and a charm still in the air
-export interface Offered { guest: EncounterView; charm: Charm }
+// What must survive a reload: who was seen arriving, and touches nobody has answered yet
+export interface Offered { guest: EncounterView; charm: Charm; touches: number[] | null }
 
 const SEEN = 'glade.seen'
 const OFFER = 'glade.offer'
@@ -30,11 +30,7 @@ function write(store: () => Storage, key: string, value: unknown) {
 const browser = () => localStorage
 const tab = () => sessionStorage
 
-type Guests = readonly { id: string }[]
-export function wereSeen(guests: Guests) {
-  const seen = read<string[]>(browser, SEEN) ?? []
-  return guests.some(({ id }) => seen.includes(id))
-}
-export const markSeen = (guests: Guests) => write(browser, SEEN, guests.map(({ id }) => id))
+export const wasSeen = ({ id }: { id: string }) => read<string>(browser, SEEN) === id
+export const markSeen = ({ id }: { id: string }) => write(browser, SEEN, id)
 export const openOffer = () => read<Offered>(tab, OFFER)
 export const markOffer = (offer: Offered | null) => write(tab, OFFER, offer)

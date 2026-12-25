@@ -2,7 +2,7 @@ import type { Charm } from '@hollowtide/contracts'
 import type { Ctx, Random, RGB, Spot } from '../../../stage/canvas'
 import { drawRing } from '../../../stage/glow'
 import { Motes } from '../../../stage/motes'
-import { CHARM_COLORS } from './Offer'
+import { CHARM_COLORS } from './Bait'
 import { css, lifted } from './tierLight'
 
 interface Ring { x: number; y: number; age: number; size: number }
@@ -60,6 +60,21 @@ export class Stir {
     for (let i = 0; i < Math.min(24, 8 + count * 3); i++) {
       this.motes.add({ x: (this.random() - 0.5) * 70, y: -96 - this.random() * 30, vx: (this.random() - 0.5) * 26, vy: 30 + this.random() * 40, life: 1 + this.random() * 0.5, size: 2, color: SHARDS[i % SHARDS.length]!, pull: 90 })
     }
+  }
+
+  // A handful of bait, thrown wide over the grass
+  scatter(charm: Charm, [fx, fy]: Spot, reach: number) {
+    for (let i = 0; i < 26; i++) {
+      const way = (this.random() * 2 - 1) * reach
+      const life = 0.5 + this.random() * 0.45
+      this.motes.add({ x: fx, y: fy, vx: (way - fx) / life, vy: (-10 - fy) / life - 100 * life, life: life + 0.5, size: i % 4 ? 2 : 3, color: CHARM_COLORS[charm][i % 3]!, pull: 200 })
+    }
+  }
+
+  // Its element seeps out of the hollow before it does
+  seep(inks: readonly string[], power: number, dt: number) {
+    if (this.random() > dt * 46 * power) return
+    this.motes.add({ x: (this.random() - 0.5) * 44, y: -12 - this.random() * 36, vx: (this.random() - 0.5) * 26, vy: -14 - this.random() * 24, life: 1 + this.random() * 0.7, size: 2, color: inks[Math.floor(this.random() * inks.length)]!, sway: 12 })
   }
 
   celebrate(light: RGB, charm: Charm) {

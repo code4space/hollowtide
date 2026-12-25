@@ -1,6 +1,8 @@
 import type { Charm, EncounterView } from '@hollowtide/contracts'
 import { formatChance, RESOURCE_NAMES } from '../../lib/game'
 import { mannerFor, type Manner } from './scene/manners'
+import type { Heard } from './show/Director'
+import { triesLeft } from './words'
 
 const JOKES: Record<Manner, (name: string) => string> = {
   kick: (name) => `${name} kicked the charm into the pool. It looks proud.`,
@@ -13,17 +15,19 @@ interface Props {
   // The same guest with the new chances from the server
   now: EncounterView
   charm: Charm
+  result: Heard
 }
 
-export function Refusal({ before, now, charm }: Props) {
+export function Refusal({ before, now, charm, result: { chance } }: Props) {
   const [from, to] = [before.chances[charm], now.chances[charm]]
   return (
     <div className="refusal rise" role="status" data-testid="throw-result" data-caught={false}>
-      <p>{JOKES[mannerFor(before.id, before.failedThrows)](before.species.name)}</p>
+      <p>{JOKES[mannerFor(before.id, before.refusals)](before.species.name)}{chance !== null && <span className="refusal-why"> You were at {formatChance(chance)}.</span>}</p>
       <p className="refusal-gain">
-        {to > from
-          ? <><span className="refusal-why">It knows you better now. </span>{RESOURCE_NAMES[charm]}: {formatChance(from)} to <strong>{formatChance(to)}</strong></>
-          : 'It is not going anywhere.'}
+        <span className="refusal-why">It stays, and trusts you more. </span>
+        {to.best > from.best
+          ? <>{RESOURCE_NAMES[charm]}: up to {formatChance(from.best)}, now <strong>{formatChance(to.best)}</strong></>
+          : <>{triesLeft(now)}</>}
       </p>
     </div>
   )

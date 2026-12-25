@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import type { Element, Tier } from '@hollowtide/contracts'
+import type { Element, EncounterView, OfferResult, Tier } from '@hollowtide/contracts'
 import { makeGuest } from '../../../test/guests'
-import { joinedCues, offerCues, REFUSED_CUES, revealCues, type Cue } from './cues'
+import { answerCues, callCues, decideCues, revealCues, type Cue } from './cues'
+import { planFor } from './deciding'
 import { scriptFor } from './script'
-import { throwFor } from './throwing'
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8]
-const cuesFor = (tier: Tier, elements: Element[] = ['ember']) => {
-  const guest = makeGuest(tier)
-  const cast = [{ ...guest, species: { ...guest.species, elements } }]
-  const script = scriptFor([{ id: guest.id, tier, fresh: true }])
-  return { script, cues: revealCues(script, cast) }
+const cuesFor = (tier: Tier, elements: Element[] = ['ember'], patch: Partial<EncounterView> = {}) => {
+  const guest = makeGuest(tier, patch)
+  const script = scriptFor({ tier, fresh: true })
+  return { script, cues: revealCues(script, { ...guest, species: { ...guest.species, elements } }) }
 }
 const named = (cues: readonly Cue[]) => cues.flatMap((cue) => ('jingle' in cue ? [cue.jingle] : 'sound' in cue ? [cue.sound] : []))
 
@@ -28,7 +27,7 @@ describe('the sounds of a reveal', () => {
   it('tell the tier before anybody can be seen', () => {
     const heard = TIERS.map((tier) => {
       const { script, cues } = cuesFor(tier)
-      return named(cues.filter(({ at }) => at < script.entrances[0]!.leap)).join()
+      return named(cues.filter(({ at }) => at < script.entrance.leap)).join()
     })
     expect(new Set(heard).size).toBe(TIERS.length)
   })
@@ -63,27 +62,36 @@ describe('the sounds of a reveal', () => {
       expect(levels[0]).toBeLessThan(1)
     }
   })
+
+  it('let somebody who came back be heard by its prints', () => {
+    expect(named(cuesFor(3, ['ember'], { trail: true }).cues)).toContain('trailFound')
+    expect(named(cuesFor(3).cues)).not.toContain('trailFound')
+  })
 })
 
-describe('an offered charm', () => {
-  const plan = { tier: 6 as Tier, chance: 40, refusals: 0 }
+describe('bait and answers', () => {
+  const answerFor = (tier: Tier, patch: Partial<OfferResult>) => named(answerCues({ caught: true, escaped: false, duplicate: null, ...patch }, makeGuest(tier)))
 
-  it('has no beats before a certain yes', () => {
-    expect(throwFor({ ...plan, chance: 100 }).beats).toBe(0)
-    expect(throwFor(plan).beats).toBe(3)
+  it('sound different when bait is scattered', () => expect(named(callCues('reed'))[0]).not.toBe(named(callCues(null))[0]))
+
+  it('beat once for every thought', () => {
+    const plan = planFor({ tier: 7, sure: false, steady: false })
+    expect(named(decideCues(plan, 5))).toHaveLength(plan.beats)
   })
 
-  it('takes less time with every refusal', () => {
-    const ends = [0, 1, 2, 5].map((refusals) => throwFor({ ...plan, refusals }).end)
-    expect(ends).toEqual([...ends].sort((a, b) => b - a))
-    expect(offerCues(throwFor(plan))).toHaveLength(4)
+  it('have a theme for a yes and none for a no', () => {
+    expect(answerFor(6, {})).toContain('caught')
+    expect(answerFor(6, { duplicate: { starGained: true, shards: 0, dust: 5 } })).toContain('starFly')
+    expect(answerFor(6, { duplicate: { starGained: false, shards: 20, dust: 5 } })).toContain('shards')
+    expect(answerCues({ caught: false, escaped: false, duplicate: null }, makeGuest(6)).some((cue) => 'jingle' in cue)).toBe(false)
   })
 
-  it('has a theme for a yes and none for a no', () => {
-    const { species } = makeGuest(6)
-    expect(named(joinedCues('new', species))).toContain('caught')
-    expect(REFUSED_CUES.some((cue) => 'jingle' in cue)).toBe(false)
-    expect(named(joinedCues('star', species))).toContain('starFly')
-    expect(named(joinedCues('shards', species))).toContain('shards')
+  it('give each of the greatest a feast of its own', () => {
+    expect(new Set(([5, 6, 7, 8] as Tier[]).map((tier) => answerFor(tier, {}).join())).size).toBe(4)
+  })
+
+  it('tell an escape from a refusal', () => {
+    expect(answerFor(4, { caught: false, escaped: true })).toEqual(expect.arrayContaining(['slipAway', 'trailFound']))
+    expect(answerFor(4, { caught: false })).not.toContain('slipAway')
   })
 })

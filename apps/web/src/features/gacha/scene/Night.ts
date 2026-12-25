@@ -63,6 +63,9 @@ export function drawAurora(ctx: Ctx, { width, horizon, time, power }: Sky) {
   ctx.globalCompositeOperation = 'source-over'
 }
 
+// Rows drawn one by one, deeper ones go in pairs
+const highOf = (row: number) => (row < 14 ? 1 : 2)
+
 // The ground has become water, the picture stands on its head in it
 export function drawMirror(ctx: Ctx, glass: Sheet, { width, height }: View, line: number, power: number, time: number) {
   if (power <= 0.02) return
@@ -71,16 +74,17 @@ export function drawMirror(ctx: Ctx, glass: Sheet, { width, height }: View, line
   glass.ctx.drawImage(ctx.canvas, 0, 0)
   const rows = Math.round((height - line) * clamp(power * 1.3))
   ctx.save()
-  for (let row = 0; row < rows; row++) {
+  for (let row = 0; row < rows; row += highOf(row)) {
+    const high = highOf(row)
     const reach = row < 3 ? width * clamp(power * 1.6) : width
     const left = Math.round((width - reach) / 2)
     ctx.globalAlpha = 1
-    ctx.fillStyle = row % 7 === 6 ? '#12295a' : '#0c1c40'
+    ctx.fillStyle = row % 8 === 6 ? '#12295a' : '#0c1c40'
     ctx.globalAlpha = 0.86 * clamp(power * 1.4)
-    ctx.fillRect(left, line + row, reach, 1)
+    ctx.fillRect(left, line + row, reach, high)
     const sway = Math.round(Math.sin(row * 0.5 + time * 2.1) * (0.4 + row * 0.028))
     ctx.globalAlpha = (0.66 - (row / height) * 0.9) * clamp(power * 1.2)
-    if (ctx.globalAlpha > 0.03) ctx.drawImage(glass.canvas, left, Math.max(0, line - 1 - Math.round(row * 1.15)), reach, 1, left + sway, line + row, reach, 1)
+    if (ctx.globalAlpha > 0.03) ctx.drawImage(glass.canvas, left, Math.max(0, line - 1 - Math.round(row * 1.15)), reach, high, left + sway, line + row, reach, high)
   }
   for (let i = 0; i < 26; i++) {
     const [x, y] = [chance(i, 21) * width, line + 3 + chance(i, 22) * (rows - 3)]

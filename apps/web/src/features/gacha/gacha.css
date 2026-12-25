@@ -24,7 +24,7 @@
 }
 .glade-sky > * { flex: none; }
 /* Only what can be read or pressed catches the pointer, not the space between */
-.glade-sky :is(.pity-note > *, .name-place, .rumour-slip) { pointer-events: auto; }
+.glade-sky :is(.pity-note > *, .name-place, .rumour-slip, .glade-notice) { pointer-events: auto; }
 [data-size='low'] .glade-sky { z-index: calc(var(--z-bar) + 1); }
 
 /* While somebody is on the way, the page steps aside for the picture */
@@ -120,44 +120,13 @@
   border-image: url('/scenes/glade/slip.png') 12 10 9 12 fill / calc(12 * var(--u)) calc(10 * var(--u)) calc(9 * var(--u)) calc(12 * var(--u)) repeat;
   animation: slip-in 240ms steps(4) backwards;
 }
-.rumour-chance { margin-top: var(--space-1); color: var(--c-muted); font-size: var(--text-xs); }
-.rumour-chance strong { color: var(--c-coral); font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; }
+.rumour-count { margin-top: var(--space-1); color: var(--c-muted); font-size: var(--text-xs); }
+.rumour-count strong { color: var(--c-coral); font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; }
 @keyframes slip-in { from { opacity: 0; transform: translateY(calc(-4 * var(--u))); } }
 [data-size='tall'] .rumour-slip { position: static; margin-top: auto; translate: none; width: min(290px, calc(100vw - 48px)); }
 [data-size='low'] .rumour-slip { left: auto; right: 16px; top: 112px; translate: none; width: 210px; font-size: var(--text-xs); }
-@media (max-width: 699px) { [data-size='low'] .pity-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 919px) { [data-size='low'] .pity-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-height: 399px) { [data-size='low'] .rumour-slip { display: none; } }
-
-/* Whoever waits can be asked to come forward */
-.others { position: fixed; z-index: 1; left: var(--spot-x); top: var(--spot-y); margin: 0; padding: 0; list-style: none; }
-.others li { position: absolute; left: calc(var(--x) * var(--dot)); top: calc(var(--y) * var(--dot)); }
-.others button {
-  position: absolute;
-  bottom: 0;
-  left: calc(-36 * var(--dot));
-  width: calc(72 * var(--dot));
-  height: calc(84 * var(--dot));
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.others-name {
-  translate: 0 calc(5 * var(--dot));
-  padding: 0 8px 2px;
-  background: var(--c-night);
-  color: var(--c-night-text);
-  box-shadow: inset 0 var(--u) 0 var(--rarity);
-  font-family: var(--font-pixel);
-  font-size: var(--pixel-xs);
-  line-height: 24px;
-  white-space: nowrap;
-  opacity: 0;
-}
-.others button:is(:hover, :focus-visible) .others-name { opacity: 1; }
-@media (hover: none) { .others-name { opacity: 0.92; } }
 
 .skip-layer {
   position: fixed;
@@ -172,4 +141,79 @@
   cursor: pointer;
 }
 .skip-layer .pill { opacity: 0.86; animation: slip-in 200ms steps(3) 300ms backwards; }
-[data-size='low'] .others-name { translate: 0 calc(-3 * var(--dot)); }
+
+/* The rings lie over everything but the header */
+.glade-approach { position: fixed; inset: 0; z-index: calc(var(--z-bar) - 1); }
+
+.crest { flex: none; display: inline-block; width: 22px; height: 22px; background: url('/scenes/glade/crests.png') calc(-22px * (var(--tier) - 1)) 0 / 176px 22px; image-rendering: pixelated; }
+
+/* From the least to the best this bait can do */
+.chance-meter {
+  display: grid;
+  grid-template-columns: auto minmax(3.2em, auto) auto minmax(90px, 220px) auto;
+  align-items: center;
+  gap: 0 var(--space-2);
+  max-width: 100%;
+  padding: 2px var(--space-3) 4px;
+  background: var(--c-night);
+  color: var(--c-night-text);
+  image-rendering: pixelated;
+  border-image: url('/ui/pill.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+.chance-meter strong { justify-self: end; font-family: var(--font-pixel); font-weight: 400; font-size: calc(var(--pixel-lg) * 1.2); line-height: 1; color: var(--c-brass); animation: meter-climb 260ms steps(5); }
+.chance-meter .icon { width: 48px; height: 48px; margin: -6px -6px -6px -8px; }
+.meter-end { font-family: var(--font-pixel); font-size: var(--pixel-sm); }
+.meter-bar { position: relative; height: calc(8 * var(--u)); background: #1c1430; box-shadow: 0 0 0 var(--u) #120d26, inset 0 var(--u) 0 #0d0920; }
+.meter-bar i {
+  position: absolute; inset: var(--u); transform-origin: 0 50%;
+  transform: scaleX(calc((var(--now) - var(--least)) / max(0.001, var(--best) - var(--least))));
+  background: linear-gradient(#ffe9a0 var(--u), #f0ae3c 0 calc(100% - var(--u)), #a86a1c 0);
+  transition: transform 260ms steps(8);
+}
+@media (max-width: 349px) { .chance-meter { grid-template-columns: minmax(3.2em, auto) auto minmax(60px, 1fr) auto; } .chance-meter .icon { display: none; } }
+/* The great rings of a low screen need the place of the sign */
+body:has([data-size='low'] .glade-approach) .topbar .sign { visibility: hidden; }
+@keyframes meter-climb { from { scale: 1.35; } }
+
+/* What the harbour knows about the glade today */
+.glade-notice {
+  position: fixed;
+  left: calc(var(--spot-x) - 84 * var(--dot));
+  top: calc(var(--spot-y) - 26 * var(--dot));
+  translate: -100% -100%;
+  width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--c-night);
+  color: var(--c-night-text);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  image-rendering: pixelated;
+  border-image: url('/ui/pill.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+  animation: slip-in 240ms steps(4) backwards;
+}
+.glade-notice h3 { font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; line-height: 1.1; color: var(--c-brass); }
+.notice-line { display: flex; flex-direction: column; gap: 2px; }
+.notice-line > p:last-child { color: var(--c-night-muted); }
+.notice-tide, .notice-next { display: flex; align-items: center; gap: var(--space-1) var(--space-2); }
+.notice-tide { flex-wrap: wrap; }
+.notice-next strong { color: var(--c-brass); }
+.notice-faces { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
+.notice-faces li { height: 40px; display: grid; place-items: center; }
+.notice-faces img { width: 48px; height: 48px; margin: -6px -4px -2px; image-rendering: pixelated; }
+[data-size='tall'] .glade-notice { position: static; translate: none; margin-top: var(--space-3); width: min(360px, calc(100vw - 32px)); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); }
+[data-size='tall'] .notice-trails { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 var(--space-3); }
+[data-size='tall'] .notice-trails .notice-faces { grid-area: 1 / 2 / 3; }
+[data-size='tall'] .pity-steps { display: none; }
+[data-size='tall'] .notice-line > p:last-child:not(.notice-next) { font-size: var(--text-xs); }
+[data-size='low'] .glade-notice { left: auto; right: 14px; top: 112px; translate: none; width: 230px; padding: var(--space-1) var(--space-3) var(--space-2); gap: var(--space-1); font-size: var(--text-xs); }
+[data-size='low'] :is(.rumour-slip, .notice-line > p:last-child:not(.notice-next)) { display: none; }
+/* Only today's news fits on a phone on its side, the rest is in the book */
+@media (max-height: 459px) {
+  [data-size='low'] .glade-notice { width: auto; }
+  [data-size='low'] :is(.notice-trails h3, .notice-line:last-child) { display: none; }
+}
+@media (max-height: 959px) { [data-size='tall'] .rumour-slip { display: none; } }
+@media (max-height: 739px) { [data-size='tall'] .notice-line > p:last-child:not(.notice-next) { display: none; } [data-size='tall'] .glade-notice { gap: var(--space-1); padding-block: var(--space-1) var(--space-2); } }

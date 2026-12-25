@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { markSeen } from '../features/gacha/show/memory'
 import { creature, makeBattle, mockApi, player, signedInHandlers, species } from '../test/fixtures'
-import { makeAnswer, makeGlade, makeGuest } from '../test/guests'
+import { baited, makeAnswer, makeGlade, makeGuest } from '../test/guests'
 import { renderApp } from '../test/renderApp'
 
 describe('app flows', () => {
@@ -44,23 +44,22 @@ describe('app flows', () => {
     expect(await screen.findByText('Testkin')).toBeTruthy()
   })
 
-  it('reveals a caught creature after the throw', async () => {
-    const guest = makeGuest(4)
-    markSeen([guest])
+  it('reveals a caught creature after the approach', async () => {
+    const guest = makeGuest(4, { meeting: 'crew' })
+    markSeen(guest)
     const calls = mockApi({
       ...signedInHandlers,
-      'GET gacha': () => ({ body: makeGlade([guest]) }),
-      'POST gacha/throw': () => ({ body: makeAnswer(true, makeGlade([]), { creature, duplicate: { starGained: false, shards: 7, dust: 10 } }) }),
+      'GET gacha': () => ({ body: makeGlade(guest) }),
+      'POST gacha/approach': () => ({ body: makeGlade(baited(guest, 'shell')) }),
+      'POST gacha/offer': () => ({ body: makeAnswer(true, makeGlade(null), { creature, duplicate: { starGained: false, shards: 7, dust: 10 } }) }),
     })
     renderApp('/encounter')
 
-    const charm = await screen.findByTestId('throw-reed')
-    expect(charm.textContent).toContain('40%')
-    fireEvent.click(charm)
+    fireEvent.click(await screen.findByTestId('entrust'))
     const result = await screen.findByTestId('throw-result', undefined, { timeout: 8000 })
     expect(result.textContent).toContain('Testkin 4 is coming with you')
     expect(screen.getByTestId('duplicate-result').textContent).toContain('7 shards instead, and 10 dust')
-    expect(calls.find((call) => call.key === 'POST gacha/throw')?.body).toEqual({ encounterId: 'guest-4', charm: 'reed', failedThrows: 0 })
+    expect(calls.find((call) => call.key === 'POST gacha/offer')?.body).toEqual({ encounterId: 'guest-4', refusals: 0, touches: null })
   })
 
   it('requires confirmation before a High Stakes battle', async () => {
