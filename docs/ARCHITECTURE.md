@@ -7,7 +7,7 @@ src/contracts   request validation
 src/content     roster, elements, skills, conditions, islands, bosses, economy numbers
 src/engine      battle rules, no database or network
 src/economy     the ledger, the only code that changes a balance
-src/modules     auth, player, roster, gacha, battle, adventure, journal, tower, duel, friends
+src/modules     auth, player, roster, bond, guide, gacha, battle, adventure, journal, tower, duel, friends
 src/live        who is connected, and the stream that reaches them
 src/http        errors and middleware
 ```
@@ -32,7 +32,7 @@ src/http        errors and middleware
 
 **Responses list their fields.** The battle view once spread the stored row, which sent the luck state and enemy internals to the browser. A test now compares the response with the contract.
 
-**The roster is code.** `src/content/roster.ts` holds all seventy driftkin and the five Warden beasts. A creature's stats come from its tier and role, so one creature cannot be stronger by accident. Its artwork is found by its lower case name. Nothing is fetched from outside at build time or during play.
+**The roster is code.** `src/content/roster.ts` holds all ninety driftkin and the five Warden beasts. A creature's stats come from its tier and role, so one creature cannot be stronger by accident. Its `source` says how it joins: met in the wild, a hidden branch of an evolution, or a mission. Draws, starters, islands and the Spire only pick from the wild ones, so a Familiar with a story of its own can never turn up by luck. Its artwork is found by its lower case name. Nothing is fetched from outside at build time or during play.
 
 **Skills are data, effects are code.** A skill lists its effects (hit, status, condition, heal, barrier and so on). `src/engine/effects` holds one handler for each kind, and a handler can both do its effect and tell the AI what it is worth. A new skill made of known effects needs no engine and no AI work.
 
@@ -43,6 +43,12 @@ src/http        errors and middleware
 **Hints before a fight come from the rules of the fight.** `GET /roster/team` answers what three creatures do together, through the same `teamBonuses` and `setUpOf` the battle calls. The browser holds no copy of those rules, so a hint cannot promise what the battle does not do.
 
 **Creatures remember.** After each won or lost fight `src/modules/battle/memory.ts` adds what a creature did (knockouts, healing, foes poisoned, wins in a weather) to the `memories` column of its row, in the transaction that settles the battle. An evolution path is a list of needs that read those memories, items and progress. A new path is one entry in `src/content/evolutions.ts`.
+
+**Affinity belongs to the creature row.** Points, what counted today, what was learned and what it wears sit on `creatures`, so a bond survives an evolution and two of one kind have two bonds. `src/content/natures.ts` holds the seven natures, `src/content/companions` one entry for each family. `POST /roster/:id/care` takes the act, and the server answers with the reaction, the points and what opened. Mood is worked out from the clock, the last battle and the nature, never stored. No rank touches a stat.
+
+**One table opens the game.** `src/content/journey.ts` lists the steps of the guide and the feature each one opens. Every route is mapped to a feature, and one middleware answers `403 feature_locked` until it is open. A test walks the router and fails for a route without an entry. Steps are measured from what the player has done, so nothing can be skipped or lost, and an open feature never closes. `npm run skip-guide -w apps/api -- <name>` opens everything for an account while testing.
+
+**Things to find are data too.** `src/content/finds.ts` says where a letter or a bell lies and who is close enough to be shown it. A goal can give a Familiar, and the claim that pays it uses the same unique key as every other reward.
 
 **The server decides what a player may know.** Paths, needs, stories and secrets are sent as a hint, as a known need or as a met one. The name and picture of a form nobody has seen never leave the server, so reading the network traffic spoils nothing.
 
@@ -92,7 +98,11 @@ src/http        errors and middleware
 
 **Art is code.** Sprites, scenes and icons are drawn by scripts in `art/` and written to `public/` with `npm run art`. A creature is a rig of parts with idle, attack, cast, hurt and faint poses, exported as one sheet. A palette change is one edit, and there are no source files to lose.
 
-**Music is code.** `src/audio` holds twelve tracks as notes and instruments. A worker renders them on the player's device, so the whole soundtrack costs 59 KB. Music and effects have separate volumes and switches.
+**Music is code.** `src/audio` holds thirteen tracks as notes and instruments. A worker renders them on the player's device, so the soundtrack, every effect and every voice together cost 43 KB to download. Music, effects and surroundings have separate volumes.
+
+**A voice is a description.** `src/audio/voices` gives each creature a throat: a wave, a pitch, a contour such as a croak or a chirp, syllables and grit. Eight calls are sung from it through a coarse sample rate, and every family has a second voice for a close friend. They are rendered when a creature appears and kept in a small cache. A test compares the finished sound of all 95 and fails when two are too alike. At most five voices sound at once and only one of them idles, and leaving a scene ends them all.
+
+**Places have air.** `useAmbience` plays the loop of a place with the tide of the day on top, on its own volume, and fades it out when the screen closes.
 
 **The live line belongs to the app, not to a screen.** `src/api/live.ts` keeps the stream open and reconnects, slower after each failure. `LiveLink` puts what it hears into the duel slice, which ignores anything older than it already has. The duel screen is the normal battle screen with a clock on top.
 

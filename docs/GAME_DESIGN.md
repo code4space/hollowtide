@@ -85,7 +85,7 @@ Before a fight the server tells the player what the chosen team does together, f
 
 Evolving is a choice, never automatic, and it follows from how a driftkin was played. It keeps its level, stars, temperament, ranks and memories. Stats change, and with them often the role, the elements, the signature and the trait. The ten hidden forms bring a whole new kit.
 
-- **Paths.** Some driftkin have one, some have two, some never change. There are 40 in `src/content/evolutions.ts`, and ten forms cannot be met in any other way.
+- **Paths.** Some driftkin have one, some have two, some never change. There are 49 in `src/content/evolutions.ts`, and eleven forms cannot be met in any other way.
 - **Needs** mix nine kinds: level, dust, a keepsake, the rank of the signature, a memory, how many kinds of an element you befriended, an island finished, hidden places found, and a floor of the Spire. The code also knows stars and a certain friend, which no path uses yet.
 - **Memories.** Each driftkin remembers what it did in fights: wins, knockouts, Guards broken, health given, hits taken, foes poisoned, chilled or put to sleep, reactions, wins in a certain weather, long fights, and the times it was the last one standing.
 - **Keepsakes** come from the Wardens and the hidden places, one kind for each island.
@@ -172,7 +172,7 @@ What is open stays open. Every lesson can be read again in the Journal.
 
 ## The Almanac
 
-One page for each of the 70 driftkin and 5 Warden beasts, in ten chapters by element and one for the Wardens. A page opens in steps, by familiarity:
+One page for each of the 90 driftkin and 5 Warden beasts, in ten chapters by element and one for the Wardens. A page opens in steps, by knowledge:
 
 | Step | Reached by | Opens |
 |---|---|---|
@@ -184,7 +184,7 @@ One page for each of the 70 driftkin and 5 Warden beasts, in ten chapters by ele
 
 Warden beasts cannot be befriended, so their steps count wins against them, on the island or in the Spire.
 
-Befriending 10, 25, 40, 55 and all 70 pays once each. Unknown names, texts and pictures never leave the server.
+Befriending 10, 25, 40, 55, 70 and all 90 pays once each. Only the last one needs the three that come through missions. Unknown names, texts and pictures never leave the server.
 
 ## Encounters
 
