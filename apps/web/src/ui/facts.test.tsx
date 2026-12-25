@@ -15,7 +15,7 @@ describe('facts', () => {
   it('splits a name from its reach and its meaning', () => {
     expect(partsOf(FACTS[1]!.text)).toEqual({ head: 'Marked', reach: ', target, 2 turns', note: ': Takes 25% more damage from hits' })
     expect(partsOf('Next hit: 85% harder')).toEqual({ head: 'Next hit: 85% harder', reach: '', note: '' })
-    expect(partsOf('50% chance: shock, every foe')).toEqual({ head: '50% chance: shock', reach: ', every foe', note: '' })
+    expect(partsOf('50% chance of shock, every foe')).toEqual({ head: '50% chance of shock', reach: ', every foe', note: '' })
   })
 
   it('shows every fact in full', () => {

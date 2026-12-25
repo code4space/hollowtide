@@ -11,7 +11,7 @@ import type { Grade, UnitSetup } from './types.js';
 interface Difficulty { grade: Grade; strongestCounts: number; levels: [number, number]; tierShift: number; strength: number; guard: number; skillRank: number; ideas: number; bulk: number }
 export const DIFFICULTY: Record<ArenaMode, Difficulty> = {
   normal: { grade: 'trainer', strongestCounts: 0.5, levels: [-1, 1], tierShift: 0, strength: 0.9, guard: 3, skillRank: 1, ideas: 0.35, bulk: 1.04 },
-  highStakes: { grade: 'elite', strongestCounts: 1, levels: [0, 2], tierShift: 0.5, strength: 0.93, guard: 4, skillRank: 2, ideas: 0.7, bulk: 1.2 },
+  highStakes: { grade: 'elite', strongestCounts: 1, levels: [0, 2], tierShift: 0.5, strength: 0.9, guard: 4, skillRank: 2, ideas: 0.7, bulk: 1.15 },
 };
 // From here on the hidden forms show up
 const SECRETS_FROM_TIER = 5;
