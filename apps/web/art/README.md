@@ -2,9 +2,9 @@
 
 Every creature is a small sculpture in code. The kit renders it as shaded pixel art, so the front, the back and every frame match.
 
-- `npm run art` builds every picture of the game into `public`. With ids it builds only those creatures or people.
+- `npm run art` builds every picture of the game into `public`. With ids it builds only those creatures or people. `--life` builds only the life sheets, `--lanes=3` limits the threads: `npm run art -- brinepup --life`.
 - Each other folder has its own `build.ts`, for example `node art/scenes/build.ts battle/kiln`.
-- `node art/preview.ts out.png creatures/tide brinepup` draws a review sheet from one file: card art, icon, then front idle, wind-up, strike, hurt, back idle, back strike.
+- `node art/preview.ts out.png creatures/tide brinepup` draws a review sheet from one file: card art, icon, then front idle, wind-up, strike, hurt, back idle, back strike. `--life` draws the life sheet, `--skin` and `--wear` dress it.
 
 ## Space
 
@@ -28,6 +28,17 @@ Every creature is a small sculpture in code. The kit renders it as shaded pixel 
 ## Sheet layout
 
 96 by 96 pixels a frame, 12 columns, 2 rows (front, back). Columns: idle 0 to 5, blink 6, wind-up 7, strike 8 and 9, cast 10, hurt 11.
+
+`life.png` has the same rows and 14 columns: walk 0 to 3, asleep 4 and 5, eating 6 and 7, joy 8 and 9, sad 10, resting 11, a move of its own 12 and 13.
+
+## Life poses (`kit/living.ts`)
+
+They come by themselves. The kit finds the legs, bends the space around them and around the neck, and never pulls parts apart. If a pose would leave the frame, that act becomes gentler for this creature.
+
+- `gait` on a creature says how it gets about: `step` (legs in turn), `hop` (both at once) or `drift` (feet stay as they are). The table `MANNERS` does it for sculptures that do not say so.
+- `life: { stride, nod }` makes steps longer or the bow of the head smaller. A stiff robe wants `nod: 0.3`.
+- `p.walk`, `p.sleep`, `p.eat`, `p.joy`, `p.sad`, `p.rest` and `p.special` are there for creatures that want to add something: wings that open, a lamp that goes out.
+- Walk frames: 0 the leg reaches forward, 1 it carries, 2 it pushes off, 3 it swings through the air.
 
 ## Style
 
