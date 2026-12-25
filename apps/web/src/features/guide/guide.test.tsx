@@ -84,7 +84,7 @@ describe('a locked page', () => {
   it('sends a new arrival from the harbour to the beach', async () => {
     serve({ ...learner(['cove'], { to: '/cove' }), needsStarter: true, creatureCount: 0, loadout: [] })
     const { router } = renderApp('/')
-    expect(await screen.findByTestId('landmark-boat')).toBeTruthy()
+    expect(await screen.findByTestId('screen-cove')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/cove')
   })
 })

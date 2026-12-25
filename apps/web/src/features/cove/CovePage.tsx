@@ -65,11 +65,11 @@ function Partner({ creature, player: { balances, journey } }: { creature: Creatu
           )}
         </QueryState>
         <div className="row">
-          <Button tone="green" disabled={isLoading} onClick={() => give('pet')} data-guide="pet" data-testid="care-pet">Pet</Button>
+          <Button tone="green" disabled={isLoading} onClick={() => give('pet')} data-guide="cove-pet" data-testid="care-pet">Pet</Button>
           {COMPANY.map(({ act, label }) => <Button key={act} disabled={isLoading} onClick={() => give(act)} data-testid={`care-${act}`}>{label}</Button>)}
           {closer && <Button disabled={isLoading} onClick={() => give('practise')} data-testid="care-practise">Practise</Button>}
         </div>
-        <div className="row" data-guide={foods.length > 0 ? 'feed' : undefined}>
+        <div className="row" data-guide={foods.length > 0 ? 'cove-feed' : undefined}>
           {foods.map((food) => <Button key={food} size="small" disabled={isLoading} onClick={() => give('feed', food)} data-testid={`feed-${food}`}>{RESOURCE_NAMES[food]} x{balances[food]}</Button>)}
           {closer && gifts.map((gift) => <Button key={gift} size="small" tone="purple" disabled={isLoading} onClick={() => give('gift', gift)} data-testid={`gift-${gift}`}>{RESOURCE_NAMES[gift]} x{balances[gift]}</Button>)}
         </div>

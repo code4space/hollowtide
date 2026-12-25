@@ -53,12 +53,12 @@ async function playTheFirstFourSteps(page: Page) {
 
   await hear(page, 'Looking after a Familiar')
   await expect(page).toHaveURL(/\/cove$/)
-  await expectHint(page, 'pet')
+  await expectHint(page, 'cove-pet')
   await expectToFit(page)
   await page.getByTestId('care-pet').click()
   await expect(page.getByTestId('coach-mark')).toHaveCount(0)
   await page.reload()
-  await expectHint(page, 'feed')
+  await expectHint(page, 'cove-feed')
   await page.locator('[data-testid^="feed-"]').first().click()
 
   await hear(page, 'The harbour', 'Adventure')

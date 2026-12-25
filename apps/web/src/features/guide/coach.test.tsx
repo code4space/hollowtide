@@ -36,32 +36,32 @@ describe('coach marks', () => {
     const { rerender } = render(<Lesson />)
     pass(5000)
     expect(pointsAt()).toBeNull()
-    rerender(<Lesson keys={['feed']} />)
+    rerender(<Lesson keys={['cove-feed']} />)
     pass(LOOK)
-    expect(pointsAt()).toBe('feed')
+    expect(pointsAt()).toBe('cove-feed')
   })
 
   it('come one at a time, and never twice', () => {
-    render(<Lesson keys={['pet', 'feed']} />)
+    render(<Lesson keys={['cove-pet', 'cove-feed']} />)
     pass(LOOK)
-    expect(pointsAt()).toBe('pet')
+    expect(pointsAt()).toBe('cove-pet')
     fireEvent.click(screen.getByTestId('coach-done'))
     expect(pointsAt()).toBeNull()
     pass(BETWEEN)
-    expect(pointsAt()).toBe('feed')
+    expect(pointsAt()).toBe('cove-feed')
     fireEvent.keyDown(document.body, { key: 'Escape' })
     pass(BETWEEN)
     expect(pointsAt()).toBeNull()
-    expect(told()).toBe('pet,feed')
+    expect(told()).toBe('cove-pet,cove-feed')
   })
 
   it('are answered by using the control, which is never blocked', () => {
-    render(<Lesson keys={['pet']} />)
+    render(<Lesson keys={['cove-pet']} />)
     pass(LOOK)
     expect(document.querySelector('dialog, [aria-modal]')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'pet' }))
+    fireEvent.click(screen.getByRole('button', { name: 'cove-pet' }))
     expect(pointsAt()).toBeNull()
-    expect(told()).toBe('pet')
+    expect(told()).toBe('cove-pet')
   })
 
   it('stay with one control while another appears', () => {
@@ -98,7 +98,7 @@ describe('coach marks', () => {
   })
 
   it('keep quiet during a scene', () => {
-    render(<Lesson keys={['pet']} awake={false} />)
+    render(<Lesson keys={['cove-pet']} awake={false} />)
     pass(5000)
     expect(pointsAt()).toBeNull()
   })

@@ -78,12 +78,12 @@ describe('what this browser remembers', () => {
 
 describe('hints', () => {
   it('belong to a step, and only the ones for fights last longer', () => {
-    expect(hintsFor(3, []).map(({ key }) => key)).toEqual(['pet', 'feed'])
+    expect(hintsFor(3, []).map(({ key }) => key)).toEqual(['cove-pet', 'cove-feed'])
     expect(hintsFor(5, ['guard', 'weak']).map(({ key }) => key)).toEqual(['momentum', 'turn-order', 'draw', 'charm'])
   })
 
   it('are not given for steps that were done before', () => {
-    expect(firstMemory({ open: [], step }).hints).toEqual(['pet', 'feed'])
+    expect(firstMemory({ open: [], step }).hints).toEqual(['cove-pet', 'cove-feed'])
     expect(firstMemory({ open: [], step: null }).hints).toHaveLength(9)
   })
 })
