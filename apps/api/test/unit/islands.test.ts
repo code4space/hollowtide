@@ -13,6 +13,7 @@ import { battleView } from '../../src/engine/view.js';
 import { rollOutcome, shifted } from '../../src/modules/adventure/service.js';
 import { afterOutcome, arriveAt, gaugeOf, lockedBy, pathsFrom, type Progress } from '../../src/modules/adventure/travel.js';
 import type { Travel } from '../../src/db/schema.js';
+import { crewOf } from './first-crew.js';
 
 const make = (spd: number, over: Partial<UnitSetup> = {}): UnitSetup => ({
   ...unitSetup(speciesNamed('Slagbuck'), 10, { hp: 1, atk: 1, def: 1, spd: 1 }), name: 'Test',
@@ -213,7 +214,7 @@ describe.each(ISLANDS)('$name', (island) => {
       for (const pool of open) expect(pool.length).toBeGreaterThan(1);
       expect(new Set(open.flat()).size).toBeGreaterThanOrEqual(2 * open.length);
       for (let seed = 1; seed <= 50; seed++) {
-        const foes = buildFight({ rng: seed * 7919 }, fight, 3);
+        const foes = buildFight({ rng: seed * 7919 }, fight, crewOf(3));
         expect(new Set(foes.map((foe) => foe.speciesId)).size).toBe(fight.foes.length);
         expect(foes.every((foe) => foe.level === fight.level)).toBe(true);
       }
@@ -361,15 +362,15 @@ describe('event damage', () => {
 
 describe('fight size', () => {
   it('matches small teams in wild fights only', () => {
-    const sizes = (id: string) => [1, 2, 3].map((team) => buildFight({ rng: 5 }, ISLANDS[0]!.nodes.find((node) => node.id === id)!.fight!, team).length);
+    const sizes = (id: string) => [1, 2, 3].map((team) => buildFight({ rng: 5 }, ISLANDS[0]!.nodes.find((node) => node.id === id)!.fight!, crewOf(team)).length);
     expect(sizes('tidepools')).toEqual([1, 2, 3]);
     expect(sizes('crossing')).toEqual([3, 3, 3]);
     expect(sizes('warden')).toEqual([3, 3, 3]);
   });
 
   it('goes easier on a small team, in wild fights only', () => {
-    const leadHp = (id: string) => [1, 2, 3].map((team) => buildFight({ rng: 5 }, ISLANDS[0]!.nodes.find((node) => node.id === id)!.fight!, team)[0]!.stats.hp);
-    const [alone, pair, full] = leadHp('tidepools') as [number, number, number];
+    const leadHp = (id: string) => [1, 2, 3].map((team) => buildFight({ rng: 5 }, ISLANDS[0]!.nodes.find((node) => node.id === id)!.fight!, crewOf(team))[0]!.stats.hp);
+    const [alone, pair, full] = leadHp('kelp') as [number, number, number];
     expect(alone).toBeLessThan(pair);
     expect(pair).toBeLessThan(full);
     expect(new Set(leadHp('warden')).size).toBe(1);

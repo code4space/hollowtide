@@ -37,6 +37,31 @@ async function win(p: Player, step: AdventureStep, hp?: number): Promise<BattleS
   return game.playOut(p, battle);
 }
 
+describe('coming after', () => {
+  it('lets a friend join a running trip, fresh, as long as there is room', async () => {
+    const { p, path, move } = await setOut();
+    const late = await game.give(p.id, 'Quarrat', { level: 3 });
+    const more = await game.give(p.id, 'Hopfuse', { level: 3 });
+    const joined = await p.call('post', `${path}/join`, { creatureId: late.id });
+    expect(joined.status).toBe(200);
+    expect(joined.body.adventure.expedition.team).toEqual([expect.anything(), expect.anything(), expect.objectContaining({ creatureId: late.id, health: 100 })]);
+    expect((await p.call('post', `${path}/join`, { creatureId: more.id })).body.error.code).toBe('trip_full');
+    const fight = (await move('landing')).body as AdventureStep;
+    expect(fight.battle!.battle.units.filter(({ side }) => side === 0).map(({ name }) => name)).toContain('Quarrat');
+  });
+  it('turns away a twin, a stranger, and anybody during a fight', async () => {
+    const { p, path, move, ally } = await setOut();
+    const join = async (creatureId: string) => (await p.call('post', `${path}/join`, { creatureId })).body.error?.code;
+    const other = await game.join();
+    const stranger = await game.give(other.id, 'Quarrat');
+    const late = await game.give(p.id, 'Quarrat');
+    expect(await join(ally.id)).toBe('duplicate_species');
+    expect(await join(stranger.id)).toBe('not_found');
+    await move('landing');
+    expect(await join(late.id)).toBe('battle_active');
+  });
+});
+
 describe('setting out', () => {
   it('shows the island without its secret, and only the first story', async () => {
     const p = await game.join();

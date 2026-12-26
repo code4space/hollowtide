@@ -29,12 +29,42 @@ function Walker({ member: { name, sprite, level, health } }: { member: Expeditio
   )
 }
 
-export const TravelBar = ({ team, busy, onLeave }: { team: ExpeditionMemberView[]; busy: boolean; onLeave: () => void }) => (
-  <section className="pixel night travel-bar" aria-label="Expedition team">
-    <ul>{team.map((member) => <Walker key={member.creatureId} member={member} />)}</ul>
-    <Button tone="dark" disabled={busy} onClick={onLeave} data-testid="leave">Leave</Button>
-  </section>
-)
+const Free = () => <li className="seat" data-empty="true">Free spot</li>
+
+// Met since the team set out, and waiting to come along
+function Ashore({ id, busy, onJoin }: { id: string; busy: boolean; onJoin: (id: string) => void }) {
+  const { data } = useGetCreatureQuery(id)
+  if (!data) return <Free />
+  const { sprite, name } = data.species
+  return (
+    <Seat sprite={sprite} name={name} level={data.level} testId="ashore">
+      <Button size="small" disabled={busy} aria-label={`Bring ${name} along`} onClick={() => onJoin(id)} data-testid="join-trip">Bring along</Button>
+    </Seat>
+  )
+}
+
+interface TravelProps {
+  team: ExpeditionMemberView[]
+  loadout: string[]
+  busy: boolean
+  onJoin: (id: string) => void
+  onLeave: () => void
+}
+
+export function TravelBar({ team, loadout, busy, onJoin, onLeave }: TravelProps) {
+  const free = Math.max(0, TEAM_SIZE - team.length)
+  const ashore = loadout.filter((id) => team.every(({ creatureId }) => creatureId !== id)).slice(0, free)
+  return (
+    <section className="pixel night travel-bar" aria-label="Expedition team">
+      <ul>
+        {team.map((member) => <Walker key={member.creatureId} member={member} />)}
+        {ashore.map((id) => <Ashore key={id} id={id} busy={busy} onJoin={onJoin} />)}
+        {Array.from({ length: free - ashore.length }, (_, i) => <Free key={i} />)}
+      </ul>
+      <Button tone="dark" disabled={busy} onClick={onLeave} data-testid="leave">Leave</Button>
+    </section>
+  )
+}
 
 function Waiting({ id }: { id: string }) {
   const { data } = useGetCreatureQuery(id)
@@ -47,7 +77,7 @@ export const WaitingBar = ({ loadout, onChange }: { loadout: string[]; onChange?
   <section className="pixel night travel-bar" aria-label="Current team">
     <ul>
       {loadout.map((id) => <Waiting key={id} id={id} />)}
-      {Array.from({ length: TEAM_SIZE - loadout.length }, (_, i) => <li key={i} className="seat" data-empty="true">Free spot</li>)}
+      {Array.from({ length: TEAM_SIZE - loadout.length }, (_, i) => <Free key={i} />)}
     </ul>
     {onChange && <Button tone="dark" hint="t" aria-haspopup="dialog" onClick={onChange} data-testid="change-team">Change team</Button>}
   </section>

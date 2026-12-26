@@ -97,7 +97,7 @@ export function floorFoes(season: string, { floor, kind, level, species, rule, q
   const setups = buildFight(seeded(season, 'foes', floor), {
     grade: GRADES[kind], level, strength: 1, guard, skillRank: skillRankOf(floor), foes: species.map(({ name }) => ({ species: name })),
     boss: rule ? { rule, bulk: ECHOES[rule].bulk, guard: ECHO_GUARD } : undefined, quirks,
-  }, FOES_PER_FLOOR);
+  });
   return setups.map((setup, i) => ({
     ...setup, name: rule && i === 0 ? `${setup.name} Echo` : setup.name,
     stats: scaled(setup.stats, { hp: hp * toughness, atk: atk * force, def: def * force, spd: 1 }),

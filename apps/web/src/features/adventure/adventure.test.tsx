@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { AdventureView, ExpeditionView, IslandNodeView } from '@hollowtide/contracts'
-import { makeBattle, mockApi, player, signedInHandlers } from '../../test/fixtures'
+import { creature, makeBattle, mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
 import { makeDeep } from '../deep/tests/deepView'
 import { changesBetween, snapshotOf } from './changes'
@@ -34,6 +34,24 @@ describe('adventure screen', () => {
     fireEvent.click(screen.getByTestId('set-out'))
     expect(await screen.findByTestId('travel-member')).toBeTruthy()
     expect(calls.find(({ key }) => key === 'POST adventure/expeditions')?.body).toEqual({ islandId: 'isle', campId: 'hut', creatureIds: player.loadout })
+  })
+
+  it('lets a friend met since then come along on a trip', async () => {
+    const calls = mockApi({
+      ...signedInHandlers,
+      'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: { ...player, loadout: ['c1', 'c2'] } } }),
+      'GET player': () => ({ body: { ...player, loadout: ['c1', 'c2'] } }),
+      'GET roster/c2': () => ({ body: { ...creature, id: 'c2' } }),
+      'GET adventure': () => ({ body: view({}) }),
+      'POST adventure/expeditions/x1/join': () => ({
+        body: { adventure: view({ team: ['c1', 'c2'].map((creatureId) => ({ creatureId, name: creatureId, sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 2, health: 100 })) }), battle: null, result: null },
+      }),
+    })
+    renderApp('/adventure')
+    fireEvent.click(await screen.findByTestId('join-trip'))
+    await waitFor(() => expect(screen.getAllByTestId('travel-member')).toHaveLength(2))
+    expect(calls.find(({ key }) => key.endsWith('/join'))?.body).toEqual({ creatureId: 'c2' })
+    expect(screen.queryByTestId('join-trip')).toBeNull()
   })
 
   it('shows the odds, then the result of a choice', async () => {

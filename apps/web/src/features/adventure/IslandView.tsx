@@ -31,7 +31,8 @@ function foesOn({ name, nodes }: Island): Foes {
   const fights = nodes.filter(({ foes }) => foes !== null)
   const ahead = fights.filter(({ cleared }) => !cleared)
   const elements = (ahead.length ? ahead : fights).flatMap(({ foes }) => foes?.elements ?? [])
-  return { title: ahead.length ? `Still ahead on ${name}` : `They live on ${name}`, kinds: [...new Set(elements)].map((element) => [element]) }
+  const level = Math.min(...ahead.flatMap((node) => node.level ?? []))
+  return { ...(Number.isFinite(level) && { level }), title: ahead.length ? `Still ahead on ${name}` : `They live on ${name}`, kinds: [...new Set(elements)].map((element) => [element]) }
 }
 
 interface Props { latest: Scene; fighting: BattleMode | null }
@@ -65,6 +66,10 @@ export function IslandView({ latest, fighting }: Props) {
     audio.play('step', { delay: 0.25, pitch: 1.1 })
     if (BELLS.includes(nodeOf(nodeId)?.kind ?? '')) audio.play('bell', { delay: 0.7 })
     void steps.move(nodeId, arrivalTime(wayBetween(island.nodes, steps.partyAt!, nodeId), expedition!.team.length))
+  }
+  function bringAlong(creatureId: string) {
+    audio.play('step')
+    void steps.join(creatureId)
   }
   useShortcuts({ g: { run: () => canGo && travel(selected.id), label: 'Go to the chosen place' } }, { title: 'Island', active: expedition !== null })
 
@@ -108,7 +113,7 @@ export function IslandView({ latest, fighting }: Props) {
         {!expedition && island.completed && <Below islandId={island.id} />}
         {!expedition && <CommandChoice />}
       </div>
-      {expedition ? <TravelBar team={expedition.team} busy={steps.busy || expedition.inBattle} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} onChange={onTeam} />}
+      {expedition ? <TravelBar team={expedition.team} loadout={loadout} busy={steps.busy || expedition.inBattle} onJoin={bringAlong} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} onChange={onTeam} />}
       {teaming && !expedition && <SavedTeamSheet loadout={loadout} foes={foesOn(island)} hint="HP carries over between fights. Camps restore everything." onClose={() => setTeaming(false)} />}
       {leaving && expedition && (
         <LeaveSheet

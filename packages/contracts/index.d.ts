@@ -652,6 +652,7 @@ export interface SearchResult { cove: CoveView; text: string; balances: Partial<
 export interface SwapBody { give: Treat; take: Treat }
 export interface StartExpeditionBody { islandId: string; campId: string | null; creatureIds: string[] }
 export interface MoveExpeditionBody { nodeId: string }
+export interface JoinExpeditionBody { creatureId: string }
 export interface ChooseOptionBody { choiceId: string }
 
 export type GoalKind = 'story' | 'side' | 'daily' | 'weekly' | 'achievement';

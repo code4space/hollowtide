@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { crewOf } from './first-crew.js';
 import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { ALMANAC_MILESTONES } from '../../src/content/almanac.js';
 import { SLEEPERS } from '../../src/content/sleepers.js';
@@ -48,7 +49,7 @@ describe('a form from a mission', () => {
     const fights = ISLANDS.flatMap(({ nodes }) => nodes.flatMap(({ fight }) => fight ?? []));
     const pools = fights.flatMap(({ foes }) => foes.flatMap((slot) => ('species' in slot ? [] : poolFor(slot).map(({ id }) => id))));
     expect(sourcesOf(pools)).toEqual(['wild']);
-    const met = fights.flatMap((fight) => [1, 2, 3].flatMap((seed) => buildFight({ rng: seed * 104_729 }, fight, 3).map(({ speciesId }) => speciesId)));
+    const met = fights.flatMap((fight) => [1, 2, 3].flatMap((seed) => buildFight({ rng: seed * 104_729 }, fight, crewOf(3)).map(({ speciesId }) => speciesId)));
     expect(sourcesOf(met)).not.toContain('mission');
   });
   it('never waits in the Spire', () => {

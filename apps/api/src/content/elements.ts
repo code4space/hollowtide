@@ -22,6 +22,7 @@ export const effectiveness = (attack: Element, defender: Element[]): number =>
   defender.reduce((total, element) =>
     STRONG_AGAINST[attack].includes(element) ? total * WEAK : STRONG_AGAINST[element].includes(attack) ? total * RESIST : total, 1);
 
+export const hurts = (attack: Element, defender: Element[]) => effectiveness(attack, defender) > 1.05;
 export const defenceProfile = (elements: Element[]) => ({
   weakTo: ELEMENTS.filter((attack) => effectiveness(attack, elements) > 1.05),
   resists: ELEMENTS.filter((attack) => effectiveness(attack, elements) < 0.95),

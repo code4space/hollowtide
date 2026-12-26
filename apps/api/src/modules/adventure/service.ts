@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import type { AdventureStep, AdventureView, AffinityRank, BattleStep, NatureId, StartExpeditionBody } from '@hollowtide/contracts';
 import { rankOf } from '../../content/affinity.js';
+import { TEAM_SIZE } from '../../content/economy.js';
 import { findIsland, getNode, ISLANDS, type IslandNode, type Outcome } from '../../content/islands.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { expeditions, type ExpeditionMember, type ExpeditionRow, type PlayerRow } from '../../db/schema.js';
@@ -107,7 +108,7 @@ async function enterFight(tx: Tx, random: Random, player: PlayerRow, expedition:
   const trip = tripOf(expedition);
   const sneaking = sneaksUp(lead, trip, node);
   if (sneaking) await updateExpedition(tx, expedition.id, { travel: spent(trip) });
-  const foes = buildFight({ rng: randomInt(2 ** 31) }, fight, team.length);
+  const foes = buildFight({ rng: randomInt(2 ** 31) }, fight, team);
   const battle = await openBattle(tx, random, player, {
     mode: 'adventure', expeditionId: expedition.id, islandId: expedition.islandId, team, foes: sneaking ? offGuard(foes) : foes, grade: fight.grade, boss: fight.boss?.rule, weather: fight.weather,
   });
@@ -148,14 +149,27 @@ export function shifted(member: ExpeditionMember, change: number): ExpeditionMem
   return member.health > 0 ? { ...member, health: Math.min(1, Math.max(floor, member.health + change)) } : member;
 }
 
-export const leaveExpedition = (db: Db, playerId: string, id: string) => withPlayer(db, playerId, async (tx) => {
+// Friends met on the way come after, as long as there is room
+export const joinExpedition = (db: Db, playerId: string, id: string, creatureId: string) => withPlayer(db, playerId, async (tx) => {
   const expedition = await loadActive(tx, playerId, id);
-  const fighting = !expedition.resolved && getNode(expedition.islandId, expedition.nodeId!).fight;
-  if (fighting) throw conflict('battle_active', 'Finish or forfeit your battle first');
+  refuseInBattle(expedition);
+  const present = (await companions(tx, expedition.team)).map(({ member }) => member);
+  if (present.length >= TEAM_SIZE) throw conflict('trip_full', 'There is no room for anybody else on this trip');
+  const newcomer = (await ownedTeam(tx, playerId, [...present.map((member) => member.creatureId), creatureId])).at(-1)!;
+  await keepBond(tx, newcomer, afterLanding(newcomer, findIsland(expedition.islandId)!.id));
+  await updateExpedition(tx, id, { team: [...present, rested(creatureId)] });
+  return stepOf(tx, playerId);
+});
+
+export const leaveExpedition = (db: Db, playerId: string, id: string) => withPlayer(db, playerId, async (tx) => {
+  refuseInBattle(await loadActive(tx, playerId, id));
   await updateExpedition(tx, id, { status: 'left' });
   return stepOf(tx, playerId);
 });
 
+function refuseInBattle({ resolved, islandId, nodeId }: ExpeditionRow) {
+  if (!resolved && getNode(islandId, nodeId!).fight) throw conflict('battle_active', 'Finish or forfeit your battle first');
+}
 async function loadActive(tx: Tx, playerId: string, id: string): Promise<ExpeditionRow> {
   const [row] = await tx.select().from(expeditions).where(and(eq(expeditions.id, id), eq(expeditions.playerId, playerId)));
   if (!row) throw notFound('Expedition not found');

@@ -1,5 +1,5 @@
 import type { Element, Role, SkillSlot, StatusKind } from '@hollowtide/contracts';
-import type { Skill, SkillEffect } from './effects.js';
+import { unfolded, type Skill, type SkillEffect } from './effects.js';
 import { KITS } from './kits.js';
 import type { KitId } from './roster.js';
 
@@ -86,3 +86,10 @@ export function skillsFor(creature: Skilled): SkillTrio {
 export const ultimateOf = ({ kit }: Pick<Skilled, 'kit'>): Skill => KITS[kit].ultimate;
 export const knowsAll = ({ level }: { level: number }) => level >= SIGNATURE_LEVEL;
 export const knownSkills = (creature: Skilled & { level: number }): SkillDef[] => skillsFor(creature).slice(0, knowsAll(creature) ? 3 : 2);
+const BLOWS: SkillEffect['kind'][] = ['hit', 'volley', 'douse', 'storm'];
+// Elements it can really hit with
+export const strikesOf = oncePerKind((creature): Element[] => {
+  const own = creature.elements[0]!;
+  const moves = [...knownSkills(creature), ultimateOf(creature)].filter(({ effects }) => unfolded(effects).some(({ kind }) => BLOWS.includes(kind)));
+  return [...new Set([own, ...moves.map(({ element }) => element ?? own)])];
+});

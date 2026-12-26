@@ -8,7 +8,7 @@ import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
   addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
-  rosterQuerySchema, sceneSchema, scoutQuerySchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
+  rosterQuerySchema, sceneSchema, scoutQuerySchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, joinExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
@@ -148,6 +148,7 @@ function gameRoutes(db: Db, random: Random) {
 
   routes.get('/adventure', async (request, response) => void response.json(await adventure.adventureView(db, playerIdOf(request))));
   routes.post('/adventure/expeditions', async (request, response) => void response.status(201).json(await adventure.startExpedition(db, playerIdOf(request), parse(startExpeditionSchema, request.body))));
+  routes.post('/adventure/expeditions/:id/join', async (request, response) => void response.json(await adventure.joinExpedition(db, playerIdOf(request), id(request.params), parse(joinExpeditionSchema, request.body).creatureId)));
   routes.post('/adventure/expeditions/:id/move', async (request, response) => void response.json(await adventure.moveExpedition(db, random, playerIdOf(request), id(request.params), parse(moveExpeditionSchema, request.body).nodeId)));
   routes.post('/adventure/expeditions/:id/choose', async (request, response) => void response.json(await adventure.chooseOption(db, random, playerIdOf(request), id(request.params), parse(chooseOptionSchema, request.body).choiceId)));
   routes.post('/adventure/expeditions/:id/leave', async (request, response) => void response.json(await adventure.leaveExpedition(db, playerIdOf(request), id(request.params))));

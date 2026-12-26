@@ -11,6 +11,7 @@ import { LEAD } from './sleepers/common.js';
 import type { SleeperPlan } from './sleepers/index.js';
 import { creatureStats, starPower } from './stats.js';
 import type { Grade, UnitSetup } from './types.js';
+import { guestsFor, isNew, withinReach } from './welcome.js';
 
 interface Difficulty { grade: Grade; strongestCounts: number; levels: [number, number]; tierShift: number; strength: number; guard: number; skillRank: number; ideas: number; bulk: number; quirks: number }
 export const DIFFICULTY: Record<ArenaMode, Difficulty> = {
@@ -89,13 +90,20 @@ export const poolFor = ({ elements, tiers: [low, high] }: Extract<FoeSlot, { ele
 const SMALL_TEAM_EASE: Record<number, { strength: number; bulk: number }> = { 1: { strength: 0.85, bulk: 0.6 }, 2: { strength: 0.9, bulk: 0.8 } };
 
 // Wild creatures never outnumber the team
-export function buildFight(rng: RngHolder, { foes, boss, quirks, ...power }: Fight, teamSize: number): UnitSetup[] {
+export function buildFight(rng: RngHolder, { foes, boss, quirks, welcoming, ...power }: Fight, team: UnitSetup[] = []): UnitSetup[] {
+  const teamSize = team.length;
   const wild = power.grade === 'wild';
+  const isFirst = Boolean(welcoming) && isNew(team, power.level);
   const slots = wild ? foes.slice(0, teamSize) : foes;
   const ease = (wild && SMALL_TEAM_EASE[teamSize]) || { strength: 1, bulk: 1 };
   const strength = power.strength * ease.strength;
   const chosen: Species[] = [];
-  for (const slot of slots) chosen.push('species' in slot ? speciesNamed(slot.species) : pick(rng, poolFor(slot).filter((species) => !chosen.includes(species))));
+  const free = (pool: Species[]) => pool.filter((species) => !chosen.includes(species));
+  for (const [i, slot] of slots.entries()) {
+    if ('species' in slot) { chosen.push(speciesNamed(slot.species)); continue; }
+    const guests = isFirst ? free(guestsFor(team[i]!)) : [];
+    chosen.push(pick(rng, guests.length ? guests : free(poolFor(slot))));
+  }
   const setups = chosen.map((species, i) => foe(rng, species, { ...power, strength, bulk: ease.bulk, ...(boss && i === 0 ? { bulk: boss.bulk, guard: boss.guard } : {}) }));
-  return withQuirks(rng, setups, quirks);
+  return withQuirks(rng, isFirst ? withinReach(team, setups) : setups, quirks);
 }

@@ -13,14 +13,14 @@ export const DRYBELL: Island = {
         say('perrin', 'Far as I go. Creatures keep washing up from the other islands, and they wake up scared. Mind the shallows.'),
       ],
       after: [say('perrin', 'You have a steady hand. There is an empty hut up the path if you need rest.')],
-      fight: { grade: 'wild', level: 2, strength: 0.85, guard: 2, skillRank: 1, foes: [{ elements: ['tide'], tiers: [1, 2] }, { elements: ['gale'], tiers: [1, 3] }] },
+      fight: { welcoming: true, grade: 'wild', level: 2, strength: 0.85, guard: 2, skillRank: 1, foes: [{ elements: ['tide'], tiers: [1, 2] }, { elements: ['gale'], tiers: [1, 3] }] },
       first: { draw: 1, reed: 4, dust: 10 }, repeat: { dust: 5 },
     },
     {
       id: 'tidepools', name: 'Glass Tidepools', kind: 'battle', x: 22, y: 52, exits: ['hut'],
       before: [tell('The pools have not been refilled in days. Whatever lives here is guarding the last of the water.')],
       after: [tell('You top up the pools from your own flask. Something small splashes in thanks.')],
-      fight: { grade: 'wild', level: 3, strength: 0.86, guard: 2, skillRank: 1, foes: [{ elements: ['tide'], tiers: [1, 2] }, { elements: ['gale', 'bloom'], tiers: [1, 2] }, { elements: ['tide', 'stone'], tiers: [1, 2] }] },
+      fight: { welcoming: true, grade: 'wild', level: 3, strength: 0.86, guard: 2, skillRank: 1, foes: [{ elements: ['tide'], tiers: [1, 2] }, { elements: ['gale', 'bloom'], tiers: [1, 2] }, { elements: ['tide', 'stone'], tiers: [1, 2] }] },
       first: { draw: 1, shell: 1, dust: 15 }, repeat: { dust: 6 },
     },
     {

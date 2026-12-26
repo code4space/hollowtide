@@ -7,7 +7,7 @@ import { PRACTICE_IDS } from '../content/practice.js';
 import { TALENT_IDS } from '../content/talents.js';
 import type {
   AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, Element, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
-  StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TalentId, TitleBody, UpgradeSkillBody,
+  JoinExpeditionBody, StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TalentId, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
 const id = z.uuid();
@@ -37,6 +37,7 @@ export const upgradeSkillSchema = z.strictObject({ skillId: z.string().max(40) }
 export const loadoutSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<LoadoutBody>;
 export const startBattleSchema = z.strictObject({ mode: z.enum(['normal', 'highStakes']), creatureIds: z.array(id).min(1).max(TEAM_SIZE), wagerId: id.optional() }) satisfies z.ZodType<StartBattleBody>;
 export const startExpeditionSchema = z.strictObject({ islandId: contentId, campId: contentId.nullable(), creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<StartExpeditionBody>;
+export const joinExpeditionSchema = z.strictObject({ creatureId: id }) satisfies z.ZodType<JoinExpeditionBody>;
 export const moveExpeditionSchema = z.strictObject({ nodeId: contentId }) satisfies z.ZodType<MoveExpeditionBody>;
 export const chooseOptionSchema = z.strictObject({ choiceId: contentId }) satisfies z.ZodType<ChooseOptionBody>;
 const goalId = z.string().regex(/^[a-z0-9-]{1,40}$/);
@@ -72,7 +73,7 @@ const manyIds = z.string().max(1800).transform((ids) => ids.split(',')).pipe(z.a
 const element = z.enum(ELEMENTS as [Element, ...Element[]]);
 // Foes with a comma between them, the elements of one with a dot
 const foes = z.string().max(400).transform((text) => text.split(',').map((foe) => foe.split('.'))).pipe(z.array(z.array(element).min(1).max(3)).max(30));
-const outlook = { foes: foes.default([]), rule: z.literal('even').optional() };
+const outlook = { foes: foes.default([]), rule: z.literal('even').optional(), level: z.coerce.number().int().min(1).max(200).optional() };
 export const scoutQuerySchema = z.object({ team: teamIds.default([]), looks: manyIds.default([]), ...outlook });
 export const suggestQuerySchema = z.object({ without: manyIds.default([]), ...outlook });
 export const rosterQuerySchema = z.object({

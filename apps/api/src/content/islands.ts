@@ -13,6 +13,8 @@ export type FoeSlot = { species: string } | { elements: Element[]; tiers: [Tier,
 export interface Fight {
   grade: Grade; level: number; strength: number; guard: number; skillRank: number; foes: FoeSlot[];
   boss?: { rule: BossRuleId; bulk: number; guard: number }; weather?: WeatherId; quirks?: QuirkId[];
+  // Foes suit the team, as long as it is new
+  welcoming?: true;
 }
 export interface Outcome {
   chance: number; hint: string; text: string; reward?: Amounts; health?: number; reveals?: string[]; heat?: number; wind?: Wind;

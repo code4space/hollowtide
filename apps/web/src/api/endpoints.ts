@@ -29,7 +29,7 @@ export interface RosterQuery {
   foes?: string
   rule?: ScoutRule
 }
-export interface Outlook { foes?: string; rule?: ScoutRule }
+export interface Outlook { foes?: string; rule?: ScoutRule; level?: number }
 export interface ScoutQuery extends Outlook { team?: string; looks?: string }
 
 const filled = (params: object) => Object.fromEntries(Object.entries(params).filter(([, value]) => value))
@@ -252,6 +252,10 @@ export const api = createApi({
       query: (body) => ({ url: 'adventure/expeditions', method: 'POST', body }),
       ...afterTravel,
     }),
+    joinExpedition: build.mutation<AdventureStep, { id: string; creatureId: string }>({
+      query: ({ id, creatureId }) => ({ url: `adventure/expeditions/${id}/join`, method: 'POST', body: { creatureId } }),
+      ...afterTravel,
+    }),
     moveExpedition: build.mutation<AdventureStep, { id: string; nodeId: string }>({
       query: ({ id, nodeId }) => ({ url: `adventure/expeditions/${id}/move`, method: 'POST', body: { nodeId } }),
       ...afterTravel,
@@ -431,7 +435,7 @@ export const {
   useGetPracticeQuery, useStartPracticeMutation, useFinishPracticeMutation,
   useGetGuideQuery, useLookAtLandmarkMutation, useGetCoveQuery, useSearchSpotMutation, useSwapTreatsMutation,
   useGetActiveBattleQuery, useStartBattleMutation, useBattleActionMutation, useForfeitBattleMutation,
-  useGetAdventureQuery, useStartExpeditionMutation, useMoveExpeditionMutation, useChooseOptionMutation, useLeaveExpeditionMutation,
+  useGetAdventureQuery, useStartExpeditionMutation, useJoinExpeditionMutation, useMoveExpeditionMutation, useChooseOptionMutation, useLeaveExpeditionMutation,
   useGetJournalQuery, useClaimGoalMutation, useSetTitleMutation, useGetAlmanacQuery, useGetAlmanacPageQuery, useClaimMilestoneMutation,
   useGetDeepQuery, useStartSleeperMutation, useFlyFlagMutation,
   useGetTowerQuery, useGetLeaderboardQuery, useStartTowerMutation, useClimbTowerMutation, useChooseBoonMutation, useLeaveTowerMutation,

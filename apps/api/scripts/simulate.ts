@@ -132,7 +132,7 @@ function likelyTeam(rng: RngHolder, level: number, { catches, star, rank }: Grow
 
 function fightNode(seed: number, { id }: Island, { fight }: IslandNode, offset: number, policy: Policy) {
   const team = likelyTeam({ rng: seed * 7919 }, Math.max(1, fight!.level + offset), GROWN[id]!);
-  return finish(createBattle({ seed, teams: [team, buildFight({ rng: seed * 104_729 }, fight!, team.length)], ai: [null, fight!.grade], boss: fight!.boss?.rule, weather: fight!.weather, commands: [FIRST_COMMANDS, null] }).state, policy);
+  return finish(createBattle({ seed, teams: [team, buildFight({ rng: seed * 104_729 }, fight!, team)], ai: [null, fight!.grade], boss: fight!.boss?.rule, weather: fight!.weather, commands: [FIRST_COMMANDS, null] }).state, policy);
 }
 function islands() {
   for (const island of ISLANDS.filter(({ id }) => !only || id === only)) {
@@ -155,7 +155,7 @@ function newcomers() {
       const starter = pick(rng, starters.filter((s) => s.role === role));
       const caught = trio(rng, early.filter((s) => s !== starter)).slice(0, friends);
       const team = [starter, ...caught].map((s) => member(s, 1));
-      return finish(createBattle({ seed, teams: [team, buildFight({ rng: seed * 104_729 }, fight!, team.length)], ai: [null, fight!.grade], weather: fight!.weather }).state, policy);
+      return finish(createBattle({ seed, teams: [team, buildFight({ rng: seed * 104_729 }, fight!, team)], ai: [null, fight!.grade], weather: fight!.weather }).state, policy);
     })}`));
     console.log(id.padEnd(10), `friends ${friends}`, cells.join('   '));
   }
