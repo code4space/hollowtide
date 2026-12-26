@@ -71,6 +71,10 @@ describe('what somebody would change', () => {
     expect(swaps[0]!.why).toContain('But then: no Tanker');
     expect(typeof fits).toBe('boolean');
   });
+  it('speaks of the foes it helps against in plain words', () => {
+    const { swaps } = look('Erminence', ['Anglurk', 'Tumbleslate', 'Cupidkodok'], { foes: [['tide'], ['gloom']] });
+    expect(swaps[1]!.why).toMatch(/^Brings hard hits on tide, costs hard hits on gloom/);
+  });
   it('takes the free place, or the one of its like', () => {
     expect(look('Blazehart', team.slice(0, 2)).swaps).toMatchObject([{ place: 2, leaves: null }]);
     const roster = [...crew(team), scouted(row('Cinderkid', { id: 'twin' }))];

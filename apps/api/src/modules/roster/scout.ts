@@ -148,7 +148,7 @@ function weighed(team: Scouted[], foes: Foes): Weighed {
 const EVEN = 0.02;
 const COUNTED = 2;
 // Names of abilities keep their capitals
-const inside = ({ kind, name }: ShiftView) => (kind === 'worry' || kind === 'covers' ? name[0]!.toLowerCase() + name.slice(1) : name);
+const inside = ({ kind, name }: ShiftView) => (kind === 'worry' ? name[0]!.toLowerCase() + name.slice(1) : name.replace(/^Hits (.+) hard$/, 'hard hits on $1'));
 function reasonOf({ gains, losses, power, leaves }: Omit<SwapView, 'why'>): string {
   const best = gains.slice(0, COUNTED).map(inside);
   const [worry, lost] = [losses.find(({ kind }) => kind === 'worry'), losses.find(({ kind }) => kind !== 'worry')];

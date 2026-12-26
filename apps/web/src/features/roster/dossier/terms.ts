@@ -6,7 +6,7 @@ const TERMS: readonly Term[] = [
   { id: 'broken', name: 'Broken', words: 'Broken|Reeling', text: 'Its Guard is gone. It reels, loses its next turn and takes more damage.' },
   { id: 'chain', name: 'Chain', words: 'Chain', text: 'When teammates hit the same foe with abilities in one round, each hits harder than the last.' },
   { id: 'setUp', name: 'Set Up', words: 'Set Up', text: 'One of the team leaves a status or a mark, and another makes use of it.' },
-  { id: 'momentum', name: 'Momentum', words: '[Mm]omentum', text: 'Your wave. It fills with every blow, and at 100 somebody may use their ultimate.' },
+  { id: 'momentum', name: 'Momentum', words: '[Mm]omentum|[Ff]ull wave', text: 'The wave of your team. It fills with every blow, and when it is full, at 100, somebody may use their ultimate.' },
   { id: 'weakSpot', name: 'Weak spot', words: '[Ww]eak spot|[Ww]eakness(?: hits?)?', text: 'An element that hurts somebody more than others do. It also chips away Guard.' },
   { id: 'critical', name: 'Critical hit', words: '[Cc]ritical(?: hits?| chance)?', text: 'A lucky hit that lands much harder than a normal one.' },
   { id: 'barrier', name: 'Barrier', words: '[Bb]arriers?', text: 'Takes the damage in place of health until it is used up.' },

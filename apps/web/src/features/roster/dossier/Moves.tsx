@@ -13,7 +13,7 @@ const Move = ({ name, icon, element, tag, meta, facts, text, locked = false }: M
     <Icon src={locked ? uiIcon('lock') : icon} label={element ?? ''} />
     <div>
       <h4>{name} <small>{tag}</small></h4>
-      <p className="roost-move-meta">{meta}</p>
+      <p className="roost-move-meta"><Explained text={meta} /></p>
       {facts.length > 0 ? <Facts facts={facts} size="small" as={Explained} /> : <p><Explained text={text} /></p>}
     </div>
   </li>

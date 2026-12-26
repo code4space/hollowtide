@@ -12,6 +12,7 @@ describe('words of the game', () => {
 
   it('explains each once, where it comes up first', () => {
     expect(wordsIn('Poisons a foe. Poisoned foes take more.')).toEqual([['Poisons', 'poison']])
+    expect(wordsIn('For every foe. Waits for a full wave.')).toEqual([['full wave', 'momentum']])
   })
 
   it('leaves ordinary words alone', () => {

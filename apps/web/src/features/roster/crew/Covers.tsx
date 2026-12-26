@@ -6,13 +6,15 @@ import { listed } from '../dossier/shiftArt'
 import { useCrew } from './crewContext'
 import './covers.css'
 
-const Marks = ({ elements }: { elements: readonly Element[] }) => elements.map((element) => <Icon key={element} src={elementIcon(element)} label={element} />)
+const Marks = ({ elements }: { elements: readonly Element[] }) => (
+  <span className="roost-covers-marks">{elements.map((element) => <span key={element}><Icon src={elementIcon(element)} size={16} />{element}</span>)}</span>
+)
 
 const Foe = ({ cover: { foe, weakTo, by }, all }: { cover: CoverView; all: boolean }) => (
   <li data-covered={by.length > 0}>
-    <span className="roost-covers-foe"><Marks elements={foe} /></span>
-    <span className="roost-covers-weak"><span>fears</span> {weakTo.length ? <Marks elements={weakTo} /> : 'nothing'}</span>
-    <span className="roost-covers-by">{by.length ? <><Icon src={uiIcon('check')} size={16} label="Covered by" />{all ? 'all of them' : listed(by)}</> : 'nobody yet'}</span>
+    <Marks elements={foe} />
+    <span className="roost-covers-weak"><i>fears</i> {weakTo.length ? <Marks elements={weakTo} /> : 'nothing'}</span>
+    <span className="roost-covers-by">{by.length ? <><Icon src={uiIcon('check')} size={16} label="Covered by" /><span>{all ? 'all of them' : by.join(', ')}</span></> : 'nobody yet'}</span>
   </li>
 )
 
