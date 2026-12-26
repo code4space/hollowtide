@@ -5,7 +5,7 @@ import { usePace } from '../../pace'
 import { foesOf } from '../figure'
 import { pictureFrom } from '../pictures'
 import type { PropsOnStage } from '../types'
-import { BODY } from './breath'
+import { BODY } from './body'
 
 const FLIES = 1.7
 const LANDS = 0.76

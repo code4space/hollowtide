@@ -1,6 +1,6 @@
 import { foesOf } from '../figure'
 import type { PropsOnStage } from '../types'
-import { BODY } from './breath'
+import { BODY } from './body'
 import SHEETS from './sheets.json'
 
 type Body = 'crust' | 'open' | 'molten'

@@ -1,7 +1,8 @@
 import type { BattleView } from '@hollowtide/contracts'
 import { isRaised } from '../figure'
 import type { Giant, Look, Point, Pose, SheetBook, SleeperShow } from '../types'
-import { BODY, breathOf, bubbled, follows, heldFriend } from './breath'
+import { BODY } from './body'
+import { breathOf, bubbled, follows, heldFriend } from './breath'
 import { FurnaceProps } from './FurnaceProps'
 import { SCENE } from './scene'
 import SHEETS from './sheets.json'
@@ -71,7 +72,7 @@ export const FUGURNACE: SleeperShow = {
   track: 'fugurnace',
   sheets: SHEETS as unknown as SheetBook,
   figures: [body, bubble],
-  stands: { wide: { share: 0.69, lift: 32 }, narrow: { share: 0.5, sink: 24, face: 128 } },
+  stands: { wide: { share: 0.69, lift: 32 }, narrow: { share: 0.5, sink: 34, face: 128 } },
   scene: SCENE,
   moves: {
     glassSpit: { poses: ['rear', 'lunge', 'lunge'], ms: [320, 260], sounds: { strike: 'furnaceSpits' } },

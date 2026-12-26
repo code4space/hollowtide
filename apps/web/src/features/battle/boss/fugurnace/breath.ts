@@ -1,9 +1,8 @@
-import type { BattleEvent, BattleView, BossPhase, UnitView } from '@hollowtide/contracts'
+import type { BattleEvent, BattleView, UnitView } from '@hollowtide/contracts'
 import { foesOf, isRaised } from '../figure'
 import { turnsUntil } from '../tell'
+import { STORM } from './body'
 
-export const BODY: Record<BossPhase, string> = { 1: 'crust', 2: 'open', 3: 'molten' }
-export const STORM = 'glassStorm'
 const BLOWS = 'blowBubble'
 const ICON = 'bubble'
 

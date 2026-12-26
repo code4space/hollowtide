@@ -9,7 +9,7 @@
 .furnace-veil[data-size='2'] { opacity: 0.58; }
 .furnace-veil[data-size='3'] { opacity: 0.72; }
 
-.furnace-draught { position: absolute; z-index: 1090; --one: 1500ms; }
+.furnace-draught { position: absolute; z-index: 130; --one: 1500ms; }
 .furnace-draught[data-size='2'] { --one: 1100ms; }
 .furnace-draught[data-size='3'] { --one: 760ms; }
 .furnace-draught i {
@@ -122,3 +122,8 @@
 .furnace-shimmer { animation: furnace-shimmer 900ms steps(2) infinite; }
 @keyframes furnace-shimmer { from { translate: 0 0; } to { translate: 0 calc(1 * var(--s)); } }
 @media (prefers-reduced-motion: reduce) { .furnace-float, .furnace-shimmer { animation: none; } .furnace-veil { transition: none; } }
+
+/* Everybody wants to see how it lies there */
+@media (max-width: 999px) and (min-height: 500px) {
+  .field[data-sleeper='fugurnace'] .callout[data-kind='answered'] { translate: -50% calc(-70 * var(--u)); }
+}

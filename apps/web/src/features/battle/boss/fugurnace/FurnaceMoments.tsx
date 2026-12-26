@@ -2,7 +2,8 @@ import type { CSSProperties } from 'react'
 import { luck } from '../../fx/show/kit'
 import { foesOf } from '../figure'
 import type { PropsOnStage } from '../types'
-import { bubbled, heldFriend, STORM } from './breath'
+import { STORM } from './body'
+import { bubbled, heldFriend } from './breath'
 
 const SPOUTS = [[6, 0, 0], [24, 240, 0], [44, 90, 0], [88, 160, 0], [97, 320, 0], [15, 420, 1], [80, 520, 1]] as const
 const EMBERS = 14
