@@ -47,8 +47,8 @@ export const EMBER_KITS = {
   pufferglass: {
     knack: skill('bigBreath', 'Big Breath', 'Foes must target you until your next turn. Raise a barrier, restore 1 Guard, and take 20% less damage until then', ['self', 'guard', 2], 'frost',
       { kind: 'taunt' }, { kind: 'barrier', scale: 1.5, to: 'self' }, { kind: 'mend', guard: 1, to: 'self' }, { kind: 'condition', id: 'guarded', turns: 0, to: 'self', amount: 0.2 }),
-    signature: skill('letItGo', 'Let It Go', 'A 205% hit that uses up your barrier and adds it. The other foes take 40% of it', ['enemy', 'ranged', 3], 'ember',
-      { kind: 'hit', power: 2.05, spendsBarrier: true, splash: 0.4 }),
+    signature: skill('letItGo', 'Let It Go', 'A 170% hit that uses up your barrier and adds it. The other foes take 40% of it', ['enemy', 'ranged', 3], 'ember',
+      { kind: 'hit', power: 1.7, spendsBarrier: true, splash: 0.4 }),
     ultimate: ultimate('thisWayUp', 'This Way Up', 'Everybody goes under warm glass: a strong barrier for the whole team. Hit every foe for 60%, with a 40% chance to burn', 'team', 'ember',
       { kind: 'barrier', scale: 1.7, to: 'team' }, { kind: 'hit', power: 0.6, to: 'foes' }, { kind: 'status', status: 'burn', chance: 0.4, to: 'foes' }),
   },

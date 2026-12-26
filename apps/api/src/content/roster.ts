@@ -76,7 +76,7 @@ const ENTRIES: RosterEntry[] = [
   ...branch(2307, 2302, 'Tanker', ['Briarmour', 6, ['bloom', 'venom']], [30, 18, 38, 14]),
   ...line(2311, 'Support', [['Trumpetal', 3, ['bloom', 'spark']], ['Elephanfare', 5, ['bloom', 'spark']]]),
   ...line(2314, 'Tanker', [['Glasshush', 6, ['bloom', 'frost']]]),
-  ...earned(2316, 'Support', [['Tortock', 8, ['bloom', 'gale']]], [35, 18, 31, 16]),
+  ...earned(2316, 'Support', [['Tortock', 8, ['bloom', 'gale']]], [31, 22, 27, 20]),
 
   ...line(2401, 'Combat', [['Kitelet', 2, ['gale']], ['Gustray', 4, ['gale']], ['Stormanta', 6, ['gale', 'spark']]], [21, 30, 17, 32]),
   ...line(2404, 'Support', [['Cumulamb', 3, ['gale']], ['Nimbaram', 5, ['gale', 'tide']]], [34, 18, 25, 23]),
@@ -120,7 +120,7 @@ const ENTRIES: RosterEntry[] = [
   ...line(3004, 'Combat', [['Prismite', 1, ['lumen']], ['Prismantis', 3, ['lumen', 'tide']]], [19, 35, 18, 28]),
   ...line(3006, 'Support', [['Halcyora', 5, ['lumen', 'gale']]], [30, 21, 20, 29]),
   ...branch(3007, 3002, 'Combat', ['Wreckluse', 6, ['gloom', 'tide']], [29, 32, 25, 14]),
-  ...earned(3011, 'Combat', [['Insomnolotl', 6, ['lumen', 'ember']]], [24, 32, 18, 26]),
+  ...earned(3011, 'Combat', [['Insomnolotl', 6, ['lumen', 'ember']]], [26, 34, 20, 20]),
 
   ...warden(3101, 'Tollgrim', ['stone', 'gloom'], 'Tanker', [30, 24, 28, 18]),
   ...warden(3102, 'Murkmother', ['bloom', 'venom'], 'Support', [34, 25, 23, 18]),

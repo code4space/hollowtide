@@ -44,12 +44,12 @@ export const TIDE_KITS = {
       { kind: 'condition', id: 'smitten', turns: 2, to: 'foes', amount: 0.4 }, { kind: 'heal', share: 0.24, to: 'team' }, { kind: 'condition', id: 'atkUp', turns: 2, to: 'team', amount: 0.25 }),
   },
   inkeeper: {
-    knack: skill('potOfTheDay', 'Pot of the Day', 'A teammate restores 22% HP and is cured. Its next hit also burns', ['ally', 'support', 2], 'ember',
-      { kind: 'heal', share: 0.22, to: 'target' }, { kind: 'cure', to: 'target' }, { kind: 'ready', to: 'target', burns: true }),
-    signature: skill('inkTheWindows', 'Ink the Windows', 'Hit every foe for 60%. For 2 turns their attack is lower, and the team slips 20% of all hits', ['foes', 'area', 3], 'tide',
-      { kind: 'hit', power: 0.6, to: 'foes' }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'foes', amount: 0.2 }, { kind: 'condition', id: 'evasion', turns: 2, to: 'team', amount: 0.2 }),
-    ultimate: ultimate('roomForEveryone', 'Room for Everyone', 'The team restores 26% HP and 2 Guard, and gets a barrier. Every foe waits outside until the end of the round', 'team', 'ember',
-      { kind: 'heal', share: 0.26, to: 'team' }, { kind: 'mend', guard: 2, to: 'team' }, { kind: 'barrier', scale: 1, to: 'team' }, { kind: 'delay', to: 'foes' }),
+    knack: skill('potOfTheDay', 'Pot of the Day', 'A teammate restores 20% HP and is cured. Its next hit also burns', ['ally', 'support', 2], 'ember',
+      { kind: 'heal', share: 0.2, to: 'target' }, { kind: 'cure', to: 'target' }, { kind: 'ready', to: 'target', burns: true }),
+    signature: skill('inkTheWindows', 'Ink the Windows', 'Hit every foe for 50%. For 2 turns their attack is lower, and the team slips 10% of all hits', ['foes', 'area', 3], 'tide',
+      { kind: 'hit', power: 0.5, to: 'foes' }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'foes', amount: 0.1 }, { kind: 'condition', id: 'evasion', turns: 2, to: 'team', amount: 0.1 }),
+    ultimate: ultimate('roomForEveryone', 'Room for Everyone', 'The team restores 20% HP and 2 Guard, and gets a barrier. Every foe waits outside until the end of the round', 'team', 'ember',
+      { kind: 'heal', share: 0.2, to: 'team' }, { kind: 'mend', guard: 2, to: 'team' }, { kind: 'barrier', scale: 1, to: 'team' }, { kind: 'delay', to: 'foes' }),
   },
   tboy: {
     knack: skill('stormWarning', 'Storm Warning', 'A 110% hit. Whoever acts first next round, friend or foe, is struck for 130%, if you still stand', ['enemy', 'melee', 2], 'spark',

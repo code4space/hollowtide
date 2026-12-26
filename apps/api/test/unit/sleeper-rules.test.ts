@@ -96,7 +96,7 @@ describe('Fugurnace', () => {
   const start = () => sturdy('fugurnace');
   const breathing = () => heal(untilTell(start(), 'glassStorm'));
   it('lets little through its glass, and much while it breathes in', () => {
-    const state = breathing();
+    const state = change(breathing(), (next) => { for (const one of mine(next)) one.atk *= 40; });
     const shut = change(state, (next) => { leadOf(next).tell = null; });
     expect(damageTo(state, 'b0') / damageTo(shut, 'b0')).toBeCloseTo(FURNACE.wide / FURNACE.shut, 1);
     expect(see(shut).boss!.notice).toContain('shut');

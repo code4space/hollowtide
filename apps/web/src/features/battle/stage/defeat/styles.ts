@@ -23,6 +23,7 @@ const BY_FORM: Record<Exclude<Form, (typeof SLEEPER_FORMS)[number]>, DefeatStyle
   nudibrat: 'melt', nudibrute: 'melt', nudibaron: 'melt', nudibastion: 'crumble', tonicat: 'melt', apothecat: 'melt', bogre: 'melt', threadle: 'unravel', loominous: 'unravel',
   mopewing: 'blowAway', dolemoth: 'blowAway', requimoth: 'blowAway', lullamoth: 'fade', lurelet: 'lightOut', anglurk: 'lightOut', hollowulf: 'fade',
   lampinch: 'lightOut', lampincer: 'lightOut', pharoclaw: 'lightOut', wreckluse: 'curlUp', prismite: 'shatter', prismantis: 'shatter', halcyora: 'burnOut',
+  insomnolotl: 'lightOut', pufferglass: 'deflate', reelectric: 'unravel', tortock: 'curlUp',
   tollgrim: 'crumble', murkmother: 'melt', slagmaw: 'burnOut', vanegloria: 'blowAway', thalassar: 'dissolve',
 }
 

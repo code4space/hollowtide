@@ -5,7 +5,7 @@ import { percent, type SleeperDef } from './types.js';
 
 export const FURNACE = {
   // What gets through its glass, shut and while it breathes in
-  shut: 0.5, wide: 1.5,
+  shut: 0.35, wide: 1.9,
   // Share of its health it has to lose in one breath
   burst: 0.18,
   storm: 0.7, cool: 0.45,
@@ -60,8 +60,8 @@ export const FUGURNACE: SleeperDef = {
   endText: 'It lets go of the longest breath in the world, very slowly, and the lagoon goes down with it.',
   depths: {
     1: { name: 'Ankle Deep', level: 30, strength: 2.15, bulk: 3.8, guard: 6, reward: { draw: 5, pearl: 2, moon: 1, shard: 28, dust: 100 }, again: { dust: 36, shard: 1 }, title: 'handle-with-care' },
-    2: { name: 'Over Your Head', level: 41, strength: 2.35, bulk: 4, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 46, dust: 125 }, again: { dust: 48, shard: 2 }, title: 'breath-of-glass' },
-    3: { name: 'No Bottom', level: 52, strength: 2.45, bulk: 4.2, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 70, dust: 165 }, again: { dust: 62, shard: 3 }, title: 'the-first-furnace' },
+    2: { name: 'Over Your Head', level: 41, strength: 2.45, bulk: 4.2, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 46, dust: 125 }, again: { dust: 48, shard: 2 }, title: 'breath-of-glass' },
+    3: { name: 'No Bottom', level: 52, strength: 2.6, bulk: 4.3, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 70, dust: 165 }, again: { dust: 62, shard: 3 }, title: 'the-first-furnace' },
   },
   feats: [
     { id: 'fugurnace-loud', name: 'Louder Than That', text: 'Burst it three times in one fight', reward: { shard: 10, dust: 45 }, met: times('answered:glassStorm', 3) },

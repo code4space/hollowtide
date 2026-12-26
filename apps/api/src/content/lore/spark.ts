@@ -201,7 +201,7 @@ export const SPARK: Record<string, Lore> = {
   },
   reelectric: {
     epithet: 'On a Long Line',
-    size: '2.1 m, wound up 0.3, 6 kg',
+    size: '0.5 m wound up, 2.1 m let out, 6 kg',
     diet: 'Sparks, tin, other people\'s turn',
     habitat: 'Anything that turns: winches, reels, the drum of the ferry. If a rope has wound itself up neatly overnight, look inside the coil before you use it.',
     rumour: 'The anglers behind the Vane Stacks have been pulling up empty lines. The lines come up tidier than they went down.',
