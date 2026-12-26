@@ -9,7 +9,7 @@ import { Performer } from '../../../stage/performer'
 import { shockwave, type Air } from '../../../stage/strokes'
 import { answerOf, nearnessOf } from '../approach/natures'
 import { reachOf } from '../approach/ringStage'
-import { GIVES } from '../show/deciding'
+import { stepsAt, thoughtAt, type Doubt } from '../show/deciding'
 import type { Act } from '../show/Director'
 import { gradeOf, type Entrance, type Grade } from '../show/script'
 import { SEAT } from './layout'
@@ -26,8 +26,9 @@ interface Leaver extends Member { parting: Parting; from: number; age: number }
 const LEAVES = 0.42
 const HELLO: Record<Role, readonly ActName[]> = { Tanker: ['stamp'], Combat: ['feint'], Support: ['hello'] }
 const JOY: readonly ActName[] = ['adore', 'twirl', 'nuzzle', 'bounce']
-// One for each beat of the decision
-const DOUBTS: readonly ActName[] = ['inspect', 'gaze', 'leanIn', 'gaze']
+const DOUBTS: Record<Doubt, ActName> = { looks: 'still', away: 'still', closer: 'tiptoe', back: 'fidget', sniffs: 'inspect' }
+// Dots of one step, to the side and towards the player
+const [STEP, NEARER] = [9, 3]
 // Kicked, sneezed or bitten first, sulking after
 const SULKS = 0.5
 // How much of its element somebody of this grade brings along
@@ -37,6 +38,8 @@ const AFTERGLOW = 3
 const CLOSES_IN: Grade = 3
 const OUT_OF_SIGHT = 330
 const HOP = 26
+// Seconds in which somebody shy still looks out of the hollow
+const PEEKS = 3.4
 // Where it waits during an approach, and how far the bait can bring it
 const [SHYEST, BRAVEST] = [13, -11]
 
@@ -100,7 +103,7 @@ export class Company {
   step(dt: number, before: number) {
     this.time += dt
     for (const leaver of this.leavers) this.walkOff(leaver, dt)
-    this.leavers = this.leavers.filter(({ age, parting: { waits, lasts } }) => age < waits + lasts)
+    this.leavers = this.leavers.filter(({ age, parting: { waits, lasts, to } }) => age < waits + lasts + (to === 'hollow' ? PEEKS : 0))
     this.shift += (this.nearness - this.shift) * Math.min(1, dt * 4)
     if (!this.member) return
     this.live(this.member, (at) => at > before && at <= this.t)
@@ -124,23 +127,27 @@ export class Company {
 
   // Steps away from its place, towards the bait
   private get nearness() {
-    const { act: { kind }, trust } = this
-    return kind === 'approach' || kind === 'decide' ? SHYEST + (BRAVEST - SHYEST) * trust : 0
+    const { act: { kind }, trust, steps } = this
+    return kind === 'approach' || kind === 'decide' ? SHYEST + (BRAVEST - SHYEST) * trust - steps * STEP : 0
+  }
+  private get steps() {
+    return this.act.kind === 'decide' ? stepsAt(this.act.plan, this.t) : 0
   }
 
   // What it does of its own accord, whatever the scene does with it
   private live({ guest, performer: { living } }: Member, passed: (at: number) => boolean) {
     const { act, t } = this
-    living.face(-1, act.kind === 'call')
+    const thought = act.kind === 'decide' ? thoughtAt(act.plan, t) : null
+    living.face(thought?.doubt === 'away' ? 1 : -1, act.kind === 'call')
     if (act.kind === 'call') return living.leap(clamp(t / LEAVES))
     if (act.kind === 'reveal' && passed(act.script.entrance.land)) {
       living.perform(...HELLO[guest.role])
       this.onLand(guest, act.script.grade)
     }
     if (act.kind === 'bait' && passed(0)) living.perform('peek')
-    if (act.kind === 'decide') for (let i = 0; i < act.plan.beats; i++) if (passed(i * act.plan.beat)) living.perform(DOUBTS[i % DOUBTS.length]!)
+    if (thought && passed(thought.at)) living.perform(DOUBTS[thought.doubt])
     if (act.kind !== 'answer') return
-    if (act.result.caught && passed(0)) living.perform(...JOY)
+    if (act.join?.idea === 'hop' && passed(act.join.reveal)) living.perform(...JOY)
     if (!act.result.caught && passed(SULKS)) living.perform('refuse')
   }
 
@@ -197,16 +204,19 @@ export class Company {
   // The charm hangs around its neck, and its element answers
   private thanksOf({ guest: { id, tier } }: Member): Entrance | undefined {
     const { act, t } = this
-    if (act.kind !== 'answer' || !act.result.caught || act.guest.id !== id || t < GIVES) return undefined
-    return { grade: gradeOf(tier), shape: GIVES, leap: GIVES, land: GIVES }
+    if (act.kind !== 'answer' || act.join?.idea !== 'hop' || act.guest.id !== id) return undefined
+    const { reveal } = act.join
+    return t < reveal ? undefined : { grade: gradeOf(tier), shape: reveal, leap: reveal, land: reveal }
   }
 
   // What it thinks of the bait
   private get feeling(): Body {
     const { act, t, standing } = this
-    if (act.kind === 'decide' && act.plan.beats) {
-      const wonder = Math.sin(clamp((t % act.plan.beat) / act.plan.beat) * Math.PI)
-      return { ...standing, lean: -wonder * 0.05, tall: 1 - wonder * 0.03 }
+    const thought = act.kind === 'decide' ? thoughtAt(act.plan, t) : null
+    if (thought) {
+      const wonder = Math.sin(clamp((t - thought.at) / thought.lasts) * Math.PI)
+      const lean = thought.doubt === 'looks' ? 0 : thought.doubt === 'back' ? 0.05 : -0.05
+      return { ...standing, y: standing.y + this.steps * NEARER, lean: wonder * lean, tall: 1 - wonder * 0.03 }
     }
     if (act.kind !== 'answer' || act.result.caught || t > SULKS) return standing
     return { ...standing, frame: t < 0.2 ? POSES.windup : POSES.strike }
@@ -253,7 +263,12 @@ export class Company {
     const [sy, hollow] = [y + SEAT[1], to === 'hollow']
     const at = x + from + (hollow ? (HOLLOW[0] - from) * way : (to === 'right' ? 1 : -1) * way * OUT_OF_SIGHT)
     const ground = hollow ? sy + (HOLLOW[1] - SEAT[1]) * way : sy
-    if (way >= 0.96) return
+    if (way >= 0.96) {
+      // Two eyes in the dark, for as long as it dares
+      const blinks = Math.sin(leaver.age * 2.6) < -0.94
+      if (hollow && !blinks) performer.art?.drawEyes(ctx, x + HOLLOW[0], y + HOLLOW[1])
+      return
+    }
     if (!hollow) drawShadow(ctx, at + 3, ground - 3, 26, 5, '#0a1a28', 0.4)
     performer.draw(ctx, at, ground, { dark: hollow ? clamp(way * 1.3) : 0, lift: hops ? Math.abs(Math.sin(way * hops * Math.PI)) * HOP : hollow ? Math.sin(way * Math.PI) * 14 : 0 })
   }

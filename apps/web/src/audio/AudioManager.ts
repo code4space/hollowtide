@@ -1,7 +1,7 @@
 import { AmbiencePlayer } from './AmbiencePlayer.ts'
 import { Curtain } from './Curtain.ts'
 import { Fader } from './Fader.ts'
-import { CATCHING, JINGLES, SOUNDS, type Call, type JingleName, type Place, type ScoreName, type SoundName, type Tide } from './names.ts'
+import { CATCHING, CATCHING_JINGLES, JINGLES, SOUNDS, type Call, type JingleName, type Place, type ScoreName, type SoundName, type Tide } from './names.ts'
 import { RANK } from './mix.ts'
 import type { Job, Rendering } from './perform.ts'
 import { Renderer } from './Renderer.ts'
@@ -288,7 +288,7 @@ export class AudioManager {
   prepareCatching() {
     if (this.catches) return
     this.catches = true
-    if (this.warm) this.renderSounds(CATCHING)
+    if (this.warm) this.warmUpCatching()
   }
 
   /** Renders the calls of everyone on screen ahead of time. */
@@ -409,11 +409,20 @@ export class AudioManager {
   private warmUp() {
     if (this.warm || this.muted) return
     this.warm = true
-    const later = new Set<SoundName>(CATCHING)
+    const later = new Set<SoundName | JingleName>([...CATCHING, ...CATCHING_JINGLES])
     this.renderSounds(SOUNDS.filter((name) => !later.has(name)))
-    if (this.catches) this.renderSounds(CATCHING)
     if (this.wanted && this.hasMusic()) void this.load(this.wanted)
-    for (const name of JINGLES) this.loadJingle(name).catch(() => undefined)
+    this.renderJingles(JINGLES.filter((name) => !later.has(name)))
+    if (this.catches) this.warmUpCatching()
+  }
+
+  private warmUpCatching() {
+    this.renderSounds(CATCHING)
+    this.renderJingles(CATCHING_JINGLES)
+  }
+
+  private renderJingles(names: readonly JingleName[]) {
+    for (const name of names) this.loadJingle(name).catch(() => undefined)
   }
 
   private renderSounds(names: readonly SoundName[]) {

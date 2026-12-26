@@ -1,7 +1,9 @@
 import type { Charm, EncounterView, OfferResult, Tier, Touch } from '@hollowtide/contracts'
 import type { JingleName, PlayOptions, SoundName, Voice } from '../../../audio/AudioManager'
-import { answerCues, BAIT_CUES, callCues, decideCues, revealCues, welcomeOf, type Cue } from './cues'
-import { ANSWER, beatAt, cheerFor, LAID, planFor, SCATTERED, type Plan } from './deciding'
+import { joinScriptFor, type JoinScript } from '../join/joinScript'
+import { PART } from '../join/partScript'
+import { answerCues, BAIT_CUES, callCues, decideCues, joinWelcomeOf, revealCues, welcomeOf, type Cue } from './cues'
+import { beatAt, LAID, planFor, SCATTERED, type Plan } from './deciding'
 import { freeAt, gradeOf, scriptFor, skipFrom, stageAt, type Script, type Stage } from './script'
 
 // Nobody knows the chance any more once an answer was lost
@@ -15,7 +17,8 @@ export type Act =
   | { kind: 'bait'; guest: EncounterView; charm: Charm }
   | { kind: 'approach'; guest: EncounterView; charm: Charm }
   | { kind: 'decide'; guest: EncounterView; charm: Charm; plan: Plan }
-  | { kind: 'answer'; guest: EncounterView; charm: Charm; result: Heard }
+  // Whoever joins gets a scene of its own
+  | { kind: 'answer'; guest: EncounterView; charm: Charm; result: Heard; join: JoinScript | null }
 
 export interface Snapshot {
   act: Act
@@ -29,8 +32,8 @@ export interface Snapshot {
   ready: boolean
   // The server takes its time
   late: boolean
-  // A new friend has not left yet
-  cheering: boolean
+  // The scene is over, and the answer may be read
+  told: boolean
   // Who came with the last search, once it has been named
   arrived: EncounterView | null
 }
@@ -48,6 +51,7 @@ const LATE = 3
 // A hasty tap must not hit what comes next
 const ARMED = 0.4
 const REPOSE = 0.4
+const QUIET = 5
 // Whoever keeps tapping waits a little longer, but not forever
 const FIDGETS = 1.6
 // A tab that slept goes on where it was
@@ -61,6 +65,11 @@ function toldAt(act: Act): number {
   if (act.kind === 'bait') return LAID
   return act.kind === 'decide' ? act.plan.end : 0
 }
+type Answer = Extract<Act, { kind: 'answer' }>
+// Seconds of the scene that belongs to an answer
+export const sceneOf = ({ join, result }: Answer) => join?.plate ?? (result.escaped ? PART.words : 0)
+// From then on nothing new happens
+export const quietAt = ({ join }: Answer) => join?.end ?? QUIET
 
 // One clock for the picture, the sounds and the words
 export class Director {
@@ -68,7 +77,7 @@ export class Director {
   // Seconds inside the act
   t = 0
   verdicts = NOTHING
-  private snapshot: Snapshot = { act: REST, stage: null, beat: 0, verdicts: NOTHING, skippable: false, ready: true, late: false, cheering: false, arrived: null }
+  private snapshot: Snapshot = { act: REST, stage: null, beat: 0, verdicts: NOTHING, skippable: false, ready: true, late: false, told: false, arrived: null }
   private readonly listeners = new Set<() => void>()
   private cues: readonly Cue[] = []
   private voices: Voice[] = []
@@ -92,7 +101,8 @@ export class Director {
 
   private get playing() {
     const { act, t } = this
-    return act.kind === 'reveal' ? t < freeAt(act.script) : act.kind !== 'rest' && act.kind !== 'answer'
+    if (act.kind === 'answer') return t < sceneOf(act)
+    return act.kind === 'reveal' ? t < freeAt(act.script) : act.kind !== 'rest'
   }
 
   call(lure: Charm | null) {
@@ -109,11 +119,13 @@ export class Director {
   approach(guest: EncounterView, charm: Charm) {
     this.follow({ kind: 'approach', guest, charm })
   }
-  decide(guest: EncounterView, charm: Charm, steady = false) {
-    this.follow({ kind: 'decide', guest, charm, plan: planFor({ tier: guest.species.tier, sure: charm === 'moon', steady }) })
+  // Chance is what the player could tell from the rings
+  decide(guest: EncounterView, charm: Charm, { steady = false, chance }: { steady?: boolean; chance?: number } = {}) {
+    const { species: { tier }, meeting, id, refusals } = guest
+    this.follow({ kind: 'decide', guest, charm, plan: planFor({ tier, sure: charm === 'moon', steady, known: meeting !== 'new', chance, seed: `${id} ${refusals}` }) })
   }
   answer(guest: EncounterView, charm: Charm, result: Heard) {
-    this.follow({ kind: 'answer', guest, charm, result })
+    this.follow({ kind: 'answer', guest, charm, result, join: result.caught ? joinScriptFor(guest.species.tier, guest.meeting !== 'crew') : null })
   }
 
   private follow(act: Act) {
@@ -132,6 +144,7 @@ export class Director {
     if (!this.snapshot.skippable) return
     if (act.kind === 'decide') this.jump(act.plan.end)
     if (act.kind === 'reveal') this.jump(skipFrom(act.script, this.t))
+    if (act.kind === 'answer') this.jump(sceneOf(act))
   }
 
   // A tap that nobody was ready for
@@ -156,7 +169,11 @@ export class Director {
   }
 
   private begin(act: Act) {
-    if (act.kind === 'answer') return this.enter(act, answerCues(act.result, act.guest))
+    if (act.kind === 'answer') {
+      this.enter(act, answerCues(act))
+      if (this.calm()) this.jump(sceneOf(act))
+      return
+    }
     if (act.kind === 'decide') return this.enter(act, decideCues(act.plan, gradeOf(act.guest.species.tier)))
     if (act.kind !== 'reveal') return this.enter(act, [])
     this.enter(act, revealCues(act.script, act.guest))
@@ -179,18 +196,25 @@ export class Director {
 
   // Over whatever lies between, but nobody lands in silence
   private jump(to: number) {
-    const { act } = this
+    const { act, welcome } = this
     if (to <= this.t) return
-    const welcomed = this.theme !== null || (act.kind === 'reveal' && this.t >= act.script.entrance.land)
     this.hushVoices()
-    const over = act.kind === 'reveal' && to >= act.script.end
-    if (act.kind === 'reveal' && over && !welcomed) this.ring(welcomeOf(act.script.grade))
+    const over = act.kind === 'answer' || (act.kind === 'reveal' && to >= act.script.end)
+    if (over && welcome) this.ring(welcome)
     // A theme that would have begun by then begins now
     if (!over) for (const cue of this.cues) if ('jingle' in cue && cue.at > this.t && cue.at <= to) this.ring(cue)
     if (over) this.sounds.hush(1, 1.5)
     this.t = to
     this.lived = 0
     this.tick(0)
+  }
+
+  // What somebody new has not been greeted with yet
+  private get welcome(): Cue | null {
+    const { act, t, theme } = this
+    if (theme) return null
+    if (act.kind === 'reveal') return t < act.script.entrance.land ? welcomeOf(act.script.grade) : null
+    return act.kind === 'answer' && act.join && t < act.join.reveal ? joinWelcomeOf(act.join) : null
   }
 
   tick(dt: number) {
@@ -208,7 +232,7 @@ export class Director {
     if (this.queue.length && (t >= toldAt(act) || this.calm())) return this.begin(this.queue.shift()!)
     if (act.kind === 'reveal' && t >= act.script.end) return this.enter(REST, [])
     this.publish()
-    if (!this.playing && this.reposed >= REPOSE && (act.kind === 'rest' || (act.kind === 'answer' && t >= ANSWER))) this.stop()
+    if (!this.playing && this.reposed >= REPOSE && (act.kind === 'rest' || (act.kind === 'answer' && t >= quietAt(act)))) this.stop()
   }
 
   private sound(from: number, to: number) {
@@ -237,10 +261,10 @@ export class Director {
       act, verdicts, arrived,
       stage: act.kind === 'reveal' ? stageAt(act.script, t) : null,
       beat: act.kind === 'decide' ? beatAt(act.plan, t) : 0,
-      skippable: lived >= ARMED && ((act.kind === 'reveal' && playing) || (act.kind === 'decide' && t < act.plan.end)),
+      skippable: lived >= ARMED && (((act.kind === 'reveal' || act.kind === 'answer') && playing) || (act.kind === 'decide' && t < act.plan.end)),
       ready: !playing && this.reposed >= REPOSE,
       late: ['call', 'bait', 'decide'].includes(act.kind) && lived >= LATE,
-      cheering: act.kind === 'answer' && act.result.caught && !this.calm() && t < cheerFor(act.guest.species.tier),
+      told: act.kind === 'answer' && !playing,
     }
     if (same(snapshot, this.snapshot)) return
     this.snapshot = snapshot

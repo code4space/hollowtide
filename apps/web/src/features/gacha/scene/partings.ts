@@ -21,12 +21,12 @@ export interface Parting {
 export const TO_HARBOUR: Parting = { acts: [], waits: 0, lasts: 1.1, to: 'right', gait: 'run' }
 
 const PARTINGS: Record<NatureId, Parting> = {
-  sleepy: { acts: ['yawn'], waits: 1, lasts: 3, to: 'right', gait: 'walk' },
+  sleepy: { acts: ['yawn'], waits: 1, lasts: 3.4, to: 'right', gait: 'walk', back: 0.4 },
   shy: { acts: ['shrink'], waits: 0.5, lasts: 0.7, to: 'hollow', gait: 'run' },
   playful: { acts: ['bounce'], waits: 0.7, lasts: 1.7, to: 'right', gait: 'run', hops: 4 },
-  mischievous: { acts: ['snicker'], waits: 0.8, lasts: 1.1, to: 'left', gait: 'run', steals: true },
-  curious: { acts: ['scan'], waits: 1, lasts: 2.5, to: 'left', gait: 'walk' },
-  protective: { acts: ['nod'], waits: 0.8, lasts: 2.7, to: 'right', gait: 'walk' },
+  mischievous: { acts: ['tilt'], waits: 0.8, lasts: 2, to: 'left', gait: 'run', back: 0.34, steals: true },
+  curious: { acts: ['scan'], waits: 1, lasts: 3, to: 'left', gait: 'walk', back: 0.42 },
+  protective: { acts: ['bow'], waits: 1, lasts: 3, to: 'right', gait: 'walk', back: 0.46 },
   affectionate: { acts: ['gaze'], waits: 1, lasts: 2.8, to: 'right', gait: 'walk', back: 0.45 },
 }
 export const partingOf = (nature: NatureId | null) => PARTINGS[nature ?? 'curious']

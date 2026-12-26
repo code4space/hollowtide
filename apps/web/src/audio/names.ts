@@ -10,6 +10,7 @@ export const CAPTAIN = [
 ] as const
 export const SHORE = ['baitDown', 'ringNear', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
 /** Only heard where somebody is caught, and only prepared there. */
+export const CATCHING_JINGLES = ['joinStars', 'joinMoon', 'joinTide'] as const satisfies readonly (typeof JINGLES)[number][]
 export const CATCHING = [
   'ringHold', 'ringMend', 'ringWhole', 'versePause', 'waiting', 'sniffs', 'grassStep', 'hintRare', 'hintEpic', 'hintLegend', 'hintLast',
   'joinRise', 'joinSmall', 'joinFine', 'joinBright', 'joinRare', 'joinBurst', 'starFall', 'moonRise', 'moonBreak', 'eyesOpen', 'tideReturn',
@@ -35,7 +36,7 @@ export const SOUNDS = [
   'helloPlain', 'helloFine', 'quake', 'airStep', 'boardWood', 'boardNight', 'boardBrass', 'boardTide', 'starFly', 'shards',
 ] as const
 
-export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient'] as const
+export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient', 'joinStars', 'joinMoon', 'joinTide'] as const
 
 export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'] as const
 

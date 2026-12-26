@@ -5,6 +5,7 @@ import type { AppStore } from '../../../app/store'
 import { audio } from '../../../audio/AudioManager'
 import { prefersReducedMotion, wait } from '../../../lib/motion'
 import { loadCreature } from '../../../stage/creature'
+import { roughChance } from '../chance'
 import { Director, type Act, type Heard } from './Director'
 import { markOffer, markSeen, openOffer, wasSeen, type Offered } from './memory'
 
@@ -81,7 +82,10 @@ export class Visit {
   private resume(flight: Flight) {
     if (flight.kind === 'call') this.director.call(flight.lure)
     else if (flight.kind === 'bait') this.director.bait(flight.guest, flight.charm)
-    else this.director.decide(flight.offered.guest, flight.offered.charm, flight.steady)
+    else this.ponder(flight.offered, flight.steady)
+  }
+  private ponder({ guest, charm, touches }: Offered, steady: boolean) {
+    this.director.decide(guest, charm, { steady, chance: roughChance(guest, charm, touches) })
   }
 
   // Tells what the player has not seen yet, after a reload or a lost answer
@@ -226,7 +230,7 @@ export class Visit {
     this.admit(FINE)
     this.flight = { kind: 'offer', steady, offered }
     markOffer(offered)
-    if (this.open) this.director.decide(guest, charm, steady)
+    if (this.open) this.ponder(offered, steady)
     const { data: result, error } = await this.store.dispatch(api.endpoints.offer.initiate({ encounterId: guest.id, refusals: guest.refusals, touches }, { track: false }))
     if (!result) {
       // A second try may only learn that the first one arrived
