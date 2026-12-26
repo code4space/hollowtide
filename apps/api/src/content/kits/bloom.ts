@@ -52,11 +52,11 @@ export const BLOOM_KITS = {
       { kind: 'hit', power: 0.75, to: 'foes' }, { kind: 'status', status: 'chill', chance: 1, to: 'foes' }, { kind: 'summon', id: 'snowman', rounds: 3 }),
   },
   tortock: {
-    knack: skill('aMinuteAgo', 'A Minute Ago', 'A teammate gets back 70% of the health it lost since its last turn, and 1 Guard', ['ally', 'support', 1], 'gale',
-      { kind: 'restore', share: 0.7, to: 'target' }, { kind: 'mend', guard: 1, to: 'target' }),
-    signature: skill('teaAtFour', 'Tea at Four', 'The team restores 15% HP and takes 1 turn off all cooldowns. For 2 turns it takes 15% less damage', ['team', 'support', 4], 'bloom',
-      { kind: 'heal', share: 0.15, to: 'team' }, { kind: 'refresh', turns: 1, to: 'team' }, { kind: 'condition', id: 'guarded', turns: 2, to: 'team', amount: 0.15 }),
-    ultimate: ultimate('onceMoreFromTheTop', 'Once More, From the Top', 'Brings a fallen teammate back with 45% HP, or else the team restores 14%. The team gets back 100% of the health lost since its last turns, and is cured', 'team', 'bloom',
-      { kind: 'restore', share: 1, to: 'team' }, { kind: 'cure', to: 'team' }, { kind: 'revive', share: 0.45, otherwise: [{ kind: 'heal', share: 0.14, to: 'team' }] }),
+    knack: skill('aMinuteAgo', 'A Minute Ago', 'A teammate gets back 45% of the health it lost since its last turn, and 1 Guard', ['ally', 'support', 1], 'gale',
+      { kind: 'restore', share: 0.45, to: 'target' }, { kind: 'mend', guard: 1, to: 'target' }),
+    signature: skill('teaAtFour', 'Tea at Four', 'The team restores 10% HP and takes 1 turn off all cooldowns. For 2 turns it takes 10% less damage', ['team', 'support', 4], 'bloom',
+      { kind: 'heal', share: 0.1, to: 'team' }, { kind: 'refresh', turns: 1, to: 'team' }, { kind: 'condition', id: 'guarded', turns: 2, to: 'team', amount: 0.1 }),
+    ultimate: ultimate('onceMoreFromTheTop', 'Once More, From the Top', 'Brings a fallen teammate back with 35% HP, or else the team restores 12%. The team gets back 80% of the health lost since its last turns, and is cured', 'team', 'bloom',
+      { kind: 'restore', share: 0.8, to: 'team' }, { kind: 'cure', to: 'team' }, { kind: 'revive', share: 0.35, otherwise: [{ kind: 'heal', share: 0.12, to: 'team' }] }),
   },
 } satisfies Record<string, Kit>;
