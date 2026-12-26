@@ -53,4 +53,6 @@
   .battle[data-boss='false'] .captain-head .captain-horn, .battle[data-boss='false'] .plate-max { display: none; }
   .battle[data-boss='false'] .pip { width: 12px; }
   .battle[data-boss='false'] .calls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .battle[data-boss='false'] .call { gap: 6px; }
+  .battle[data-boss='false'] .call strong { font-size: var(--pixel-xs); }
 }
