@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { audio } from '../../../audio/AudioManager'
-import { elementIcon, statIcon } from '../../../lib/art'
+import { elementIcon, factIcon } from '../../../lib/art'
 import { percentOf } from '../../../lib/game'
 import { Facts } from '../../../ui/Facts'
 import { KeyCap } from '../../../ui/KeyCap'
@@ -43,7 +43,7 @@ export function UltimateCard({ card, momentum, live, on, armed, rest, onPress, o
       </span>
       <span className="ultimate-text">
         <span className="ultimate-name">
-          <img src={card.element ? elementIcon(card.element) : statIcon('star')} alt="" width={24} height={24} />
+          <img src={card.element ? elementIcon(card.element) : factIcon('momentum')} alt="" width={24} height={24} />
           <strong>{card.name}</strong>
         </span>
         <Facts facts={card.facts} size="small" brief limit={2} className="move-facts" />

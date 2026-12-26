@@ -1,4 +1,4 @@
-import { elementIcon, statIcon, uiIcon } from '../../../lib/art'
+import { elementIcon, factIcon, statIcon, uiIcon } from '../../../lib/art'
 import { Facts } from '../../../ui/Facts'
 import { KeyCap } from '../../../ui/KeyCap'
 import type { CardProps } from './CallTile'
@@ -10,7 +10,7 @@ const STATE_WORDS = { ready: '', cooling: 'Ready in', muffled: 'Muffled', locked
 const iconFor = ({ id, element }: Card) => {
   if (id === 'attack') return statIcon('atk')
   if (id === 'guard') return statIcon('def')
-  if (id === 'ultimate') return statIcon('star')
+  if (id === 'ultimate') return factIcon('momentum')
   return element ? elementIcon(element) : uiIcon('lock')
 }
 

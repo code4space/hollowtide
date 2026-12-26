@@ -1,5 +1,5 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
-import { conditionIcon, elementIcon, iconOf, quirkIcon, statIcon, uiIcon } from '../../../lib/art'
+import { conditionIcon, elementIcon, factIcon, iconOf, quirkIcon, statIcon, uiIcon } from '../../../lib/art'
 import { Tooltip } from '../../../ui/Tooltip'
 import { intentTargets, isAsleep } from './intentTargets'
 
@@ -11,7 +11,7 @@ function intentIcon(unit: UnitView, label: string) {
   if (label === RUNS) return quirkIcon('coward')
   const element = unit.skills.find((skill) => skill.name === label)?.element
   if (element) return elementIcon(element)
-  if (label === unit.ultimate?.name) return statIcon('star')
+  if (label === unit.ultimate?.name) return factIcon('momentum')
   return statIcon(label === 'Attack' ? 'atk' : label === 'Guard' ? 'def' : 'power')
 }
 
