@@ -4,9 +4,11 @@ import { facets, fbm, noise, random } from '../../scenes/kit/chance.ts'
 import { bayer, dither, mix, pick, spread, tones, type Ramp } from '../../scenes/kit/color.ts'
 import { curve, Layer, type Point } from '../../scenes/kit/layer.ts'
 import { glints, glow, haze } from '../../scenes/kit/light.ts'
-import { lumps, ridge, rock, sky, stars, streak } from '../../scenes/kit/nature.ts'
+import { lumps, ridge, rock, stars, streak } from '../../scenes/kit/nature.ts'
 
 const [W, H, HORIZON] = [512, 400, 150]
+// More sky than ground, for whoever stands under a tall screen
+const ABOVE = 240
 type Phase = 1 | 2 | 3
 
 interface Mood {
@@ -18,7 +20,7 @@ const MOODS: Record<Phase, Mood> = {
   1: {
     sky: ['#0b0a26', '#14113a', '#221a52', '#392a68', '#5c3d78', '#8a5880', '#b9787e'], clouds: ['#1b1542', '#2c2058', '#45306c', '#66457c'],
     hills: ['#120e2e', '#1d1640', '#2d2152', '#43305f'], brick: ['#1c1232', '#35203f', '#58324a', '#7c4a52', '#a26a5c'], plates: ['#17122f', '#221a40', '#30254f', '#43335f', '#5c4672', '#8a6b8c'],
-    mist: '#6a4a78', smoke: ['#1f1846', '#34275f', '#4f3a74', '#745582'], window: '#ffb04a', stars: 150, rim: '#8f95d8',
+    mist: '#6a4a78', smoke: ['#1f1846', '#34275f', '#4f3a74', '#745582'], window: '#ffb04a', stars: 330, rim: '#8f95d8',
   },
   // Its glow is on the smoke now
   2: {
@@ -38,11 +40,12 @@ const HOT = tones('#a82a22', '#e4502a', '#ff8a34', '#ffc04a', '#ffe88a', '#fffdf
 function heaven(phase: Phase) {
   const { sky: colours, clouds, stars: many } = MOODS[phase]
   const layer = new Layer(W, H)
-  sky(layer, HORIZON + 6, spread(phase === 1 ? 15 : 18, ...colours), { x: 330, width: 170, pull: 0.16 })
-  layer.fill(0, HORIZON + 7, W - 1, H - 1, hex(colours.at(-2)!))
-  if (many) stars(layer, 104, many, tones('#4f4690', '#a698d8', '#fff0de'), 'kiln stars')
+  const ramp = spread(phase === 1 ? 15 : 18, ...colours)
+  const low = ABOVE + HORIZON + 6
+  layer.fill(0, 0, W - 1, H - 1, (x, y) => dither(ramp, y < ABOVE - 40 ? 0 : ((y - ABOVE + 40) / (low - ABOVE + 40)) * (1 + 0.16 * Math.exp(-(((x - 330) / 170) ** 2))), x, y))
+  if (many) stars(layer, ABOVE + 104, many, tones('#4f4690', '#a698d8', '#fff0de'), 'kiln stars')
   const [inks, next] = [spread(6, ...clouds), random(`furnace ${phase}`)]
-  for (let i = 0; i < [0, 9, 26, 20][phase]!; i++) streak(layer, next() * W, 14 + next() ** 0.8 * 122, 70 + next() * 170, inks, `kiln ${phase} ${i}`, phase === 1 ? 2 + next() * 2 : 3 + next() * 7)
+  for (let i = 0; i < [0, 9, 26, 20][phase]!; i++) streak(layer, next() * W, ABOVE - 60 + next() ** 0.6 * 196, 70 + next() * 170, inks, `kiln ${phase} ${i}`, phase === 1 ? 2 + next() * 2 : 3 + next() * 7)
   return layer
 }
 
@@ -201,7 +204,7 @@ function lagoon(phase: Phase) {
   return layer
 }
 
-const [NEAR_W, NEAR_H] = [150, 288]
+const [NEAR_W, NEAR_H] = [150, 368]
 // Glass floats in their nets, as one hangs them out to dry
 function float(layer: Layer, x: number, y: number, r: number, glass: Ramp, net: RGB, light: RGB) {
   layer.ellipse(x, y, r, r, (px, py) => {
@@ -223,7 +226,7 @@ function nearSide(left: boolean, phase: Phase) {
   const [xs, tops] = left ? [[-6, 14, 30, 46], [96, 168, 214, 252]] : [[-6, 16, 34], [136, 196, 244]]
   xs.map((x, i) => [x, tops[i]!] as const).reverse().forEach(([x, top], i) => {
     const stone = new Layer(NEAR_W, NEAR_H)
-    stone.poly([at(x, 292), at(x, top + 6), at(x + 7, top), at(x + 19, top + 3), at(x + 23, top + 9), at(x + 23, 292)], (px, py) => pick(dark, 0.56 - (left ? px - x : NEAR_W - px - x) / 46 + (noise(px / 5, py / 13, i + 4) - 0.5) * 0.22 - (py - top) / 900))
+    stone.poly([at(x, NEAR_H + 4), at(x, top + 6), at(x + 7, top), at(x + 19, top + 3), at(x + 23, top + 9), at(x + 23, NEAR_H + 4)], (px, py) => pick(dark, 0.56 - (left ? px - x : NEAR_W - px - x) / 46 + (noise(px / 5, py / 13, i + 4) - 0.5) * 0.22 - (py - top) / 900))
     stone.rim(light, shade, 0.5)
     layer.stamp(stone)
   })
@@ -251,7 +254,7 @@ function nearSide(left: boolean, phase: Phase) {
   things.rim(light, shade, 0.45)
   layer.stamp(things)
   const stones = new Layer(NEAR_W, NEAR_H)
-  rock(stones, [at(-10, 292), at(-6, 262), at(22, 252), at(58, 264), at(84, 280), at(92, 292)], dark, { seed: left ? 4 : 8, grain: 8 })
+  rock(stones, [at(-10, NEAR_H + 4), at(-6, 262), at(22, 252), at(58, 264), at(84, 284), at(100, 320), at(108, NEAR_H + 4)], dark, { seed: left ? 4 : 8, grain: 8 })
   stones.rim(light, shade, 0.5)
   layer.stamp(stones)
   return layer
