@@ -64,8 +64,11 @@ const night = paint('#1a1040', { contrast: 0.3 })
 export const throat = paint('#1a1040', { contrast: 0.3 })
 const deepNight = paint('#0c0722', { contrast: 0.2 })
 const tongue = paint('#d87aa2', { light: '#ffe6ea', shade: DUSK, contrast: 0.8 })
-const star = paint('#fff2c2', { glow: true, contrast: 0.2 })
-const STARS: [number, number][] = [[-0.42, 0.2], [-0.1, 0.46], [0.3, 0.3], [0.5, 0.02], [0.08, 0.1], [-0.3, -0.12], [0.24, -0.2], [-0.56, -0.04]]
+const moon = paint('#fff2c2', { glow: true, contrast: 0.2 })
+const star = paint('#7f8ad8', { glow: true, contrast: 0.2 })
+// Far from the lips, where they would be teeth
+const STARS: [number, number][] = [[-0.34, -0.06], [-0.2, -0.3], [0.36, -0.26], [0.46, 0]]
+const inMoon = (x: number, y: number) => Math.hypot(x - 0.06, y + 0.1) < 0.17 && Math.hypot(x - 0.14, y + 0.04) > 0.15
 // No teeth. There is a night in there, and it goes a long way back
 export const mawOf = (gape: number): Material => paint('#1a1040', { contrast: 0.3 }, ([x, y, z]) => {
   if (z < -0.1) return plain
@@ -73,6 +76,7 @@ export const mawOf = (gape: number): Material => paint('#1a1040', { contrast: 0.
   if (far > 0.9) return gum
   if (far > 0.8) return gumDeep
   if (Math.hypot(x / 0.62, (y + 0.86) / 0.44) < 1) return tongue
+  if (gape > 0.5 && inMoon(x, y)) return moon
   if (gape > 0.5 && STARS.some(([sx, sy]) => Math.abs(x - sx) < 0.026 / gape && Math.abs(y - sy) < 0.036 / gape)) return star
   return far > 0.56 ? night : deepNight
 })
