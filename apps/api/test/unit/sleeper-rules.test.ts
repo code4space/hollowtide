@@ -5,6 +5,8 @@ import { FURNACE } from '../../src/content/sleepers/fugurnace.js';
 import { CLOCK } from '../../src/content/sleepers/horologgerhead.js';
 import { TEMPEST } from '../../src/content/sleepers/tempesteel.js';
 import { SLEEPERS } from '../../src/content/sleepers.js';
+import { skillsFor } from '../../src/content/skills.js';
+import { SPECIES } from '../../src/content/species.js';
 import { conditionOf, placeOf, skillDef } from '../../src/engine/rules.js';
 import type { BattleState } from '../../src/engine/types.js';
 import { act, attack, cast, defend, only, passRound, say, unit } from './combat-kit.js';
@@ -71,6 +73,21 @@ describe('Axolullaby', () => {
     const first = passRound(heal(heard));
     const events = [...first.events, ...passRound(heal(first.state)).events];
     expect(named(events, model.skills[0]!.id).map(({ unit: id }) => id)).toContain(dream.id);
+  });
+  it('can say back every skill there is', () => {
+    const second = reach(descend('axolullaby').state, 2);
+    const dream = partIn(second, 'dream').id;
+    for (const species of SPECIES) for (const { id, name } of skillsFor(species)) {
+      const state = change(heal(second), (next) => {
+        Object.assign(mine(next)[1]!, { speciesId: species.id, kit: species.kit, elements: species.elements, grown: species.grown });
+        next.sleeper!.kept.heard = `${mine(next)[1]!.id} ${id}`;
+        next.order = [mine(next)[0]!.id, dream, mine(next)[1]!.id, mine(next)[2]!.id, 'b0'];
+        next.turn = 0;
+      });
+      const { state: after, events } = act(state, defend);
+      expect(only(events, 'move').find(({ unit: by }) => by === dream), name).toMatchObject({ id, name: `Say It Back: ${name}` });
+      for (const { hp, maxHp } of after.units) expect(hp >= 0 && hp <= maxHp, name).toBe(true);
+    }
   });
   it('needs only two lamps in the end', () => expect(see(reach(descend('axolullaby').state, 3)).boss!.gauge).toMatchObject({ max: 2 }));
 });
@@ -160,6 +177,15 @@ describe('Tempesteel', () => {
     expect(only(events, 'damage').find(({ unit: id, source }) => id === second && source === 'boss')!.amount).toBe(Math.round(unit(state, second).maxHp * TEMPEST.bolt));
     expect(only(events, 'status').some(({ unit: id, kind }) => id === second && kind === 'shock')).toBe(true);
   });
+  it('fells somebody at the start of their turn, and the fight goes on without them', () => {
+    const weak = change(set(start(), 1), (next) => { const second = unit(next, next.order[1]!); second.hp = 5; });
+    const second = weak.order[1]!;
+    const { state, events } = act(weak, hit);
+    expect(only(events, 'faint').map(({ unit: id }) => id)).toEqual([second]);
+    expect(unit(state, second)).toMatchObject({ hp: 0, fainted: true });
+    expect(upNow(state).id).not.toBe(second);
+    expect(upNow(state).hp).toBeGreaterThan(0);
+  });
   it('moves on by one with every Guard, up to its own turn, and brings it down', () => {
     const one = act(set(start(), 1), defend).state;
     expect(boltOf(one)).toBe(2);
@@ -203,6 +229,12 @@ describe('Horologgerhead', () => {
     expect(unit(after, 'a2')).toMatchObject({ hp: unit(after, 'a2').maxHp, fainted: false });
     expect(after.sleeper!.done).toMatchObject({ turnedBack: 1, broughtBack: 1 });
     expect(after.order).toContain('a2');
+  });
+  it('leaves whoever came back in the meantime on their feet', () => {
+    const state = change(start(), (next) => { next.sleeper!.memo['then:a2'] = 0; unit(next, 'a2').hp = 900; });
+    const { state: after, events } = rounds(state, CLOCK.rounds[1]);
+    expect(only(events, 'rewind')[0]?.units.map(({ unit: id }) => id) ?? []).not.toContain('a2');
+    expect(unit(after, 'a2').hp).toBeGreaterThan(0);
   });
   it('shows how much it would get back, and says so one round ahead', () => {
     const state = change(start(), (next) => { leadOf(next).hp -= 500; });

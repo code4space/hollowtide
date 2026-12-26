@@ -66,6 +66,6 @@ export const fugurnace: SleeperRule = {
   progress: (stage, unit) => (unit === stage.lead ? { value: Math.min(needed(stage), Math.round(unit.tell!.taken)), max: needed(stage), label: 'Damage in this breath' } : null),
   marks: (stage) => {
     const friend = insideOf(stage);
-    return friend ? [{ icon: 'bubble', unit: friend.id, text: `Under glass until the bubble breaks` }] : [];
+    return friend ? [{ icon: 'bubble', unit: friend.id, text: 'Under glass until the bubble breaks' }] : [];
   },
 };
