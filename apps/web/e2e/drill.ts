@@ -10,9 +10,20 @@ export const lessonEnd = (page: Page) => page.getByTestId('lesson-end')
 // A page cannot be turned the moment it appears
 const SETTLE_MS = 300
 
+// The words never lie on what they are about
+const expectClear = (page: Page) => expect.poll(() => page.evaluate(() => {
+  const card = document.querySelector('[data-testid="drill-card"]')?.getBoundingClientRect()
+  const light = document.querySelector('[data-testid="drill-light"][data-on="true"] .drill-ring')?.getBoundingClientRect()
+  if (!card) return true
+  const isOnScreen = card.top >= 0 && card.bottom <= window.innerHeight
+  const isOver = light && card.left < light.right && light.left < card.right && card.top < light.bottom && light.top < card.bottom
+  return isOnScreen && !isOver
+})).toBe(true)
+
 export async function hearOut(page: Page) {
   await expect(next(page)).toBeVisible({ timeout: 20_000 })
   while (await next(page).isVisible()) {
+    await expectClear(page)
     await page.waitForTimeout(SETTLE_MS)
     await next(page).click({ timeout: 2000 }).catch(() => undefined)
   }

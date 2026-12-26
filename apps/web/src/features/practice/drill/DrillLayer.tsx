@@ -43,10 +43,11 @@ function Told({ battle, drill, speech, onNext }: { battle: BattleView; drill: Dr
   const settle = useCallback((lights: Box[]) => stand(shelf.current, lights), [])
   return (
     <>
-      <Spotlight scene={`${battle.version} ${keyOf(speech)}`} find={() => (look ? placesOf(battle, look) : [])} onMove={settle} />
+      {/* First, so the light finds it when it is drawn */}
       <div ref={shelf} className="drill-shelf">
         <SpeechCard speech={speech} isFree={drill.free !== null && drill.pages.length === 0} onNext={onNext} />
       </div>
+      <Spotlight scene={`${battle.version} ${keyOf(speech)}`} find={() => (look ? placesOf(battle, look) : [])} onMove={settle} />
     </>
   )
 }

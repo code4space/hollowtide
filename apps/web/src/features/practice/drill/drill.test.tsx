@@ -53,6 +53,17 @@ describe('a drill', () => {
     expect(screen.getByRole('img', { name: 'Page 2 of 2' })).toBeTruthy()
   })
 
+  it('gives every page its place before it is seen', async () => {
+    await enter('turns')
+    const shelf = () => document.querySelector<HTMLElement>('.drill-shelf')!
+    expect(shelf().style.transform).toMatch(/^translateY\(\d+px\)$/)
+    await settle()
+    // No frame may pass in between
+    vi.stubGlobal('requestAnimationFrame', () => 0)
+    press('drill-next')
+    expect(shelf().style.transform).toMatch(/^translateY\(\d+px\)$/)
+  })
+
   it('does not let a double click skip a page', async () => {
     await enter('turns')
     await settle()
