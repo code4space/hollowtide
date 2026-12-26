@@ -45,7 +45,8 @@ const isSketched = ({ skillId }: Action) => Boolean(skillId && SKETCHES[skillId]
 function strikeEffects(action: Action): Effect[] {
   const { unit, style, element, targets, signature, skillId } = action
   const shared = { from: unit, element: element ?? undefined, strong: signature }
-  const kind = isSketched(action) ? null : PLAIN_EFFECT[style]
+  if (isSketched(action)) return []
+  const kind = PLAIN_EFFECT[style]
   return [
     ...(kind ? [{ ...shared, kind, to: style === 'guard' ? [unit] : targets }] : []),
     ...(signature && skillId ? [{ ...shared, kind: 'signature' as const, to: targets, skillId }] : []),

@@ -17,6 +17,10 @@ describe('skills', () => {
     expect(Object.keys(SKETCHES).filter((id) => !skills.has(id))).toEqual([])
   })
 
+  it('are drawn or made of parts, never both', () => {
+    expect(STAGED.filter((id) => id in SKETCHES)).toEqual([])
+  })
+
   it.each(Object.entries(SKETCHES))('draw %s for anyone, anywhere, and are gone soon', (_, sketch) => {
     for (const cast of [castAt(0, true), castAt(1, true), castAt(0, false), castAt(1, false, true)]) for (const target of [cast.target, cast.me]) {
       const { context, calls } = paper()
