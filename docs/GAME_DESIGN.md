@@ -77,7 +77,7 @@ Some abilities and some places bring weather for 4 rounds. Two elements hit 20% 
 | Small Fry | Three members that can still evolve | 14% on every stat |
 | Set Up | One member leaves a status or a Mark that another makes use of | Every hit of the team may leave it too: 12% for each member that takes part. 8% attack when all three do |
 
-Before a fight the server tells the player what the chosen team does together, from the same functions the battle uses (`GET /roster/team`). It also names the one element that would complete a reaction.
+Before a fight the server tells the player what the chosen team does together, from the same functions the battle uses (`GET /roster/scout`): bonuses, reactions, whom it hits hard among the foes that are known, what it lacks, and what anybody else would add or take away. It also names the one element that would complete a reaction. A suggestion follows the same reckoning and says why. It is advice, never a rule: every team of one to three may go, a duel asks for three, and nobody stands beside another of its own species.
 
 ## Growth
 

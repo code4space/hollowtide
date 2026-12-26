@@ -1,8 +1,8 @@
 import { vi } from 'vitest'
 import { EVERY_FEATURE } from '../features/guide/features'
 import type {
-  Balances, BattleView, CaptainSheet, CaptainView, CommandInfo, CommandView, CompanionView, CoveView, CreatureView, DuelLobbyView, DuelStep, DuelView, Feature, FriendsView, GuideView, JourneyStepView, LiveEvent, PlayerView,
-  SpeciesView, UnitView,
+  Balances, BattleView, CaptainSheet, CaptainView, CommandInfo, CommandView, CompanionView, CoveView, CreatureView, DuelLobbyView, DuelStep, DuelView, Feature, FriendsView, GuideView, JourneyStepView, LiveEvent, LookView, PlayerView,
+  SpeciesView, SwapView, TeamReport, UnitView,
 } from '@hollowtide/contracts'
 
 export const balances: Balances = {
@@ -55,6 +55,20 @@ export const creature: CreatureView = {
     ],
   }],
 }
+
+// A team without news, and somebody who changes nothing
+export const makeReport = (patch: Partial<TeamReport> = {}): TeamReport => ({
+  bonuses: [], bonds: [], gap: null, covers: [], fears: [], worries: [], talents: [], power: 900, speed: 70, ...patch,
+})
+export const makeSwap = (place: number, leaves: SwapView['leaves'], patch: Partial<SwapView> = {}): SwapView => ({
+  place, leaves, gains: [], losses: [], power: 0, speed: 0, verdict: 'even', why: 'Changes little.', ...patch,
+})
+export const makeLook = (id: string, patch: Partial<LookView> = {}): LookView => ({
+  id, numbers: { level: creature.level, stats: creature.stats, power: creature.power, best: { hp: 200, atk: 100, def: 100, spd: 100 } },
+  strong: [], wary: [], fits: false, links: [], swaps: [makeSwap(0, null)], best: 0, ...patch,
+})
+// What a scout was asked for
+export const scoutedIds = ({ url }: Request, name: 'team' | 'looks') => new URL(url).searchParams.get(name)?.split(',').filter(Boolean) ?? []
 
 export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {}): UnitView {
   return {
@@ -190,4 +204,5 @@ export const signedInHandlers: Record<string, Handler> = {
   'GET cove': () => ({ body: cove }),
   'GET roster/c1/bond': () => ({ body: companion }),
   'GET captain': () => ({ body: makeCaptainSheet() }),
+  'GET roster/scout': (_body, request) => ({ body: { team: makeReport(), looks: scoutedIds(request, 'looks').map((id) => makeLook(id)) } }),
 }

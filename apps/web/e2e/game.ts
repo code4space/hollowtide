@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import type { GachaState, OfferResult, RingView } from '@hollowtide/contracts'
 import { enroll, newName, PASSWORD } from './accounts'
 
@@ -124,6 +124,17 @@ export async function attack(page: Page) {
   await page.locator('[data-testid^="command-target-b"]').first().click()
 }
 
+export const readsInSheet = (page: Page) => page.viewportSize()!.width < 900
+
+// A mouse picks at once, a thumb reads first and picks in the sheet
+export async function pick(page: Page, tile: Locator) {
+  await tile.click()
+  if (!readsInSheet(page)) return
+  await page.getByTestId('dossier-pick').click()
+  await page.getByTestId('sheet-close').click()
+  await expect(page.getByTestId('dossier-sheet')).toBeHidden()
+}
+
 // Brings along whoever has room in the deck
 export async function fillDeck(page: Page) {
   await expect(page.getByTestId('start-battle')).toBeVisible()
@@ -132,7 +143,7 @@ export async function fillDeck(page: Page) {
   const [picked, free] = ['true', 'false'].map((pressed) => tiles.and(page.locator(`[aria-pressed="${pressed}"]`)))
   while (await picked!.count() < Math.min(3, await tiles.count())) {
     const before = await picked!.count()
-    await free!.first().click()
+    await pick(page, free!.first())
     await expect(picked!).toHaveCount(before + 1)
   }
 }

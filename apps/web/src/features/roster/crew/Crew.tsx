@@ -139,7 +139,7 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
       disabled={blocked !== null}
       aria-disabled={Boolean(start.busy)}
       onClick={start.busy ? undefined : start.run}
-      data-focus-first={(!small && !sheet) || undefined}
+      data-focus-first={(!sheet && (!small || fit === 'narrow')) || undefined}
       data-testid={small && fit !== 'narrow' ? 'dock-start' : start.testId ?? 'crew-start'}
     >
       {start.busy || start.label}
