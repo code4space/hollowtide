@@ -126,8 +126,8 @@
 .approach-marks li[data-verdict] { animation: approach-mark 200ms steps(4); }
 @keyframes approach-mark { from { scale: 1.8; opacity: 0; } }
 
-/* On a low stage the words stand beside the rings */
-@container approach (orientation: landscape) and (max-height: 679px) {
+/* On a low stage the words stand beside the rings, if there is room */
+@container approach (orientation: landscape) and (min-width: 560px) and (max-height: 679px) {
   .approach-foot { display: grid; grid-template-columns: minmax(0, 1fr) calc(2 * var(--glow, 100px)) minmax(0, 1fr); align-items: end; gap: 6px var(--space-3); padding-block: 0 var(--space-2); }
   .approach-hint { justify-self: end; font-size: var(--text-xs); }
   .approach-marks { grid-column: 3; justify-self: start; flex-wrap: wrap; }

@@ -20,7 +20,8 @@ export function besideOf({ verdict, off, end }: Step): string | null {
   if (off === null) return 'It went by'
   if (end !== undefined && Math.abs(end) > Math.abs(off)) return `Let go a little ${side(end)}`
   if (Math.abs(off) < HAIR) return null
-  return Math.abs(off) > FAR ? `Too ${side(off)}` : `A touch ${side(off)}`
+  // Nobody scolds a good touch
+  return verdict === 'missed' && Math.abs(off) > FAR ? `Too ${side(off)}` : `A touch ${side(off)}`
 }
 // From -1, much too early, to 1. Null when there is nothing to show
 export function leanOf({ verdict, off, end }: Step): number | null {

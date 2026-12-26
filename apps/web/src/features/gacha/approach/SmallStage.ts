@@ -9,8 +9,11 @@ import type { Playing } from './Playing'
 import { CLOSER, reachOf, type RingStage, type Seen } from './ringStage'
 
 const FAR = { least: 34, most: 118 }
-// Pixels of the page for the hint and the marks
-const FOOT = 96
+// Pixels of the page for the words above, the hint and the marks below
+const ROOM = { words: 104, foot: 96 }
+const RIM = 16
+// Where approach.css puts the words beside the light
+const standsBeside = (width: number, height: number) => width > height && width >= 560 && height < 680
 const LONGEST_STEP = 0.1
 // Reduced motion shows a quiet picture now and then
 const STILL = 0.16
@@ -20,6 +23,8 @@ export class SmallStage implements RingStage {
   private readonly guest: Performer | null
   private ctx: CanvasRenderingContext2D | null = null
   private view: View = viewFor(1, 1)
+  // What stands above and below the light
+  private room = { words: 0, foot: 0 }
   private rings: Playing | null = null
   private handle = 0
   private last = 0
@@ -45,7 +50,9 @@ export class SmallStage implements RingStage {
   look(canvas: HTMLCanvasElement, [width, height]: Spot): Seen {
     const density = window.devicePixelRatio || 1
     const plain = viewFor(Math.max(1, width), Math.max(1, height), density)
-    const scale = Math.max(1, Math.round(plain.scale * density * CLOSER)) / density
+    this.room = standsBeside(width, height) ? { words: 0, foot: 0 } : ROOM
+    const fits = (height - this.room.words - this.room.foot - RIM) / (2 * this.reach.glow)
+    const scale = Math.max(1, Math.min(Math.round(plain.scale * density * CLOSER), Math.floor(fits * density))) / density
     this.view = { ...plain, scale, width: Math.ceil(width / scale) || 1, height: Math.ceil(height / scale) || 1 }
     Object.assign(canvas, { width: this.view.width, height: this.view.height })
     Object.assign(canvas.style, { width: `${this.view.width * scale}px`, height: `${this.view.height * scale}px` })
@@ -55,10 +62,10 @@ export class SmallStage implements RingStage {
     return { x: x * scale, y: y * scale, glow: glow * scale }
   }
 
+  private get reach() { return reachOf(this.guest?.art ?? null) }
   private get place() {
-    const { width, height, scale } = this.view
-    const { glow, chest } = reachOf(this.guest?.art ?? null)
-    const [x, y] = [Math.round(width / 2), Math.round((height - FOOT / scale) / 2) + 6]
+    const { view: { width, height, scale }, reach: { glow, chest }, room: { words, foot } } = this
+    const [x, y] = [Math.round(width / 2), Math.round((height + (words - foot) / scale) / 2)]
     const far = clamp(Math.min(x, y) - 6, glow + FAR.least, FAR.most)
     return { x, y, glow, far, floor: y + chest }
   }
