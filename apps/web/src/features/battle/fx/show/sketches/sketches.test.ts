@@ -19,8 +19,8 @@ describe('skills', () => {
     expect(Object.keys(SKETCHES).filter((id) => !skills.has(id))).toEqual([])
   })
 
-  it('are drawn or made of parts, never both', () => {
-    expect(STAGED.filter((id) => id in SKETCHES)).toEqual([])
+  it('are drawn or made of parts, never both, and only for skills there are', () => {
+    expect(STAGED.filter((id) => id in SKETCHES || !skills.has(id))).toEqual([])
   })
 
   it.each(Object.entries(SKETCHES))('draw %s for anyone, anywhere, and are gone soon', (_, sketch) => {
