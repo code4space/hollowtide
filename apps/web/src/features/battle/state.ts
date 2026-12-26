@@ -137,8 +137,8 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'rewind':
       return event.units.reduce((now, { unit, hp }) => patchUnit(now, unit, () => ({ hp })), battle)
     case 'arrive': {
-      const { t: _, unit: id, guard, ...looks } = event
-      return patchUnit(battle, id, () => ({ ...looks, guard, maxGuard: guard, away: undefined, broken: false }))
+      const { unit: id, name, sprite, elements, hp, maxHp, guard } = event
+      return patchUnit(battle, id, () => ({ name, sprite, elements, hp, maxHp, guard, maxGuard: guard, away: undefined, broken: false }))
     }
     case 'tell':
       return patchUnit(battle, event.unit, () => ({ intent: null }))

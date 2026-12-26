@@ -119,6 +119,7 @@
 .cutin[data-side='1'] ul { justify-content: flex-end; }
 .cutin li { display: inline-flex; align-items: center; gap: 4px; }
 .cutin li img { width: 24px; height: 24px; }
+@media (max-width: 480px) { .cutin li:nth-child(n + 3) { display: none; } }
 @media (min-width: 1000px) {
   .cutin-face { width: 192px; height: 192px; }
   .cutin strong { font-size: 4.25rem; white-space: nowrap; }
