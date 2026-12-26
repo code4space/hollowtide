@@ -2,7 +2,7 @@ import type { Charm, EncounterView, OfferResult, Role, Tier } from '@hollowtide/
 import type { JingleName, SoundName } from '../../../audio/AudioManager'
 import { LOOKS } from '../../../stage/looks'
 import { BEATS, CRACKS, EYES, momentOf, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
-import { PART } from '../join/partScript'
+import { PART, wordsAfter } from '../join/partScript'
 import { soloOf } from '../scene/solos'
 import type { Act } from './Director'
 import { HOLDS_FROM, LAID, type Doubt, type Plan } from './deciding'
@@ -151,8 +151,8 @@ const plateCues = ({ plate, tier }: JoinScript, result: Pick<OfferResult, 'dupli
 ]
 
 type Answer = Extract<Act, { kind: 'answer' }>
-export function answerCues({ result, join, guest: { species: { elements } } }: Pick<Answer, 'result' | 'join' | 'guest'>): Cue[] {
-  if (result.escaped) return [{ at: 0, hush: 0.15, seconds: 0.6 }, { at: 0.1, sound: 'slipAway', level: 0.6 }, { at: PART.turns, sound: 'partSoft' }, { at: PART.trail, sound: 'trailFound', level: 0.7 }, { at: PART.words, hush: 1, seconds: 2.5 }]
+export function answerCues({ result, join, guest: { nature, species: { elements } } }: Pick<Answer, 'result' | 'join' | 'guest'>): Cue[] {
+  if (result.escaped) return [{ at: 0, hush: 0.15, seconds: 0.6 }, { at: 0.1, sound: 'slipAway', level: 0.6 }, { at: PART.turns, sound: 'partSoft' }, { at: PART.trail, sound: 'trailFound', level: 0.7 }, { at: wordsAfter(nature), hush: 1, seconds: 2.5 }]
   if (!join) return [{ at: 0, hush: 1, seconds: 0.8 }, { at: 0, sound: 'escape' }]
   const { grade, reveal, plate } = join
   return [

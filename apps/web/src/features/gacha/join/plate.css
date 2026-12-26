@@ -113,6 +113,9 @@
 .plate-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); color: var(--c-muted); font-size: var(--text-xs); font-weight: 700; }
 .plate > .btn { align-self: center; min-width: 210px; margin-top: var(--space-2); }
 
+/* The name on the plate is title enough where the page is small */
+.screen:has(.glade:is([data-size='low'], [data-size='tall']) .plate) .topbar .sign { opacity: 0; }
+
 /* The way on, one short strap below the page */
 .belt[data-kind='joined'] .belt-side {
   width: auto;
@@ -152,7 +155,7 @@
 [data-size='low'] .belt[data-kind='joined'] > .belt-row { gap: 4px; }
 /* Sound and settings keep their corner */
 [data-size='low'] .plate-head.plate-head { margin-right: 118px; padding: calc(4 * var(--u)) calc(9 * var(--u)) calc(5 * var(--u)); gap: 0; }
-.screen:has(.glade[data-size='low'] .plate) .topbar .sign { opacity: 0; }
+
 [data-size='low'] .plate-head h2 { font-size: var(--pixel-lg); }
 [data-size='low'] :is(.plate-head h2 small, .plate-leaf, .plate-rank span) { display: none; }
 [data-size='low'] .plate-page.pixel { padding: calc(4 * var(--u)) var(--space-3) var(--space-1); gap: 2px; }

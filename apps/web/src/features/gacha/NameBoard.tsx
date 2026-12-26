@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react'
-import type { EncounterView, Tier } from '@hollowtide/contracts'
+import type { EncounterView } from '@hollowtide/contracts'
 import { natureIcon, roleIcon } from '../../lib/art'
 import { NATURE_NAMES } from '../../lib/game'
 import { Icon } from '../../ui/Icon'
 import { TypeBadge } from '../../ui/TypeBadge'
+import { BOARDS } from './boards'
 import { Crest } from './Crest'
 import type { Size } from './scene/layout'
 import { RARITY_NAMES } from '../roster/rarity'
 import { MEETING_NOTES, MEETING_WORDS } from './words'
-
-// Wood for the many, night glass for the few, metal for the rare
-export const BOARDS: Record<Tier, string> = {
-  1: 'timber', 2: 'timber', 3: 'timber', 4: 'board board-chart', 5: 'board board-chart', 6: 'brass', 7: 'board board-coral', 8: 'board board-tide',
-}
 
 // Its answer goes below, where the page has room for it here
 interface Props { guest: EncounterView; size: Size; children?: ReactNode }

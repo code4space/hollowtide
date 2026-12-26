@@ -9,7 +9,7 @@ import type { Playing } from '../approach/Playing'
 import { meadowOf, shotOf } from '../join/booth'
 import { JoinScene } from '../join/JoinScene'
 import type { JoinScript } from '../join/joinScript'
-import { PART } from '../join/partScript'
+import { PART, wordsAfter } from '../join/partScript'
 import { CLOSER, type RingStage, type Seen } from '../approach/ringStage'
 import { quietAt, type Act, type Director } from '../show/Director'
 import { beatAt, HOLDS_FROM, LAID, thoughtAt } from '../show/deciding'
@@ -21,7 +21,7 @@ import { Fireflies } from './Fireflies'
 import { Grass } from './Grass'
 import { Hangings } from './Hangings'
 import { Iris } from './Iris'
-import { FEET, layoutFor, NARROW, SEAT, sizeOf, type Layout } from './layout'
+import { FEET, layoutFor, SEAT, sizeOf, type Layout } from './layout'
 import { mannerFor } from './manners'
 import { drifted, moodOf, veilOf, verseMood, type Mood } from './mood'
 import { drawAurora, drawMirror } from './Night'
@@ -155,7 +155,7 @@ export class Glade implements Play, RingStage {
     this.watchers.look(eyes)
     this.flies.look(view)
     this.bait.look([-Math.min(70, view.width * 0.3), view.height * this.layout.floor], pool)
-    this.company.look(view.width < NARROW)
+    this.company.look(view.width)
     this.joining?.look(view)
   }
 
@@ -227,6 +227,7 @@ export class Glade implements Play, RingStage {
     }
     if (this.joining) this.shade = { radius: 0, power: 1 }
     if (act.kind !== 'reveal') this.place()
+    if (act.kind !== 'rest') this.prints.release()
     this.joining = act.kind === 'answer' && act.join ? this.joinWith(act.guest, act.join) : null
     if (act.kind !== 'reveal') return
     this.company.clear()
@@ -293,7 +294,8 @@ export class Glade implements Play, RingStage {
 
   private leaveTrail({ nature }: EncounterView) {
     const { to } = partingOf(nature)
-    this.prints.run([0, 14], to === 'hollow' ? [0, -14] : [to === 'right' ? FAR : -FAR, 24])
+    const { away, climb } = this.company
+    this.prints.run([0, 4], to === 'hollow' ? [0, -16] : [to === 'right' ? away : -away, 4 - climb], true)
   }
 
   private onLand({ role }: Guest, grade: Grade) {
@@ -372,7 +374,7 @@ export class Glade implements Play, RingStage {
     if (act.kind === 'decide' && act.plan.thoughts.length) {
       return { radius: WIDE_OPEN + (glow + SNUG - WIDE_OPEN) * glide(during(t, 0, act.plan.end * 0.8)), power: Math.min(0.9, 0.42 + gradeOf(act.guest.species.tier) * 0.11) }
     }
-    if (act.kind === 'answer' && act.result.escaped && t < PART.words) return { radius: 120, power: 0.4 }
+    if (act.kind === 'answer' && act.result.escaped && t < wordsAfter(act.guest.nature)) return { radius: 120, power: 0.4 }
     return { radius: OPENED, power: 0 }
   }
   private darken(dt: number) {

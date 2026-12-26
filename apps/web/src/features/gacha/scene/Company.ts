@@ -12,8 +12,8 @@ import { reachOf } from '../approach/ringStage'
 import { stepsAt, thoughtAt, type Doubt } from '../show/deciding'
 import type { Act } from '../show/Director'
 import { gradeOf, type Entrance, type Grade } from '../show/script'
-import { SEAT } from './layout'
-import type { Parting } from './partings'
+import { NARROW, SEAT } from './layout'
+import { LOOKS_BACK, type Parting } from './partings'
 import { soloOf } from './solos'
 import { HOLLOW, WAYS, type Body, type Trace } from './ways'
 
@@ -37,6 +37,12 @@ const AFTERGLOW = 3
 // From this grade on the element gathers before anybody steps out
 const CLOSES_IN: Grade = 3
 const OUT_OF_SIGHT = 330
+// Dots beyond the edge of a narrow page
+const BEYOND = 46
+// Up towards the trees, on a narrow page above the words
+const CLIMBS = { wide: 20, narrow: 46 }
+// A narrow page ends sooner, so it looks back sooner
+const SOONER = 0.72
 const HOP = 26
 // Seconds in which somebody shy still looks out of the hollow
 const PEEKS = 3.4
@@ -58,6 +64,9 @@ export class Company {
   private member: Member | null = null
   private leavers: Leaver[] = []
   private narrow = false
+  // Dots from its place until nobody sees it, and how far up that is
+  away = OUT_OF_SIGHT
+  climb = CLIMBS.wide
   private act: Act = { kind: 'rest' }
   private t = 0
   private time = 0
@@ -66,8 +75,10 @@ export class Company {
 
   constructor(private readonly onLand: (guest: Guest, grade: Grade) => void) {}
 
-  look(narrow: boolean) {
-    this.narrow = narrow
+  look(width: number) {
+    this.narrow = width < NARROW
+    this.away = Math.min(OUT_OF_SIGHT, Math.round(width / 2) + BEYOND)
+    this.climb = this.narrow ? CLIMBS.narrow : CLIMBS.wide
   }
 
   private welcome(guest: Guest): Member {
@@ -152,22 +163,31 @@ export class Company {
   }
 
   private walkOff(leaver: Leaver, dt: number) {
-    const { performer: { living }, parting: { acts, waits, to, gait, back } } = leaver
+    const { performer: { living }, parting: { acts, waits, lasts, to, gait } } = leaver
+    const back = this.backOf(leaver)
     const before = this.wayOf(leaver)
     if (!leaver.age && acts.length) living.perform(...acts)
+    const looks = waits + lasts * LOOKS_BACK[0]
+    if (back !== undefined && leaver.age < looks && leaver.age + dt >= looks) living.perform('gaze')
     leaver.age += dt
     const way = this.wayOf(leaver)
     const looksBack = back !== undefined && Math.abs(way - back) < 0.05
     const side = to === 'right' ? 1 : -1
     living.face(leaver.age < waits ? -1 : looksBack ? (side === 1 ? -1 : 1) : side, to === 'hollow' && leaver.age >= waits)
-    if (way > before) living.travel((way - before) * OUT_OF_SIGHT, gait)
+    if (way > before) living.travel((way - before) * this.away, gait)
     leaver.performer.step(dt)
   }
+  private backOf({ parting: { back } }: Leaver) {
+    return back && back * (this.narrow ? SOONER : 1)
+  }
   // Stands still for a moment where it looks back
-  private wayOf({ age, parting: { waits, lasts, back } }: Leaver) {
+  private wayOf(leaver: Leaver) {
+    const { age, parting: { waits, lasts } } = leaver
     const share = during(age, waits, waits + lasts)
+    const back = this.backOf(leaver)
     if (back === undefined) return glide(share)
-    return share < 0.4 ? (share / 0.4) * back : share < 0.62 ? back : back + ((share - 0.62) / 0.38) * (1 - back)
+    const [stops, goes] = LOOKS_BACK
+    return back * during(share, 0, stops) + (1 - back) * during(share, goes, 1)
   }
 
   private get entrance(): Entrance | undefined {
@@ -261,8 +281,8 @@ export class Company {
     const { performer, parting: { to, hops = 0 }, from } = leaver
     const way = this.wayOf(leaver)
     const [sy, hollow] = [y + SEAT[1], to === 'hollow']
-    const at = x + from + (hollow ? (HOLLOW[0] - from) * way : (to === 'right' ? 1 : -1) * way * OUT_OF_SIGHT)
-    const ground = hollow ? sy + (HOLLOW[1] - SEAT[1]) * way : sy
+    const at = x + from + (hollow ? (HOLLOW[0] - from) * way : (to === 'right' ? 1 : -1) * way * this.away)
+    const ground = Math.round(sy + (hollow ? HOLLOW[1] - SEAT[1] : -this.climb) * way)
     if (way >= 0.96) {
       // Two eyes in the dark, for as long as it dares
       const blinks = Math.sin(leaver.age * 2.6) < -0.94

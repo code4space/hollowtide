@@ -8,7 +8,7 @@ export const CAPTAIN = [
   'command', 'commandPress', 'commandBrace', 'commandMend', 'commandGap', 'commandToll', 'commandNotYet', 'commandAllHands', 'commandComeAbout', 'commandTurnTide',
   'resolve', 'chain2', 'chain3', 'chain4', 'summonIn', 'summonAct', 'summonOut', 'revive', 'waveFull', 'ultCall', 'ultRise', 'ultStrike',
 ] as const
-export const SHORE = ['baitDown', 'ringNear', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
+export const SHORE = ['baitDown', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
 /** Only heard where somebody is caught, and only prepared there. */
 export const CATCHING_JINGLES = ['joinStars', 'joinMoon', 'joinTide'] as const satisfies readonly (typeof JINGLES)[number][]
 export const CATCHING = [

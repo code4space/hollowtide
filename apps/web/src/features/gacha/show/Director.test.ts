@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Tier } from '@hollowtide/contracts'
 import { baited, makeAnswer, makeGlade, makeGuest } from '../../../test/guests'
 import { joinScriptFor } from '../join/joinScript'
-import { PART } from '../join/partScript'
+import { wordsAfter } from '../join/partScript'
 import { LAID, SCATTERED } from './deciding'
 import { Director, type Act } from './Director'
 
@@ -218,8 +218,9 @@ describe('a joining', () => {
 
 describe('somebody who leaves', () => {
   it('has a moment to go before the words come', () => {
-    director.answer(makeGuest(4), 'reed', { ...makeAnswer(false, makeGlade(null)), escaped: true })
-    pass(PART.words - 0.05)
+    const guest = makeGuest(4)
+    director.answer(guest, 'reed', { ...makeAnswer(false, makeGlade(null)), escaped: true })
+    pass(wordsAfter(guest.nature) - 0.05)
     expect(now()).toMatchObject({ told: false, skippable: true })
     director.skip()
     expect(now().told).toBe(true)

@@ -15,7 +15,6 @@ export const shore: Record<(typeof SHORE)[number], Recipe> = {
       [layers(0.3, [plop(430, 0.18), 1.2], [hiss(next, 'low', 1800, 0.08), 0.7]), 1, 0.26],
       [plop(760, 0.12), 0.4, 0.4], [plop(980, 0.1), 0.2, 0.52]),
   },
-  ringNear: { gain: -18.5, make: (next) => ease(run(next, celesta(0.3), 'a5', 0, 0.02, 0.14), 0.002, 0.09) },
   // round, warm, never sharp: it is heard very often
   ringPerfect: {
     gain: -5, room: 0.22,

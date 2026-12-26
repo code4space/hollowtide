@@ -1,7 +1,7 @@
 import type { Charm, EncounterView, OfferResult, Tier, Touch } from '@hollowtide/contracts'
 import type { JingleName, PlayOptions, SoundName, Voice } from '../../../audio/AudioManager'
 import { joinScriptFor, type JoinScript } from '../join/joinScript'
-import { PART } from '../join/partScript'
+import { wordsAfter } from '../join/partScript'
 import { answerCues, BAIT_CUES, callCues, decideCues, joinWelcomeOf, revealCues, welcomeOf, type Cue } from './cues'
 import { beatAt, LAID, planFor, SCATTERED, type Plan } from './deciding'
 import { freeAt, gradeOf, scriptFor, skipFrom, stageAt, type Script, type Stage } from './script'
@@ -69,7 +69,7 @@ function toldAt(act: Act): number {
 }
 type Answer = Extract<Act, { kind: 'answer' }>
 // Seconds of the scene that belongs to an answer
-export const sceneOf = ({ join, result }: Answer) => join?.plate ?? (result.escaped ? PART.words : 0)
+export const sceneOf = ({ join, result, guest }: Answer) => join?.plate ?? (result.escaped ? wordsAfter(guest.nature) : 0)
 // From then on nothing new happens
 export const quietAt = ({ join }: Answer) => join?.end ?? QUIET
 

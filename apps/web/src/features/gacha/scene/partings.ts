@@ -18,6 +18,9 @@ export interface Parting {
   steals?: true
 }
 
+// Share of the way's time in which it stands and looks back
+export const LOOKS_BACK = [0.4, 0.62] as const
+
 export const TO_HARBOUR: Parting = { acts: [], waits: 0, lasts: 1.1, to: 'right', gait: 'run' }
 
 const PARTINGS: Record<NatureId, Parting> = {

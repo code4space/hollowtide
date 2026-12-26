@@ -186,3 +186,11 @@ test('nothing covers the search, the baits or the way back on any screen', async
   await inspect(page, ['.name-board h2', '.name-traits', id('bait-reed'), id('bait-moon'), id('draw-next'), id('scatter'), id('recipe'), id('open-odds'), '.topbar a'],
     [['.pity-note > *', '.name-board'], ['.pity-note > *', '.name-tier'], ['.pity-note > *', '.topbar .btn'], ['.name-place', '.belt'], ['.bait-count', '.bait strong'], ['.belt-main', '.belt-side']])
 })
+
+test('nothing covers the plate of whoever joined on any screen', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Sets its own sizes')
+  await catchWithMoonCharm(page)
+  await expect(page.locator('.belt[data-kind="joined"] [data-testid="draw-next"]')).toBeEnabled()
+  await inspect(page, ['.plate-head h2', '.tier-stars', '.plate-rank', '.plate-news', id('watch-ultimate'), id('draw-next'), id('scatter'), '.topbar a'],
+    [['.plate-head', '.topbar .btn'], ['.plate-page', '.topbar .btn'], ['.plate-page', '.belt-side'], ['.plate-stamp', '.plate-traits > *']])
+})
