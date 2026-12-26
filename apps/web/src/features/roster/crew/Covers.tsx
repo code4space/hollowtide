@@ -1,23 +1,24 @@
-import type { CoverView, Element, TeamReport } from '@hollowtide/contracts'
+import type { CoverView, Element } from '@hollowtide/contracts'
 import { elementIcon, uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { Tooltip } from '../../../ui/Tooltip'
-import type { Foes } from './outlook'
 import { listed } from '../dossier/shiftArt'
+import { useCrew } from './crewContext'
 import './covers.css'
 
 const Marks = ({ elements }: { elements: readonly Element[] }) => elements.map((element) => <Icon key={element} src={elementIcon(element)} label={element} />)
 
-const Foe = ({ cover: { foe, weakTo, by } }: { cover: CoverView }) => (
+const Foe = ({ cover: { foe, weakTo, by }, all }: { cover: CoverView; all: boolean }) => (
   <li data-covered={by.length > 0}>
     <span className="roost-covers-foe"><Marks elements={foe} /></span>
     <span className="roost-covers-weak"><span>fears</span> {weakTo.length ? <Marks elements={weakTo} /> : 'nothing'}</span>
-    <span className="roost-covers-by">{by.length ? <><Icon src={uiIcon('check')} size={16} label="Covered by" />{listed(by)}</> : 'nobody yet'}</span>
+    <span className="roost-covers-by">{by.length ? <><Icon src={uiIcon('check')} size={16} label="Covered by" />{all ? 'all of them' : listed(by)}</> : 'nobody yet'}</span>
   </li>
 )
 
 // Whom the team hits on a weak spot. Known foes one by one, else every element
-export function Covers({ report, foes }: { report?: TeamReport; foes?: Foes }) {
+export function Covers() {
+  const { foes, scouting: { report }, lineup: { team } } = useCrew()
   const covers = report?.covers ?? []
   if (foes?.kinds.length) {
     return (
@@ -25,7 +26,7 @@ export function Covers({ report, foes }: { report?: TeamReport; foes?: Foes }) {
         <h3>{foes.title}</h3>
         {foes.note && <p>{foes.note}</p>}
         <ul className="roost-covers-foes">
-          {(covers.length ? covers : foes.kinds.map((foe): CoverView => ({ foe: [...foe], weakTo: [], by: [] }))).map((cover) => <Foe key={cover.foe.join('.')} cover={cover} />)}
+          {(covers.length ? covers : foes.kinds.map((foe): CoverView => ({ foe: [...foe], weakTo: [], by: [] }))).map((cover) => <Foe key={cover.foe.join('.')} cover={cover} all={team.length > 1 && cover.by.length === team.length} />)}
         </ul>
       </section>
     )

@@ -4,16 +4,7 @@ import { useVoices } from '../../../audio/useVoices'
 import { useCrew } from './crewContext'
 import { Dossier } from './Dossier'
 import { DossierSheet } from './DossierSheet'
-import { useGaze, type Gazing } from './gaze'
-import type { Member } from '../team/useTeam'
-
-// Nobody looked at yet: the first of the team, or of the shelves
-export function lookedAt({ seen }: Pick<Gazing, 'seen'>, members: readonly Member[], page: readonly CreatureView[]): CreatureView | undefined {
-  const known = [...page, ...members.flatMap(({ data }) => data ?? [])]
-  if (!seen) return members[0]?.data ?? page[0]
-  // What was seen may have changed since
-  return known.find(({ id }) => id === seen.id) ?? seen
-}
+import { lookedAt, useGaze } from './gaze'
 
 interface Props { page: readonly CreatureView[]; onCompare: () => void; ref: Ref<HTMLElement> }
 

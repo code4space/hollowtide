@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type PointerEvent } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
+import type { Member } from '../team/useTeam'
 
 const REST_MS = 110
 // Drawn past faster than this, nobody is meant. Pixels per millisecond
@@ -73,3 +74,11 @@ export const useGaze = (gaze: Gaze) => useSyncExternalStore(gaze.subscribe, gaze
 export const usePinned = (gaze: Gaze) => useSyncExternalStore(gaze.subscribe, () => gaze.read().pinned)
 export const useIsSeen = (gaze: Gaze, id: string) => useSyncExternalStore(gaze.subscribe, () => gaze.read().seen?.id === id)
 export const useIsPinned = (gaze: Gaze, id: string) => useSyncExternalStore(gaze.subscribe, () => gaze.read().pinned?.id === id)
+
+// Nobody looked at yet: the first of the team, or of the shelves
+export function lookedAt({ seen }: Pick<Gazing, 'seen'>, members: readonly Member[], page: readonly CreatureView[]): CreatureView | undefined {
+  const known = [...page, ...members.flatMap(({ data }) => data ?? [])]
+  if (!seen) return members[0]?.data ?? page[0]
+  // What was seen may have changed since
+  return known.find(({ id }) => id === seen.id) ?? seen
+}

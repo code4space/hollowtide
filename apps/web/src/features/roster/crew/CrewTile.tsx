@@ -9,7 +9,7 @@ import { placeOf } from '../team/lineupState'
 import { useFinePointer } from '../team/useFinePointer'
 import { twinIn } from '../team/useTeam'
 import { tileLabel } from '../tileLabel'
-import { useCrew } from './crewContext'
+import { figuresOf, useCrew } from './crewContext'
 import { useIsPinned, useIsSeen } from './gaze'
 import './crewTile.css'
 
@@ -19,7 +19,7 @@ function whisperOf(creature: CreatureView, fits: boolean, why: string | undefine
 }
 
 export function CrewTile({ creature, first }: { creature: CreatureView; first: boolean }) {
-  const { lineup: { team, incoming, send }, members, scouting: { lookFor }, gaze, unavailable, fit } = useCrew()
+  const { lineup: { team, incoming, send }, members, scouting, gaze, unavailable, fit } = useCrew()
   const { id, species } = creature
   const seen = useIsSeen(gaze, id)
   const pinned = useIsPinned(gaze, id)
@@ -29,7 +29,8 @@ export function CrewTile({ creature, first }: { creature: CreatureView; first: b
   const place = placeOf(team, id)
   const obstacle = place === null ? unavailable.get(id) : undefined
   const twin = twinIn(members, creature)
-  const look = lookFor(id)
+  const look = scouting.lookFor(id)
+  const { level, power } = figuresOf(scouting, creature)
   const best = look && look.best !== null ? look.swaps[look.best] : undefined
 
   function press({ detail }: MouseEvent) {
@@ -52,7 +53,7 @@ export function CrewTile({ creature, first }: { creature: CreatureView; first: b
       data-asking={incoming === id}
       aria-pressed={place !== null || incoming === id}
       aria-disabled={obstacle !== undefined || undefined}
-      aria-label={tileLabel(creature, place)}
+      aria-label={tileLabel({ ...creature, level, power }, place)}
       aria-description={whisperOf(creature, look?.fits ?? false, best?.why, obstacle?.why)}
       draggable={draggable && !obstacle}
       onDragStart={(event) => dragOut(event, { id, twin })}
@@ -64,7 +65,7 @@ export function CrewTile({ creature, first }: { creature: CreatureView; first: b
       onClick={press}
       data-testid="pick-tile"
     >
-      <TileFace creature={creature} place={place} />
+      <TileFace creature={creature} place={place} level={level} power={power} />
       <span className="roost-crew-marks" aria-hidden>
         {place === null && look?.fits && <i data-mark="fits" title="Fits this team"><Icon src={uiIcon('plus')} size={16} /></i>}
         {(look?.strong.length ?? 0) > 0 && <i data-mark="strong" title={`Strong here against ${look!.strong.join(', ')}`}><Icon src={uiIcon('target')} size={16} /></i>}

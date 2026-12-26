@@ -10,8 +10,8 @@
 .roost-crew-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .roost-crew-tools .btn { min-height: 44px; }
 .roost-crew-tools .roost-undo { margin-left: auto; }
-.roost-crew-start { display: grid; gap: 4px; justify-items: stretch; text-align: center; }
-.roost-crew-start p { justify-self: center; padding: 2px var(--space-3); background: var(--c-night); color: var(--c-night-text); font-size: var(--text-sm); font-weight: 800; }
+.roost-crew-start { display: grid; text-align: center; }
+.roost-crew-start p { padding: 4px var(--space-3) 6px; background: var(--c-night); box-shadow: 0 0 0 var(--u) var(--c-ink); color: #ffcf73; font-size: var(--text-sm); font-weight: 800; }
 .roost-crew-shelves { position: relative; min-width: 0; scroll-margin-top: calc(40 * var(--u)); }
 .roost-crew-shelves > .lineup-question { position: sticky; inset: calc(28 * var(--u)) 0 auto; margin-bottom: var(--space-3); }
 .roost-crew-shelves > .together { margin-top: var(--space-4); }
@@ -31,6 +31,8 @@ html:has(.roost-sheet) { scroll-padding-block: 0; }
 .roost-browser[data-compact='true'] .tile-power .icon { width: 12px; height: 12px; }
 .roost-browser[data-compact='true'] .tile > .roost-rarity { font-size: 0.875rem; }
 
+.roost-crew[data-sheet='true']:has(.roost-sheet) .roost-crew-tile { scroll-margin-top: 0; }
+
 .roost-crew[data-fit='wide'] { grid-template-columns: minmax(340px, 27%) minmax(0, 1fr) minmax(360px, 28%); align-items: start; }
 .roost-crew[data-fit='wide'] .roost-crew-side { position: sticky; top: var(--crew-top); max-height: var(--crew-tall); margin: calc(-2 * var(--u)); padding: calc(2 * var(--u)); overflow-y: auto; scrollbar-width: thin; }
 /* The way on never scrolls out of sight */
@@ -44,7 +46,10 @@ html:has(.roost-sheet) { scroll-padding-block: 0; }
 .roost-crew[data-fit='narrow'] { --dock-tall: 116px; --dock-room: var(--dock-tall); padding-bottom: 190px; }
 @media (min-width: 768px) { .roost-crew[data-fit='narrow'] { --dock-tall: 132px; } }
 @media (max-height: 480px) {
-  .roost-crew[data-fit='narrow'] { --dock-tall: 82px; }
+  .roost-crew[data-fit='narrow'] { --dock-tall: 94px; --sheet-wide: min(420px, 54vw); }
   .roost-crew:has(.roost-sheet) { padding-bottom: 190px; }
+  /* The shelves step aside, whoever is read stays in sight */
+  .roost-crew:has(.roost-sheet) .roost-crew-shelves { margin-right: calc(var(--sheet-wide) - 16px); }
+  .roost-crew .roost-sieve.roost-sieve { position: static; }
   .roost-crew:has(.roost-sheet) .roost-crew-tile { scroll-margin-bottom: calc(var(--dock-tall) + 8px); }
 }

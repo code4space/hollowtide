@@ -5,7 +5,7 @@ import { elementIcon, roleIcon, statIcon, uiIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { CreatureImage } from '../../../ui/CreatureImage'
 import { Icon } from '../../../ui/Icon'
-import { explained } from '../dossier/Explained'
+import { Explained } from '../dossier/Explained'
 import { Gifts, Matchups } from '../dossier/Gifts'
 import { Links } from '../dossier/Links'
 import { Moves } from '../dossier/Moves'
@@ -84,7 +84,7 @@ export function DossierBody({ creature, onCompare }: { creature: CreatureView; o
   const obstacle = team.includes(creature.id) ? undefined : unavailable.get(creature.id)
   return (
     <>
-      <p className="roost-gist">{explained(creature.gist)}</p>
+      <p className="roost-gist"><Explained text={creature.gist} /></p>
       {creature.talents.length > 0 && (
         <ul className="roost-talents" aria-label="What it brings">
           {creature.talents.map((id) => <li key={id}><Icon src={TALENTS[id].icon} size={16} />{TALENTS[id].name}</li>)}

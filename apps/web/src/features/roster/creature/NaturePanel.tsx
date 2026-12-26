@@ -1,7 +1,7 @@
 import type { CreatureView } from '@hollowtide/contracts'
 import { useGetPlayerQuery } from '../../../api/endpoints'
 import { Button } from '../../../ui/Button'
-import { explained } from '../dossier/Explained'
+import { Explained } from '../dossier/Explained'
 import { Gifts, Matchups } from '../dossier/Gifts'
 import { StatRows } from './StatRows'
 import { StoryTeaser } from './StoryTeaser'
@@ -18,7 +18,7 @@ export function NaturePanel({ creature, onCompare }: { creature: CreatureView; o
           <h2 id="stats-title">Strengths</h2>
           <Button tone="dark" hint="c" onClick={onCompare} data-testid="compare-kin">Compare with...</Button>
         </header>
-        <p className="roost-kin-gist">{explained(gist)}</p>
+        <p className="roost-kin-gist"><Explained text={gist} /></p>
         <StatRows creature={creature} />
         <p className="roost-nature-line"><strong>{temperament.name} temperament.</strong> {effectOf(temperament)}.</p>
       </section>

@@ -2,7 +2,7 @@ import type { CreatureView, LookView, ShiftView, SwapView } from '@hollowtide/co
 import { iconOf, statIcon, uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { KeyHint } from '../../../ui/KeyCap'
-import { explained } from '../dossier/Explained'
+import { Explained } from '../dossier/Explained'
 import type { Member } from '../team/useTeam'
 import { useCrew } from './crewContext'
 import { shiftIcon, signed } from '../dossier/shiftArt'
@@ -12,7 +12,7 @@ const Shift = ({ shift, good }: { shift: ShiftView; good: boolean }) => (
   <li data-good={good}>
     <span className="roost-shift-sign" aria-hidden>{good ? '+' : '\u2212'}</span>
     <Icon src={shiftIcon(shift)} />
-    <span><span className="sr-only">{good ? 'Gains' : 'Loses'} </span><b>{shift.name}</b>{shift.text && <small>{explained(shift.text)}</small>}</span>
+    <span><span className="sr-only">{good ? 'Gains' : 'Loses'} </span><b>{shift.name}</b>{shift.text && <small><Explained text={shift.text} /></small>}</span>
   </li>
 )
 

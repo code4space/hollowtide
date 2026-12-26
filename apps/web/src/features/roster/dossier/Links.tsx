@@ -2,7 +2,7 @@ import type { LinkView } from '@hollowtide/contracts'
 import { uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { listed, shiftIcon } from './shiftArt'
-import { explained } from './Explained'
+import { Explained } from './Explained'
 import './dossier.css'
 
 function Mates({ link: { alone, team, roster, more } }: { link: LinkView }) {
@@ -25,7 +25,7 @@ export function Links({ links }: { links: LinkView[] }) {
           <Icon src={shiftIcon(link)} size={32} />
           <div>
             <h4>{link.name}</h4>
-            <p>{explained(link.text)}</p>
+            <p><Explained text={link.text} /></p>
             <Mates link={link} />
           </div>
         </li>

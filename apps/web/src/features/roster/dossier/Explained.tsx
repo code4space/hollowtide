@@ -11,4 +11,3 @@ const Word = ({ term, word }: { term: Term; word: string }) => (
 
 // Text of the game with its own words explained in place
 export const Explained = ({ text }: { text: string }) => piecesOf(text).map((piece, index) => (typeof piece === 'string' ? piece : <Word key={index} {...piece} />))
-export const explained = (text: string) => <Explained text={text} />

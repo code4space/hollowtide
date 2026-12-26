@@ -103,7 +103,6 @@ function Sheet({ creatures }: { creatures: CreatureView[] }) {
   )
 }
 
-
 interface Props {
   first: readonly string[]
   onClose: () => void

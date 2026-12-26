@@ -125,4 +125,11 @@ dialog.modal > .pixel { display: flex; flex-direction: column; max-height: calc(
   dialog.modal[data-width='full'] { width: 100vw; height: 100dvh; margin: 0; }
   dialog.modal > .pixel { max-width: none; margin-bottom: 0; }
   .modal-body { padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); }
+  dialog.modal[data-width='full'] .modal-body { padding-inline: var(--space-1); }
+}
+/* A low window belongs to the content */
+@media (max-height: 480px) {
+  dialog.modal[data-width='full'] { width: 100vw; height: 100dvh; margin: 0; }
+  dialog.modal[data-width='full'] .modal-head { padding-block: 0 var(--space-1); }
+  dialog.modal[data-width='full'] .modal-body { padding-top: var(--space-2); }
 }

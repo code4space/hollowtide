@@ -3,7 +3,7 @@ import { natureIcon, roleIcon, uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { TypeList } from '../../../ui/TypeBadge'
 import { effectOf } from '../creature/temperament'
-import { explained } from './Explained'
+import { Explained } from './Explained'
 import './dossier.css'
 
 const Gift = ({ kicker, icon, name, text }: { kicker: string; icon: string; name: string; text: string }) => (
@@ -12,7 +12,7 @@ const Gift = ({ kicker, icon, name, text }: { kicker: string; icon: string; name
     <div>
       <p className="roost-gift-kicker">{kicker}</p>
       <h3>{name}</h3>
-      <p>{explained(text)}</p>
+      <p><Explained text={text} /></p>
     </div>
   </li>
 )

@@ -21,7 +21,7 @@ interface WagerProps { creature: CreatureView; chosen: boolean; onChoose: () => 
 // Below the plate of each member, while something is at stake
 const Wager = ({ creature: { id, species }, chosen, onChoose }: WagerProps) => (
   species.source === 'mission'
-    ? <span className="wager wager-never" data-testid={`promised-${id}`}>Came by a promise, never a wager</span>
+    ? <span className="wager wager-never" data-testid={`promised-${id}`}>Promised, never a wager</span>
     : (
         <label className="wager">
           <input type="radio" name="wager" checked={chosen} onChange={onChoose} data-testid={`wager-${id}`} />

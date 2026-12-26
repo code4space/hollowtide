@@ -1,12 +1,12 @@
 import { skipToken } from '@reduxjs/toolkit/query'
-import type { WorryView } from '@hollowtide/contracts'
+import type { TeamReport, WorryView } from '@hollowtide/contracts'
 import { useGetCreatureQuery } from '../../../api/endpoints'
 import { uiIcon } from '../../../lib/art'
 import { TEAM_SIZE } from '../../../lib/game'
 import { Icon } from '../../../ui/Icon'
 import type { FilterChange } from '../useRosterParams'
 import { useCrew } from './crewContext'
-import { shiftIcon } from '../dossier/shiftArt'
+import { listed, shiftIcon } from '../dossier/shiftArt'
 import './readiness.css'
 
 export type Seek = (change: FilterChange) => void
@@ -22,6 +22,13 @@ function Worry({ worry, onSeek }: { worry: WorryView; onSeek: Seek }) {
       {seek && <button type="button" className="roost-ready-act" onClick={() => onSeek(seek.role ? { role: seek.role } : { talent: seek.talent! })} data-testid={`seek-${wanted}`}>{seek.role ? `Show ${seek.role}` : 'Who can?'}</button>}
     </li>
   )
+}
+
+// No worries, but perhaps something is still open
+function Sound({ covers }: Pick<TeamReport, 'covers'>) {
+  const open = useCrew().foes?.kinds.length ? covers.filter(({ by }) => by.length === 0).map(({ foe }) => foe.join(' and ')) : []
+  if (!open.length) return <p className="roost-ready-line"><Icon src={uiIcon('check')} />A sound team. Nothing to worry about.</p>
+  return <p className="roost-ready-line"><Icon src={uiIcon('check')} /><span>A sound team, but nobody hits {listed(open)} hard.</span></p>
 }
 
 interface Props {
@@ -54,7 +61,7 @@ export function Readiness({ onSeek, brief = false, blocked }: Props) {
     if (team.length < TEAM_SIZE) return <p className="roost-ready-line">{FREE[team.length]}</p>
     if (failed) return <p className="roost-ready-line">Could not check how they fit together. You can still go.</p>
     if (!report) return <p className="roost-ready-line">Looking them over...</p>
-    if (!worries.length) return <p className="roost-ready-line"><Icon src={uiIcon('check')} />A sound team. Nothing to worry about.</p>
+    if (!worries.length) return <Sound covers={report.covers} />
     return (
       <ul className="roost-ready-list" data-testid="team-warnings">
         {shown.map((worry) => <Worry key={worry.id} worry={worry} onSeek={onSeek} />)}

@@ -2,7 +2,7 @@ import type { CreatureView, FactView } from '@hollowtide/contracts'
 import { elementIcon, uiIcon } from '../../../lib/art'
 import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
-import { explained } from './Explained'
+import { Explained } from './Explained'
 import { aimOf, restOf, SLOTS, TARGETS } from './moveWords'
 import './dossier.css'
 
@@ -14,7 +14,7 @@ const Move = ({ name, icon, element, tag, meta, facts, text, locked = false }: M
     <div>
       <h4>{name} <small>{tag}</small></h4>
       <p className="roost-move-meta">{meta}</p>
-      {facts.length > 0 ? <Facts facts={facts} size="small" explain={explained} /> : <p>{explained(text)}</p>}
+      {facts.length > 0 ? <Facts facts={facts} size="small" as={Explained} /> : <p><Explained text={text} /></p>}
     </div>
   </li>
 )

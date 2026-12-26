@@ -4,7 +4,7 @@ import { TEAM_SIZE } from '../../../lib/game'
 import type { Lineup } from '../team/useLineup'
 import { twinIn, type Member } from '../team/useTeam'
 import type { Gaze } from './gaze'
-import type { Obstacle, Unavailable } from './outlook'
+import type { Foes, Obstacle, Unavailable } from './outlook'
 import type { Scouting } from './useScout'
 
 export type Fit = 'wide' | 'middle' | 'narrow'
@@ -15,6 +15,7 @@ export interface CrewModel {
   scouting: Scouting
   gaze: Gaze
   unavailable: Unavailable
+  foes?: Foes
   fit: Fit
 }
 const CrewContext = createContext<CrewModel | null>(null)
@@ -25,6 +26,9 @@ export function useCrew(): CrewModel {
   if (!model) throw new Error('Only inside a Crew')
   return model
 }
+
+// Level and power as they count in this place
+export const figuresOf = ({ lookFor }: Scouting, creature: CreatureView): { level: number; power: number } => lookFor(creature.id)?.numbers ?? creature
 
 export interface Plan {
   // What the button says, and what it does

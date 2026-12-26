@@ -9,7 +9,7 @@ import { CreatureImage } from '../../../ui/CreatureImage'
 import { dragOut, draggedInto } from '../team/drag'
 import { useFinePointer } from '../team/useFinePointer'
 import { Berth } from './Berth'
-import { useCrew } from './crewContext'
+import { figuresOf, useCrew } from './crewContext'
 import './stage.css'
 
 // Whoever left hops out of the picture
@@ -35,7 +35,7 @@ export interface StageLook {
 
 // The three berths, in front of the place they are chosen for
 export function Stage({ look: { title, scene = 'battle/arena', danger = false, extra, marked = null }, children }: { look: StageLook; children?: ReactNode }) {
-  const { lineup: { team, open, incoming, joined, left, send, stage }, members, gaze } = useCrew()
+  const { lineup: { team, open, incoming, joined, left, send, stage }, members, gaze, scouting } = useCrew()
   const newcomer = useGetCreatureQuery(incoming ?? skipToken).currentData
   const draggable = useFinePointer()
   const dropInto = (index: number) => (event: DragEvent) => {
@@ -57,6 +57,7 @@ export function Stage({ look: { title, scene = 'battle/arena', danger = false, e
             index={index}
             id={id}
             creature={data}
+            figures={data && figuresOf(scouting, data)}
             error={error}
             open={open === index}
             asked={incoming !== null}

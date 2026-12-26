@@ -28,5 +28,11 @@
 .roost-sheet > .roost-about-acts .btn { min-height: 48px; }
 /* No height to spare: beside the shelves instead of over them */
 @media (max-height: 480px) {
-  .roost-sheet.roost-sheet { left: auto; width: min(420px, 54vw); max-height: none; height: calc(100dvh - var(--dock-tall)); margin: 0; }
+  .roost-sheet.roost-sheet { left: auto; width: var(--sheet-wide); max-height: none; height: calc(100dvh - var(--dock-tall)); margin: 0; --from: 0; }
+  .roost-sheet-grip { cursor: auto; }
+  .roost-sheet-grip > i, .roost-sheet .roost-about-head .tile-art { display: none; }
+  .roost-sheet-grip { justify-content: flex-end; }
+  .roost-sheet-page { margin-top: -44px; }
+  .roost-sheet-page .roost-about-head h2 { padding-right: 144px; }
+  .roost-sheet-grip { position: relative; z-index: 1; align-self: flex-end; }
 }

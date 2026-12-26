@@ -3,7 +3,7 @@ import { elementIcon, resourceIcon, uiIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
-import { explained } from '../dossier/Explained'
+import { Explained } from '../dossier/Explained'
 import { aimOf, restOf, SLOTS, TARGETS } from '../dossier/moveWords'
 import './ability.css'
 
@@ -38,7 +38,7 @@ export function AbilityCard({ skill, dust, busy, raised, onRaise, onWatch }: Pro
         <WatchButton name={name} onWatch={onWatch} />
       </div>
       <p>{description}.</p>
-      <Facts facts={facts} explain={explained} />
+      <Facts facts={facts} as={Explained} />
       <p className="roost-ability-facts">{unlocksAt !== null ? `Wakes at level ${unlocksAt}` : `${restOf(cooldown)}, for ${aimOf(skill)}`}</p>
       {grows && <p className="roost-ability-grown"><Icon src={uiIcon('turn')} /><span><strong>Once it has grown:</strong> {grows.charAt(0).toLowerCase() + grows.slice(1)}.</span></p>}
       {upgradeCost !== null && (
@@ -62,7 +62,7 @@ export const UltimateCard = ({ ultimate: { name, description, element, target, f
     <span className="roost-ability-tag"><Icon src={element ? elementIcon(element) : uiIcon('seal')} />Ultimate</span>
     <div className="roost-ability-head"><h3>{name}</h3><WatchButton name={name} onWatch={onWatch} /></div>
     <p>{description}.</p>
-    <Facts facts={facts} explain={explained} />
+    <Facts facts={facts} as={Explained} />
     <p className="roost-ability-grown">
       <Icon src={uiIcon('turn')} />
       <span><strong>{training > 0 ? `${training}% stronger from training.` : 'Grows with training.'}</strong> Every rank of a skill adds {SHARE_OF_TRAINING}%.</span>

@@ -5,12 +5,13 @@ import { Icon } from '../../../ui/Icon'
 import { draggedInto } from '../team/drag'
 import type { Lineup } from '../team/useLineup'
 import type { Member } from '../team/useTeam'
-import { useCrew } from './crewContext'
+import { figuresOf, useCrew } from './crewContext'
 import './dock.css'
 
 function Place({ index, member }: { index: number; member?: Member }) {
-  const { lineup: { open, incoming, joined, send }, gaze, fit } = useCrew()
+  const { lineup: { open, incoming, joined, send }, gaze, fit, scouting } = useCrew()
   const creature = member?.data
+  const power = creature && figuresOf(scouting, creature).power
   const asked = incoming !== null && member !== undefined
   const onDrop = (event: DragEvent) => {
     const dragged = draggedInto(event)
@@ -27,7 +28,7 @@ function Place({ index, member }: { index: number; member?: Member }) {
         data-asked={asked}
         data-fresh={creature && joined.includes(creature.id)}
         aria-pressed={open === index}
-        aria-label={creature ? `${creature.species.name}, place ${index + 1}, ${creature.species.role}, ${creature.species.elements.join(' and ')}, power ${creature.power}` : `Place ${index + 1} is free`}
+        aria-label={creature ? `${creature.species.name}, place ${index + 1}, ${creature.species.role}, ${creature.species.elements.join(' and ')}, power ${power}` : `Place ${index + 1} is free`}
         onClick={press}
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
@@ -41,7 +42,7 @@ function Place({ index, member }: { index: number; member?: Member }) {
               <Icon src={roleIcon(creature.species.role)} size={16} />
               {creature.species.elements.map((element) => <Icon key={element} src={elementIcon(element)} size={16} />)}
             </span>
-            <span className="roost-dock-power" aria-hidden><Icon src={statIcon('power')} size={12} />{creature.power}</span>
+            <span className="roost-dock-power" aria-hidden><Icon src={statIcon('power')} size={12} />{power}</span>
           </>
         )}
       </button>
@@ -49,7 +50,7 @@ function Place({ index, member }: { index: number; member?: Member }) {
   )
 }
 
-export const UndoButton = ({ lineup: { undo, canUndo } }: { lineup: Lineup }) => (
+export const UndoButton = ({ undo, canUndo }: Pick<Lineup, 'undo' | 'canUndo'>) => (
   <button type="button" className="btn btn-dark roost-undo" disabled={!canUndo} aria-label="Take back the last change" title="Take back the last change" aria-keyshortcuts="u" onClick={undo} data-testid="team-undo">
     <Icon src={uiIcon('refresh')} className="flip" />
   </button>
@@ -57,15 +58,15 @@ export const UndoButton = ({ lineup: { undo, canUndo } }: { lineup: Lineup }) =>
 
 // The team at the thumb while the stage is out of sight
 export function Dock({ news, children }: { news: ReactNode; children: ReactNode }) {
-  const { lineup, members } = useCrew()
+  const { lineup: { dock, undo, canUndo }, members } = useCrew()
   return (
-    <section ref={lineup.dock} className="pixel night roost-dock" aria-label="Your team at hand">
+    <section ref={dock} className="pixel night roost-dock" aria-label="Your team at hand">
       {news}
       <ol className="roost-dock-places">
         {Array.from({ length: TEAM_SIZE }, (_, index) => <Place key={index} index={index} member={members[index]} />)}
       </ol>
       <div className="roost-dock-acts">
-        <UndoButton lineup={lineup} />
+        <UndoButton undo={undo} canUndo={canUndo} />
         {children}
       </div>
     </section>

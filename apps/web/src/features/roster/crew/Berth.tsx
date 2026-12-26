@@ -12,6 +12,7 @@ interface Props {
   index: number
   id: string
   creature?: CreatureView
+  figures?: { level: number; power: number }
   error?: unknown
   open: boolean
   // Somebody asks for this place
@@ -28,7 +29,7 @@ interface Props {
   onDrop: (event: DragEvent) => void
 }
 
-export function Berth({ index, id, creature, error, open, asked, fresh, gaze, extra, marked = false, onPress, onRemove, onDrag, onDrop }: Props) {
+export function Berth({ index, id, creature, figures = creature, error, open, asked, fresh, gaze, extra, marked = false, onPress, onRemove, onDrag, onDrop }: Props) {
   const name = creature?.species.name ?? 'Driftkin'
   const react = asked ? { kind: 'wish', key: `asked-${id}` } as const : fresh ? { kind: 'greet', key: id } as const : null
   return (
@@ -55,7 +56,7 @@ export function Berth({ index, id, creature, error, open, asked, fresh, gaze, ex
           {creature ? (
             <>
               <strong>{name}</strong>
-              <span className="berth-meta">Lv {creature.level}<span className="berth-power"> Power {creature.power}</span></span>
+              <span className="berth-meta">Lv {figures?.level}<span className="berth-power"> Power {figures?.power}</span></span>
               <span className="berth-kinds">
                 <Icon src={roleIcon(creature.species.role)} label={creature.species.role} />
                 {creature.species.elements.map((element) => <Icon key={element} src={elementIcon(element)} label={element} />)}

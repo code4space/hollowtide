@@ -160,8 +160,8 @@ describe('roster', () => {
     expect(await found('talent=burn')).toEqual(['Cinderkid']);
     expect(await found('strong=true&foes=frost')).toEqual(['Cinderkid']);
     expect(await found(`tier=${given[1] && SPECIES.find(({ name }) => name === 'Cinderkid')!.tier}`)).toContain('Cinderkid');
-    const fitting = await found(`fits=true&team=${given[3]!.id}`);
-    expect(fitting).not.toContain('Quarrat');
+    // The team itself stays in sight, so a pick never vanishes
+    expect(await found(`fits=true&team=${given[3]!.id}`)).toContain('Quarrat');
     for (const bad of ['talent=juggles', 'foes=mustard', 'tier=9']) expect((await p.call('get', `/roster?${bad}`)).status).toBe(400);
   });
   it('scouts a team and whoever is looked at, but nobody else\'s', async () => {

@@ -43,7 +43,7 @@ export function Picks({ filters, offers, onChange, whole = false }: PicksProps) 
     audio.play('select')
     onChange({ [name]: String(filters[name]) === value || filters[name] === true ? '' : value })
   }
-  const switches: Switch[] = [...(offers.fitting ? ['fits' as const] : []), ...(offers.fighting ? ['strong' as const] : []), ...(offers.evolving ? ['ready' as const] : []), ...(offers.teaming ? ['team' as const] : [])]
+  const switches: Switch[] = [...(offers.fitting ? ['fits' as const] : []), ...(offers.fighting ? ['strong' as const] : []), ...(offers.evolving ? ['ready' as const] : []), ...(whole && offers.teaming ? ['team' as const] : [])]
   return (
     <div className="roost-picks">
       <Row label="Role" testId="roster-role">

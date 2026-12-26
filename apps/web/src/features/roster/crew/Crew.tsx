@@ -15,8 +15,8 @@ import { Covers } from './Covers'
 import { CrewProvider, planFor, type CrewModel } from './crewContext'
 import { CrewTile } from './CrewTile'
 import { Dock, UndoButton } from './Dock'
-import { createGaze, usePinned } from './gaze'
-import { lookedAt, Looking } from './Looking'
+import { createGaze, lookedAt, usePinned } from './gaze'
+import { Looking } from './Looking'
 import { outlookOf, type Foes, type Unavailable } from './outlook'
 import { Readiness, type Seek } from './Readiness'
 import { Stage, type StageLook } from './Stage'
@@ -71,7 +71,7 @@ const blockedBy = (size: number, least: number, own: CrewStart['blocked']) => (s
 
 // Choosing a team with everything about everybody at hand. The one screen for every place that needs a team
 export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavailable = ALL_FREE, tools, children, sheet = false }: CrewProps) {
-  const { team, open, roster, stage } = lineup
+  const { team, open, roster, stage, undo, canUndo } = lineup
   const [gaze] = useState(createGaze)
   const pinned = usePinned(gaze)
   const [beside, setBeside] = useState<string[] | null>(null)
@@ -85,7 +85,7 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
   const scouting = useScout(team, looks, outlook, !shelf.roster.isLoading)
   const suggestion = useSuggestion(lineup, outlook, [...unavailable.keys()])
   const offstage = useOffstage(stage)
-  const model: CrewModel = { lineup, members, scouting, gaze, unavailable, fit }
+  const model: CrewModel = { lineup, members, scouting, gaze, unavailable, foes, fit }
   const blocked = blockedBy(team.length, least, start.blocked)
   const leaving = open === null ? undefined : members[open]?.data?.species.name
   const loaded = page.length > 0
@@ -150,15 +150,15 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
             <Readiness onSeek={seek} />
             <div className="roost-crew-tools">
               <Button tone="dark" size="small" disabled={suggestion.busy} onClick={() => void suggestion.suggest()} data-testid="suggest-team">{suggestion.busy ? 'Looking...' : 'Suggest a team'}</Button>
-              {!docked && <UndoButton lineup={lineup} />}
+              {!docked && <UndoButton undo={undo} canUndo={canUndo} />}
             </div>
-            <Covers report={scouting.report} foes={foes} />
+            <Covers />
           </div>
           {children}
           {fit !== 'narrow' && (
             <div className="roost-crew-start">
-              {go(false)}
               {blocked && <p role="status">{blocked}</p>}
+              {go(false)}
             </div>
           )}
           {fit === 'wide' && together}
