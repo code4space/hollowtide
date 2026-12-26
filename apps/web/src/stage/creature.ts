@@ -59,8 +59,8 @@ function frameOf(image: HTMLCanvasElement, frame: number) {
   return ctx.getImageData(0, 0, FRAME, FRAME)
 }
 
-// Eyes that never blink: left, top, right and low
-const LAMPS: Record<string, readonly [number, number, number, number]> = { mangrave: [36, 42, 45, 46] }
+// Eyes a blink does not give away: left, top, right and low
+const LAMPS: Record<string, readonly [number, number, number, number]> = { mangrave: [36, 42, 45, 46], stormanta: [32, 31, 58, 36] }
 const BRIGHT = 200
 
 function eyesOf(image: HTMLCanvasElement, sprite: string): Sheet {

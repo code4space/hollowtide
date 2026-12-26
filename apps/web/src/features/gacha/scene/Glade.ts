@@ -6,7 +6,7 @@ import { LOOKS } from '../../../stage/looks'
 import { seenThrough, type Play, type Shot } from '../../../stage/useStage'
 import type { View } from '../../../stage/view'
 import type { Playing } from '../approach/Playing'
-import { boothOf, shotOf } from '../join/booth'
+import { meadowOf, shotOf } from '../join/booth'
 import { JoinScene } from '../join/JoinScene'
 import type { JoinScript } from '../join/joinScript'
 import { PART } from '../join/partScript'
@@ -422,7 +422,7 @@ export class Glade implements Play, RingStage {
   private get closeness() {
     const { act, rings } = this
     const { kind } = act
-    if (kind === 'answer' && act.join) return act.join.idea === 'hop' ? boothOf(this.view).zoom : this.zoom
+    if (kind === 'answer' && act.join) return act.join.idea === 'hop' ? this.meadow.zoom : this.zoom
     if (kind !== 'bait' && kind !== 'approach' && kind !== 'decide') return 1
     if (kind === 'decide') return this.closenessAt(this.company.trust) * Math.min(LEANS_MOST, 1 + beatAt(act.plan, this.t) * LEANS)
     // Steps back while the guest shows its other side
@@ -433,6 +433,10 @@ export class Glade implements Play, RingStage {
     const first = Math.min(CLOSER, this.closest)
     return first + (this.closest - first) * trust
   }
+  private get meadow() {
+    const [x, y] = this.spot
+    return meadowOf(this.view, [x, y + FEET + SEAT[1]])
+  }
   private get closeUp(): Shot | null {
     const { zoom, aimed, rings, act, t, view } = this
     if (zoom <= 1.001) return null
@@ -440,7 +444,7 @@ export class Glade implements Play, RingStage {
     if (act.kind === 'answer' && act.join?.idea === 'hop') {
       const { plate } = act.join
       const beside = glide(during(t, plate - 0.2, plate + 0.25))
-      return { ...shotOf({ ...boothOf(view), zoom, width: view.width / zoom, height: view.height / zoom, x: this.spot[0], y: this.spot[1] + FEET + SEAT[1] }, beside), loose: !aimed || beside < 1 }
+      return { ...shotOf({ ...this.meadow, zoom, retreat: zoom, width: view.width / zoom, height: view.height / zoom }, beside), loose: !aimed || beside < 1 }
     }
     const thought = act.kind === 'decide' && gradeOf(act.guest.species.tier) >= HOLDS_FROM ? thoughtAt(act.plan, t) : null
     if (thought) return { zoom: zoom * (1 + BEATS * Math.exp((thought.at - t) * 9)), at: [x, y], loose: true, steady: true }

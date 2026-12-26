@@ -18,33 +18,32 @@ import './plate.css'
 const Watch = lazy(() => import('../../battle/theatre/Watch'))
 
 // What came of it, in the words of the server
-function News({ name, result: { duplicate, creature } }: { name: string; result: Heard }) {
+function News({ name, result: { duplicate, creature, chance } }: { name: string; result: Heard }) {
+  const against = chance !== null && chance < 100 && `It said yes at ${formatChance(chance)}.`
   if (!creature) return <p className="plate-news">It found your crew while the answer was on its way.</p>
-  if (!duplicate) return <p className="plate-news" data-kind="new"><i className="plate-stamp">New</i>The first of its kind in your crew.</p>
+  if (!duplicate) return <p className="plate-news" data-kind="new"><i className="plate-stamp">New</i><span>The first of its kind in your crew. {against}</span></p>
   const { starGained, shards, dust } = duplicate
   if (!starGained) {
     return (
       <p className="plate-news" data-kind="shards" data-testid="duplicate-result">
         <Icon src={resourceIcon('shard')} size={32} />
-        <span>It has every star a meeting can give. <strong>{shards} shards</strong> instead, and {dust} dust.</span>
+        <span>It has every star a meeting can give. <strong>{shards} shards</strong> instead, and {dust} dust. {against}</span>
       </p>
     )
   }
   return (
     <p className="plate-news" data-kind="star" data-testid="duplicate-result">
       <CrewStars star={creature.star} most={creature.maxStar} />
-      <span>They got on at once. Your {name} gained a star, and you gained {dust} dust.</span>
+      <span>They got on at once. Your {name} gained a star, and you gained {dust} dust. {against}</span>
     </p>
   )
 }
 
-function Leaf({ guest: { species: { id }, rumour, nature } }: { guest: EncounterView }) {
-  const collecting = useFeature('almanac')
+function Leaf({ guest: { rumour, nature } }: { guest: EncounterView }) {
   return (
     <section className="plate-leaf" aria-label="Almanac">
       <p>{rumour}</p>
       <p>{firstImpression(nature)}</p>
-      {collecting && <Link to={`/almanac/${id}`}>Its page in the Almanac</Link>}
     </section>
   )
 }
@@ -52,8 +51,9 @@ function Leaf({ guest: { species: { id }, rumour, nature } }: { guest: Encounter
 interface Props { guest: EncounterView; result: Heard; more: boolean; onNext: () => void }
 
 export function Plate({ guest, result, more, onNext }: Props) {
-  const { species: { name, tier, role, elements }, epithet, nature, meeting } = guest
-  const { creature, duplicate, chance } = result
+  const { species: { id, name, tier, role, elements }, epithet, nature, meeting } = guest
+  const { creature, duplicate } = result
+  const collecting = useFeature('almanac')
   const [watching, setWatching] = useState(false)
   // Hundreds of these are read
   const isBrief = meeting === 'crew' && tier < 3
@@ -86,7 +86,7 @@ export function Plate({ guest, result, more, onNext }: Props) {
         {!duplicate && !isBrief && <Leaf guest={guest} />}
         <p className="plate-foot">
           {creature && <Link to={`/collection/${creature.id}`}>See {name}</Link>}
-          {chance !== null && chance < 100 && <span>It said yes at {formatChance(chance)}</span>}
+          {collecting && !duplicate && !isBrief && <Link to={`/almanac/${id}`}>Its page in the Almanac</Link>}
         </p>
       </div>
       {more && <Button weight="primary" onClick={onNext} data-focus-first data-testid="next-guest">Next guest</Button>}

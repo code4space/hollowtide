@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { seenThrough } from '../../../stage/useStage'
 import { viewFor } from '../../../stage/view'
-import { boothOf, shotOf } from './booth'
+import { feetOf } from '../scene/layout'
+import { boothOf, meadowOf, shotOf } from './booth'
 
 const SIZES = [[320, 568], [375, 812], [768, 1024], [812, 375], [1440, 900], [1920, 1080]] as const
 // Dots from the feet to the ears of somebody tall
@@ -19,9 +20,19 @@ describe('where whoever joins is seen', () => {
       const feet = seenThrough(shot, view, [booth.x, booth.y])
       const head = seenThrough(shot, view, [booth.x, booth.y - TALL])
       expect(feet.y).toBeLessThanOrEqual(height)
-      expect(head.y).toBeGreaterThanOrEqual(beside && height > 500 ? HEADER : -8)
+      expect(head.y).toBeGreaterThanOrEqual(beside && height > 600 ? HEADER : -8)
       expect(feet.x).toBeGreaterThan(0)
       expect(feet.x).toBeLessThan(width)
+    }
+  })
+
+  it.each([[320, 568], [375, 812], [768, 1024]])('stands above the plate on an upright page of %i x %i', (width, height) => {
+    vi.stubGlobal('innerWidth', width)
+    vi.stubGlobal('innerHeight', height)
+    const view = viewFor(width, height)
+    const [x, y] = feetOf(view).map((side) => side / view.scale) as [number, number]
+    for (const booth of [boothOf(view), meadowOf(view, [x, y])]) {
+      expect(seenThrough(shotOf(booth, 1), view, [booth.x, booth.y]).y).toBeLessThanOrEqual(height * 0.465)
     }
   })
 

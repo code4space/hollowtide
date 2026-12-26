@@ -49,7 +49,7 @@ export const MOON = { risen: 0.34, enters: 0.36, stands: 0.62, cracks: 0.76 } as
 export const CRACKS = [0.76, 0.84, 0.91] as const
 
 // Eyes open, blink, and with every beat of the heart you see a little more
-export const EYES = { open: 0.17, blink: 0.37 } as const
+export const EYES = { open: 0.17, blink: 0.32 } as const
 // Two beats before there is anything to see
 export const BEATS = [0.03, 0.1] as const
 export const PULLS = [0.5, 0.62, 0.74, 0.85] as const

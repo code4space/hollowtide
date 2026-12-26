@@ -13,10 +13,20 @@ const SIZES = [7, 5, 3, 2, 1] as const
 const LID = 0.05
 // Dots of its face that can be seen around the eyes
 const [BROW, TEMPLE] = [3, 8]
+// It looks past you first
+const ASTRAY = 3
+const NARROWS = 0.4
 const BUBBLES = 40
 // Seconds in which the water runs off again
 const EBBS = 1.1
 const CARVING = 190
+
+// Open, blink, and then narrow at what they see
+function lidsAt(told: number) {
+  const blink = Math.min(1, Math.abs(told - EYES.blink) / 0.022)
+  const narrow = 1 - NARROWS * glide(during(told, EYES.blink + 0.06, PULLS[0] - 0.02))
+  return Math.min(glide(during(told, EYES.open, EYES.open + LID)), blink) * narrow
+}
 
 // Tier 8: nothing at all. Then something looks back
 export function eyesPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'view' | 'booth'>): Picture {
@@ -51,12 +61,12 @@ export function eyesPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'vie
     ctx.scale(size, size)
     // Lids: first a slit, then the look, once a blink. After that it is a shape with eyes
     const isNear = size === SIZES[0]
-    const open = isNear ? Math.min(glide(during(told, EYES.open, EYES.open + LID)), Math.min(1, Math.abs(told - EYES.blink) / 0.022)) : 1
+    const open = isNear ? lidsAt(told) : 1
     if (isNear) {
       ctx.beginPath()
       ctx.ellipse(ex, ey, wide / 2 + TEMPLE, Math.max(0.01, (high / 2 + BROW) * open), 0, 0, TURN)
       ctx.clip()
-      body.draw(ctx, 0, 0)
+      body.draw(ctx, told < EYES.blink ? ASTRAY : 0, 0)
     } else body.draw(ctx, 0, 0, { dark: 1 })
     ctx.restore()
     drawGlow(ctx, Math.round(left + ex * size), Math.round(foot + ey * size), Math.round(26 + size * 9), dimmed(halo, 0.5), open * (0.5 + Math.sin(time * 2.4) * 0.12))

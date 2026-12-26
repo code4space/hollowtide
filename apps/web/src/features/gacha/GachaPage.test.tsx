@@ -251,7 +251,7 @@ describe('an approach', () => {
     const stage = await screen.findByTestId('approach-stage')
     expect(document.activeElement).toBe(stage)
     expect(screen.queryByTestId('encounter-card')).toBeNull()
-    expect(screen.getByRole('meter', { name: 'Chance that it stays' }).getAttribute('aria-valuetext')).toBe('20%')
+    expect(screen.getByRole('meter', { name: 'Chance that it stays' }).getAttribute('aria-valuetext')).toBe('20%, Wary')
 
     const result = await screen.findByTestId('throw-result', undefined, LONG)
     expect(result.getAttribute('data-caught')).toBe('false')
@@ -292,8 +292,8 @@ describe('an approach', () => {
     expect(posts('offer')).toHaveLength(2)
   })
 
-  it('is over at once with a moon', async () => {
-    const guest = makeGuest(8)
+  it('needs no rings with a moon', async () => {
+    const guest = makeGuest(2)
     const { posts } = open(guest, { balances: { ...player.balances, moon: 1 } })
     laid = makeGlade(baited(guest, 'moon'))
     answer = makeAnswer(true, makeGlade(null), { creature, chance: 100 })
