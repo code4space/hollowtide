@@ -34,7 +34,7 @@ const horologgerhead: Voice = {
   sleepy: 'y - s~',
   attack: "c/g m+2'",
   skill: "b/m m+5~'",
-  hurt: "g+5' s+4;",
+  hurt: "c+5/g+8' c;",
   faint: 's+3~ t - t+3, - t,',
   grow: "g m+4 m+9~'/b",
 }
