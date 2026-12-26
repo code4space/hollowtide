@@ -136,7 +136,7 @@ const flotsam = (k: Rig, p: Pose) => {
 
 // Glass that worries about you
 export const pufferglass: Creature = {
-  id: 'pufferglass', size: 0.94, gait: 'drift', head: { at: [0, 1.0, 0.06], r: 0.94 }, life: { nod: 0 },
+  id: 'pufferglass', size: 0.94, gait: 'drift', head: { at: [0, 0.98, 0.3], r: 0.72 }, life: { nod: 0 },
   build(k, p) {
     const [filling, full] = beats(p)
     const down = Math.max(p.sleep, p.rest)
