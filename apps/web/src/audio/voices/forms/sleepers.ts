@@ -22,7 +22,7 @@ const harrowhull: Voice = {
 
 // Older than its clock, and tired of it. It ticks between two words
 const horologgerhead: Voice = {
-  pitch: 47, wave: 'triangle', throat: 300, under: ['saw', 0.08, 0.35], dull: 2100, bottom: 34, room: 0.5, pace: 0.5, bits: 7, loud: 2,
+  pitch: 50, wave: 'saw', throat: 390, under: ['triangle', 0.08, 0.4], dull: 2600, bottom: 34, room: 0.5, pace: 0.5, bits: 7, loud: 2,
   sounds: {
     m: moo({ length: 1, glide: [-5, 0, 1, -7], breath: 0.35, wobble: [3.4, 0.35] }), s: sigh({ length: 0.9, glide: [4, -8] }), y: yawn({ length: 1.1, glide: [0, 5, -9] }),
     g: growl({ length: 0.7, glide: [-2, 1, 0, -6], flutter: [13, 0.7, 0.3] }), c: creak({ length: 0.5, glide: [9, 14, 8], flutter: [15, 0.95, 0.4], loud: 0.5 }),

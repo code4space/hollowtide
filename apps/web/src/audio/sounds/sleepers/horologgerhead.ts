@@ -110,7 +110,7 @@ export const horo: Record<(typeof HORO_SOUNDS)[number], Recipe> = {
   },
   // somebody has to do it, and it is always the same one
   horoWinds: {
-    gain: 1, room: 0.25,
+    gain: 3, room: 0.25,
     make: (next) => layers(1.3,
       ...[0, 0.32, 0.64].map((at, i) => [layers(0.3, [clicks(next, 0.26, pace(7, 0.032, 1.04), 1500 + i * 220), 1], [creak(next, 0.24, path([0, 24], [0.24, 38]), 240 + i * 50, 0.05), 0.6]), 1, at] as const),
       [spring(next, 262, 0.4), 0.25, 0.85], [tick(next), 1, 0.98], [tick(next, false), 0.9, 1.16]),
@@ -132,7 +132,7 @@ export const horo: Record<(typeof HORO_SOUNDS)[number], Recipe> = {
       [hiss(next, 'band', path([0, 900], [1.1, 2100]), 1.1, { attack: 0.2 }), 0.5]),
   },
   // one more of yours
-  horoStroke: { gain: -1, room: 0.4, make: (next) => layers(0.9, [run(next, towerBell(0.6), 'b3', 0, 0.1, 0.9), 0.8], [tick(next), 1], [thud(160, 80, 0.08), 0.5]) },
+  horoStroke: { gain: 1, room: 0.4, make: (next) => layers(0.9, [run(next, towerBell(0.6), 'b3', 0, 0.1, 0.9), 0.8], [tick(next), 1], [thud(160, 80, 0.08), 0.5]) },
   // time is up, and everybody hears it
   horoTwelfth: {
     gain: 6, room: 0.55,
