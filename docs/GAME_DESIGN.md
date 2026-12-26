@@ -255,7 +255,7 @@ Five Sleepers, one under each island, for whoever finished the guide and the isl
 |---|---|---|---|
 | Harrowhull | 11, 27, 46 | Whom does the anchor hang over? | That one Guards. Break the arm that covers it, and its health is open |
 | Axolullaby | 20, 34, 49 | Can you stop repeating yourself? | Attack, Guard, skill and ultimate are four kinds of moves. Three different ones in a row put a lamp out, the same twice lights one. All lamps lit, and it says good night |
-| Fugurnace | 30, 41, 52 | Can you wait? | Its glass keeps half of every hit out, until it breathes in. 18% of its health in that one breath, and it bursts |
+| Fugurnace | 30, 41, 52 | Can you wait? | Its glass keeps two thirds of every hit out, until it breathes in and takes almost double. 18% of its health in that one breath, and it bursts |
 | Tempesteel | 40, 48, 56 | Whose turn is it when lightning strikes? | Each Guard moves the bolt on by one turn. On its own turn it comes down, and stays down for a round |
 | Horologgerhead | 50, 55, 60 | What will still be done when the clock strikes? | Every four rounds all health is what it was. In the round before, each hit takes 1 more Guard off. A broken Guard stops the clock |
 
