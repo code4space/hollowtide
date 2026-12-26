@@ -50,6 +50,7 @@ export interface Giant {
   // Hides where it leaves the ground
   foot?: Prop
   eyes?: Eyes
+  lights?: Lights
 }
 // Somebody in the ordinary size, drawn from the ordinary sheets
 export interface StandIn { kind: 'standin'; at: Giant['at'] }
@@ -63,6 +64,20 @@ export interface Eyes {
   roam: number
   isLit: (r: number, g: number, b: number) => boolean
   color: string
+  // Catches the light, up on the left
+  glint?: string
+}
+
+// Painted onto its glass while they burn, so whatever is before them stays before them
+export interface Lights {
+  // Named spots, by the pose and how long it has lasted
+  lit: (look: Look, pose: string, ms: number) => readonly string[]
+  // Of the glass, and of the shine on everything near it
+  radius: number
+  reach: number
+  isGlass: (r: number, g: number, b: number) => boolean
+  // From the heart outwards, the last one is the shine
+  colors: readonly string[]
 }
 
 export interface Prop { picture: (phase: BossPhase) => string; at: Point; w: number; h: number }
@@ -85,6 +100,8 @@ export interface SceneArt {
   layers: (phase: BossPhase) => Layer[]
   // Fills whatever is below
   floor: (phase: BossPhase) => string
+  // Fills whatever is above. With it the picture stays under its feet on phones as well
+  sky?: (phase: BossPhase) => string
 }
 
 // Poses while it winds up, strikes and holds, and how long the first two take
@@ -151,7 +168,8 @@ export interface SleeperShow {
   figures: readonly Figure[]
   // Of the lead: share of the width, then pixels above the lower edge on wide stages,
   // or below the heads of the team on narrow ones, where its face needs so much room above its feet
-  stands: { wide: { share: number; lift: number }; narrow: { share: number; sink: number; face: number } }
+  // and the stage has to hold so much of its width
+  stands: { wide: { share: number; lift: number }; narrow: { share: number; sink: number; face: number; span?: number } }
   scene: SceneArt
   moves: Record<string, MoveStaging>
   tells: Record<string, TellArt>
@@ -160,4 +178,6 @@ export interface SleeperShow {
   Props?: ComponentType<PropsOnStage>
   // Marks its props draw themselves, so no sign hangs there
   draws?: readonly BossMark['icon'][]
+  // Its rule has moved on, and this is how that sounds
+  heard?: (before: BattleView, after: BattleView) => SoundName | undefined
 }

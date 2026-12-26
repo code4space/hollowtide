@@ -73,6 +73,7 @@ export function BossFighter({ show, giant, battle, unit, frame, place, places, w
   const art = {
     url: pictureOf(show.id, name), facts, pose: giant.poses[key] ?? giant.poses.idle!, poseKey: `${name} ${key}`, pace,
     eyes: giant.eyes, slit: giant.eyes?.slit(look), gaze: giant.eyes && gazeAt(place, seen ? places[seen] : undefined), blinks: Boolean(giant.eyes) && key === 'idle',
+    lights: giant.lights, burning: giant.lights && ((ms: number) => giant.lights!.lit(look, key, ms)),
   }
   return (
     <li className="unit" data-testid={`unit-${unit.id}`} data-active={active} data-fainted={unit.hp <= 0} data-side={1} aria-current={active ? 'true' : undefined}>

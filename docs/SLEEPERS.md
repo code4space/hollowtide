@@ -99,19 +99,20 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 | `id`, `track`, `sheets` | Its id, its song, and the imported `sheets.json` |
 | `figures` | The lead first, then its parts **in the order of the server** (`parts` in the content file) |
 | `stands.wide` | `share` of the stage width for its feet, `lift` above the lower edge |
-| `stands.narrow` | On phones and tablets: `share` of the width, `sink` below the heads of the team, `face`: how much room its face needs above its feet. The team shrinks until that fits |
-| `scene` | `feet`: the line in your pictures the lead stands on. `layers(phase)`, `floor(phase)`: a colour for whatever is below |
+| `stands.narrow` | On phones and tablets: `share` of the width, `sink` below the heads of the team, `face`: how much room its face needs above its feet, `span` (optional): how much of its width must stay on the screen. The team shrinks until that fits |
+| `scene` | `feet`: the line in your pictures the lead stands on. `layers(phase)`, `floor(phase)`: a colour for whatever is below. `sky(phase)` (optional): a colour for whatever is above, the picture then stays under its feet on phones too |
 | `moves` | One entry for **every** move in the content file |
 | `tells` | One entry for every move with a `tell`, and for an `omen` if you want a picture for it |
 | `moments` | Entrance, greeting, phases, end, gloating |
 | `holds` | Who hangs where, or null. Only for a Sleeper that takes hold of somebody |
 | `Props` | A component for everything on the stage that is no figure |
 | `draws` | Marks your `Props` show themselves, so no sign hangs there as well |
+| `heard` | Which sound the change of its own rule makes, from the fight before and after. Axolullaby's lamps |
 
 ### Figures
 
 ```ts
-{ kind: 'giant', sheet, poses, rest, at, box, root?, foot?, eyes? }
+{ kind: 'giant', sheet, poses, rest, at, box, root?, foot?, eyes?, lights? }
 { kind: 'standin', at }
 ```
 
@@ -121,7 +122,8 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 - `at(look)` is where it stands beside the lead's usual spot. It may depend on phase, `broken` and `wide`. It moves there by itself. `{ around: unitId }` stands right around one of the team, and in front of it.
 - `box` is what a finger can press, from its own feet: `[x, y, w, h]`. At least 44 pixels must stay free of the team and of other parts, the layout test checks that.
 - `root`: where it leaves the ground, for its plate. `foot`: a picture that hides that place.
-- `eyes`: size of the slit, how far it wanders, which colours count as an eye. It looks at whoever acts, or at whoever it has marked.
+- `eyes`: size of the slit, how far it wanders, which colours count as an eye. It looks at whoever acts, or at whoever it has marked. `glint` puts a point of light in them.
+- `lights`: glass that burns or not, by the rule of the fight. Name the spots in the sculpture (`lamp0`), draw them dark, and say which burn. The frame paints the flame and the shine.
 - A **stand-in** is drawn from the ordinary sheets in the ordinary size. For Axolullaby's Borrowed Dream, whose `sprite` comes with the event `arrive`.
 
 ### Moves

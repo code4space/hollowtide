@@ -28,7 +28,8 @@ function leftOf({ from, x = 0, w }: Layer, screen: number, lead: number, s: numb
 // Its own seabed, a few sheets deep
 export function BossScene({ show, phase, spot: [leadX, feet], scale, pan, dim, view, top, screen, lens, still }: Props) {
   const { scene } = show
-  const line = feet - scene.feet * scale
+  const above = scene.sky?.(phase)
+  const line = (above ? top : 0) + feet - scene.feet * scale
   const layer = (one: Layer) => {
     // Small pictures reach across wide screens
     const size = one.from === 'middle' ? Math.max(scale, Math.ceil(screen.width / one.w)) : scale
@@ -41,7 +42,7 @@ export function BossScene({ show, phase, spot: [leadX, feet], scale, pan, dim, v
   const layers = scene.layers(phase)
   return (
     <>
-      <div className="scene boss-scene" data-dim={dim} data-phase={phase} data-near={view.zoom > 1} style={{ ...lens, '--s': `${scale}px`, background: scene.floor(phase) } as CSSProperties} aria-hidden>
+      <div className="scene boss-scene" data-dim={dim} data-phase={phase} data-near={view.zoom > 1} style={{ ...lens, '--s': `${scale}px`, background: above ? `linear-gradient(${above} ${line + scene.feet * scale}px, ${scene.floor(phase)} 0)` : scene.floor(phase) } as CSSProperties} aria-hidden>
         <div key={phase} className="scene-lens boss-lens" style={{ transform: cssOf(sceneView(view, top, screen)) }}>{layers.filter(({ before }) => !before).map(layer)}</div>
       </div>
       <div className="boss-near" data-dim={dim} style={{ '--s': `${scale}px` } as CSSProperties} aria-hidden>{layers.filter(({ before }) => before).map(layer)}</div>

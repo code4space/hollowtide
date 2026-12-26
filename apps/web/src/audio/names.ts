@@ -2,6 +2,7 @@ export const TRACKS = [
   'title', 'harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater',
   'battle', 'rival', 'warden', 'finale', 'tower',
   'harrowhull',
+  'axolullaby',
 ] as const
 
 export const INTERFACE = ['hover', 'press', 'open', 'shut', 'unlock', 'teamIn', 'teamOut', 'sortTurn'] as const
@@ -32,7 +33,11 @@ export const SHARED_SLEEPER_SOUNDS = ['sleeperTell', 'sleeperAnswered'] as const
 export const HARROW_SOUNDS = [
   'harrowStirs', 'harrowRoar', 'harrowBreaks', 'harrowAnchorUp', 'harrowAnchorFalls', 'harrowAnchorSticks', 'harrowGropes', 'harrowGrips', 'harrowPulls', 'harrowSeaReturns', 'harrowSleeps',
 ] as const
-export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS] as const
+export const LULL_SOUNDS = [
+  'lullWater', 'lullLamps', 'lullRises', 'lullHum', 'lullLampOn', 'lullLampOut', 'lullYawns', 'lullGoodNight', 'lullLosesTune', 'lullHush', 'lullGrows',
+  'lullTailRises', 'lullTailFalls', 'lullSaysBack', 'lullDrowses', 'lullDreams', 'lullSinks', 'lullStandsUp', 'lullSettles', 'lullSleeps',
+] as const
+export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS, ...LULL_SOUNDS] as const
 
 /** What a blow weighs, what it is made of, and what it does to a Guard. */
 export const BLOWS = [
@@ -74,7 +79,7 @@ export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', '
 export const IDLES = 3
 
 /** Sleepers with a voice. They never fall, they only sleep. */
-export const SLEEPER_FORMS = ['harrowhull'] as const
+export const SLEEPER_FORMS = ['harrowhull', 'axolullaby'] as const
 
 /** Every creature with a voice, by its art folder. */
 export const FORMS = [
