@@ -37,6 +37,18 @@ async function win(p: Player, step: AdventureStep, hp?: number): Promise<BattleS
   return game.playOut(p, battle);
 }
 
+describe('the first landing', () => {
+  it('says who may wait there, for the team as it is', async () => {
+    const p = await game.join();
+    const lead = await game.give(p.id, 'Lampinch', { level: 1 });
+    await p.call('put', '/player/loadout', { creatureIds: [lead.id] });
+    expect(nodeIn(await look(p), 'landing')!.foes!.elements.toSorted()).toEqual(['gale', 'venom']);
+    const strong = await game.give(p.id, 'Borealynx', { level: 30 });
+    await p.call('put', '/player/loadout', { creatureIds: [strong.id] });
+    expect(nodeIn(await look(p), 'landing')!.foes!.elements).toEqual(['tide', 'gale']);
+  });
+});
+
 describe('coming after', () => {
   it('lets a friend join a running trip, fresh, as long as there is room', async () => {
     const { p, path, move } = await setOut();

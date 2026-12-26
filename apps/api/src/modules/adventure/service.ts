@@ -5,7 +5,7 @@ import { rankOf } from '../../content/affinity.js';
 import { TEAM_SIZE } from '../../content/economy.js';
 import { findIsland, getNode, ISLANDS, type IslandNode, type Outcome } from '../../content/islands.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
-import { expeditions, type ExpeditionMember, type ExpeditionRow, type PlayerRow } from '../../db/schema.js';
+import { expeditions, players, type ExpeditionMember, type ExpeditionRow, type PlayerRow } from '../../db/schema.js';
 import { combined, grantReward, type Amounts } from '../../economy/ledger.js';
 import { buildFight } from '../../engine/enemies.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
@@ -30,15 +30,21 @@ async function activeExpedition(db: Db | Tx, playerId: string): Promise<Expediti
   return row ?? null;
 }
 
+async function loadoutOf(db: Db | Tx, playerId: string): Promise<string[]> {
+  const [player] = await db.select({ loadout: players.loadout }).from(players).where(eq(players.id, playerId));
+  return player?.loadout ?? [];
+}
+
 export async function adventureView(db: Db | Tx, playerId: string): Promise<AdventureView> {
   const expedition = await activeExpedition(db, playerId);
   const progress = await allProgress(db, playerId);
-  const team = expedition ? await companions(db, expedition.team) : [];
+  const team = await companions(db, expedition ? expedition.team : (await loadoutOf(db, playerId)).map(rested));
+  const setups = team.map(({ row }) => battleSetup(row));
   const ahead = expedition ? seenAhead(leadOf(team), expedition, progress(expedition.islandId)) : [];
   return {
     islands: ISLANDS.map((island) => {
       const lock = lockedBy(island, (id) => progress(id).completed);
-      return lock ? lockedIslandView(island, lock) : islandView(island, progress(island.id), expedition?.islandId === island.id ? expedition : null, ahead);
+      return lock ? lockedIslandView(island, lock) : islandView(island, progress(island.id), expedition?.islandId === island.id ? expedition : null, ahead, setups);
     }),
     expedition: expedition && expeditionView(expedition, progress(expedition.islandId), team),
   };

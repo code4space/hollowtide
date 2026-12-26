@@ -1,3 +1,4 @@
+import type { Element } from '@hollowtide/contracts';
 import { effectiveness, hurts } from '../content/elements.js';
 import { strikesOf } from '../content/skills.js';
 import { WILD_SPECIES, type Species } from '../content/species.js';
@@ -24,6 +25,13 @@ export const isNew = (team: UnitSetup[], level: number) => team.length > 0 && Ma
 export function guestsFor(friend: UnitSetup): Species[] {
   const fitting = (...rules: Fits[]) => strikers.filter((foe) => foe.id !== friend.speciesId && rules.every((fits) => fits(friend, foe)));
   return [fitting(hasWeakSpot, holds, isNoThreat), fitting(hasWeakSpot)].find(({ length }) => length > 0) ?? strikers;
+}
+
+const MANY = 4;
+// What they might be made of, nothing if that could be anything
+export function guestElements(team: UnitSetup[]): Element[] {
+  const elements = [...new Set(team.flatMap(guestsFor).flatMap((species) => species.elements))];
+  return elements.length > MANY ? [] : elements;
 }
 
 // Slow starters meet somebody who gives way sooner

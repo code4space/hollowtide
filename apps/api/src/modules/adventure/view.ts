@@ -6,6 +6,8 @@ import { getSpecies, speciesNamed, spriteOf } from '../../content/species.js';
 import { weatherKind } from '../../content/weather.js';
 import type { CreatureRow, ExpeditionMember, ExpeditionRow } from '../../db/schema.js';
 import { combined } from '../../economy/ledger.js';
+import type { UnitSetup } from '../../engine/types.js';
+import { guestElements, isNew } from '../../engine/welcome.js';
 import { firstKeepsake } from './keepsakes.js';
 import { knackView } from './knacks.js';
 import { gaugeOf, isFound, neighbours, pathsFrom, tripOf, windOf, type Journey, type Progress } from './travel.js';
@@ -15,7 +17,7 @@ const islandHeader = ({ id, name, tagline, levels }: Island) => ({ id, name, tag
 export const lockedIslandView = (island: Island, lockedBy: Island): IslandView =>
   ({ ...islandHeader(island), travelRule: null, unlocked: false, lockedBy: lockedBy.name, nodes: [], camps: [], completed: false });
 
-export function islandView(island: Island, progress: Progress, expedition: Journey | null, ahead: string[] = []): IslandView {
+export function islandView(island: Island, progress: Progress, expedition: Journey | null, ahead: string[] = [], team: UnitSetup[] = []): IslandView {
   const { travel } = island;
   const near = new Set([expedition?.nodeId, ...neighbours(expedition ?? { islandId: island.id, nodeId: null }, progress).map(({ id }) => id), ...ahead]);
   const found = island.nodes.filter((node) => isFound(node, progress));
@@ -25,7 +27,7 @@ export function islandView(island: Island, progress: Progress, expedition: Journ
   return {
     ...islandHeader(island), tagline: progress.completed ? island.aftermath : island.tagline, travelRule: travel ? { name: travel.name, text: travel.text } : null, unlocked: true, lockedBy: null, completed: progress.completed,
     camps: shown.filter((node) => node.kind === 'camp' && progress.cleared.includes(node.id)).map((node) => node.id),
-    nodes: shown.map((node) => (isKnown(node) ? knownNode(island, node, progress, near.has(node.id)) : foggedNode(node))),
+    nodes: shown.map((node) => (isKnown(node) ? knownNode(island, node, progress, near.has(node.id), team) : foggedNode(node))),
   };
 }
 
@@ -33,14 +35,14 @@ export function islandView(island: Island, progress: Progress, expedition: Journ
 const foggedNode = ({ id, x, y }: IslandNode): IslandNodeView =>
   ({ id, name: 'In the fog', kind: 'unknown', x, y, level: null, exits: [], cleared: false, foes: null, bossRule: null, firstReward: null, weather: null, heat: null, story: [], bridges: [] });
 
-function knownNode(island: Island, node: IslandNode, progress: Progress, isNear: boolean): IslandNodeView {
+function knownNode(island: Island, node: IslandNode, progress: Progress, isNear: boolean, team: UnitSetup[]): IslandNodeView {
   const { id, name, kind, x, y, fight, first } = node;
   const cleared = progress.cleared.includes(id);
   const exits = node.exits.filter((exit) => isFound(getNode(island.id, exit), progress));
   const story = cleared ? [...node.before, ...(node.after ?? [])] : isNear ? node.before : [];
   return {
     id, name, kind, x, y, cleared, exits,
-    level: fight?.level ?? null, foes: fight ? { count: fight.foes.length, elements: elementsOf(node), ...(fight.quirks && { quirks: fight.quirks.map(quirkKind) }) } : null,
+    level: fight?.level ?? null, foes: fight ? { count: fight.foes.length, elements: fight.welcoming && isNew(team, fight.level) ? guestElements(team) : elementsOf(node), ...(fight.quirks && { quirks: fight.quirks.map(quirkKind) }) } : null,
     bossRule: fight?.boss ? { name: BOSS_RULES[fight.boss.rule].name, text: BOSS_RULES[fight.boss.rule].describe(1) } : null,
     firstReward: cleared || !(first || node.hidden) ? null : combined(first ?? {}, firstKeepsake(island.id, node)),
     weather: fight?.weather ? weatherKind(fight.weather) : null,

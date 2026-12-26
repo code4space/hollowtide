@@ -33,7 +33,7 @@ function Foes({ node }: { node: IslandNodeView }) {
     <>
       <div className="row">
         <span>{node.kind === 'battle' ? `Up to ${node.foes.count}` : node.foes.count} enemies:</span>
-        <TypeList elements={node.foes.elements} />
+        {node.foes.elements.length > 0 ? <TypeList elements={node.foes.elements} /> : <span>washed up from anywhere</span>}
       </div>
       <HabitList quirks={node.foes.quirks} />
     </>
