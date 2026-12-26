@@ -147,19 +147,41 @@
   .tell-sign { align-self: center; width: 540px; max-width: 100%; }
 }
 @media (max-width: 999px) {
-  /* Covers the notice, so nothing below ever moves */
-  .tell-sign { position: absolute; left: 0; right: 0; top: calc(100% - 34px); }
+  /* Notice and sign share one slot on the stage, SLOT in layout.ts is as high */
+  :is(.boss-foot, .tell-sign) { position: absolute; left: 0; right: 0; top: calc(100% + 5px); }
+  .tell-sign { max-height: 82px; }
+  /* The arms stand beside the bar, every line below belongs to the face */
+  .boss-hud { flex-direction: row; }
+  .boss-bar { flex: 1; min-width: 0; }
+  .part-chips { flex: none; grid-auto-columns: 46px; }
+  .part-chip { display: block; padding: 0; overflow: hidden; }
+  .part-chip > img { position: absolute; inset: var(--u); width: calc(100% - 2 * var(--u)); height: calc(100% - 2 * var(--u)); object-position: 50% 30%; }
+  .part-chip > span { position: absolute; inset: auto 4px 4px; }
+  .part-chip-name { justify-content: center; margin-bottom: 2px; }
+  .part-chip-name > img { position: absolute; right: -2px; bottom: 14px; width: 18px; height: 18px; }
+  :is(.part-chip-name > span:first-child, .part-chip small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .part-chip[data-down='true'] { filter: grayscale(1); opacity: 0.5; }
+  .part-chip[data-raised='true']:not([data-aimed='true']) { box-shadow: inset 0 0 0 var(--u) #ff8a5c, 0 var(--u) 0 #0f0c22; }
+  .part-chip[data-raised='true'] > img { background: #a02a22; }
+  .part-chip .pip { width: 10px; background-position-x: -2px; }
+  .part-chip .pip[data-state='spent'] { background-position-x: -18px; }
+  .part-chip .pip[data-state='cracked'] { background-position-x: -34px; }
 }
 @media (max-width: 699px) {
   .boss-bar { padding: 4px 8px 5px; gap: 3px; }
   .boss-bar-weak small, .boss-bar-more { display: none; }
   .boss-bar-head { gap: 7px; }
+  .boss-bar-weak { margin-left: auto; }
+  /* No room for its phase beside the arms */
+  .boss-hud:has(.part-chip) .boss-bar-head em { display: none; }
   .boss-foot { gap: 6px; line-height: 1.1; }
   .boss-foot > .marks { display: none; }
-  :is(.part-chip, .boss-bar) .pip { width: 10px; background-position-x: -2px; }
-  :is(.part-chip, .boss-bar) .pip[data-state='spent'] { background-position-x: -18px; }
-  :is(.part-chip, .boss-bar) .pip[data-state='cracked'] { background-position-x: -34px; }
+  .boss-bar .pip { width: 10px; background-position-x: -2px; }
+  .boss-bar .pip[data-state='spent'] { background-position-x: -18px; }
+  .boss-bar .pip[data-state='cracked'] { background-position-x: -34px; }
   .tell-sign { gap: 7px; padding: 5px 0 5px 6px; }
+  .tell-icon { width: 36px; height: 36px; }
+  .tell-name { gap: 0 7px; }
   .tell-words { font-size: 0.8125rem; line-height: 1.2; }
   .tell-name strong { font-size: var(--pixel-sm); }
   .tell-count { min-width: 54px; margin-block: calc(-5px + var(--u)); }

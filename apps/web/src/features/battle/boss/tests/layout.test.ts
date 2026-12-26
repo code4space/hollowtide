@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import type { BattleView, UnitView } from '@hollowtide/contracts'
+import type { BattleView, BossPhase, UnitView } from '@hollowtide/contracts'
 import { dive, viewOf } from '../../../../../tools/deep/fight'
 import type { Box } from '../../stage/layout'
-import { foesOf } from '../figure'
-import { bossLayout, isBeside } from '../layout'
+import { foesOf, lookOf } from '../figure'
+import { bossLayout, isBeside, SLOT } from '../layout'
 import { SHOWS } from '../registry'
 import type { SleeperShow } from '../types'
 import { HARROW } from './fight'
 
-// The room between turn strip and deck
-const ROOMS = [[1440, 640], [1920, 780], [768, 640], [375, 470], [812, 210]] as const
+// The room between bar and deck. The two short ones are phones with the bars of a browser
+const UPRIGHT = [[768, 537], [375, 398], [390, 274], [360, 250]] as const
+const ROOMS = [[1440, 640], [1920, 780], [812, 210], ...UPRIGHT] as const
 const FINGER = 44
 const STEP = 4
 const holds = ({ x, y, w, h }: Box, px: number, py: number) => px >= x && px < x + w && py >= y && py < y + h
@@ -48,6 +49,38 @@ describe.each(ROOMS)('on a stage of %i by %i', (width, height) => {
     for (const mate of ours) {
       if (isBeside({ width, height })) expect(middle(lead!).x).toBeGreaterThan(middle(mate).x)
       else expect(middle(lead!).y).toBeLessThan(middle(mate).y)
+    }
+  })
+})
+
+// Where its open eyes are drawn on the stage
+function eyesOn(show: SleeperShow, fight: BattleView, width: number, height: number): [x: number, y: number][] {
+  const [giant] = show.figures
+  const [lead] = foesOf(fight)
+  if (giant?.kind !== 'giant' || !lead) return []
+  const { frames, baseline, centerX } = show.sheets[giant.sheet(lookOf(fight, lead, false))]!
+  const { x, feet, scale } = bossLayout(show, fight, width, height, 2)[lead.id]!
+  return Object.entries(frames[giant.poses.idle!.steps[0]!]!).filter(([spot]) => spot.startsWith('eye')).map(([, [ex, ey]]) => [x + (ex - centerX) * scale, feet - (baseline - ey) * scale])
+}
+
+describe.each(Object.values(SHOWS))('the eyes of $id', (one) => {
+  const PHASES: BossPhase[] = [1, 2, 3]
+  const inPhase = (phase: BossPhase): BattleView => ({ ...battle, boss: { ...battle.boss!, phase } })
+  it.each(UPRIGHT)('look out below the sign on %i by %i', (width, height) => {
+    for (const phase of PHASES) {
+      const fight = inPhase(phase)
+      const eyes = eyesOn(one, fight, width, height)
+      expect(eyes.length).toBeGreaterThan(0)
+      for (const [, y] of eyes) expect(y, `phase ${phase}`).toBeGreaterThan(SLOT)
+    }
+  })
+
+  it.each(UPRIGHT)('are not all behind the team on %i by %i', (width, height) => {
+    for (const phase of PHASES) {
+      const fight = inPhase(phase)
+      const places = bossLayout(one, fight, width, height, 2)
+      const free = eyesOn(one, fight, width, height).filter(([x, y]) => !ours.some(({ id }) => holds(places[id]!.body, x, y)))
+      expect(free.length, `phase ${phase}`).toBeGreaterThan(0)
     }
   })
 })

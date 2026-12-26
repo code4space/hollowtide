@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { CreatureView, DeepRewards } from '@hollowtide/contracts'
 import { audio } from '../../../../audio/AudioManager'
 import { uiIcon } from '../../../../lib/art'
 import { Familiar } from '../../../../life/Familiar'
+import { Flag } from '../../../../ui/Flag'
 import { Icon } from '../../../../ui/Icon'
 import { TypeBadge } from '../../../../ui/TypeBadge'
 import './end.css'
@@ -30,8 +31,8 @@ function Dream({ creature: { id, species: { name, sprite, elements } }, settled 
   )
 }
 
-const Won = ({ icon, over, text }: { icon: string; over: string; text: string }) => (
-  <li className="deep-won"><Icon src={uiIcon(icon)} size={48} /><span><small>{over}</small> {text}</span></li>
+const Won = ({ sign, over, text }: { sign: ReactNode; over: string; text: string }) => (
+  <li className="deep-won">{sign}<span><small>{over}</small> {text}</span></li>
 )
 
 const Learned = ({ lines }: { lines: string[] }) => (
@@ -54,9 +55,9 @@ export function SleeperSpoils({ deep, settled }: { deep: DeepRewards; settled: b
       )}
       {(title || flag || feats.length > 0) && (
         <ul className="deep-haul" aria-label="Won for the first time">
-          {title && <Won icon="trophy" over="New title" text={title} />}
-          {flag && <Won icon="flag" over={flag.gilded ? 'Gold thread' : 'New flag'} text={flag.name} />}
-          {feats.map((feat) => <Won key={feat} icon="seal" over="Feat" text={feat} />)}
+          {title && <Won sign={<Icon src={uiIcon('trophy')} size={48} />} over="New title" text={title} />}
+          {flag && <Won sign={<Flag flag={flag} large silent />} over={flag.gilded ? 'Gold thread' : 'New flag'} text={flag.name} />}
+          {feats.map((feat) => <Won key={feat} sign={<Icon src={uiIcon('seal')} size={48} />} over="Feat" text={feat} />)}
         </ul>
       )}
       {learned.length > 0 && <Learned lines={learned} />}

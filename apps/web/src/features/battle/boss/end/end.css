@@ -7,6 +7,9 @@
 .result[data-sleeper] .result-head { min-height: clamp(150px, 19vh, 300px); justify-content: flex-start; }
 
 .result[data-sleeper] .result-head .pill { text-align: center; }
+/* A ledge of its own, longer pages pass beneath it */
+.result[data-sleeper] .result-actions { padding-block: var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)); background: #17142e; box-shadow: 0 calc(-1 * var(--u)) 0 #ffcf73, 0 calc(-2 * var(--u)) 0 #17142e; }
+.result[data-sleeper] .result-notes { padding-bottom: var(--space-3); }
 
 .dream { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--space-4); width: min(720px, 100%); min-height: 128px; padding: var(--space-3) var(--space-4); color: var(--c-night-text); background: rgb(23 20 46 / 0.94); box-shadow: 0 0 0 var(--u) #ffcf73, 0 0 0 calc(2 * var(--u)) #17142e; }
 .dream h2 { font-size: var(--pixel-lg); line-height: 1; color: #ffe6a8; }
@@ -24,6 +27,7 @@
 .deep-haul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-3); }
 .deep-won { display: flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-4) 6px var(--space-2); color: var(--c-night-text); font: 400 var(--pixel-md) / 1 var(--font-pixel); background: #2b2351; box-shadow: 0 0 0 var(--u) #17142e, inset 0 0 0 var(--u) #ffcf73; }
 .deep-won small { color: #ffcf73; }
+.deep-won > :first-child { flex: none; width: 62px; object-fit: contain; }
 
 .deep-advice h2 { font-size: var(--pixel-lg); line-height: 1; }
 .deep-advice small { color: var(--c-danger, #a5262c); }
