@@ -151,7 +151,7 @@ tells: { anchorDrop: { picture: 'anchor', sound: 'harrowAnchorUp', answered: 'ha
 
 Pictures so far: `anchor`, `bolt`, `lamp`, `bubble`, `hand`, `wave`, `clock`, `breath` (`public/icons/sleeper`, drawn in `art/icons/sets/sleeper.ts`). For a new one add it there and to `SleeperSign` in `lib/art.ts`. Without a `sound` it is `sleeperTell`, without `answered` it is `sleeperAnswered`.
 
-`bursts` is a row of steps in place of the one beat for an answer. "Answered!" comes with the last of them, and `frame.boss.burst` tells your `Props` which one is on (the cork of Fugurnace flies in the second).
+`bursts` is a row of steps in place of the one beat for an answer. "Answered!" comes with the last of them, and `frame.boss.burst` tells your `Props` which one is on (the cork of Fugurnace flies in the second). The same row plays when its Guard breaks while that move is up, then with "Guard broken" at the end.
 
 Words come from the server: `tell.text`, `tell.stopped` and `answer` in the content file.
 

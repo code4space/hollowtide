@@ -125,5 +125,5 @@
 
 /* Everybody wants to see how it lies there */
 @media (max-width: 999px) and (min-height: 500px) {
-  .field[data-sleeper='fugurnace'] .callout[data-kind='answered'] { translate: -50% calc(-70 * var(--u)); }
+  .field[data-sleeper='fugurnace'] .callout:is([data-kind='answered'], [data-kind='break']) { translate: -50% calc(-70 * var(--u)); }
 }

@@ -3,6 +3,7 @@ import type { BattleEvent, BattleView } from '@hollowtide/contracts'
 import type { Dive } from '../../../../../tools/deep/fight'
 import { toTell, viewOf } from '../../../../../tools/deep/fight'
 import type { Frame } from '../../frame'
+import { buildFrames } from '../../timeline'
 import { foesOf } from '../figure'
 import { STORM } from '../fugurnace/body'
 import { breathOf, bubbled, follows } from '../fugurnace/breath'
@@ -59,6 +60,35 @@ describe('the burst', () => {
 
   it('takes the warning down with the first bang', () => {
     for (const { battle } of bursts) expect(battle.boss).toMatchObject({ gauge: null, omen: null, notice: '' })
+  })
+})
+
+// Its Guard gives way in the middle of a breath, long before it took enough
+describe('a broken Guard', () => {
+  const from = breathing()
+  const lead = leadOf(from).id
+  const text = 'It goes off like a cork'
+  const events: BattleEvent[] = [{ t: 'guard', unit: lead, guard: 0 }, { t: 'break', unit: lead }, { t: 'boss', text, boss: from.boss! }]
+  const frames = buildFrames(from, events, from)
+  const bursts = frames.filter(({ boss }) => boss?.burst !== undefined)
+
+  it('lets the cork fly just the same', () => {
+    expect(bursts.map(({ boss }) => boss!.poses!.b0)).toEqual(['taut', 'gone', 'flop'])
+    expect(bursts.map(({ callout }) => callout?.kind)).toEqual([undefined, undefined, 'break'])
+  })
+
+  it('says it while the giant lies there', () => {
+    expect(frames.findIndex(({ callout }) => callout?.text === text)).toBeGreaterThan(frames.indexOf(bursts[2]!))
+  })
+
+  it('stays plain while it holds no breath', () => {
+    const shut = viewOf(at(FURNACE))
+    expect(buildFrames(shut, events, shut).some(({ boss }) => boss?.burst !== undefined)).toBe(false)
+  })
+
+  it('bursts only once when it had taken enough', () => {
+    const { frames: all } = sceneWith(toTell(at(FURNACE), STORM), 'answered')
+    expect(all.filter(({ boss }) => boss?.burst === 0)).toHaveLength(1)
   })
 })
 

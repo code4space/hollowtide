@@ -47,6 +47,8 @@ export function follows(battle: BattleView, event: BattleEvent): BattleView {
     case 'answered':
       // Out with it, so nobody waits for it any more
       return event.id === STORM ? { ...withBoss(battle, { ...OUT, omen: null }), units: battle.units.map((unit) => (unit.id === event.unit ? { ...unit, intent: null } : unit)) } : battle
+    case 'break':
+      return gauge && event.unit === foesOf(battle)[0]?.id ? withBoss(battle, { ...OUT, omen: null }) : battle
     case 'move':
       if (event.id === STORM) return withBoss(battle, OUT)
       return event.id === BLOWS ? marked(battle, event.target) : battle

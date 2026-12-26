@@ -4,6 +4,7 @@ import { unitName } from '../state'
 import { figureOf, foesOf } from './figure'
 import { phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
 import { showOf } from './registry'
+import { raisedBy } from './tell'
 import type { SleeperShow, Step } from './types'
 
 const ENDS_MOVE = ['move', 'turn', 'round', 'phase', 'end']
@@ -61,6 +62,12 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
       const { bursts } = show.tells[event.id] ?? {}
       if (bursts) return burstFrames(after, beat, bursts)
       return [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
+    }
+    // Without its Guard it cannot hold it either
+    case 'break': {
+      const held = before.units.filter(({ id }) => id === event.unit).map(raisedBy)[0]
+      const bursts = held && !isOver && show.tells[held]?.bursts
+      return bursts ? burstFrames(after, beat, bursts) : null
     }
     case 'arrive': {
       const comes = visitFrame(show, after, event.unit, 'comes', beat.message)
