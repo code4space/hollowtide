@@ -1,4 +1,4 @@
-import type { V3 } from '../kit/math.ts'
+import type { V2, V3 } from '../kit/math.ts'
 import type { Outfit } from '../kit/outfit.ts'
 import { paint, tint, wave, type Rig } from '../kit/rig.ts'
 
@@ -68,6 +68,18 @@ const luckyFloat: Outfit['wear'] = (k, p) => {
   })
 }
 
+const brass = paint('#f0c04f', { gloss: 0.7 })
+const brassEdge = paint('#a8702a', { gloss: 0.4 })
+const POINTER: V2[] = [[-0.16, 0], [0, 0.42], [0.16, 0], [0.05, 0.05], [-0.05, 0.05]]
+
+// Worn behind the ear, like a pencil
+const secondHand = (k: Rig) => k.at({ pos: [-0.94, 0.62, 0], rot: [24, 0, 24] }, () => {
+  k.limb([0, -0.8, 0], [0, 0.72, 0], 0.09, 0.075, brass)
+  k.at({ pos: [0, 0.62, 0], rot: [0, 34, 0], scale: 1.5 }, () => k.plate(POINTER, 0.08, brass, { round: 0.03 }))
+  k.ring([0, 0.1, 0], 0.17, 0.07, brass, [90, 34, 0])
+  k.ball([0, -0.85, 0], [0.15, 0.2, 0.15], brassEdge)
+})
+
 const [CORAL, INK, NIGHT] = ['#ff7461', '#2d2f6b', '#141c4a']
 
 export const OUTFITS_DREAMS: Outfit[] = [
@@ -95,6 +107,14 @@ export const OUTFITS_DREAMS: Outfit[] = [
     wear: luckyFloat,
     skin: {
       '#dd7b3e': '#c4623c', '#a8502c': '#8f3f30', '#ffe3b4': '#f0b98a', '#5fd3e6': '#4aa68e', '#c4f6ff': '#a5e3c6',
+    },
+  },
+  {
+    ids: ['tortock'],
+    wear: secondHand,
+    skin: {
+      '#a9b877': '#c09a68', '#8b9c5f': '#9c7a52', '#d8dda4': '#ead2a0', '#dcc48c': '#c9a878', '#7fb04a': '#b0602c', '#a5cc5c': '#d98a34',
+      '#b67a48': '#75503f', '#8d5836': '#543732', '#7a4a34': '#4b302e', '#8a5a3b': '#5e4038', '#663f2f': '#402b2c', '#7d5242': '#5a3d3a', '#573632': '#3e2a2e',
     },
   },
 ]
