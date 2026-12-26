@@ -9,17 +9,18 @@ Harrowhull is the example for all of it. Every path below exists for it, so open
 | The frame (`features/battle/boss/`) does this for everybody | You bring this |
 | --- | --- |
 | Boss bar with name, Guard, health, gates, ghost, barrier, preview of your hit | |
-| Phase name, the one line to know now, the gauge with its label | |
+| Phase name, what lies on it (Evasion, a barrier, Marked), the one line to know now, the gauge with its label | |
+| Its own next move, in the colour of its danger. A blow that is raised takes that place | |
 | Tell sign: what, on whom, when, what helps, how far the answer has come | One picture for each raised move |
 | "Guard" lights up in the deck when the marked one can still guard | `guards: true` on that tell |
 | Marks over the team, on the Sleeper, on a place in the turn strip | Better pictures than a floating sign, if you like |
 | The rule and the notes, opened from the bar | |
-| Parts: chips, plates, buttons, coming and going (`away`, `arrive`) | A figure for each part |
+| Parts: chips, plates, buttons, coming and going (`away`, `arrive`), and how long a felled one is gone (`backIn`) | A figure for each part |
 | Layout for wide screens, phones, tablets, phones on their side | Where it stands, how high its face is |
 | Touch, mouse, arrow keys, screen reader | The box a finger may press |
 | Order and length of the great moments, name cards, skipping, camera, shaking | Poses, times and sounds of each step |
 | Song grows with the phase, waits until it wakes, stops when it sinks. The air of the sea floor under it | A song with three layers |
-| Result pages for both ends, with what hurt most and what was learned | Your sleeping picture (used behind the result) |
+| A stage of its own for the companion of a first win, then the numbers. After a defeat the reason, what was learned, and whether levels were it | Your sleeping picture (used behind the result) |
 
 Do not touch the shared files of ordinary fights. If the frame lacks a hook, add a small optional field to `SleeperShow` in `boss/types.ts` and leave Harrowhull as it is.
 
@@ -140,7 +141,11 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 
 On phones and tablets the notice and the sign of a raised blow share one slot right below the boss bar, `SLOT` in `boss/layout.ts` high. The frame puts the eyes of the lead below that slot, in every phase. It knows them from the spots `eye0` and `eye1` of your sheets, so **every `idle` frame of every sheet needs them**. Without them it falls back on `stands.narrow.face`.
 
-Arms and other parts are small tiles beside the bar there, a raised one turns red. An answer ("what helps") fits in the slot up to about 110 signs. Longer ones belong into the notes.
+Arms and other parts are small tiles beside the bar there, a raised one turns red. An answer ("what helps") fits in the slot up to about 110 signs. Longer ones belong into the notes. A phone on its side has no slot: there the sign is a low strip above the heads of the team.
+
+### Never hide the numbers
+
+The plates of the team lie at `z-index: 1050`. Whatever stays for longer than one blow (a wave that waits, heavy lids, rain) belongs below that. Only the blow itself may cover them. `node tools/deep/clear.ts` opens every arena at seven sizes and names what lies over a plate at rest.
 
 ### Outside of a fight
 
@@ -181,6 +186,8 @@ Words come from the server: `tell.text`, `tell.stopped` and `answer` in the cont
 | `marks` with `unit` of the team | A sign over their head | `Props` and `draws`: an anchor that hangs lower every turn |
 | `marks` with `unit` of the lead, or none | A sign beside the notice in the boss bar | A `rest` or a sheet that depends on it (lamps on the gills) |
 | `marks` with `place` | A bolt on that place of the turn strip | A flash over whoever has that turn |
+| `next` | "Next: Tail Snap", or "Next: raises Good Night" | |
+| `row` | A place for each move in a row, with its kind if the notice names it (`boss/row.ts`) | |
 | `gauge` with `label` | A meter in the boss bar | A body that swells: `sheet` or `rest` by `battle.boss.gauge` |
 | `ghost` | A pale part of the health bar | |
 | `omen` without a raised move | The same tell sign, counted in rounds | An entry in `tells` under the id of that move |
@@ -224,10 +231,10 @@ node art/listening/look.ts out.png sounds <first letters>   sounds as pictures
 A whole fight by the rules of the server, without a server or an account. Start Vite, then open
 
 ```
-/tools/deep/index.html?id=<id>&phase=2&tell=<move>&team=Buccanotter,Cairnlet,Dewmote&depth=1&seed=5&level=30&twist=<id>&fallen&open
+/tools/deep/index.html?id=<id>&phase=2&tell=<move>&team=Buccanotter,Cairnlet,Dewmote&depth=1&seed=5&level=30&twist=<id>&fallen&lying&open
 ```
 
-Everything but `id` may be left out. `phase` jumps through the gate, `tell` waits until that move is raised, `fallen` lays two friends down with a captain who can call one back, `open` plays the entrance (`localStorage.clear()` for the long one). In the console: `deep.smart()` plays one good turn, `deep.next('<event or move>')` plays the next turn that brings it (also `phase`, `answered`, `end`, `lost`), `deep.until('<move>')` waits until it is raised. After the end you see the result page. `&dream=cairnlet` stands in for a Familiar that has no pictures yet.
+Everything but `id` may be left out. `phase` jumps through the gate, `tell` waits until that move is raised, `fallen` lays two friends down with a captain who can call one back, `lying` finds it Broken and one hit before its next phase, `open` plays the entrance (`localStorage.clear()` for the long one). In the console: `deep.smart()` plays one good turn, `deep.next('<event or move>')` plays the next turn that brings it (also `phase`, `answered`, `end`, `lost`), `deep.until('<move>')` waits until it is raised. After the end you see the result page. `&dream=cairnlet` stands in for a Familiar that has no pictures yet.
 
 Pictures and films, with the web server running:
 
