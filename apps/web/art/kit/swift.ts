@@ -1,5 +1,5 @@
 import type { V3 } from './math.ts'
-import { distance, type Ready } from './render.ts'
+import { swiftDistance, type Ready } from './render.ts'
 
 export interface Search {
   // Distance to the closest of a few parts, and which one it is
@@ -37,7 +37,7 @@ export function swiftSearch(ready: Ready[]): Search {
     local[0] = m[0]! * x + m[1]! * y + m[2]! * z + m[3]!
     local[1] = m[4]! * x + m[5]! * y + m[6]! * z + m[7]!
     local[2] = m[8]! * x + m[9]! * y + m[10]! * z + m[11]!
-    return distance(prim, local) * factor
+    return swiftDistance(prim, local) * factor
   }
   function closest(list: Part[], x: number, y: number, z: number, limit: number): number {
     call++

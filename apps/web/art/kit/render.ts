@@ -35,9 +35,8 @@ function bodyMotion(pose: Pose, gait?: Gait): M34 {
 }
 export const viewOf = (pose: Pose, yaw = YAW[pose.view], gait?: Gait) => multiply(multiply(rotate([PITCH, 0, 0]), rotate([0, yaw, 0])), bodyMotion(pose, gait))
 
-// Math.hypot is ten times slower
-const span = (x: number, y: number, z = 0) => Math.sqrt(x * x + y * y + z * z)
-export function distance({ shape }: Prim, [x, y, z]: V3): number {
+type Span = (x: number, y: number, z?: number) => number
+const measured = (span: Span) => ({ shape }: Prim, [x, y, z]: V3): number => {
   switch (shape.kind) {
     case 'ball': {
       const [a, b, c] = shape.r
@@ -72,6 +71,10 @@ export function distance({ shape }: Prim, [x, y, z]: V3): number {
     }
   }
 }
+
+// Ten times slower than a root, but every finished picture was made with it
+const distance = measured((x, y, z = 0) => Math.hypot(x, y, z))
+export const swiftDistance = measured((x, y, z = 0) => Math.sqrt(x * x + y * y + z * z))
 
 function extents({ shape, blend }: Prim, m: M34): Ready['box'] {
   const corners = (points: V3[], pad: number): Ready['box'] => {

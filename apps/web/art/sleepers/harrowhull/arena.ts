@@ -235,7 +235,7 @@ function bank(colours: string[]) {
   const balls = Array.from({ length: 34 }, (_, i) => ({ x: 14 + i * 8.9, y: 20 + Math.abs(i - 16.5) * 0.3 + noise(i, 2, 4) * 4, r: 9 + noise(i, 3, 4) * 5, flat: 0.42 }))
   lumps(layer, balls, ramp.slice(1, 6), { seed: 12, grain: 7, rough: 0.2 })
   // Runs out into the floor
-  layer.each((color, x, y) => {
+  layer.each((_color, x, y) => {
     const out = clampTo((y - 18) / 9)
     if (out > bayer(x, y)) layer.set(x, y, [0, 0, 0], 0)
     return undefined
