@@ -4,7 +4,7 @@ import { BossScene } from '../boss/BossScene'
 import { BossFighter } from '../boss/BossFighter'
 import { figureOf } from '../boss/figure'
 import { heldAt } from '../boss/hold'
-import { bossLayout, spotOf } from '../boss/layout'
+import { bossLayout, isBeside, spotOf } from '../boss/layout'
 import { showOf } from '../boss/registry'
 import '../boss/boss.css'
 import { FxLayer } from '../fx/FxLayer'
@@ -80,9 +80,9 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const signals = useMemo(() => ({ shake: jolt, flash }), [jolt, flash])
   useShake(world, frame)
 
-  const wide = size.width >= WIDE_FROM
-  const still = prefersReducedMotion()
   const show = showOf(battle)
+  const wide = show ? isBeside(size) : size.width >= WIDE_FROM
+  const still = prefersReducedMotion()
   const places = show ? bossLayout(show, battle, size.width, size.height, window.devicePixelRatio) : stageLayout(size.width, size.height, battle.units, window.devicePixelRatio)
   const team = (side: 0 | 1) => battle.units.filter((unit) => unit.side === side && !unit.away)
   const footOf = (side: 0 | 1) => team(side).map(({ id }) => places[id]!.body.y + places[id]!.body.h)

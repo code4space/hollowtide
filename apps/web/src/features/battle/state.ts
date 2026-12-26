@@ -72,6 +72,10 @@ function newRound(battle: BattleView, round: number): BattleView {
 const withResolve = (battle: BattleView, side: 0 | 1, value: number): BattleView =>
   side === 1 ? { ...battle, rivalResolve: value } : { ...battle, captain: battle.captain && { ...battle.captain, resolve: value } }
 
+// It has struck, nobody waits for it any more
+const withoutOmen = (battle: BattleView, move: string): BattleView =>
+  battle.boss?.omen?.name === move ? { ...battle, boss: { ...battle.boss, omen: null } } : battle
+
 // By is the unit whose move is playing
 export function applyEvent(battle: BattleView, event: BattleEvent, by: string | null = null): BattleView {
   switch (event.t) {
@@ -137,15 +141,16 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'rewind':
       return event.units.reduce((now, { unit, hp }) => patchUnit(now, unit, () => ({ hp })), battle)
     case 'arrive': {
-      const { t: _, unit: id, guard, ...looks } = event
-      return patchUnit(battle, id, () => ({ ...looks, guard, maxGuard: guard, away: undefined, broken: false }))
+      const { name, sprite, elements, hp, maxHp, guard } = event
+      return patchUnit(battle, event.unit, () => ({ name, sprite, elements, hp, maxHp, guard, maxGuard: guard, away: undefined, broken: false }))
     }
     case 'tell':
-      return patchUnit(battle, event.unit, () => ({ intent: { label: event.name, targetId: event.target, danger: 'high', text: event.text, raised: true } }))
+      // What helps was announced a turn ago
+      return patchUnit(battle, event.unit, ({ intent }) => ({ intent: { ...(intent?.label === event.name && { answer: intent.answer }), label: event.name, targetId: event.target, danger: 'high', text: event.text, raised: true } }))
     case 'end':
       return { ...battle, winner: event.winner, activeUnit: null }
     case 'move':
-      return patchUnit(battle, event.unit, ({ skills }) => ({ intent: null, skills: skills.map((skill) => (skill.id === event.id ? { ...skill, cooldownLeft: skill.cooldown + 1 } : skill)) }))
+      return patchUnit(withoutOmen(battle, event.name), event.unit, ({ skills }) => ({ intent: null, skills: skills.map((skill) => (skill.id === event.id ? { ...skill, cooldownLeft: skill.cooldown + 1 } : skill)) }))
     case 'miss':
     case 'caught':
     case 'skip':

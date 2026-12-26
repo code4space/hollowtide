@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import type { BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
+import type { SleeperSign } from '../../../lib/art'
 import type { Frame } from '../frame'
 import type { Places } from '../stage/layout'
 
@@ -90,7 +91,7 @@ export interface MoveStaging {
 }
 
 export interface TellArt {
-  picture: string
+  picture: SleeperSign
   // Beside "Guard" in the deck
   guards?: true
 }

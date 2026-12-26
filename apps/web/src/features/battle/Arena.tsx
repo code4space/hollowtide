@@ -1,6 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react'
 import type { BattleAction, BattleView } from '@hollowtide/contracts'
 import { useAppSelector } from '../../app/store'
+import { BossHud } from './boss/hud/BossHud'
+import { SleeperSheet } from './boss/hud/SleeperSheet'
+import { showOf } from './boss/registry'
+import { guardsNow } from './boss/tell'
 import { CommandDeck } from './deck/CommandDeck'
 import { useDeck } from './deck/useDeck'
 import type { Frame } from './frame'
@@ -52,10 +56,11 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
   useBattleKeys({ deck, onMenu: () => setSheet('menu'), onSight: setSightId })
   const sighted = battle.units.find((unit) => unit.id === sightId)
   const close = () => setSheet(null)
+  const sleeper = showOf(battle)
 
   return (
     <>
-      <main className="battle" data-speed={speed} data-boss={Boolean(battle.boss)} data-own-arrows="" data-guide-wait={busy || undefined} data-testid="screen-battle" ref={root}>
+      <main className="battle" data-speed={speed} data-boss={Boolean(battle.boss)} data-sleeper={sleeper?.id} data-own-arrows="" data-guide-wait={busy || undefined} data-guard-now={(sleeper && deck.live && guardsNow(battle)) || undefined} data-testid="screen-battle" ref={root}>
         <h1 className="sr-only">Battle</h1>
         <header className="hud" data-hud onClick={(event) => event.detail > 0 && deck.refocus()}>
           <Chips battle={battle} roundLimit={roundLimit} />
@@ -67,7 +72,8 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
           </div>
           <Summons battle={battle} side={0} />
           {versus}
-          {battle.boss && (
+          {sleeper && <BossHud battle={battle} aiming={deck.aiming} onOpen={() => setSheet('boss')} onPress={deck.press} />}
+          {battle.boss && !sleeper && (
             <div className="boss-corner">
               <BossStrip boss={battle.boss} onOpen={() => setSheet('boss')} />
               <OmenBanner battle={battle} onOpen={() => setSheet('boss')} />
@@ -101,7 +107,8 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
       {sighted && <SightSheet unit={sighted} onClose={() => setSightId(null)} />}
       {sheet === 'menu' && <MenuSheet log={log} bonuses={battle.teamBonuses} busy={busy} onHelp={() => setSheet('help')} onForfeit={() => setSheet('forfeit')} onClose={close} />}
       {sheet === 'help' && <HelpSheet mode={battle.mode} onClose={close} />}
-      {sheet === 'boss' && battle.boss && <BossSheet boss={battle.boss} onClose={close} />}
+      {sheet === 'boss' && sleeper && <SleeperSheet battle={battle} onClose={close} />}
+      {sheet === 'boss' && battle.boss && !sleeper && <BossSheet boss={battle.boss} onClose={close} />}
       {sheet === 'forfeit' && (
         <ForfeitSheet
           mode={battle.mode}

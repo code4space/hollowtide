@@ -27,6 +27,6 @@
 .field[data-loading='true'] .giant { opacity: 0; }
 
 /* Set into the sand before an arm */
-.part-plate { bottom: 3px; }
+.part-plate { bottom: 12px; }
 .part-plate .plate-name { align-items: center; }
 .part-plate .guard { flex: none; }

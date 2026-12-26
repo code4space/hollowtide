@@ -3,6 +3,7 @@ import type { Frame } from '../frame'
 import { Actor } from './Actor'
 import { conditionOf } from './condition'
 import type { Placement } from './layout'
+import { outlookOf } from './outlook'
 import { Plate } from './Plate'
 import type { Staging } from './staging'
 import { UnitButton, type Mark } from './UnitButton'
@@ -25,9 +26,6 @@ interface Props {
   onPoint: (by: 'focus' | 'hover') => void
   onLeave: () => void
 }
-
-export const outlookOf = (row: ForecastView | undefined) =>
-  row ? `, ${row.damage} damage${row.effect === 'weak' ? ', weak' : row.effect === 'resist' ? ', resists' : ''}${row.breaks ? ', breaks guard' : ''}${row.fells ? ', fells' : ''}${row.holds ? ', cannot fall yet' : ''}` : ''
 
 // One creature with its plate and its button
 export function Fighter({ battle, unit, frame, place, staging, fieldHeight, preview, mark, friendly, looked, lit, missing, onPress, onHold, onPoint, onLeave }: Props) {

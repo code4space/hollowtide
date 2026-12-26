@@ -1,5 +1,5 @@
 import type {
-  AffinityRank, BondGiftKind, CareAct, CommandId, ConditionId, Element, FactIcon, Feature, Keepsake, MoodId, NatureId, NodeKind, ReactionId, Resource, Role, StatusKind, SummonId, TideId, UnitView, WeatherId,
+  AffinityRank, BondGiftKind, BossMark, CareAct, CommandId, ConditionId, Element, FactIcon, Feature, Keepsake, MoodId, NatureId, NodeKind, ReactionId, Resource, Role, StatusKind, SummonId, TideId, UnitView, WeatherId,
 } from '@hollowtide/contracts'
 import { CHARMS, isKeepsake, isTreat } from './game'
 
@@ -28,6 +28,8 @@ export const factIcon = (icon: FactIcon) => file(`icons/fact/${icon}`)
 export const nodeIcon = (kind: NodeKind) => file(`icons/node/${kind}`)
 export const statIcon = (stat: 'hp' | 'atk' | 'def' | 'spd' | 'power' | 'star') => file(`icons/stat/${stat}`)
 type EffectName = Exclude<keyof UnitView['effects'], 'coveredBy' | 'nextHit' | 'chain'>
+export type SleeperSign = BossMark['icon'] | 'wave' | 'clock'
+export const sleeperIcon = (sign: SleeperSign) => file(`icons/sleeper/${sign}`)
 export const conditionIcon = (id: ConditionId | StatusKind | EffectName | 'covered') => file(`icons/condition/${id}`)
 export const menuIcon = (name: string) => file(`icons/menu/${name}`)
 export const uiIcon = (name: string) => file(`icons/ui/${name}`)
