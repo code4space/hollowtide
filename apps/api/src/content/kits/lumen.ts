@@ -34,4 +34,12 @@ export const LUMEN_KITS = {
     ultimate: ultimate('secondSunrise', 'Second Sunrise', 'Clear the weather and cure the team. It restores 24% HP, is faster for 2 turns, and teammates still to act go next', 'team', 'lumen',
       { kind: 'weather', id: null }, { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.24, to: 'team' }, { kind: 'condition', id: 'spdUp', turns: 2, to: 'team' }, { kind: 'hurry', to: 'team' }),
   },
+  insomnolotl: {
+    knack: skill('bothEnds', 'Both Ends', 'Two hits of 82%. The candle has a 40% chance to burn the target', ['enemy', 'ranged', 1], 'ember',
+      { kind: 'hit', power: 0.82, hits: 2 }, { kind: 'status', status: 'burn', chance: 0.4, to: 'target' }),
+    signature: skill('nightShift', 'Night Shift', 'Cure the team, then a 200% hit, 40% harder on a burning target', ['enemy', 'ranged', 3], 'lumen',
+      { kind: 'cure', to: 'team' }, { kind: 'hit', power: 2, bonus: { when: 'burn', by: 0.4 } }),
+    ultimate: ultimate('stillUp', 'Is Anybody Still Up?', 'Every light goes on: hit every foe for 105%, shorten all cooldowns of the team by 1, and teammates still to act go next', 'foes', 'lumen',
+      { kind: 'hit', power: 1.05, to: 'foes' }, { kind: 'refresh', turns: 1, to: 'team' }, { kind: 'hurry', to: 'team' }),
+  },
 } satisfies Record<string, Kit>;

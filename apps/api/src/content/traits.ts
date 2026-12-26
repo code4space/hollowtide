@@ -79,6 +79,10 @@ export const TRAITS: Record<KitId, TraitDef> = {
   cupidkodok: trait('Never Missed', 'Its hits never miss. Smitten foes deal 15% less damage to the whole team', { unerring: true, dampens: { foes: 'smitten', by: 0.15 } }),
   tboy: trait('Never Stays Down', 'Once per battle it tips over instead of fainting. If no foe finishes it, it comes back up next turn with 25% HP', { tipsOver: 0.25 }),
   inkeeper: trait('Open All Night', 'Whoever Guards on its team restores 10% HP and gives 8 more Momentum', { hosts: { heals: 0.1, momentum: 8 } }),
+  insomnolotl: trait('Waits Up', 'Cannot be put to sleep. Hits 30% harder against whoever acts last in the round', { immune: 'sleep', dealsMore: { when: 'last', by: 0.3 } }),
+  pufferglass: trait('Still Warm', 'Up to 35% of its HP stays as barrier from round to round. 30% chance to burn anyone who strikes it', { keepsBarrier: 0.35, answers: { chance: 0.3, status: 'burn' } }),
+  reelectric: trait('Live Rail', 'Cannot be shocked. Hits 30% harder against anyone who is slowed, or has not acted this round', { immune: 'shock', dealsMore: { when: 'behind', by: 0.3 } }),
+  tortock: trait('In Good Time', 'Has 1 more Guard and cannot be delayed. The first teammate to drop below 35% HP restores 20%', { steadfast: true, bottle: 0.2 }),
   nyaminyut: trait('Round Belly', 'Takes 7% less damage for each effect it holds, up to 28%', { padded: { by: 0.07, upTo: 0.28 } }),
   nyamelody: trait('Refrain', 'At the start of its turn the team restores 2% HP for each effect it holds, up to 8%', { sings: { by: 0.02, upTo: 0.08 } }),
   snuffox: trait('Smoulder', 'Its plain attack burns', { brands: { status: 'burn', chance: 1 } }),
@@ -95,6 +99,10 @@ export const TRAITS: Record<KitId, TraitDef> = {
   slagmaw: trait('Slag Crust', 'Burn hurts it 70% less', { tougher: { burn: 0.3 } }),
   vanegloria: trait('Weather Eye', 'Hits 20% harder against whoever acts last in the round', { dealsMore: { when: 'last', by: 0.2 } }),
   thalassar: trait('Dead Calm', 'Hits 20% harder while the other side has less than 30 Momentum', { dealsMore: { when: 'drained', by: 0.2 } }),
+  axolullaby: trait('Baby Frills', 'Poison hurts it 60% less, and it cannot be put to sleep', { tougher: { poison: 0.4 }, immune: 'sleep' }),
+  fugurnace: trait('Annealed', 'Burn hurts it 80% less', { tougher: { burn: 0.2 } }),
+  tempesteel: trait('Nothing to Hold', 'Cannot be shocked', { immune: 'shock' }),
+  horologgerhead: trait('Shellworks', 'Burn and poison hurt it half as much', { tougher: { burn: 0.5, poison: 0.5 } }),
   harrowhull: trait('Barnacled', 'Burn and poison hurt it 60% less', { tougher: { burn: 0.4, poison: 0.4 } }),
 };
 export const traitOf = ({ kit }: { kit: KitId }): PassiveView => {

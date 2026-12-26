@@ -8,7 +8,7 @@ import { setOrder } from './order.js';
 import { chance } from './rng.js';
 import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
-import { floorOf, isScripted, scriptIntent, sleeperTurn } from './sleepers/index.js';
+import { floorOf, isScripted, scriptIntent, sleeperOrder, sleeperTurn } from './sleepers/index.js';
 import { covererOf } from './targets.js';
 import { summonsAct } from './summons.js';
 import { bearer, heldShare, rulesOf, traitWorks } from './traits.js';
@@ -53,6 +53,7 @@ export function startRound(scene: Scene): boolean {
     const willAct = unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep';
     unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : chooseIntent(state, unit, grade);
   }
+  sleeperOrder(scene);
   return true;
 }
 
@@ -143,7 +144,7 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   events.push({ t: 'turn', unit: unit.id });
   Object.assign(unit, { taunting: false, hidden: false, covering: null });
   unit.guarding = false;
-  sleeperTurn(scene, unit);
+  const downed = sleeperTurn(scene, unit);
   endPromises(scene, unit);
   if (unit.barrierRound < state.round) unit.barrier = Math.min(unit.barrier, Math.round(unit.maxHp * (rulesOf(unit).keepsBarrier ?? 0)));
   rightItself(scene, unit);
@@ -154,8 +155,11 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   let blocked: 'broken' | 'sleep' | 'shock' | 'held' | null = conditionOf(unit, 'held') ? 'held' : null;
   if (unit.broken && unit.hp > 0) {
     blocked = 'broken';
-    unit.guard = unit.maxGuard;
-    stand(scene, unit);
+    // It stays down for the round if it fell just now
+    if (!downed) {
+      unit.guard = unit.maxGuard;
+      stand(scene, unit);
+    }
   }
   if (unit.status && unit.hp > 0) {
     const { kind } = unit.status;

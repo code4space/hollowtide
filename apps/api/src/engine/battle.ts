@@ -11,7 +11,7 @@ import { giveCommand, newCaptain } from './captain.js';
 import { runEffects, type Cast } from './effects/index.js';
 import { activeUnit, alive, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef } from './rules.js';
 import { buildUnit, NO_BONUS, teamBonuses } from './setup.js';
-import { isScripted, newSleeper, scriptNow, sleeperActed, type SleeperPlan } from './sleepers/index.js';
+import { isScripted, newSleeper, putAway, scriptNow, sleeperActed, type SleeperPlan } from './sleepers/index.js';
 import { playScript } from './sleepers/play.js';
 import { covererOf, targetsFor } from './targets.js';
 import { bearer, plainAttack, rulesOf, traitWorks } from './traits.js';
@@ -63,6 +63,7 @@ function welcome(scene: Scene, unit: Unit) {
 }
 function wake(state: BattleState, plan: SleeperPlan) {
   state.sleeper = newSleeper(plan);
+  putAway(state, plan);
   const { guard = 0, resolve, momentum } = getTwist(state.sleeper.twist) ?? {};
   for (const unit of state.units) unit.maxGuard = unit.guard = Math.max(1, unit.maxGuard + guard);
   if (momentum !== undefined) state.momentum[0] = momentum;

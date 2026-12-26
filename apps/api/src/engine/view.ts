@@ -46,7 +46,7 @@ function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);
   return {
-    id: unit.id, side: relative(unit.side, viewer), boss: leads(state, unit), part: isScripted(unit) && !leads(state, unit), name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
+    id: unit.id, side: relative(unit.side, viewer), boss: leads(state, unit), part: isScripted(unit) && !leads(state, unit), ...(unit.away && { away: true }), name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
     sprite: spriteOf(getSpecies(unit.speciesId)), nature: natureOf(getSpecies(unit.speciesId)), look: unit.look ?? null, rank: unit.rank ?? 0, hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
     broken: unit.broken, stats: { atk: unit.atk, def: unit.def, spd: unit.spd }, ...defenceProfile(unit.elements),
     status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },

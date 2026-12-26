@@ -7,7 +7,7 @@ import type { Element } from '@hollowtide/contracts';
 import { CHAIN, linksBefore } from './chain.js';
 import { attackFactor, critAgainst, critDamageOf, hitChanges, isCurled, isDrawnAway, rulesOf } from './traits.js';
 import { amountOf, conditionOf, DAMAGE_SCALE, foesOf, pressureOf, speedOf, stockOf, underWeather, weatherFactor, WOUNDED_AT } from './rules.js';
-import { takesOf } from './sleepers/index.js';
+import { extraChipOf, takesOf } from './sleepers/index.js';
 import type { BattleState, Unit } from './types.js';
 
 export type Blow = Omit<HitEffect, 'kind' | 'to' | 'drain' | 'splash' | 'splashInWeather' | 'hits' | 'hitsIfFaster'> & {
@@ -94,7 +94,7 @@ export function slipChance(attacker: Unit, target: Unit): number {
 }
 export const chipOf = (state: BattleState, attacker: Unit, target: Unit, blow: Blow) => isCurled(target) ? 0 : fullChipOf(state, attacker, target, blow);
 export const fullChipOf = (state: BattleState, attacker: Unit, target: Unit, blow: Blow) =>
-  (isWeak(attacker, target, blow) ? 1 : 0) + (blow.opens && linksBefore(state, attacker, target) >= CHAIN.cracksFrom ? 1 : 0) + (blow.guardDamage ?? 0) + (storedFor(attacker, blow)?.guard ?? 0) + (reactionFor(target, blow.element)?.id === 'shatter' ? 1 : 0);
+  (isWeak(attacker, target, blow) ? 1 : 0) + (blow.opens && linksBefore(state, attacker, target) >= CHAIN.cracksFrom ? 1 : 0) + (blow.guardDamage ?? 0) + (storedFor(attacker, blow)?.guard ?? 0) + (reactionFor(target, blow.element)?.id === 'shatter' ? 1 : 0) + extraChipOf(state, attacker, target);
 
 // Every strike of one action, extra ones from Focus included
 export function strikesOf(attacker: Unit, target: Unit, { hits = 1, hitsIfFaster = 0, power }: HitEffect): number[] {

@@ -43,4 +43,12 @@ export const SPARK_KITS = {
     ultimate: ultimate('lastOneTruly', 'The Last One, Truly', 'Hit every foe for 100%. It was not the last one: at the start of your next turn, every foe is hit for 145% more', 'foes', 'spark',
       { kind: 'hit', power: 1, to: 'foes' }, { kind: 'later', style: 'area', effects: [{ kind: 'hit', power: 1.45, to: 'foes' }] }),
   },
+  reelectric: {
+    knack: skill('castOff', 'Cast Off', 'A 125% hit that slows the target for 2 turns and sends it to the end of the round', ['enemy', 'ranged', 2], 'frost',
+      { kind: 'hit', power: 1.25 }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }, { kind: 'delay' }),
+    signature: skill('reelIn', 'Reel In', 'A 215% hit with a 35% chance to shock. The teammate whose turn is nearest acts next', ['enemy', 'melee', 3], 'spark',
+      { kind: 'hit', power: 2.15 }, { kind: 'status', status: 'shock', chance: 0.35, to: 'target' }, { kind: 'hurry', to: 'next' }),
+    ultimate: ultimate('wholeLine', 'The Whole Line', 'Everybody on one line: hit every foe for 100% and send them to the end of the round. You go first next round', 'foes', 'spark',
+      { kind: 'hit', power: 1, to: 'foes' }, { kind: 'delay', to: 'foes' }, { kind: 'hurry', to: 'self' }),
+  },
 } satisfies Record<string, Kit>;

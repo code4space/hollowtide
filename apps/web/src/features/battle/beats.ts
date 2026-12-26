@@ -141,6 +141,8 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
       return { message: event.text, callout: { kind: 'break', text: 'Answered!' }, sound: 'buff', duration: 420 }
     case 'phase':
       return { message: `${event.name}. ${event.text}`, callout: { kind: 'plain', text: event.name }, sound: 'roar', shake: 'big', duration: 1400 }
+    case 'arrive':
+      return { message: `${event.name} appears.`, sound: 'grow', effects: at('rise'), duration: 620 }
     case 'rewind':
       return { message: 'Everything goes back to how it was.', sound: 'revive', duration: 900 }
     case 'end':

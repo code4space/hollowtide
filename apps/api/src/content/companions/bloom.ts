@@ -264,4 +264,56 @@ export const BLOOM: Record<string, Companion> = {
       text: 'I met it on the path when I was a girl, in a great hurry to be somewhere. I met it again on my wedding day, a little further up. I took my daughter to see it. Last week I climbed the path with a stick, and at last we were going at the same speed. Glasshush looked round at me. I believe it had been waiting for me to catch up.',
     },
   },
+  tortock: {
+    nature: 'sleepy', food: 'plum', gift: 'whistle', loves: 'rest', dislikes: 'practise', home: 'stillwater',
+    acts: {
+      pet: 'It takes it a while to notice. Then it closes its eyes, and you can hear it tick more slowly.',
+      feed: 'It chews every bite for one minute exactly. You find that you have nothing else to do, and that it is nice.',
+      play: 'You roll the ball to it. It will roll it back, there is no doubt about that. It is going to be a long summer.',
+      talk: 'It says nothing until you have finished, and then waits, in case that was not all. It was not all.',
+      rest: 'It shows you the warm end of the wall. It has kept the place beside it free since this morning.',
+      gift: 'It puts it behind the little door, shuts it, and opens it again at once to see if it is still there.',
+      practise: 'It looks at the course, and at the sun, and says that it did this very well yesterday.',
+    },
+    refuses: 'It has drawn in its head. The small door opens, a card comes out that says "Back Soon", and the door shuts.',
+    talk: [
+      'It tells you what time it is. You had not asked, and there was no hurry, but now you know that as well.',
+      'It says that people always want to go back to the big days. It would go back to a Wednesday. It does not say which.',
+      'It lets you look behind the little door for as long as it takes to strike once. Somebody is laughing in there. It is you.',
+      'It says that it has never moved its hands for its own sake. It had one try in mind. Then you came round the corner, and it did not need to.',
+    ],
+    emote: { name: 'On the Dot', text: 'The little door opens, a leaf pops out where the cuckoo should be, bows, and goes in again.' },
+    idle: { name: 'Long Second', text: 'Lifts one foot, thinks better of it, and puts it back down in the same place.' },
+    greeting: { name: 'Right on Time', text: 'It is already there and has been for a while, and nods at you as if you were exactly punctual.' },
+    accessory: { name: 'Second Hand', text: 'A thin brass one, worn behind the ear like a pencil. It is very fond of the joke.' },
+    skin: { name: 'Late October', text: 'Copper leaves on dark bark, a low gold light in the clock face, and one leaf that never quite falls.' },
+    voice: { name: 'Hall Clock', text: 'A slow wooden tick, and under it something that is nearly a purr.' },
+    errand: {
+      title: 'Nothing in Particular', need: { care: 'rest', target: 5 },
+      text: 'It collects moments that nobody else wants, because nothing happened in them. It is running short. Sit down with somebody, five times, and do not do anything.',
+      done: 'It has put all five behind the little door, and written the labels: "nothing", "nothing, with wind", "nothing much", "nothing, both asleep", and "nothing, again please".',
+    },
+    scenes: [
+      {
+        title: 'The Pot Is Just Hot', lines: [
+          tell('It has laid the table on the pier. There are three cups. You had only just thought of tea.'),
+          say('halden', 'It does that. I have given up being surprised. I am saving myself the time.'),
+          tell('It pushes one cup half an inch to the left. A gull comes over, and something lands exactly where the cup was.'),
+          say('halden', 'There, you see? Forty years I looked at the big wave. Nobody told me one could begin with a cup.'),
+        ],
+      },
+      {
+        title: 'Once More, Please', lines: [
+          tell('It has been a good day. Nothing went wrong, and nobody was missing. The sun is nearly down.'),
+          tell('It looks at the hands on its shell, and at you. It could do it. It would only be an afternoon.'),
+          tell('You both think about it. The first lamp goes on in the harbour, and somebody calls that supper is ready.'),
+          tell('It opens the little door, holds it open until the light has got in, and shuts it carefully. Then it goes on ahead, at its own pace, towards tomorrow.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'This page is dated tomorrow.',
+      text: 'I wanted to have my life again, all of it, from the pier onwards. I asked it. It moved one hand, and there I was, a minute earlier, asking. It did this eleven times. It is a patient animal. At the twelfth I said: very well, what is there to eat? And it was so pleased. A Tortock cannot give you back what is over. It can only see to it that you do not miss the next one.',
+    },
+  },
 };

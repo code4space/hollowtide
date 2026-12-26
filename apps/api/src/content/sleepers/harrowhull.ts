@@ -1,7 +1,7 @@
 import { skill, ultimate } from '../effects.js';
 import { say, tell } from '../cast.js';
-import { neverFell, tiersUpTo } from './feats.js';
-import type { SleeperDef } from './types.js';
+import { neverFell, tiersUpTo, times } from './feats.js';
+import { percent, type SleeperDef } from './types.js';
 
 export const HARROW = {
   // What the hatch leaves of a hit on whoever is behind it
@@ -13,7 +13,6 @@ export const HARROW = {
   // Rounds an arm stays down, and the health it comes back with
   rests: { 1: 4, 2: 3, 3: 2 }, regrows: 0.7,
 };
-const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export const HARROWHULL_MOVES = {
   inkBroadside: skill('inkBroadside', 'Ink Broadside', 'Hit every foe for 45% and lower their attack by 15% for 2 turns', ['foes', 'area', 2], 'gloom',
@@ -76,7 +75,7 @@ export const HARROWHULL: SleeperDef = {
     3: { name: 'No Bottom', level: 46, strength: 1.62, bulk: 2.2, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 60, dust: 140 }, again: { dust: 55, shard: 3 }, title: 'the-harrows-captain' },
   },
   feats: [
-    { id: 'harrowhull-empty', name: 'Empty-Handed', text: 'Have both arms down at the same time', reward: { shard: 8, dust: 30 }, met: ({ sleeper }) => (sleeper?.done.bothDown ?? 0) > 0 },
+    { id: 'harrowhull-empty', name: 'Empty-Handed', text: 'Have both arms down at the same time', reward: { shard: 8, dust: 30 }, met: times('bothDown', 1) },
     { id: 'harrowhull-dry', name: 'Dry Feet', text: 'Win without anybody falling', reward: { pearl: 1, dust: 30 }, met: neverFell },
     { id: 'harrowhull-small', name: 'Small Crew, Big Fish', text: 'Win with three Familiars of tier 3 or lower', reward: { moon: 1, shard: 10 }, met: tiersUpTo(3) },
   ],

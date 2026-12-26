@@ -1,9 +1,10 @@
-import type { Depth, SleeperId, StoryLine, WeatherId } from '@hollowtide/contracts';
+import type { BossPhase, Depth, SleeperId, StoryLine, WeatherId } from '@hollowtide/contracts';
 import type { Amounts } from '../../economy/ledger.js';
 import type { BattleState, Intent } from '../../engine/types.js';
 import type { Skill } from '../effects.js';
 import type { TitleId } from '../titles.js';
 
+export const percent = (share: number) => `${Math.round(share * 100)}%`;
 // Whom a move is meant for, picked when it is announced
 export type Aim = 'strongest' | 'weakest' | 'healthiest' | 'everyone' | 'self';
 export interface SleeperMove {
@@ -14,7 +15,11 @@ export interface SleeperMove {
   tell?: { text: string; stopped: string };
 }
 // An arm, or whatever else it fights with. Bulk is a share of its own health
-export interface PartDef { key: string; species: string; bulk: number; guard: number }
+export interface PartDef {
+  key: string; species: string; bulk: number; guard: number;
+  // The phase it first comes up in. Called ones only come when their owner brings them
+  from?: BossPhase; called?: true;
+}
 // Says is read out when the phase begins
 export interface PhaseDef { name: string; text: string; says: string; weather?: WeatherId }
 export interface DepthDef {

@@ -16,7 +16,7 @@ import { act, attack, average, battle, cast, defend, dummy, fighter, hitsOn, las
 const card = { id: 'x', mode: 'duel' as const, version: 0, rewards: null, islandId: null };
 const see = (state: BattleState, viewer: Side = 0): BattleView => battleView(state, viewer, card);
 const lines = [...new Set(SPECIES.map(({ kit }) => kit))];
-const MATCHES = 18;
+const MATCHES = Math.ceil(lines.length / 3);
 const crew = (nth: number): Species[] => [0, 1, 2].map((i) => lastOf(lines[(nth * 3 + i) % lines.length] as KitId));
 const CAPTAINS: [CommandId[], CommandId[]] = [['press', 'brace', 'mend', 'gap'], ['toll', 'notYet', 'allHands', 'turnTide']];
 const duel = (nth: number, seed: number) =>
