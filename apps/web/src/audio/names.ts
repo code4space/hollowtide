@@ -14,8 +14,13 @@ export const DEFEATS = [
   'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
 ] as const
 
+/** Skills that sound like themselves, not like their element. */
+export const SKILLS = [
+  'skillBothEnds', 'skillNightShift', 'skillBigBreath', 'skillLetItGo', 'skillCastOff', 'skillReelIn', 'skillAMinuteAgo', 'skillTeaAtFour',
+] as const
+
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS, ...SKILLS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',
@@ -57,6 +62,7 @@ export const FORMS = [
   'nudibrat', 'nudibrute', 'nudibaron', 'nudibastion', 'tonicat', 'apothecat', 'bogre', 'threadle', 'loominous',
   'mopewing', 'dolemoth', 'requimoth', 'lullamoth', 'lurelet', 'anglurk', 'hollowulf',
   'lampinch', 'lampincer', 'pharoclaw', 'wreckluse', 'prismite', 'prismantis', 'halcyora',
+  'insomnolotl', 'pufferglass', 'reelectric', 'tortock',
   'tollgrim', 'murkmother', 'slagmaw', 'vanegloria', 'thalassar',
 ] as const
 
