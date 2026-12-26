@@ -22,12 +22,12 @@ function Inhale(props: PropsOnStage) {
   const holds = frame?.action?.skillId === STORM && frame.action.phase === 'ready'
   const size = holds ? 3 : breath?.size ?? 0
   const cue = frame?.boss
-  if (!size && cue?.burst !== 0) return <i className="furnace-veil" />
+  if (!size && cue?.step !== 0) return <i className="furnace-veil" />
   const mouth = spotOn(props, `in${size || 3}r0`, 'mouth')
   return (
     <>
       <i className="furnace-veil" data-size={size || 3} />
-      {!still && !holds && cue?.burst === undefined && (
+      {!still && !holds && cue?.step === undefined && (
         <div className="furnace-draught" data-size={size} style={mouth}>
           {Array.from({ length: SPARKS }, (_, i) => {
             const [far, off] = [luck(i) * 150 + 90, (luck(i + 40) - 0.5) * 150]
@@ -57,13 +57,13 @@ export function FurnaceProps(props: PropsOnStage) {
   const { frame, scale } = props
   // The next phase waits behind the curtain
   useEffect(() => { for (const name of AHEAD) void pictureFrom(`/sleepers/fugurnace/${name}.png`).catch(() => undefined) }, [])
-  const burst = frame?.boss?.burst
+  const step = frame?.boss?.step ?? 0
   return (
     <div className="furnace-props" style={{ '--s': `${scale}px` } as CSSProperties} aria-hidden>
       <Inhale {...props} />
       <Smoke {...props} />
       <FurnaceMoments {...props} />
-      {burst !== undefined && burst > 0 && <Cork {...props} lands={burst > 1} />}
+      {step > 0 && <Cork {...props} lands={step > 1} />}
     </div>
   )
 }

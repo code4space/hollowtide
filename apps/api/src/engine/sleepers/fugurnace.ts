@@ -7,7 +7,7 @@ import { loseHealth } from '../vitals.js';
 import { partOf, raise, tried } from './common.js';
 import type { SleeperRule, Stage } from './kinds.js';
 
-const isInhaling = ({ lead }: Stage) => lead.tell?.move === 'glassStorm';
+const isInhaling = ({ lead }: Stage) => !lead.broken && lead.tell?.move === 'glassStorm';
 const needed = ({ lead }: Stage) => Math.round(lead.maxHp * FURNACE.burst);
 const bubbleOf = (stage: Stage) => partOf(stage, 'bubble');
 const insideOf = (stage: Stage) => alive(stage.scene.state, 0).find((unit) => conditionOf(unit, 'held')?.by === bubbleOf(stage).id);
@@ -59,7 +59,8 @@ export const fugurnace: SleeperRule = {
   },
   notice: (stage) => {
     if (isInhaling(stage)) return 'It is stretched thin. Everything you have, now!';
-    if (insideOf(stage)) return `${insideOf(stage)!.name} is in the bubble. Break the glass`;
+    const friend = bubbleOf(stage).hp > 0 && insideOf(stage);
+    if (friend) return `${friend.name} is in the bubble. Break the glass`;
     return stage.lead.broken ? 'It has no breath left. Now!' : 'Its glass is shut. Save your best for when it breathes in';
   },
   gauge: (stage) => (isInhaling(stage) ? { value: Math.min(needed(stage), Math.round(stage.lead.tell!.taken)), max: needed(stage), label: 'Until it bursts' } : null),

@@ -70,7 +70,7 @@ function chokes(battle: BattleView, text: string): Frame[] {
 }
 
 const WINDS = 1080
-export function clockBeats({ event, later, before, after }: Moment): Frame[] | null {
+export function clockBeats({ beat, action, event, later, before, after }: Moment): Frame[] | null {
   switch (event.t) {
     case 'boss': {
       if (!event.text) return null
@@ -85,74 +85,22 @@ export function clockBeats({ event, later, before, after }: Moment): Frame[] | n
       return soon(later, 'rewind') ? [] : null
     case 'rewind':
       return whirled(before, after, 'Everybody has the health again that they had then.')
+    // It stands there for a moment before it lets go
+    case 'break':
+      return event.unit === foesOf(after)[0]!.id ? [{ ...beat, action, battle: after, boss: { act: 'chokes', poses: posed(after, 'stuck') } }] : null
     case 'answered':
-      return chokes(settled(after), event.text)
+      return chokes(after, event.text)
     default:
       return null
   }
 }
 
-type Boss = NonNullable<BattleView['boss']>
 const QUARTERS: readonly SoundName[] = ['horoQuarter1', 'horoQuarter2', 'horoQuarter3']
-const HAND_UP: SoundCue = { name: 'horoHandUp', delay: 0.42 }
-const STROKES = 9
-const gauged = (boss: Boss, value: number): Boss => (boss.gauge ? { ...boss, gauge: { ...boss.gauge, value: Math.min(STROKES, value) } } : boss)
-// Before the first round it counts none at all
-const isUnset = ({ phase, gauge }: Boss) => Boolean(gauge && phase !== 3 && gauge.value === gauge.max)
-const lands = ({ action, battle }: Frame) => action?.phase === 'impact' && battle.units.some(({ id, side }) => id === action.unit && side === 0)
-const isTwelfth = (frame?: Frame) => frame?.action?.skillId === 'twelfthStroke'
-
-// One more of the quarter chime with every round
-function chimes({ gauge, omen }: Boss): SoundCue[] {
-  const quarter = QUARTERS[(gauge?.value ?? 0) - 1]
-  return [...(quarter ? [{ name: quarter }] : []), ...(omen ? [HAND_UP] : [])]
-}
-
-// It stands there for a moment before it lets go
-function holdsStill({ battle, boss, crack }: Frame): Frame['boss'] {
-  const lead = foesOf(battle)[0]
-  return crack && crack === lead?.id ? { ...boss, act: 'chokes', poses: { [lead.id]: 'stuck' } } : boss
-}
-
-// Rounds and strokes only come with the view at the end. The hands cannot wait that long
-export function countAlong(frames: Frame[], final: BattleView): Frame[] {
-  const opening = frames[0]?.battle
-  const tellsItself = frames.some(({ boss }) => boss?.act === 'strikes' || boss?.act === 'winds')
-  let known: Boss | null = null
-  let boss: Boss | null = null
-  let round = opening?.round
-  let [struck, stopped] = [false, false]
-
-  const stroke = (now: Boss, frame: Frame, last?: Frame): [Boss, SoundCue[]] => {
-    if (isTwelfth(frame)) return [gauged(now, STROKES), []]
-    if (isTwelfth(last)) return [gauged(now, 0), []]
-    if (struck || !lands(frame) || !now.gauge) return [now, []]
-    struck = true
-    const next = gauged(now, now.gauge.value + 1)
-    return [next, [{ name: 'horoStroke', pitch: 1 + next.gauge!.value * 0.045 }]]
-  }
-  const hour = (now: Boss, frame: Frame): [Boss, SoundCue[]] => {
-    if (frame.battle.round === round) return [now, []]
-    round = frame.battle.round
-    const next = final.boss
-    const goesOn = !tellsItself && round === final.round && next?.phase === now.phase && next.gauge && now.gauge
-    return goesOn ? [next, chimes(next)] : [now, []]
-  }
-
-  return frames.map((frame, i) => {
-    const { battle } = frame
-    if (!battle.boss) return frame
-    if (battle.boss !== known) {
-      known = battle.boss
-      boss = isUnset(known) ? final.boss : known
-    }
-    if (!boss) return frame
-    const [next, sounds] = boss.phase === 3 ? stroke(boss, frame, frames[i - 1]) : hour(boss, frame)
-    boss = next
-    const cue = holdsStill(frame)
-    if (cue?.act === 'chokes') stopped = true
-    if (battle.round !== opening?.round || boss.phase !== opening?.boss?.phase) stopped = false
-    const now = { ...battle, boss }
-    return { ...frame, battle: stopped ? settled(now) : now, boss: cue, ...(sounds.length && { sounds: [...(frame.sounds ?? []), ...sounds] }) }
-  })
+const HAND_UP: SoundCue = { name: 'horoHandUp', delay: 420 }
+// One more of the quarter chime with every round, and in the end one stroke for every move
+export function hears({ boss: before }: BattleView, { boss: after }: BattleView): SoundCue[] {
+  const [had, has] = [before?.gauge?.value ?? 0, after?.gauge?.value ?? 0]
+  if (after?.phase === 3) return before?.phase === 3 && has > had ? [{ name: 'horoStroke', pitch: 1 + has * 0.045 }] : []
+  const quarter = has > had ? QUARTERS[has - 1] : undefined
+  return [...(quarter ? [{ name: quarter }] : []), ...(after?.omen && !before?.omen ? [HAND_UP] : [])]
 }

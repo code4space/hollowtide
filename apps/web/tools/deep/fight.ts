@@ -60,7 +60,8 @@ export function toPhase(state: Fight, phase: number): Fight {
   for (let next = now.sleeper!.phase + 1; next <= phase; next++) now = skipTo(atGate(now, next), ({ sleeper }) => sleeper!.phase >= next)
   return now
 }
-export const toTell = (state: Fight, move: string) => skipTo(state, ({ units }) => units.some((unit) => unit.tell?.move === move))
+const warnsOf = (state: Fight, move: string) => viewOf(state).boss?.omen?.name === getSleeper(state.sleeper!.id).moves[move]?.skill.name
+export const toTell = (state: Fight, move: string) => skipTo(state, (now) => now.units.some((unit) => unit.tell?.move === move) || warnsOf(now, move))
 
 const brings = (events: BattleEvent[], kind: string) => events.some((event) => event.t === kind || (event.t === 'move' && event.id === kind) || (kind === 'lost' && event.t === 'end'))
 // The state just before the first action that brings such an event

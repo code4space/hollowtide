@@ -3,7 +3,7 @@ import type { BattleEvent, BattleView, BossMark, BossPhase, SleeperId, UnitView 
 import type { SoundName, TrackName } from '../../../audio/AudioManager'
 import type { Call } from '../../../audio/names'
 import type { SleeperSign } from '../../../lib/art'
-import type { Beat, Frame } from '../frame'
+import type { Action, Beat, Frame, SoundCue } from '../frame'
 import type { Places } from '../stage/layout'
 
 export type Point = [x: number, y: number]
@@ -149,7 +149,7 @@ export interface Moments {
   // For those who know it already
   greeting: readonly Step[]
   phases: Partial<Record<BossPhase, readonly [gathers: Step, turns: Step]>>
-  // By move, for an answer that is worth a scene. The words come with the last step
+  // By move, for an answer that is worth a scene, or a Guard broken while it is raised
   answered?: Partial<Record<string, readonly Step[]>>
   end: readonly [sinks: Step, sleeps: Step]
   // The team is down
@@ -161,8 +161,6 @@ export interface TellArt {
   // While it is raised, and when it comes to nothing
   sound?: SoundName
   answered?: SoundName
-  // Answered step by step, in place of one beat
-  bursts?: readonly Step[]
   // Beside "Guard" in the deck
   guards?: true
 }
@@ -180,7 +178,7 @@ export interface PropsOnStage {
 }
 
 // One event on its way to the stage
-export interface Moment { beat: Beat; event: BattleEvent; later: BattleEvent[]; before: BattleView; after: BattleView }
+export interface Moment { beat: Beat; action?: Action; event: BattleEvent; later: BattleEvent[]; before: BattleView; after: BattleView }
 
 export interface SleeperShow {
   id: SleeperId
@@ -198,17 +196,15 @@ export interface SleeperShow {
   tells: Record<string, TellArt>
   moments: Moments
   holds?: (battle: BattleView) => Hold | null
-  // What the stage may show before the server has counted it up
-  follows?: (battle: BattleView, event: BattleEvent) => BattleView
+  // What only the stage remembers from one event to the next
+  follows?: (before: BattleView, event: BattleEvent, after: BattleView) => BattleView
   Props?: ComponentType<PropsOnStage>
   // When its own rule or its marks change
-  hears?: (before: BattleView, after: BattleView) => SoundName | undefined
+  hears?: (before: BattleView, after: BattleView) => readonly SoundCue[]
   // Marks its props draw themselves, so no sign hangs there
   draws?: readonly BossMark['icon'][]
   // Its own beats for an event, null leaves it to the usual ones
   beats?: (moment: Moment) => Frame[] | null
-  // Goes over a whole step, for what no event says
-  retell?: (frames: Frame[], final: BattleView) => Frame[]
   // The song stops for as long as this holds
   hushed?: (battle: BattleView) => boolean
 }

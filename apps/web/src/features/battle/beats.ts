@@ -137,6 +137,8 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
       return quirkBeat(event, battle)
     case 'boss':
       return bossBeat(event, battle)
+    case 'stage':
+      return { message: '', duration: 0 }
     case 'tell':
       return { message: `${event.text} ${name} raises ${event.name}.`, callout: { kind: 'plain', text: event.name }, sound: 'sleeperTell', effects: at('rise'), duration: 720 }
     case 'answered':

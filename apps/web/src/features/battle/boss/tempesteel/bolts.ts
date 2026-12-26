@@ -1,5 +1,5 @@
 import type { BattleView, BossMark } from '@hollowtide/contracts'
-import type { Frame } from '../../frame'
+import type { Frame, SoundCue } from '../../frame'
 import { foesOf } from '../figure'
 
 export const LIGHTNING = 'lightning'
@@ -14,23 +14,26 @@ export interface Bolt {
   way: string[]
 }
 
-// Places it has already struck, for as long as nobody tells of new ones
-export interface Spent { marks: BossMark[]; places: number[] }
-export const NONE: Spent = { marks: [], places: [] }
-export function spentAfter(spent: Spent, battle: BattleView, frame?: Frame): Spent {
-  const marks = battle.boss?.sleeper?.marks ?? NONE.marks
-  const known = spent.marks === marks ? spent : { marks, places: [] }
+// Going down in this very frame, all of them when they find the eel
+function strikingNow({ order, units }: BattleView, frame?: Frame): (place: number) => boolean {
   const { action } = frame ?? {}
-  if (action?.skillId !== LIGHTNING || action.phase === 'ready') return known
-  const found = action.targets.includes(foesOf(battle)[0]?.id ?? '')
-  const places = found ? placesOf(battle) : [battle.order.indexOf(action.targets[0] ?? '')]
-  return places.every((place) => known.places.includes(place)) ? known : { marks, places: [...known.places, ...places] }
+  if (action?.skillId !== LIGHTNING || action.phase === 'ready') return () => false
+  const [target] = action.targets
+  return units.find(({ id }) => id === target)?.side === 1 ? () => true : (place) => order[place] === target
 }
 
 // Every bolt still to come, and how far it is from the eel
-export function boltsOf(battle: BattleView, { places }: Spent = NONE): Bolt[] {
+export function boltsOf(battle: BattleView, frame?: Frame): Bolt[] {
   const { order, activeUnit } = battle
   const now = Math.max(0, order.indexOf(activeUnit ?? ''))
   const own = order.indexOf(foesOf(battle)[0]?.id ?? '')
-  return placesOf(battle).filter((place) => place >= now && place < order.length && !places.includes(place)).map((place) => ({ place, unit: order[place]!, way: order.slice(place + 1, own + 1) }))
+  const strikes = strikingNow(battle, frame)
+  return placesOf(battle).filter((place) => place >= now && place < order.length && !strikes(place)).map((place) => ({ place, unit: order[place]!, way: order.slice(place + 1, own + 1) }))
+}
+
+// Calls when lightning gathers, and hisses when somebody moves it on
+export function hears(before: BattleView, after: BattleView): SoundCue[] {
+  const [had, has] = [placesOf(before), placesOf(after)]
+  if (!has.length || has.length < had.length || String(had) === String(has)) return []
+  return [{ name: had.length ? 'tempestMoves' : 'tempestCalls' }]
 }

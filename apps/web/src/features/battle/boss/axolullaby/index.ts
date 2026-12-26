@@ -64,7 +64,7 @@ export const AXOLULLABY: SleeperShow = {
   draws: ['bubble', 'lamp'],
   hears: (before, after) => {
     const lit = pairsLit(after) - pairsLit(before)
-    return lit ? (lit < 0 ? 'lullLampOut' : 'lullLampOn') : undefined
+    return lit ? [{ name: lit < 0 ? 'lullLampOut' : 'lullLampOn' }] : []
   },
   Props: LullProps,
 }

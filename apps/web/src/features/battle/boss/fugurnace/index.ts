@@ -82,14 +82,7 @@ export const FUGURNACE: SleeperShow = {
     glassStorm: { poses: ['peak', 'storm', 'storm'], ms: [900, 760], sounds: { ready: 'furnaceHolds', strike: 'furnaceStorm' } },
   },
   tells: {
-    glassStorm: {
-      picture: 'breath', sound: 'furnaceInhales',
-      bursts: [
-        { poses: ['taut'], ms: 460, sound: 'furnaceTaut', zoom: 1.3 },
-        { poses: ['gone'], ms: 1700, sound: 'furnacePop', shake: 'big' },
-        { poses: ['flop'], ms: 760, sound: 'furnaceThump', shake: 'big' },
-      ],
-    },
+    glassStorm: { picture: 'breath', sound: 'furnaceInhales' },
     coolOff: { picture: 'bubble', sound: 'furnaceCools', answered: 'furnaceShatters' },
   },
   moments: {
@@ -104,6 +97,13 @@ export const FUGURNACE: SleeperShow = {
     phases: {
       2: [{ poses: ['peak'], ms: 820, sound: 'furnaceHolds', shake: 'small', zoom: 1.2 }, { poses: ['roar'], ms: 1900, sound: 'furnaceHatOff', shake: 'big' }],
       3: [{ poses: ['taut'], ms: 820, sound: 'furnaceHolds', shake: 'small', zoom: 1.2 }, { poses: ['roar'], ms: 1900, sound: 'furnaceBoils', shake: 'big' }],
+    },
+    answered: {
+      glassStorm: [
+        { poses: ['taut'], ms: 460, sound: 'furnaceTaut', zoom: 1.3 },
+        { poses: ['gone'], ms: 1700, sound: 'furnacePop', shake: 'big' },
+        { poses: ['flop'], ms: 760, sound: 'furnaceThump', shake: 'big' },
+      ],
     },
     end: [{ poses: ['settle'], ms: 2500, sound: 'furnaceBreathesOut' }, { poses: ['sleep'], ms: 2200, cry: 'sleepy', zoom: 1.12 }],
     gloats: { poses: ['roar'], ms: 900, sound: 'furnaceRoar' },

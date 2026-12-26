@@ -35,7 +35,7 @@ export function putAway(state: BattleState, { id }: SleeperPlan) {
 
 const isWinding = (unit: Unit) => Boolean(unit.tell);
 function omenOf(stage: Stage): OmenView | null {
-  const winding = stage.scene.state.units.filter((unit) => unit.hp > 0 && isWinding(unit));
+  const winding = stage.scene.state.units.filter((unit) => unit.hp > 0 && !unit.broken && isWinding(unit));
   const worst = winding.reduce<Unit | null>((top, unit) => (!top || RISKY[moveOf(stage, unit.tell!.move).danger] > RISKY[moveOf(stage, top.tell!.move).danger] ? unit : top), null);
   if (!worst) return null;
   const { skill, answer } = moveOf(stage, worst.tell!.move);
@@ -53,7 +53,19 @@ export function sleeperView(state: BattleState): BossView | null {
     sleeper: { id, depth, gates: def.gates, phaseName: name, marks: awake ? rule.marks?.(stage) ?? [] : [], ghost: (awake && rule.ghost?.(stage)) || null },
   };
 }
-export const announce = ({ scene }: Stage, text: string) => scene.events.push({ t: 'boss', text, boss: sleeperView(scene.state)! });
+export function watch(scene: Scene): BossView | null {
+  const boss = sleeperView(scene.state);
+  if (boss) scene.shown = JSON.stringify(boss);
+  return boss;
+}
+// Nobody has to wait for the end of a turn to see what changed
+export function keepShown(scene: Scene) {
+  const { shown } = scene;
+  if (shown === undefined || stageOf(scene)!.lead.hp <= 0) return;
+  const boss = watch(scene)!;
+  if (scene.shown !== shown) scene.events.push({ t: 'stage', boss });
+}
+export const announce = ({ scene }: Stage, text: string) => scene.events.push({ t: 'boss', text, boss: watch(scene)! });
 
 export function sleeperRound(scene: Scene) {
   const stage = stageOf(scene);
@@ -64,7 +76,7 @@ export function sleeperRound(scene: Scene) {
   if (weather && scene.state.weather?.id !== weather) setWeather(scene, weather);
   const text = scene.state.round === 1 ? stage.def.phases[0].says : null;
   const more = ruleOf(stage).round?.(stage);
-  scene.events.splice(slot, 0, { t: 'boss', text: [text, more].filter(Boolean).join(' '), boss: sleeperView(scene.state)! });
+  scene.events.splice(slot, 0, { t: 'boss', text: [text, more].filter(Boolean).join(' '), boss: watch(scene)! });
 }
 export function sleeperOrder(scene: Scene) {
   const stage = stageOf(scene);
@@ -140,7 +152,7 @@ export function sleeperPhase(scene: Scene) {
     restoreGuard(scene, unit, unit.maxGuard);
   }
   for (const unit of [lead, ...partsOf(stage)]) unit.intent = willAct(scene.state, unit) ? scriptIntent(scene.state, unit) : null;
-  scene.events.push({ t: 'phase', unit: lead.id, phase: sleeper.phase, name, text: says, boss: sleeperView(scene.state)! });
+  scene.events.push({ t: 'phase', unit: lead.id, phase: sleeper.phase, name, text: says, boss: watch(scene)! });
   if (weather) setWeather(scene, weather);
   addResolve(scene, 0, RELIEF.resolve);
   addMomentum(scene, 0, RELIEF.momentum);
@@ -158,9 +170,11 @@ export function answer(stage: Stage, unit: Unit, { move, text = moveOf(stage, mo
   tried(stage, 'answered');
   tried(stage, `answered:${move}`);
   unit.tell = null;
+  const opens = !unit.broken && unit.hp > 0;
+  if (opens) Object.assign(unit, { guard: 0, broken: true, intent: null });
   scene.events.push({ t: 'answered', unit: unit.id, id: move, text, ...(by && { by }) });
-  if (unit.broken || unit.hp <= 0) return;
-  Object.assign(unit, { guard: 0, broken: true, intent: null });
+  keepShown(scene);
+  if (!opens) return;
   scene.events.push({ t: 'guard', unit: unit.id, guard: 0 }, { t: 'break', unit: unit.id, ...(by && { by }) });
   addMomentum(scene, 0, MOMENTUM.break);
   sleeperBroken(scene, unit);
@@ -179,6 +193,7 @@ export function sleeperBroken(scene: Scene, unit: Unit) {
   }
   const answered = ruleOf(stage).broken?.(stage, unit);
   if (answered) answer(stage, unit, answered);
+  keepShown(scene);
 }
 export function sleeperFalls(scene: Scene, unit: Unit) {
   const stage = stageOf(scene);
@@ -195,6 +210,7 @@ export function sleeperTurn(scene: Scene, unit: Unit): boolean {
   if (!stage || stage.lead.hp <= 0) return false;
   const answered = ruleOf(stage).turn?.(stage, unit);
   if (answered) answer(stage, stage.lead, answered);
+  keepShown(scene);
   return Boolean(answered);
 }
 export function sleeperHurt(scene: Scene, unit: Unit, amount: number, by?: Unit) {
@@ -204,6 +220,7 @@ export function sleeperHurt(scene: Scene, unit: Unit, amount: number, by?: Unit)
   if (unit.tell) unit.tell.taken += amount;
   const answered = ruleOf(stage).hurt?.(stage, unit, amount);
   if (answered) answer(stage, unit, { by: by?.id, ...answered });
+  keepShown(scene);
 }
 
 // Health the team lost since then, kept for the word after a defeat
@@ -216,4 +233,5 @@ export function sleeperActed(scene: Scene, unit: Unit, action: TurnAction) {
   if (!stage || stage.lead.hp <= 0) return;
   const answered = ruleOf(stage).acted?.(stage, unit, action);
   if (answered) answer(stage, stage.lead, { by: unit.id, ...answered });
+  keepShown(scene);
 }

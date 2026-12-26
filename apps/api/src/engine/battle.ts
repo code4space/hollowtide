@@ -12,7 +12,7 @@ import { runEffects, type Cast } from './effects/index.js';
 import { activeUnit, alive, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef } from './rules.js';
 import { buildUnit, NO_BONUS, teamBonuses } from './setup.js';
 import { blockerOf, quirksAct, runAway } from './quirks/habits.js';
-import { isScripted, newSleeper, putAway, scriptNow, sleeperActed, type SleeperPlan } from './sleepers/index.js';
+import { isScripted, newSleeper, putAway, scriptNow, sleeperActed, watch, type SleeperPlan } from './sleepers/index.js';
 import { playScript } from './sleepers/play.js';
 import { targetsFor } from './targets.js';
 import { bearer, plainAttack, rulesOf, traitWorks } from './traits.js';
@@ -48,10 +48,11 @@ export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weath
   prepare?.(state);
   const opening = structuredClone(state);
   const scene: Scene = { state, events: [] };
+  watch(scene);
   if (weather) setWeather(scene, weather);
   openWith(scene);
   advance(scene);
-  return { ...scene, opening };
+  return { state, events: scene.events, opening };
 }
 
 // An innkeeper looks after whoever sits down
@@ -74,6 +75,7 @@ function wake(state: BattleState, plan: SleeperPlan) {
 
 export function applyAction(previous: BattleState, side: Side, action: BattleAction): Outcome {
   const scene: Scene = { state: structuredClone(previous), events: [] };
+  watch(scene);
   const { state } = scene;
   const unit = activeUnit(state);
   if (state.winner !== null) throw new IllegalAction('The battle is over');
@@ -84,7 +86,7 @@ export function applyAction(previous: BattleState, side: Side, action: BattleAct
     finishTurn(scene, unit);
   }
   advance(scene);
-  return scene;
+  return { state, events: scene.events };
 }
 
 // False when it cannot act this turn

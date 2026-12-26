@@ -6,7 +6,7 @@ import type { Frame } from '../../frame'
 import { foesOf } from '../figure'
 import { bossLayout, isBeside } from '../layout'
 import { TEMPESTEEL } from '../tempesteel'
-import { boltsOf, NONE, spentAfter } from '../tempesteel/bolts'
+import { boltsOf } from '../tempesteel/bolts'
 import { UP } from '../tempesteel/scene'
 import { Storms } from '../tempesteel/Storms'
 import type { Giant } from '../types'
@@ -37,15 +37,21 @@ describe('where the lightning is', () => {
 
   it('is gone once it has struck, and only that one', () => {
     const battle = under([1, 2], 1)
-    const spent = spentAfter(NONE, battle, strikes(battle, second!.id))
-    expect(boltsOf(battle, spent).map(({ place }) => place)).toEqual([2])
-    expect(spentAfter(spent, battle)).toBe(spent)
-    expect(boltsOf(under([1, 2]), spentAfter(spent, under([1, 2]))).map(({ place }) => place)).toEqual([1, 2])
+    expect(boltsOf(battle, strikes(battle, second!.id)).map(({ place }) => place)).toEqual([2])
   })
 
   it('is gone altogether when it finds the eel', () => {
     const battle = under([2, 3], 2)
-    expect(boltsOf(battle, spentAfter(NONE, battle, strikes(battle, lead.id)))).toEqual([])
+    expect(boltsOf(battle, strikes(battle, lead.id))).toEqual([])
+  })
+
+  it('never comes back in a real fight once it went down', () => {
+    const { frames, events } = sceneWith(at(EEL), 'lightning')
+    const struck = events.find((event) => event.t === 'move' && event.id === 'lightning') as { target: string }
+    const from = frames.findIndex(({ action }) => action?.skillId === 'lightning' && action.phase === 'strike')
+    const round = frames[from]!.battle.round
+    const rest = frames.slice(from).filter(({ battle }) => battle.round === round)
+    expect(rest.flatMap((frame) => boltsOf(frame.battle, frame).map(({ unit }) => unit))).not.toContain(struck.target)
   })
 
   it('shows one cloud for each bolt, and none over a fight that is over', () => {
@@ -87,8 +93,9 @@ it('lies on the ground whenever it cannot hold itself up', () => {
 })
 
 it('calls when lightning gathers, and hisses when somebody moves it on', () => {
-  expect(TEMPESTEEL.hears!(under([]), under([1]))).toBe('tempestCalls')
-  expect(TEMPESTEEL.hears!(under([1]), under([2]))).toBe('tempestMoves')
+  expect(TEMPESTEEL.hears!(under([]), under([1]))).toEqual([{ name: 'tempestCalls' }])
+  expect(TEMPESTEEL.hears!(under([1]), under([2]))).toEqual([{ name: 'tempestMoves' }])
+  expect(TEMPESTEEL.hears!(under([1, 2]), under([2]))).toEqual([])
 })
 
 describe.each([[1440, 640], [1920, 780], [768, 640], [375, 470], [812, 210]] as const)('on a stage of %i by %i', (width, height) => {

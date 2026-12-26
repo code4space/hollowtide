@@ -6,8 +6,8 @@ export interface BossCue {
   poses?: Record<string, string>
   // The raised blow comes to nothing
   answered?: boolean
-  // How far its burst has come
-  burst?: number
+  // Which step of its fall
+  step?: number
   // The lead calls out
   cry?: Call
   // It reels while its last health is gone, and sleeps only after that

@@ -110,7 +110,7 @@ describe('a stopped clock', () => {
 })
 
 describe('the last phase', () => {
-  it('counts each move of the team at the moment it lands', () => {
+  it('counts each move of the team as soon as it is over', () => {
     const state = at(HORO, 3)
     const from = viewOf(state)
     const { state: next, events } = applyAction(state, 0, { type: 'attack', target: foesOf(from)[0]!.id })
@@ -118,8 +118,10 @@ describe('the last phase', () => {
     const values = frames.map(({ battle }) => battle.boss!.gauge!.value)
     const lands = frames.findIndex(({ action }) => action?.phase === 'impact')
     expect(values[lands - 1]).toBe(from.boss!.gauge!.value)
-    expect(values[lands]).toBe(from.boss!.gauge!.value + 1)
-    expect(frames[lands]!.sounds?.map(({ name }) => name)).toContain('horoStroke')
+    const counts = values.findIndex((value) => value === from.boss!.gauge!.value + 1)
+    expect(counts).toBeGreaterThanOrEqual(lands)
+    expect(frames.findIndex(({ battle }) => battle.activeUnit !== from.activeUnit)).toBeGreaterThan(counts)
+    expect(frames[counts]!.sounds?.map(({ name }) => name)).toContain('horoStroke')
   })
 })
 

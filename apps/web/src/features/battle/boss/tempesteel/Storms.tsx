@@ -1,8 +1,8 @@
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
 import type { Places } from '../../stage/layout'
 import { foesOf, isRaised } from '../figure'
 import type { Point, PropsOnStage } from '../types'
-import { boltsOf, LIGHTNING, NONE, spentAfter, type Bolt } from './bolts'
+import { boltsOf, LIGHTNING, type Bolt } from './bolts'
 import { browOf } from './scene'
 
 const CLOUD = { w: 64, h: 36, over: 4 }
@@ -39,13 +39,10 @@ function Way({ sight, bolt: { unit, way } }: { sight: Sight; bolt: Bolt }) {
 
 // Lightning strikes a turn, so its cloud hangs over whoever has it, and wanders when somebody guards
 export function Storms({ battle, frame, places, scale }: PropsOnStage) {
-  const [spent, setSpent] = useState(NONE)
-  const now = spentAfter(spent, battle, frame)
-  if (now !== spent) setSpent(now)
   const lead = foesOf(battle)[0]!
   if (battle.winner !== null || frame?.entrance) return null
   const sight = { places, lead: lead.id, brow: browOf(battle.boss?.phase ?? 1, isRaised(lead)), scale }
-  const bolts = boltsOf(battle, now)
+  const bolts = boltsOf(battle, frame)
   const { action, boss } = frame ?? {}
   const charges = action?.skillId === LIGHTNING && action.phase === 'ready'
   return (

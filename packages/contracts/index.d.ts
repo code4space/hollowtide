@@ -451,6 +451,8 @@ export type BattleEvent =
   | { t: 'momentum'; side: 0 | 1; value: number }
   | { t: 'faint'; unit: string; by?: string }
   | { t: 'boss'; text: string; boss: BossView }
+  // How a Sleeper stands after whatever came right before it, without a word
+  | { t: 'stage'; boss: BossView }
   | { t: 'end'; winner: 0 | 1 };
 
 // Portrait is the id of a person

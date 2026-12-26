@@ -1,7 +1,7 @@
 import type { BattleView, BossPhase } from '@hollowtide/contracts'
 import { foesOf } from '../figure'
 import type { Giant, Look, Pose, SheetBook, SleeperShow } from '../types'
-import { clockBeats, countAlong } from './clock'
+import { clockBeats, hears } from './clock'
 import { DIAL } from './dial'
 import { HoroProps } from './HoroProps'
 import { SCENE } from './scene'
@@ -76,6 +76,6 @@ export const HOROLOGGERHEAD: SleeperShow = {
   },
   Props: HoroProps,
   beats: clockBeats,
-  retell: countAlong,
+  hears,
   hushed: (battle) => { const lead = foesOf(battle)[0]; return Boolean(lead && lead.hp > 0 && hasStopped(battle, lead.broken)) },
 }

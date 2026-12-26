@@ -114,5 +114,9 @@ export interface BattleState {
   tiesFrom?: Side;
   drill?: DrillState; luck?: number;
 }
-export interface Scene { state: BattleState; events: BattleEvent[] }
+export interface Scene {
+  state: BattleState; events: BattleEvent[];
+  // What everybody was last told about a Sleeper
+  shown?: string;
+}
 export class IllegalAction extends Error {}

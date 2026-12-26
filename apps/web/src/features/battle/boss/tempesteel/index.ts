@@ -1,5 +1,6 @@
 import { isRaised } from '../figure'
 import type { Giant, Pose, SheetBook, SleeperShow } from '../types'
+import { hears } from './bolts'
 import { isDown, SCENE, UP } from './scene'
 import SHEETS from './sheets.json'
 import { TempestProps } from './TempestProps'
@@ -69,10 +70,7 @@ export const TEMPESTEEL: SleeperShow = {
     end: [{ poses: ['settle'], ms: 2300, sound: 'tempestSleeps', shake: 'small' }, { poses: ['sleep'], ms: 2300, cry: 'sleepy', zoom: 1.1 }],
     gloats: { poses: ['roar'], ms: 900, sound: 'tempestRoar' },
   },
-  hears: ({ boss: before }, { boss: after }) => {
-    const [had, has] = [before, after].map((boss) => boss?.sleeper?.marks.length ?? 0) as [number, number]
-    return has && !had ? 'tempestCalls' : 'tempestMoves'
-  },
+  hears,
   draws: ['bolt'],
   Props: TempestProps,
 }

@@ -142,6 +142,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'quirk':
       return patchUnit(battle, event.unit, () => ({ quirk: event.quirk }))
     case 'boss':
+    case 'stage':
       return { ...battle, boss: event.boss }
     // Whatever it had raised is forgotten
     case 'phase':
@@ -163,8 +164,10 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'caught':
     case 'skip':
     case 'reaction':
-    case 'answered':
     case 'trait':
       return battle
+    // Nobody waits for it any more
+    case 'answered':
+      return patchUnit(battle, event.unit, () => ({ intent: null }))
   }
 }

@@ -10,7 +10,7 @@ const hasStopped = ({ sleeper: { memo } }: Stage) => Boolean(memo.stopped);
 const counts = ({ sleeper: { phase } }: Stage) => phase === 3;
 const roundsOf = ({ sleeper: { phase } }: Stage) => CLOCK.rounds[phase === 1 ? 1 : 2];
 // Rounds left, this one included
-const leftOf = ({ sleeper: { memo } }: Stage) => memo.left ?? 0;
+const leftOf = (stage: Stage) => stage.sleeper.memo.left ?? roundsOf(stage);
 // Its hand is up, and it holds nothing in front of itself
 const isStriking = (stage: Stage) => (counts(stage) ? stage.lead.tell?.move === 'twelfthStroke' : !hasStopped(stage) && leftOf(stage) === 1);
 const strokesOf = ({ sleeper: { memo } }: Stage) => memo.strokes ?? 0;
@@ -47,7 +47,7 @@ export const horologgerhead: SleeperRule = {
       setClock(stage);
       return 'It winds itself up again. The clock is set.';
     }
-    memo.left -= 1;
+    memo.left = leftOf(stage) - 1;
     if (memo.left > 0) return null;
     turnBack(stage);
     memo.left = roundsOf(stage);
@@ -55,12 +55,10 @@ export const horologgerhead: SleeperRule = {
   },
   phase: (stage) => { stage.sleeper.memo.strokes = 0; setClock(stage); },
   plan: (stage, unit) => (counts(stage) && !unit.tell && strokesOf(stage) >= CLOCK.warns ? { type: 'script', move: 'twelfthStroke', target: null, winds: true } : null),
-  lands: (stage, _unit, move) => {
-    if (move === 'twelfthStroke') stage.sleeper.memo.strokes = 0;
-    return 'lands';
-  },
-  acted: (stage, unit) => {
-    if (unit.side === 0 && counts(stage)) stage.sleeper.memo.strokes = Math.min(CLOCK.strokes, strokesOf(stage) + 1);
+  acted: (stage, unit, action) => {
+    if (!counts(stage)) return;
+    if (unit.side === 0) stage.sleeper.memo.strokes = Math.min(CLOCK.strokes, strokesOf(stage) + 1);
+    else if (action.type === 'script' && action.move === 'twelfthStroke' && !action.winds) stage.sleeper.memo.strokes = 0;
   },
   broken: (stage, unit) => {
     if (unit !== stage.lead) return;
@@ -69,7 +67,7 @@ export const horologgerhead: SleeperRule = {
   },
   chips: (stage) => (isStriking(stage) ? CLOCK.opens : 0),
   omen: (stage) => {
-    if (counts(stage) || !isStriking(stage)) return null;
+    if (counts(stage) || stage.lead.broken || !isStriking(stage)) return null;
     const { lead } = stage;
     const { answer, skill: { name, description } } = moveOf(stage, 'turnBack');
     return {

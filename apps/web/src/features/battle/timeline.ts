@@ -1,7 +1,7 @@
-import type { BattleEvent, BattleView, SummonView, UnitView } from '@hollowtide/contracts'
+import type { BattleEvent, BattleView, BossView, SummonView, UnitView } from '@hollowtide/contracts'
 import { aroundBlow } from './around'
 import { describe, FELLED } from './beats'
-import { bossBeats, fallsAsleep, followed, reeling, retold, weighty } from './boss/beats'
+import { bossBeats, fallsAsleep, followed, heard, reeling, weighty } from './boss/beats'
 import { sleeperOpening } from './boss/moments'
 import type { Action, Beat, Frame } from './frame'
 import { actionOf, moveBeats } from './move'
@@ -64,7 +64,25 @@ function orderOf(later: BattleEvent[], shown: BattleView, final: BattleView | un
   return [...new Set([...known, ...rest])]
 }
 
-export function buildFrames(start: BattleView, events: BattleEvent[], final?: BattleView): Frame[] {
+// What the server says without a word belongs to the event right before it
+function quietly(all: BattleEvent[]) {
+  const stages = new Map<BattleEvent, BossView>()
+  const events: BattleEvent[] = []
+  for (const event of all) {
+    const last = events.at(-1)
+    if (event.t === 'stage' && last) stages.set(last, event.boss)
+    else events.push(event)
+  }
+  return { events, stages }
+}
+
+export function buildFrames(start: BattleView, all: BattleEvent[], final?: BattleView): Frame[] {
+  const { events, stages } = quietly(all)
+  const apply = (before: BattleView, event: BattleEvent, by?: string | null): BattleView => {
+    const next = applyEvent(before, event, by)
+    const boss = stages.get(event)
+    return followed(before, event, boss ? { ...next, boss } : next)
+  }
   let battle = start
   let action: Action | undefined
   let blows = 0
@@ -72,7 +90,7 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
   let helping: SummonView | undefined
   let guards: Frame['guards']
   const told = new Set<BattleEvent>()
-  const frames = events.flatMap((event, index): Frame[] => {
+  const framesOf = (event: BattleEvent, index: number): Frame[] => {
     const later = events.slice(index + 1)
     if (event.t === 'move') {
       const started = actionOf(battle, event, later)
@@ -81,14 +99,14 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
       blows = 0
       tallies = new Map()
       const beats = weighty(battle, event, later, moveBeats(battle, event, started))
-      battle = followed(applyEvent(battle, event), event)
+      battle = apply(battle, event)
       return beats.map((beat) => ({ ...beat, battle }))
     }
     if (['turn', 'round', 'end', 'boss'].includes(event.t)) action = guards = undefined
     // Already part of the number
     if (told.has(event)) {
       const { message } = describe(event, battle, action)
-      battle = applyEvent(battle, event)
+      battle = apply(battle, event)
       return [{ message, action, guards, duration: 0, battle }]
     }
     if (['turn', 'round', 'end', 'boss', 'summon'].includes(event.t)) helping = event.t === 'summon' && event.how === 'acts' ? event.summon : undefined
@@ -99,8 +117,8 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
     if (helping && HELPED.includes(event.t) && 'unit' in event) beat.helper = { summon: helping, how: 'acts', to: event.unit }
     if (event.t === 'end' && events.length === 1) beat.duration = RETREAT
     const before = battle
-    battle = followed(applyEvent(battle, event, action?.unit ?? null), event)
-    const own = bossBeats({ beat, event, later, before, after: battle })
+    battle = apply(battle, event, action?.unit ?? null)
+    const own = bossBeats({ beat, action, event, later, before, after: battle })
     if (own) return own
     if (event.t === 'round') battle = { ...battle, order: orderOf(later, battle, final) }
     if (isBlow(event) && event.t === 'damage') {
@@ -114,11 +132,16 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
     }
     const paced = cascades(event, later) ? { ...beat, duration: Math.min(CASCADE, beat.duration) } : fells(event, later) && 'unit' in event ? asLast(beat, event.unit) : beat
     return [{ ...(action?.style === 'ultimate' ? underLights(paced, action) : paced), action, guards, battle }]
+  }
+  const frames = events.flatMap((event, index) => {
+    const before = battle
+    const own = framesOf(event, index)
+    return heard(own, event, before, battle)
   })
   // hand control back at once
   const last = frames.at(-1)
   if (last && events.at(-1)?.t === 'turn') last.duration = 0
-  return reeling(retold(frames, final))
+  return reeling(frames)
 }
 
 const ENTRANCE = { teams: 760, boss: 1250, habit: 1500 }

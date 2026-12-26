@@ -44,9 +44,11 @@ export function phaseFrames(show: SleeperShow, { phase, name, text }: Extract<Ba
   ]
 }
 
-// It is worth more than a word
-export const answeredFrames = (battle: BattleView, steps: readonly Step[], { callout, message }: Beat): Frame[] =>
-  steps.map((step, i) => (i < steps.length - 1 ? { ...stepFrame(battle, step, { moment: 'falls' }), cinema: 0.45 } : { ...stepFrame(battle, step, { moment: 'falls' }, message), callout }))
+// What it raised comes to nothing, step by step. The words come with the last one
+export const fallFrames = (battle: BattleView, steps: readonly Step[], { callout, message }: Beat): Frame[] => steps.map((step, i) => {
+  const cue = { moment: 'falls', answered: true, step: i } as const
+  return i < steps.length - 1 ? { ...stepFrame(battle, step, cue), cinema: 0.45 } : { ...stepFrame(battle, step, cue, message), callout }
+})
 
 // Down it goes, arms and all
 export const sinkFrame = (show: SleeperShow, battle: BattleView, lead: UnitView): Frame =>

@@ -57,13 +57,13 @@ describe('its lamps', () => {
 
   it('sound different when one goes on and when one goes out', () => {
     const [two, three] = [2, 3].map((value) => withLamps(battles[1], value)) as [BattleView, BattleView]
-    expect(show.hears!(two, three)).toBe('lullLampOn')
-    expect(show.hears!(three, two)).toBe('lullLampOut')
+    expect(show.hears!(two, three)).toEqual([{ name: 'lullLampOn' }])
+    expect(show.hears!(three, two)).toEqual([{ name: 'lullLampOut' }])
   })
 
   it('are heard in a real fight', () => {
     const { frames } = sceneWith(at(LULLABY), 'boss')
-    const moves = frames.filter(({ sound }) => sound === 'lullLampOn' || sound === 'lullLampOut')
+    const moves = frames.filter(({ sounds }) => sounds?.some(({ name }) => name === 'lullLampOn' || name === 'lullLampOut'))
     expect(moves.length).toBeGreaterThan(0)
     for (const { battle } of moves) expect(pairsLit(battle)).toBeLessThanOrEqual(battle.boss!.gauge!.max)
   })

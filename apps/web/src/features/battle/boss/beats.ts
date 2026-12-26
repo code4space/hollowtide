@@ -2,10 +2,10 @@ import type { BattleEvent, BattleView } from '@hollowtide/contracts'
 import type { Beat, Frame } from '../frame'
 import { unitName } from '../state'
 import { figureOf, foesOf } from './figure'
-import { answeredFrames, phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
+import { fallFrames, phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
 import { showOf } from './registry'
 import { raisedBy } from './tell'
-import type { Moment, SleeperShow, Step } from './types'
+import type { Moment, SleeperShow } from './types'
 
 const ENDS_MOVE = ['move', 'turn', 'round', 'phase', 'end']
 const untilNext = (later: BattleEvent[]) => {
@@ -26,17 +26,20 @@ export function weighty(battle: BattleView, move: Extract<BattleEvent, { t: 'mov
   })
 }
 
-export const followed = (battle: BattleView, event: BattleEvent): BattleView => showOf(battle)?.follows?.(battle, event) ?? battle
+export const followed = (before: BattleView, event: BattleEvent, after: BattleView): BattleView => showOf(after)?.follows?.(before, event, after) ?? after
+
+// Its own sounds for what changed, in place of the usual one for its words
+export function heard(frames: Frame[], event: BattleEvent, before: BattleView, after: BattleView): Frame[] {
+  const [first, ...rest] = frames
+  if (!first || before.boss === after.boss || foesOf(after)[0]!.hp <= 0) return frames
+  const sounds = showOf(after)?.hears?.(before, after) ?? []
+  if (!sounds.length) return frames
+  return [{ ...first, sound: event.t === 'boss' ? undefined : first.sound, sounds: [...(first.sounds ?? []), ...sounds] }, ...rest]
+}
 
 const TELL = 1050
 const RISES = 240
 const NOTHING = ['momentum', 'resolve', 'guard', 'recover']
-
-// A blow that comes to nothing in more than one step
-const burstFrames = (battle: BattleView, beat: Beat, steps: readonly Step[]): Frame[] => steps.map((step, i) => {
-  const isLast = i === steps.length - 1
-  return { ...stepFrame(battle, step, { answered: true, burst: i }, isLast ? beat.message : ''), callout: isLast ? beat.callout : undefined }
-})
 
 function visitFrame(show: SleeperShow, battle: BattleView, id: string, way: 'comes' | 'falls', message: string): Frame | null {
   const unit = battle.units.find((one) => one.id === id)
@@ -56,15 +59,12 @@ export function bossBeats(moment: Moment): Frame[] | null {
   const isOver = lead.hp <= 0
   const own = isOver ? null : show.beats?.(moment)
   if (own) return own
-  const heard = event.t === 'boss' ? show.hears?.(before, after) : undefined
   switch (event.t) {
     case 'tell':
       return [{ ...beat, battle: after, callout: undefined, duration: TELL, sound: show.tells[event.id]?.sound ?? beat.sound }]
     case 'answered': {
-      const { bursts, answered } = show.tells[event.id] ?? {}
-      if (bursts) return burstFrames(after, beat, bursts)
-      const scene = show.moments.answered?.[event.id]
-      return scene ? answeredFrames(after, scene, beat) : [{ ...beat, battle: after, shake: 'small', sound: answered ?? beat.sound }]
+      const falls = show.moments.answered?.[event.id]
+      return falls ? fallFrames(after, falls, beat) : [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
     }
     // It stays down until the shell cracks
     case 'guard':
@@ -72,8 +72,8 @@ export function bossBeats(moment: Moment): Frame[] | null {
     // Without its Guard it cannot hold it either
     case 'break': {
       const held = before.units.filter(({ id }) => id === event.unit).map(raisedBy)[0]
-      const bursts = held && !isOver && show.tells[held]?.bursts
-      return bursts ? burstFrames(after, beat, bursts) : null
+      const falls = held && !isOver && show.moments.answered?.[held]
+      return falls ? fallFrames(after, falls, beat) : null
     }
     case 'arrive': {
       const comes = visitFrame(show, after, event.unit, 'comes', beat.message)
@@ -97,8 +97,7 @@ export function bossBeats(moment: Moment): Frame[] | null {
       return falls && (event.by ? [falls] : [])
     }
     case 'boss':
-      if (isOver) return [sleepFrame(show, after, lead, event.text)]
-      return heard ? [{ ...beat, battle: after, sound: heard }] : null
+      return isOver ? [sleepFrame(show, after, lead, event.text)] : null
     case 'end':
       return event.winner === 1 ? [stepFrame(after, show.moments.gloats, { moment: 'gloats' }), { ...beat, battle: after }] : null
     default:
@@ -112,8 +111,6 @@ export const fallsAsleep = (event: BattleEvent, later: BattleEvent[], { boss, un
   if (!boss?.sleeper || (event.t !== 'damage' && event.t !== 'tick') || event.hp > 0) return false
   return Boolean(units.find(({ id }) => id === event.unit)?.boss) && !later.some((next) => next.t === 'damage' && next.unit === event.unit)
 }
-
-export const retold = (frames: Frame[], final?: BattleView): Frame[] => (final && showOf(final)?.retell?.(frames, final)) || frames
 
 // Its last health is gone, but it stands until it sinks
 export function reeling(frames: Frame[]): Frame[] {
