@@ -19,6 +19,10 @@
 .move-card:focus-visible { outline: none; }
 .move-card[data-on='true'], .move-card:focus-visible { border-image-source: url('/battle/card-on.png'); background: #3d3670; }
 .deck[data-step='cards'] .move-card[data-on='true'] { transform: translateY(calc(-2 * var(--u))); }
+/* Its element covers the lit frame on small cards */
+@media (max-width: 999px) {
+  .move-card[data-kind='ability']:is([data-on='true'], :focus-visible)::after { content: ''; position: absolute; inset: calc(-1 * var(--u)); border: var(--u) solid #fff0b8; box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 0 0 var(--u) #0f0c22; pointer-events: none; }
+}
 .move-card:active { transform: translateY(var(--u)) !important; }
 .move-card[data-armed='true'] { animation: card-armed 600ms steps(2) infinite; }
 @keyframes card-armed { 50% { background: #5b4f9c; } }

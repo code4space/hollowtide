@@ -1,6 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { enroll } from './accounts'
-import { hearOut, lessonEnd as end, playDrill } from './drill'
+import { expectOpen, hearOut, lessonEnd as end, playDrill } from './drill'
 import { hammerSpace, joinWithStarter } from './game'
 
 let problems: string[]
@@ -45,23 +45,23 @@ test('a first drill, played to the end and paid once', async ({ page }) => {
   await expect(page.getByTestId('practice-turns')).toHaveAttribute('data-state', 'done')
 })
 
-test('a wrong move is explained where it was made, the right one is praised', async ({ page }) => {
+test('a wrong move is explained beside everything it names, the right one is praised', async ({ page }) => {
   await joinWithStarter(page)
   await page.goto('/practice/turns')
   await hearOut(page)
   const [step, task, refusal] = ['drill-step', 'drill-task', 'drill-refusal'].map((id) => page.getByTestId(id))
   await expect(task!).toContainText('Attack')
 
-  const [attack, guard] = ['command-attack', 'command-defend'].map((id) => page.getByTestId(id)) as [Locator, Locator]
+  const [attack, guard] = [page.getByTestId('command-attack'), page.getByTestId('command-defend')]
   await expect(guard).toHaveAttribute('aria-disabled', 'true')
   await guard.click({ force: true })
   await expect(refusal!).toBeVisible()
-  // Near what was pressed, and never over what should be
+  await expectOpen(page)
+  // The frame is round what was pressed
   await expect.poll(async () => {
-    const [said, pressed, lit] = await Promise.all([refusal!, guard, attack].map((one) => one.boundingBox()))
-    const isOver = said!.x < lit!.x + lit!.width && lit!.x < said!.x + said!.width && said!.y < lit!.y + lit!.height && lit!.y < said!.y + said!.height
-    return !isOver && Math.abs(pressed!.y - (said!.y + said!.height)) < pressed!.height * 1.5
-  }).toBe(true)
+    const [mark, pressed] = await Promise.all([page.locator('.drill-no'), guard].map((one) => one.boundingBox()))
+    return Math.max(Math.abs(mark!.x - pressed!.x), Math.abs(mark!.y - pressed!.y))
+  }).toBeLessThan(12)
   await expect(step!).toContainText('Step 1 of')
 
   await attack.click()
@@ -74,8 +74,40 @@ test('a wrong move is explained where it was made, the right one is praised', as
   await expect(task!).toHaveText('Right. Watch what it does.')
   await expect(page.getByTestId('drill-text')).toContainText('damage', { timeout: 20_000 })
   await expect(step!).toContainText('Step 2 of')
-  // The next page talks about these marks, on every screen
-  await expect(page.locator('[data-testid="unit-b0"] .plate-weak')).toBeVisible()
+  // The next step is about these marks, so no tag tells the answer
+  await hearOut(page)
+  await attack.click()
+  await page.locator('[data-unit-button="b1"]').click()
+  await expect(refusal!).toContainText('Look for Tide')
+  await expectOpen(page)
+  for (const foe of ['b0', 'b1']) await expect(page.locator(`[data-testid="unit-${foe}"] .plate-weak`)).toBeVisible()
+  await expect(page.locator('.outlook')).toHaveCount(0)
+})
+
+test('aiming says what the hit does and what else comes with it, and Guard what it leaves', async ({ page }) => {
+  await joinWithStarter(page)
+  await page.goto('/practice/turns')
+  await hearOut(page)
+  await page.getByTestId('speed-skip').click()
+  const line = page.locator('.deck-detail')
+  const strike = async () => {
+    await page.getByTestId('command-attack').click()
+    await page.locator('[data-unit-button="b0"]').hover()
+    await expect(line).toContainText('Cinderkid')
+    await page.locator('[data-unit-button="b0"]').click()
+    await hearOut(page)
+  }
+  await strike()
+  await strike()
+
+  const tag = page.locator('[data-testid="unit-a0"] .aimed-by')
+  const before = Number((await tag.innerText()).replace(/\D/g, ''))
+  await page.getByTestId('command-defend').focus()
+  await expect(tag).toHaveAttribute('data-sheltered', 'true')
+  expect(Number((await tag.innerText()).replace(/\D/g, ''))).toBeLessThan(before)
+  await expect(line).toContainText(`instead of ${before}`)
+  // All of it is on the screen
+  expect(await line.evaluate((box) => box.scrollHeight - box.clientHeight)).toBeLessThanOrEqual(1)
 })
 
 test('a drill needs no mouse', async ({ page, isMobile }) => {

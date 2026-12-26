@@ -51,7 +51,7 @@ export const ultimates: Drill = {
     pages: [page('juno', 'Quarrat will try it again. I filled your bar, once. Stop it, floor it, or stand behind a Guard. Three turns.', ['sign', QUARRAT])],
     goal: readyForSign({
       foe: QUARRAT, task: 'Get ready once before Quarrat brings the roof down',
-      hint: page('juno', 'It goes for both of you, every round, until somebody is ready for it. Guard costs nothing.', ['sign', QUARRAT]),
+      hint: page('juno', 'It goes for both of you, every round, until somebody is ready for it. Guard needs no full bar.', ['sign', QUARRAT]),
       then: { [QUARRAT]: { does: 'ultimate', danger: 'high' }, [SPORROW]: { does: 'attack', at: KITELET } },
       upkeep: (stage) => stage.theirMomentum(FULL),
     }),

@@ -35,7 +35,7 @@ export function slipFor(slip: Size, line: Box, strip: Box | null, view: Size): {
   const left = Math.max(0, Math.min(view.width - slip.width, middle - slip.width / 2))
   // On a small phone on its side the task lies below, in front of the page
   const floor = strip && strip.top >= line.top ? strip.bottom : line.bottom
-  return { left: Math.round(left), top: Math.round(Math.max(0, floor - slip.height)) }
+  return { left: Math.round(left), top: Math.floor(Math.max(0, floor - slip.height)) }
 }
 
 // The frame of the card reaches past its box

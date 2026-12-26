@@ -46,6 +46,8 @@ describe('what the other side has in store', () => {
     expect(container.querySelector('[data-sheltered]')).not.toBeNull()
     rerender(<AimedBy unit={hero} threat={threatTo(battle, hero)!} shelter={{ id: 'hero', damage: 60, falls: true }} />)
     expect(screen.getByRole('img').textContent).toBe('Falls')
+    rerender(<AimedBy unit={hero} threat={threatTo(battle, hero)!} shelter={{ id: 'hero', damage: 0, falls: false }} />)
+    expect(screen.getByRole('img').textContent).toBe('0')
     rerender(<HpBar unit={friend} threat={20} sheltered={5} />)
     expect(container.querySelector('.hp-kept')).not.toBeNull()
     rerender(<HpBar unit={friend} threat={20} />)

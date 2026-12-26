@@ -5,6 +5,8 @@ import { slipFor } from './boxes'
 import { layOver } from './layOver'
 import { linePlace, placeOf, stripPlace } from './places'
 
+const FRAME = 4
+
 function lay(slip: HTMLElement | null) {
   const line = linePlace()
   if (!slip || !line) return
@@ -12,7 +14,7 @@ function lay(slip: HTMLElement | null) {
   const strip = stripPlace()[0]?.getBoundingClientRect() ?? null
   const below = line.getBoundingClientRect()
   // Nothing half read looks out behind it
-  slip.style.minHeight = `${below.height}px`
+  Object.assign(slip.style, { width: `${below.width + 2 * FRAME}px`, minHeight: `${below.height}px` })
   const { left, top } = slipFor({ width: slip.offsetWidth, height: slip.offsetHeight }, below, strip, view)
   Object.assign(slip.style, { left: `${left}px`, top: `${top}px` })
 }

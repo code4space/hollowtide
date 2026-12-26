@@ -68,12 +68,13 @@ async function pressLit(page: Page, attempt: number) {
   return (await answered).ok()
 }
 
-// Why it was wrong never hides what may be right
-const expectOpen = (page: Page) => expect.poll(() => page.evaluate(() => {
+// Why it was wrong never hides what may be right, nor what it speaks of
+export const expectOpen = (page: Page) => expect.poll(() => page.evaluate(() => {
   const said = document.querySelector('[data-testid="drill-refusal"]')?.getBoundingClientRect()
   if (!said) return []
   const isUnder = ({ left, right, top, bottom }: DOMRect) => said.left < right && left < said.right && said.top < bottom && top < said.bottom
-  return [...document.querySelectorAll<HTMLElement>('.deck [data-card]:not([aria-disabled="true"])')].filter((card) => isUnder(card.getBoundingClientRect())).map(({ dataset }) => dataset.card)
+  const shown = document.querySelectorAll('.deck [data-card]:not([aria-disabled="true"]), [data-unit-button], .plate, .drill-ask')
+  return [...shown].filter((one) => isUnder(one.getBoundingClientRect())).map((one) => one.outerHTML.slice(0, 80))
 })).toEqual([])
 
 async function answer(page: Page) {
