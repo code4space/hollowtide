@@ -65,36 +65,36 @@ describe('coach marks', () => {
   })
 
   it('stay with one control while another appears', () => {
-    const { rerender } = render(<Lesson at={4} keys={['guard']} />)
+    const { rerender } = render(<Lesson at={6} keys={['draw']} />)
     pass(LOOK)
-    rerender(<Lesson at={4} keys={['guard', 'momentum']} />)
+    rerender(<Lesson at={6} keys={['draw', 'momentum']} />)
     pass(LOOK)
-    expect(pointsAt()).toBe('guard')
+    expect(pointsAt()).toBe('draw')
   })
 
   it('leave room between two hints in a fight', () => {
-    render(<Lesson at={4} keys={['turn-order', 'guard']} />)
+    render(<Lesson at={6} keys={['momentum', 'draw']} />)
     pass(LOOK)
     fireEvent.click(screen.getByTestId('coach-done'))
     pass(BETWEEN)
     expect(pointsAt()).toBeNull()
     pass(BETWEEN_FIGHT_HINTS)
-    expect(pointsAt()).toBe('guard')
+    expect(pointsAt()).toBe('draw')
   })
 
   it('come back if they were gone before anybody could read them', () => {
-    const { rerender } = render(<Lesson at={4} keys={['weak']} />)
+    const { rerender } = render(<Lesson at={5} keys={['momentum']} />)
     pass(LOOK)
-    rerender(<Lesson at={4} keys={['weak']} busy />)
+    rerender(<Lesson at={5} keys={['momentum']} busy />)
     pass(LOOK)
     expect(pointsAt()).toBeNull()
     expect(told()).toBe('')
-    rerender(<Lesson at={4} keys={['weak']} />)
+    rerender(<Lesson at={5} keys={['momentum']} />)
     pass(3000)
-    expect(pointsAt()).toBe('weak')
-    rerender(<Lesson at={4} keys={['weak']} busy />)
+    expect(pointsAt()).toBe('momentum')
+    rerender(<Lesson at={5} keys={['momentum']} busy />)
     pass(LOOK)
-    expect(told()).toBe('weak')
+    expect(told()).toBe('momentum')
   })
 
   it('keep quiet during a scene', () => {
