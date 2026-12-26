@@ -3,7 +3,6 @@ import { noise, random } from '../../scenes/kit/chance.ts'
 import { bayer, pick, spread, tones } from '../../scenes/kit/color.ts'
 import { curve, Layer, type Point } from '../../scenes/kit/layer.ts'
 import { count } from '../kit.ts'
-import { moon } from './arena.ts'
 
 const EDGE = hex('#0f0c22')
 const TURN = Math.PI * 2
@@ -47,7 +46,7 @@ const AMBER = hex('#ffb648')
 // Light of one lamp in the air around it
 function halo() {
   const layer = new Layer(96, 96)
-  for (const [reach, alpha] of [[47, 16], [38, 22], [29, 32], [21, 46]] as const) layer.ellipse(47.5, 47.5, reach, reach, (x, y) => {
+  for (const [reach, alpha] of [[47, 26], [38, 46], [29, 72], [21, 104]] as const) layer.ellipse(47.5, 47.5, reach, reach, (x, y) => {
     layer.set(x, y, AMBER, alpha)
     return undefined
   })
@@ -109,10 +108,18 @@ function bubble() {
   const balls: [number, number, number][] = [[14, 20, 11], [25, 15, 13], [35, 21, 11], [24, 27, 13], [13, 27, 9], [36, 28, 9]]
   for (const [ink, more] of [[line!, 2], [fill!, 0]] as const) for (const [x, y, r] of balls) layer.ellipse(x, y, r + more, r + more, ink)
   layer.line(curve([[7, 17], [13, 9], [22, 5]], 6), light!, 2)
-  for (const [x, y, r] of [[22, 46, 3.6], [18, 54, 2.2]] as const) {
+  for (const [x, y, r] of [[33, 45, 3.6], [40, 52, 2.4]] as const) {
     layer.ellipse(x, y, r + 1.4, r + 1.4, line!)
     layer.ellipse(x, y, r, r, fill!)
   }
+  return layer
+}
+
+const BEAD = ['..kkkkk..', '.klllaak.', 'kllwwaaak', 'klwwwaaak', 'klwwaaaak', 'kaaaaaabk', 'kaaaaabbk', '.kaabbbk.', '..kkkkk..']
+function bead() {
+  const layer = new Layer(9, 9)
+  const inks: Record<string, ReturnType<typeof hex>> = { k: hex('#5a3488'), l: hex('#fbf2ff'), w: hex('#ffffff'), a: hex('#f0dcfc'), b: hex('#cbaae6') }
+  BEAD.forEach((row, y) => [...row].forEach((c, x) => { if (inks[c]) layer.set(x, y, inks[c]) }))
   return layer
 }
 
@@ -198,6 +205,5 @@ const mobile = () => film(MOBILE.w, MOBILE.h, MOBILE.frames, (cell, t) => {
 })
 
 export const PROP_PICTURES: Record<string, () => Layer> = {
-  pad1: () => pad(1), pad2: () => pad(2), pad3: () => pad(3), halo, gleam, flare, puff, lid, bubble, notes, petals, fallen, mist, sheep, mobile,
-  moon1: () => moon(['#5c7f92', '#a9cdc4', '#f4f2da']), moon3: () => moon(['#5c3a44', '#c07a58', '#ffd49a']),
+  pad1: () => pad(1), pad2: () => pad(2), pad3: () => pad(3), halo, gleam, flare, puff, lid, bubble, bead, notes, petals, fallen, mist, sheep, mobile,
 }

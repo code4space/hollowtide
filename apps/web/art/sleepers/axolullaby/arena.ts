@@ -38,7 +38,7 @@ const once = <T>(make: () => T) => {
 const forPhases = (draw: (phase: Phase) => Layer) => ({ 1: once(() => draw(1)), 2: once(() => draw(2)), 3: once(() => draw(3)) })
 
 // Thin and on its back, like the smile of somebody
-export function moon(face: string[]) {
+function moon(face: string[]) {
   const layer = new Layer(76, 60)
   const inks = tones(...face)
   layer.fill(0, 0, 75, 59, (x, y) => {
@@ -80,6 +80,8 @@ const heavens = forPhases((phase) => {
     sleepingFace(layer, 132, 80, hex('#ffd9ee'))
     for (const [cx, cy, wide, tall] of [[40, 152, 150, 30], [196, 153, 170, 22], [350, 152, 190, 34], [490, 153, 120, 26]] as const) cloud(layer, cx, cy, wide, tall, inks, `down ${cx}`)
   }
+  if (phase === 1) layer.stamp(moon(['#5c7f92', '#a9cdc4', '#f4f2da']), 140, 12)
+  if (phase === 3) layer.stamp(moon(['#5c3a44', '#c07a58', '#ffd49a']), 28, 96)
   const next = random(`veils ${phase}`)
   const [veils, high, low] = phase === 3 ? [16, 84, 62] : phase === 2 ? [6, 96, 40] : [9, 66, 70]
   for (let i = 0; i < veils; i++) streak(layer, next() * W, high + next() * low, 70 + next() * 150, inks, `veil ${phase} ${i}`, 2 + next() * 2.4)
@@ -137,16 +139,31 @@ const upsideDown = (source: Layer) => {
 }
 const fars = forPhases((phase) => {
   const layer = new Layer(W, H)
-  layer.stamp(phase === 2 ? upsideDown(town(2)) : town(phase), 0, phase === 2 ? -26 : 0)
+  layer.stamp(phase === 2 ? upsideDown(town(2)) : town(phase), 0, phase === 2 ? HANGS : 0)
   return layer
 })
+// Phones see where the town begins: at the lake above
+const HANGS = -8
+const CEILING = 60
+function hanging() {
+  const layer = new Layer(W, H + CEILING)
+  layer.stamp(fars[2](), 0, CEILING)
+  layer.stamp(upsideDown(town(2)), 0, CEILING + HANGS)
+  const [line, deep, shine] = [CEILING + HANGS, hex('#1c0e48'), hex('#f0a4cc')]
+  for (let y = 0; y < line; y++) for (let x = 0; x < W; x++) {
+    const up = line - y
+    const seen = Math.min(H, line + up + Math.round((noise(x / 14, y, 5) - 0.5) * 4))
+    if (layer.has(x, seen)) layer.set(x, y, mix(layer.color(x, seen), deep, 0.45 + up / 130))
+    if (up < 40 && noise(x / 22, y * 1.7, 9) > 0.7 + up / 160) layer.set(x, y, mix(deep, shine, 0.6 - up / 80))
+  }
+  return layer
+}
 
 // Still, black, and as deep as you like
 const lakes = forPhases((phase) => {
   const { deep, amount, shine, mist, lamp } = MOODS[phase]
   const layer = new Layer(W, H)
   layer.stamp(heavens[phase]())
-  if (phase !== 2) layer.stamp(moon(['#5c7f92', '#a9cdc4', '#f4f2da']), phase === 3 ? 28 : 92, phase === 3 ? 96 : 26)
   layer.stamp(fars[phase]())
   mirror(layer, SHORE, H - 1, { deep: spread(7, ...deep), seed: 6 + phase, amount, wobble: 1.6 })
   glints(layer, SHORE + 1, H - 1, hex(shine), { seed: 21 + phase, share: 0.13, amount: phase === 3 ? 0.62 : 0.4 })
@@ -218,6 +235,6 @@ function nearSide(left: boolean, phase: Phase) {
 }
 
 export const ARENA_PICTURES: Record<string, () => Layer> = Object.fromEntries(([1, 2, 3] as const).flatMap((phase) => [
-  [`sky${phase}`, heavens[phase]], [`far${phase}`, fars[phase]], [`lake${phase}`, lakes[phase]],
+  [`sky${phase}`, heavens[phase]], [`far${phase}`, phase === 2 ? hanging : fars[phase]], [`lake${phase}`, lakes[phase]],
   [`near-left${phase}`, () => nearSide(true, phase)], [`near-right${phase}`, () => nearSide(false, phase)],
 ])) as Record<string, () => Layer>

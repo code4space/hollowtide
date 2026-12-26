@@ -54,7 +54,7 @@ export const AXOLULLABY: SleeperArt = {
   giants: [
     { name: 'awake', ...LYING, lamps: [MOON], finish: onWater(LYING), frames: moods({ open: 0.76 }) },
     { name: 'dream', ...LYING, lamps: DREAMLIGHT, finish: onWater(LYING), frames: moods({ open: 0, adrift: 0.8 }) },
-    { name: 'late', ...STANDING, lamps: DAWN, finish: onWater(STANDING), frames: moods({ open: 1.05, up: true, lost: true }) },
+    { name: 'late', ...STANDING, lamps: DAWN, finish: onWater(STANDING), frames: moods({ open: 1.05, up: true, lost: true, sunk: 0.55 }) },
     { name: 'end', ...LYING, lamps: [MOON], finish: onWater(LYING), frames: ENDING },
     { name: 'tail', ...TAIL, finish: onWater(TAIL), frames: Object.fromEntries(TAILS.map((pose) => [pose, (k: Rig) => tail(k, pose)])) },
   ],
