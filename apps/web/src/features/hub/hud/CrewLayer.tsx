@@ -16,12 +16,15 @@ import './crew.css'
 const [REACH_X, REACH_Y] = [68, 78]
 const [TAG_HALF, TAG_HIGH] = [104, 98]
 
+// Somebody stands right behind the label
+const isTaken = (stage: Stage, { x, y }: Spare) => stage.crew.kin.some((kin) => Math.abs(kin.x - x) < REACH_X / 2 && kin.y > y - REACH_Y && kin.y < y + REACH_Y)
+
 interface Props { stage: Stage | null; failed: boolean; crew: CrewPlace[]; empty: number; spareTo: string }
 
 export function CrewLayer({ stage, failed, crew, empty, spareTo }: Props) {
   const spots = useRef(new Map<string, HTMLElement>())
   const [doing, setDoing] = useState<Record<string, string>>({})
-  const [spares, setSpares] = useState<readonly Spare[]>([])
+  const [spares, setSpares] = useState<readonly (Spare & { taken: boolean })[]>([])
   const [chosen, setChosen] = useState<string | null>(null)
   const here = crew.flatMap(({ creature }) => (creature ? [creature] : []))
   useVoices(here.map(({ species, bond }) => ({ form: species.sprite, own: bond.look.voice })))
@@ -47,8 +50,8 @@ export function CrewLayer({ stage, failed, crew, empty, spareTo }: Props) {
     }
     const news = Object.fromEntries(now.news().map(({ id, doing: words }) => [id, words]))
     setDoing((old) => (Object.keys(news).length === Object.keys(old).length && Object.entries(news).every(([id, words]) => old[id] === words) ? old : news))
-    const free = now.spares()
-    setSpares((old) => (old.length === free.length && old.every(({ id, x }, i) => id === free[i]!.id && x === free[i]!.x) ? old : free))
+    const free = now.spares().map((spare) => ({ ...spare, taken: isTaken(now, spare) }))
+    setSpares((old) => (old.length === free.length && old.every(({ id, x, taken }, i) => id === free[i]!.id && x === free[i]!.x && taken === free[i]!.taken) ? old : free))
   }, [])
   useWorldTime(stage, follow)
 
@@ -89,9 +92,9 @@ export function CrewLayer({ stage, failed, crew, empty, spareTo }: Props) {
           <li key={index}><Link className="spare-spot" to={spareTo} aria-label="Empty place in your team">Free spot</Link></li>
         ))}
       </ul>
-      {spares.map(({ id, x, y }) => {
+      {spares.map(({ id, x, y, taken }) => {
         const [left, top] = stage!.toPage(x, y)
-        return <Link key={id} className="spare-spot" to={spareTo} aria-label="Empty place in your team" style={{ left, top }}>Free spot</Link>
+        return <Link key={id} className="spare-spot" data-taken={taken || undefined} to={spareTo} aria-label="Empty place in your team" style={{ left, top }}>Free spot</Link>
       })}
       {crew.some(({ lost }) => lost) && (
         <button type="button" className="btn btn-dark crew-lost" onClick={() => crew.forEach(({ lost }) => lost?.())}>Lost from sight. Look again</button>

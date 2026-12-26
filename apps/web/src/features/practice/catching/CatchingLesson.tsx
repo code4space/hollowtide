@@ -10,6 +10,7 @@ import { Screen } from '../../../ui/Screen'
 import { ErrorAlert } from '../../../ui/states'
 import { ApproachStage } from '../../gacha/approach/ApproachStage'
 import { judgeTouches } from '../../gacha/approach/judge'
+import { useHush } from '../../guide/hush'
 import { LessonEnd } from '../end/LessonEnd'
 import { BAITS, practiceRings, ROUNDS, sumUp, type Bait, type Part } from './rings'
 import './catching.css'
@@ -79,6 +80,7 @@ export function CatchingLesson() {
   const [phase, setPhase] = useState<Phase>('bait')
   const [bait, setBait] = useState<Bait>('reed')
   const [verdicts, setVerdicts] = useState<Touch[]>([])
+  useHush(true, 'aside')
   const page = useRef<HTMLDivElement>(null)
   const rings = useMemo(() => practiceRings(round, bait), [round, bait])
   const joins = round === ROUNDS.length - 1

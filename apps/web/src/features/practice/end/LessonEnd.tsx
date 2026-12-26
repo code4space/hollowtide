@@ -41,7 +41,7 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
   const next = lessons.find(({ id, open, done }) => open && !done && id !== lesson)
   // The guide goes first, as long as there is one
   const { data: player } = useGetPlayerQuery()
-  const step = won && !real && own?.guided ? player?.journey.step : null
+  const step = won && !real ? player?.journey.step : null
   const paid = Object.values(balances).some(Boolean)
   useHush(true, 'aside')
   const again = onAgain ?? (() => void begin({ id: lesson, battle: true }))

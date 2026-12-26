@@ -39,6 +39,7 @@ const SHORT_WORDS = 5200
 const WHEEL_ROOM = 172
 const PLATE_ROOM = 252
 const LOW = 460
+const PROMPT_EDGE = 8
 const between = (value: number, low: number, high: number) => Math.max(low, Math.min(Math.max(low, high), value))
 
 export function Cove({ cove, player, strangers, lost, refetch }: Props) {
@@ -93,7 +94,11 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
 
   useCoveTime(stage, (now: CoveStage) => {
     const at = target && now.screenOf(target.id)
-    if (prompt.current && at) move(prompt.current, between(at[0], 92, width - 92), between(at[1], 96, height - 40))
+    if (prompt.current && at) {
+      // The longest name stays on a narrow screen
+      const half = ((prompt.current.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) / 2 + PROMPT_EDGE
+      move(prompt.current, between(at[0], half, width - half), between(at[1], 96, height - 40))
+    }
     const cared = panel?.kind === 'care' ? now.screenOf(`familiar:${panel.id}`) : null
     if (wheel.current && cared) move(wheel.current, between(cared[0], WHEEL_ROOM, width - WHEEL_ROOM), height < LOW ? height / 2 : between(cared[1] + 44 * now.scale, WHEEL_ROOM + 30, height - PLATE_ROOM))
     const speaker = answer && now.screenOf(`familiar:${answer.id}`)
