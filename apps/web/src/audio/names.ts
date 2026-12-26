@@ -4,6 +4,7 @@ export const TRACKS = [
   'harrowhull',
   'axolullaby',
   'tempesteel',
+  'fugurnace',
 ] as const
 
 export const INTERFACE = ['hover', 'press', 'open', 'shut', 'unlock', 'teamIn', 'teamOut', 'sortTurn'] as const
@@ -41,7 +42,11 @@ export const LULL_SOUNDS = [
 export const TEMPEST_SOUNDS = [
   'tempestStirs', 'tempestRoar', 'tempestCalls', 'tempestGathers', 'tempestSkyFalls', 'tempestUp', 'tempestHush', 'tempestTail', 'tempestBreath', 'tempestBolt', 'tempestMoves', 'tempestFound', 'tempestPiano', 'tempestSleeps',
 ] as const
-export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS, ...LULL_SOUNDS, ...TEMPEST_SOUNDS] as const
+export const FURNACE_SOUNDS = [
+  'furnaceStirs', 'furnaceYawns', 'furnaceBreaks', 'furnaceRoar', 'furnaceHatOff', 'furnaceBoils', 'furnaceSpits', 'furnaceDamper', 'furnaceInhales', 'furnaceHolds', 'furnaceStorm', 'furnaceTaut', 'furnacePop', 'furnaceThump',
+  'furnaceBlows', 'furnaceCloses', 'furnaceCools', 'furnaceSnaps', 'furnaceShatters', 'furnaceBreathesOut',
+] as const
+export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS, ...LULL_SOUNDS, ...TEMPEST_SOUNDS, ...FURNACE_SOUNDS] as const
 
 /** What a blow weighs, what it is made of, and what it does to a Guard. */
 export const BLOWS = [
@@ -83,7 +88,7 @@ export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', '
 export const IDLES = 3
 
 /** Sleepers with a voice. They never fall, they only sleep. */
-export const SLEEPER_FORMS = ['harrowhull', 'axolullaby', 'tempesteel'] as const
+export const SLEEPER_FORMS = ['harrowhull', 'axolullaby', 'tempesteel', 'fugurnace'] as const
 
 /** Every creature with a voice, by its art folder. */
 export const FORMS = [

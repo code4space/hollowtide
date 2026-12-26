@@ -35,6 +35,8 @@ function omenOf(battle: BattleView): Tell | null {
   return { id: idOf(lead, name), name, text, answer, progress, target: byId(battle, target), turns: null, rounds: roundsLeft }
 }
 
+export const raisedBy = (unit: UnitView): string | null => (isRaised(unit) ? idOf(unit, unit.intent!.label) : null)
+
 // The one raised blow that matters most
 export function tellOf(battle: BattleView): Tell | null {
   const [unit] = foesOf(battle).filter(isRaised).sort((a, b) => DANGER[b.intent!.danger] - DANGER[a.intent!.danger])

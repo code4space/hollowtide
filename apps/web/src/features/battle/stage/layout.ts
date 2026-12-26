@@ -10,7 +10,8 @@ export interface Placement {
   scale: number
   // Drawn body on the stage
   body: Box
-  plate: { x: number; w: number }
+  // Above: its lower edge, for one that rests on another
+  plate: { x: number; w: number; above?: number }
 }
 
 export interface Fighter { id: string; side: 0 | 1; boss: boolean; sprite: string }

@@ -9,6 +9,8 @@ export interface Pose {
   spots?: Record<string, V3>
   // Drawn once more on a sheet of its own, to lay over whoever stands in between
   front?: (k: Rig) => void
+  // Last touch on the finished picture, such as glass one can see through
+  finish?: (picture: Canvas) => void
 }
 export interface Giant {
   name: string
@@ -76,12 +78,17 @@ export function showFrame(giant: Giant, name: string): Shown {
     around(again, () => { giant.frames[name]!(again) })
     return render(again, shot)
   }
-  return { image: giant.finish ? giant.finish(draw) : draw(), front: pose.front ? render(rig, shot, false, 'worn') : null, spots: Object.fromEntries(spots) }
+  const image = giant.finish ? giant.finish(draw) : draw()
+  pose.finish?.(image)
+  return { image, front: pose.front ? render(rig, shot, false, 'worn') : null, spots: Object.fromEntries(spots) }
 }
 
 export function showFace({ build, middle, radius, lamps = [MOON] }: Pick<Face, 'build' | 'middle' | 'radius' | 'lamps'>, size: number): Canvas {
   const view = viewFrom()
   const [x, y] = apply(view, middle)
   const zoom = size / 2 / radius
-  return render(sculpt(build).rig, { view, zoom, width: size, height: size, centerX: size / 2 - x * zoom, baseline: size / 2 + y * zoom, swift: true, lamps })
+  const { rig, pose } = sculpt(build)
+  const image = render(rig, { view, zoom, width: size, height: size, centerX: size / 2 - x * zoom, baseline: size / 2 + y * zoom, swift: true, lamps })
+  pose.finish?.(image)
+  return image
 }

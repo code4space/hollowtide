@@ -56,6 +56,7 @@ Nothing breaks while you are not there yet: without an entry in the registry the
 - **View.** Front only, slightly from above. The default `turn` is right for all of them.
 - **Light.** `MOON` from behind on the right for everybody, plus one lamp of your own that tells the phase (a lantern, the water, molten glass).
 - **Spots.** `return { spots: { eye0: [x, y, z], grip: [x, y, z] } }` in units of the sculpture. The build turns them into pixels in `sheets.json`. `eye0`, `eye1` are where pupils are drawn. A held friend hangs at whatever spot you name.
+- **`finish`.** A last hand on the picture itself, before it goes to the sheet: real see-through glass, for instance.
 - **`front`.** What is drawn here again goes to `<sheet>-front.png` and lies in front of a held friend. Only frames that need it.
 
 ### Frames of the lead
@@ -100,7 +101,7 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 | `figures` | The lead first, then its parts **in the order of the server** (`parts` in the content file) |
 | `stands.wide` | `share` of the stage width for its feet, `lift` above the lower edge |
 | `stands.narrow` | On phones and tablets: `share` of the width, `sink` below the heads of the team, `face`: how much room its face needs above its feet, `span` (optional): how much of its width must stay on the screen. The team shrinks until that fits |
-| `scene` | `feet`: the line in your pictures the lead stands on. `layers(phase)`, `floor(phase)`: a colour for whatever is below. `sky(phase)` (optional): a colour for whatever is above, the picture then stays under its feet on phones too |
+| `scene` | `feet`: the line in your pictures the lead stands on. `level: true` counts from the top of the screen, so the ground stays under those feet on tall ones too (your sky then needs to reach further up). `layers(phase)`, `floor(phase)`: a colour for whatever is below. `sky(phase)` (optional): a colour for whatever is above, the picture then stays under its feet on phones too |
 | `moves` | One entry for **every** move in the content file |
 | `tells` | One entry for every move with a `tell`, and for an `omen` if you want a picture for it |
 | `moments` | Entrance, greeting, phases, end, gloating |
@@ -108,6 +109,7 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 | `Props` | A component for everything on the stage that is no figure |
 | `draws` | Marks your `Props` show themselves, so no sign hangs there as well |
 | `hears` | A sound for when its own rule or its marks change, or none. Gets the fight before and after (optional) |
+| `follows` | `(battle, event) => battle`, called after every event. For what the server only sends with the last picture: the gauge of Fugurnace rises with each blow this way. Only to look at, never a result |
 
 ### Figures
 
@@ -119,11 +121,12 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 - `sheet(look)` picks the sheet. `look` has `battle`, `unit`, `phase`, `wide`, `asleep`. Must work for every phase with `asleep` true and false, because all sheets are loaded before the fight.
 - `poses` are named rows of frames: `{ steps: ['roar0', 'roar1'], ms: 110 }` loops, with `once: true` the last frame stays.
 - `rest(look)` is the pose between two blows. Everything that lasts belongs here: raised (`isRaised(unit)`), broken (`unit.broken`), in the clouds, swollen, asleep.
-- `at(look)` is where it stands beside the lead's usual spot. It may depend on phase, `broken` and `wide`. It moves there by itself. `{ around: unitId }` stands right around one of the team, and in front of it.
+- `at(look)` is where it stands beside the lead's usual spot. It may depend on phase, `broken` and `wide`. It moves there by itself. `{ around: unitId, by? }` stands right around one of the team, and in front of it. Its plate then rests on the plate of that friend.
 - `box` is what a finger can press, from its own feet: `[x, y, w, h]`. At least 44 pixels must stay free of the team and of other parts, the layout test checks that.
 - `root`: where it leaves the ground, for its plate. `foot`: a picture that hides that place.
 - `eyes`: size of the slit, how far it wanders, which colours count as an eye. It looks at whoever acts, or at whoever it has marked. `glint` puts a point of light in them.
 - `lights`: glass that burns or not, by the rule of the fight. Name the spots in the sculpture (`lamp0`), draw them dark, and say which burn. The frame paints the flame and the shine.
+- `visits`: `{ comes, falls }`, one step each, for a part that is called and broken in the middle of a fight. The second pose is the lead's. Without it the part comes up like any other.
 - A **stand-in** is drawn from the ordinary sheets in the ordinary size. For Axolullaby's Borrowed Dream, whose `sprite` comes with the event `arrive`.
 
 ### Moves
@@ -148,7 +151,9 @@ A move that is a skill of somebody else ("Say It Back: Pot of the Day") carries 
 tells: { anchorDrop: { picture: 'anchor', sound: 'harrowAnchorUp', answered: 'harrowAnchorSticks', guards: true } }
 ```
 
-Pictures so far: `anchor`, `bolt`, `lamp`, `bubble`, `hand`, `wave`, `clock` (`public/icons/sleeper`, drawn in `art/icons/sets/sleeper.ts`). For a new one add it there and to `SleeperSign` in `lib/art.ts`. Without a `sound` it is `sleeperTell`, without `answered` it is `sleeperAnswered`.
+Pictures so far: `anchor`, `bolt`, `lamp`, `bubble`, `hand`, `wave`, `clock`, `breath` (`public/icons/sleeper`, drawn in `art/icons/sets/sleeper.ts`). For a new one add it there and to `SleeperSign` in `lib/art.ts`. Without a `sound` it is `sleeperTell`, without `answered` it is `sleeperAnswered`.
+
+`bursts` is a row of steps in place of the one beat for an answer. "Answered!" comes with the last of them, and `frame.boss.burst` tells your `Props` which one is on (the cork of Fugurnace flies in the second). The same row plays when its Guard breaks while that move is up, then with "Guard broken" at the end.
 
 Words come from the server: `tell.text`, `tell.stopped` and `answer` in the content file.
 
