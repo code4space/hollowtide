@@ -117,7 +117,7 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
 
 const ENTRANCE = { teams: 760, boss: 1250, habit: 1500 }
 const habitOf = (battle: BattleView, { id, side, name, quirk }: UnitView): Frame[] => (side === 1 && quirk
-  ? [{ battle, message: `${name} is a ${quirk.name}. ${quirk.text}. ${quirk.answer}.`, habit: { unit: id, id: quirk.id, name: quirk.name, text: quirk.answer, deed: 'shows' }, sounds: [{ name: 'quirkShout' }], duration: ENTRANCE.habit }]
+  ? [{ battle, message: `${name} is a ${quirk.name}. ${quirk.text}.`, habit: { unit: id, id: quirk.id, name: quirk.name, text: quirk.answer, deed: 'shows' }, sounds: [{ name: 'quirkShout' }], duration: ENTRANCE.habit }]
   : [])
 // Both teams step in before anything happens
 export function openingFrames(battle: BattleView): Frame[] {

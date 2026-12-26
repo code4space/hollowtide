@@ -12,7 +12,8 @@ export function HabitShouts({ shouts, places, width }: { shouts: Shout[]; places
     const { x, y, w, h } = place.body
     const style = { left: Math.round(Math.max(ROOM, Math.min(width - ROOM, x + shift.dx + w / 2))), top: Math.round(y + shift.dy + h * 0.16) }
     return (
-      <p key={key} className="habit-shout" data-deed={deed} style={style} aria-hidden>
+      // The line below tells the deeds, but not the answer
+      <p key={key} className="habit-shout" data-deed={deed} style={style} {...(deed === 'shows' ? { role: 'status' } : { 'aria-hidden': true })}>
         <img src={quirkIcon(id)} alt="" width={16} height={16} />
         <span><small>{name}</small>{text}</span>
       </p>
