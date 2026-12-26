@@ -34,7 +34,7 @@ const tempesteel: Voice = {
   attack: "z' h+5'/w",
   skill: "w/u h+7~'/k",
   hurt: "z+7' h+9;'/k",
-  faint: 'h~/w u-7,',
+  faint: 'o+3 o o-4 u-9,',
   grow: "w u+3 h+10~'/w",
 }
 
