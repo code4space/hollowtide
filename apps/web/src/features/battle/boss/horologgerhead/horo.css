@@ -30,6 +30,17 @@
 @keyframes horo-sweeps { from { rotate: 120deg; } to { rotate: 360deg; } }
 .horo-halo[data-way='fades'] { opacity: 0; animation: horo-fades calc(380ms * var(--tempo)) steps(5); }
 .horo-halo[data-way='fades'] .horo-hand { rotate: 90deg; }
+/* Everything trembles once it stands on twelve */
+.horo-halo[data-way='lands'] { opacity: 0; animation: horo-lands calc(620ms * var(--tempo)) steps(1); }
+@keyframes horo-lands {
+  0% { opacity: 1; translate: 0 calc(3 * var(--s)); }
+  12% { opacity: 1; translate: 0 calc(-2 * var(--s)); }
+  24% { opacity: 1; translate: 0 calc(1 * var(--s)); }
+  36% { opacity: 0.9; translate: 0 0; }
+  60% { opacity: 0.6; }
+  80% { opacity: 0.3; }
+  100% { opacity: 0; }
+}
 @keyframes horo-lights { from { opacity: 0; } }
 @keyframes horo-fades { from { opacity: 0.8; } to { opacity: 0; } }
 
@@ -73,7 +84,7 @@
   100% { opacity: 1; transform: translate(calc(var(--x) * 1.4), 60vh) rotate(var(--turn)); }
 }
 
-.horo-props[data-still] i, .horo-props[data-still] .horo-halo { animation: none; }
+.horo-props[data-still] i, .horo-props[data-still] .horo-halo, .horo-props[data-still] .horo-halo[data-way] .horo-hand { animation: none; }
 .horo-props[data-still] .horo-halo[data-way='whirls'] .horo-hand { rotate: 90deg; }
 @media (prefers-reduced-motion: reduce) {
   .horo-sky-comes, .horo-sky-goes { animation: none; }

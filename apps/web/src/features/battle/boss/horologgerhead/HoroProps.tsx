@@ -14,12 +14,12 @@ const BITS = [
   [-70, -92, 0], [54, -104, 1], [-28, -120, 2], [88, -70, 3], [12, -132, 0], [-104, -58, 1], [112, -34, 2], [36, -84, 3], [-52, -46, 1], [72, -118, 0],
 ] as const
 
-type Halo = 'whirls' | 'waits' | 'sweeps' | 'fades'
+type Halo = 'whirls' | 'fades' | 'waits' | 'sweeps' | 'lands'
 function haloOf({ frame }: PropsOnStage): Halo | null {
   const { act, share = 0 } = frame?.boss ?? {}
   if (act === 'whirls') return share === 1 ? 'fades' : 'whirls'
   if (frame?.action?.skillId !== 'twelfthStroke') return null
-  return ({ ready: 'waits', strike: 'sweeps', impact: 'fades' } as const)[frame.action.phase]
+  return ({ ready: 'waits', strike: 'sweeps', impact: 'lands' } as const)[frame.action.phase]
 }
 
 // The great dial over the stage, and whatever flies off the small one

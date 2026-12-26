@@ -148,8 +148,9 @@ function nearSide(left: boolean, late: boolean) {
   const ramp = spread(6, ...IRON)
   const at = (x: number) => (left ? x : NEAR_W - 1 - x)
   const lit = hex(late ? '#ffb45a' : '#5d7ab0')
-  weight(layer, at(16), left ? 132 : 96, 54, ramp)
-  weight(layer, at(41), left ? 74 : 128, 40, ramp)
+  // Short on the side of the dial
+  weight(layer, at(16), left ? 132 : 78, left ? 54 : 44, ramp)
+  weight(layer, at(41), left ? 74 : 46, left ? 40 : 34, ramp)
   // Low on the side of the team
   cog(layer, at(4), left ? 272 : 242, left ? 30 : 42, left ? 11 : 13, ramp, 0.2)
   cog(layer, at(left ? 42 : 54), left ? 286 : 276, left ? 18 : 25, 9, ramp, 0.1)

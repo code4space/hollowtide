@@ -1,6 +1,6 @@
 import type { Point } from '../../fx/elements'
 import type { Brush } from '../../fx/show/brush'
-import { between, ease, luck, mix, range, span } from '../../fx/show/kit'
+import { between, ease, luck, mix, range, span, type Kit } from '../../fx/show/kit'
 import { shock, smoke, splash } from '../../fx/show/pieces'
 import type { Sketch } from '../../fx/show/sketches/shared'
 
@@ -32,6 +32,22 @@ function sparks(b: Brush, { x, y }: Point, k: number, seed: number) {
   })
 }
 
+// Steep before, long behind, and it leans over
+function billow(b: Brush, { x, y }: Point, tall: number, ahead: number) {
+  const shape = (size: number, points: readonly (readonly [number, number])[]) => points.map(([along, up]) => ({ x: x + ahead * along * tall * size, y: y - up * tall * size }))
+  const back = [[-1.9, 0], [-1.3, 0.16], [-0.8, 0.46], [-0.35, 0.84], [0.05, 1]] as const
+  const front = [[0.42, 0.9], [0.6, 0.66], [0.36, 0.72], [0.2, 0.5], [0.26, 0.2], [0.5, 0]] as const
+  b.poly(shape(1, [...back, ...front]), SEA[2], 0.95)
+  b.poly(shape(0.78, [...back, ...front]), SEA[0], 0.95)
+  b.stroke(shape(0.6, back), SEA[1], 1, 2, 0.6)
+  b.stroke(shape(1, [...back.slice(1), ...front.slice(0, 2)]), SEA[1], 1, 5)
+  range(5).forEach((i) => b.disc(x + ahead * tall * (0.3 + luck(i) * 0.5), y - tall * (0.75 + luck(i + 7) * 0.4), 1 + (i % 2), SEA[1]))
+}
+
+// The middle of the dial, seen from the middle of its box
+const DIAL = { x: 39, up: 92 }
+const dialOf = ({ me }: Kit): Point => ({ x: me.x + DIAL.x, y: me.feet - DIAL.up })
+
 // A round arc, from one time of day to another
 const arc = ({ x, y }: Point, radius: number, from: number, to: number): Point[] =>
   range(13).map((i) => { const angle = mix(from, to, i / 12) * TURN; return { x: x + Math.sin(angle) * radius, y: y - Math.cos(angle) * radius } })
@@ -42,10 +58,7 @@ export const HORO_SKETCHES: Record<string, Sketch> = {
     const from = { x: s.me.x - s.ahead * -40, y: s.me.feet - 8 }
     const to = { x: s.target.x, y: s.target.feet }
     s.paint(0, 0.24, (b, k) => {
-      const { x, y } = between(from, to, ease.in(k))
-      const tall = mix(12, 46, ease.out(k))
-      range(5).forEach((i) => b.disc(x - s.ahead * i * 9, y - tall * (1 - i * 0.17) * 0.5, tall * (0.5 - i * 0.06), i % 2 ? SEA[2] : SEA[0], 0.92))
-      b.disc(x + s.ahead * 4, y - tall * 0.9, tall * 0.2, SEA[1])
+      billow(b, between(from, to, ease.in(k)), mix(14, 52, ease.out(k)), s.ahead)
     })
     splash(s, 0.22, s.target, { wide: 74, tall: 84, lasts: 0.6, colors: [SEA[0], SEA[1], SEA[2]] })
     shock(s, 0.22, s.target, { reach: 96, rings: 2, color: SEA[1] })
@@ -68,18 +81,19 @@ export const HORO_SKETCHES: Record<string, Sketch> = {
     s.shake(0.22)
   },
   windUp: (s) => {
-    const at = { x: s.me.x, y: s.me.y }
+    const at = dialOf(s)
     range(3).forEach((i) => s.paint(i * 0.09, 0.5, (b, k) => {
       const from = i / 3 + ease.both(k) * 0.9
-      b.stroke(arc(at, 78 - i * 14, from, from + 0.24), BRASS[i % 2 ? 2 : 0], 1, 4, 1 - span(k, 0.7, 1))
+      b.stroke(arc(at, 98 - i * 14, from, from + 0.24), BRASS[i % 2 ? 2 : 0], 1, 4, 1 - span(k, 0.7, 1))
     }))
-    s.paint(0.3, 0.5, (b, k) => b.hoop(at.x, at.y, mix(60, 104, ease.out(k)), BRASS[2], 3, 1 - k))
+    s.paint(0.3, 0.5, (b, k) => b.hoop(at.x, at.y, mix(62, 104, ease.out(k)), BRASS[2], 3, 1 - k))
   },
   // Against the clock
   turnBack: (s) => {
+    const at = dialOf(s)
     range(3).forEach((i) => s.paint(i * 0.07, 0.6, (b, k) => {
       const from = i / 3 - ease.out(k) * 1.4
-      b.stroke(arc(s.me, 92 - i * 16, from, from + 0.3), BRASS[i % 2 ? 0 : 2], 4, 1, 1 - span(k, 0.7, 1))
+      b.stroke(arc(at, 100 - i * 16, from, from + 0.3), BRASS[i % 2 ? 0 : 2], 4, 1, 1 - span(k, 0.7, 1))
     }))
   },
 }
