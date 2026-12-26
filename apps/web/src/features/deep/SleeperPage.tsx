@@ -5,6 +5,7 @@ import { EmptyState, QueryState } from '../../ui/states'
 import { Divers } from './place/Divers'
 import { RestingPlace } from './place/RestingPlace'
 import { backTo, diveFrom, placeOf, restlessHere } from './sleepers'
+import { useFromTop } from './useFromTop'
 
 export default function SleeperPage() {
   const { id } = useParams()
@@ -12,6 +13,7 @@ export default function SleeperPage() {
   const query = useGetDeepQuery(undefined, { refetchOnMountOrArgChange: true })
   const loadout = useGetPlayerQuery().data?.loadout ?? []
   const deep = query.data
+  useFromTop(`${id} ${params.has('team')}`)
   const sleeper = deep?.sleepers.find((one) => one.id === id)
 
   if (!deep || !sleeper) return (

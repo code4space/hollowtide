@@ -17,9 +17,10 @@ function Descent({ deep }: { deep: DeepView }) {
   const { hash } = useLocation()
   const [lead] = useTeam(useGetPlayerQuery().data?.loadout.slice(0, 1) ?? [])
 
-  // Back where you left it
+  // Back where you left it, or at the shore
   useLayoutEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'center', behavior: 'instant' })
+    if (!hash) window.scrollTo?.({ top: 0, behavior: 'instant' })
+    else document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'center', behavior: 'instant' })
   }, [hash])
 
   return (

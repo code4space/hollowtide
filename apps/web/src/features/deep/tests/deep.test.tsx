@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { DeepView } from '@hollowtide/contracts'
 import { makeBattle, player } from '../../../test/fixtures'
 import { mockCrew } from '../../../test/crew'
@@ -93,6 +93,18 @@ describe('face to face', () => {
     expect(screen.getByTestId('dream').textContent).toContain('Inkeeper')
   })
 
+  it('begins at its top, and so do the divers, but not a change of depth', async () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const { router } = open('/deep/harrowhull', makeDeep({ sleepers: [settled] }))
+    fireEvent.click(await screen.findByTestId('choose-1'))
+    await screen.findByTestId('screen-divers')
+    const before = scroll.mock.calls.length
+    expect(before).toBeGreaterThanOrEqual(2)
+    fireEvent.click(await screen.findByTestId('dive-2'))
+    await waitFor(() => expect(router.state.location.search).toBe('?team=2'))
+    expect(scroll).toHaveBeenCalledTimes(before)
+    scroll.mockRestore()
+  })
   it('offers no dive to one out of reach, however the address reads', async () => {
     open('/deep/tempesteel?team=1', makeDeep())
     expect(await screen.findByText('Finish The Vane Stacks')).toBeTruthy()
