@@ -302,8 +302,11 @@ export interface QuirkView extends QuirkKind {
   awake: boolean;
 }
 export type QuirkDeed = 'silenced' | 'steps' | 'grows' | 'cools' | 'runs' | 'saves' | 'spends' | 'spills' | 'copies';
+export interface IntentHit { id: string; damage: number; fells: boolean }
 export interface IntentView {
   label: string; targetId: string | null; danger: 'low' | 'medium' | 'high'; unsure?: true;
+  // What it is likely to do to each of yours, barriers not counted
+  hits?: IntentHit[];
   // Only great beasts explain themselves
   text?: string; answer?: string;
   // It is still gathering strength, and strikes on the turn after

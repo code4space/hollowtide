@@ -10,7 +10,7 @@ import { describeAction, planNow } from './ai.js';
 import { bossView } from './bosses.js';
 import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
-import { forecastFor } from './forecast.js';
+import { forecastFor, intentHits } from './forecast.js';
 import { nextRound } from './order.js';
 import { quirkView } from './quirks/read.js';
 import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
@@ -42,7 +42,8 @@ function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
   if (unit.intent.action.type === 'script') return describeScript(state, keepsTo(state, unit, unit.intent.action), unit.intent.danger);
   const action = planNow(state, unit, unit.intent.action);
   if (!action) return { label: 'Thinking again', targetId: null, danger: 'low', unsure: true };
-  return { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: action.type === 'flee' ? 'low' : unit.intent.danger };
+  const hits = intentHits(state, unit, action);
+  return { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: action.type === 'flee' ? 'low' : unit.intent.danger, ...(hits.length && { hits }) };
 }
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);

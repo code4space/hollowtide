@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleEvent } from '@hollowtide/contracts';
+import { TRAITS } from '../../src/content/traits.js';
 import { DUEL_ROUNDS, duelSetup } from '../../src/content/duels.js';
 import { speciesNamed } from '../../src/content/species.js';
 import { createBattle } from '../../src/engine/battle.js';
@@ -245,7 +246,7 @@ describe('who acts when', () => {
       const start = battle([fighter(kit, { spd: 900 }), dummy(800)], [dummy(1)]);
       return usual(until(act(start, defend).state, 'a1').state, attack());
     };
-    expect(led('Trumpetal') / led('Medusong')).toBeCloseTo(1.2, 1);
+    expect(led('Trumpetal') / led('Medusong')).toBeCloseTo(1 + TRAITS.trumpetal.rules.leadsIn!, 1);
   });
 });
 
