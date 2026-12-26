@@ -16,7 +16,7 @@
 /* It lies there at once, so the dark behind it never shows an empty strap */
 .glade-foot:has(.belt[data-kind='joined']) { transition: none; }
 
-.plate { min-width: 0; display: flex; flex-direction: column; align-items: stretch; animation: plate-in 260ms steps(6) backwards; }
+.joined-plate { min-width: 0; display: flex; flex-direction: column; align-items: stretch; animation: plate-in 260ms steps(6) backwards; }
 @keyframes plate-in { from { translate: calc(24 * var(--u)) 0; opacity: 0; } }
 
 .plate-head.plate-head {
@@ -66,10 +66,10 @@
 }
 @keyframes star-set { from { transform: scale(3); opacity: 0; } 70% { transform: scale(0.85); opacity: 1; } }
 @keyframes star-lit { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; } }
-.plate[data-tier='7'] { --close: 1; }
-.plate[data-tier='8'] { --close: 1.5; }
+.joined-plate[data-tier='7'] { --close: 1; }
+.joined-plate[data-tier='8'] { --close: 1.5; }
 /* A light goes over the greatest, again and again */
-.plate:is([data-tier='6'], [data-tier='7'], [data-tier='8']) .tier-stars i::after { animation: star-lit 420ms steps(6) calc(var(--stars) + var(--i) * var(--apart) + 180ms) backwards, star-gleam 4.2s steps(12) calc(1.6s + var(--i) * 90ms) infinite; }
+.joined-plate:is([data-tier='6'], [data-tier='7'], [data-tier='8']) .tier-stars i::after { animation: star-lit 420ms steps(6) calc(var(--stars) + var(--i) * var(--apart) + 180ms) backwards, star-gleam 4.2s steps(12) calc(1.6s + var(--i) * 90ms) infinite; }
 @keyframes star-gleam { 0%, 12%, 100% { opacity: 0; } 5% { opacity: 0.8; } }
 
 .plate-page.pixel { max-width: none; margin: calc(-3 * var(--u)) calc(9 * var(--u)) 0; padding: calc(9 * var(--u)) var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); }
@@ -111,12 +111,12 @@
 .plate-leaf > p:nth-child(2) { color: var(--c-muted); font-weight: 700; }
 .plate-foot a { min-height: 32px; display: inline-flex; align-items: center; font-weight: 800; }
 .plate-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); color: var(--c-muted); font-size: var(--text-xs); font-weight: 700; }
-.plate > .btn { align-self: center; min-width: 210px; margin-top: var(--space-2); }
+.joined-plate > .btn { align-self: center; min-width: 210px; margin-top: var(--space-2); }
 
 /* The name on the plate is title enough where the page is small */
-.screen:has(.glade:is([data-size='low'], [data-size='tall']) .plate) .topbar .sign { opacity: 0; }
-.screen:has(.glade[data-size='low'] .plate) .topbar > :not(:first-child) { pointer-events: none; }
-.screen:has(.glade[data-size='low'] .plate) .topbar-group > * { pointer-events: auto; }
+.screen:has(.glade:is([data-size='low'], [data-size='tall']) .joined-plate) .topbar .sign { opacity: 0; }
+.screen:has(.glade[data-size='low'] .joined-plate) .topbar > :not(:first-child) { pointer-events: none; }
+.screen:has(.glade[data-size='low'] .joined-plate) .topbar-group > * { pointer-events: auto; }
 
 /* The way on, one short strap below the page */
 .belt[data-kind='joined'] .belt-side {
@@ -140,7 +140,7 @@
 
 [data-size='tall'] .belt[data-kind='joined'] { inset: auto 0 0; width: 100%; max-width: none; top: auto; padding: 0 var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); align-items: center; }
 [data-size='tall'] .belt[data-kind='joined'] > .belt-row { width: min(480px, 100%); gap: var(--space-2); }
-[data-size='tall'] .plate { animation-name: plate-up; }
+[data-size='tall'] .joined-plate { animation-name: plate-up; }
 @keyframes plate-up { from { translate: 0 calc(24 * var(--u)); opacity: 0; } }
 [data-size='tall'] .plate-page.pixel { margin-inline: calc(4 * var(--u)); padding: calc(7 * var(--u)) var(--space-3) var(--space-1); gap: var(--space-1); }
 [data-size='tall'] .plate-head.plate-head { padding: calc(6 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u)); }

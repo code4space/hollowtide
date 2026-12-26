@@ -63,7 +63,7 @@ export function Plate({ guest, result, more, onNext }: Props) {
 
   const timing = { '--stars': `${PLATE.stars}s`, '--apart': `${PLATE.apart}s`, '--news': `${PLATE.stars + tier * PLATE.apart + PLATE.news}s` } as CSSProperties
   return (
-    <article ref={paper} className="plate" style={timing} data-tier={tier} data-brief={isBrief || undefined} aria-labelledby="plate-name" data-testid="throw-result" data-caught>
+    <article ref={paper} className="joined-plate" style={timing} data-tier={tier} data-brief={isBrief || undefined} aria-labelledby="plate-name" data-testid="throw-result" data-caught>
       <header className={`plate-head ${BOARDS[tier]}`}>
         <TierStars tier={tier} />
         <h2 id="plate-name">{name} <small>is coming with you</small></h2>
