@@ -5,7 +5,7 @@ import { DUEL_ROUNDS, duelSetup, MISSES_ALLOWED, type DuelClock } from '../../co
 import { getSpecies } from '../../content/species.js';
 import type { BattleAction, BattleEvent, DuelEnding, DuelKind } from '@hollowtide/contracts';
 import type { Db, Tx } from '../../db/client.js';
-import { duelInvites, duels, duelSeats, players, type DuelRow, type DuelSeatRow } from '../../db/schema.js';
+import { duelInvites, duels, duelSeats, players, type DuelRow, type DuelSeatRow, type PlayerRow } from '../../db/schema.js';
 import { applyAction, createBattle } from '../../engine/battle.js';
 import { activeUnit, foeOf } from '../../engine/rules.js';
 import type { BattleState, Side } from '../../engine/types.js';
@@ -15,7 +15,7 @@ import { ownedTeam } from '../roster/service.js';
 import { chosenCommands } from '../captain/service.js';
 import { lockPlayers, settleDuel } from './settle.js';
 
-export type Seat = DuelSeatRow & { username: string; titleId: string | null; rating: number };
+export type Seat = DuelSeatRow & { username: string; titleId: string | null; flag: PlayerRow['flag']; rating: number };
 export interface Match { duel: DuelRow; seats: [Seat, Seat] }
 export interface Played extends Match { events: BattleEvent[]; missed: Side | null; opening?: BattleState }
 export interface Opened extends Played { uninvited: string[] }
@@ -29,7 +29,7 @@ export const duelTeam = async (db: Db, playerId: string, creatureIds: string[]) 
   (await ownedTeam(db, playerId, creatureIds)).map(({ speciesId }) => speciesId);
 
 async function seatsOf(db: Db | Tx, duelId: string): Promise<[Seat, Seat]> {
-  const rows = await db.select({ seat: duelSeats, username: players.username, titleId: players.titleId, rating: players.rating })
+  const rows = await db.select({ seat: duelSeats, username: players.username, titleId: players.titleId, flag: players.flag, rating: players.rating })
     .from(duelSeats).innerJoin(players, eq(players.id, duelSeats.playerId)).where(eq(duelSeats.duelId, duelId)).orderBy(duelSeats.side);
   return rows.map(({ seat, ...person }) => ({ ...seat, ...person })) as [Seat, Seat];
 }

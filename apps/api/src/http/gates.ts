@@ -32,6 +32,7 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['*', /^\/journal(\/|$)/, 'journal'],
   ['*', /^\/almanac(\/|$)/, 'almanac'],
   ['*', /^\/tower(\/|$)/, 'tower'],
+  ['*', /^\/deep(\/|$)/, 'deep'],
   ['*', /^\/duels(\/|$)/, 'duels'],
   ['*', /^\/friends(\/|$)/, 'duels'],
 ];

@@ -8,6 +8,7 @@ import { creatures, players, type PlayerRow } from '../../db/schema.js';
 import { grantReward, readBalances } from '../../economy/ledger.js';
 import { unauthorized, rejected } from '../../http/errors.js';
 import { titleName } from '../../content/titles.js';
+import { flagNamed } from '../deep/progress.js';
 import { advance, journeyView } from '../guide/progress.js';
 import { goalsReady } from '../journal/service.js';
 import { loadSnapshot } from '../journal/snapshot.js';
@@ -28,7 +29,7 @@ export async function playerView(db: Db | Tx, playerId: string): Promise<PlayerV
     id: player.id, username: player.username, trainerLevel: player.trainerLevel, trainerExp: player.trainerExp,
     trainerExpToNext: trainerExpToNext(player.trainerLevel), balances, creatureCount: total!.value,
     needsStarter: !player.starterTaken, loadout: player.loadout, record: { wins: player.wins, losses: player.losses },
-    towerBest: player.towerBest, storyFinished: snapshot.facts.finished(LAST_ISLAND), title: titleName(player.titleId),
+    towerBest: player.towerBest, storyFinished: snapshot.facts.finished(LAST_ISLAND), title: titleName(player.titleId), flag: flagNamed(player.flag),
     goalsReady: goalsReady(snapshot), journey: journeyView(step, snapshot.facts),
   };
 }

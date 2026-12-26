@@ -1,4 +1,4 @@
-import type { CareAct, Feature } from '@hollowtide/contracts';
+import type { CareAct, Feature, PracticeId } from '@hollowtide/contracts';
 import { CURIOUS } from './affinity.js';
 import { LANDMARKS_NEEDED } from './cove.js';
 import type { Facts } from './goals.js';
@@ -12,6 +12,7 @@ export interface JourneyStep {
   to: string; opens: Feature[]; target: number;
   measure: (facts: Facts) => number;
 }
+const finished = (lesson: PracticeId) => ({ practised }: Facts) => Number(practised(lesson));
 const did = (facts: Facts, ...acts: CareAct[]) => acts.filter((act) => facts.cared(act) > 0).length;
 
 // One new thing at a time. Reaching a step opens what it needs, for good
@@ -35,16 +36,28 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['Every Familiar has its own nature. A shy one needs time, and a sleepy one needs a nap.', 'Watch how it answers. Food it loves, acts it loves and acts it cannot stand are all written down once you find out.', 'Its affinity never goes down. A day away costs nothing.'],
   },
   {
-    id: 'landing', title: 'Drybell Landing', task: 'Sail to Drybell Cay and win the first fight', to: '/adventure', opens: ['harbour', 'adventure'],
-    target: 1, measure: ({ places }) => places('drybell'),
-    tip: 'The creatures on Drybell wake up scared. You will not be hurting them, only tiring them out.',
-    lesson: ['The row at the top shows who acts next.', 'Hit a weak spot and a shield comes off their Guard. With none left they break, and lose a turn.', 'Momentum fills as you fight. At 100 you can use an ultimate.'],
+    id: 'ropes', title: 'Learning the Ropes', task: 'Finish the drill "Taking Turns"', to: '/practice', opens: ['harbour'],
+    target: 1, measure: finished('turns'),
+    tip: 'Before anybody sails anywhere: a dry run on the quay. I shout, you do it. Nobody gets wet.',
+    lesson: ['The row at the top shows who acts next.', 'Hit a weak spot and a shield comes off their Guard. With none left they break, and lose a turn.', 'When something big is coming, Guard.'],
   },
   {
-    id: 'company', title: 'A Second Friend', task: 'Search the shore and befriend another driftkin', to: '/encounter', opens: ['encounter', 'collection', 'captain'],
+    id: 'landing', title: 'Drybell Landing', task: 'Sail to Drybell Cay and win the first fight', to: '/adventure', opens: ['adventure'],
+    target: 1, measure: ({ places }) => places('drybell'),
+    tip: 'The creatures on Drybell wake up scared. You will not be hurting them, only tiring them out.',
+    lesson: ['Above each foe you can read what it is about to do, and to whom.', 'Momentum fills as you fight. At 100 you can use an ultimate.', 'Every drill can be played again on the practice quay.'],
+  },
+  {
+    id: 'company', title: 'A Second Friend', task: 'Search the shore and befriend another driftkin', to: '/encounter', opens: ['encounter', 'collection'],
     target: 2, measure: ({ kin }) => kin.length,
     tip: 'One Familiar is brave. Two is a crew. Try the reeds.',
-    lesson: ['A search brings somebody out of the reeds. Put bait down, then touch each ring as it meets the glow.', 'Good hands more than double your chance, and even a no makes it trust you a little more.', 'In a fight you may give commands now. They cost Resolve, never a turn.', 'Nothing here costs money, ever.'],
+    lesson: ['A search brings somebody out of the reeds. Put bait down, then touch each ring as it meets the glow.', 'Good hands more than double your chance, and even a no makes it trust you a little more.', 'Nothing here costs money, ever.'],
+  },
+  {
+    id: 'word', title: 'Say the Word', task: 'Finish the drill "Your Word"', to: '/practice', opens: ['captain'],
+    target: 1, measure: finished('captain'),
+    tip: 'They look at you when it gets loud. So you had better have something to say. Dry run, two minutes.',
+    lesson: ['Heal before a big hit, not after it. A fallen friend cannot be healed.', 'A command costs Resolve and never a turn. You gain one Resolve each round.', 'Choose which commands you take along at your captain\'s desk.'],
   },
   {
     id: 'pages', title: 'Written Down', task: 'Collect a reward in the Journal', to: '/journal', opens: ['journal', 'almanac'],
@@ -65,6 +78,12 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['A team is up to three Familiars. One of each role makes a Full Crew, and that helps all of them.', 'What one leaves on a foe, another can set off. Look for the bonds under your team.'],
   },
   {
+    id: 'together', title: 'One After Another', task: 'Finish the drill "One After Another"', to: '/practice', opens: [],
+    target: 1, measure: finished('together'),
+    tip: 'Three on the hooks. Now they must learn to finish each other\'s sentences. One more dry run.',
+    lesson: ['Leave a burn, a shock or a chill on a foe, and another element sets it off.', 'Different elements on the same foe, one after another, build a Chain. Each link hits harder.', 'A team of three roles is a Full Crew. Look under your team to see what fits together.'],
+  },
+  {
     id: 'practice', title: 'Ropes and Chalk', task: 'Win a practice fight in the Arena', to: '/prepare', opens: ['arena'],
     target: 1, measure: ({ tally }) => tally('arenaWon'),
     tip: 'Moth has chalked a ring on the quay. Nobody gets hurt in it, except in their feelings.',
@@ -77,10 +96,16 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['A Warden follows a rule of its own, and it is always written down. Read it before you go in.', 'When it gathers itself for something big, break its Guard to stop it.', 'You can start again from any camp you have reached.'],
   },
   {
-    id: 'lamps', title: 'Further Out', task: 'Reach a camp on Lanternmire', to: '/adventure', opens: ['evolution', 'tower'],
+    id: 'weather', title: 'Look Up', task: 'Finish the drill "Under a Changing Sky"', to: '/practice', opens: ['evolution'],
+    target: 1, measure: finished('weather'),
+    tip: 'You have rung in the weather now, so you had better learn to stand in it. Last dry run. This one is wet.',
+    lesson: ['Weather makes two elements stronger or weaker for everybody, friend and foe.', 'Some abilities bring weather, and some wait for it. Bring your own sky.', 'Weather also changes statuses. A chip under its name says how.'],
+  },
+  {
+    id: 'lamps', title: 'Further Out', task: 'Reach a camp on Lanternmire', to: '/adventure', opens: ['tower', 'deep'],
     target: 1, measure: ({ camps }) => camps('lanternmire'),
     tip: 'One of yours has been looking at itself in the water. I would let it. And then the marsh.',
-    lesson: ['Some Familiars change when they have lived enough. Its page tells you what it is waiting for, first as a hint.', 'The Spire has no top that anybody has found. Each floor leaves you a little more tired, and you may pick a boon.'],
+    lesson: ['Some Familiars change when they have lived enough. Its page tells you what it is waiting for, first as a hint.', 'The Spire has no top that anybody has found. Each floor leaves you a little more tired, and you may pick a boon.', 'Something sleeps under every island. Now that Drybell is quiet, you can hear it snore. Read what is known about it before you go down.'],
   },
 ];
 // Opens when the guide is behind you
@@ -89,7 +114,7 @@ export const OPEN_WATER: Feature[] = ['duels', 'highStakes', 'tides'];
 export const FEATURE_NAMES: Record<Feature, string> = {
   cove: 'The Cove', starter: 'Your first partner', care: 'Looking after a Familiar', harbour: 'The harbour', adventure: 'Adventure', captain: 'Your commands', encounter: 'Encounter', collection: 'Collection',
   almanac: 'The Almanac', journal: 'The Journal', bonds: 'Wishes and presents', arena: 'The Arena', evolution: 'Evolution', tower: 'The Spire', duels: 'Duels and friends',
-  highStakes: 'High Stakes', tides: 'Tide events',
+  highStakes: 'High Stakes', tides: 'Tide events', deep: 'The Undertow',
 };
 export const FEATURES = Object.keys(FEATURE_NAMES) as Feature[];
 

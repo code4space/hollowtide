@@ -43,7 +43,7 @@ export class Foresight {
     if (taunting.length) return taunting.includes(unit) ? 1 / taunting.length : 0.05;
     if (unit.hidden && team.length > 1) return 0.05;
     const action = foe.intent?.action;
-    if (action && 'target' in action && action.target[0] === unit.id[0]) return action.target === unit.id ? 1 : 0.1;
+    if (action && 'target' in action && action.target?.[0] === unit.id[0]) return action.target === unit.id ? 1 : 0.1;
     // The hurt are aimed at more often
     const weight = (mate: Unit) => 1.6 - mate.hp / mate.maxHp;
     return weight(unit) / team.reduce((total, mate) => total + weight(mate), 0);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMMANDS } from '../../src/content/captain.js';
+import { SLEEPERS } from '../../src/content/sleepers.js';
 import { RIPENS } from '../../src/content/conditions.js';
 import { duelSetup } from '../../src/content/duels.js';
 import { unfolded, type SkillEffect } from '../../src/content/effects.js';
@@ -30,15 +31,16 @@ function stage(kit: KitId, seed: number): BattleState {
   return state;
 }
 
+const MANY = 57 + 2 * SLEEPERS.length;
 describe('the ultimates', () => {
-  it('are 57, and nobody shares one', () => {
-    expect(ALL).toHaveLength(57);
+  it('are one for each line and each great beast, and nobody shares one', () => {
+    expect(ALL).toHaveLength(MANY);
     const others = [...KIT_IDS.flatMap((kit) => [KITS[kit].knack, KITS[kit].signature]), ...Object.values(ELEMENT_SKILLS), ...Object.values(COMMANDS), { id: 'attack', name: 'Attack', description: '' }, { id: 'defend', name: 'Defend', description: '' }];
     for (const key of ['id', 'name', 'description'] as const) {
-      expect(new Set(ALL.map((each) => each[key])).size).toBe(57);
+      expect(new Set(ALL.map((each) => each[key])).size).toBe(MANY);
       expect(others.map((each) => each[key]).filter((value) => ALL.some((each) => each[key] === value))).toEqual([]);
     }
-    expect(new Set(ALL.map(({ effects }) => JSON.stringify(effects))).size).toBe(57);
+    expect(new Set(ALL.map(({ effects }) => JSON.stringify(effects))).size).toBe(MANY);
   });
   it('belong to the whole family, in every form', () => {
     for (const species of ROSTER) expect(ultimateOf(species)).toBe(KITS[species.kit].ultimate);

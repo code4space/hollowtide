@@ -1,8 +1,8 @@
-import { LADDER, WARDEN_LADDER, type Standing } from '../../content/almanac.js';
+import { LADDER, SLEEPER_LADDER, WARDEN_LADDER, type Standing } from '../../content/almanac.js';
 import type { Species } from '../../content/species.js';
 import type { AlmanacPage, KnowledgeLevel } from '@hollowtide/contracts';
 
-const ladderOf = ({ source }: Species) => (source === 'warden' ? WARDEN_LADDER : LADDER);
+const ladderOf = ({ source }: Species) => (source === 'warden' ? WARDEN_LADDER : source === 'sleeper' ? SLEEPER_LADDER : LADDER);
 
 // Floor is what an evolved creature had already opened
 export function knowledgeOf(species: Species, standing: Standing, floor = 0): KnowledgeLevel {

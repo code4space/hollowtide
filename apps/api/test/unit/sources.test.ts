@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { ALMANAC_MILESTONES } from '../../src/content/almanac.js';
+import { SLEEPERS } from '../../src/content/sleepers.js';
 import { TIERS } from '../../src/content/capture.js';
 import { EVOLUTIONS } from '../../src/content/evolutions.js';
 import { GOALS } from '../../src/content/goals.js';
@@ -18,8 +19,8 @@ const sourcesOf = (ids: Iterable<number>) => [...new Set([...ids].map((id) => ge
 const seeded = (seed: number) => { let next = seed; return () => { next = (Math.imul(next, 1_103_515_245) + 12_345) >>> 0; return next / 2 ** 32; }; };
 
 describe('a form from a mission', () => {
-  it('is one of three, and is a Familiar like any other', () => {
-    expect(MISSION).toEqual(['Buoyant', 'Cupidkodok', 'TBoy']);
+  it('is one of three or a dream of a Sleeper, and is a Familiar like any other', () => {
+    expect(MISSION).toEqual(['Buoyant', 'Cupidkodok', 'TBoy', ...SLEEPERS.map(({ familiar }) => familiar)].sort());
     for (const list of [WILD_SPECIES, RIVAL_SPECIES, [...SPECIES_BY_TIER.values()].flat()]) expect(list.some(({ source }) => source === 'mission')).toBe(false);
   });
   it('is never drawn, not even when a rare one is due', () => {
@@ -67,9 +68,9 @@ describe('what can be collected', () => {
     for (const { id, target } of counting) expect(target, id).toBeLessThanOrEqual(drawable);
     for (const { id, target, measure } of counting) expect(typeof measure === 'function' && measure(facts(RIVAL_SPECIES)), id).toBeGreaterThanOrEqual(target);
   });
-  it('needs the missions only for the last page of the Almanac', () => {
+  it('needs the missions only for the last page above water of the Almanac', () => {
     const [last, ...earlier] = ALMANAC_MILESTONES.map(({ at }) => at).reverse();
-    expect(last).toBe(SPECIES.length);
+    expect(last).toBe(SPECIES.length - SLEEPERS.length);
     for (const at of earlier) expect(at).toBeLessThanOrEqual(drawable);
   });
   it('leaves nobody out of reach', () => {

@@ -11,7 +11,7 @@ import { between } from './rng.js';
 import { alive, amountOf, barrierFor, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef, standing } from './rules.js';
 import { targetsFor } from './targets.js';
 import { plainAttack } from './traits.js';
-import type { BattleState, Grade, Intent, TurnAction, Unit } from './types.js';
+import type { BattleState, Grade, Intent, PlainAction, TurnAction, Unit } from './types.js';
 import { MOMENTUM } from './vitals.js';
 
 const NOISE: Record<Grade, number> = { wild: 0.9, trainer: 0.4, elite: 0.1, boss: 0.1 };
@@ -20,7 +20,7 @@ const PLANNED: TurnAction['type'][] = ['attack', 'skill', 'ultimate'];
 const WAITING_FOR_SETUP = 0.05;
 const DANGER = { high: 0.32, medium: 0.17 };
 
-export interface Option extends Worth { action: TurnAction }
+export interface Option extends Worth { action: PlainAction }
 
 export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldownOffset = 0): Option[] {
   const sight = new Foresight(state, unit, PLANS_AHEAD[grade]);
@@ -31,7 +31,7 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   const stopping = sight.output(unit) * amountOf(unit, 'rolling') * 0.6;
   // A full bar holds no more
   const gathers = (momentum: number) => Math.min(momentum, ULTIMATE_COST - state.momentum[unit.side]) * PER_MOMENTUM;
-  const consider = (action: TurnAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) => {
+  const consider = (action: PlainAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) => {
     const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost, sight, skilled: action.type !== 'attack' }, effects);
     options.push({ action, damage, score: score - (effects.some(({ kind }) => kind === 'roll') ? 0 : stopping) });
   };
@@ -61,7 +61,7 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   return options;
 }
 
-export function chooseIntent(state: BattleState, unit: Unit, grade: Grade, cooldownOffset = 1): Intent {
+export function chooseIntent(state: BattleState, unit: Unit, grade: Grade, cooldownOffset = 1): Intent & { action: PlainAction } {
   const best = optionsFor(state, unit, grade, cooldownOffset)
     .map((option) => ({ ...option, score: option.score * (1 + between(state, -NOISE[grade], NOISE[grade])) }))
     .reduce((top, option) => (option.score > top.score ? option : top));
@@ -87,7 +87,8 @@ export function chooseCommand(state: BattleState, unit: Unit): { id: CommandId; 
 }
 
 // The plan after all that happened since, or null when it fell through
-export function planNow(state: BattleState, unit: Unit, action: TurnAction, cooldownOffset = 1): TurnAction | null {
+export function planNow(state: BattleState, unit: Unit, action: TurnAction, cooldownOffset = 1): PlainAction | null {
+  if (action.type === 'script') return null;
   if (action.type === 'defend') return action;
   // Plans of older battles
   if (!PLANNED.includes(action.type)) return null;
@@ -101,10 +102,10 @@ export function planNow(state: BattleState, unit: Unit, action: TurnAction, cool
   if (!pool?.length || pool.some(({ id }) => id === action.target)) return action;
   return { ...action, target: pool.reduce((low, foe) => (foe.hp < low.hp ? foe : low)).id };
 }
-export const resolveIntent = (state: BattleState, unit: Unit, grade: Grade): TurnAction =>
+export const resolveIntent = (state: BattleState, unit: Unit, grade: Grade): PlainAction =>
   (unit.intent && planNow(state, unit, unit.intent.action, 0)) ?? chooseIntent(state, unit, grade, 0).action;
 
-export function describeAction(unit: Unit, action: TurnAction): string {
+export function describeAction(unit: Unit, action: PlainAction): string {
   switch (action.type) {
     case 'attack': return 'Attack';
     case 'defend': return 'Guard';

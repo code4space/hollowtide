@@ -1,9 +1,9 @@
-import type { CommandId, Feature, PracticeId } from '@hollowtide/contracts';
+import type { CommandId, Feature, PracticeId, WeatherId } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 import type { HeadStart } from '../engine/battle.js';
 
 // Fixed teams, so every player sees the same lesson
-export interface PracticeFight { team: string[]; foes: string[]; level: number; foeLevel: number; commands?: CommandId[]; ahead?: HeadStart }
+export interface PracticeFight { team: string[]; foes: string[]; level: number; foeLevel: number; commands?: CommandId[]; ahead?: HeadStart; weather?: WeatherId }
 export interface Lesson { id: PracticeId; title: string; text: string; feature: Feature; reward: Amounts; fight?: PracticeFight }
 
 export const LESSONS: Lesson[] = [
@@ -26,6 +26,10 @@ export const LESSONS: Lesson[] = [
   {
     id: 'captain', title: 'Your Word', text: 'Read what a foe is about to do, and answer with a command.', feature: 'captain', reward: { shell: 1, dust: 20 },
     fight: { team: ['Buccanotter', 'Brinepup', 'Thimbloom'], foes: ['Hopfuse', 'Coilossus'], level: 16, foeLevel: 16, commands: ['press', 'brace', 'mend', 'gap'] },
+  },
+  {
+    id: 'weather', title: 'Under a Changing Sky', text: 'See what weather does, and make it work for you.', feature: 'arena', reward: { shell: 1, dust: 20 },
+    fight: { team: ['Kettlewren', 'Kitelet', 'Brinepup'], foes: ['Cinderkid', 'Slagbuck'], level: 18, foeLevel: 16, weather: 'kilnHeat' },
   },
   { id: 'evolution', title: 'Growing Up', text: 'See what a Familiar waits for, and what changes when it is ready.', feature: 'evolution', reward: { shell: 1, dust: 25 } },
   { id: 'catching', title: 'Gently Does It', text: 'Practise the approach with no bait and nobody to lose.', feature: 'encounter', reward: { reed: 3, dust: 15 } },

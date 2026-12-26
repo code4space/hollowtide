@@ -6,7 +6,7 @@ import { rulesOf } from './traits.js';
 import type { Side, Unit, UnitSetup } from './types.js';
 
 const GUARD = 3;
-type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'even'>>;
+type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'even' | 'part'>>;
 type Ranks = number | [knack: number, element: number, signature: number];
 // The one place that turns a species into a fighter
 export function unitSetup(species: Species, level: number, stats: Stats, ranks: Ranks = 1, extras: Extras = {}): UnitSetup {
@@ -22,6 +22,7 @@ const isYoung = ({ speciesId, even }: Pick<UnitSetup, 'speciesId' | 'even'>) => 
 export const setUpLabel = ({ cues, chance, attack }: SetUp) =>
   `${SET_UP.name}: ${attack > 1 ? `attack +${percent(attack - 1)}, and ` : ''}each hit of the team has a ${percent(chance)} chance to leave ${cues.map((cue) => (cue === 'marked' ? 'a Mark' : cue)).join(' or ')} for ${SET_UP.turns} turns`;
 export interface Bonus { all: number; atk: number; labels: string[]; setUp: SetUp | null }
+export const NO_BONUS: Bonus = { all: 1, atk: 1, labels: [], setUp: null };
 const TEAM = 3;
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 export function teamBonuses(team: UnitSetup[]): Bonus {

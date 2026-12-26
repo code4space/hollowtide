@@ -1,7 +1,9 @@
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Express } from 'express';
-import type { BattleStep, CompanionView, Feature, GuideView, JournalView, PlayerView } from '@hollowtide/contracts';
+import type { BattleStep, CompanionView, Feature, GuideView, JournalView, PlayerView, PracticeId } from '@hollowtide/contracts';
 import { JOURNEY } from '../../src/content/journey.js';
+import { players } from '../../src/db/schema.js';
 import { gateOf } from '../../src/http/gates.js';
 import { startGame, type Game } from './harness.js';
 
@@ -18,6 +20,8 @@ const routesOf = (app: Express): [method: string, path: string][] => {
 };
 const real = (path: string) => path.replace(':speciesId', '2101').replace(':spotId', 'rockpool').replace(':id', '00000000-0000-4000-8000-000000000000');
 const guideOf = async (p: Player): Promise<GuideView> => (await p.call('get', '/guide')).body;
+// The fight itself is won elsewhere
+const drill = (p: Player, id: PracticeId) => game.db.update(players).set({ practised: sql`array_append(${players.practised}, ${id})` }).where(eq(players.id, p.id));
 const stepOf = async (p: Player) => (await guideOf(p)).journey.step?.id ?? null;
 
 describe('locked doors', () => {
@@ -45,7 +49,7 @@ describe('locked doors', () => {
   it('says what opens it', async () => {
     const p = await game.join(false, true);
     const { body } = await p.call('get', '/tower');
-    expect(body.error.message).toContain('Tollgrim');
+    expect(body.error.message).toContain('Under a Changing Sky');
   });
 });
 
@@ -74,6 +78,11 @@ describe('the way in', () => {
     expect(fed.status).toBe(200);
     expect((fed.body.companion as CompanionView).wishes).toEqual([]);
 
+    // Nobody sails before the first drill is done
+    expect(await stepOf(p)).toBe('ropes');
+    expect(await locked('/adventure')).toBe(true);
+    expect(await locked('/practice')).toBe(false);
+    await drill(p, 'turns');
     expect(await stepOf(p)).toBe('landing');
     expect(await locked('/gacha')).toBe(true);
     await game.db.execute(`update creatures set level = 20 where id = '${id}'`);
@@ -90,6 +99,9 @@ describe('the way in', () => {
     await game.give(p.id, 'Lurelet');
     await game.db.execute(`insert into counters (player_id, key, period, value) values ('${p.id}', 'kin:2904', '', 1)`);
 
+    expect(await stepOf(p)).toBe('word');
+    expect(await locked('/journal')).toBe(true);
+    await drill(p, 'captain');
     expect(await stepOf(p)).toBe('pages');
     const journal: JournalView = (await p.call('get', '/journal')).body;
     expect(journal.goals.find(({ id: goal }) => goal === 'side-perrin-second')).toMatchObject({ state: 'ready' });
@@ -104,13 +116,18 @@ describe('the way in', () => {
     // Opens as soon as it is asked for
     expect(await stepOf(p)).toBe('crew');
     await game.db.execute(`insert into counters (player_id, key, period, value) values ('${p.id}', 'kin:2806', '', 1)`);
+    expect(await stepOf(p)).toBe('together');
+    await drill(p, 'together');
     expect(await stepOf(p)).toBe('practice');
     await game.db.execute(`insert into counters (player_id, key, period, value) values ('${p.id}', 'arenaWon', '', 1)`);
     expect(await stepOf(p)).toBe('tollgrim');
     expect((await p.call('post', '/battles', { mode: 'highStakes', creatureIds: [id] })).status).toBe(403);
     await game.db.execute(`update island_progress set completed = true where player_id = '${p.id}'`);
+    expect(await stepOf(p)).toBe('weather');
+    expect([await locked('/tower'), await locked('/deep')]).toEqual([true, true]);
+    await drill(p, 'weather');
     expect(await stepOf(p)).toBe('lamps');
-    expect(await locked('/tower')).toBe(false);
+    expect([await locked('/tower'), await locked('/deep')]).toEqual([false, false]);
     expect(await locked('/duels/lobby')).toBe(true);
   });
 

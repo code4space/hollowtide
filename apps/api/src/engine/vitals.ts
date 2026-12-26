@@ -2,6 +2,7 @@ import type { BattleEvent } from '@hollowtide/contracts';
 import { RAINS } from '../content/weather.js';
 import { amountOf, barrierFor, conditionOf, ULTIMATE_COST, stampOf, underWeather, unitOf } from './rules.js';
 import { healingFactor, rulesOf } from './traits.js';
+import { floorOf, healingLeft, sleeperHurt } from './sleepers/index.js';
 import type { BattleState, Scene, Side, Unit } from './types.js';
 
 // Most fights should last long enough for one ultimate
@@ -13,22 +14,24 @@ type Damage = Extract<BattleEvent, { t: 'damage' }>;
 type Wound = Partial<Pick<Damage, 'effect' | 'crit' | 'source'>> & { by?: Unit; piercing?: boolean };
 export const byOf = (unit?: Unit) => (unit ? { by: unit.id } : {});
 
-export function loseHealth({ state, events }: Scene, target: Unit, dealt: number, { effect = 'normal', crit = false, source = 'hit', by, piercing }: Wound = {}) {
+export function loseHealth(scene: Scene, target: Unit, dealt: number, { effect = 'normal', crit = false, source = 'hit', by, piercing }: Wound = {}) {
+  const { state, events } = scene;
   const amount = Math.max(1, Math.round(dealt));
   const absorbed = piercing ? 0 : Math.min(target.barrier, amount);
   const loss = amount - absorbed;
   const endures = target.anchored && target.hp - loss < 1;
   const before = target.hp;
   target.barrier -= absorbed;
-  target.hp = endures ? 1 : Math.max(0, target.hp - loss);
+  target.hp = endures ? 1 : Math.max(floorOf(state, target), target.hp - loss);
   target.wounds = [...target.wounds.filter(([at]) => at > (state.round - ROUNDS_REMEMBERED) * 100), [stampOf(state), before - target.hp]];
   if (by) target.hurtBy = by.id;
   events.push({ t: 'damage', unit: target.id, amount, absorbed, hp: target.hp, barrier: target.barrier, crit, effect, source, ...byOf(by) });
   if (endures) events.push({ t: 'effect', unit: target.id, name: 'endured' });
+  sleeperHurt(scene, target, before - target.hp, by);
 }
 
 export const healAmount = (state: BattleState, unit: Unit, amount: number, by: Unit = unit) =>
-  amount * healingFactor(state, by, unit) * (1 - amountOf(unit, 'withered')) * (underWeather(state, 'overgrowth') ? RAINS.growth : 1);
+  amount * healingFactor(state, by, unit) * (1 - amountOf(unit, 'withered')) * (underWeather(state, 'overgrowth') ? RAINS.growth : 1) * healingLeft(state);
 type Heal = Extract<BattleEvent, { t: 'heal' }>;
 function restore({ events }: Scene, unit: Unit, full: number, by: Unit, via?: Heal['via']): number {
   const restored = Math.min(unit.maxHp - unit.hp, full);

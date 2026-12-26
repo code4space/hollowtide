@@ -11,7 +11,7 @@ import { lootOf } from '../../src/modules/cove/service.js';
 const LOOKED = Object.keys(LANDMARKS).slice(0, LANDMARKS_NEEDED);
 const facts = (values: Partial<Facts> = {}): Facts => ({
   kin: [], owned: [], met: new Set(), knowledge: () => 0, topLevel: 1, topStar: 1, topSignature: 1, towerBest: 0, secrets: 0,
-  tally: () => 0, cared: () => 0, landmarks: [], found: () => false, bonds: () => 0, places: () => 0, camps: () => 0, finished: () => false, ...values,
+  tally: () => 0, cared: () => 0, landmarks: [], found: () => false, bonds: () => 0, places: () => 0, camps: () => 0, finished: () => false, practised: () => false, depth: () => 0, feats: [], ...values,
 });
 
 describe('the guide', () => {
@@ -25,14 +25,22 @@ describe('the guide', () => {
     expect([...openAt(JOURNEY.length)].sort()).toEqual([...FEATURES].sort());
   });
   it('never asks for something behind a locked door', () => {
-    const DOORS: Record<string, Feature> = { '/cove': 'cove', '/adventure': 'adventure', '/encounter': 'encounter', '/journal': 'journal', '/prepare': 'arena' };
+    const DOORS: Record<string, Feature> = { '/cove': 'cove', '/adventure': 'adventure', '/encounter': 'encounter', '/journal': 'journal', '/prepare': 'arena', '/practice': 'harbour' };
     JOURNEY.forEach(({ id, to }, at) => expect(openAt(at), id).toContain(DOORS[to]));
+  });
+  it('teaches a thing before it asks for it', () => {
+    const at = (id: string) => JOURNEY.findIndex((step) => step.id === id);
+    expect(at('ropes')).toBeLessThan(at('landing'));
+    expect(at('word')).toBeLessThan(at('pages'));
+    expect(at('together')).toBeLessThan(at('practice'));
+    expect(at('weather')).toBeLessThan(at('lamps'));
   });
   it('goes one step at a time, and past what is already done', () => {
     expect(stepFrom(0, facts())).toBe(0);
     expect(stepFrom(0, facts({ landmarks: LOOKED }))).toBe(1);
     expect(stepFrom(0, facts({ landmarks: LOOKED, kin: SPECIES.slice(0, 2) }))).toBe(2);
-    expect(stepFrom(0, facts({ landmarks: LOOKED, kin: SPECIES.slice(0, 2), cared: () => 1, places: () => 1 }))).toBe(5);
+    expect(stepFrom(0, facts({ landmarks: LOOKED, kin: SPECIES.slice(0, 2), cared: () => 1, places: () => 1 }))).toBe(3);
+    expect(stepFrom(0, facts({ landmarks: LOOKED, kin: SPECIES.slice(0, 2), cared: () => 1, places: () => 1, practised: (id) => id === 'turns' }))).toBe(6);
     expect(stepFrom(5, facts())).toBe(5);
   });
   it('says for every locked feature what to do, in short lines without numbers of steps', () => {

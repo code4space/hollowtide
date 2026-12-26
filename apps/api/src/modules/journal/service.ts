@@ -2,6 +2,7 @@ import { and, eq, lt, ne, sql } from 'drizzle-orm';
 import type { ClaimResult, GoalView, JournalView } from '@hollowtide/contracts';
 import { findGoal, GOALS, LASTING, type Goal } from '../../content/goals.js';
 import { speciesNamed, spriteOf } from '../../content/species.js';
+import { SLEEPERS } from '../../content/sleepers.js';
 import { TITLES, titleName } from '../../content/titles.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { counters, goalClaims, players } from '../../db/schema.js';
@@ -34,7 +35,8 @@ function isOpen(goal: Goal, snapshot: Snapshot): boolean {
   return !climbedPast && (!goal.needs || snapshot.claimed.has(inPeriod(goal.needs, '')));
 }
 const openGoals = (snapshot: Snapshot) => [...LASTING.filter((goal) => isOpen(goal, snapshot)), ...dailiesOf(snapshot.day), ...weekliesOf(snapshot.week)];
-const earnedTitles = (snapshot: Snapshot) => GOALS.flatMap((goal) => (goal.titleReward && isClaimed(goal, snapshot) ? [goal.titleReward] : []));
+const earnedTitles = (snapshot: Snapshot) => [...titlesBelow(snapshot), ...GOALS.flatMap((goal) => (goal.titleReward && isClaimed(goal, snapshot) ? [goal.titleReward] : []))];
+const titlesBelow = ({ facts }: Snapshot) => SLEEPERS.flatMap(({ id, depths }) => Object.values(depths).slice(0, facts.depth(id)).map(({ title }) => title));
 
 function goalView(goal: Goal, snapshot: Snapshot): GoalView {
   const { id, kind, topic, title, text, target, reward, titleReward, step, familiar } = goal;

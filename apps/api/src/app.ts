@@ -7,8 +7,8 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
-  rosterQuerySchema, sceneSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startTowerSchema, swapSchema, teamQuerySchema, titleSchema, upgradeSkillSchema,
+  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
+  rosterQuerySchema, sceneSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startSleeperSchema, startTowerSchema, swapSchema, teamQuerySchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
@@ -32,6 +32,7 @@ import * as journal from './modules/journal/service.js';
 import * as player from './modules/player/service.js';
 import * as practice from './modules/practice/service.js';
 import * as roster from './modules/roster/service.js';
+import * as deep from './modules/deep/service.js';
 import * as tower from './modules/tower/service.js';
 
 const REFRESH_COOKIE = 'refresh';
@@ -157,6 +158,9 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/almanac/:speciesId', async (request, response) => void response.json(await almanac.almanacPage(db, playerIdOf(request), parse(speciesParam, request.params).speciesId)));
   routes.post('/almanac/milestones', async (request, response) => void response.json(await almanac.claimMilestone(db, playerIdOf(request), parse(milestoneSchema, request.body).at)));
 
+  routes.get('/deep', async (request, response) => void response.json(await deep.deepView(db, playerIdOf(request))));
+  routes.post('/deep/fights', async (request, response) => void response.status(201).json(await deep.startSleeper(db, random, playerIdOf(request), parse(startSleeperSchema, request.body))));
+  routes.put('/deep/flag', async (request, response) => void response.json(await deep.setFlag(db, playerIdOf(request), parse(flagSchema, request.body).flag)));
   routes.get('/tower', async (request, response) => void response.json(await tower.towerView(db, playerIdOf(request))));
   routes.get('/tower/leaderboard', async (request, response) => void response.json(await tower.leaderboard(db, playerIdOf(request))));
   routes.post('/tower/runs', async (request, response) => void response.status(201).json(await tower.startTower(db, playerIdOf(request), parse(startTowerSchema, request.body))));

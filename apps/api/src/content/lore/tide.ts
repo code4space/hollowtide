@@ -155,6 +155,28 @@ export const TIDE: Record<string, Lore> = {
     ],
     note: { by: 'orla', text: 'Arrival recorded before departure. Checked the clock. Checked the other clock. The clocks are fine.' },
   },
+  inkeeper: {
+    epithet: 'Open All Night',
+    size: '0.6 m with the cask, 9 kg. 7 of them are cask',
+    diet: 'Whatever is left. It eats last',
+    habitat: 'A rum cask with a stove in it, wherever the cask has been put down. There is a lamp out, and a mat. It has two chairs, and will borrow more.',
+    rumour: 'They say that one good dream got away from under Drybell. It was seen on the flats at night, rolling a barrel, looking for somebody to sit down in front of it.',
+    origin: 'The thing in the Harrow dreams, and most of its dreams are of that night. One is not. In that one it is still dark and the wind is still up, but there is a door with light under it, and everybody is already inside. When its sleeper lay quiet at last, this dream found that it had no wish to stop. So it took the galley stove and left.',
+    nature: 'It has eight arms and is short of hands. One stirs, one pours, one has you by the sleeve. It never asks what happened to you out there. It asks if you want the crust. It is only cross with people who stay standing.',
+    gift: 'Sit down for a moment, with your guard up and your back to the stove, and see what that does for you. Anyone who wants to come in after you will find the windows black, the door shut, and a small sign: back at the end of the round.',
+    growth: 'It came out of the dream finished, apron and all. What grows is the guest book. It fills a page every night, and cannot read a word of it. It likes the shapes.',
+    secrets: [
+      {
+        hint: 'The ink in the inkwell is not for writing.',
+        text: 'It is for the windows. On bad nights it blackens every pane, so that the dark outside looks the same as the ink inside, and nobody at the table has to look at it. It did that for ten sailors once, in somebody else\'s dream. It is why they do not remember being afraid.',
+      },
+      {
+        hint: 'One chair is always kept free.',
+        text: 'You may sit on it if you ask. It will nod, and watch you the whole time, and wipe it down when you get up. It is laid for eleven every night. On the evening Isolde Brack came by for something hot, it did not wipe the chair. It hung a cap on it.',
+      },
+    ],
+    note: { by: 'perrin', text: 'Tried to pay. It gave me change. I had not given it anything yet. I am up two buttons and a spoon.' },
+  },
   cupidkodok: {
     epithet: 'Addressed to Whoever Needs It',
     size: '0.4 m, 1 kg',

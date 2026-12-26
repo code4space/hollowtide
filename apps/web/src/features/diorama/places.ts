@@ -2,7 +2,9 @@ import type { AlmanacChapterId } from '@hollowtide/contracts'
 import { rgb, type Rgb } from './canvas'
 import type { Life } from './life/kinds'
 
-export type DioramaPlace = AlmanacChapterId
+// Sleepers lie before the Held Tide until they have a place
+export type DioramaPlace = Exclude<AlmanacChapterId, 'sleeper'>
+export const placeOf = (chapter: AlmanacChapterId): DioramaPlace => (chapter === 'sleeper' ? 'warden' : chapter)
 export type Plane = 'back' | 'mid' | 'ground' | 'front'
 
 export interface Lamp { plane: Plane; x: number; y: number; radius: number; color: Rgb; power: number; beat: number; flat?: number }

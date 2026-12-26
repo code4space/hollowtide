@@ -2,21 +2,14 @@ import type { CaptainView, CommandId, CommandView } from '@hollowtide/contracts'
 import { COMMANDS, RESOLVE, type CommandDef } from '../content/captain.js';
 import { explain } from '../content/facts.js';
 import { runEffects } from './effects/index.js';
+import { addResolve, captainOf } from './resolve.js';
 import { alive, elementOf, foesOf } from './rules.js';
 import { IllegalAction, type BattleState, type Captain, type Scene, type Side, type Unit } from './types.js';
 
+export { addResolve, captainOf } from './resolve.js';
+
 const SIDES: Side[] = [0, 1];
 export const newCaptain = (commands: CommandId[], extra = 0): Captain => ({ resolve: Math.min(RESOLVE.most, RESOLVE.start + extra), commands: commands.map((id) => ({ id, readyIn: 0 })), spokeIn: 0, spent: [] });
-export const captainOf = ({ captains }: BattleState, side: Side): Captain | null => captains?.[side] ?? null;
-
-export function addResolve({ state, events }: Scene, side: Side, amount: number) {
-  const captain = captainOf(state, side);
-  if (!captain) return;
-  const value = Math.max(0, Math.min(RESOLVE.most, captain.resolve + amount));
-  if (value === captain.resolve) return;
-  captain.resolve = value;
-  events.push({ t: 'resolve', side, value });
-}
 export function gatherResolve(scene: Scene) {
   if (scene.state.round > 1) for (const side of SIDES) addResolve(scene, side, RESOLVE.perRound);
 }

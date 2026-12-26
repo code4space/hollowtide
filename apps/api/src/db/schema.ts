@@ -3,7 +3,7 @@ import { bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, 
 import { START_RATING } from '../content/duels.js';
 import type { CareLog } from '../content/affinity.js';
 import type { Memories } from '../content/memories.js';
-import type { ApproachView, BattleRewards, CommandId, DuelEnding, DuelKind, Look, PracticeId, Resource, SoloMode, TemperamentId, Wind } from '@hollowtide/contracts';
+import type { ApproachView, BattleRewards, CommandId, Depth, DuelEnding, DuelKind, FlagId, Look, PracticeId, Resource, SleeperId, SoloMode, TemperamentId, TwistId, Wind } from '@hollowtide/contracts';
 import type { BattleState, Side } from '../engine/types.js';
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
@@ -30,6 +30,8 @@ export const players = pgTable('players', {
   // Commands taken into battle. Empty means the usual ones
   commands: text().array().$type<CommandId[]>().notNull().default([]),
   practised: text().array().$type<PracticeId[]>().notNull().default([]),
+  // Flown above the team
+  flag: jsonb().$type<{ id: FlagId; gilded: boolean }>(),
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('players_username_unique').on(sql`lower(${t.username})`)]);
 
@@ -128,6 +130,23 @@ export const islandProgress = pgTable('island_progress', {
   completed: boolean().notNull().default(false),
 }, (t) => [primaryKey({ columns: [t.playerId, t.islandId] })]);
 
+// What is known of each great beast under the islands
+export const sleeperProgress = pgTable('sleeper_progress', {
+  playerId: owner(),
+  sleeperId: text('sleeper_id').$type<SleeperId>().notNull(),
+  // Deepest win so far, none yet is zero
+  depth: integer().notNull().default(0),
+  tries: integer().notNull().default(0),
+  wins: integer().notNull().default(0),
+  // Seen or done at least once, which opens notes
+  seen: text().array().notNull().default([]),
+  feats: text().array().notNull().default([]),
+  // Fewest rounds of a win at each depth
+  best: jsonb().$type<Partial<Record<Depth, number>>>().notNull().default({}),
+}, (t) => [primaryKey({ columns: [t.playerId, t.sleeperId] }), check('sleeper_progress_depth_range', sql`${t.depth} between 0 and 3`)]);
+
+// Restless is the week it was chosen for
+export interface Dive { id: SleeperId; depth: Depth; twist: TwistId | null; restless: string | null }
 export const towerRuns = pgTable('tower_runs', {
   id: uuid().primaryKey().defaultRandom(),
   playerId: owner(),
@@ -179,6 +198,7 @@ export const battles = pgTable('battles', {
   towerRunId: uuid('tower_run_id').references(() => towerRuns.id),
   islandId: text('island_id'),
   lesson: text().$type<PracticeId>(),
+  dive: jsonb().$type<Dive>(),
   status: text().$type<'active' | 'won' | 'lost'>().notNull().default('active'),
   rewards: jsonb().$type<BattleRewards>(),
   createdAt: moment('created_at').notNull().defaultNow(),
@@ -244,3 +264,4 @@ export type DuelSeatRow = typeof duelSeats.$inferSelect;
 export type ExpeditionRow = typeof expeditions.$inferSelect;
 export type TowerRunRow = typeof towerRuns.$inferSelect;
 export type IslandProgressRow = typeof islandProgress.$inferSelect;
+export type SleeperProgressRow = typeof sleeperProgress.$inferSelect;

@@ -11,7 +11,7 @@ const PERIODIC = [
 ] as const;
 const LIFETIME = [
   'evolved', 'starsGained', 'secretsFound', 'rivalsBeaten', 'moonCharmsUsed', 'reactions', 'keepsakesFound',
-  'goalsClaimed', 'bondsFriendly', 'bondsClose', 'bondsSoulbound', 'errandsDone',
+  'goalsClaimed', 'bondsFriendly', 'bondsClose', 'bondsSoulbound', 'errandsDone', 'sleepersBeaten',
 ] as const;
 export type Counter = (typeof PERIODIC)[number] | (typeof LIFETIME)[number];
 export type Tally = Partial<Record<Counter, number>>;

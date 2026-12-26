@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "sim": "tsx scripts/simulate.ts",
     "sim:tower": "tsx scripts/simulate-tower.ts",
+    "sim:sleepers": "tsx scripts/simulate-sleepers.ts",
     "smoke": "tsx scripts/smoke.ts",
     "seed": "tsx scripts/seed.ts",
     "bots": "tsx scripts/bots/play.ts",

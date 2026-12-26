@@ -7,9 +7,9 @@ export const CONDITION_NAMES: Record<ConditionId, string> = {
   regen: 'Regrowth', thorns: 'Thorns', cinders: 'Cinder Coat', static: 'Static Coat', cloak: 'Frost Cloak', toxin: 'Toxic Coat', glare: 'Glare',
   marked: 'Marked', evasion: 'Evasion', guarded: 'Guarded', mirror: 'Mirror', counter: 'Counter', seeded: 'Seeded', fuse: 'Lit Fuse',
   muffled: 'Muffled', withered: 'Withered', linked: 'Linked', heartstring: 'Heartstring', smitten: 'Smitten', threads: 'Threads', glass: 'Under Glass',
-  rolling: 'Rolling', echoes: 'Echoes', lit: 'Lit', storm: 'Storm Warning', tipped: 'Tipped Over', pressed: 'Pressing', braced: 'Braced',
+  rolling: 'Rolling', echoes: 'Echoes', lit: 'Lit', storm: 'Storm Warning', tipped: 'Tipped Over', pressed: 'Pressing', braced: 'Braced', held: 'Held',
 }
-export const HARMFUL: ConditionId[] = ['atkDown', 'defDown', 'spdDown', 'marked', 'seeded', 'fuse', 'muffled', 'withered', 'smitten', 'tipped']
+export const HARMFUL: ConditionId[] = ['atkDown', 'defDown', 'spdDown', 'marked', 'seeded', 'fuse', 'muffled', 'withered', 'smitten', 'tipped', 'held']
 
 export const EFFECT_TEXT: Record<EffectName, string> = {
   focus: 'gathers strength for its next hit',
@@ -132,7 +132,12 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'command':
       return { ...battle, captain: event.side === 0 && battle.captain ? { ...battle.captain, spoken: true } : battle.captain }
     case 'boss':
+    case 'phase':
       return { ...battle, boss: event.boss }
+    case 'rewind':
+      return event.units.reduce((now, { unit, hp }) => patchUnit(now, unit, () => ({ hp })), battle)
+    case 'tell':
+      return patchUnit(battle, event.unit, () => ({ intent: null }))
     case 'end':
       return { ...battle, winner: event.winner, activeUnit: null }
     case 'move':
@@ -141,6 +146,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'caught':
     case 'skip':
     case 'reaction':
+    case 'answered':
     case 'trait':
       return battle
   }

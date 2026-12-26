@@ -6,7 +6,7 @@ import { weaknessHit } from '../bosses.js';
 import { addLink } from '../chain.js';
 import { averageDamage, slipChance, type Blow } from '../damage.js';
 import { pick } from '../rng.js';
-import { alive, conditionOf, elementOf, foesOf, mates, skillDef, stockOf, weakestOf } from '../rules.js';
+import { alive, amountOf, conditionOf, elementOf, foesOf, mates, skillDef, stockOf, weakestOf } from '../rules.js';
 import { counter, chipGuard, strike } from '../strike.js';
 import { summon } from '../summons.js';
 import { targetsFor } from '../targets.js';
@@ -167,7 +167,15 @@ export const chipRule: Rule<'chip'> = {
   apply: ({ scene, user, target }, { guard }) => chipGuard(scene, user, target, guard),
   worth: ({ target, sight }, { guard }) => (target.broken ? 0 : guard >= target.guard ? 0.12 + sight.output(target) * 0.7 : guard * 0.04),
 };
-const canStrike = (mate: Unit) => mate.status?.kind !== 'sleep' && !mate.broken && !conditionOf(mate, 'tipped');
+export const crushRule: Rule<'crush'> = {
+  apply: ({ scene, user, target, boost }, { share, to }) => {
+    for (const foe of to ? foesOf(scene.state, user) : [target]) {
+      if (foe.hp > 0) loseHealth(scene, foe, foe.maxHp * share * boost * (1 - amountOf(foe, 'braced')) * (1 - amountOf(foe, 'guarded')), { source: 'boss', by: user });
+    }
+  },
+  worth: ({ state, user }, { share, to }) => ({ score: share, damage: share * (to ? sum(foesOf(state, user), ({ maxHp }) => maxHp) : 1) }),
+};
+const canStrike = (mate: Unit) => mate.status?.kind !== 'sleep' && !mate.broken && !conditionOf(mate, 'tipped') && !conditionOf(mate, 'held');
 export const musterRule: Rule<'muster'> = {
   apply: ({ scene, user, target, boost }, { power }) => {
     for (const mate of alive(scene.state, user.side)) {

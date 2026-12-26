@@ -5,6 +5,7 @@ import { FROST } from './lore/frost.js';
 import { GALE } from './lore/gale.js';
 import { GLOOM } from './lore/gloom.js';
 import { LUMEN } from './lore/lumen.js';
+import { SLEEPERS } from './lore/sleepers.js';
 import { SPARK } from './lore/spark.js';
 import { STONE } from './lore/stone.js';
 import { TIDE } from './lore/tide.js';
@@ -21,7 +22,7 @@ export interface Lore {
   secrets: [Secret, Secret]; note: { by: PersonId; text: string };
 }
 
-export const LORE: Record<string, Lore> = { ...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...WARDENS };
+export const LORE: Record<string, Lore> = { ...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...WARDENS, ...SLEEPERS };
 export const loreOf = ({ name }: Species): Lore => {
   const lore = LORE[name.toLowerCase()];
   if (!lore) throw new Error(`Nobody wrote about ${name}`);

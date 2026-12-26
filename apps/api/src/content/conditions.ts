@@ -45,5 +45,6 @@ export const CONDITIONS: Record<ConditionId, ConditionDef> = {
   storm: { name: 'Storm Warning', good: true, amount: 1, bound: true, lasts: true, describe: (n) => `Whoever acts first next round is struck for ${n}%, as long as it stands` },
   pressed: { name: 'Pressing', good: true, amount: 0.25, bound: true, prompt: true, describe: (n) => `Hits ${n}% harder on the captain's word` },
   braced: { name: 'Bracing', good: true, amount: 0.35, bound: true, describe: (n) => `Takes ${n}% less damage on the captain's word` },
+  held: { name: 'Held', good: false, amount: 0, bound: true, lasts: true, describe: () => 'Cannot act until whatever holds it lets go' },
   tipped: { name: 'Tipped Over', good: false, amount: 0, bound: true, lasts: true, describe: () => 'Comes back up on its next turn, unless somebody finishes it first' },
 };

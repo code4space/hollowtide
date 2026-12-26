@@ -7,6 +7,7 @@ import type { Element } from '@hollowtide/contracts';
 import { CHAIN, linksBefore } from './chain.js';
 import { attackFactor, critAgainst, critDamageOf, hitChanges, isCurled, isDrawnAway, rulesOf } from './traits.js';
 import { amountOf, conditionOf, DAMAGE_SCALE, foesOf, pressureOf, speedOf, stockOf, underWeather, weatherFactor, WOUNDED_AT } from './rules.js';
+import { takesOf } from './sleepers/index.js';
 import type { BattleState, Unit } from './types.js';
 
 export type Blow = Omit<HitEffect, 'kind' | 'to' | 'drain' | 'splash' | 'splashInWeather' | 'hits' | 'hitsIfFaster'> & {
@@ -76,7 +77,7 @@ export function expectedDamage(state: BattleState, attacker: Unit, target: Unit,
   for (const { factor } of hitChanges(state, attacker, target)) damage *= factor;
   if (blow.spendsBarrier) damage += attacker.barrier;
   if (!blow.inside) damage *= screensOf(state, target).lands;
-  return damage * (forgeOf(state, attacker)?.deals ?? 1) * (forgeOf(state, target)?.takes ?? 1);
+  return damage * (forgeOf(state, attacker)?.deals ?? 1) * (forgeOf(state, target)?.takes ?? 1) * takesOf(state, attacker, target);
 }
 
 export function critChance(state: BattleState, attacker: Unit, target: Unit, blow: Blow): number {

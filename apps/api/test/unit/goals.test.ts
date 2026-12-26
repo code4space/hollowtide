@@ -9,6 +9,7 @@ import { findGoal, GOALS, LASTING, type Facts, type Goal } from '../../src/conte
 import { LANDMARKS } from '../../src/content/cove.js';
 import { ISLANDS } from '../../src/content/islands.js';
 import { SPECIES } from '../../src/content/species.js';
+import { SLEEPERS } from '../../src/content/sleepers.js';
 import { TITLES, titleName } from '../../src/content/titles.js';
 import type { Resource } from '@hollowtide/contracts';
 import type { Amounts } from '../../src/economy/ledger.js';
@@ -46,7 +47,7 @@ describe('the catalogue', () => {
     }
   });
   it('lets every title be earned once', () => {
-    const earned = GOALS.flatMap(({ titleReward }) => titleReward ?? []);
+    const earned = [...GOALS.flatMap(({ titleReward }) => titleReward ?? []), ...SLEEPERS.flatMap(({ depths }) => Object.values(depths).map(({ title }) => title))];
     expect([...earned].sort()).toEqual(Object.keys(TITLES).sort());
     expect(earned.every((id) => titleName(id))).toBe(true);
     expect([titleName('admin'), titleName('constructor'), titleName(null)]).toEqual([null, null, null]);
@@ -84,7 +85,7 @@ describe('what can be reached', () => {
     places: (id) => ISLANDS.find((island) => island.id === id)?.nodes.length ?? 0,
     camps: (id) => ISLANDS.find((island) => island.id === id)?.nodes.filter(({ kind }) => kind === 'camp').length ?? 0,
     finished: (id) => ISLANDS.some((island) => island.id === id),
-    tally: () => Infinity, cared: () => Infinity, landmarks: Object.keys(LANDMARKS), found: () => true, bonds: () => SPECIES.length,
+    tally: () => Infinity, cared: () => Infinity, landmarks: Object.keys(LANDMARKS), found: () => true, bonds: () => SPECIES.length, practised: () => true, depth: () => 3, feats: SLEEPERS.flatMap(({ feats }) => feats.map(({ id }) => id)),
   };
   const byFacts = LASTING.filter(({ measure }) => typeof measure === 'function');
   const reached = ({ measure, target }: Goal) => typeof measure === 'function' && measure(everything) >= target;

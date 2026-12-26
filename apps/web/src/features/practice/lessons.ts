@@ -27,6 +27,10 @@ export const NOTES: Record<PracticeId, Notes> = {
     form: 'brinepup',
     learned: ['A word costs Resolve, never the turn.', 'Hold the Line is for the blow you can already see coming.', 'Press the Attack goes before the hit, not after it.'],
   },
+  weather: {
+    form: 'kettlewren',
+    learned: ['Weather is for everybody. Whoever planned for it gets the most.', 'It lifts two elements and holds two down.', 'If you do not like the sky, bring another one.'],
+  },
   evolution: {
     form: 'cairnlet',
     learned: ['Its own page shows what it still waits for, knot by knot.', 'Some can become one of two. Compare first, there is no way back.', 'Strength, abilities and looks change. What it thinks of you does not.'],

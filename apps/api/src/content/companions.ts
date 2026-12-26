@@ -10,7 +10,7 @@ import { STONE } from './companions/stone.js';
 import { TIDE } from './companions/tide.js';
 import { VENOM } from './companions/venom.js';
 import type { MemoryKey } from './memories.js';
-import { youngest, type Species } from './species.js';
+import { isGreatBeast, youngest, type Species } from './species.js';
 
 export type IslandId = 'drybell' | 'lanternmire' | 'kiln' | 'vane' | 'stillwater';
 export interface Scene { title: string; lines: StoryLine[] }
@@ -41,8 +41,8 @@ export interface Companion {
 
 // Keyed by the youngest form
 export const COMPANIONS: Record<string, Companion> = { ...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN };
-// Warden beasts keep to themselves
-export const natureOf = (species: Species): NatureId | null => (species.source === 'warden' ? null : companionOf(species).nature);
+// Great beasts keep to themselves
+export const natureOf = (species: Species): NatureId | null => (isGreatBeast(species) || species.source === 'part' ? null : companionOf(species).nature);
 export function companionOf(species: Species): Companion {
   const { name } = youngest(species);
   const companion = COMPANIONS[name.toLowerCase()];

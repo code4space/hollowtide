@@ -5,7 +5,8 @@ import type { AlmanacPage, AlmanacView } from '@hollowtide/contracts';
 import { ALMANAC_MILESTONES } from '../../src/content/almanac.js';
 import { loreOf } from '../../src/content/lore.js';
 import { ROSTER } from '../../src/content/roster.js';
-import { SPECIES, speciesNamed, WARDEN_BEASTS } from '../../src/content/species.js';
+import { SLEEPERS } from '../../src/content/sleepers.js';
+import { SLEEPER_BEASTS, SPECIES, speciesNamed, WARDEN_BEASTS } from '../../src/content/species.js';
 import { creatures, ledger } from '../../src/db/schema.js';
 import { count } from '../../src/modules/journal/counters.js';
 import type { Player } from './adventure-kit.js';
@@ -27,16 +28,17 @@ describe('the list', () => {
   it('names nothing the player has not met', async () => {
     const p = await game.join(false);
     const almanac = await listOf(p);
-    expect(almanac.entries.map(({ id }) => id)).toEqual([...SPECIES, ...WARDEN_BEASTS].map(({ id }) => id));
-    expect(almanac).toMatchObject({ befriended: 0, met: 0, total: 90 });
+    expect(almanac.entries.map(({ id }) => id)).toEqual([...SPECIES, ...WARDEN_BEASTS, ...SLEEPER_BEASTS].map(({ id }) => id));
+    expect(almanac).toMatchObject({ befriended: 0, met: 0, total: SPECIES.length });
     expect(almanac.entries.every((entry) => entry.state === 'unknown' && entry.species === null && entry.epithet === null && entry.knowledge === 0 && entry.rumour.length > 0)).toBe(true);
     const sent = JSON.stringify(almanac).toLowerCase();
     for (const { name } of ROSTER) expect(sent).not.toMatch(new RegExp(`\\b${name.toLowerCase()}\\b`));
   });
   it('has at least seven in every chapter and the five beasts apart', async () => {
-    const chapters = Map.groupBy((await listOf(await game.join(false))).entries, ({ chapter }) => chapter);
+    const dreams = new Set(SLEEPERS.map(({ familiar }) => idOf(familiar)));
+    const chapters = Map.groupBy((await listOf(await game.join(false))).entries.filter(({ id }) => !dreams.has(id)), ({ chapter }) => chapter);
     expect(Object.fromEntries([...chapters].map(([chapter, { length }]) => [chapter, length]))).toEqual({
-      tide: 10, ember: 9, bloom: 10, gale: 12, stone: 8, spark: 9, frost: 9, venom: 9, gloom: 7, lumen: 7, warden: 5,
+      tide: 10, ember: 9, bloom: 10, gale: 12, stone: 8, spark: 9, frost: 9, venom: 9, gloom: 7, lumen: 7, warden: 5, sleeper: SLEEPER_BEASTS.length,
     });
     expect(chapters.get('lumen')!.map(({ id }) => id)).toContain(idOf('Wreckluse'));
   });
@@ -46,7 +48,7 @@ describe('the list', () => {
     const { encounter } = (await p.call('post', '/gacha/draw', { currentEncounterId: null })).body;
     await tally(p, { [`seen:${idOf('Tollgrim')}`]: 1 });
     const met = await listOf(p);
-    expect(met).toMatchObject({ befriended: 1, met: 2, total: 90 });
+    expect(met).toMatchObject({ befriended: 1, met: 2, total: SPECIES.length });
     expect(met.entries.find(({ id }) => id === encounter.species.id)).toMatchObject({ state: 'met', knowledge: 1, species: encounter.species });
     expect(met.entries.find(({ id }) => id === idOf('Tollgrim'))).toMatchObject({ chapter: 'warden', state: 'met', species: { name: 'Tollgrim' } });
     game.dice.next = null;

@@ -6,8 +6,9 @@ import { averageDamage } from './damage.js';
 import { chooseIntent } from './ai.js';
 import { setOrder } from './order.js';
 import { chance } from './rng.js';
-import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
+import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
+import { floorOf, isScripted, scriptIntent, sleeperTurn } from './sleepers/index.js';
 import { covererOf } from './targets.js';
 import { summonsAct } from './summons.js';
 import { bearer, heldShare, rulesOf, traitWorks } from './traits.js';
@@ -23,7 +24,8 @@ const WARMTH = 0.5;
 function timeIsUp({ state, events }: Scene) {
   const share = (side: Side) => alive(state, side).reduce((sum, u) => sum + u.hp / u.maxHp, 0);
   // Outlasting a Warden is not beating it
-  const wardenHolds = state.boss ? standing(state, state.boss.lead) : false;
+  const lead = leadOf(state);
+  const wardenHolds = lead !== null && standing(state, lead);
   state.winner = !wardenHolds && share(0) >= share(1) ? 0 : 1;
   events.push({ t: 'end', winner: state.winner });
 }
@@ -49,7 +51,7 @@ export function startRound(scene: Scene): boolean {
     if (unit.sleepWard > 0) unit.sleepWard -= 1;
     const grade = state.ai[unit.side];
     const willAct = unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep';
-    unit.intent = grade && willAct ? chooseIntent(state, unit, grade) : null;
+    unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : chooseIntent(state, unit, grade);
   }
   return true;
 }
@@ -123,7 +125,7 @@ function burn(scene: Scene, unit: Unit) {
   const { kind, by } = unit.status!;
   const amount = Math.max(1, Math.round(tickAmount(state, unit, kind)));
   const endures = unit.anchored && unit.hp <= amount;
-  unit.hp = endures ? 1 : Math.max(0, unit.hp - amount);
+  unit.hp = endures ? 1 : Math.max(floorOf(state, unit), unit.hp - amount);
   if (by) unit.hurtBy = by;
   events.push({ t: 'tick', unit: unit.id, amount, hp: unit.hp, kind, ...(by && { by }) });
   if (endures) events.push({ t: 'effect', unit: unit.id, name: 'endured' });
@@ -140,6 +142,8 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   const { state, events } = scene;
   events.push({ t: 'turn', unit: unit.id });
   Object.assign(unit, { taunting: false, hidden: false, covering: null });
+  unit.guarding = false;
+  sleeperTurn(scene, unit);
   endPromises(scene, unit);
   if (unit.barrierRound < state.round) unit.barrier = Math.min(unit.barrier, Math.round(unit.maxHp * (rulesOf(unit).keepsBarrier ?? 0)));
   rightItself(scene, unit);
@@ -147,7 +151,7 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   recover(scene, unit);
   wither(scene, unit);
 
-  let blocked: 'broken' | 'sleep' | 'shock' | null = null;
+  let blocked: 'broken' | 'sleep' | 'shock' | 'held' | null = conditionOf(unit, 'held') ? 'held' : null;
   if (unit.broken && unit.hp > 0) {
     blocked = 'broken';
     unit.guard = unit.maxGuard;

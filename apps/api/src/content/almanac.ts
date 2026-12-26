@@ -26,6 +26,15 @@ export const WARDEN_LADDER: Rung[] = [
   { name: 'Understood', ways: [against(8)] },
 ];
 
+const putToSleep = (target: number): Condition[] => [{ text: 'Put it to sleep in the Undertow', of: 'wins', target }];
+export const SLEEPER_LADDER: Rung[] = [
+  { name: 'Unmet', ways: [[]] },
+  { name: 'Woken', ways: once('Go down to it', 'met') },
+  { name: 'Put to sleep', ways: [putToSleep(1)] },
+  { name: 'Sleeping well', ways: [putToSleep(2)] },
+  { name: 'Known by its dreams', ways: [putToSleep(4)] },
+];
+
 export const ALMANAC_MILESTONES: Pick<AlmanacMilestone, 'at' | 'reward'>[] = [
   { at: 10, reward: { draw: 3, reed: 4, shell: 1, dust: 40 } },
   { at: 25, reward: { draw: 5, shell: 3, pearl: 2, dust: 80, shard: 10 } },

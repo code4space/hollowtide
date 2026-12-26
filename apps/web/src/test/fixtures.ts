@@ -13,7 +13,7 @@ export const balances: Balances = {
 export const player: PlayerView = {
   id: 'p1', username: 'Marlow', trainerLevel: 3, trainerExp: 20, trainerExpToNext: 100,
   balances,
-  creatureCount: 3, needsStarter: false, loadout: ['c1'], record: { wins: 2, losses: 1 }, title: null, goalsReady: 0, towerBest: 0, storyFinished: false,
+  creatureCount: 3, needsStarter: false, loadout: ['c1'], record: { wins: 2, losses: 1 }, title: null, flag: null, goalsReady: 0, towerBest: 0, storyFinished: false,
   // The guide is behind this player
   journey: { step: null, open: [...EVERY_FEATURE] },
 }
@@ -58,7 +58,7 @@ export const creature: CreatureView = {
 
 export function makeUnit(id: string, side: 0 | 1, patch: Partial<UnitView> = {}): UnitView {
   return {
-    id, side, boss: false, name: id, level: 10, sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 2, nature: 'playful', look: null, rank: 0,
+    id, side, boss: false, part: false, name: id, level: 10, sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 2, nature: 'playful', look: null, rank: 0,
     hp: 100, maxHp: 100, barrier: 0, guard: 2, maxGuard: 3,
     broken: false, stats: { atk: 50, def: 40, spd: 60 }, weakTo: ['tide'], resists: [], status: null, conditions: [],
     trait: { name: 'Fever', description: 'Fights harder when hurt.' }, passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
@@ -78,7 +78,7 @@ export function makeBattle(patch: Partial<BattleView> = {}): BattleView {
       makeUnit('foe', 1, { intent: { label: 'Strike', targetId: 'hero', danger: 'high' } }),
       makeUnit('tank', 1),
     ],
-    momentum: [0, 20], teamBonuses: [], winner: null, rewards: null, boss: null, islandId: null, weather: null, pressure: 0, forecast: [], lesson: null, captain: null, rivalResolve: null, summons: [],
+    momentum: [0, 20], teamBonuses: [], winner: null, rewards: null, boss: null, islandId: null, weather: null, pressure: 0, forecast: [], lesson: null, drill: null, captain: null, rivalResolve: null, summons: [],
     ...patch,
   }
 }
@@ -111,7 +111,7 @@ export const friends: FriendsView = { friends: [], received: [], sent: [] }
 export function makeDuel(patch: Partial<DuelView> = {}, battle: Partial<BattleView> = {}): DuelView {
   return {
     id: 'd1', kind: 'ranked', counted: true, roundLimit: 15, turnLeft: 45_000, missesLeft: 3, opponentAway: null, result: null,
-    you: { username: 'Marlow', title: null, rating: 1016 }, opponent: { username: 'Rowan', title: null, rating: 990 },
+    you: { username: 'Marlow', title: null, flag: null, rating: 1016 }, opponent: { username: 'Rowan', title: null, flag: null, rating: 990 },
     battle: makeBattle({
       id: 'd1', mode: 'duel', version: 0, units: [makeUnit('hero', 0), makeUnit('rival', 1, { skills: [], ultimate: null })], order: ['hero', 'rival'], ...battle,
     }),

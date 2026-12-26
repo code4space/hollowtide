@@ -9,7 +9,9 @@ export type KitId =
   | 'mopewing' | 'lullamoth' | 'lurelet' | 'hollowulf' | 'lampinch' | 'wreckluse' | 'prismite' | 'halcyora'
   | 'cupidkodok' | 'tboy' | 'nyaminyut' | 'nyamelody' | 'snuffox' | 'floeling' | 'fizzard' | 'threadle'
   | 'trumpetal' | 'parasquall' | 'glasshush' | 'tumbleslate'
-  | 'tollgrim' | 'murkmother' | 'slagmaw' | 'vanegloria' | 'thalassar';
+  | 'inkeeper'
+  | 'tollgrim' | 'murkmother' | 'slagmaw' | 'vanegloria' | 'thalassar'
+  | 'harrowhull';
 export interface RosterEntry {
   id: number; name: string; elements: Element[]; role: Role; tier: Tier; base: Stats; kit: KitId;
   evolvesTo: number[]; evolvesFrom: number | null; source: SpeciesSource;
@@ -43,6 +45,12 @@ const branch = (id: number, evolvesFrom: number, role: Role, stage: Stage, sprea
 const warden = (id: number, name: string, elements: Element[], role: Role, spread: Spread): RosterEntry[] =>
   line(id, role, [[name, 7, elements]], spread).map((entry) => ({ ...entry, source: 'warden' }));
 
+// A great beast, and the parts of it that fight on their own
+const sleeper = (id: number, name: string, elements: Element[], role: Role, spread: Spread): RosterEntry[] =>
+  line(id, role, [[name, 8, elements]], spread).map((entry) => ({ ...entry, source: 'sleeper' }));
+const part = (id: number, name: string, of: KitId, elements: Element[], role: Role, spread: Spread): RosterEntry[] =>
+  line(id, role, [[name, 7, elements]], spread).map((entry) => ({ ...entry, kit: of, source: 'part' }));
+
 // Earned by a story, never drawn and never met as a foe
 const earned = (...entries: Parameters<typeof line>): RosterEntry[] => line(...entries).map((entry) => ({ ...entry, source: 'mission' }));
 
@@ -53,6 +61,7 @@ const ENTRIES: RosterEntry[] = [
   ...branch(2107, 2102, 'Combat', ['Buccanotter', 6, ['tide', 'gale']], [22, 30, 17, 31]),
   ...earned(2111, 'Support', [['Cupidkodok', 7, ['tide', 'lumen']]]),
   ...earned(2112, 'Combat', [['TBoy', 3, ['tide', 'spark']], ['Buoyant', 5, ['tide', 'spark']]]),
+  ...earned(2115, 'Support', [['Inkeeper', 5, ['tide', 'ember']]]),
 
   ...line(2201, 'Combat', [['Cinderkid', 2, ['ember']], ['Slagbuck', 4, ['ember']], ['Forgehorn', 6, ['ember', 'stone']]], [24, 34, 20, 22]),
   ...line(2204, 'Support', [['Kettlewren', 3, ['ember', 'gale']], ['Samovulture', 5, ['ember', 'gale']]], [31, 24, 20, 25]),
@@ -114,5 +123,9 @@ const ENTRIES: RosterEntry[] = [
   ...warden(3103, 'Slagmaw', ['ember', 'stone'], 'Combat', [28, 29, 25, 18]),
   ...warden(3104, 'Vanegloria', ['gale', 'spark'], 'Combat', [27, 28, 20, 25]),
   ...warden(3105, 'Thalassar', ['tide', 'gloom'], 'Tanker', [32, 26, 25, 17]),
+
+  ...sleeper(3201, 'Harrowhull', ['tide', 'gloom'], 'Combat', [32, 26, 24, 18]),
+  ...part(3211, 'Anchor Arm', 'harrowhull', ['stone'], 'Combat', [30, 28, 24, 18]),
+  ...part(3212, 'Hatch Arm', 'harrowhull', ['bloom'], 'Combat', [32, 22, 28, 18]),
 ];
 export const ROSTER: RosterEntry[] = ENTRIES.map((entry) => ({ ...entry, evolvesTo: ENTRIES.filter(({ evolvesFrom }) => evolvesFrom === entry.id).map(({ id }) => id) }));

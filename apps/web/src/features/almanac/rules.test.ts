@@ -27,8 +27,8 @@ describe('chapters', () => {
   })
 
   it('goes round the ribbons and past hidden pages', () => {
-    expect(neighbour('contents', -1)).toBe('warden')
-    expect(neighbour('warden', 1)).toBe('contents')
+    expect(neighbour('contents', -1)).toBe('sleeper')
+    expect(neighbour('sleeper', 1)).toBe('contents')
     expect(spreadOf('nonsense')).toBe('contents')
     expect(besides(entries, 2203)).toEqual({ previous: 2202, following: 3101 })
     expect(besides(entries, 2101)).toEqual({ previous: null, following: 2201 })

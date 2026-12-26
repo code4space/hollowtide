@@ -17,6 +17,8 @@ export interface TraitRules {
   slipGives?: number; reefBreaks?: boolean; anotherTurn?: boolean; lastWord?: number;
   mourners?: number; salvages?: number; lifeline?: number;
   healsWounded?: number; healsGrow?: { by: number; upTo: number }; feedsOnBurns?: number; feedsOnPoison?: number; springs?: number;
+  // For a teammate that Guards
+  hosts?: { heals: number; momentum: number };
   statusShorter?: number; poisonLonger?: number; deepSleep?: boolean;
   barrierLonger?: number; opensWith?: number; hums?: number; steadfast?: boolean; swift?: number; bottle?: number;
 }
@@ -76,6 +78,7 @@ export const TRAITS: Record<KitId, TraitDef> = {
 
   cupidkodok: trait('Never Missed', 'Its hits never miss. Smitten foes deal 15% less damage to the whole team', { unerring: true, dampens: { foes: 'smitten', by: 0.15 } }),
   tboy: trait('Never Stays Down', 'Once per battle it tips over instead of fainting. If no foe finishes it, it comes back up next turn with 25% HP', { tipsOver: 0.25 }),
+  inkeeper: trait('Open All Night', 'Whoever Guards on its team restores 10% HP and gives 8 more Momentum', { hosts: { heals: 0.1, momentum: 8 } }),
   nyaminyut: trait('Round Belly', 'Takes 7% less damage for each effect it holds, up to 28%', { padded: { by: 0.07, upTo: 0.28 } }),
   nyamelody: trait('Refrain', 'At the start of its turn the team restores 2% HP for each effect it holds, up to 8%', { sings: { by: 0.02, upTo: 0.08 } }),
   snuffox: trait('Smoulder', 'Its plain attack burns', { brands: { status: 'burn', chance: 1 } }),
@@ -92,6 +95,7 @@ export const TRAITS: Record<KitId, TraitDef> = {
   slagmaw: trait('Slag Crust', 'Burn hurts it 70% less', { tougher: { burn: 0.3 } }),
   vanegloria: trait('Weather Eye', 'Hits 20% harder against whoever acts last in the round', { dealsMore: { when: 'last', by: 0.2 } }),
   thalassar: trait('Dead Calm', 'Hits 20% harder while the other side has less than 30 Momentum', { dealsMore: { when: 'drained', by: 0.2 } }),
+  harrowhull: trait('Barnacled', 'Burn and poison hurt it 60% less', { tougher: { burn: 0.4, poison: 0.4 } }),
 };
 export const traitOf = ({ kit }: { kit: KitId }): PassiveView => {
   const { name, description } = TRAITS[kit];

@@ -18,7 +18,7 @@ const ORDER_SOUND: Record<CommandId, SoundName> = {
   press: 'commandPress', brace: 'commandBrace', mend: 'commandMend', gap: 'commandGap', toll: 'commandToll', notYet: 'commandNotYet',
   allHands: 'commandAllHands', comeAbout: 'commandComeAbout', turnTide: 'commandTurnTide',
 }
-const SKIP_WORD = { broken: 'Reeling', sleep: 'Asleep', shock: 'Shocked' } as const
+const SKIP_WORD = { broken: 'Reeling', sleep: 'Asleep', shock: 'Shocked', held: 'Held fast' } as const
 
 export function describe(event: BattleEvent, battle: BattleView, action?: Action): Beat {
   const name = 'unit' in event ? unitName(battle, event.unit) : ''
@@ -135,6 +135,14 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
       return faintBeat(event.unit, battle)
     case 'boss':
       return bossBeat(event, battle)
+    case 'tell':
+      return { message: `${event.text} ${name} raises ${event.name}.`, callout: { kind: 'plain', text: event.name }, sound: 'roar', effects: at('rise'), duration: 720 }
+    case 'answered':
+      return { message: event.text, callout: { kind: 'break', text: 'Answered!' }, sound: 'buff', duration: 420 }
+    case 'phase':
+      return { message: `${event.name}. ${event.text}`, callout: { kind: 'plain', text: event.name }, sound: 'roar', shake: 'big', duration: 1400 }
+    case 'rewind':
+      return { message: 'Everything goes back to how it was.', sound: 'revive', duration: 900 }
     case 'end':
       return endBeat(event.winner === 0, battle)
   }

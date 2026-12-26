@@ -153,6 +153,60 @@ export const TIDE: Record<string, Companion> = {
       text: 'People ask what it sees. I think they have it backwards. It does not see what will happen. It sees who will be there. That is why it was never afraid of the wave, and why it wept, once, on an ordinary quay on an ordinary Tuesday, and would not stop until somebody came.',
     },
   },
+  inkeeper: {
+    nature: 'protective', food: 'kelp', gift: 'pebble', loves: 'feed', dislikes: 'play', home: 'drybell',
+    acts: {
+      pet: 'It holds still for exactly as long as the soup allows. Then it pats you back, twice, with a warm spoon.',
+      feed: 'It is so used to handing out bowls that it takes one from you and looks round for whoever it is for.',
+      play: 'You hide its ladle. It has seven others. It carries on serving, and looks at you over the pot.',
+      talk: 'It polishes the same cup the whole time you are talking. When you have finished, the cup is full and in front of you.',
+      rest: 'It turns the lamp down, but not out. There may still be somebody on the road.',
+      gift: 'It finds the best place on the shelf, moves the clock for it, and tells every guest about it without a word.',
+      practise: 'It throws one ink pot, perfectly, over a shoulder, while tasting something. It could do this all along.',
+    },
+    refuses: 'Four arms are full and the other four are pointing at a chair. First you sit down.',
+    talk: [
+      'It asks how many you are. You say one. It lays for two, and does not make a thing of it.',
+      'It has worked out how you like your tea. You never told it. You have never had it like that before, either, and it is right.',
+      'It tells you about a house with light under the door. It has never been outside of that dream, and it describes the wind very well.',
+      'It gives you a key. The cask has no lock. It has thought about that, and gives you the key anyway.',
+    ],
+    emote: { name: 'On the House', text: 'Slides a full bowl along an invisible counter, and stops it with one arm just before the edge.' },
+    idle: { name: 'Last Orders', text: 'Counts the cups, counts the guests, and puts another cup out.' },
+    greeting: { name: 'Your Usual Place', text: 'Dusts off a spot beside it with two arms and waves you over with four.' },
+    accessory: { name: 'Night Porter\'s Cap', text: 'Dark blue, with a small brass anchor. It lifts it for everybody, even for seagulls.' },
+    skin: { name: 'Midwinter in Harbour', text: 'Dark red, with snow on the rim of the cask, green boughs round it, and a stove that burns gold.' },
+    voice: { name: 'After Closing', text: 'Low and round and close, the way people talk when the chairs are already on the tables.' },
+    errand: {
+      title: 'Room for One More', need: { care: 'feed', target: 6 },
+      text: 'It has taken in ten guests, and it is laid for eleven. It would like to practise being ready. Give somebody something good to eat, six times, and let it watch how you do it.',
+      done: 'It has filled three pages with drawings of your hands. That evening it sets the eleventh place without looking at the door, and for the first time it sits down at the table as well.',
+    },
+    scenes: [
+      {
+        title: 'Nobody Ordered This', lines: [
+          tell('There is a storm, a small one. Three gulls, a crab and Oddment have somehow all ended up around the cask.'),
+          say('odd', 'I was only passing. I have been passing for an hour. It keeps giving me gravy.'),
+          tell('It puts a bowl in front of the crab. It thinks, and cuts the bread smaller.'),
+          say('odd', 'The gulls stole a fork. It gave them a knife to go with it.'),
+          tell('Nobody says anything else until the bowls are empty. It is a comfortable sort of nobody.'),
+        ],
+      },
+      {
+        title: 'The Other Side of the Door', lines: [
+          tell('It cannot sleep. You find it outside the cask, on the mat, in the wind, looking at its own door.'),
+          tell('There is light under it. It has never seen that from this side. It was always the one who was in.'),
+          tell('You sit down next to it. After a while you get up, go in, and knock from the inside.'),
+          tell('It looks at you when you open. It wipes all eight arms on the mat, very thoroughly, and takes off its cap.'),
+          tell('You ask how many they are. It holds up one arm. You lay for two.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'This page smells of soup.',
+      text: 'I came in to ask it some questions for this book. It gave me a bowl and I ate it, and then I had no questions. I have gone back eleven times now and it is always the same. If you are reading this in order to know what an Inkeeper is: it is late, and you are cold, and somebody has seen you coming and has already put another cup out.',
+    },
+  },
   cupidkodok: {
     nature: 'affectionate', food: 'plum', gift: 'posy', loves: 'gift', dislikes: 'practise', home: 'lanternmire',
     acts: {

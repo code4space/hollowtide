@@ -4,8 +4,8 @@ import { COMMAND_IDS, COMMAND_SLOTS } from '../content/captain.js';
 import { TEAM_SIZE } from '../content/economy.js';
 import { PRACTICE_IDS } from '../content/practice.js';
 import type {
-  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
-  StartExpeditionBody, StartTowerBody, SwapBody, TitleBody, UpgradeSkillBody,
+  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
+  StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
 const id = z.uuid();
@@ -41,6 +41,11 @@ export const milestoneSchema = z.strictObject({ at: z.int().positive() }) satisf
 export const speciesParam = z.object({ speciesId: z.coerce.number().int().positive().max(2 ** 31 - 1) });
 export const titleSchema = z.strictObject({ titleId: goalId.nullable() }) satisfies z.ZodType<TitleBody>;
 export const startTowerSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(TEAM_SIZE), floor: z.int().min(1).max(10_000) }) satisfies z.ZodType<StartTowerBody>;
+const sleeperId = z.enum(['harrowhull', 'axolullaby', 'fugurnace', 'tempesteel', 'horologgerhead']);
+export const startSleeperSchema = z.strictObject({
+  sleeperId, depth: z.union([z.literal(1), z.literal(2), z.literal(3)]), creatureIds: z.array(id).min(1).max(TEAM_SIZE), restless: z.boolean().optional(),
+}) satisfies z.ZodType<StartSleeperBody>;
+export const flagSchema = z.strictObject({ flag: sleeperId.nullable() }) satisfies z.ZodType<FlagBody>;
 export const chooseBoonSchema = z.strictObject({ boonId: contentId }) satisfies z.ZodType<ChooseBoonBody>;
 export const battleActionSchema = z.strictObject({
   version: z.int().nonnegative(),

@@ -1,6 +1,7 @@
 import type { BossRuleId } from '../content/bosses.js';
 import type { SkillEffect } from '../content/effects.js';
 import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
+import { getTwist } from '../content/sleepers.js';
 import type { BattleAction, BattleEvent, CommandId, Element, WeatherId } from '@hollowtide/contracts';
 import { settle } from './aftermath.js';
 import { endConditions } from './ailments.js';
@@ -9,12 +10,14 @@ import { newBoss } from './bosses.js';
 import { giveCommand, newCaptain } from './captain.js';
 import { runEffects, type Cast } from './effects/index.js';
 import { activeUnit, alive, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef } from './rules.js';
-import { buildUnit, teamBonuses } from './setup.js';
+import { buildUnit, NO_BONUS, teamBonuses } from './setup.js';
+import { isScripted, newSleeper, scriptNow, sleeperActed, type SleeperPlan } from './sleepers/index.js';
+import { playScript } from './sleepers/play.js';
 import { covererOf, targetsFor } from './targets.js';
 import { bearer, plainAttack, rulesOf, traitWorks } from './traits.js';
 import { beginTurn, endTurn, openWith, startRound } from './turns.js';
 import { IllegalAction, type BattleState, type Grade, type Scene, type Side, type TurnAction, type Unit, type UnitSetup } from './types.js';
-import { addBarrier, addMomentum, FIRST_SWELL, MOMENTUM, restoreGuard } from './vitals.js';
+import { addBarrier, addMomentum, FIRST_SWELL, heal, MOMENTUM, restoreGuard } from './vitals.js';
 import { setWeather } from './weather.js';
 
 export { teamBonuses } from './setup.js';
@@ -23,10 +26,10 @@ export { ROUND_LIMIT } from './turns.js';
 export interface Outcome { state: BattleState; events: BattleEvent[] }
 // For the first side
 export interface HeadStart { resolve?: number; momentum?: number }
-export interface BattlePlan { seed: number; teams: [UnitSetup[], UnitSetup[]]; ai: [Grade | null, Grade | null]; boss?: BossRuleId | null; roundLimit?: number; weather?: WeatherId | null; commands?: [CommandId[] | null, CommandId[] | null]; ahead?: HeadStart }
+export interface BattlePlan { seed: number; teams: [UnitSetup[], UnitSetup[]]; ai: [Grade | null, Grade | null]; boss?: BossRuleId | null; sleeper?: SleeperPlan | null; roundLimit?: number; weather?: WeatherId | null; commands?: [CommandId[] | null, CommandId[] | null]; ahead?: HeadStart }
 
-export function createBattle({ seed, teams, ai, boss, roundLimit, weather, commands = [null, null], ahead = {} }: BattlePlan): Outcome & { opening: BattleState } {
-  const bonuses = [teamBonuses(teams[0]), teamBonuses(teams[1])] as const;
+export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weather, commands = [null, null], ahead = {} }: BattlePlan): Outcome & { opening: BattleState } {
+  const bonuses = [teamBonuses(teams[0]), sleeper ? NO_BONUS : teamBonuses(teams[1])] as const;
   const state: BattleState = {
     rng: seed | 0, round: 0, order: [], turn: 0, turnStarted: false,
     units: teams.flatMap((team, side) => team.map((setup, slot) => buildUnit(setup, side as Side, slot, bonuses[side as Side]))),
@@ -34,6 +37,7 @@ export function createBattle({ seed, teams, ai, boss, roundLimit, weather, comma
     captains: [commands[0] && newCaptain(commands[0], ahead.resolve), commands[1] && newCaptain(commands[1])], summons: [],
     ...(roundLimit ? { roundLimit } : {}), tiesFrom: ((seed >> 1) & 1) as Side,
   };
+  if (sleeper) wake(state, sleeper);
   for (const side of [0, 1] as Side[]) {
     const early = bearer(state, side, 'swift');
     if (!early) continue;
@@ -46,6 +50,23 @@ export function createBattle({ seed, teams, ai, boss, roundLimit, weather, comma
   openWith(scene);
   advance(scene);
   return { ...scene, opening };
+}
+
+// An innkeeper looks after whoever sits down
+function welcome(scene: Scene, unit: Unit) {
+  const host = bearer(scene.state, unit.side, 'hosts');
+  if (!host) return;
+  const { heals, momentum } = rulesOf(host).hosts!;
+  traitWorks(scene, host);
+  heal(scene, unit, unit.maxHp * heals, host);
+  addMomentum(scene, unit.side, momentum);
+}
+function wake(state: BattleState, plan: SleeperPlan) {
+  state.sleeper = newSleeper(plan);
+  const { guard = 0, resolve, momentum } = getTwist(state.sleeper.twist) ?? {};
+  for (const unit of state.units) unit.maxGuard = unit.guard = Math.max(1, unit.maxGuard + guard);
+  if (momentum !== undefined) state.momentum[0] = momentum;
+  if (resolve !== undefined && state.captains?.[0]) state.captains[0].resolve = resolve;
 }
 
 export function applyAction(previous: BattleState, side: Side, action: BattleAction): Outcome {
@@ -95,7 +116,7 @@ function advance(scene: Scene) {
       // It may not be standing any more
       continue;
     }
-    perform(scene, unit, resolveIntent(state, unit, state.ai[unit.side]!));
+    perform(scene, unit, isScripted(unit) ? scriptNow(state, unit) : resolveIntent(state, unit, state.ai[unit.side]!));
     unit.intent = null;
     finishTurn(scene, unit);
   }
@@ -146,12 +167,16 @@ function perform(scene: Scene, unit: Unit, action: TurnAction) {
     case 'defend':
       events.push({ t: 'move', unit: unit.id, id: 'defend', name: 'Guard', target: null, style: 'guard', element: null });
       addBarrier(scene, unit, unit.role === 'Tanker' ? 1.6 : 1.2);
+      unit.guarding = true;
       if (unit.guard < unit.maxGuard) restoreGuard(scene, unit, unit.guard + 1);
       addMomentum(scene, unit.side, MOMENTUM.defend);
+      welcome(scene, unit);
       break;
     case 'skill': useSkill(scene, unit, action); break;
     case 'ultimate': useUltimate(scene, unit, action.target); break;
+    case 'script': playScript(scene, unit, action); break;
   }
+  sleeperActed(scene, unit, action);
   if (!rolls(unit, action)) endConditions(scene, unit, ({ id }) => id === 'rolling');
   settle(scene);
 }

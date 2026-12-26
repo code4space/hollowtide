@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleAction } from '@hollowtide/contracts';
 import { KITS } from '../../src/content/kits.js';
+import { SLEEPERS } from '../../src/content/sleepers.js';
 import { ROSTER, type KitId } from '../../src/content/roster.js';
 import { ELEMENT_SKILLS, SIGNATURE_LEVEL, skillsFor } from '../../src/content/skills.js';
-import { SPECIES, WARDEN_BEASTS } from '../../src/content/species.js';
+import { SLEEPER_BEASTS, SPECIES, WARDEN_BEASTS } from '../../src/content/species.js';
 import { TRAITS, traitOf } from '../../src/content/traits.js';
 import { chooseIntent, resolveIntent } from '../../src/engine/ai.js';
 import { applyAction } from '../../src/engine/battle.js';
@@ -36,8 +37,9 @@ describe('every line', () => {
     const traits = Object.values(TRAITS);
     for (const values of [traits.map(({ name }) => name), traits.map(({ rules }) => JSON.stringify(rules))]) expect(new Set(values).size).toBe(values.length);
   });
-  it('covers 52 lines and five Wardens', () => {
-    expect(new Set(SPECIES.map(({ kit }) => kit)).size).toBe(52);
+  it('covers 52 lines, five Wardens, and each Sleeper with its dream', () => {
+    expect(new Set(SPECIES.map(({ kit }) => kit)).size).toBe(52 + SLEEPERS.length);
+    expect(new Set(SLEEPER_BEASTS.map(({ kit }) => kit)).size).toBe(SLEEPERS.length);
     expect(new Set(WARDEN_BEASTS.map(({ kit }) => kit)).size).toBe(5);
     for (const { kit } of ROSTER) expect(KIT_IDS).toContain(kit);
   });

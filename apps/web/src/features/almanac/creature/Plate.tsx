@@ -3,7 +3,7 @@ import type { AlmanacEntry } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
 import { uiIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
-import { Diorama } from '../../diorama'
+import { Diorama, placeOf } from '../../diorama'
 import { chapterOf } from '../chapters'
 import { SizeChart } from './SizeChart'
 
@@ -14,7 +14,7 @@ export function Plate({ entry, size }: { entry: AlmanacEntry; size: string | nul
   return (
     <figure className="page-plate" data-element={chapter} data-known={Boolean(species)}>
       <Diorama
-        element={chapter}
+        element={placeOf(chapter)}
         sprite={species?.sprite}
         view={view}
         className="page-plate-picture"

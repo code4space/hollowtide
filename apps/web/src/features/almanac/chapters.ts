@@ -1,5 +1,5 @@
 import type { AlmanacChapterId, AlmanacEntry } from '@hollowtide/contracts'
-import { elementIcon, nodeIcon } from '../../lib/art'
+import { elementIcon, nodeIcon, uiIcon } from '../../lib/art'
 
 export interface Chapter { id: AlmanacChapterId; name: string; place: string; line: string }
 
@@ -15,11 +15,12 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: 'gloom', name: 'Gloom', place: 'The Upright Fleet', line: 'Best read with a lamp on, and with somebody else in the room.' },
   { id: 'lumen', name: 'Lumen', place: 'The Moon Terraces', line: 'For the ones who leave a light on, and the ones who come home by it.' },
   { id: 'warden', name: 'Wardens', place: 'Before the Held Tide', line: 'Five great beasts, one for each island. They are not for befriending. They are for remembering.' },
+  { id: 'sleeper', name: 'Sleepers', place: 'Under the islands', line: 'What each Warden was watching over. Read these pages quietly.' },
 ]
 
 const isChapter = (id: string): id is AlmanacChapterId => CHAPTERS.some((chapter) => chapter.id === id)
 export const chapterOf = (id: AlmanacChapterId) => CHAPTERS.find((chapter) => chapter.id === id)!
-export const chapterIcon = (id: AlmanacChapterId) => (id === 'warden' ? nodeIcon('warden') : elementIcon(id))
+export const chapterIcon = (id: AlmanacChapterId) => (id === 'warden' ? nodeIcon('warden') : id === 'sleeper' ? uiIcon('skull') : elementIcon(id))
 
 // The four steps of knowledge
 export const STEPS = ['Sighted', 'Befriended', 'Trusted', 'Kindred'] as const

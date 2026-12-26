@@ -69,6 +69,7 @@ const EXPLAIN: Explain = {
   barrier: ({ scale, to, perFoe }) => [fact('barrier', `${scale >= 2 ? 'Strong barrier' : scale < 1 ? 'Thin barrier' : 'Barrier'}, ${WHO[to]}${perFoe ? `, +${percent(perFoe.by)} for each foe with ${perFoe.status}` : ''}`)],
   give: ({ to }) => [fact('barrier', `Raises a barrier and gives it to ${to === 'team' ? 'every teammate' : 'the target'}`)],
   glass: ({ share, scale, turns }) => [fact('barrier', `Its glass takes ${percent(share)} of every hit on the team, ${turnsText(turns)}, and breaks at ${percent(scale)} of its HP`)],
+  crush: ({ share, to }) => [fact('damage', `${percent(share)} of max HP, ${to === 'foes' ? 'every foe' : 'one foe'}`)],
   mend: ({ guard, to }) => [fact('guard', `Mends ${guard} Guard, ${WHO[to]}`)],
   chip: ({ guard }) => [fact('guard', `Chips ${guard} Guard`)],
   cure: ({ to }) => [fact('special', `Cures everything bad, ${WHO[to]}`)],

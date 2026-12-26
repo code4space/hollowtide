@@ -19,7 +19,8 @@ export const mates = (state: BattleState, unit: Unit) => alive(state, unit.side)
 export const weakestOf = (units: Unit[]) => units.reduce<Unit | undefined>((low, unit) => (!low || unit.hp / unit.maxHp < low.hp / low.maxHp ? unit : low), undefined);
 export const activeUnit = (state: BattleState) => unitOf(state, state.order[state.turn]) ?? null;
 export const stampOf = ({ round, turn }: BattleState) => round * 100 + turn;
-export const leads = ({ boss }: BattleState, unit: Unit) => boss?.lead === unit.id;
+export const leadOf = ({ boss, sleeper }: BattleState): string | null => boss?.lead ?? sleeper?.lead ?? null;
+export const leads = (state: BattleState, unit: Unit) => leadOf(state) === unit.id;
 const BOSS_BAR = 1.3;
 // Shares of a giant health bar would melt a Warden
 export function barOf(state: BattleState, unit: Unit): number {

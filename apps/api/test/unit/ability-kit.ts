@@ -35,7 +35,7 @@ export function numbersIn(effect: SkillEffect): Numbers {
     case 'douse': case 'muster': case 'storm': case 'volley': return exactly(effect.power);
     case 'barrier': return exactly(...(effect.perFoe ? [effect.perFoe.by] : []));
     case 'ready': return { told: effect.power && effect.power !== 1 ? [percent(effect.power)] : [], allowed: [percent(effect.power ?? 0), ...(effect.hits ? [percent(SIDE_HIT)] : [])] };
-    case 'tie': case 'encore': return exactly(effect.share);
+    case 'tie': case 'encore': case 'crush': return exactly(effect.share);
     case 'give': return exactly(...(effect.share < 1 ? [effect.share] : []));
     case 'glass': return exactly(effect.share, effect.scale);
     case 'roll': return exactly(effect.by, effect.upTo);

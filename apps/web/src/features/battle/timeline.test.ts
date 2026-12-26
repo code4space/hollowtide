@@ -51,7 +51,7 @@ describe('buildFrames', () => {
   })
 
   it('announces the boss rule and keeps its countdown current', () => {
-    const boss = { name: 'Tolling Bell', rule: 'Hits everyone', phase: 1 as const, notice: 'The bell tolls next round', gauge: null, omen: null }
+    const boss = { name: 'Tolling Bell', rule: 'Hits everyone', phase: 1 as const, notice: 'The bell tolls next round', gauge: null, omen: null, sleeper: null }
     const [count, toll] = buildFrames(makeBattle(), [{ t: 'boss', text: '', boss }, { t: 'boss', text: 'The bell tolls.', boss: { ...boss, phase: 2 } }])
     expect(count).toMatchObject({ message: '', battle: { boss } })
     expect(toll).toMatchObject({ callout: { kind: 'shift', text: 'The bell tolls.' }, battle: { boss: { phase: 2 } } })

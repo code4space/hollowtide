@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleAction, WeatherId } from '@hollowtide/contracts';
 import { COMMAND_IDS, COMMANDS } from '../../src/content/captain.js';
+import { SLEEPERS } from '../../src/content/sleepers.js';
 import { DUEL_ROUNDS, duelSetup } from '../../src/content/duels.js';
 import { SPECIES } from '../../src/content/species.js';
 import { WEATHERS } from '../../src/content/weather.js';
@@ -44,7 +45,7 @@ const lineup = (seed: number) => [0, 1, 2, 3, 4, 5].map((place) => seed + place 
 
 describe('battles of random moves', () => {
   it('has every kit there is', () => {
-    expect(KITS).toHaveLength(52);
+    expect(KITS).toHaveLength(52 + SLEEPERS.length);
   });
   it.each(Array.from({ length: 13 }, (_, i) => i))('always end, and no number goes below zero, part %i', (part) => {
     const skies = [undefined, ...(Object.keys(WEATHERS) as WeatherId[])];

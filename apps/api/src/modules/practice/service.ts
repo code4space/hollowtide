@@ -41,8 +41,8 @@ export const startLesson = (db: Db, random: Random, playerId: string, lessonId: 
   const { fight, feature } = getLesson(lessonId);
   await requireFeature(tx, playerId, feature);
   if (!fight) throw rejected('no_fight', 'Nobody fights in this lesson');
-  const { team, foes, level, foeLevel, commands, ahead } = fight;
-  return openBattle(tx, random, player, { mode: 'practice', lesson: lessonId, team: team.map(fighter(level)), foes: foes.map(fighter(foeLevel)), grade: 'trainer', commands, ahead });
+  const { team, foes, level, foeLevel, commands, ahead, weather } = fight;
+  return openBattle(tx, random, player, { mode: 'practice', lesson: lessonId, team: team.map(fighter(level)), foes: foes.map(fighter(foeLevel)), grade: 'trainer', commands, ahead, weather });
 });
 // Fights end their own lesson
 export const endLesson = (db: Db, playerId: string, lessonId: PracticeId): Promise<PracticeResult> => withPlayer(db, playerId, async (tx, player) => {

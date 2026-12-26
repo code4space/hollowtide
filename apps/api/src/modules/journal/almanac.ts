@@ -1,5 +1,5 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
-import type { AlmanacBranch, AlmanacEntry, AlmanacPage, AlmanacView, KnowledgeLevel, MilestoneResult } from '@hollowtide/contracts';
+import type { AlmanacBranch, AlmanacEntry, AlmanacPage, AlmanacView, Element, KnowledgeLevel, MilestoneResult } from '@hollowtide/contracts';
 import { ALMANAC_MILESTONES } from '../../content/almanac.js';
 import { rankOf, SOULBOUND } from '../../content/affinity.js';
 import { PEOPLE } from '../../content/cast.js';
@@ -9,7 +9,7 @@ import { loreOf } from '../../content/lore.js';
 import { explain } from '../../content/facts.js';
 import { PASSIVES, skillsFor } from '../../content/skills.js';
 import { ultimateView } from '../../engine/view.js';
-import { findSpecies, SPECIES, speciesView, WARDEN_BEASTS, youngest, type Species } from '../../content/species.js';
+import { findSpecies, isGreatBeast, SLEEPER_BEASTS, SPECIES, speciesView, WARDEN_BEASTS, youngest, type Species } from '../../content/species.js';
 import { traitOf } from '../../content/traits.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { creatures, goalClaims } from '../../db/schema.js';
@@ -18,7 +18,8 @@ import { conflict, notFound, rejected } from '../../http/errors.js';
 import { knowledgeView } from './knowledge.js';
 import { inPeriod, loadSnapshot, type Snapshot } from './snapshot.js';
 
-const BOOK = [...SPECIES, ...WARDEN_BEASTS];
+const BOOK = [...SPECIES, ...WARDEN_BEASTS, ...SLEEPER_BEASTS];
+const chapterOf = ({ source }: Species, element: Element): AlmanacEntry['chapter'] => (source === 'warden' || source === 'sleeper' ? source : element);
 const SIGHTED = 1, BEFRIENDED = 2, TRUSTED = 3, KINDRED = 4;
 const SECRETS_OPEN_AT: KnowledgeLevel[] = [TRUSTED, KINDRED];
 
@@ -32,7 +33,7 @@ function entryOf(species: Species, snapshot: Snapshot): AlmanacEntry {
   const knowledge = snapshot.facts.knowledge(species);
   const { epithet, rumour } = loreOf(species);
   return {
-    id: species.id, chapter: species.source === 'warden' ? 'warden' : elements[0]!, family, state: stateOf(species, snapshot), knowledge, rumour, source: species.source,
+    id: species.id, chapter: chapterOf(species, elements[0]!), family, state: stateOf(species, snapshot), knowledge, rumour, source: species.source,
     species: knowledge >= SIGHTED ? speciesView(species) : null, epithet: knowledge >= SIGHTED ? epithet : null,
   };
 }
@@ -66,7 +67,7 @@ function branchesOf(species: Species, snapshot: Snapshot): AlmanacBranch[] {
 
 type Shown = Omit<AlmanacPage, 'entry' | 'family' | 'creatureId' | 'knowledge' | 'previous' | 'following'>;
 function bondPageOf(species: Species, closest: number): AlmanacPage['bondPage'] {
-  if (species.source === 'warden') return null;
+  if (isGreatBeast(species)) return null;
   const { page: { hint, text } } = companionOf(species);
   return { hint, text: rankOf(closest) >= SOULBOUND ? text : null };
 }
@@ -95,7 +96,7 @@ export async function almanacPage(db: Db, playerId: string, speciesId: number): 
     .where(and(eq(creatures.playerId, playerId), eq(creatures.speciesId, speciesId), isNull(creatures.exiledAt))).orderBy(desc(creatures.affinity), desc(creatures.level)).limit(1);
   const at = BOOK.indexOf(species);
   return {
-    entry, ...pageText(species, entry.knowledge, own?.affinity ?? 0), family: species.source === 'warden' ? [] : branchesOf(species, snapshot), creatureId: own?.id ?? null,
+    entry, ...pageText(species, entry.knowledge, own?.affinity ?? 0), family: isGreatBeast(species) ? [] : branchesOf(species, snapshot), creatureId: own?.id ?? null,
     knowledge: knowledgeView(species, snapshot.standingWith(species), entry.knowledge), previous: BOOK[at - 1]?.id ?? null, following: BOOK[at + 1]?.id ?? null,
   };
 }

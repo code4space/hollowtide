@@ -78,6 +78,8 @@ export type SkillEffect =
   | { kind: 'again' }
   // Only takes Guard
   | { kind: 'chip'; guard: number }
+  // A share of max HP, however strong anybody is
+  | { kind: 'crush'; share: number; to?: 'foes' }
   // Everyone strikes the target, on the captain's word
   | { kind: 'muster'; power: number }
   // Nobody drops below 1 HP until their next turn

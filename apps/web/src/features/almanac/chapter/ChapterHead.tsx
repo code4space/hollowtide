@@ -1,5 +1,5 @@
 import type { AlmanacChapterId, AlmanacEntry } from '@hollowtide/contracts'
-import { Diorama } from '../../diorama'
+import { Diorama, placeOf } from '../../diorama'
 import { chapterOf, countsOf } from '../chapters'
 
 export function ChapterHead({ id, entries }: { id: AlmanacChapterId; entries: readonly AlmanacEntry[] }) {
@@ -7,7 +7,7 @@ export function ChapterHead({ id, entries }: { id: AlmanacChapterId; entries: re
   const { met, befriended, total, complete } = countsOf(entries, id)
   return (
     <header className="chapter-head" data-element={id}>
-      <Diorama element={id} focus="view" className="chapter-picture" />
+      <Diorama element={placeOf(id)} focus="view" className="chapter-picture" />
       <div className="chapter-title">
         <h2>{name}</h2>
         <p className="type-label">{place}</p>

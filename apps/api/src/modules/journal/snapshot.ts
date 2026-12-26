@@ -1,5 +1,6 @@
 import { and, eq, inArray, sql, type GetColumnData, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
+import type { PracticeId, SleeperId } from '@hollowtide/contracts';
 import type { Standing } from '../../content/almanac.js';
 import { rankOf } from '../../content/affinity.js';
 import { LANDMARKS } from '../../content/cove.js';
@@ -8,7 +9,7 @@ import { findIsland, ISLANDS } from '../../content/islands.js';
 import { ROSTER } from '../../content/roster.js';
 import { SPECIES, type Species } from '../../content/species.js';
 import type { Db, Tx } from '../../db/client.js';
-import { counters, creatures, goalClaims, islandProgress, players } from '../../db/schema.js';
+import { counters, creatures, goalClaims, islandProgress, players, sleeperProgress } from '../../db/schema.js';
 import { unauthorized } from '../../http/errors.js';
 import { dayOf, weekOf, type Period } from './calendar.js';
 import { careKey, findKey, kinKey, knowledgeKey, landmarkKey, seenKey, winsKey } from './counters.js';
@@ -24,10 +25,11 @@ export async function loadSnapshot(db: Db | Tx, playerId: string, now = new Date
   const [day, week] = [dayOf(now), weekOf(now)];
   const periods = ['', day.id, week.id];
   const [player] = await db.select({
-    titleId: players.titleId, towerBest: players.towerBest, journeyStep: players.journeyStep,
+    titleId: players.titleId, towerBest: players.towerBest, journeyStep: players.journeyStep, practised: players.practised,
     counts: rowsOf(counters, { key: counters.key, period: counters.period, value: counters.value }, and(eq(counters.playerId, playerId), inArray(counters.period, periods))),
     claims: rowsOf(goalClaims, { goalId: goalClaims.goalId, period: goalClaims.period }, and(eq(goalClaims.playerId, playerId), inArray(goalClaims.period, periods))),
     islands: rowsOf(islandProgress, { id: islandProgress.islandId, cleared: islandProgress.cleared, completed: islandProgress.completed }, eq(islandProgress.playerId, playerId)),
+    sleepers: rowsOf(sleeperProgress, { id: sleeperProgress.sleeperId, depth: sleeperProgress.depth, feats: sleeperProgress.feats }, eq(sleeperProgress.playerId, playerId)),
     creatures: rowsOf(
       creatures, { speciesId: creatures.speciesId, level: creatures.level, star: creatures.star, signatureRank: creatures.signatureSkillRank, affinity: creatures.affinity, exiledAt: creatures.exiledAt },
       eq(creatures.playerId, playerId),
@@ -49,7 +51,8 @@ function rowsOf<C extends Record<string, PgColumn>>(table: PgTable, columns: C, 
 }
 
 interface Records {
-  towerBest: number;
+  towerBest: number; practised: PracticeId[];
+  sleepers: { id: SleeperId; depth: number; feats: string[] }[];
   islands: { id: string; cleared: string[]; completed: boolean }[];
   creatures: { speciesId: number; level: number; star: number; signatureRank: number; affinity: number; exiledAt: unknown }[];
 }
@@ -68,7 +71,7 @@ function standingsFrom(creatures: Records['creatures'], lifetime: Lifetime) {
   };
 }
 
-function factsFrom({ towerBest, islands, creatures }: Records, standingWith: Snapshot['standingWith'], lifetime: Lifetime): Facts {
+function factsFrom({ towerBest, practised, sleepers, islands, creatures }: Records, standingWith: Snapshot['standingWith'], lifetime: Lifetime): Facts {
   const owned = creatures.filter(({ exiledAt }) => exiledAt === null);
   const ownedSpecies = new Set(owned.map(({ speciesId }) => speciesId));
   const clearedOn = (islandId: string) => {
@@ -91,5 +94,8 @@ function factsFrom({ towerBest, islands, creatures }: Records, standingWith: Sna
     places: (islandId) => clearedOn(islandId).length,
     camps: (islandId) => clearedOn(islandId).filter(({ kind }) => kind === 'camp').length,
     finished: (islandId) => islands.some(({ id, completed }) => id === islandId && completed),
+    practised: (lesson) => practised.includes(lesson),
+    depth: (sleeper) => sleepers.find(({ id }) => id === sleeper)?.depth ?? 0,
+    feats: sleepers.flatMap(({ feats }) => feats),
   };
 }

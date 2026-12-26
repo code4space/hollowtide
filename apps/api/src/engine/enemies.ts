@@ -3,8 +3,11 @@ import type { Fight, FoeSlot } from '../content/islands.js';
 import { IDEAS } from '../content/crews.js';
 import { RIVAL_SPECIES, speciesNamed, WILD_SPECIES, type Species } from '../content/species.js';
 import { TEMPERAMENT_IDS } from '../content/temperaments.js';
+import { getSleeper, getTwist } from '../content/sleepers.js';
 import { pick, roll, type RngHolder } from './rng.js';
 import { unitSetup } from './setup.js';
+import { LEAD } from './sleepers/common.js';
+import type { SleeperPlan } from './sleepers/index.js';
 import { creatureStats, starPower } from './stats.js';
 import type { Grade, UnitSetup } from './types.js';
 
@@ -57,6 +60,21 @@ function foe(rng: RngHolder, species: Species, { level, strength, guard, skillRa
   const stats = creatureStats(species, level, 1, pick(rng, TEMPERAMENT_IDS));
   const scale = (value: number) => Math.round(value * strength);
   return unitSetup(species, level, { hp: scale(stats.hp * bulk), atk: scale(stats.atk), def: scale(stats.def), spd: stats.spd }, skillRank, { maxGuard: guard });
+}
+
+// The great one first, then whatever fights beside it
+export function buildSleeper({ id, depth, twist }: SleeperPlan): UnitSetup[] {
+  const { species, parts, depths } = getSleeper(id);
+  const { level, strength, bulk, guard } = depths[depth];
+  const { strength: harder = 1, bulk: thicker = 1 } = getTwist(twist ?? null) ?? {};
+  const [body, power] = [strength * bulk * thicker, strength * harder];
+  const member = (name: string, part: string, share: number, maxGuard: number) => {
+    const kind = speciesNamed(name);
+    const own = creatureStats(kind, level, 1, 'even');
+    const base = creatureStats(speciesNamed(species), level, 1, 'even');
+    return unitSetup(kind, level, { hp: Math.round(base.hp * body * share), atk: Math.round(own.atk * power), def: Math.round(own.def * strength), spd: own.spd }, 1, { maxGuard, part });
+  };
+  return [member(species, LEAD, 1, guard), ...parts.map((part) => member(part.species, part.key, part.bulk, part.guard))];
 }
 
 export const poolFor = ({ elements, tiers: [low, high] }: Extract<FoeSlot, { elements: unknown }>) =>

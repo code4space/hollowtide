@@ -18,7 +18,7 @@ export type ConditionId =
   | 'atkUp' | 'atkDown' | 'defUp' | 'defDown' | 'spdUp' | 'spdDown'
   | 'regen' | 'thorns' | 'cinders' | 'static' | 'cloak' | 'toxin' | 'glare' | 'marked'
   | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked'
-  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped' | 'pressed' | 'braced';
+  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped' | 'pressed' | 'braced' | 'held';
 export type WeatherId = 'springTide' | 'kilnHeat' | 'thunderhead' | 'overgrowth' | 'longDusk';
 export type ReactionId = 'wildfire' | 'shatter' | 'conduct' | 'flashpoint' | 'rudeAwakening';
 // What the player calls out as captain
@@ -28,7 +28,7 @@ export type SummonId = 'swarm' | 'shade' | 'snowman' | 'smallSun' | 'pinwheel';
 export type TemperamentId = 'even' | 'fierce' | 'stout' | 'fleet' | 'hale' | 'sly' | 'stern' | 'wild';
 export type ArenaMode = 'normal' | 'highStakes';
 // Practice fights leave no mark on anybody
-export type SoloMode = ArenaMode | 'adventure' | 'tower' | 'practice';
+export type SoloMode = ArenaMode | 'adventure' | 'tower' | 'practice' | 'deep';
 export type BattleMode = SoloMode | 'duel';
 export type SkillTarget = 'enemy' | 'ally' | 'self' | 'team' | 'foes';
 
@@ -138,14 +138,14 @@ export interface PlayerView {
   id: string; username: string; trainerLevel: number; trainerExp: number; trainerExpToNext: number;
   balances: Balances; creatureCount: number; needsStarter: boolean; loadout: string[];
   record: { wins: number; losses: number };
-  title: string | null; goalsReady: number; towerBest: number; storyFinished: boolean;
+  title: string | null; flag: FlagView | null; goalsReady: number; towerBest: number; storyFinished: boolean;
   journey: JourneyView;
 }
 
 // What the guide opens, for good, one by one
 export type Feature =
   | 'cove' | 'starter' | 'care' | 'harbour' | 'adventure' | 'captain' | 'encounter' | 'collection' | 'almanac' | 'journal' | 'bonds'
-  | 'arena' | 'evolution' | 'tower' | 'duels' | 'highStakes' | 'tides';
+  | 'arena' | 'evolution' | 'tower' | 'deep' | 'duels' | 'highStakes' | 'tides';
 export interface JourneyStepView {
   id: string; at: number; of: number; title: string; task: string; tip: string;
   // Screen where it is done
@@ -233,7 +233,7 @@ export interface CaptainSheet {
 export interface CommandsBody { commandIds: CommandId[] }
 
 // Lessons that are played
-export type PracticeId = 'turns' | 'elements' | 'together' | 'ultimates' | 'captain' | 'evolution' | 'catching';
+export type PracticeId = 'turns' | 'elements' | 'together' | 'ultimates' | 'captain' | 'weather' | 'evolution' | 'catching';
 export interface PracticeView { id: PracticeId; title: string; text: string; battle: boolean; done: boolean; feature: Feature; open: boolean; reward: Partial<Balances> }
 export interface PracticeBoard { lessons: PracticeView[] }
 // Balances holds what a first time pays
@@ -284,7 +284,16 @@ export interface UnitView {
   // Hidden for the units of another player
   ultimate: UltimateView | null;
   // Unsure when its plan fell through: it will choose again on its turn
-  intent: { label: string; targetId: string | null; danger: 'low' | 'medium' | 'high'; unsure?: true } | null;
+  intent: IntentView | null;
+  // An arm or a bubble of a Sleeper. It falls with its owner
+  part: boolean;
+}
+export interface IntentView {
+  label: string; targetId: string | null; danger: 'low' | 'medium' | 'high'; unsure?: true;
+  // Only great beasts explain themselves
+  text?: string; answer?: string;
+  // It is still gathering strength, and strikes on the turn after
+  winding?: true;
 }
 
 export type CommandTarget = 'team' | 'ally' | 'fallen' | 'enemy' | 'self';
@@ -336,6 +345,13 @@ export type BattleEvent =
   | { t: 'heal'; unit: string; amount: number; hp: number; by?: string; via?: 'heartstring' | 'threads' }
   // Left is what remains, or is held
   | { t: 'caught'; unit: string; by: string; how: 'glass' | 'threads'; amount: number; left: number }
+  // A Sleeper raises something. It falls on its next turn
+  | { t: 'tell'; unit: string; id: string; name: string; target: string | null; text: string }
+  // The right answer to it. Its Guard breaks at once
+  | { t: 'answered'; unit: string; id: string; text: string; by?: string }
+  | { t: 'phase'; unit: string; phase: BossPhase; name: string; text: string; boss: BossView }
+  // Everybody is back where they were
+  | { t: 'rewind'; units: { unit: string; hp: number }[] }
   // Tips over instead of fainting, and comes back up
   | { t: 'tip'; unit: string; up: boolean; hp: number }
   | { t: 'barrier'; unit: string; amount: number; barrier: number; by?: string }
@@ -346,7 +362,7 @@ export type BattleEvent =
   | { t: 'cured'; unit: string; kind: StatusKind }
   | { t: 'condition'; unit: string; id: ConditionId; turns: number }
   | { t: 'conditionEnd'; unit: string; id: ConditionId }
-  | { t: 'skip'; unit: string; reason: 'broken' | 'sleep' | 'shock' }
+  | { t: 'skip'; unit: string; reason: 'broken' | 'sleep' | 'shock' | 'held' }
   | { t: 'effect'; unit: string; name: 'focus' | 'taunt' | 'anchor' | 'extraTurn' | 'endured' | 'hidden' | 'cover' | 'refresh' }
   | { t: 'weather'; weather: WeatherView | null }
   | { t: 'reaction'; unit: string; id: ReactionId; name: string; by: string }
@@ -360,10 +376,28 @@ export type BattleEvent =
 
 // Portrait is the id of a person
 export interface StoryLine { speaker: string | null; portrait: string | null; text: string }
+export type BossPhase = 1 | 2 | 3;
+// Label says what fills up
+export interface BossGauge { value: number; max: number; label?: string }
+// The big move it is about to make. Breaking its Guard stops it
+export interface OmenView {
+  name: string; text: string; roundsLeft: number;
+  // What helps against it, whom it is meant for, and how far an answer has come
+  answer?: string; target?: string | null; progress?: BossGauge | null;
+}
+// Something that hangs over one unit, or over a place in the order
+export interface BossMark { icon: 'anchor' | 'bolt' | 'lamp' | 'bubble' | 'hand'; text: string; unit?: string; place?: number }
 export interface BossView {
-  name: string; rule: string; phase: 1 | 2; notice: string; gauge: { value: number; max: number } | null;
-  // The big move it is about to make. Breaking its Guard stops it
-  omen: { name: string; text: string; roundsLeft: number } | null;
+  name: string; rule: string; phase: BossPhase; notice: string; gauge: BossGauge | null; omen: OmenView | null;
+  // Null for a Warden
+  sleeper: SleeperStage | null;
+}
+export interface SleeperStage {
+  id: SleeperId; depth: Depth;
+  // Shares of its health where the next phases begin
+  gates: number[]; phaseName: string; marks: BossMark[];
+  // Health it will go back to, if nobody stops it
+  ghost: number | null;
 }
 export interface UnitSummary { name: string; sprite: string; element: Element; dealt: number; taken: number; healed: number; shielded: number; knockouts: number; fainted: boolean }
 export interface BattleRewards {
@@ -376,6 +410,7 @@ export interface BattleRewards {
   stirring: { id: string; name: string }[];
   // A Warden teaches one, the first time
   learned?: Pick<CommandInfo, 'id' | 'name' | 'description'>;
+  deep?: DeepRewards;
 }
 export interface BattleView {
   id: string; mode: BattleMode; version: number; round: number; activeUnit: string | null; order: string[];
@@ -384,7 +419,7 @@ export interface BattleView {
   units: UnitView[]; momentum: [number, number]; teamBonuses: string[]; winner: 0 | 1 | null; rewards: BattleRewards | null;
   boss: BossView | null; islandId: string | null;
   // Set in practice fights
-  lesson: PracticeId | null;
+  lesson: PracticeId | null; drill: DrillView | null;
   weather: WeatherView | null;
   // Null where nobody commands. A rival only shows what it could spend
   captain: CaptainView | null; rivalResolve: number | null;
@@ -398,6 +433,60 @@ export interface BattleActionBody { version: number; action: BattleAction }
 // Opening is the board before any event
 export interface BattleStep { battle: BattleView; events: BattleEvent[]; opening?: BattleView }
 export interface ActiveBattleResponse { battle: BattleView | null }
+
+// One step of a guided fight. Only what it asks for is allowed
+export interface DrillView {
+  at: number; of: number; title: string;
+  // Read one after another, before anything is asked
+  pages: string[];
+  // What the last step did, and why it worked
+  result: string | null;
+  // Null lets the player do as they like
+  asks: DrillAsk | null;
+}
+export interface DrillAsk {
+  // The task in a few words, and what to say to anything else
+  task: string; refusal: string;
+  kind: BattleAction['type']; id?: string; targets?: string[];
+}
+
+// Great beasts under the islands, each with a rule of its own
+export type SleeperId = 'harrowhull' | 'axolullaby' | 'fugurnace' | 'tempesteel' | 'horologgerhead';
+export type Depth = 1 | 2 | 3;
+export type FlagId = SleeperId;
+// Gilded once its owner was beaten at the greatest depth
+export interface FlagView { id: FlagId; name: string; gilded: boolean }
+export type TwistId = 'moonless' | 'ebb' | 'thinIce' | 'heavyAir' | 'echoes';
+export interface TwistView { id: TwistId; name: string; text: string }
+export interface SleeperFeatView { id: string; name: string; text: string; done: boolean; reward: Partial<Balances> }
+export interface DepthView {
+  depth: Depth; name: string; level: number; state: 'locked' | 'open' | 'beaten'; lockedBy: string | null;
+  // What a first win pays, and what comes along with it
+  reward: Partial<Balances>; again: Partial<Balances>; brings: string[];
+  // Rounds of the quickest win
+  best: number | null;
+}
+export interface SleeperView {
+  id: SleeperId; name: string; epithet: string; islandId: string; place: string; sprite: string; elements: Element[]; weakTo: Element[];
+  open: boolean; opensWith: string | null; story: StoryLine[];
+  phases: { name: string; text: string }[];
+  // What was learned about it, a little more with every try
+  notes: { text: string | null; hint: string }[];
+  depths: DepthView[]; feats: SleeperFeatView[]; tries: number; wins: number;
+  familiar: { name: string | null; sprite: string | null; joined: boolean };
+}
+// One of them turns over in its sleep, each week with a twist
+export interface RestlessView { sleeperId: SleeperId; depth: Depth; twist: TwistView; reward: Partial<Balances>; done: boolean; endsAt: string }
+export interface DeepView { sleepers: SleeperView[]; restless: RestlessView | null; flags: FlagView[]; flag: FlagId | null }
+export interface StartSleeperBody { sleeperId: SleeperId; depth: Depth; creatureIds: string[]; restless?: boolean }
+export interface FlagBody { flag: FlagId | null }
+export interface DeepRewards {
+  sleeperId: SleeperId; depth: Depth;
+  // The first time at this depth
+  first: boolean; familiar: CreatureView | null; title: string | null; flag: FlagView | null; feats: string[]; learned: string[];
+  // After a defeat: what hurt most, and what helps against it
+  advice: { name: string; share: number; text: string } | null;
+}
 
 export type Wind = 'east' | 'west';
 export type NodeKind =
@@ -476,7 +565,7 @@ export interface ClaimResult { journal: JournalView; balances: Partial<Balances>
 export interface TitleBody { titleId: string | null }
 
 // Species stay null until first met. Family is the id of its youngest form
-export type AlmanacChapterId = Element | 'warden';
+export type AlmanacChapterId = Element | 'warden' | 'sleeper';
 export type KnowledgeLevel = 0 | 1 | 2 | 3 | 4;
 export interface AlmanacEntry {
   id: number; chapter: AlmanacChapterId; family: number; state: 'unknown' | 'met' | 'befriended'; species: SpeciesView | null;
@@ -484,7 +573,8 @@ export interface AlmanacEntry {
   source: SpeciesSource;
 }
 // Branches are only reached by evolving, mission kinds only by their story
-export type SpeciesSource = 'wild' | 'branch' | 'mission' | 'warden';
+// Parts only exist on the stage
+export type SpeciesSource = 'wild' | 'branch' | 'mission' | 'warden' | 'sleeper' | 'part';
 export interface AlmanacMilestone { at: number; reward: Partial<Balances>; state: 'active' | 'ready' | 'claimed' }
 export interface AlmanacView { entries: AlmanacEntry[]; befriended: number; met: number; total: number; milestones: AlmanacMilestone[] }
 export interface ClaimMilestoneBody { at: number }
@@ -533,7 +623,7 @@ export interface LeaderboardView { season: { id: string; endsAt: string }; entri
 
 export type DuelKind = 'ranked' | 'friendly';
 export type DuelEnding = 'battle' | 'forfeit' | 'timeout' | 'left' | 'void';
-export interface DuelistView { username: string; title: string | null; rating: number }
+export interface DuelistView { username: string; title: string | null; flag: FlagView | null; rating: number }
 // Every duration is in milliseconds from now
 export interface DuelView {
   id: string; kind: DuelKind; battle: BattleView; roundLimit: number; you: DuelistView; opponent: DuelistView;

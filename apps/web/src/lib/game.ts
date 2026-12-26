@@ -21,7 +21,7 @@ export const NATURE_NAMES: Record<NatureId, string> = {
 
 export const TEAM_SIZE = 3
 
-export const MODE_NAMES: Record<BattleMode, string> = { normal: 'Normal', highStakes: 'High Stakes', adventure: 'Adventure', tower: 'Tower', practice: 'Practice', duel: 'Duel' }
+export const MODE_NAMES: Record<BattleMode, string> = { normal: 'Normal', highStakes: 'High Stakes', adventure: 'Adventure', tower: 'Tower', practice: 'Practice', duel: 'Duel', deep: 'The Undertow' }
 export const RESOURCE_NAMES: Record<Resource, string> = {
   draw: 'Searches', reed: 'Reed Charm', shell: 'Shell Charm', pearl: 'Pearl Charm', moon: 'Moon Charm', dust: 'Dust', shard: 'Shards',
   bell: 'Bell Shard', wick: 'Unburnt Wick', glass: 'Kiln Glass', feather: 'Vane Feather', drop: 'Still Drop',

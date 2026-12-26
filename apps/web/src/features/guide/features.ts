@@ -3,7 +3,7 @@ import { emblemOf, nodeIcon, uiIcon, type Place } from '../../lib/art'
 
 export const EVERY_FEATURE: readonly Feature[] = [
   'cove', 'starter', 'care', 'harbour', 'adventure', 'captain', 'encounter', 'collection', 'almanac', 'journal', 'bonds',
-  'arena', 'evolution', 'tower', 'duels', 'highStakes', 'tides',
+  'arena', 'evolution', 'tower', 'duels', 'highStakes', 'tides', 'deep',
 ]
 
 export interface FeatureNews {
@@ -33,6 +33,7 @@ export const FEATURE_NEWS: Record<Feature, FeatureNews> = {
   arena: { name: 'The Arena', line: 'A chalk ring on the quay, and no hard feelings.', to: '/prepare', ...placed('arena') },
   evolution: { name: 'Evolution', line: 'Some Familiars are not finished yet. They know it, too.', to: '/collection', icon: uiIcon('refresh') },
   tower: { name: 'The Spire', line: 'It goes up. Nobody has found where it stops.', to: '/tower', ...placed('tower') },
+  deep: { name: 'The Undertow', line: 'Something sleeps under every island. It has begun to turn over.', to: '/deep', icon: uiIcon('skull') },
   duels: { name: 'Duels and friends', line: 'Real people, with teams of their own.', to: '/duel', ...placed('duels') },
   highStakes: { name: 'High Stakes', line: 'Bigger prizes, and a wager you may not get back.', to: '/prepare', icon: uiIcon('skull') },
   tides: { name: 'Tide events', line: 'Every day the Cove is up to something else.', to: '/cove', icon: uiIcon('tideGauge') },

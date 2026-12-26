@@ -2,7 +2,7 @@ import type { BossRuleId } from '../content/bosses.js';
 import type { SkillEffect } from '../content/effects.js';
 import type { KitId } from '../content/roster.js';
 import type { SetUp } from '../content/set-up.js';
-import type { AffinityRank, BattleAction, BattleEvent, CommandId, ConditionId, Element, Look, MoveStyle, Role, StatusKind, Stats, SummonId, Tier, WeatherId } from '@hollowtide/contracts';
+import type { AffinityRank, BattleAction, BattleEvent, BossPhase, CommandId, ConditionId, Depth, Element, Look, MoveStyle, Role, SleeperId, StatusKind, Stats, SummonId, Tier, TwistId, WeatherId } from '@hollowtide/contracts';
 
 export type Side = 0 | 1;
 export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
@@ -14,9 +14,16 @@ export interface UnitSetup {
   look?: Look; rank?: AffinityRank;
   // Equal stats need no help for the young
   even?: boolean;
+  // Which part of a Sleeper it is, or the whole of it
+  part?: string;
 }
+// What a Sleeper does. Winding only raises it
+export interface ScriptAction { type: 'script'; move: string; target: string | null; winds?: true }
 // A command never ends a turn, so nobody plans one
-export type TurnAction = Exclude<BattleAction, { type: 'command' }>;
+export type PlainAction = Exclude<BattleAction, { type: 'command' }>;
+export type TurnAction = PlainAction | ScriptAction;
+// Raised, and falls on the next turn. Taken is what an answer has done so far
+export interface Tell { move: string; target: string | null; since: number; taken: number }
 export interface Intent { action: TurnAction; danger: 'low' | 'medium' | 'high' }
 // Since marks the turn it began on, until the unit whose turn ends it
 export interface Condition {
@@ -46,6 +53,10 @@ export interface Unit {
   look?: Look; rank?: AffinityRank;
   // Only set while a forecast leaves its trait out
   masked?: boolean;
+  // Guarded, and has not acted since
+  guarding?: boolean;
+  // Only for Sleepers: its part, its place in the pattern, and the round it fell
+  part?: string; beat?: number; tell?: Tell | null; fellIn?: number;
   // Skills of one side that hit it this round, one after another
   chain?: { round: number; side: Side; links: number; last: string };
   lastSkill?: string;
@@ -54,6 +65,13 @@ export interface Unit {
 export interface Omen { rounds: number }
 // Count and flipped mean what the rule needs, wait counts down to the omen
 export interface BossState { rule: BossRuleId; lead: string; phase: 1 | 2; count: number; flipped: boolean; pushed: boolean; wait: number; omen: Omen | null }
+export interface SleeperState {
+  id: SleeperId; lead: string; depth: Depth; twist: TwistId | null; phase: BossPhase;
+  // Counts that only its own rule understands
+  memo: Record<string, number>;
+  // Health the team lost to each move, and what it did right
+  toll: Record<string, number>; done: Record<string, number>;
+}
 export interface UnitFeats {
   dealt: number; taken: number; healed: number; shielded: number; knockouts: number; guards: number; struck: number;
   poisoned: number; slept: number; chilled: number; reactions: number; falls: number;
@@ -71,7 +89,7 @@ export interface Summon { id: string; kind: SummonId; side: Side; by: string; ro
 export interface BattleState {
   rng: number; round: number; order: string[]; turn: number; turnStarted: boolean; units: Unit[];
   momentum: [number, number]; bonuses: [string[], string[]]; ai: [Grade | null, Grade | null]; winner: Side | null;
-  boss: BossState | null; weather: { id: WeatherId; rounds: number } | null; feats?: Feats; roundLimit?: number;
+  boss: BossState | null; sleeper?: SleeperState | null; weather: { id: WeatherId; rounds: number } | null; feats?: Feats; roundLimit?: number;
   // What hits of each side may cause
   setUps?: [SetUp | null, SetUp | null];
   // Missing in battles from before they existed

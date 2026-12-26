@@ -12,7 +12,8 @@ import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
 import { forecastFor } from './forecast.js';
 import { nextRound } from './order.js';
-import { activeUnit, pressureOf, skillDef, standing } from './rules.js';
+import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
+import { describeScript, isScripted, keepsTo, movesOf, sleeperView } from './sleepers/index.js';
 import { summonView } from './summons.js';
 import { covererOf } from './targets.js';
 import type { BattleState, NextHit, Side, Unit } from './types.js';
@@ -37,6 +38,7 @@ export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[]
 }
 function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
   if (!unit.intent) return null;
+  if (unit.intent.action.type === 'script') return describeScript(state, keepsTo(state, unit, unit.intent.action), unit.intent.danger);
   const action = planNow(state, unit, unit.intent.action);
   if (!action) return { label: 'Thinking again', targetId: null, danger: 'low', unsure: true };
   return { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: unit.intent.danger };
@@ -44,7 +46,7 @@ function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);
   return {
-    id: unit.id, side: relative(unit.side, viewer), boss: unit.id === state.boss?.lead, name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
+    id: unit.id, side: relative(unit.side, viewer), boss: leads(state, unit), part: isScripted(unit) && !leads(state, unit), name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
     sprite: spriteOf(getSpecies(unit.speciesId)), nature: natureOf(getSpecies(unit.speciesId)), look: unit.look ?? null, rank: unit.rank ?? 0, hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
     broken: unit.broken, stats: { atk: unit.atk, def: unit.def, spd: unit.spd }, ...defenceProfile(unit.elements),
     status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },
@@ -58,7 +60,9 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
       chain: chainOn(state, unit)?.links ?? 0,
     },
     trait: veiled && !unit.traitShown ? null : traitOf(unit), passive: PASSIVES[unit.role],
-    skills: unit.skills.filter(({ shown }) => shown || !veiled).map((owned) => {
+    skills: isScripted(unit) ? movesOf(state, unit).map(({ id, name, description, target, element, effects }) => (
+      { id, name, description, target, element, slot: 'knack', signature: false, cooldown: 0, cooldownLeft: 0, facts: explain(effects) }
+    )) : unit.skills.filter(({ shown }) => shown || !veiled).map((owned) => {
       const { id, name, description, target, element, cooldown, slot, anyone, effects } = skillDef(unit, owned.id)!;
       return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown, facts: explain(effects), ...(anyone && { anyone }) };
     }),
@@ -86,7 +90,7 @@ export function battleView(state: BattleState, viewer: Side, { id, mode, version
     units: state.units.map((unit) => unitView(state, unit, viewer)),
     momentum: viewer === 0 ? state.momentum : [state.momentum[1], state.momentum[0]],
     teamBonuses: state.bonuses[viewer], winner: state.winner === null ? null : relative(state.winner, viewer),
-    boss: state.boss && bossView(state.boss, standing(state, state.boss.lead)),
+    boss: state.boss ? bossView(state.boss, standing(state, state.boss.lead)) : sleeperView(state), drill: null,
     captain: captainView(state, viewer), rivalResolve: captainOf(state, viewer === 0 ? 1 : 0)?.resolve ?? null, summons: (state.summons ?? []).map((each) => summonView(each, viewer)),
     weather: weatherView(state), pressure: Math.round(pressureOf(state) * 100), forecast: forecast(state, viewer),
   };

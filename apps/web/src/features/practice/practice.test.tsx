@@ -8,7 +8,7 @@ import { FACES } from './elements/faces'
 import { LINE } from './evolution/rehearsal'
 
 const ids: PracticeId[] = ['turns', 'elements', 'together', 'ultimates', 'captain', 'evolution', 'catching']
-const NEEDS: Record<PracticeId, Feature> = { turns: 'harbour', elements: 'harbour', together: 'encounter', ultimates: 'encounter', captain: 'captain', evolution: 'evolution', catching: 'encounter' }
+const NEEDS: Record<PracticeId, Feature> = { turns: 'harbour', elements: 'harbour', together: 'encounter', ultimates: 'encounter', captain: 'captain', weather: 'arena', evolution: 'evolution', catching: 'encounter' }
 const EARLY: Feature[] = ['cove', 'starter', 'care', 'harbour', 'adventure']
 const LATER: Feature[] = [...EARLY, 'encounter', 'collection', 'captain']
 

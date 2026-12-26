@@ -10,6 +10,8 @@ const byName = new Map(ROSTER.map((species) => [species.name.toLowerCase(), spec
 const from = (...sources: Species['source'][]) => ROSTER.filter(({ source }) => sources.includes(source));
 
 export const WARDEN_BEASTS: Species[] = from('warden');
+export const SLEEPER_BEASTS: Species[] = from('sleeper');
+export const isGreatBeast = ({ source }: Species) => source === 'warden' || source === 'sleeper';
 // Everyone who can become a Familiar
 export const SPECIES: Species[] = from('wild', 'branch', 'mission');
 // Drawn at the shore, met on islands, offered as partners
@@ -30,7 +32,7 @@ export function speciesNamed(name: string): Species {
 }
 export const youngest = (species: Species): Species => (species.evolvesFrom === null ? species : youngest(getSpecies(species.evolvesFrom)));
 export const findSpecies = (id: number) => byId.get(id);
-export const spriteOf = ({ name }: Species) => name.toLowerCase();
+export const spriteOf = ({ name }: Species) => name.toLowerCase().replaceAll(' ', '');
 
 export function speciesView(species: Species): SpeciesView {
   const { id, name, elements, role, tier, base, source } = species;

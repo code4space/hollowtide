@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Tier } from '@hollowtide/contracts';
 import { CHARMS, ENCOUNTER_WEIGHTS, RARE_GUARANTEE, RARE_TIER, TIERS } from '../../src/content/capture.js';
+import { SLEEPERS } from '../../src/content/sleepers.js';
 import { effectiveness, ELEMENTS, STRONG_AGAINST } from '../../src/content/elements.js';
-import { getSpecies, SPECIES, SPECIES_BY_TIER, WILD_SPECIES, youngest } from '../../src/content/species.js';
+import { getSpecies, isGreatBeast, SPECIES, SPECIES_BY_TIER, WILD_SPECIES, youngest } from '../../src/content/species.js';
 import { roll } from '../../src/engine/rng.js';
 import { accepts, publishedOdds, rollEncounter, type Search } from '../../src/modules/gacha/odds.js';
 
@@ -53,11 +54,12 @@ describe('pity', () => {
   });
 });
 describe('content pack', () => {
-  it('has ninety driftkin with their own ids and names, at least seven per element', () => {
-    expect(SPECIES).toHaveLength(90);
-    expect(new Set(SPECIES.map((s) => s.id)).size).toBe(90);
-    expect(new Set(SPECIES.map((s) => s.name)).size).toBe(90);
-    const counts = Object.fromEntries(ELEMENTS.map((element) => [element, SPECIES.filter((s) => youngest(s).elements[0] === element).length]));
+  it('has ninety driftkin and one dream of each Sleeper with their own ids and names, at least seven per element', () => {
+    expect(SPECIES).toHaveLength(90 + SLEEPERS.length);
+    expect(new Set(SPECIES.map((s) => s.id)).size).toBe(SPECIES.length);
+    expect(new Set(SPECIES.map((s) => s.name)).size).toBe(SPECIES.length);
+    const DREAMS = new Set(SLEEPERS.map(({ familiar }) => familiar));
+    const counts = Object.fromEntries(ELEMENTS.map((element) => [element, SPECIES.filter((s) => !DREAMS.has(s.name) && youngest(s).elements[0] === element).length]));
     expect(counts).toEqual({ tide: 10, ember: 9, bloom: 10, gale: 12, stone: 8, spark: 9, frost: 9, venom: 9, gloom: 7, lumen: 7 });
   });
   it('evolves only upwards, a plain step inside one role and kit', () => {
@@ -72,10 +74,10 @@ describe('content pack', () => {
   it('draws every wild form, and never a hidden one', () => {
     const random = seeded(11), drawn = new Set(Array.from({ length: 40_000 }, () => rollEncounter(random, EVERYBODY).species));
     expect(SPECIES.filter(({ source }) => source === 'branch')).toHaveLength(11);
-    expect(SPECIES.filter(({ source }) => source === 'mission').map(({ name }) => name)).toEqual(['Cupidkodok', 'TBoy', 'Buoyant']);
+    expect(SPECIES.filter(({ source }) => source === 'mission').map(({ name }) => name).sort()).toEqual(['Cupidkodok', 'TBoy', 'Buoyant', ...SLEEPERS.map(({ familiar }) => familiar)].sort());
     expect(new Set(WILD_SPECIES)).toEqual(drawn);
   });
-  it('never offers a Warden beast', () => expect(SPECIES.some((s) => s.source === 'warden')).toBe(false));
+  it('never offers a great beast', () => expect(SPECIES.some((species) => isGreatBeast(species) || species.source === 'part')).toBe(false));
 });
 describe('elements', () => {
   it('each beat two and lose to two', () => {

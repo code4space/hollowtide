@@ -2,7 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { BattleRewards, SoloMode } from '@hollowtide/contracts';
 import { enemyExp, GROWING_EXP_BONUS, LOSS_EXP_SHARE, LOSS_MIN_ROUNDS, LOSS_REWARDS, MOON_CHARM_CHANCE, WIN_REWARDS } from '../../content/economy.js';
 import { canGrow } from '../../content/evolutions.js';
-import { getSpecies } from '../../content/species.js';
+import { getSpecies, isGreatBeast } from '../../content/species.js';
 import type { Tx } from '../../db/client.js';
 import { creatures, expeditions, players, type BattleRow, type CreatureRow, type PlayerRow } from '../../db/schema.js';
 import { combined, grantReward, type Amounts } from '../../economy/ledger.js';
@@ -15,6 +15,7 @@ import { WALKS_CLOSE } from '../../content/affinity.js';
 import { afterFight, countRank, rankName } from '../bond/grow.js';
 import type { Random } from '../gacha/odds.js';
 import { count, winsKey, type Tally } from '../journal/counters.js';
+import { settleSleeper } from '../deep/settle.js';
 import { companions } from '../journey/team.js';
 import { gainTrainerExp } from '../player/service.js';
 import { canEvolve, loadDeeds } from '../roster/evolution.js';
@@ -43,9 +44,9 @@ function tallyOf(mode: SoloMode, state: BattleState): Tally {
     cleanWins: team.every(({ id, fainted }) => !fainted && !featsOf(state, id).falls) ? 1 : 0,
   };
 }
-// Won with a friend, or against a Warden beast
+// Won with a friend, or against a great beast
 const winsOf = ({ units }: BattleState) => Object.fromEntries(units
-  .filter(({ side, speciesId }) => side === 0 || getSpecies(speciesId).source === 'warden').map(({ speciesId }) => [winsKey(speciesId), 1]));
+  .filter(({ side, speciesId }) => side === 0 || isGreatBeast(getSpecies(speciesId))).map(({ speciesId }) => [winsKey(speciesId), 1]));
 
 const roster = (tx: Tx, playerId: string) => tx.select().from(creatures).where(and(eq(creatures.playerId, playerId), isNull(creatures.exiledAt)));
 async function readyIn(tx: Tx, playerId: string): Promise<CreatureRow[]> {
@@ -79,7 +80,8 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
   }).where(eq(players.id, player.id));
   const stirring = (await readyIn(tx, player.id)).filter(({ id }) => !readyBefore.has(id)).map(({ id, speciesId }) => ({ id, name: getSpecies(speciesId).name }));
   const { balances, ...found } = place;
-  return { balances: combined(amounts, balances), ...found, trainerExp, ...team, summary: summaryOf(state), stirring };
+  const below = row.dive ? await settleSleeper(tx, { ...player, ...trainer }, row.dive, row.id, state) : null;
+  return { balances: combined(combined(amounts, balances), below?.balances ?? {}), ...found, ...(below && { deep: below.deep }), trainerExp, ...team, summary: summaryOf(state), stirring };
 }
 
 // Nobody grows, and nothing is counted

@@ -1,4 +1,5 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import type { PracticeId } from '@hollowtide/contracts';
 import { CURIOUS, RANKS } from '../src/content/affinity.js';
 import { STARTER_PANTRY } from '../src/content/economy.js';
 import { ISLANDS, type Island } from '../src/content/islands.js';
@@ -32,6 +33,9 @@ async function sail(tx: Tx, playerId: string, { id: islandId, nodes }: Island, c
     .onConflictDoUpdate({ target: [islandProgress.playerId, islandProgress.islandId], set: { cleared, completed } });
 }
 
+const drill = (tx: Tx, playerId: string, id: PracticeId) =>
+  tx.update(players).set({ practised: sql`array_append(${players.practised}, ${id})` }).where(eq(players.id, playerId));
+
 // What each step leaves behind
 const DONE: Record<string, (tx: Tx, playerId: string) => Promise<unknown>> = {
   ashore: (tx, id) => count(tx, id, { [landmarkKey('boat')]: 1, [landmarkKey('bell')]: 1, [landmarkKey('prints')]: 1 }),
@@ -40,14 +44,17 @@ const DONE: Record<string, (tx: Tx, playerId: string) => Promise<unknown>> = {
     await grantReward(tx, id, STARTER_PANTRY, 'starter', 'starter-pantry');
   },
   trust: (tx, id) => count(tx, id, { cared: 2, [careKey('pet')]: 1, [careKey('feed')]: 1 }),
+  ropes: (tx, id) => drill(tx, id, 'turns'),
   landing: (tx, id) => tx.insert(islandProgress).values({ playerId: id, islandId: DRYBELL.id, cleared: [DRYBELL.start], revealed: [] }),
   company: (tx, id) => befriend(tx, id, 'Brinepup', YOUNG),
+  word: (tx, id) => drill(tx, id, 'captain'),
   async pages(tx, id) {
     await count(tx, id, { goalsClaimed: 1 });
     await tx.insert(goalClaims).values({ playerId: id, goalId: 'side-perrin-second' });
   },
   wishes: (tx, id) => tx.update(creatures).set({ affinity: RANKS[CURIOUS]!.at }).where(eq(creatures.playerId, id)),
   crew: (tx, id) => befriend(tx, id, 'Thimbloom', YOUNG),
+  together: (tx, id) => drill(tx, id, 'together'),
   async practice(tx, id) {
     await count(tx, id, { battlesWon: 1, arenaWon: 1 });
     await grow(tx, id, GROWN);
@@ -57,6 +64,7 @@ const DONE: Record<string, (tx: Tx, playerId: string) => Promise<unknown>> = {
     await grow(tx, id, STRONG);
     await sail(tx, id, DRYBELL, true);
   },
+  weather: (tx, id) => drill(tx, id, 'weather'),
 };
 
 async function standBefore(tx: Tx, playerId: string, step: number) {

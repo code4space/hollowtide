@@ -1,4 +1,4 @@
-import type { AffinityRank, CareAct, GoalKind, GoalTopic, KnowledgeLevel } from '@hollowtide/contracts';
+import type { AffinityRank, CareAct, GoalKind, GoalTopic, KnowledgeLevel, PracticeId, SleeperId } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 import type { Counter } from '../modules/journal/counters.js';
 import type { FindId } from './finds.js';
@@ -20,6 +20,9 @@ export interface Facts {
   // Familiars that have ever been this close
   bonds: (rank: AffinityRank) => number;
   places: (islandId: string) => number; camps: (islandId: string) => number; finished: (islandId: string) => boolean;
+  practised: (lesson: PracticeId) => boolean;
+  // How deep a Sleeper was beaten, and every feat done against them
+  depth: (sleeper: SleeperId) => number; feats: string[];
 }
 // Counters follow the period of the goal
 export type Measure = Counter | ((facts: Facts) => number);
