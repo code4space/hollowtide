@@ -52,7 +52,7 @@ export function Feats({ sleeper }: { sleeper: SleeperView }) {
 // Known once it was settled, joined whenever one of its kind is with you
 function dreamOf({ name, familiar: { name: who, joined } }: SleeperView) {
   if (who) return { title: who, text: joined ? `${who} came up with you, and has no plans to go back.` : `${who} came up with you once. It has gone its own way since.` }
-  const wish = joined ? `Somebody just like it is with you already. Settle ${name} once and they will meet.` : `Settle ${name} once and it will want to come with you.`
+  const wish = joined ? `Somebody just like it is with you already. Settle ${name} once and they will get on at once.` : `Settle ${name} once and it will want to come with you.`
   return { title: 'Something stayed awake', text: `${name} has dreamt the same dream for so long that it got up. ${wish}` }
 }
 
