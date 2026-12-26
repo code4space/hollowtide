@@ -1,4 +1,5 @@
-import { BROKE, FELLED, GUARDED, HURT, PLAIN, SAVED, WEAK } from './notices.js';
+import { oneWeakSpot } from './goals/index.js';
+import { BROKE, COMPARED, FELLED, GUARDED, HELD, HURT, SAVED, WEAK } from './notices.js';
 import { attack, came, page, use, type Drill } from './types.js';
 
 const [KITELET, BUCCANOTTER, CINDERKID, MANGRAVE] = ['a0', 'a1', 'b0', 'b1'] as const;
@@ -25,7 +26,7 @@ export const elements: Drill = {
       asks: {
         task: 'Attack the foe that Gale hurts twice over',
         does: 'attack', to: [MANGRAVE], not: { [CINDERKID]: 'Cinderkid is Ember. To that one, Gale is only a draught.' },
-        refusal: 'A plain Attack will show it best. Pick the right one of the two.',
+        refusal: 'A plain Attack will show it best. Pick the right one of the two.', unaided: true,
       },
       result: (told) => came('Two at once', 'More than double. Behind "Weak", a plate shows every element that one fears.', [
         ['On Mangrave', told.dealt(MANGRAVE)],
@@ -39,7 +40,7 @@ export const elements: Drill = {
         task: 'Hit Cinderkid with the skill it fears',
         does: 'boardingAction', to: [CINDERKID], not: { [MANGRAVE]: 'Right skill, but Mangrave does not mind water. It drinks it.' },
         or: { squallDive: 'Squall Dive is Gale, and Ember does not mind that. Which of the two cards is Tide?' },
-        refusal: 'Use one of the two skills that hit. Their elements are on the cards.',
+        refusal: 'Use one of the two skills that hit. Their elements are on the cards.', unaided: true,
       },
       result: (told) => came('The right card', 'It is not who throws it that counts, but what is thrown.', [
         ['Boarding Action', told.dealt(CINDERKID)],
@@ -52,7 +53,7 @@ export const elements: Drill = {
       asks: {
         task: 'Break somebody with Loop',
         does: 'loop', to: [MANGRAVE], not: { [CINDERKID]: 'Gale is no weak spot of Cinderkid, so its shields stay where they are.' },
-        refusal: 'Loop is Gale and hits hard. It only needs the right target.',
+        refusal: 'Loop is Gale and hits hard. It only needs the right target.', unaided: true,
       },
       result: () => came('Timber', 'Broken: no turn for Mangrave, and 40% more damage until it stands again.'),
     },
@@ -76,7 +77,8 @@ export const elements: Drill = {
   ],
   free: {
     title: 'Look at the plates', turns: 3,
-    pages: [page('moth', 'Your turn, three times! I will watch. I will not even say anything.')],
-    notices: [SAVED, FELLED, BROKE, HURT, GUARDED, WEAK, PLAIN],
+    pages: [page('moth', 'Your turn, three times! And I have hidden the numbers over them. You can read plates now, so read them!')],
+    goal: oneWeakSpot({ keeps: [CINDERKID, MANGRAVE], hint: page('moth', 'Fine, here are the numbers again. Kitelet is wind, Buccanotter is water. Who has which one behind "Weak"?', ['plate', MANGRAVE]) }),
+    notices: [SAVED, FELLED, BROKE, HELD, HURT, GUARDED, WEAK, COMPARED],
   },
 };

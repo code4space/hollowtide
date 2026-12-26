@@ -1,4 +1,5 @@
-import { BROKE, FELLED, GUARDED, HEALED, HURT, LIFTED, PLAIN, SAVED, WEAK } from './notices.js';
+import { withTheSky } from './goals/index.js';
+import { BROKE, COMPARED, FELLED, GUARDED, HEALED, HELD, HURT, LIFTED, SAVED, WEAK } from './notices.js';
 import { came, page, under, type Drill } from './types.js';
 
 const [BUCCANOTTER, CUMULAMB, CINDERKID, FLOELING] = ['a0', 'a1', 'b0', 'b1'] as const;
@@ -26,7 +27,7 @@ export const weather: Drill = {
       asks: {
         task: 'Attack the foe this sky makes stronger',
         does: 'attack', to: [CINDERKID], not: { [FLOELING]: 'Floeling is Frost and Tide, and miserable in this. The heat is good for Ember. Who is that?' },
-        refusal: 'Read the sky first. Then give a plain Attack to whoever it helps.',
+        refusal: 'Read the sky first. Then give a plain Attack to whoever it helps.', unaided: true,
       },
       result: (told) => came('That was the heat', 'Cinderkid hit back, with the weather behind it. And now Cumulamb is on fire as well.', [
         ['Under Kiln Heat', told.hit(CUMULAMB)],
@@ -51,7 +52,7 @@ export const weather: Drill = {
         task: 'Hit Cinderkid with the skill this sky lifts',
         does: 'boardingAction', to: [CINDERKID], not: { [FLOELING]: 'The right skill, but Floeling is Tide itself and hardly gets wet. Cinderkid does.' },
         or: { squallDive: 'Squall Dive is Gale. This sky lifts Tide and Frost. Look at the marks on the cards.' },
-        refusal: 'A skill, and the one with the right element. The sky says which.',
+        refusal: 'A skill, and the one with the right element. The sky says which.', unaided: true,
       },
       result: (told) => came('Same move, other sky', 'You did not get any stronger. You only moved the weather.', [
         ['In Spring Tide', told.dealt(CINDERKID)],
@@ -77,7 +78,8 @@ export const weather: Drill = {
   ],
   free: {
     title: 'Weather permitting', turns: 3,
-    pages: [page('juno', 'Three turns while the rain lasts. And look up before you choose a team: every island shows its sky first.', 'weather')],
-    notices: [SAVED, FELLED, BROKE, LIFTED, HEALED, HURT, GUARDED, WEAK, PLAIN],
+    pages: [page('juno', 'Three turns in your own rain. Make use of it once. And look up before you choose a team, too: islands show their sky.', 'weather')],
+    goal: withTheSky({ keeps: [CINDERKID], hint: page('juno', 'Two marks are on the sky, and one of them is on Buccanotter\'s cards as well. That is the move it helps.', 'weather') }),
+    notices: [SAVED, FELLED, BROKE, HELD, LIFTED, HEALED, HURT, GUARDED, WEAK, COMPARED],
   },
 };

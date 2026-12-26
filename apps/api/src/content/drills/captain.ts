@@ -1,13 +1,17 @@
-import { BROKE, FELLED, GUARDED, HEALED, HEALED_LATE, HURT, PLAIN, SAVED, SPOKE, WEAK } from './notices.js';
+import { oneGoodWord } from './goals/index.js';
+import { BROKE, COMPARED, FELLED, GUARDED, HEALED, HEALED_LATE, HELD, HURT, SAVED, SPOKE, WEAK } from './notices.js';
 import { came, page, use, without, type Drill } from './types.js';
+import type { CommandId } from '@hollowtide/contracts';
 
 const [BUCCANOTTER, THIMBLOOM, FIZZARD, QUARRAT] = ['a0', 'a1', 'b0', 'b1'] as const;
+
+const COMMANDS: CommandId[] = ['press', 'brace', 'mend', 'gap'];
 
 export const captain: Drill = {
   teaches: ['When to heal, and when to hit instead', 'Commands and Resolve', 'Answering a sign over everybody'],
   team: [{ name: 'Buccanotter', level: 12, guard: 1, health: 0.27 }, { name: 'Thimbloom', level: 12 }],
   foes: [{ name: 'Fizzard', level: 18, speed: 95, stout: 1.77 }, { name: 'Quarrat', level: 12, guard: 1, leads: true }],
-  commands: ['press', 'brace', 'mend', 'gap'],
+  commands: COMMANDS,
   momentum: 0, theirMomentum: 100,
   plans: {
     1: { [QUARRAT]: { does: 'screeFall', at: BUCCANOTTER, danger: 'medium' }, [FIZZARD]: { does: 'attack', at: BUCCANOTTER, danger: 'high' } },
@@ -59,7 +63,7 @@ export const captain: Drill = {
       asks: {
         task: 'Attack the foe that fears Tide',
         does: 'attack', to: [FIZZARD], not: { [QUARRAT]: 'Quarrat does not mind water. The other plate says "Weak", and then Tide.' },
-        refusal: 'Keep the big ones for when they finish something. A plain Attack, on the one that fears Tide.',
+        refusal: 'Keep the big ones for when they finish something. A plain Attack, on the one that fears Tide.', unaided: true,
       },
       result: (told) => came('Two for one', `One command and ${told.dealt(FIZZARD)} damage, all in one turn.`),
     },
@@ -73,7 +77,7 @@ export const captain: Drill = {
         task: 'Save Buccanotter: heal with Petal Shelter, or Attack Quarrat?',
         does: 'attack', to: [QUARRAT], not: { [FIZZARD]: 'Fizzard has shields to spare. Quarrat has one, and it fears Bloom.' },
         or: { petalShelter: 'A little health for each, and then both blows land. Look at Quarrat: one more weak hit, and its blow never comes.' },
-        refusal: 'Two blows are on their way. Heal a little, or make one of them never come. Those are the two.',
+        refusal: 'Two blows are on their way. Heal a little, or make one of them never come. Those are the two.', unaided: true,
       },
       result: (told) => came('One held, one stopped', 'Broken, Quarrat had no turn. Not every wound wants healing: sometimes it is better not to get it.', [
         ['Buccanotter now', told.unit(BUCCANOTTER).hp],
@@ -119,8 +123,13 @@ export const captain: Drill = {
   ],
   free: {
     title: 'Your word, your turn', turns: 3, sets: (stage) => stage.resolve(3),
-    pages: [page('perrin', 'Three turns, and some Resolve from me. Heal, hit or say something. Look at the signs first.')],
-    notices: [SAVED, FELLED, BROKE, HEALED, HEALED_LATE, HURT, GUARDED, SPOKE, WEAK, PLAIN],
+    pages: [page('perrin', 'Three turns, and some Resolve from me. Say something once, at a moment when it changes something.')],
+    goal: oneGoodWord({
+      words: COMMANDS,
+      hint: page('perrin', 'Who is hurt, and who is being aimed at? One command answers each of those. You have the Resolve.', 'resolve'),
+      then: { [QUARRAT]: { does: 'attack', at: BUCCANOTTER, danger: 'medium' } },
+    }),
+    notices: [SAVED, FELLED, BROKE, HELD, HEALED, HEALED_LATE, HURT, GUARDED, SPOKE, WEAK, COMPARED],
   },
 };
 

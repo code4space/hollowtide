@@ -101,7 +101,11 @@ export interface Captain {
 }
 export interface Summon { id: string; kind: SummonId; side: Side; by: string; rounds: number; boost: number }
 // Where a guided fight stands
-export interface DrillState { id: PracticeId; beat: number; free: number; result: DrillResult | null; memo: Record<string, number> }
+export interface DrillState {
+  id: PracticeId; beat: number; free: number; result: DrillResult | null; memo: Record<string, number>;
+  // The goal of the free turns: reached, how often it was let go, and whether to help now
+  done?: boolean; misses?: number; nudged?: boolean;
+}
 export interface BattleState {
   rng: number; round: number; order: string[]; turn: number; turnStarted: boolean; units: Unit[];
   momentum: [number, number]; bonuses: [string[], string[]]; ai: [Grade | null, Grade | null]; winner: Side | null;

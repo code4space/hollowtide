@@ -1,8 +1,8 @@
 import { COMMANDS } from '../../content/captain.js';
 import { DRILLS } from '../../content/drills/index.js';
-import type { Ask, Fighter, Stage } from '../../content/drills/types.js';
+import type { Ask, Drill, Fighter, Goal, Stage, Told } from '../../content/drills/types.js';
 import { speciesNamed } from '../../content/species.js';
-import type { BattleAction, CommandId, DrillAsk, DrillView, PracticeId } from '@hollowtide/contracts';
+import type { BattleAction, CommandId, DrillAsk, DrillPage, DrillView, PracticeId } from '@hollowtide/contracts';
 import { applyAction, createBattle, type Outcome } from '../battle.js';
 import { addResolve, captainOf } from '../captain.js';
 import { activeUnit, alive, skillDef } from '../rules.js';
@@ -10,14 +10,19 @@ import { ultimateOf } from '../../content/skills.js';
 import { unitSetup } from '../setup.js';
 import { creatureStats } from '../stats.js';
 import { targetsFor } from '../targets.js';
-import { IllegalAction, type BattleState, type Scene, type Unit, type UnitSetup } from '../types.js';
+import type { BattleState, DrillState, Scene, Unit, UnitSetup } from '../types.js';
 import { addMomentum } from '../vitals.js';
-import { beatOf, drillOf, moveOf } from './plans.js';
-import { fieldOf, tell } from './told.js';
+import { beatOf, drillOf, moveOf, openGoal } from './plans.js';
+import { fieldOf, tell, unlessIllegal } from './told.js';
 
 // Halfway up every roll: no crits, no spread
 const STILL = 0.5;
 const SEED = 1;
+// Chances let go before somebody helps, and before it is asked
+const HINT_AT = 2;
+const ASK_AT = 3;
+// Nobody has to stay for ever
+const PATIENCE = 14;
 
 const isCommand = (card: string): card is CommandId => card in COMMANDS;
 const given = <T>(value: T | ((field: ReturnType<typeof fieldOf>) => T), state: BattleState): T =>
@@ -39,19 +44,26 @@ function prepare(state: BattleState, id: PracticeId) {
 }
 const stageOf = (scene: Scene): Stage => ({
   momentum: (value) => addMomentum(scene, 0, value - scene.state.momentum[0]),
+  theirMomentum: (value) => addMomentum(scene, 1, value - scene.state.momentum[1]),
   resolve: (value) => addResolve(scene, 0, value - (captainOf(scene.state, 0)?.resolve ?? value)),
   refresh() {
-    for (const unit of alive(scene.state, 0)) {
+    for (const unit of alive(scene.state, 0).filter(({ skills }) => skills.some(({ cooldown }) => cooldown > 0))) {
       for (const skill of unit.skills) skill.cooldown = 0;
       scene.events.push({ t: 'effect', unit: unit.id, name: 'refresh' });
     }
+  },
+  weather(rounds) {
+    const { weather } = scene.state;
+    if (weather) weather.rounds = Math.max(weather.rounds, rounds);
   },
 });
 function begin(scene: Scene) {
   const { state } = scene;
   const { sets, luck = STILL } = beatOf(state) ?? drillOf(state)!.free;
+  const { free } = state.drill!;
   state.luck = luck;
-  if (beatOf(state) || !state.drill!.free) sets?.(stageOf(scene));
+  if (!free || free >= drillOf(state)!.free.turns) sets?.(stageOf(scene));
+  openGoal(state)?.upkeep?.(stageOf(scene));
 }
 
 export function openDrill(id: PracticeId): ReturnType<typeof createBattle> {
@@ -77,19 +89,25 @@ function answerFor(state: BattleState, { does, to }: Ask): BattleAction {
   const target = to?.[0] ?? (aim === 'enemy' ? targetsFor(state, unit)[0]!.id : unit.id);
   return isCommand(does) ? { type: 'command', commandId: does, target } : moveOf(does, target);
 }
+const missesOf = ({ drill }: BattleState) => drill?.misses ?? 0;
+const wayTo = (state: BattleState, goal: Goal | null) => (goal && activeUnit(state) ? goal.way(fieldOf(state)) : null);
+function askOf(state: BattleState): Ask | null {
+  const beat = beatOf(state);
+  if (beat) return given(beat.asks, state);
+  return missesOf(state) >= ASK_AT ? wayTo(state, openGoal(state)) : null;
+}
 // Null once nothing is asked, or when it cannot be done any more
 function askNow(state: BattleState): { ask: Ask; answer: BattleAction } | null {
-  const beat = state.winner === null ? beatOf(state) : undefined;
-  if (!beat || !activeUnit(state)) return null;
-  const ask = given(beat.asks, state);
+  const ask = state.winner === null && activeUnit(state) ? askOf(state) : null;
+  if (!ask) return null;
   const answer = answerFor(state, ask);
-  try {
-    applyAction(state, 0, answer);
-    return { ask, answer };
-  } catch (error) {
-    if (error instanceof IllegalAction) return null;
-    throw error;
-  }
+  return unlessIllegal(() => applyAction(state, 0, answer)) && { ask, answer };
+}
+// Whether the plates have to be read without any numbers
+export function isUnaided(state: BattleState): boolean {
+  if (!state.drill) return false;
+  if (beatOf(state)) return Boolean(askNow(state)?.ask.unaided);
+  return Boolean(openGoal(state)?.unaided) && missesOf(state) < HINT_AT;
 }
 export const answerTo = (state: BattleState): BattleAction | null => askNow(state)?.answer ?? null;
 
@@ -114,16 +132,32 @@ export function playDrill(previous: BattleState, action: BattleAction): Outcome 
   if (beat && !askNow(previous)) Object.assign(drill, { beat: beats.length, result: null });
   else if (beat) Object.assign(drill, { beat: drill.beat + 1, result: beat.result(told) });
   else {
-    drill.result = free.notices.find(({ when }) => when(told))?.says(told) ?? null;
+    Object.assign(drill, reaction(previous, free, told));
     if (action.type !== 'command') drill.free += 1;
   }
   if (state.winner !== null) return scene;
-  if (drill.free < free.turns) begin(scene);
+  if (action.type === 'command' || !isEnough(drill, free)) begin(scene);
   else {
     state.winner = 0;
     events.push({ t: 'end', winner: 0 });
   }
   return scene;
+}
+// The turns go on until the goal was reached once
+const isEnough = ({ free, done }: DrillState, { turns }: Drill['free']) => free >= turns && (Boolean(done) || free >= turns + PATIENCE);
+
+// What somebody watching would say, and what it means for the goal
+function reaction(previous: BattleState, { notices }: Drill['free'], told: Told): Partial<DrillState> {
+  const goal = openGoal(previous);
+  if (goal?.met.when(told)) return { result: goal.met.says(told), done: true, nudged: false };
+  const way = wayTo(previous, goal);
+  const isNear = Boolean(way && goal?.nears?.when(told));
+  const misses = missesOf(previous) + (way && !isNear ? 1 : 0);
+  const count = { misses, nudged: misses === HINT_AT && misses > missesOf(previous) };
+  if (isNear) return { ...count, result: goal!.nears!.says(told) };
+  const notice = notices.find(({ when }) => when(told));
+  if (way && !notice?.first) return { ...count, result: goal!.missed(told, answerFor(previous, way)) };
+  return { ...count, result: notice?.says(told) ?? null };
 }
 
 const asked = ({ task, does, to = [], or = {}, not = {}, refusal }: Ask): DrillAsk =>
@@ -135,7 +169,16 @@ export function drillView(state: BattleState): DrillView | null {
   const { beat, free, result } = state.drill!;
   const of = def.beats.length + 1;
   const now = askNow(state);
-  if (now) return { at: beat + 1, of, title: def.beats[beat]!.title, result, pages: given(def.beats[beat]!.pages, state), asks: asked(now.ask), free: null };
+  if (now && beatOf(state)) return { at: beat + 1, of, title: def.beats[beat]!.title, result, pages: given(def.beats[beat]!.pages, state), asks: asked(now.ask), free: null, goal: null };
   const isOver = state.winner !== null;
-  return { at: of, of, title: def.free.title, result, pages: free || isOver ? [] : given(def.free.pages, state), asks: null, free: isOver ? 0 : def.free.turns - free };
+  return {
+    at: of, of, title: def.free.title, result, pages: isOver ? [] : freePages(state, def.free), asks: now && asked(now.ask),
+    free: now ? null : isOver ? 0 : Math.max(0, def.free.turns - free), goal: { task: goalTask(state, def.free.goal), done: Boolean(state.drill!.done) },
+  };
 }
+function freePages(state: BattleState, { pages, goal }: Drill['free']): DrillPage[] {
+  if (state.drill!.nudged) return [goal.hint];
+  return state.drill!.free ? [] : given(pages, state);
+}
+// The same goal, with the way to it once that helps
+const goalTask = (state: BattleState, { task }: Goal) => (missesOf(state) >= HINT_AT && wayTo(state, openGoal(state))?.task) || task;

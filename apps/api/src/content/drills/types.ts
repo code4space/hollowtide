@@ -1,4 +1,4 @@
-import type { BattleAction, BattleEvent, CommandId, ConditionId, DrillLook, DrillNumber, DrillPage, DrillPlace, DrillResult, WeatherId } from '@hollowtide/contracts';
+import type { BattleAction, BattleEvent, CommandId, ConditionId, DrillLook, DrillNumber, DrillPage, DrillPlace, DrillResult, Element, ForecastView, WeatherId } from '@hollowtide/contracts';
 import type { BattleState, Intent, Unit } from '../../engine/types.js';
 import { PEOPLE, say, type PersonId } from '../cast.js';
 
@@ -14,12 +14,21 @@ export interface Fighter {
 // Does is 'attack', 'defend', 'ultimate' or the id of a skill
 export interface Plan { does: string; at?: string; danger?: Intent['danger'] }
 
+// A blow that is ready, and what it would do on average
+export interface Blow { card: string; name: string; element: Element; target: string; damage: number; effect: ForecastView['effect'] }
 // The fight as it stands
 export interface Field {
   state: BattleState;
   unit(id: string): Unit;
-  // What a move would do on average, for whoever acts or for somebody else
+  // Whoever acts now
+  actor(): Unit;
+  // Hardest first, for whoever acts or for somebody else
+  blows(by?: string): Blow[];
   forecast(card: string, target: string, by?: string): number;
+  // What foes have announced for one of ours, after its barrier. By names a single foe
+  threat(id: string, by?: string): number;
+  // Right after a move, before anyone answers. Null when it is not allowed
+  after(action: BattleAction): Field | null;
 }
 // One step, from the move to the next choice
 export interface Told extends Field {
@@ -34,7 +43,11 @@ export interface Told extends Field {
   // Kept from one step to the next
   memo: Record<string, number>;
 }
-export interface Stage { momentum(value: number): void; resolve(value: number): void; refresh(): void }
+export interface Stage {
+  momentum(value: number): void; theirMomentum(value: number): void; resolve(value: number): void; refresh(): void;
+  // At least so many rounds more of the same sky
+  weather(rounds: number): void;
+}
 
 export interface Ask {
   task: string;
@@ -43,8 +56,10 @@ export interface Ask {
   // Other lit moves and targets, and why they are not the answer
   or?: Record<string, string>; not?: Record<string, string>;
   refusal: string;
+  // It teaches how to read a plate, so no forecast gives it away
+  unaided?: true;
 }
-type Told_<T> = T | ((field: Field) => T);
+export type Told_<T> = T | ((field: Field) => T);
 export interface Beat {
   title: string; pages: Told_<DrillPage[]>; asks: Told_<Ask>;
   result: (told: Told) => DrillResult;
@@ -54,7 +69,30 @@ export interface Beat {
   // Foes that may fall in this step
   fells?: string[];
 }
-export interface Notice { when: (told: Told) => boolean; says: (told: Told) => DrillResult }
+export interface Notice {
+  when: (told: Told) => boolean; says: (told: Told) => DrillResult;
+  // Worth more words than a chance let go
+  first?: true;
+}
+// What the free turns want to see once, however long it takes
+export interface Goal {
+  task: string; unaided?: true;
+  met: Notice;
+  // A first half of it, so nothing was let go
+  nears?: Notice;
+  // What would do it now, or begin it. Null while there is no chance
+  way: (field: Field) => Ask | null;
+  // Said to whoever had the chance
+  missed: (told: Told, way: BattleAction) => DrillResult;
+  // Said once it has been let go twice
+  hint: DrillPage;
+  // Foes that have to stay for it, beside the last one
+  keeps?: string[];
+  // Moves of the foes in rounds without a plan
+  then?: Record<string, Plan>;
+  // Before every turn, while it is open
+  upkeep?: (stage: Stage) => void;
+}
 export interface Drill {
   // For the practice page
   teaches: string[];
@@ -63,7 +101,8 @@ export interface Drill {
   // Moves of the foes by round
   plans: Record<number, Record<string, Plan>>;
   beats: Beat[];
-  free: { title: string; turns: number; pages: Told_<DrillPage[]>; sets?: (stage: Stage) => void; luck?: number; notices: Notice[] };
+  // Sets works again before each turn past the usual number
+  free: { title: string; turns: number; pages: Told_<DrillPage[]>; goal: Goal; sets?: (stage: Stage) => void; luck?: number; notices: Notice[] };
 }
 
 export const page = (who: PersonId, text: string, at?: DrillPlace | [DrillPlace, string], compare: DrillNumber[] = []): DrillPage => {

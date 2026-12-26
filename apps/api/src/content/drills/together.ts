@@ -1,4 +1,5 @@
-import { BROKE, CHAINED, FELLED, GUARDED, HEALED, HURT, PLAIN, SAVED, SET_OFF, WEAK } from './notices.js';
+import { oneChain } from './goals/index.js';
+import { BROKE, CHAINED, COMPARED, FELLED, GUARDED, HEALED, HELD, HURT, SAVED, SET_OFF, WEAK } from './notices.js';
 import { came, page, unmarked, use, type Drill } from './types.js';
 
 const [KILNADILLO, CINDERKID, KETTLEWREN, CRAGNAW, CAIRNLET] = ['a0', 'a1', 'a2', 'b0', 'b1'] as const;
@@ -57,7 +58,7 @@ export const together: Drill = {
       asks: {
         task: 'Use Squall Dive where it causes Wildfire',
         does: 'squallDive', to: [CRAGNAW], not: { [CAIRNLET]: 'No fire there, so it would only be wind. Put it where something burns.' },
-        refusal: 'Later, maybe. Now there is a fire, a Chain, and a last shield, and Squall Dive is good for all three.',
+        refusal: 'Later, maybe. Now there is a fire, a Chain, and a last shield, and Squall Dive is good for all three.', unaided: true,
       },
       result: (told) => came('Wildfire', 'It broke Cragnaw before the blow, and the fire jumped to Cairnlet. All three of you did that.', [
         ['Wildfire, third link', told.dealt(CRAGNAW)],
@@ -97,8 +98,9 @@ export const together: Drill = {
   ],
   free: {
     title: 'Three heads', turns: 4, luck: LUCKY, sets: (stage) => stage.refresh(),
-    pages: [page('perrin', 'Everybody has their breath back, and four turns are yours. Leave something, use it, set it off.', ['unit', CAIRNLET])],
-    notices: [SAVED, FELLED, BROKE, SET_OFF, CHAINED, HEALED, HURT, GUARDED, WEAK, PLAIN],
+    pages: [page('perrin', 'Everybody has their breath back, and four turns are yours. Show me one Chain, without me telling you how.', ['unit', CAIRNLET])],
+    goal: oneChain({ hint: page('perrin', 'An Attack is no link, only skills are. When the first of you has used one on Cairnlet, the next does the same.', ['unit', CAIRNLET]) }),
+    notices: [SAVED, FELLED, BROKE, HELD, SET_OFF, CHAINED, HEALED, HURT, GUARDED, WEAK, COMPARED],
   },
 };
 

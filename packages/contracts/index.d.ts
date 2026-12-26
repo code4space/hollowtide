@@ -399,6 +399,10 @@ export interface ForecastView {
   // Enough to fell it, but it cannot fall yet
   holds?: true;
 }
+// All announced blows on one of yours together, after its barrier
+export interface ThreatView { id: string; damage: number; falls: boolean }
+// What a move leaves of them. Action is 'defend' or the id of a command, and only those it helps are listed
+export interface ShelterView { action: string; threats: ThreatView[] }
 // Tells the screen how to stage an action
 export type MoveStyle = 'melee' | 'ranged' | 'area' | 'support' | 'guard' | 'ultimate';
 // By names the unit that caused it
@@ -509,7 +513,10 @@ export interface BattleView {
   summons: SummonView[];
   // Extra damage for everybody in a long battle, in percent
   pressure: number;
+  // Empty while a drill asks for the plates to be read
   forecast: ForecastView[];
+  // Moves that would soften what foes have announced
+  shelter?: ShelterView[];
 }
 export interface StartBattleBody { mode: ArenaMode; creatureIds: string[]; wagerId?: string }
 export interface BattleActionBody { version: number; action: BattleAction }
@@ -526,9 +533,12 @@ export interface DrillView {
   pages: DrillPage[];
   // Null lets the player do as they like
   asks: DrillAsk | null;
-  // Free turns to come, null while something is asked
+  // Free turns to come, null while something is asked. At 0 the fight only waits for the goal
   free: number | null;
+  // What the free turns want to see once, null before them
+  goal: DrillGoal | null;
 }
+export interface DrillGoal { task: string; done: boolean }
 // Numbers side by side. The first is what happened
 export interface DrillNumber { label: string; value: number }
 export interface DrillResult { title: string; text: string; compare: DrillNumber[] }
