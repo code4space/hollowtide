@@ -12,7 +12,7 @@ import { Arena } from '../../src/features/battle/Arena'
 import { ResultView } from '../../src/features/battle/result/ResultView'
 import { useBattleMusic } from '../../src/features/battle/useBattleMusic'
 import { usePlayback } from '../../src/features/battle/usePlayback'
-import { CREW, dive, mended, momentOf, smartFor, toPhase, toTell, viewOf, type Fight } from './fight'
+import { CREW, dive, mended, momentOf, smartFor, toPhase, toTell, twoDown, viewOf, type Fight } from './fight'
 
 const query = new URLSearchParams(location.search)
 const id = (query.get('id') ?? 'harrowhull') as SleeperId
@@ -27,7 +27,8 @@ function opened() {
   const phase = Number(query.get('phase') ?? 1)
   const there = phase > 1 ? toPhase(state, phase) : state
   const tell = query.get('tell')
-  return mended(tell ? toTell(there, tell) : there)
+  const ready = mended(tell ? toTell(there, tell) : there)
+  return query.has('fallen') ? twoDown(ready) : ready
 }
 const smart = smartFor(start().state)
 

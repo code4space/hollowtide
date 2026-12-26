@@ -36,6 +36,7 @@
     .calls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .call > img { width: 24px; height: 24px; }
     .call strong { font-size: var(--pixel-xs); }
-    .fallen-portrait { height: 56px; }
+    .fallen-face { flex-direction: row; gap: 10px; }
+    .fallen-portrait { height: 48px; }
   }
 }

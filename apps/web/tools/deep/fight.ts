@@ -1,7 +1,7 @@
 // A fight with a Sleeper by the rules of the server, for the theatre and for tests
 import type { BattleAction, BattleEvent, BattleView, Depth, SleeperId, TwistId } from '@hollowtide/contracts'
 import { insightful } from '../../../api/scripts/insight.ts'
-import { FIRST_COMMANDS } from '../../../api/src/content/captain.ts'
+import { COMMANDS, FIRST_COMMANDS } from '../../../api/src/content/captain.ts'
 import { getSleeper } from '../../../api/src/content/sleepers.ts'
 import { speciesNamed } from '../../../api/src/content/species.ts'
 import { applyAction, createBattle } from '../../../api/src/engine/battle.ts'
@@ -30,6 +30,16 @@ export const smartFor = (state: Fight): Way => insightful(state.sleeper!.id)
 export function mended(state: Fight): Fight {
   const next = structuredClone(state)
   for (const unit of next.units) if (unit.side === 0 && unit.hp > 0) unit.hp = unit.maxHp
+  return next
+}
+// Two friends down, and a captain who can call one of them back
+export function twoDown(state: Fight): Fight {
+  const next = structuredClone(state)
+  const actor = viewOf(state).activeUnit
+  for (const unit of next.units) if (unit.side === 0 && unit.id !== actor) Object.assign(unit, { hp: 0, fainted: true })
+  const captain = next.captains![0]!
+  captain.resolve = COMMANDS.notYet.cost
+  captain.commands[captain.commands.length - 1] = { id: 'notYet', readyIn: 0 }
   return next
 }
 export function skipTo(state: Fight, met: (state: Fight) => boolean): Fight {

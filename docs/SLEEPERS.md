@@ -199,10 +199,10 @@ node art/listening/look.ts out.png sounds <first letters>   sounds as pictures
 A whole fight by the rules of the server, without a server or an account. Start Vite, then open
 
 ```
-/tools/deep/index.html?id=<id>&phase=2&tell=<move>&team=Buccanotter,Cairnlet,Dewmote&depth=1&seed=5&level=30&twist=<id>&open
+/tools/deep/index.html?id=<id>&phase=2&tell=<move>&team=Buccanotter,Cairnlet,Dewmote&depth=1&seed=5&level=30&twist=<id>&fallen&open
 ```
 
-Everything but `id` may be left out. `phase` jumps through the gate, `tell` waits until that move is raised, `open` plays the entrance (`localStorage.clear()` for the long one). In the console: `deep.smart()` plays one good turn, `deep.next('<event or move>')` plays the next turn that brings it (also `phase`, `answered`, `end`, `lost`), `deep.until('<move>')` waits until it is raised. After the end you see the result page. `&dream=cairnlet` stands in for a Familiar that has no pictures yet.
+Everything but `id` may be left out. `phase` jumps through the gate, `tell` waits until that move is raised, `fallen` lays two friends down with a captain who can call one back, `open` plays the entrance (`localStorage.clear()` for the long one). In the console: `deep.smart()` plays one good turn, `deep.next('<event or move>')` plays the next turn that brings it (also `phase`, `answered`, `end`, `lost`), `deep.until('<move>')` waits until it is raised. After the end you see the result page. `&dream=cairnlet` stands in for a Familiar that has no pictures yet.
 
 Pictures and films, with the web server running:
 
