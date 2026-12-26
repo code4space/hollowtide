@@ -70,7 +70,7 @@ export function tempesteel(k: Rig, s: Stance) {
   if (!s.xray) vanes(k, joints, s)
   if (s.veil < 0.6) flipper(k, joints[4]!, s.roar * 0.7 + s.swell * 0.4 + wave(s, 0.12), fin)
   const face: Face = {
-    gape: gapeOf(s, limp), open: s.open * (1 - s.hurt * 0.6), stern: 0.8 - s.hurt - (limp ? 1.3 : 0), charge: s.pull + s.burst * 0.4, puff: s.swell,
+    gape: gapeOf(s, limp), open: s.open * (1 - s.hurt * 0.6), stern: 0.8 - s.hurt - (limp ? 1.3 : 0), charge: s.pull, chill: s.burst, puff: s.swell,
     spin: 28 + wave(s, 12) + s.spin, lit: s.lit, t: s.t, pupils: s.pupils, xray: s.xray,
   }
   const belly = paint(mood.belly, { light: mood.light, shade: mood.shade, contrast: 1.1 })

@@ -6,6 +6,7 @@ import { count } from '../kit.ts'
 import { ARENA_PICTURES } from './arena.ts'
 import { CALM, tempesteel, type Phase, type Stance } from './body.ts'
 import { eyesIn } from './head.ts'
+import { PROP_PICTURES } from './props.ts'
 import { PASSING, passing, tail } from './tail.ts'
 
 const FRAME = { width: 388, height: 268, zoom: 30, centerX: 152, baseline: 236 }
@@ -55,13 +56,13 @@ const ending: Frames = {
 
 export const TEMPESTEEL: SleeperArt = {
   id: 'tempesteel',
-  pictures: ARENA_PICTURES,
+  pictures: { ...ARENA_PICTURES, ...PROP_PICTURES },
   giants: [
     { name: 'low', ...FRAME, lamps: LAMPS[1], frames: { ...moods(1), ...waking } },
     { name: 'aloft', ...FRAME, lamps: LAMPS[2], frames: moods(2) },
     { name: 'eye', ...FRAME, lamps: LAMPS[3], frames: moods(3) },
     { name: 'end', ...FRAME, lamps: LAMPS[1], frames: ending },
-    { name: 'tail', width: 320, height: 176, zoom: 30, centerX: 160, baseline: 128, lamps: LAMPS[2], frames: { loose: (k) => tail(k, false), lashed: (k) => tail(k, true) } },
+    { name: 'tail', width: 176, height: 640, zoom: 30, centerX: 84, baseline: 620, lamps: LAMPS[2], frames: { loose: (k) => tail(k, false), lashed: (k) => tail(k, true) } },
     { name: 'passing', width: 224, height: PASSING.long * 30, zoom: 30, centerX: 122, baseline: PASSING.long * 30, turn: [0, 0, 0], lamps: LAMPS[2], frames: { body: passing } },
   ],
   faces: [

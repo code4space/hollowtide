@@ -2,7 +2,7 @@ import type { V3 } from '../../kit/math.ts'
 import { paint, type Material, type Rig } from '../../kit/rig.ts'
 import { count, curve, mix } from '../kit.ts'
 import { cockerel } from './vanes.ts'
-import { bone, copper, flesh, gum, ICE, lampHot, lampLit, lampOff, lampRim, maw, scar, throat, tooth, wisp } from './skins.ts'
+import { bone, copper, flesh, gum, ICE, lampHot, lampLit, lampOff, lampRim, maw, scar, frost, throat, tooth, wisp } from './skins.ts'
 
 export interface Face {
   // Jaw, 0 shut to 1
@@ -13,6 +13,8 @@ export interface Face {
   stern: number
   // Light in its throat
   charge: number
+  // Sleet on its way out
+  chill: number
   // Turns of the weathercock, in degrees
   spin: number
   lit: number
@@ -59,7 +61,8 @@ const FANGS = [[0.3, 3.14, 0.34], [0.52, 2.86, 0.24], [0.66, 2.5, 0.36], [0.76, 
 
 // Nose ahead along z, neck behind at the origin
 export function head(k: Rig, hide: Material, belly: Material, face: Face) {
-  const { gape, stern, charge, spin, t, xray, puff } = face
+  const { gape, stern, charge, chill, spin, t, xray, puff } = face
+  const inside = charge > 0.3 ? throat : chill > 0.3 ? frost : maw
   const skin = xray ? flesh : hide
   const under = xray ? flesh : belly
   const drop = 4 + gape * 38
@@ -80,8 +83,8 @@ export function head(k: Rig, hide: Material, belly: Material, face: Face) {
   k.ball([0, -0.26, 1.9], [0.72, 0.2, 1.3], xray ? bone : gum)
   // Skin at the corners, so nobody looks through it
   if (gape > 0.12) k.soft(0.1, () => {
-    k.ball([0, -0.42 - gape * 0.16, 1.1], [0.66, 0.3 + gape * 0.3, 0.6], charge > 0.3 ? throat : maw)
-    k.ball([0, -0.4 - gape * 0.1, 0.6], [0.66, 0.34 + gape * 0.16, 0.6], charge > 0.3 ? throat : maw)
+    k.ball([0, -0.42 - gape * 0.16, 1.1], [0.66, 0.3 + gape * 0.3, 0.6], inside)
+    k.ball([0, -0.4 - gape * 0.1, 0.6], [0.66, 0.34 + gape * 0.16, 0.6], inside)
   })
   k.both((side) => {
     for (const [x, z, long] of FANGS) k.cone([x, -0.16, z], [x * 0.96, -0.2 - long * (0.75 + gape * 0.35), z + 0.03 * side], 0.075, xray ? bone : tooth)

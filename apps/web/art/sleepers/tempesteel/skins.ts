@@ -31,6 +31,7 @@ export const wisp = paint('#b3c3da', { light: '#ffffff', shade: '#3f4a7c' })
 export const maw = paint('#1a1231', { contrast: 0.5 })
 export const gum = paint('#6d5a86', { light: '#d9d6ff' })
 export const throat = paint('#ffd94a', { glow: true })
+export const frost = paint('#bdf0ff', { glow: true })
 export const tooth = paint('#eef4fb', { light: '#ffffff', shade: '#48538a' })
 
 // The whole of it seen through, while its own lightning goes through it

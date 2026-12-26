@@ -171,8 +171,11 @@ function coils(phase: 1 | 2) {
   return layer
 }
 
+// Goes on below the poster, and is the color of `floor` in scene.ts where it ends
+export const GROUND = { w: W, h: 560 }
+const FLOOR = { 1: '#1b1c3c', 2: '#0d1630', 3: '#26345f' }
 function plateau(mood: Mood, phase: 1 | 2 | 3, above: () => Layer) {
-  const layer = new Layer(W, H)
+  const layer = new Layer(GROUND.w, GROUND.h)
   const back = above()
   const shine = hex(mood.shine)
   columns(layer, {
@@ -184,6 +187,7 @@ function plateau(mood: Mood, phase: 1 | 2 | 3, above: () => Layer) {
   })
   haze(hex(mood.mist), (_x, y) => Math.max(0, 0.42 - (y - HORIZON) / 40), true)(layer)
   pebbles(layer, 60, HORIZON + 14, tones(...mood.stone.slice(0, 4)), 'grit', (x) => Math.abs(x - 256) > 30, 0.6)
+  haze(hex(FLOOR[phase]), (_x, y) => Math.min(1, Math.max(0, (y - 380) / (GROUND.h - 390))), true)(layer)
   return layer
 }
 

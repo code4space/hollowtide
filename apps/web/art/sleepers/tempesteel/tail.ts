@@ -8,22 +8,22 @@ import { fish } from './vanes.ts'
 const mood = MOODS[2]
 const plain = { hide: hideOf(mood), fin: finOf(mood), cloud: lampRim, t: 0, sail: 0.5 }
 
-// The far end of it. Comes in from the other side of the sky
+// The far end of it, down from the other side of the sky
 const LOOSE: Bend[] = [
-  { at: [-6, 1.6, 0], r: 0.92 }, { at: [-4, 2.3, 0], r: 0.84 }, { at: [-2, 2.2, 0], r: 0.7 }, { at: [0, 1.5, 0], r: 0.52 }, { at: [1.7, 1.2, 0], r: 0.34 }, { at: [3.1, 1.7, 0], r: 0.18 }, { at: [3.9, 2.4, 0], r: 0.08 },
+  { at: [1.4, 21.6, 0], r: 1 }, { at: [0.8, 19.6, 0], r: 1 }, { at: [0.4, 17.6, 0], r: 1 }, { at: [0.6, 15.7, 0], r: 1 }, { at: [1.3, 14, 0], r: 0.98 }, { at: [1.9, 12.2, 0], r: 0.96 }, { at: [1.7, 10.4, 0], r: 0.92 }, { at: [0.6, 8.8, 0], r: 0.84 }, { at: [-0.6, 7.4, 0], r: 0.7 }, { at: [-0.9, 5.9, 0], r: 0.52 }, { at: [0, 4.7, 0], r: 0.34 }, { at: [1.3, 4.5, 0], r: 0.18 }, { at: [2.1, 5.2, 0], r: 0.08 },
 ]
 const LASHED: Bend[] = [
-  { at: [-6, 3.2, 0], r: 0.92 }, { at: [-4, 3.5, 0], r: 0.84 }, { at: [-2, 3.0, 0], r: 0.7 }, { at: [0, 1.9, 0], r: 0.52 }, { at: [1.7, 0.7, 0], r: 0.34 }, { at: [3.0, -0.1, 0], r: 0.18 }, { at: [4.0, -0.2, 0], r: 0.08 },
+  { at: [1.4, 21.6, 0], r: 1 }, { at: [0.8, 19.6, 0], r: 1 }, { at: [0.4, 17.6, 0], r: 1 }, { at: [0.6, 15.7, 0], r: 1 }, { at: [1.3, 14, 0], r: 0.98 }, { at: [1.8, 12.2, 0], r: 0.96 }, { at: [1.7, 10.4, 0], r: 0.92 }, { at: [0.9, 8.5, 0], r: 0.84 }, { at: [0, 6.7, 0], r: 0.7 }, { at: [-0.5, 4.8, 0], r: 0.52 }, { at: [-0.4, 3, 0], r: 0.34 }, { at: [0, 1.5, 0], r: 0.18 }, { at: [0.2, 0.5, 0], r: 0.08 },
 ]
 export function tail(k: Rig, lashed: boolean) {
-  const joints = jointsOf((lashed ? LASHED : LOOSE).map((bend) => ({ back: [0, 1, 0.3] as V3, ...bend })))
+  const joints = jointsOf((lashed ? LASHED : LOOSE).map((bend) => ({ back: [1, 0, 0.3] as V3, ...bend })))
   trunk(k, joints, { ...plain, lamp: () => (lashed ? 2 : 1), finned: [0, 0.92] })
   const [tip, before] = [joints.at(-1)!, joints.at(-4)!]
   // An arrow has gone right through the end of it
   framed(k, before.at, tip.ahead, tip.back, () => {
     k.plate(smooth([[-0.1, -0.2], [-0.5, 0.5], [-0.66, 1.3], [-0.2, 0.96], [0, 1.5], [0.2, 0.96], [0.66, 1.3], [0.5, 0.5], [0.1, -0.2]], 2), 0.08, finOf(mood), { rot: [0, 90, 0], round: 0.03 })
   })
-  stuck(k, joints[12]!, [0.4, 0.2, 0.3], 0.7, () => fish(k, 0.7, 20))
+  stuck(k, joints[34]!, [0.4, 0.2, 0.3], 0.7, () => fish(k, 0.7, 20))
 }
 
 // A piece of it that fits on top of itself, eight units long

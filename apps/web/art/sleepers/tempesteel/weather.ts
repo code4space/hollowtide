@@ -70,7 +70,7 @@ export function columns(layer: Layer, { stone, edge, light, water, pools, from, 
   }
   const drop = (luck: number) => Math.round((luck - 0.5) * 9)
   layer.fill(0, from, layer.width - 1, layer.height - 1, (x, y) => {
-    const near = (y - from) / (layer.height - from)
+    const near = Math.min(1, (y - from) / 250)
     const here = cellAt(x, y)
     // The far rim breaks off column by column
     if (y < from + 9 && y < from + 4 + drop(here.high)) return undefined
