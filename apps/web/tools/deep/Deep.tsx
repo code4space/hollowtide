@@ -2,11 +2,13 @@
 // ?id=harrowhull&depth=1&phase=2&team=Buccanotter,Cairnlet,Dewmote&seed=5&level=30&tell=anchorDrop
 // &lying finds it Broken, one hit before its next phase. &open lets the entrance play. In the page: deep.act(action), deep.smart(), deep.until(move),
 // After the end comes the result, with everything a first win brings. &dream=buccanotter stands in for a Familiar without pictures
+// &noshare gives a defeat one reason without a share
 // deep.next('phase') plays the next action with such an event or move. 'lost' lets the team go down, best with a low level
 import { useCallback, useEffect, useState } from 'react'
 import type { BattleAction, BattleRewards, BattleView, CreatureView, Depth, SleeperId, TwistId } from '@hollowtide/contracts'
 import { getSleeper } from '../../../api/src/content/sleepers.ts'
 import { speciesNamed } from '../../../api/src/content/species.ts'
+import { giftsOf } from '../../../api/src/content/talents.ts'
 import { applyAction } from '../../../api/src/engine/battle.ts'
 import { Arena } from '../../src/features/battle/Arena'
 import { ResultView } from '../../src/features/battle/result/ResultView'
@@ -44,8 +46,8 @@ function told({ winner, sleeper }: Fight): BattleRewards {
     balances: won ? def.depths[depth].reward : {}, trainerExp: 0, creatures: [], exiled: null, story: won ? def.after : [], summary: [], stirring: [],
     deep: {
       sleeperId: id, depth, first: won, learned, feats: won ? [def.feats[0]!.name] : [], title: won ? def.depths[depth].name : null, flag: won ? { id, name: def.flag, gilded: false } : null,
-      familiar: won ? ({ id: 'dream', species: { ...speciesNamed(def.familiar), sprite: query.get('dream') ?? def.familiar.toLowerCase() } } as unknown as CreatureView) : null,
-      advice: won || !worst ? null : { name: def.moves[worst[0]]!.skill.name, share: Math.round((100 * worst[1]) / all), text: def.moves[worst[0]]!.answer },
+      familiar: won ? ({ id: 'dream', gist: giftsOf(speciesNamed(def.familiar)).gist, species: { ...speciesNamed(def.familiar), sprite: query.get('dream') ?? def.familiar.toLowerCase() } } as unknown as CreatureView) : null,
+      advice: won || !worst ? null : { name: def.moves[worst[0]]!.skill.name, share: query.has('noshare') ? null : Math.round((100 * worst[1]) / all), text: def.moves[worst[0]]!.answer },
     },
   }
 }

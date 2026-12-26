@@ -1,9 +1,11 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { BattleEvent, BattleRewards, BattleView } from '@hollowtide/contracts'
+import type { BattleEvent, BattleRewards, BattleView, CreatureView } from '@hollowtide/contracts'
 import { dive, toTell, viewOf } from '../../../../../tools/deep/fight'
-import { mockApi, signedInHandlers } from '../../../../test/fixtures'
+import { creature, mockApi, signedInHandlers } from '../../../../test/fixtures'
+import { listen } from '../../../../life/calls'
 import { renderApp } from '../../../../test/renderApp'
+import { settingsChanged, type Settings } from '../../../settings/settingsSlice'
 import { foesOf } from '../figure'
 import { at, HARROW } from './fight'
 
@@ -62,11 +64,12 @@ describe('a fight with a Sleeper', () => {
 })
 
 describe('after the fight', () => {
-  async function end(winner: 0 | 1, rewards: BattleRewards) {
-    const last = viewOf(at(HARROW, 3))
+  async function end(winner: 0 | 1, rewards: BattleRewards, { level, settings }: { level?: number; settings?: Partial<Settings> } = {}) {
+    const last = viewOf(at({ ...HARROW, level }, level ? 1 : 3))
     const over: BattleView = { ...last, version: 2, winner, rewards, units: last.units.map((unit) => (unit.side === winner ? unit : unit.boss ? { ...unit, hp: 0 } : unit)) }
     const app = await fight(last, { battle: over, events: [{ t: 'end', winner }] })
     await act(async () => {})
+    if (settings) act(() => void app.store.dispatch(settingsChanged(settings)))
     fireEvent.click(await screen.findByTestId('command-defend'))
     await screen.findByTestId('screen-result')
     return app
@@ -77,6 +80,7 @@ describe('after the fight', () => {
     const advice = screen.getByTestId('deep-advice')
     expect(advice.textContent).toContain('Anchor Drop')
     expect(advice.textContent).toContain('61%')
+    expect(screen.queryByTestId('deep-levels')).toBeNull()
     expect(screen.getByText('It marks whoever hits hardest.')).toBeTruthy()
     fireEvent.click(await screen.findByTestId('result-rematch'))
     await waitFor(() => expect(calls.some(({ key }) => key === 'POST deep/fights')).toBe(true))
@@ -84,9 +88,78 @@ describe('after the fight', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/battle'))
   })
 
+  it('leads with the reason and what was learned, then shows the team and every way on', async () => {
+    await end(1, deep({ advice: { name: 'Anchor Drop', share: 61, text: 'It sticks.' }, learned: ['It marks whoever hits hardest.'] }))
+    const inOrder = [screen.getByRole('heading', { name: 'YOU LOSE' }), screen.getByTestId('deep-advice'), screen.getByTestId('deep-learned'), screen.getByRole('list', { name: 'Your team' })]
+    inOrder.slice(1).forEach((part, i) => expect(inOrder[i]!.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy())
+    expect((await screen.findByTestId('result-practice')).getAttribute('href')).toBe('/practice')
+    expect(screen.getByTestId('result-deep').textContent).toBe('Change team')
+  })
+
+  it('gives a reason without a share in its own words', async () => {
+    await end(1, deep({ advice: { name: 'The Clock Strikes', share: null, text: 'It gave itself back 41,200 health in 12 strikes.' } }))
+    const { textContent } = screen.getByTestId('deep-advice')
+    expect(textContent).toContain('It gave itself back 41,200 health in 12 strikes.')
+    expect(textContent).not.toMatch(/%|null/)
+  })
+
+  it('says when levels are the reason, and where they come from', async () => {
+    await end(1, deep(), { level: 4 })
+    const line = screen.getByTestId('deep-levels')
+    expect(line.textContent).toContain('7 levels below')
+    expect(within(line).getByRole('link').getAttribute('href')).toBe('/adventure')
+  })
+
   it('shows what stays from a first win', async () => {
     await end(0, deep({ first: true, title: 'All Hands', flag: { id: 'harrowhull', name: 'The Torn Jack', gilded: false }, feats: ['Dry Feet'] }))
     for (const text of [/All Hands/, /The Torn Jack/, /Dry Feet/, /Harrowhull sleeps again/]) expect(screen.getAllByText(text).length).toBeGreaterThan(0)
     expect(screen.queryByTestId('result-rematch')).toBeNull()
+    expect(screen.queryByTestId('companion')).toBeNull()
+  })
+
+  describe('with somebody who stayed awake', () => {
+    const familiar: CreatureView = { ...creature, id: 'new', gist: 'Keeps the team going: heals the others.', species: { ...creature.species, name: 'Inkeeper' } }
+    const SHOWN = { battleSpeed: '2x' } as const
+    const bring = (settings?: Partial<Settings>) => end(0, deep({ first: true, familiar, title: 'All Hands' }), { settings })
+
+    it('meets it alone, before any number', async () => {
+      await bring()
+      const stage = screen.getByTestId('companion')
+      expect(within(stage).getByRole('heading', { level: 1 }).textContent).toBe('Inkeeper joins you')
+      expect(stage.textContent).toContain('Keeps the team going')
+      expect(screen.queryByRole('list', { name: 'Your team' })).toBeNull()
+      expect(screen.queryByText('All Hands')).toBeNull()
+    })
+
+    it('goes on with two presses of a key, and then shows the rest', async () => {
+      await bring(SHOWN)
+      expect(screen.getByTestId('companion').dataset.settled).toBe('false')
+      fireEvent.keyDown(document.body, { key: 'Enter' })
+      const onward = screen.getByTestId('companion-next')
+      await waitFor(() => expect(document.activeElement).toBe(onward))
+      fireEvent.click(onward)
+      expect(screen.queryByTestId('companion')).toBeNull()
+      expect(screen.getByRole('heading', { name: 'YOU WIN' })).toBeTruthy()
+      expect(within(screen.getByTestId('dream-joined')).getByRole('link', { name: 'Inkeeper' }).getAttribute('href')).toBe('/collection/new')
+      // Its show begins only now
+      expect(screen.getByTestId('screen-result').dataset.settled).toBe('false')
+    })
+
+    it('speaks up by itself, and again when asked', async () => {
+      await bring(SHOWN)
+      const heard: string[] = []
+      const stop = listen(({ form, call }) => heard.push(`${form} ${call}`))
+      fireEvent.pointerDown(screen.getByTestId('companion'))
+      await waitFor(() => expect(heard).toEqual([`${familiar.species.sprite} happy`]))
+      fireEvent.click(screen.getByTestId('companion-voice'))
+      expect(heard).toHaveLength(2)
+      stop()
+    })
+
+    it.each([['skips fights', undefined], ['wants less motion', { ...SHOWN, reducedMotion: true }]] as const)('stands there at once for whoever %s', async (_who, settings) => {
+      await bring(settings)
+      expect(screen.getByTestId('companion').dataset.settled).toBe('true')
+      expect(document.activeElement).toBe(screen.getByTestId('companion-next'))
+    })
   })
 })
