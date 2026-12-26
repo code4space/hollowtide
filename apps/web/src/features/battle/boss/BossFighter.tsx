@@ -7,7 +7,7 @@ import type { Placement, Places } from '../stage/layout'
 import { UnitButton, type Mark } from '../stage/UnitButton'
 import { BossFigure } from './BossFigure'
 import { lookOf, poseOf, watched } from './figure'
-import { PartPlate } from './PartPlate'
+import { FelledPlate, PartPlate } from './PartPlate'
 import { pictureOf } from './registry'
 import type { Giant, Point, SleeperShow } from './types'
 
@@ -86,6 +86,7 @@ export function BossFighter({ show, giant, battle, unit, frame, place, places, w
           <i className="giant-foot" style={{ left: giant.foot.at[0] * scale, top: giant.foot.at[1] * scale, width: giant.foot.w * scale, height: giant.foot.h * scale, backgroundImage: `url(${pictureOf(show.id, giant.foot.picture(look.phase))})` }} />
         )}
       </div>
+      {!unit.boss && place.plate.w > 0 && unit.hp <= 0 && unit.backIn && <FelledPlate unit={unit} place={place} />}
       {!unit.boss && place.plate.w > 0 && unit.hp > 0 && <PartPlate battle={battle} unit={unit} place={place} preview={preview} aimed={mark === 'main'} looked={looked} onClick={onPress} />}
       {unit.hp > 0 && <UnitButton unit={unit} place={place} mark={mark} looked={looked} friendly={false} outlook={outlookOf(preview)} onPress={onPress} onHold={onHold} onPoint={onPoint} onLeave={onLeave} />}
       {frame?.tag?.unit === unit.id && <p className="trait-tag" style={{ left: place.body.x + place.body.w / 2, top: place.body.y + place.body.h * 0.3 }} aria-hidden>{frame.tag.text}</p>}
