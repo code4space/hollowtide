@@ -38,16 +38,23 @@
 .quayplace .badge-count { top: calc(-12 * var(--u)); right: calc(50% - 21 * var(--u)); }
 .quayplace > .key-hint { position: absolute; top: calc(-10 * var(--u)); left: calc(50% - 22 * var(--u)); }
 
-/* Smaller portholes where eight must share a tablet */
-@media (min-width: 768px) and (max-width: 1023px) { .quayboard { --u: 2px; } .quayplace strong { font-size: var(--pixel-sm); } }
+/* Smaller portholes where nine must share a tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .quayboard { --u: 2px; }
+  .quayboard-planks { padding-inline: 6px; }
+  .quayplace { min-height: 60px; }
+  .quayplace strong { font-size: var(--pixel-sm); }
+  .quayplace-note { display: none; }
+}
 
-/* Two rows of four */
+/* Those to go out to above, the rest below */
 @media (max-width: 767px) and (orientation: portrait) {
   .quayboard { padding-top: 14px; }
-  .quayboard-planks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 0; padding: 0 0 8px; }
-  .quayboard-planks > ul { display: contents; }
+  .quayboard-planks { flex-wrap: wrap; gap: 16px 0; padding: 0 0 8px; }
+  .quayboard-planks > ul:first-child { flex-basis: 100%; }
+  .quayboard-planks > ul + ul { background: none; }
   .quayplace { min-height: 72px; }
-  .quayplace strong { font-size: 1.125rem; }
+  .quayplace strong { font-size: 1rem; }
   .quayplace-note { display: none; }
   .quayplace-port { margin-top: -10px; }
   .quayplace .badge-count { top: -8px; right: calc(50% - 40px); }

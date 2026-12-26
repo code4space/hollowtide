@@ -47,7 +47,7 @@ export function featureIcon(feature: Feature) {
   return ON_THE_MENU.includes(feature) ? menuIcon(feature) : file(`icons/feature/${feature}`)
 }
 
-export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'encounter' | 'collection' | 'almanac' | 'journal'
+export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'deep' | 'encounter' | 'collection' | 'almanac' | 'journal'
 // 32 pixel portholes, drawn at the size of --u
 export const emblemOf = (place: Place, lit = false) => file(`icons/emblem/${place}${lit ? '-lit' : ''}`)
 // Four poses side by side, the first is the still one

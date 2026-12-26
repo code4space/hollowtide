@@ -9,7 +9,7 @@ import type { Destination, Mooring } from '../destinations'
 import './board.css'
 
 // Whose turn it is to move, so that no two neighbours follow each other
-const TURNS = [0, 3, 6, 1, 4, 7, 2, 5]
+const TURNS = [0, 2, 4, 6, 8, 1, 3, 5, 7]
 
 interface Props {
   moorings: Mooring[]

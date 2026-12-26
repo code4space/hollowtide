@@ -5,7 +5,7 @@ import { Facts } from '../Facts'
 import { Icon } from '../Icon'
 import { Example } from './Example'
 
-const PLACES: Place[] = ['adventure', 'arena', 'duels', 'tower', 'encounter', 'collection', 'almanac', 'journal']
+const PLACES: Place[] = ['adventure', 'arena', 'duels', 'tower', 'deep', 'encounter', 'collection', 'almanac', 'journal']
 const WEATHER: WeatherId[] = ['springTide', 'kilnHeat', 'thunderhead', 'overgrowth', 'longDusk']
 const REACTIONS: ReactionId[] = ['wildfire', 'shatter', 'conduct', 'flashpoint', 'rudeAwakening']
 const COMMANDS: CommandId[] = ['press', 'brace', 'mend', 'gap', 'toll', 'notYet', 'allHands', 'comeAbout', 'turnTide']

@@ -12,10 +12,10 @@ const open = (patch: Partial<typeof player> = {}) => {
 describe('the home', () => {
   beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null))
 
-  it('hangs eight places on the quay board, in three groups', async () => {
+  it('hangs nine places on the quay board, in three groups', async () => {
     open()
     const board = await screen.findByRole('navigation', { name: 'Places' })
-    expect(within(board).getAllByRole('link')).toHaveLength(8)
+    expect(within(board).getAllByRole('link')).toHaveLength(9)
     expect(within(board).getAllByRole('list').map((list) => list.getAttribute('aria-label'))).toEqual(['Go out', 'Crew', 'You'])
   })
 

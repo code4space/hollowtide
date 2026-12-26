@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { AdventureView, ExpeditionView, IslandNodeView } from '@hollowtide/contracts'
 import { makeBattle, mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
+import { makeDeep } from '../deep/tests/deepView'
 import { changesBetween, snapshotOf } from './changes'
 import { node } from './testNodes'
 
@@ -201,6 +202,16 @@ describe('sea chart', () => {
     fireEvent.click(screen.getByTestId('island-far'))
     fireEvent.click(screen.getByTestId('go-ashore'))
     expect(await screen.findByTestId('set-out')).toBeTruthy()
+  })
+
+  it('shows who sleeps under a finished island, and the way down', async () => {
+    const islands = view(null).islands.map((isle) => ({ ...isle, id: 'drybell', completed: true }))
+    const deep = { ...signedInHandlers, 'GET deep': () => ({ body: makeDeep() }) }
+    mockApi({ ...deep, 'GET adventure': () => ({ body: { islands, expedition: null } }) })
+    renderApp('/adventure?island=chart')
+    const door = await screen.findByTestId('below')
+    expect(door.textContent).toContain('Harrowhull')
+    expect(door.getAttribute('href')).toBe('/deep/harrowhull')
   })
 
   it('chooses by number and never goes ashore on a locked island', async () => {

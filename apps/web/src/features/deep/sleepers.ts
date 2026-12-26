@@ -12,6 +12,11 @@ export function moodOf({ id, open, wins }: SleeperView, restless: RestlessView |
   return wins ? 'asleep' : 'awake'
 }
 
+// Awake, and never met
+export const strangers = ({ sleepers }: DeepView) => sleepers.filter(({ open, tries }) => open && !tries)
+// Whom a harbour with nothing to do would send you to
+export const nextBelow = ({ sleepers, restless }: DeepView) => sleepers.find(({ open, wins }) => open && !wins) ?? (restless?.done === false ? sleepers.find(({ id }) => id === restless.sleeperId) : undefined)
+
 // Where it goes on, or the deepest there is
 export const goalOf = ({ depths }: SleeperView): DepthView => depths.find(({ state }) => state === 'open') ?? depths.findLast(({ state }) => state === 'beaten') ?? depths[0]!
 export const isWon = ({ depths }: SleeperView) => depths.every(({ state }) => state === 'beaten')

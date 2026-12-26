@@ -142,6 +142,25 @@ const barrel = sprite('barrel', 34, 44, [17, 42], (layer, mood) => {
   layer.ellipse(16.5, 5, 12, 3.6, mood.wood[1]!)
   layer.ellipse(16.5, 5, 10.4, 2.7, (x) => grain(mood.wood, 0.78, x, 3, 13))
 })
+// The Undertow begins here
+const divingBell = sprite('diving-bell', 48, 62, [24, 58], (layer, mood) => {
+  layer.fill(0, 8, 47, 52, (x, y) => {
+    const down = (y - 9) / 40
+    if (down < 0 || down > 1) return undefined
+    const u = (x - 23.5) / (8 + Math.sqrt(Math.min(1, down * 1.6)) * 11 + down ** 4 * 2)
+    if (Math.abs(u) > 1) return undefined
+    return pick(mood.gold, 0.66 - u * 0.34 - u * u * 0.24 + (Math.abs(u + 0.46) < 0.07 ? 0.3 : 0) - (Math.floor(y - 9) % 13 === 0 ? 0.26 : 0))
+  })
+  layer.rect(1, 48, 46, 4, (x, y) => pick(mood.gold, 0.8 - Math.abs(x - 16) / 52 - (y - 48) * 0.1))
+  for (let x = 5; x < 46; x += 6) layer.dot(x, 50, mood.gold.at(-1)!)
+  for (const x of [6, 24, 41]) { layer.line([[x, 52], [x, 58]], mood.iron[1]!, 2); layer.ellipse(x, 58, 3, 1.4, mood.iron[0]!) }
+  layer.ellipse(23.5, 32, 12, 12, mood.iron[0]!)
+  layer.ellipse(23.5, 32, 11, 11, (x, y) => pick(mood.gold, 0.8 - (x + y - 55) / 40))
+  layer.ellipse(23.5, 32, 8.4, 8.4, (x, y) => pick(mood.teal, 0.16 + (x + y < 50 ? 0.4 : 0) + (Math.abs(x + y - 46) < 1.5 ? 0.3 : 0)))
+  layer.ellipse(23.5, 6, 5, 5, mood.iron[1]!)
+  layer.ellipse(23.5, 5.4, 4, 4, mood.iron[3]!)
+  layer.each((_, x, y) => { if (Math.hypot(x - 23.5, y - 6) < 2.4) layer.set(x, y, mood.iron[0]!, 0); return undefined })
+})
 const crates = sprite('crates', 96, 76, [44, 74], (layer, mood) => {
   box(layer, { x: 44, y: 70, width: 38, height: 30, depth: 9, wood: mood.pale, iron: mood.iron, seed: 9 })
   box(layer, { x: 3, y: 74, width: 44, height: 34, depth: 10, wood: mood.wood, iron: mood.iron, seed: 7 })
@@ -248,4 +267,4 @@ const cushion = sprite('cushion', 58, 20, [29, 14], (layer, mood) => {
 })
 const ropeCoil = sprite('coil', 34, 22, [17, 18], (layer, mood) => coil(layer, 17, 14, 13, mood.sand))
 
-export const CAMP = [fire, kettle, fireFront, shelter, shelterBack, rug, crate, barrel, crates, net, stone, log, pool, board, bollard, lampPost, cushion, ropeCoil]
+export const CAMP = [fire, kettle, fireFront, shelter, shelterBack, rug, crate, barrel, divingBell, crates, net, stone, log, pool, board, bollard, lampPost, cushion, ropeCoil]

@@ -72,7 +72,7 @@ const WIDE: Layout = {
     { name: 'crate', x: 664, y: 350, shade: [26, 6], solid: [28, 9] },
     { name: 'log', x: 436, y: 357, shade: [40, 4], solid: [38, 4] },
     { name: 'coil', x: 716, y: 352, shade: [18, 5], solid: [18, 7] },
-    { name: 'barrel', x: 746, y: 294, shade: [18, 5], solid: [16, 7] },
+    { name: 'diving-bell', x: 750, y: 300, shade: [25, 6], solid: [25, 8] }, { name: 'barrel', x: 806, y: 292, shade: [18, 5], solid: [16, 7] },
   ],
   ferry: { x: 656, y: 292 },
   perrin: { x: 640, y: 312 },
@@ -101,7 +101,7 @@ const WIDE: Layout = {
   spare: ['open', 'fire-right'],
   landmarks: {
     adventure: [660, 180, 96, 80], arena: [524, 200, 84, 44], tower: [416, 138, 36, 62], encounter: [402, 208, 76, 42],
-    collection: [276, 180, 112, 60], almanac: [642, 306, 48, 28], journal: [146, 212, 54, 44], duels: [606, 176, 32, 34],
+    collection: [276, 180, 112, 60], almanac: [642, 306, 48, 28], journal: [146, 212, 54, 44], duels: [606, 176, 32, 34], deep: [724, 240, 52, 62],
   },
 }
 
