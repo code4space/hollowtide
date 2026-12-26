@@ -227,7 +227,7 @@ Not checked, so look for yourself: whether the numbers stay readable, whether th
 
 ## 6. Notes on the four
 
-- **Axolullaby.** Parts: Borrowed Dream (from phase 2, a stand-in that wears the sprite of one of yours). Lamps on the gills light up with `gauge` ("Lamps lit"), so three or four sheets, or lamps as `Props` at spots of the sculpture. Its own mark is `lamp`, `bubble` on the dream says which skill it will say back.
+- **Axolullaby.** Parts: Borrowed Dream (from phase 2, a stand-in that wears the sprite of one of yours). Lamps on the gills light up with `gauge` ("Pairs lit"), so three or four sheets, or lamps as `Props` at spots of the sculpture. Its own mark is `lamp`, `bubble` on the dream says which skill it will say back.
 - **Fugurnace.** Part: Glass Bubble (only when blown). It is a giant with a sheet of its own and `at: () => ({ around: friend })`, the friend is the unit with the mark `bubble`. Breathing in is `gauge` ("Until it bursts"): let the body grow in steps of its sheet, not by scaling. Bright inside when it is soft, dark when it is shut.
 - **Tempesteel.** No parts. In phases 2 and 3 it is in the clouds unless `unit.broken`: use `at` for the height and `rest` for the pose, and keep `box` within reach of a finger. The bolt on the turn strip is there. The lightning itself is the move `lightning`, whose target may be the eel.
 - **Horologgerhead.** No parts. `ghost`, `gauge` ("Strokes") and the omen are drawn by the frame. The hands of its shell are the place to show the same number: spots for the middle of the dial, hands as `Props`. "Turn Back" needs a sketch, it is the moment everybody remembers.

@@ -61,6 +61,14 @@ describe('Axolullaby', () => {
     expect(leadOf(after)).toMatchObject({ broken: true, tell: null });
     expect(lamps(after)).toBe(LULLABY.lit);
   });
+  it('needs one more pair after a right answer, even where two are enough', () => {
+    const state = change(untilTell(change(reach(descend('axolullaby').state, 3), (next) => { next.sleeper!.memo.lamps = 2; }), 'goodNight'), (next) => {
+      next.sleeper!.kept.tune = 'attack defend';
+      next.sleeper!.kept.last = 'defend';
+    });
+    expect(LULLABY.lamps[3]).toBe(2);
+    expect(lamps(act(state, knack(state)).state)).toBe(1);
+  });
   it('dreams of the one who hurt it most, and says back the last skill', () => {
     const second = reach(descend('axolullaby').state, 2);
     const dream = partIn(second, 'dream');

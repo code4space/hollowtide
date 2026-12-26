@@ -4,7 +4,7 @@ import { neverLanded, tiersUpTo, without } from './feats.js';
 import { percent, type SleeperDef } from './types.js';
 
 export const LULLABY = {
-  // Lamps until it says good night, and how many burn at the beginning
+  // Pairs of lamps until it says good night, and how many burn at the beginning
   lamps: { 1: 3, 2: 3, 3: 2 }, lit: 2,
   // Different moves in a row that put one out
   kinds: 3,
@@ -32,9 +32,9 @@ export const AXOLULLABY: SleeperDef = {
     say('nettie', 'I believe I shall sit down for a moment. No. There is one of them up here, and it wants a story.'),
   ],
   phases: [
-    { name: 'One More Song', text: 'The same kind of move twice in a row lights a lamp. Three different kinds in a row put one out.', says: 'Something in the dark begins to hum. It is a very good tune, and that is the trouble with it.' },
+    { name: 'One More Song', text: 'The same kind of move twice in a row lights two lamps. Three different kinds in a row put two out.', says: 'Something in the dark begins to hum. It is a very good tune, and that is the trouble with it.' },
     { name: 'A Dream of You', text: 'It dreams up one of you, who says back the last skill that was used.', says: 'Its eyes are shut. Somebody you know comes walking out from under the lids.' },
-    { name: 'Long After Bedtime', text: 'Two lamps are enough now.', says: 'The lamps burn low, and lower. It is so late that it is nearly early.', weather: 'longDusk' },
+    { name: 'Long After Bedtime', text: 'Only four lamps are left, and four are enough.', says: 'The lamps burn low, and lower. It is so late that it is nearly early.', weather: 'longDusk' },
   ],
   gates: [0.67, 0.34],
   parts: [{ key: 'dream', species: 'Borrowed Dream', bulk: 0.2, guard: 3, from: 2 }],
@@ -64,9 +64,9 @@ export const AXOLULLABY: SleeperDef = {
     { id: 'axolullaby-plain', name: 'No Singing Back', text: 'Win without a Support', reward: { moon: 1, shard: 10 }, met: without('Support') },
   ],
   notes: [
-    { hint: 'It hums louder when you repeat yourself.', text: 'Attack, Guard, skill and ultimate are four kinds of moves. The same kind twice in a row lights a lamp.', tries: 1 },
-    { hint: 'Once it stopped in the middle of the song.', text: 'Three different kinds in a row put a lamp out. With none left it loses the tune, and is open.', done: 'answered' },
+    { hint: 'It hums louder when you repeat yourself.', text: 'Attack, Guard, skill and ultimate are four kinds of moves. The same kind twice in a row lights two of its six lamps.', tries: 1 },
+    { hint: 'Once it stopped in the middle of the song.', text: 'Three different kinds in a row put two lamps out. With none left it loses the tune, and is open.', done: 'answered' },
     { hint: 'Somebody down there looked familiar.', text: 'The dream uses the last skill any of you used. Give it something small to say.', done: 'phase2' },
-    { hint: 'It never let you hear the end.', text: 'In the long dusk two lamps are enough. A Clear Mind on the team cannot be sung to sleep.', done: 'phase3' },
+    { hint: 'It never let you hear the end.', text: 'In the long dusk four lamps are enough. A Clear Mind on the team cannot be sung to sleep.', done: 'phase3' },
   ],
 };

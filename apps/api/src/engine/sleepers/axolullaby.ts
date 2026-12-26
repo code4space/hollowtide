@@ -11,7 +11,10 @@ type Kind = keyof typeof NAMES;
 const lampsOf = ({ sleeper: { memo } }: Stage) => memo.lamps ?? LULLABY.lit;
 const enough = ({ sleeper: { phase } }: Stage) => LULLABY.lamps[phase];
 const tuneOf = ({ sleeper: { kept } }: Stage) => (kept.tune ? kept.tune.split(' ') as Kind[] : []);
-const lampWord = (stage: Stage) => `${lampsOf(stage)} of ${enough(stage)} lamps are lit`;
+const lampWord = (stage: Stage) => `${lampsOf(stage)} of ${enough(stage)} pairs of lamps are lit`;
+
+// Always one pair short of the next song
+const afresh = (stage: Stage) => Math.min(LULLABY.lit, enough(stage) - 1);
 
 function setLamps(stage: Stage, lamps: number, text: string) {
   stage.sleeper.memo.lamps = Math.max(0, Math.min(enough(stage), lamps));
@@ -66,7 +69,7 @@ export const axolullaby: SleeperRule = {
     if (next.length < LULLABY.kinds) { kept.tune = next.join(' '); return; }
     kept.tune = '';
     if (stage.lead.tell || (!lampsOf(stage) && !stage.lead.broken)) {
-      stage.sleeper.memo.lamps = LULLABY.lit;
+      stage.sleeper.memo.lamps = afresh(stage);
       return { move: 'goodNight' };
     }
     if (lampsOf(stage)) {
@@ -78,10 +81,10 @@ export const axolullaby: SleeperRule = {
     const { last } = stage.sleeper.kept;
     if (!last) return `${lampWord(stage)}. Do not repeat yourself`;
     const tune = tuneOf(stage);
-    if (tune.length > 1) return `${NAMES[tune[0]!]}, then ${NAMES[tune[1]!]}. A third kind ${lampsOf(stage) && !stage.lead.tell ? 'puts a lamp out' : 'makes it lose the tune'}`.replace(/^a/, 'A');
-    return `The last move was ${NAMES[last as Kind]}. The same again lights a lamp`;
+    if (tune.length > 1) return `${NAMES[tune[0]!]}, then ${NAMES[tune[1]!]}. A third kind ${lampsOf(stage) && !stage.lead.tell ? 'puts a pair of lamps out' : 'makes it lose the tune'}`.replace(/^a/, 'A');
+    return `The last move was ${NAMES[last as Kind]}. The same again lights two lamps`;
   },
-  gauge: (stage) => ({ value: lampsOf(stage), max: enough(stage), label: 'Lamps lit' }),
+  gauge: (stage) => ({ value: lampsOf(stage), max: enough(stage), label: 'Pairs lit' }),
   progress: (stage) => ({ value: tuneOf(stage).length, max: LULLABY.kinds, label: 'Different moves in a row' }),
   marks: (stage) => {
     const dream = partOf(stage, 'dream');
