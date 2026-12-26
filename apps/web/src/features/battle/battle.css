@@ -52,6 +52,9 @@
   .battle[data-boss='false'] .captain-head .resolve { margin: 0; }
   .battle[data-boss='false'] .captain-head .captain-horn, .battle[data-boss='false'] .plate-max { display: none; }
   .battle[data-boss='false'] .pip { width: 12px; }
+  /* Three letters of a name help nobody */
+  .battle[data-boss='false'] .intent[data-hits='true'] .intent-name { display: none; }
+  .battle[data-boss='false'] .intent-damage { flex: 1; margin: 0; text-align: center; }
   .battle[data-boss='false'] .calls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .battle[data-boss='false'] .call { gap: 6px; }
   .battle[data-boss='false'] .call strong { font-size: var(--pixel-xs); }
