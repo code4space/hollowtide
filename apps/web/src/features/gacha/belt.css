@@ -185,25 +185,12 @@
 .let-go .btn { flex: none; min-width: 92px; }
 .stay-plate { width: 100%; min-height: 74px; font-size: var(--pixel-md); }
 
-/* The paper of a new friend, and of somebody who got away */
-.joined.joined { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); box-shadow: inset 0 calc(2 * var(--u)) 0 var(--rarity, transparent); }
-.joined > img { flex: none; width: 96px; height: 96px; margin: -12px 0; object-fit: contain; image-rendering: pixelated; }
-.joined-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); }
-.joined-words h2 { font-size: var(--pixel-md); line-height: 1.05; }
-.joined-traits { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-2); font-weight: 700; }
-.joined-traits > span { display: inline-flex; align-items: center; gap: 4px; }
-.joined-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); color: var(--c-muted); }
-.joined-links a { min-height: 32px; display: inline-flex; align-items: center; }
-.joined-shards { display: flex; align-items: center; gap: var(--space-1); }
-.joined > .btn { flex: none; }
-.joined-stars i { display: inline-block; width: 24px; height: 24px; background: url('/icons/stat/star.png') 0 0 / 100%; image-rendering: pixelated; filter: grayscale(1) brightness(0.72); opacity: 0.5; }
-.joined-stars i[data-on] { filter: none; opacity: 1; }
-.joined-stars i[data-new] { animation: star-lands 560ms var(--ease-out) 900ms backwards; }
-@keyframes star-lands {
-  from { transform: translate(60px, -180px) rotate(-200deg) scale(1.8); opacity: 0; }
-  70% { transform: none; opacity: 1; }
-  82% { transform: scale(1.5); }
-}
+/* The paper of somebody who got away */
+.escaped.escaped { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); }
+.escaped > img { flex: none; width: 96px; height: 96px; margin: -12px 0; object-fit: contain; image-rendering: pixelated; }
+.escaped-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); }
+.escaped-words h2 { font-size: var(--pixel-md); line-height: 1.05; }
+.escaped > .btn { flex: none; }
 .escaped > img { filter: brightness(0) opacity(0.42); }
 .escaped-trail { display: flex; align-items: center; gap: var(--space-2); }
 .escaped-comfort { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--c-muted); }
@@ -243,9 +230,9 @@
 [data-size='tall'] .lure-plate img { margin: -6px 0 -4px; }
 [data-size='tall'] .lure-words { align-items: center; }
 [data-size='tall'] .let-go { min-height: 0; padding-block: var(--space-3); }
-[data-size='tall'] .joined { flex-wrap: wrap; gap: var(--space-2); }
-[data-size='tall'] .joined > img { display: none; }
-[data-size='tall'] .joined > .btn { flex: 1 1 100%; }
+[data-size='tall'] .escaped { flex-wrap: wrap; gap: var(--space-2); }
+[data-size='tall'] .escaped > img { display: none; }
+[data-size='tall'] .escaped > .btn { flex: 1 1 100%; }
 [data-size='tall'] .stay-plate { min-height: 60px; }
 [data-size='tall'] .stay-with { align-self: center; }
 [data-size='tall'] .bait-out { flex-wrap: wrap; }
@@ -269,7 +256,7 @@
 [data-size='low'] .bait strong { font-size: var(--pixel-md); }
 [data-size='low'] .bait-count { left: 4px; bottom: 4px; }
 [data-size='low'] .bait-advice { top: calc(-7 * var(--u)); }
-[data-size='low'] :is(.bait-name, .bait-range, .belt-side-word, .belt-side .belt-left, .joined > img, .joined-links, .lures-word) { display: none; }
+[data-size='low'] :is(.bait-name, .bait-range, .belt-side-word, .belt-side .belt-left, .escaped > img, .lures-word) { display: none; }
 [data-size='low'] .belt-side { width: 118px; }
 [data-size='low'] .search-plate[data-small] { min-height: 40px; }
 [data-size='low'] .search-plate[data-small] .peep { --dots: 1px; }

@@ -1,6 +1,6 @@
-import type { Balances, Charm, EncounterView, OddsResponse, RingView, Tier, Touch } from '@hollowtide/contracts'
+import type { Balances, Charm, EncounterView, OddsResponse, Press, RingView, Tier, Touch } from '@hollowtide/contracts'
 import { CHARMS } from '../../lib/game'
-import { qualityOf } from './approach/judge'
+import { judgeTouches, qualityOf } from './approach/judge'
 
 type Met = Pick<EncounterView, 'base' | 'parts' | 'chances'>
 export type Rules = Pick<OddsResponse, 'charms' | 'approach' | 'cap' | 'newcomer'>
@@ -24,6 +24,13 @@ export function qualitySoFar(rings: readonly RingView[], verdicts: readonly Touc
 
 // The lead Familiar touches every ring well, and none perfectly
 export const STEADY = 0.5
+
+// Near enough to know how long to hold one's breath
+export function roughChance({ approach, chances }: Pick<EncounterView, 'approach' | 'chances'>, charm: Charm, touches: readonly Press[] | null): number {
+  const { least, best } = chances[charm]
+  const quality = touches ? qualityOf(judgeTouches(approach?.rings ?? [], touches), charm) : STEADY
+  return least + (best - least) * quality
+}
 
 const FITTING: Record<Tier, Charm> = { 1: 'reed', 2: 'reed', 3: 'shell', 4: 'shell', 5: 'shell', 6: 'pearl', 7: 'pearl', 8: 'pearl' }
 // The nearest one first. A moon is never spent on advice

@@ -6,12 +6,12 @@ import { useBack, useShortcuts } from '../../../input'
 import { CHARMS } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { useFeature } from '../../bond'
+import { Plate } from '../join/Plate'
 import { keepFocus } from '../keepFocus'
 import type { Heard } from '../show/Director'
 import type { Trouble } from '../show/Visit'
 import { BaitOut } from './BaitOut'
 import { Escaped } from './Escaped'
-import { Joined } from './Joined'
 import { LetGo } from './LetGo'
 import { Offering } from './Offering'
 import { SearchPanel } from './SearchPanel'
@@ -68,7 +68,7 @@ export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, l
   const { balances, waiting } = state
   const { question, choosesBait, canScatter, chooseBait, search, stay } = useCalling(state, guest, `${answer?.guest.id} ${guest?.id} ${guest?.refusals}`, onSearch)
   const open = guest?.approach ? guest : null
-  const inside = question ? 'ask' : choosesBait ? 'search' : answer ? 'answer' : open ? 'open' : guest ? 'guest' : 'search'
+  const inside = question ? 'ask' : choosesBait ? 'search' : answer ? (answer.result.caught ? 'joined' : 'escaped') : open ? 'open' : guest ? 'guest' : 'search'
 
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => keepFocus(box.current), [inside])
@@ -77,7 +77,7 @@ export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, l
   // Somebody of an old party stands behind the answer
   const follows = answer !== null && state.encounter !== null
   // The full panel offers all of it already
-  const scatter = canScatter && !follows && (inside === 'guest' || inside === 'answer') ? chooseBait : null
+  const scatter = canScatter && !follows && (inside === 'guest' || inside === 'joined' || inside === 'escaped') ? chooseBait : null
   const letsDo = open?.meeting === 'crew' && lead ? () => onEntrust(open, open.approach!.charm) : null
   useShortcuts({
     ...(!open && { r: { label: waiting || follows ? 'Next guest' : 'Search', run: follows ? onNext : () => search(null) } }),
@@ -98,7 +98,7 @@ export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, l
       )
     }
     if (answer) {
-      const Result = answer.result.caught ? Joined : Escaped
+      const Result = answer.result.caught ? Plate : Escaped
       return <><Result key={answer.guest.id} guest={answer.guest} result={answer.result} more={waiting > 0 || follows} onNext={onNext} />{!follows && side}</>
     }
     if (open) return <BaitOut guest={open} unheard={trouble.unheard} lead={lead} onGoOn={() => onBait(open, open.approach!.charm)} onAsk={onRetry} onEntrust={letsDo} />

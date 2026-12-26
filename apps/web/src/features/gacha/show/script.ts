@@ -33,6 +33,9 @@ const KNOWN: Record<Grade, Pace> = {
   6: { step: 0.15, turn: 2.6, stand: 0.4, way: 2.95, name: 1, rest: 1.2 },
 }
 const SETTLES = 0.1
+// Something out there is rare, and the glade knows it first
+const HINTS: Record<Grade, number> = { 1: 0, 2: 0, 3: 0.9, 4: 1.3, 5: 1.7, 6: 1.9 }
+const KNOWN_HINT = 0.55
 
 // Shares of the turn in which the wave takes its one breath
 export const BREATH = { dark: 0.24, lift: 0.3, drop: 0.62, rings: 0.72 } as const
@@ -42,6 +45,8 @@ export interface Entrance { grade: Grade; shape: number; leap: number; land: num
 export interface Script {
   tier: Tier
   grade: Grade
+  // Until then only the glade behaves strangely
+  hint: number
   // When the colour of each tier lights up
   climb: readonly number[]
   told: number
@@ -56,13 +61,14 @@ export function scriptFor({ tier, fresh }: Caller, lowest: Tier = 1): Script {
   const grade = gradeOf(tier)
   const pace = (fresh ? FRESH : KNOWN)[grade]
   const first = Math.min(tier, lowest)
-  const climb = Array.from({ length: tier }, (_, i) => Math.max(0, i + 1 - first) * pace.step)
+  const hint = HINTS[grade] * (fresh ? 1 : KNOWN_HINT)
+  const climb = Array.from({ length: tier }, (_, i) => hint + Math.max(0, i + 1 - first) * pace.step)
   const told = climb.at(-1)! + SETTLES
   const turned = told + pace.turn
   const leap = turned + pace.stand
   const land = leap + pace.way
   const named = land + pace.name
-  return { tier, grade, climb, told, turned, entrance: { grade, shape: turned, leap, land }, named, end: named + pace.rest }
+  return { tier, grade, hint, climb, told, turned, entrance: { grade, shape: turned, leap, land }, named, end: named + pace.rest }
 }
 
 // The oldest theme opens with the landing, but never before the wave has let go

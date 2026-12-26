@@ -4,6 +4,7 @@ import { bass, brass, chime, choir, flute, glass, handBell, lead, marimba, music
 import type { SoundName } from '../names.ts'
 import { blows } from './blows.ts'
 import { captain } from './captain.ts'
+import { catching } from './catching.ts'
 import { controls } from './controls.ts'
 import { cook, type Recipe } from './cook.ts'
 import { defeats } from './defeats.ts'
@@ -60,6 +61,7 @@ function purr(next: Random) {
 
 export const bank: Record<SoundName, Recipe> = {
   ...encounter,
+  ...catching,
   ...controls,
   ...captain,
   ...shore,

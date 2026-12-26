@@ -17,8 +17,9 @@ import { PityRow } from './PityRow'
 import { Refusal } from './Refusal'
 import { RumourSlip } from './RumourSlip'
 import type { Glade } from './scene/Glade'
-import { feetOf, sizeOf } from './scene/layout'
+import { sizeOf } from './scene/layout'
 import type { Snapshot } from './show/Director'
+import { drillFor, learn } from './show/memory'
 import { isGreatest } from './show/script'
 import type { Trouble, Visit } from './show/Visit'
 import { SkipLayer } from './SkipLayer'
@@ -29,33 +30,41 @@ import { MEETING_NOTES } from './words'
 
 interface Props { state: GachaState; visit: Visit; show: Snapshot; trouble: Trouble; glade: Glade | null; view: View }
 
-function newsOf({ act, arrived }: Snapshot): string {
+function newsOf({ act, arrived, told }: Snapshot): string {
   if (act.kind === 'call') return act.lure ? 'You scatter bait. Something moves in the reeds' : 'Something moves in the reeds'
   if (act.kind === 'bait') return `${act.guest.species.name} looks at the bait`
   if (act.kind === 'decide') return `${act.guest.species.name} is thinking about it`
+  if (act.kind === 'answer' && act.join) return told ? `${act.guest.species.name} is coming with you` : ''
   if (!arrived) return ''
   const { species: { name, tier, elements }, meeting, trail, favoured } = arrived
   return [`${name}, ${RARITY_NAMES[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
 }
 
 export function GladeView({ state: fresh, visit, show, trouble, glade, view }: Props) {
-  const { act, stage, skippable, ready, late, cheering, verdicts } = show
+  const { act, stage, skippable, ready, late, told, verdicts } = show
   const unfolding = act.kind === 'call' || (act.kind === 'reveal' && stage !== 'named')
-  const thinking = act.kind === 'bait' || act.kind === 'approach' || act.kind === 'decide'
+  // The answer is shown first, and read after
+  const performing = act.kind === 'answer' && !told
+  const thinking = act.kind === 'bait' || act.kind === 'approach' || act.kind === 'decide' || performing
   // After the greatest only the name comes down at first
-  const alone = unfolding || act.kind === 'approach' || (act.kind === 'reveal' && isGreatest(act.script.grade))
-  const state = useHeld(fresh, unfolding || act.kind === 'bait' || act.kind === 'decide' || trouble.checking, visit.known)
+  const alone = unfolding || performing || act.kind === 'approach' || (act.kind === 'reveal' && isGreatest(act.script.grade))
+  const state = useHeld(fresh, unfolding || act.kind === 'bait' || act.kind === 'decide' || performing || trouble.checking, visit.known)
   const { data: odds } = useGetOddsQuery()
   const lead = useLead()
   const [chapter, setChapter] = useState<Chapter | null>(null)
   const [recipe, setRecipe] = useState(false)
   const size = sizeOf(view)
+  // Asked again after every touch, for the view comes closer
+  const seen = act.kind === 'approach' ? glade?.seen() : null
+  const drill = act.kind === 'approach' && act.guest.approach ? drillFor(act.guest.approach, fresh.standing) : null
 
-  const answer = act.kind === 'answer' && (act.result.caught || act.result.escaped) ? act : null
-  const refused = act.kind === 'answer' && !answer ? act : null
+  const settled = act.kind === 'answer' && (act.result.caught || act.result.escaped) ? act : null
+  const answer = told ? settled : null
+  const joined = answer?.result.caught === true
+  const refused = act.kind === 'answer' && !settled ? act : null
   // Whoever comes next waits until the answer has been read
   const guest = answer ? null : state.encounter
-  const standing = answer ? (cheering ? answer.guest : null) : guest
+  const standing = settled ? (settled.result.caught ? settled.guest : null) : guest
   const rests = ready && !trouble.checking
   const refusal = guest && refused?.guest.id === guest.id ? <Refusal before={refused.guest} now={guest} charm={refused.charm} result={refused.result} /> : null
 
@@ -74,7 +83,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   return (
     <>
       <div className="glade-sky">
-        <div className="glade-top" data-away={alone} inert={!rests}>
+        <div className="glade-top" data-away={alone || thinking || joined} inert={!rests}>
           <PityRow state={state} low={size === 'low'} onOpen={setChapter} />
         </div>
         {guest && !unfolding && !thinking && <NameBoard key={guest.id} guest={guest} size={size}>{size === 'tall' && refusal}</NameBoard>}
@@ -86,7 +95,11 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
 
       {act.kind === 'approach' && act.guest.approach && (
         <div className="glade-approach">
-          <ApproachStage rings={act.guest.approach.rings} nature={act.guest.nature} name={act.guest.species.name} spot={feetOf(view)} onStep={(_, told) => visit.director.heed(told)} onAgain={() => visit.director.heed([])} onSealed={visit.seal} onDone={(touches) => void visit.finish(touches)}>
+          <ApproachStage
+            rings={act.guest.approach.rings} breath={act.guest.approach.breath} charm={act.charm} nature={act.guest.nature} elements={act.guest.species.elements} name={act.guest.species.name}
+            stage={glade} seen={seen} sprite={act.guest.species.sprite} drill={drill}
+            onDrilled={learn} onStep={(_, told) => visit.director.heed(told)} onAgain={() => visit.director.heed([])} onSealed={visit.seal} onDone={(touches) => void visit.finish(touches)}
+          >
             <ChanceMeter guest={act.guest} charm={act.charm} verdicts={verdicts} rules={odds} />
           </ApproachStage>
         </div>

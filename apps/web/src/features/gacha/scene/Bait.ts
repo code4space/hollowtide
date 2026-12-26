@@ -2,7 +2,7 @@ import type { Charm } from '@hollowtide/contracts'
 import { resourceIcon } from '../../../lib/art'
 import { clamp, during, glide, type Ctx, type Spot } from '../../../stage/canvas'
 import { drawGlow, drawRing, drawShadow } from '../../../stage/glow'
-import { GIVES, LAID } from '../show/deciding'
+import { beatAt, LAID } from '../show/deciding'
 import type { Act } from '../show/Director'
 import { mannerFor, type Manner } from './manners'
 import { partingOf } from './partings'
@@ -56,11 +56,11 @@ export class Bait {
     return { x: this.from[0] + (x - this.from[0]) * share, y: this.from[1] + (y - this.from[1]) * share - Math.sin(share * Math.PI) * 84, turn: Math.floor(share * TURNS) }
   }
 
-  private answered({ guest: { id, refusals, nature }, result }: Answer, t: number): Place | null {
+  private answered({ guest: { id, refusals, nature }, result, join }: Answer, t: number): Place | null {
     const { x, y } = LYING
-    if (result.caught) {
-      const share = glide(during(t, 0, GIVES))
-      return t < GIVES ? { x: x + (6 - x) * share, y: y - share * 34, turn: 0 } : null
+    if (join) {
+      const share = glide(during(t, 0, join.reveal))
+      return t < join.reveal ? { x: x + (6 - x) * share, y: y - share * 34, turn: 0 } : null
     }
     // Nobody wanted it, unless somebody wanted only that
     if (result.escaped) return partingOf(nature).steals && t > 0.4 ? null : t < FADES * 2 ? { ...LYING, fade: clamp((FADES * 2 - t) / FADES) } : null
@@ -77,16 +77,15 @@ export class Bait {
     return { x: x + 14 * during(share, 0, 0.3), y: y - 18 * during(share, 0, 0.3), turn: 0 }
   }
 
-  // Each beat of the decision lays one more ring around its feet
+  // Each thought lays one more ring around its feet
   drawLight(ctx: Ctx, act: Act, t: number, x: number, y: number) {
     if (act.kind !== 'decide') return
-    const { beat, beats } = act.plan
-    for (let i = 0; i < beats; i++) {
-      const share = (t - i * beat) / beat
-      if (share < 0) break
+    const { plan } = act
+    plan.thoughts.slice(0, beatAt(plan, t)).forEach(({ at, lasts }, i) => {
+      const share = (t - at) / lasts
       const reach = 44 + (1 - glide(Math.min(1, share * 2))) * 22 + (i + 1) * 4
       drawRing(ctx, x, y + 9, reach, reach * 0.24, share < 1 ? '#fffbe0' : GOLD, share < 1 ? 0.4 + share * 0.6 : 0.75, share < 0.5 ? 7 : 0)
-    }
+    })
   }
 
   draw(ctx: Ctx, act: Act, t: number, x: number, y: number) {

@@ -1,5 +1,6 @@
-import { useCallback, type CSSProperties, type PointerEvent } from 'react'
+import { useCallback, useEffect, type CSSProperties, type PointerEvent } from 'react'
 import { useGetGachaQuery } from '../../api/endpoints'
+import { audio } from '../../audio/AudioManager'
 import { Screen } from '../../ui/Screen'
 import { QueryState } from '../../ui/states'
 import { Backdrop } from '../../stage/Backdrop'
@@ -17,12 +18,16 @@ import './belt.css'
 const TWILIGHT = ['#0c2030', '#8fae8c', '#1f4a4b'] as const
 
 // For the rare even the frame of the page keeps quiet
-const isHushed = ({ act, stage }: Snapshot) => act.kind === 'reveal' && act.script.grade >= 4 && stage !== 'climbing' && (stage !== 'named' || isGreatest(act.script.grade))
+function isHushed({ act, stage, told }: Snapshot) {
+  if (act.kind === 'answer') return !told && act.join !== null && act.join.idea !== 'hop'
+  return act.kind === 'reveal' && act.script.grade >= 4 && stage !== 'climbing' && (stage !== 'named' || isGreatest(act.script.grade))
+}
 
 export default function GachaPage() {
   const gacha = useGetGachaQuery()
   const { visit, show, trouble, entered } = useVisit(gacha.data)
   const { director } = visit
+  useEffect(() => audio.prepareCatching(), [])
   const { canvas, play, view } = useStage(useCallback(() => Glade.open(director), [director]))
 
   const [x, y] = spotOf(view)

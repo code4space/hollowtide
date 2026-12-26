@@ -10,7 +10,7 @@ const DIM = '#d9a64a'
 
 export class Fireflies {
   private flies: Fly[] = []
-  // 1 while they circle a new friend
+  // 1 while all of them circle the guest
   private dance = 0
   private hush = 0
 
@@ -24,8 +24,9 @@ export class Fireflies {
     }))
   }
 
-  step(dt: number, dancing: boolean, hushed: boolean) {
-    this.dance = clamp(this.dance + (dancing ? dt * 1.5 : -dt * 0.6))
+  // Drawn is the share of them that comes to the guest
+  step(dt: number, drawn: number, hushed: boolean) {
+    this.dance = drawn > this.dance ? Math.min(drawn, this.dance + dt * 1.5) : Math.max(drawn, this.dance - dt * 0.6)
     this.hush = clamp(this.hush + (hushed ? dt * 3 : -dt * 1.2))
   }
 

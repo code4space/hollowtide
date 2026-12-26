@@ -93,11 +93,35 @@ The guide has fifteen steps. Four of them are drills: guided fights with a fixed
 
 ## 3. A catch worth remembering
 
-- The stage comes closer with every touch. The ring belongs to the creature, not to the interface.
-- **Perfect, good and missed** differ in picture, sound, weight and the guest's own face. Perfects in a row play a tune that rises, and make up for one miss.
-- Rarer guests ask for more, never for faster fingers: a held note from tier 5, a second verse from tier 6.
-- The answer is played, not shown: a heartbeat that depends on rarity, then the joining, full screen, with name, role, elements, cry and the ultimate it brings. Tiers 6, 7 and 8 each have a scene of their own.
-- The first guest shows the ring once, slowly, before it counts.
+- The stage comes closer with every touch. The ring belongs to the creature, not to the interface: its size, its element, its colours.
+- **Perfect, good and missed** differ in picture, sound, weight and the guest's own face. Perfects in a row play a tune that rises.
+- **In Tune:** three Perfects in a row make up for one miss of the same approach, once. It then counts as Good.
+- Rarer guests ask for more, never for faster fingers. **Long rings** from tier 5: press at the glow, let go where the ring is used up. Letting go early is forgiven by half again the usual window, and holding on too long costs hardly anything. A press that was right but let go far too soon still counts as Good. **Two verses** from tier 6, with a breath of 2.2 seconds between them.
+- The answer is played, not shown. How long a guest thinks depends on its rarity and on how close it was, never on the answer. Its looks and steps are drawn from the encounter, so nothing gives the answer away.
+- Then the joining. Tiers 1 and 2 are glad on the spot. Tiers 3 to 5 stand on a stage of their element. Tier 6 is drawn into the sky by falling stars, tier 7 breaks the moon, tier 8 opens its eyes in the dark. After that comes the plate: one cut star for each tier, name, role, elements, nature, ultimate, and what it is worth to your crew.
+- Any press ends a scene, and a known kind has a shorter one. With reduced motion there is only the plate.
+- The first ring of all is a lesson that waits for the player and counts for nothing. So is the first long one.
+
+| Tier | Rings | Long ones | Seconds of an approach | Seconds from the answer to the plate, new / known |
+|---|---|---|---|---|
+| 1, 2 | 3 | 0 | 5.5 | 0.9 / 0.4 |
+| 3 | 4 | 0 | 6.6 | 2.1 / 1 |
+| 4 | 4 | 0 | 6.6 | 2.1 / 1 |
+| 5 | 4 | 1 | 7.6 | 3 / 1.6 |
+| 6 | 3 + 3 | 2 | 13.5 | 5.6 / 4 |
+| 7 | 3 + 4 | 2 | 14.6 | 6.8 / 5.1 |
+| 8 | 4 + 4 | 3 | 16.7 | 9.2 / 7.2 |
+
+The chances stayed where the stage before had put them. First try with Reed and 10 kinds, measured with `npm run sim:catching` (20,000 approaches each):
+
+| Tier | Beginner, before / after | Good hands, before / after | All Perfect, before / after |
+|---|---|---|---|
+| 1 | 61.7 / 61.8% | 73.4 / 73.3% | 88 / 88% |
+| 3 | 46.8 / 46.8% | 55.9 / 56.1% | 68.8 / 68.8% |
+| 5 | 28.9 / 28.5% | 34.7 / 34.3% | 44 / 44% |
+| 6 | 21.3 / 20.9% | 25.6 / 25.3% | 33 / 33% |
+| 7 | 17.4 / 17.1% | 21.0 / 20.7% | 27.5 / 27.5% |
+| 8 | 13.6 / 13.4% | 16.4 / 16.1% | 22 / 22% |
 
 ## 4. Choosing a team
 

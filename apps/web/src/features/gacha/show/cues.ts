@@ -1,9 +1,12 @@
-import type { Charm, EncounterView, OfferResult, Role } from '@hollowtide/contracts'
+import type { Charm, EncounterView, OfferResult, Role, Tier } from '@hollowtide/contracts'
 import type { JingleName, SoundName } from '../../../audio/AudioManager'
 import { LOOKS } from '../../../stage/looks'
+import { BEATS, CRACKS, EYES, momentOf, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
+import { PART, wordsAfter } from '../join/partScript'
 import { soloOf } from '../scene/solos'
-import { GIVES, LAID, type Plan } from './deciding'
-import { BREATH, closeUpOf, gradeOf, themeAt, type Grade, type Script } from './script'
+import type { Act } from './Director'
+import { HOLDS_FROM, LAID, type Doubt, type Plan } from './deciding'
+import { BREATH, closeUpOf, themeAt, type Grade, type Script } from './script'
 
 export type Cue = { at: number } & (
   // A long sound ends when the show is cut short
@@ -25,6 +28,9 @@ const WEIGHT: Record<Role, { sound: SoundName; pitch: number }> = {
 }
 
 const RISES = 2.4
+// The sound of the glade changes before a single light does
+const HINTS: Partial<Record<Grade, SoundName>> = { 3: 'hintRare', 4: 'hintEpic', 5: 'hintLegend', 6: 'hintLast' }
+const HOLDS_BREATH = 0.12
 
 // Everybody lands with a sound, the rare with a theme
 export function welcomeOf(grade: Grade): Cue {
@@ -64,10 +70,12 @@ function omenCues(script: Script): Cue[] {
 
 export function revealCues(script: Script, guest: EncounterView): Cue[] {
   const { grade, climb, told, entrance, named } = script
+  const hint = HINTS[grade]
   const steps = climb.flatMap((at, i): Cue[] => (i > 0 && at === climb[i - 1] ? [] : [{ at, sound: 'climb', pitch: SCALE[i]! }]))
   const welcome = grade < 3 ? named : grade < 6 ? entrance.leap : themeAt(script)
   return [
-    { at: 0, hush: LISTENS, seconds: 0.4 },
+    { at: 0, hush: hint ? HOLDS_BREATH : LISTENS, seconds: 0.4 },
+    ...(hint ? [{ at: 0.05, sound: hint, long: true } satisfies Cue] : []),
     { at: told, hush: HUSH[grade], seconds: grade === 6 ? 0.15 : 0.4 },
     ...steps,
     // Prints in the grass, before anybody knows whose
@@ -89,28 +97,70 @@ export const callCues = (lure: Charm | null): Cue[] => [
 export const BAIT_CUES: readonly Cue[] = [{ at: 0, sound: 'charmThrow' }, { at: LAID, sound: 'baitDown' }, { at: LAID, hush: 0.45, seconds: 0.5 }]
 
 const PULSE_UP = 0.05
-export const decideCues = ({ beats, beat }: Plan, grade: Grade): Cue[] => [
-  { at: 0, hush: grade >= 4 ? 0.1 : 0.4, seconds: 0.3 },
-  ...Array.from({ length: beats }, (_, i): Cue => ({ at: i * beat, sound: grade >= 4 ? 'heart' : 'charmShake', pitch: 1 + i * PULSE_UP, long: true })),
-]
-
-const CAUGHT: Record<'new' | 'star' | 'shards', Cue[]> = { new: [], star: [{ at: 0.9, sound: 'starFly' }], shards: [{ at: 0.9, sound: 'shards' }] }
-const newsOf = ({ duplicate }: Pick<OfferResult, 'duplicate'>) => (!duplicate ? 'new' : duplicate.starGained ? 'star' : 'shards')
-// The greatest get their own theme once more
-const FEASTS: Partial<Record<Grade, Cue[]>> = {
-  4: [{ at: 1, sound: 'climb', pitch: 1 }, { at: 1.16, sound: 'climb', pitch: 1.26 }, { at: 1.32, sound: 'climb', pitch: 1.5 }, { at: 1.48, sound: 'climb', pitch: 2 }],
-  5: [0.9, 1.4, 1.75, 2.2, 2.5].map((at, i) => ({ at, sound: 'bell', pitch: [1, 1.26, 1.5, 1.68, 2][i]!, level: 0.8 })),
-  6: [{ at: 0.8, sound: 'breath' }, { at: 1.6, sound: 'castLumen', pitch: 0.7 }, { at: 1.6, sound: 'quake', pitch: 0.7, level: 0.7 }],
+const DOUBTS: Partial<Record<Doubt, SoundName>> = { sniffs: 'sniffs', closer: 'grassStep', back: 'grassStep' }
+export function decideCues({ thoughts, end }: Plan, grade: Grade): Cue[] {
+  const last = thoughts.at(-1)
+  return [
+    { at: 0, hush: grade >= HOLDS_FROM ? 0.1 : 0.4, seconds: 0.3 },
+    // Nerves, for as long as it takes
+    ...(grade > HOLDS_FROM ? [{ at: 0.1, sound: 'waiting', pitch: Math.min(1.25, Math.max(0.8, 2.3 / end)), long: true } satisfies Cue] : []),
+    ...thoughts.flatMap(({ doubt, at }, i): Cue[] => {
+      const sound = DOUBTS[doubt]
+      return [{ at, sound: grade >= HOLDS_FROM ? 'heart' : 'charmShake', pitch: 1 + i * PULSE_UP, long: true }, ...(sound ? [{ at: at + 0.04, sound, pitch: doubt === 'back' ? 0.9 : 1 }] : [])]
+    }),
+    // The last look has no sound at all
+    ...(last && grade >= HOLDS_FROM ? [{ at: last.at + 0.1, hush: 0, seconds: 0.2 } satisfies Cue] : []),
+  ]
 }
 
-export function answerCues({ caught, escaped, duplicate }: Pick<OfferResult, 'caught' | 'escaped' | 'duplicate'>, { species: { tier, elements } }: EncounterView): Cue[] {
-  if (escaped) return [{ at: 0, hush: 1, seconds: 1.5 }, { at: 0, sound: 'escape' }, { at: 0.5, sound: 'slipAway' }, { at: 1.5, sound: 'trailFound', level: 0.8 }]
-  if (!caught) return [{ at: 0, hush: 1, seconds: 0.8 }, { at: 0, sound: 'escape' }]
-  const grade = gradeOf(tier)
+// Everybody who joins is greeted, each rarity by other instruments
+const GREETINGS: Record<Tier, { sound: SoundName } | { jingle: JingleName }> = {
+  1: { sound: 'joinSmall' }, 2: { sound: 'joinSmall' }, 3: { sound: 'joinFine' }, 4: { sound: 'joinBright' }, 5: { sound: 'joinRare' }, 6: { jingle: 'joinStars' }, 7: { jingle: 'joinMoon' }, 8: { jingle: 'joinTide' },
+}
+export const joinWelcomeOf = ({ tier }: JoinScript): Cue => ({ at: 0, ...GREETINGS[tier] })
+
+const steps = (join: JoinScript, shares: readonly number[], cue: (i: number) => { sound: SoundName; pitch?: number; level?: number }): Cue[] => shares.map((share, i) => ({ at: momentOf(join, share), long: true, ...cue(i) }))
+// Seconds from its beginning to its crest
+const CRESTS = 1.4
+const STORIES: Record<JoinScript['idea'], (join: JoinScript) => Cue[]> = {
+  hop: () => [],
+  element: ({ cut, reveal }) => [{ at: Math.max(0, reveal - 0.9), sound: 'joinRise', pitch: Math.max(1, 0.9 / (reveal - cut)), long: true }, { at: reveal, sound: 'joinBurst' }],
+  stars: (join) => [
+    ...steps(join, Array.from({ length: STAR_COUNT }, (_, i) => starAt(i, STAR_COUNT)), (i) => ({ sound: 'starFall', pitch: SCALE[i % SCALE.length]! * (i < SCALE.length ? 1 : 2) })),
+    ...steps(join, [STARS.to + 0.02], () => ({ sound: 'ringWhole' })), { at: join.reveal - 0.9, sound: 'joinRise', long: true }, { at: join.reveal, sound: 'joinBurst' },
+  ],
+  moon: (join) => [
+    { at: join.cut, sound: 'moonRise', long: true },
+    ...steps(join, [0.4, 0.46, 0.52, 0.58], () => ({ sound: 'step', pitch: 0.7, level: 0.8 })),
+    ...steps(join, CRACKS, (i) => ({ sound: 'starSet', pitch: 0.7 + i * 0.12 })), { at: join.reveal, sound: 'moonBreak' },
+  ],
+  eyes: (join) => [
+    ...steps(join, BEATS, () => ({ sound: 'heart', pitch: 0.8 })), ...steps(join, [EYES.open], () => ({ sound: 'eyesOpen' })),
+    ...steps(join, PULLS, (i) => ({ sound: 'heart', pitch: 0.9 + i * 0.06 })), { at: join.reveal - CRESTS, sound: 'tideReturn', long: true },
+  ],
+}
+
+// Seconds after the plate has come down
+export const PLATE = { stars: 0.24, apart: 0.075, news: 0.35 } as const
+const NEWS: Record<'new' | 'star' | 'shards', SoundName> = { new: 'stampNew', star: 'starFly', shards: 'shards' }
+const newsOf = ({ duplicate }: Pick<OfferResult, 'duplicate'>) => (!duplicate ? 'new' : duplicate.starGained ? 'star' : 'shards')
+const plateCues = ({ plate, tier }: JoinScript, result: Pick<OfferResult, 'duplicate'>): Cue[] => [
+  { at: plate + 0.02, sound: 'plateDown' },
+  ...Array.from({ length: tier }, (_, i): Cue => ({ at: plate + PLATE.stars + i * PLATE.apart, sound: 'starSet', pitch: SCALE[i]! })),
+  { at: plate + PLATE.stars + tier * PLATE.apart + PLATE.news, sound: NEWS[newsOf(result)] },
+]
+
+type Answer = Extract<Act, { kind: 'answer' }>
+export function answerCues({ result, join, guest: { nature, species: { elements } } }: Pick<Answer, 'result' | 'join' | 'guest'>): Cue[] {
+  if (result.escaped) return [{ at: 0, hush: 0.15, seconds: 0.6 }, { at: 0.1, sound: 'slipAway', level: 0.6 }, { at: PART.turns, sound: 'partSoft' }, { at: PART.trail, sound: 'trailFound', level: 0.7 }, { at: wordsAfter(nature), hush: 1, seconds: 2.5 }]
+  if (!join) return [{ at: 0, hush: 1, seconds: 0.8 }, { at: 0, sound: 'escape' }]
+  const { grade, reveal, plate } = join
   return [
-    { at: 0, hush: 1, seconds: 2 }, { at: 0, sound: 'caught' }, { at: 0, jingle: grade === 6 ? 'ancient' : grade === 5 ? 'legend' : 'caught' },
-    ...(grade >= 3 ? [{ at: GIVES, sound: LOOKS[elements[0]!].land } satisfies Cue] : []),
-    ...(FEASTS[grade] ?? []),
-    ...CAUGHT[newsOf({ duplicate })],
-  ]
+    { at: 0, hush: grade >= 4 ? 0 : grade > 1 ? 0.25 : 0.7, seconds: 0.25 }, { at: 0, sound: 'caught' },
+    ...STORIES[join.idea](join),
+    { ...joinWelcomeOf(join), at: reveal },
+    ...(grade > 1 ? [{ at: reveal, sound: LOOKS[elements[0]!].land } satisfies Cue] : []),
+    { at: plate, hush: 1, seconds: 2 },
+    ...plateCues(join, result),
+  ].sort((a, b) => a.at - b.at) as Cue[]
 }

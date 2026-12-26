@@ -1,25 +1,26 @@
+import type { ComponentProps } from 'react'
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { RingView, Touch } from '@hollowtide/contracts'
+import type { Press, RingView, Touch } from '@hollowtide/contracts'
 import { ApproachStage } from './ApproachStage'
 import { BREATH } from './Round'
 
-const ring = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 1000, meets, perfect: 100, good: 250, pace: 'even', decoy: false, ...patch })
+const ring = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 1000, meets, perfect: 100, good: 250, pace: 'even', decoy: false, hold: null, ...patch })
 const RINGS = [ring(1700), ring(2800, { decoy: true }), ring(3900)]
 
 let start: number
-const done = vi.fn<(touches: number[], verdicts: Touch[]) => void>()
-const sealed = vi.fn<(touches: number[]) => void>()
+const done = vi.fn<(touches: Press[], verdicts: Touch[]) => void>()
+const sealed = vi.fn<(touches: Press[]) => void>()
 const pass = (to: number) => act(() => { vi.advanceTimersByTime(Math.max(0, start + BREATH + to - performance.now())) })
 const stage = () => screen.getByTestId('approach-stage')
 
 // Arrives late, but knows when it happened
-function send(kind: 'pointerDown' | 'keyDown', t: number, init = {}) {
-  const event = createEvent[kind](stage(), kind === 'keyDown' ? { key: ' ', ...init } : { button: 0, isPrimary: true, ...init })
+function send(kind: 'pointerDown' | 'pointerUp' | 'keyDown' | 'keyUp', t: number, init = {}) {
+  const event = createEvent[kind](stage(), kind.startsWith('key') ? { key: ' ', ...init } : { button: 0, isPrimary: true, ...init })
   Object.defineProperty(event, 'timeStamp', { value: start + BREATH + t })
   fireEvent(stage(), event)
 }
-const open = () => render(<ApproachStage rings={RINGS} nature="mischievous" name="Testkin" onSealed={sealed} onDone={done} />)
+const open = (patch: Partial<ComponentProps<typeof ApproachStage>> = {}) => render(<ApproachStage rings={RINGS} nature="mischievous" elements={['ember']} name="Testkin" onSealed={sealed} onDone={done} {...patch} />)
 const marks = () => [...screen.getByTestId('approach-marks').children].map((mark) => mark.getAttribute('data-verdict'))
 
 beforeEach(() => {
@@ -57,7 +58,7 @@ it('hides a trap until somebody steps on it', () => {
   pass(2800)
   send('pointerDown', 2790)
   expect(marks()).toEqual(['missed', 'startled', null])
-  expect(screen.getByRole('status').textContent).toContain('a trick')
+  expect(screen.getByRole('status').textContent).toContain('had thorns')
 })
 
 it('counts one press once, and a held key not at all', () => {
@@ -90,6 +91,80 @@ it('begins again after the page was hidden, with nothing against the player', ()
   send('pointerDown', 3900)
   pass(4500)
   expect(done).toHaveBeenCalledExactlyOnceWith([1700, 3900], ['perfect', 'ignored', 'perfect'])
+})
+
+const LONG = [ring(1700, { hold: 700 }), ring(3900)]
+
+it.each([['pointerDown', 'pointerUp'], ['keyDown', 'keyUp']] as const)('holds a long ring from %s to %s', (press, lift) => {
+  open({ rings: LONG })
+  pass(1700)
+  send(press, 1700)
+  expect(stage().textContent).toContain('Hold')
+  expect(marks()).toEqual([null, null])
+  pass(2410)
+  send(lift, 2410)
+  expect(marks()).toEqual(['perfect', null])
+  pass(3900)
+  send(press, 3900)
+  pass(3950)
+  expect(sealed).toHaveBeenCalledExactlyOnceWith([[1700, 2410], 3900])
+})
+
+it('says when a long ring was let go too soon', () => {
+  open({ rings: LONG })
+  pass(1700)
+  send('pointerDown', 1700)
+  pass(2050)
+  send('pointerUp', 2050)
+  expect(marks()[0]).not.toBe('perfect')
+  expect(screen.getByRole('status').textContent).toContain('Let go a little early')
+})
+
+it('holds for whoever can only click', () => {
+  open({ rings: LONG })
+  pass(1700)
+  fireEvent.click(stage())
+  fireEvent.pointerUp(window)
+  expect(marks()[0]).toBeNull()
+  pass(2500)
+  expect(marks()[0]).toBe('perfect')
+})
+
+it('forgives a miss after a run of Perfects, and says so', () => {
+  open({ rings: [1700, 2900, 4100, 5300, 6500].map((meets) => ring(meets)) })
+  pass(2800)
+  expect(marks()[0]).toBe('missed')
+  for (const t of [2900, 4100]) { pass(t); send('pointerDown', t) }
+  expect(screen.getByTestId('approach-marks').children[0]!.hasAttribute('data-mended')).toBe(false)
+  pass(5300)
+  send('pointerDown', 5300)
+  expect(screen.getByTestId('approach-marks').children[0]!.hasAttribute('data-mended')).toBe(true)
+  expect(screen.getByRole('status').textContent).toContain('the miss is forgiven')
+  pass(6500)
+  send('pointerDown', 6500)
+  // Told once is enough
+  expect(screen.getByRole('status').textContent).toBe('Perfect')
+})
+
+it('shows one ring that waits and counts for nothing, then begins', () => {
+  const drilled = vi.fn()
+  open({ drill: 'touch', onDrilled: drilled })
+  const lesson = () => screen.getByTestId('approach-lesson').getAttribute('data-say')
+  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+  expect(lesson()).toBe('watch')
+  send('pointerDown', 0)
+  expect(lesson()).toBe('early')
+  wait(20_000)
+  expect(lesson()).toBe('now')
+  expect(marks()).toEqual([null, null])
+  send('pointerDown', 0)
+  fireEvent.pointerUp(window)
+  expect(lesson()).toBe('well')
+  expect(drilled).toHaveBeenCalledExactlyOnceWith('touch')
+  wait(1400)
+  expect(screen.queryByTestId('approach-lesson')).toBeNull()
+  expect(stage().textContent).toBe('3')
+  expect(sealed).not.toHaveBeenCalled()
 })
 
 it('stops with the page', () => {

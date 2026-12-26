@@ -12,12 +12,12 @@ interface Props { guest: EncounterView; result: Heard; more: boolean; onNext: ()
 export function Escaped({ guest: { species: { name, sprite }, nature }, result: { chance, consolation }, more, onNext }: Props) {
   const comfort = Object.entries(consolation) as [Resource, number][]
   return (
-    <div className="pixel joined escaped rise" role="status" data-testid="throw-result" data-caught={false} data-escaped>
+    <div className="pixel escaped rise" role="status" data-testid="throw-result" data-caught={false} data-escaped>
       <img src={portraitOf(sprite)} alt="" width={96} height={96} draggable={false} />
-      <div className="joined-words">
-        <h2>{name} got away</h2>
-        <p>{partedWords(nature, name)}{chance !== null && ` It would have stayed ${formatChance(chance)} of the time.`}</p>
-        <p className="escaped-trail"><i className="paw" aria-hidden /><span><strong>You will meet again.</strong> Its trail is yours now, and next time it trusts you from the start.</span></p>
+      <div className="escaped-words">
+        <h2>{name} went on its way</h2>
+        <p>{partedWords(nature, name)}{chance !== null && ` You were at ${formatChance(chance)}.`}</p>
+        <p className="escaped-trail"><i className="paw" aria-hidden /><span><strong>You will meet again.</strong> You know its trail now, and next time it trusts you from the start.</span></p>
         {comfort.length > 0 && (
           <p className="escaped-comfort">
             {comfort.map(([resource, count]) => <span key={resource}><Icon src={resourceIcon(resource)} />{count} {RESOURCE_NAMES[resource]}</span>)}

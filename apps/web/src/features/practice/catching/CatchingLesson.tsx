@@ -14,7 +14,7 @@ import { LessonEnd } from '../end/LessonEnd'
 import { BAITS, practiceRings, ROUNDS, sumUp, type Bait, type Part } from './rings'
 import './catching.css'
 
-const GUEST = { name: 'Mopewing', form: 'mopewing', nature: 'shy' } as const
+const GUEST = { name: 'Mopewing', form: 'mopewing', nature: 'shy', elements: ['gloom'] } as const
 type Phase = 'bait' | 'approach' | 'sum' | 'answer'
 
 const SAYS: Record<Phase, readonly [string, string, string]> = {
@@ -121,7 +121,7 @@ export function CatchingLesson() {
           <p className="banner catching-ribbon">Attempt {round + 1} of {ROUNDS.length}, for practice</p>
           <div className="catching-field">
             {phase === 'approach'
-              ? <ApproachStage key={round} rings={rings} sprite={GUEST.form} name={GUEST.name} nature={GUEST.nature} hint={HINTS[round]} onDone={(_touches, judged) => reckon(judged)} />
+              ? <ApproachStage key={round} rings={rings} sprite={GUEST.form} name={GUEST.name} nature={GUEST.nature} elements={GUEST.elements} charm={bait} hint={HINTS[round]} drill={round === 0 ? 'touch' : null} onDone={(_touches, judged) => reckon(judged)} />
               : (
                   <div className="catching-guest">
                     <Familiar form={GUEST.form} nature={GUEST.nature} seed="approach" react={phase === 'answer' ? { kind: joins ? 'loved' : 'shy', key: round } : null} />

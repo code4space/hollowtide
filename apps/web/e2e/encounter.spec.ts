@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { GachaState, OfferResult } from '@hollowtide/contracts'
-import { catchWithMoonCharm, gladeRests, hammerSpace, joinWithStarter, playRings, searchGlade, throwUntilCaught } from './game'
+import { catchWithMoonCharm, gladeRests, hammerSpace, hearAnswer, joinWithStarter, playRings, searchGlade, throwUntilCaught } from './game'
 
 let problems: string[]
 test.beforeEach(async ({ page }) => {
@@ -66,6 +66,7 @@ test('a steady hand is worth more than none, and page and server agree', async (
   expect(touches).not.toContain('missed')
   expect(quality).toBeGreaterThanOrEqual(50)
   expect(chance).toBeGreaterThan(guest.chances.reed.least - 0.1)
+  await hearAnswer(page)
   await expect(page.getByTestId('throw-result')).toHaveAttribute('data-caught', String(caught))
   await expect(page.getByTestId('throw-result')).toContainText(`${chance}%`)
 })
@@ -82,7 +83,25 @@ test('an approach that was left keeps its bait and starts from the first ring', 
   await page.getByTestId('go-on').click()
   await playRings(page, approach!.rings)
   expect(((await (await answered).json()) as OfferResult).touches).not.toContain('missed')
-  await expect(page.getByTestId('throw-result')).toBeVisible()
+  await hearAnswer(page)
+})
+
+test('the first ring of all explains itself, waits, and counts for nothing', async ({ page }) => {
+  await searchGlade(page)
+  await page.evaluate(() => localStorage.removeItem('glade.learnt'))
+  const { approach } = await layBait(page, 'reed')
+  const lesson = page.getByTestId('approach-lesson')
+  await expect(lesson).toHaveAttribute('data-say', 'watch')
+  // Too early is no harm
+  await page.getByTestId('approach-stage').click()
+  await expect(lesson).toHaveAttribute('data-say', 'early')
+  await expect(lesson).toHaveAttribute('data-say', 'now')
+  await page.getByTestId('approach-stage').click()
+  await expect(lesson).toHaveAttribute('data-say', 'well')
+  const answered = reply(page, 'offer')
+  await playRings(page, approach!.rings)
+  expect(((await (await answered).json()) as OfferResult).touches).not.toContain('missed')
+  expect(await page.evaluate(() => localStorage.getItem('glade.learnt'))).toContain('touch')
 })
 
 test('an approach can be played with one key', async ({ page }, info) => {
@@ -97,7 +116,7 @@ test('an approach can be played with one key', async ({ page }, info) => {
   await page.keyboard.press('Space')
   await hammerSpace(page)
   expect(((await (await answered).json()) as OfferResult).touches).not.toContain('perfect')
-  await expect(page.getByTestId('throw-result')).toBeVisible()
+  await hearAnswer(page)
 })
 
 test('scattered bait calls somebody without a search', async ({ page }) => {
@@ -150,10 +169,14 @@ function overlaps(apart: string[][]) {
   return document.documentElement.scrollWidth > innerWidth ? [...found, 'scrolls sideways'] : found
 }
 
+// A new layout may slide in once more
+const settled = (page: Page) => page.evaluate(() => Promise.allSettled(document.getAnimations().filter(({ effect }) => effect?.getTiming().iterations !== Infinity).map(({ finished }) => finished)))
+
 async function inspect(page: Page, wanted: string[], apart: string[][]) {
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height })
     await page.waitForTimeout(250)
+    await settled(page)
     expect.soft(await page.evaluate(outOfReach, wanted), `${width}x${height}`).toEqual([])
     expect.soft(await page.evaluate(overlaps, apart), `${width}x${height}`).toEqual([])
   }
@@ -166,4 +189,12 @@ test('nothing covers the search, the baits or the way back on any screen', async
   await searchGlade(page)
   await inspect(page, ['.name-board h2', '.name-traits', id('bait-reed'), id('bait-moon'), id('draw-next'), id('scatter'), id('recipe'), id('open-odds'), '.topbar a'],
     [['.pity-note > *', '.name-board'], ['.pity-note > *', '.name-tier'], ['.pity-note > *', '.topbar .btn'], ['.name-place', '.belt'], ['.bait-count', '.bait strong'], ['.belt-main', '.belt-side']])
+})
+
+test('nothing covers the plate of whoever joined on any screen', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Sets its own sizes')
+  await catchWithMoonCharm(page)
+  await expect(page.locator('.belt[data-kind="joined"] [data-testid="draw-next"]')).toBeEnabled()
+  await inspect(page, ['.plate-head h2', '.tier-stars', '.plate-news', id('watch-ultimate'), id('draw-next'), id('scatter'), '.topbar a'],
+    [['.plate-head', '.topbar .btn'], ['.plate-page', '.topbar .btn'], ['.plate-page', '.belt-side'], ['.plate-stamp', '.plate-traits > *']])
 })

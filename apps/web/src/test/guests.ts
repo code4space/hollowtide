@@ -8,8 +8,8 @@ export const makeGuest = (tier: Tier, patch: Partial<EncounterView> = {}): Encou
   refusals: 0, attempts: tier <= 4 ? 4 : 3, base: 20, parts: [{ id: 'base', name: 'This kind', factor: 1 }], chances: CHANCES, approach: null, trail: false, favoured: false, ...patch,
 })
 
-export const makeRing = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 600, meets, perfect: 80, good: 200, pace: 'even', decoy: false, ...patch })
-export const makeApproach = (charm: Charm = 'reed'): ApproachView => ({ charm, rings: charm === 'moon' ? [] : [makeRing(700), makeRing(1500)], length: 2000 })
+export const makeRing = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 600, meets, perfect: 80, good: 200, pace: 'even', decoy: false, hold: null, ...patch })
+export const makeApproach = (charm: Charm = 'reed'): ApproachView => ({ charm, rings: charm === 'moon' ? [] : [makeRing(700), makeRing(1500)], length: 2000, breath: null })
 export const baited = (guest: EncounterView, charm: Charm = 'reed'): EncounterView => ({ ...guest, approach: makeApproach(charm) })
 
 export const makeGlade = (guest: EncounterView | null, patch: Partial<GachaState> = {}): GachaState => ({
@@ -19,7 +19,7 @@ export const makeGlade = (guest: EncounterView | null, patch: Partial<GachaState
 })
 
 export const makeAnswer = (caught: boolean, state: GachaState, patch: Partial<OfferResult> = {}): OfferResult => ({
-  caught, escaped: false, chance: 40, touches: [], quality: 50, creature: null, duplicate: null, consolation: {}, state, ...patch,
+  caught, escaped: false, chance: 40, touches: [], quality: 50, mended: null, creature: null, duplicate: null, consolation: {}, state, ...patch,
 })
 
 // What a refusal leaves behind
@@ -32,6 +32,6 @@ export const makeOdds = (patch: Partial<OddsResponse> = {}): OddsResponse => ({
   encounter: [{ tier: 3, chance: 60, speciesCount: 4, kindsNeeded: 0 }, { tier: 6, chance: 30, speciesCount: 2, kindsNeeded: 6 }, { tier: 7, chance: 10, speciesCount: 1, kindsNeeded: 14 }],
   catch: [{ tier: 6, base: 12, attempts: 3, chances: { reed: { least: 12, best: 30 }, shell: { least: 15, best: 37.5 }, pearl: { least: 33.6, best: 48 }, moon: { least: 100, best: 100 } } }],
   charms: { reed: { factor: 1, text: 'Everyday bait' }, shell: { factor: 1.25, text: 'Works 25% better' }, pearl: { factor: 1.6, text: 'Forgives a miss' }, moon: { factor: 1, text: 'Nobody has ever said no to one' } },
-  approach: { least: 1, best: 2.5 }, pity: { guaranteedAt: 30, rareTier: 6, growsFrom: 15, growsBy: 4 },
+  approach: { least: 1, best: 2.5, tune: 3 }, pity: { guaranteedAt: 30, rareTier: 6, growsFrom: 15, growsBy: 4 },
   trust: 25, standing: { perKind: 1, upTo: 30 }, company: 10, cap: 95, trailChance: 20, favouredFactor: 2, trailTrust: 2, newcomer: { until: 3, least: 60, best: 90 }, ...patch,
 })

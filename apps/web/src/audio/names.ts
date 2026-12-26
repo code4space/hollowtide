@@ -9,7 +9,14 @@ export const CAPTAIN = [
   'command', 'commandPress', 'commandBrace', 'commandMend', 'commandGap', 'commandToll', 'commandNotYet', 'commandAllHands', 'commandComeAbout', 'commandTurnTide',
   'resolve', 'chain2', 'chain3', 'chain4', 'summonIn', 'summonAct', 'summonOut', 'revive', 'waveFull', 'ultCall', 'ultRise', 'ultStrike',
 ] as const
-export const SHORE = ['baitDown', 'ringNear', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
+export const SHORE = ['baitDown', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
+/** Only heard where somebody is caught, and only prepared there. */
+export const CATCHING_JINGLES = ['joinStars', 'joinMoon', 'joinTide'] as const satisfies readonly (typeof JINGLES)[number][]
+export const CATCHING = [
+  'ringHold', 'ringMend', 'ringWhole', 'versePause', 'waiting', 'sniffs', 'grassStep', 'hintRare', 'hintEpic', 'hintLegend', 'hintLast',
+  'joinRise', 'joinSmall', 'joinFine', 'joinBright', 'joinRare', 'joinBurst', 'starFall', 'moonRise', 'moonBreak', 'eyesOpen', 'tideReturn',
+  'plateDown', 'starSet', 'stampNew', 'partSoft',
+] as const
 export const DEFEATS = [
   'defeatDissolve', 'defeatBurnOut', 'defeatWilt', 'defeatBlowAway', 'defeatCrumble', 'defeatShortOut', 'defeatShatter',
   'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
@@ -36,7 +43,7 @@ export const BLOWS = [
 ] as const
 
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS, ...SKILLS, ...BLOWS, ...SLEEPER_SOUNDS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...CATCHING, ...DEFEATS, ...SKILLS, ...BLOWS, ...SLEEPER_SOUNDS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',
@@ -50,7 +57,7 @@ export const SOUNDS = [
   'helloPlain', 'helloFine', 'quake', 'airStep', 'boardWood', 'boardNight', 'boardBrass', 'boardTide', 'starFly', 'shards',
 ] as const
 
-export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient'] as const
+export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient', 'joinStars', 'joinMoon', 'joinTide'] as const
 
 export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower', 'undertow'] as const
 

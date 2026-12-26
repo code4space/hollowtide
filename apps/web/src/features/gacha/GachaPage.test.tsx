@@ -251,7 +251,7 @@ describe('an approach', () => {
     const stage = await screen.findByTestId('approach-stage')
     expect(document.activeElement).toBe(stage)
     expect(screen.queryByTestId('encounter-card')).toBeNull()
-    expect(screen.getByRole('meter', { name: 'Chance that it stays' }).getAttribute('aria-valuetext')).toBe('20%')
+    expect(screen.getByRole('meter', { name: 'Chance that it stays' }).getAttribute('aria-valuetext')).toBe('20%, Wary')
 
     const result = await screen.findByTestId('throw-result', undefined, LONG)
     expect(result.getAttribute('data-caught')).toBe('false')
@@ -292,8 +292,8 @@ describe('an approach', () => {
     expect(posts('offer')).toHaveLength(2)
   })
 
-  it('is over at once with a moon', async () => {
-    const guest = makeGuest(8)
+  it('needs no rings with a moon', async () => {
+    const guest = makeGuest(2)
     const { posts } = open(guest, { balances: { ...player.balances, moon: 1 } })
     laid = makeGlade(baited(guest, 'moon'))
     answer = makeAnswer(true, makeGlade(null), { creature, chance: 100 })
@@ -346,9 +346,30 @@ async function hear(guest: EncounterView, result: OfferResult) {
 describe('an answer', () => {
   it('welcomes a new friend with everything about it', async () => {
     const result = await hear(makeGuest(3), makeAnswer(true, makeGlade(null), { creature }))
-    for (const words of ['Testkin 3 is coming with you', 'Uncommon', 'ember', 'Combat', 'The first of its kind', 'left glove', 'It said yes at 40%']) expect(result.textContent).toContain(words)
+    for (const words of ['Testkin 3 is coming with you', 'Uncommon', 'ember', 'Combat', 'Playful', 'Nova', 'The first of its kind', 'left glove', 'It said yes at 40%']) expect(result.textContent).toContain(words)
+    expect(within(result).getByRole('img', { name: 'Tier 3 of 8' }).children).toHaveLength(3)
     expect(within(result).getByRole('link', { name: /See/ }).getAttribute('href')).toBe('/collection/c1')
-    expect(within(result).getByRole('link', { name: 'New in your Almanac' })).toBeTruthy()
+    expect(within(result).getByRole('link', { name: 'Its page in the Almanac' }).getAttribute('href')).toMatch(/^\/almanac\/\d+$/)
+  })
+
+  it('is played first, and one press ends the scene', async () => {
+    markOffer({ guest: baited(makeGuest(8)), charm: 'reed', touches: [] })
+    answer = makeAnswer(true, makeGlade(null), { creature })
+    open(baited(makeGuest(8)))
+    renderApp('/encounter')
+    // Once for its thoughts, once for its joining
+    fireEvent.click(await screen.findByTestId('skip-answer', undefined, LONG))
+    await waitFor(() => expect(screen.queryByTestId('skip-answer')).toBeNull())
+    expect(screen.queryByTestId('throw-result')).toBeNull()
+    expect(document.body.textContent).not.toContain('is coming with you')
+    fireEvent.click(await screen.findByTestId('skip-answer', undefined, LONG))
+    expect((await screen.findByTestId('throw-result')).textContent).toContain('Testkin 8')
+  })
+
+  it('says little about a common kind everybody knows', async () => {
+    const result = await hear(makeGuest(1, { meeting: 'crew' }), makeAnswer(true, makeGlade(null), { creature, duplicate: { starGained: true, shards: 0, dust: 10 } }))
+    expect(result.textContent).not.toContain('Nova')
+    expect(within(result).queryByRole('link', { name: 'Its page in the Almanac' })).toBeNull()
   })
 
   it.each([
@@ -359,9 +380,9 @@ describe('an answer', () => {
     expect(screen.getByTestId('duplicate-result').textContent).toContain(words)
   })
 
-  it('consoles when the guest got away for good', async () => {
+  it('consoles when the guest left for good', async () => {
     const result = await hear(makeGuest(4, { refusals: 3 }), makeAnswer(false, makeGlade(null), { escaped: true, chance: 38, consolation: { dust: 10 } }))
-    for (const words of ['Testkin 4 got away', 'still playing', '38% of the time', 'You will meet again', '10 Dust']) expect(result.textContent).toContain(words)
+    for (const words of ['Testkin 4 went on its way', 'stopped once', 'You were at 38%', 'You will meet again', '10 Dust']) expect(result.textContent).toContain(words)
     await rested()
     expect(screen.getByTestId<HTMLButtonElement>('draw-next').disabled).toBe(false)
     expect(screen.queryByTestId('encounter-card')).toBeNull()

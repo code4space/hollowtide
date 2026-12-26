@@ -59,10 +59,20 @@ function frameOf(image: HTMLCanvasElement, frame: number) {
   return ctx.getImageData(0, 0, FRAME, FRAME)
 }
 
-function eyesOf(image: HTMLCanvasElement): Sheet {
+// Eyes a blink does not give away: left, top, right and low
+const LAMPS: Record<string, readonly [number, number, number, number]> = { mangrave: [36, 42, 45, 46], stormanta: [32, 31, 58, 36] }
+const BRIGHT = 200
+
+function eyesOf(image: HTMLCanvasElement, sprite: string): Sheet {
   const face = frameOf(image, 0)
-  const eyes = eyePixels(face, frameOf(image, 1), frameOf(image, BLINK))
-  for (let i = 0; i < FRAME * FRAME; i++) if (!eyes.has(i)) face.data[i * 4 + 3] = 0
+  const lamps = LAMPS[sprite]
+  const eyes = lamps ? null : eyePixels(face, frameOf(image, 1), frameOf(image, BLINK))
+  const isEye = (i: number) => {
+    if (!lamps) return eyes!.has(i)
+    const [x, y] = [i % FRAME, Math.floor(i / FRAME)]
+    return x >= lamps[0] && y >= lamps[1] && x <= lamps[2] && y <= lamps[3] && face.data[i * 4]! > BRIGHT
+  }
+  for (let i = 0; i < FRAME * FRAME; i++) if (!isEye(i)) face.data[i * 4 + 3] = 0
   const sheet = makeSheet(FRAME, FRAME)
   sheet.ctx.putImageData(face, 0, 0)
   return sheet
@@ -89,7 +99,7 @@ export class CreatureArt {
   readonly half: number
   readonly tall: number
 
-  private constructor(private readonly image: HTMLCanvasElement, readonly height: number) {
+  private constructor(private readonly sprite: string, private readonly image: HTMLCanvasElement, readonly height: number) {
     const { left, right, top, low } = boundsOf(frameOf(image, 0))
     this.feet = low + 1 + Math.max(0, STANDS - low)
     this.half = Math.min(44, Math.max(20, (right - left) / 2))
@@ -107,12 +117,12 @@ export class CreatureArt {
     await sheets.loaded
     giveBack()
     if (!sheets.ready) throw new Error(`No picture of ${sprite}`)
-    return new CreatureArt(sheets.strip(), sheets.height)
+    return new CreatureArt(sprite, sheets.strip(), sheets.height)
   }
 
   // Only made for those who hide
   private get shadow() {
-    this.dark ??= { shape: shapeOf(this.image), eyes: eyesOf(this.image) }
+    this.dark ??= { shape: shapeOf(this.image), eyes: eyesOf(this.image, this.sprite) }
     return this.dark
   }
 

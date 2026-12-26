@@ -129,7 +129,7 @@
 [data-size='tall'] .name-place { max-width: calc(100vw - 24px); }
 [data-size='tall'] .name-board { max-width: min(calc(150 * var(--u)), 100%); }
 [data-size='tall'] .refusal { max-width: min(380px, 100%); }
-[data-size='tall'] .name-place:has(.refusal) .name-tags { display: none; }
+[data-size='tall'] .name-place:has(.refusal) :is(.name-tags, .name-epithet, .name-role:last-child) { display: none; }
 /* Beside the guest, there is no room below it */
 [data-size='low'] .glade-foot .refusal { left: 0; max-width: calc(50% - 40 * var(--dot)); flex-direction: column; align-items: flex-start; gap: 0; text-align: left; }
 @media (max-width: 760px) { [data-size='low'] .refusal > :first-child { display: none; } }

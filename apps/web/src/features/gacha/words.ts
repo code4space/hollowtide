@@ -15,13 +15,17 @@ export function triesLeft(guest: Pick<EncounterView, 'attempts' | 'refusals'>): 
 }
 export const isLastTry = (guest: Pick<EncounterView, 'attempts' | 'refusals'>) => triesOf(guest) === 1
 
+// Its trust on the way from the first look to the best this bait can do
+const TRUST = [[0.05, 'Wary'], [0.3, 'Curious'], [0.6, 'Warming up'], [0.95, 'Trusting you'], [Infinity, 'All yours']] as const
+export const trustWord = (way: number): string => TRUST.find(([below]) => way < below)![1]
+
 const PARTED: Record<NatureId, (name: string) => string> = {
-  sleepy: (name) => `${name} yawned, stood up, and went to bed somewhere else.`,
-  shy: (name) => `${name} is back in the hollow. The reeds are holding very still.`,
-  playful: (name) => `${name} bounced off. It thinks you are still playing.`,
-  mischievous: (name) => `${name} left, and so did the bait.`,
-  curious: (name) => `${name} heard something interesting. It was not you.`,
-  protective: (name) => `${name} nodded, as one does to a worthy opponent, and left.`,
+  sleepy: (name) => `${name} yawned, gave you a nod, and went to look for a softer spot.`,
+  shy: (name) => `${name} is back in the hollow. Two eyes are still looking at you.`,
+  playful: (name) => `${name} bounced off, and stopped once to see if you were coming too.`,
+  mischievous: (name) => `${name} left, and so did the bait. It does not take presents from just anybody.`,
+  curious: (name) => `${name} heard something behind the reeds, and had to know. It will have a story for you.`,
+  protective: (name) => `${name} bowed, as one does to somebody worthy, and went back to its post.`,
   affectionate: (name) => `${name} looked back twice. It nearly stayed.`,
 }
 const IMPRESSIONS: Record<NatureId, string> = {

@@ -8,11 +8,12 @@ import { LOOKS } from '../../../stage/looks'
 import { Performer } from '../../../stage/performer'
 import { shockwave, type Air } from '../../../stage/strokes'
 import { answerOf, nearnessOf } from '../approach/natures'
-import { GIVES } from '../show/deciding'
+import { reachOf } from '../approach/ringStage'
+import { stepsAt, thoughtAt, type Doubt } from '../show/deciding'
 import type { Act } from '../show/Director'
 import { gradeOf, type Entrance, type Grade } from '../show/script'
-import { SEAT } from './layout'
-import type { Parting } from './partings'
+import { NARROW, SEAT } from './layout'
+import { LOOKS_BACK, type Parting } from './partings'
 import { soloOf } from './solos'
 import { HOLLOW, WAYS, type Body, type Trace } from './ways'
 
@@ -25,8 +26,9 @@ interface Leaver extends Member { parting: Parting; from: number; age: number }
 const LEAVES = 0.42
 const HELLO: Record<Role, readonly ActName[]> = { Tanker: ['stamp'], Combat: ['feint'], Support: ['hello'] }
 const JOY: readonly ActName[] = ['adore', 'twirl', 'nuzzle', 'bounce']
-// One for each beat of the decision
-const DOUBTS: readonly ActName[] = ['inspect', 'gaze', 'leanIn', 'gaze']
+const DOUBTS: Record<Doubt, ActName> = { looks: 'still', away: 'still', closer: 'tiptoe', back: 'fidget', sniffs: 'inspect' }
+// Dots of one step, to the side and towards the player
+const [STEP, NEARER] = [9, 3]
 // Kicked, sneezed or bitten first, sulking after
 const SULKS = 0.5
 // How much of its element somebody of this grade brings along
@@ -35,7 +37,15 @@ const AFTERGLOW = 3
 // From this grade on the element gathers before anybody steps out
 const CLOSES_IN: Grade = 3
 const OUT_OF_SIGHT = 330
+// Dots beyond the edge of a narrow page
+const BEYOND = 46
+// Up towards the trees, on a narrow page above the words
+const CLIMBS = { wide: 20, narrow: 46 }
+// A narrow page ends sooner, so it looks back sooner
+const SOONER = 0.72
 const HOP = 26
+// Seconds in which somebody shy still looks out of the hollow
+const PEEKS = 3.4
 // Where it waits during an approach, and how far the bait can bring it
 const [SHYEST, BRAVEST] = [13, -11]
 
@@ -43,11 +53,20 @@ const [SHYEST, BRAVEST] = [13, -11]
 const REST: Body = { x: 0, y: 0, lift: 0, show: true }
 const HIDDEN: Body = { ...REST, x: HOLLOW[0], y: HOLLOW[1], frame: 0, dark: 1, wide: 0.94, tall: 0.94 }
 
+// From 0 to 1, how much it trusts the hand so far. Who trusts the lead comes nearly all the way
+export function trustIn(act: Act, verdicts: readonly Touch[]): number {
+  if (act.kind !== 'approach' && act.kind !== 'decide') return 0
+  return act.kind === 'decide' && !verdicts.length ? 0.8 : nearnessOf(verdicts, act.guest.approach?.rings.length ?? 0)
+}
+
 // Whoever stands in the glade, and whoever is just leaving it
 export class Company {
   private member: Member | null = null
   private leavers: Leaver[] = []
   private narrow = false
+  // Dots from its place until nobody sees it, and how far up that is
+  away = OUT_OF_SIGHT
+  climb = CLIMBS.wide
   private act: Act = { kind: 'rest' }
   private t = 0
   private time = 0
@@ -56,8 +75,10 @@ export class Company {
 
   constructor(private readonly onLand: (guest: Guest, grade: Grade) => void) {}
 
-  look(narrow: boolean) {
-    this.narrow = narrow
+  look(width: number) {
+    this.narrow = width < NARROW
+    this.away = Math.min(OUT_OF_SIGHT, Math.round(width / 2) + BEYOND)
+    this.climb = this.narrow ? CLIMBS.narrow : CLIMBS.wide
   }
 
   private welcome(guest: Guest): Member {
@@ -93,7 +114,7 @@ export class Company {
   step(dt: number, before: number) {
     this.time += dt
     for (const leaver of this.leavers) this.walkOff(leaver, dt)
-    this.leavers = this.leavers.filter(({ age, parting: { waits, lasts } }) => age < waits + lasts)
+    this.leavers = this.leavers.filter(({ age, parting: { waits, lasts, to } }) => age < waits + lasts + (to === 'hollow' ? PEEKS : 0))
     this.shift += (this.nearness - this.shift) * Math.min(1, dt * 4)
     if (!this.member) return
     this.live(this.member, (at) => at > before && at <= this.t)
@@ -107,49 +128,66 @@ export class Company {
     this.member?.performer.settle()
   }
 
+  // Whom the rings close in on, from the ground where it stands
+  get middle() {
+    const { glow, chest } = reachOf(this.member?.performer.art ?? null)
+    return { x: SEAT[0] + this.shift, y: SEAT[1] - chest, glow }
+  }
+
+  get trust() { return trustIn(this.act, this.verdicts) }
+
   // Steps away from its place, towards the bait
   private get nearness() {
-    const { act, verdicts } = this
-    if (act.kind !== 'approach' && act.kind !== 'decide') return 0
-    const rings = act.guest.approach?.rings.length ?? 0
-    // Who trusts the lead comes all the way
-    const share = act.kind === 'decide' && !verdicts.length ? 0.8 : nearnessOf(verdicts, rings)
-    return SHYEST + (BRAVEST - SHYEST) * share
+    const { act: { kind }, trust, steps } = this
+    return kind === 'approach' || kind === 'decide' ? SHYEST + (BRAVEST - SHYEST) * trust - steps * STEP : 0
+  }
+  private get steps() {
+    return this.act.kind === 'decide' ? stepsAt(this.act.plan, this.t) : 0
   }
 
   // What it does of its own accord, whatever the scene does with it
   private live({ guest, performer: { living } }: Member, passed: (at: number) => boolean) {
     const { act, t } = this
-    living.face(-1, act.kind === 'call')
+    const thought = act.kind === 'decide' ? thoughtAt(act.plan, t) : null
+    living.face(thought?.doubt === 'away' ? 1 : -1, act.kind === 'call')
     if (act.kind === 'call') return living.leap(clamp(t / LEAVES))
     if (act.kind === 'reveal' && passed(act.script.entrance.land)) {
       living.perform(...HELLO[guest.role])
       this.onLand(guest, act.script.grade)
     }
     if (act.kind === 'bait' && passed(0)) living.perform('peek')
-    if (act.kind === 'decide') for (let i = 0; i < act.plan.beats; i++) if (passed(i * act.plan.beat)) living.perform(DOUBTS[i % DOUBTS.length]!)
+    if (thought && passed(thought.at)) living.perform(DOUBTS[thought.doubt])
     if (act.kind !== 'answer') return
-    if (act.result.caught && passed(0)) living.perform(...JOY)
+    if (act.join?.idea === 'hop' && passed(act.join.reveal)) living.perform(...JOY)
     if (!act.result.caught && passed(SULKS)) living.perform('refuse')
   }
 
   private walkOff(leaver: Leaver, dt: number) {
-    const { performer: { living }, parting: { acts, waits, to, gait, back } } = leaver
+    const { performer: { living }, parting: { acts, waits, lasts, to, gait } } = leaver
+    const back = this.backOf(leaver)
     const before = this.wayOf(leaver)
     if (!leaver.age && acts.length) living.perform(...acts)
+    const looks = waits + lasts * LOOKS_BACK[0]
+    if (back !== undefined && leaver.age < looks && leaver.age + dt >= looks) living.perform('gaze')
     leaver.age += dt
     const way = this.wayOf(leaver)
     const looksBack = back !== undefined && Math.abs(way - back) < 0.05
     const side = to === 'right' ? 1 : -1
     living.face(leaver.age < waits ? -1 : looksBack ? (side === 1 ? -1 : 1) : side, to === 'hollow' && leaver.age >= waits)
-    if (way > before) living.travel((way - before) * OUT_OF_SIGHT, gait)
+    if (way > before) living.travel((way - before) * this.away, gait)
     leaver.performer.step(dt)
   }
+  private backOf({ parting: { back } }: Leaver) {
+    return back && back * (this.narrow ? SOONER : 1)
+  }
   // Stands still for a moment where it looks back
-  private wayOf({ age, parting: { waits, lasts, back } }: Leaver) {
+  private wayOf(leaver: Leaver) {
+    const { age, parting: { waits, lasts } } = leaver
     const share = during(age, waits, waits + lasts)
+    const back = this.backOf(leaver)
     if (back === undefined) return glide(share)
-    return share < 0.4 ? (share / 0.4) * back : share < 0.62 ? back : back + ((share - 0.62) / 0.38) * (1 - back)
+    const [stops, goes] = LOOKS_BACK
+    return back * during(share, 0, stops) + (1 - back) * during(share, goes, 1)
   }
 
   private get entrance(): Entrance | undefined {
@@ -186,16 +224,19 @@ export class Company {
   // The charm hangs around its neck, and its element answers
   private thanksOf({ guest: { id, tier } }: Member): Entrance | undefined {
     const { act, t } = this
-    if (act.kind !== 'answer' || !act.result.caught || act.guest.id !== id || t < GIVES) return undefined
-    return { grade: gradeOf(tier), shape: GIVES, leap: GIVES, land: GIVES }
+    if (act.kind !== 'answer' || act.join?.idea !== 'hop' || act.guest.id !== id) return undefined
+    const { reveal } = act.join
+    return t < reveal ? undefined : { grade: gradeOf(tier), shape: reveal, leap: reveal, land: reveal }
   }
 
   // What it thinks of the bait
   private get feeling(): Body {
     const { act, t, standing } = this
-    if (act.kind === 'decide' && act.plan.beats) {
-      const wonder = Math.sin(clamp((t % act.plan.beat) / act.plan.beat) * Math.PI)
-      return { ...standing, lean: -wonder * 0.05, tall: 1 - wonder * 0.03 }
+    const thought = act.kind === 'decide' ? thoughtAt(act.plan, t) : null
+    if (thought) {
+      const wonder = Math.sin(clamp((t - thought.at) / thought.lasts) * Math.PI)
+      const lean = thought.doubt === 'looks' ? 0 : thought.doubt === 'back' ? 0.05 : -0.05
+      return { ...standing, y: standing.y + this.steps * NEARER, lean: wonder * lean, tall: 1 - wonder * 0.03 }
     }
     if (act.kind !== 'answer' || act.result.caught || t > SULKS) return standing
     return { ...standing, frame: t < 0.2 ? POSES.windup : POSES.strike }
@@ -240,9 +281,14 @@ export class Company {
     const { performer, parting: { to, hops = 0 }, from } = leaver
     const way = this.wayOf(leaver)
     const [sy, hollow] = [y + SEAT[1], to === 'hollow']
-    const at = x + from + (hollow ? (HOLLOW[0] - from) * way : (to === 'right' ? 1 : -1) * way * OUT_OF_SIGHT)
-    const ground = hollow ? sy + (HOLLOW[1] - SEAT[1]) * way : sy
-    if (way >= 0.96) return
+    const at = x + from + (hollow ? (HOLLOW[0] - from) * way : (to === 'right' ? 1 : -1) * way * this.away)
+    const ground = Math.round(sy + (hollow ? HOLLOW[1] - SEAT[1] : -this.climb) * way)
+    if (way >= 0.96) {
+      // Two eyes in the dark, for as long as it dares
+      const blinks = Math.sin(leaver.age * 2.6) < -0.94
+      if (hollow && !blinks) performer.art?.drawEyes(ctx, x + HOLLOW[0], y + HOLLOW[1])
+      return
+    }
     if (!hollow) drawShadow(ctx, at + 3, ground - 3, 26, 5, '#0a1a28', 0.4)
     performer.draw(ctx, at, ground, { dark: hollow ? clamp(way * 1.3) : 0, lift: hops ? Math.abs(Math.sin(way * hops * Math.PI)) * HOP : hollow ? Math.sin(way * Math.PI) * 14 : 0 })
   }

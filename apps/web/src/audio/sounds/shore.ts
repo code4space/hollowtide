@@ -15,14 +15,14 @@ export const shore: Record<(typeof SHORE)[number], Recipe> = {
       [layers(0.3, [plop(430, 0.18), 1.2], [hiss(next, 'low', 1800, 0.08), 0.7]), 1, 0.26],
       [plop(760, 0.12), 0.4, 0.4], [plop(980, 0.1), 0.2, 0.52]),
   },
-  ringNear: { gain: -18.5, make: (next) => ease(run(next, celesta(0.3), 'a5', 0, 0.02, 0.14), 0.002, 0.09) },
   // round, warm, never sharp: it is heard very often
   ringPerfect: {
     gain: -5, room: 0.22,
     make: (next) => layers(0.6,
-      [tune(next, celesta(0.8), 'a5 d6', [0, 0.05], 0.1, 0.6), 1],
-      [tune(next, marimba(0.8), 'd4 d5', [0, 0.05], 0, 0.6), 0.9],
-      [ease(run(next, glass(0.03), 'd5+a5', 0, 0.18, 0.5), 0.02, 0.25), 0.4, 0.05],
+      // one clear note, so a run of them is a tune
+      [run(next, celesta(0.9), 'd5+d6', 0, 0.12, 0.6), 1],
+      [run(next, marimba(0.8), 'd4+d5', 0, 0, 0.6), 1],
+      [ease(run(next, glass(0.03), 'd5', 0, 0.18, 0.5), 0.02, 0.25), 0.4, 0.02],
       [scatter(next, 8, 0.25, 3000, 5600, 0.05), 0.12, 0.07]),
   },
   ringGood: { gain: -4.5, room: 0.1, make: (next) => layers(0.35, [run(next, marimba(0.6), 'a4+d5', 0, 0.05, 0.35), 1], [run(next, wood(), 'a5', 0, 0, 0.05), 0.25]) },

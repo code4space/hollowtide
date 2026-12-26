@@ -7,6 +7,7 @@ import { getSpecies, speciesView } from '../../content/species.js';
 import type { Db, Tx } from '../../db/client.js';
 import { counters, creatures, encounters, type EncounterRow, type PlayerRow } from '../../db/schema.js';
 import { seenKey } from '../journal/counters.js';
+import { completed } from './approach.js';
 import { chancesFor, partsOf, type Meet } from './odds.js';
 
 const HERE: EncounterRow['status'][] = ['open', 'waiting'];
@@ -41,6 +42,6 @@ export function guestView(guest: EncounterRow, meet: Meet, meeting: Meeting): En
   const { epithet, rumour } = loreOf(species);
   return {
     id, species: speciesView(species), epithet, rumour, meeting, nature: natureOf(species), refusals: failedThrows,
-    attempts: attemptsOf(guest), base: BASE_CHANCE[species.tier], parts: partsOf(meet), chances: chancesFor(meet), approach, trail, favoured,
+    attempts: attemptsOf(guest), base: BASE_CHANCE[species.tier], parts: partsOf(meet), chances: chancesFor(meet), approach: completed(approach), trail, favoured,
   };
 }

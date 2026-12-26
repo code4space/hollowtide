@@ -124,7 +124,7 @@ Rare means tier 6 and up. The guarantee stays at 30 searches, and from the 15th 
 ### The approach
 
 1. Choose a bait. It is spent now.
-2. Three to five rings close in on the guest. Touch when a ring meets the glow: **Perfect**, **Good** or **Missed**. A dull ring is a decoy: leave it alone.
+2. Three to eight rings close in on the guest. Touch when a ring meets the glow: **Perfect**, **Good** or **Missed**. A dull ring is a decoy: leave it alone. Rarer guests bring long rings and a second verse, see [DEEP_WATER.md](DEEP_WATER.md).
 3. How the rings move depends on the nature of the guest: a sleepy one is slow and long, a shy one lingers, a playful one rushes, a mischievous one sends decoys.
 4. The chance climbs on screen with every ring, and then the guest decides.
 

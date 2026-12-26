@@ -62,7 +62,7 @@ describe('gacha', () => {
     for (const more of [{ charm: 'reed', baseExp: 1 }, { charm: 'reed', rings: [] }, { charm: 'gold' }]) expect((await p.call('post', '/gacha/approach', { ...body, ...more })).status).toBe(400);
     expect((await bait(other, encounter)).status).toBe(409);
     expect((await bait(p, encounter)).status).toBe(200);
-    for (const more of [{ touches: [], quality: 1 }, { touches: [-1] }, { touches: Array(31).fill(5) }, { touches: ['now'] }, {}]) expect((await p.call('post', '/gacha/offer', { ...body, ...more })).status, JSON.stringify(more)).toBe(400);
+    for (const more of [{ touches: [], quality: 1 }, { touches: [-1] }, { touches: Array(31).fill(5) }, { touches: ['now'] }, { touches: [[500, 400]] }, { touches: [[100]] }, { touches: [[1, 2, 3]] }, { touches: [[100, 60_001]] }, {}]) expect((await p.call('post', '/gacha/offer', { ...body, ...more })).status, JSON.stringify(more)).toBe(400);
     expect((await offer(other, encounter)).status).toBe(409);
   });
   it('refuses to go below zero', async () => {

@@ -20,6 +20,7 @@ const starters = new WeakMap<Page, string>()
 // An old hand, who has the guide behind them
 export async function joinWithStarter(page: Page) {
   const username = await enroll(page)
+  await page.addInitScript(() => localStorage.setItem('glade.learnt', '["touch","hold"]'))
   await page.goto('/')
   await expect(page.getByTestId('screen-starter')).toBeVisible()
   const pick = page.getByTestId('starter-pick-combat')
@@ -31,7 +32,7 @@ export async function joinWithStarter(page: Page) {
 }
 
 // The page listens again once nothing moves any more
-export const gladeRests = (page: Page) => expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeVisible({ timeout: 20_000 })
+export const gladeRests = (page: Page) => expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeAttached({ timeout: 20_000 })
 
 export async function searchGlade(page: Page, { skip = true } = {}) {
   await gladeRests(page)
@@ -64,26 +65,45 @@ export async function catchWithMoonCharm(page: Page) {
     if (!starters.get(page)?.startsWith(await name.innerText())) break
   }
   await page.getByTestId('bait-moon').click()
+  await hearAnswer(page)
   await expect(page.getByTestId('throw-result')).toHaveAttribute('data-caught', 'true')
 }
 
-// Touches every honest ring at its moment, on the clock of the page
+// Whoever thinks and whoever joins has a scene, one press ends each of them
+export async function hearAnswer(page: Page) {
+  const result = page.getByTestId('throw-result')
+  while (!(await result.isVisible())) await page.getByTestId('skip-answer').click({ timeout: 500 }).catch(() => undefined)
+}
+
+// Touches every honest ring at its moment and holds the long ones, on the clock of the page
 export async function playRings(page: Page, rings: readonly RingView[]) {
   await expect(page.getByTestId('approach-stage')).toBeVisible()
-  await page.evaluate(async (moments) => {
+  await page.evaluate(async (notes) => {
     // The first ring opens after a breath of three beats
     const BREATH = 1260
     const stage = document.querySelector<HTMLElement>('[data-testid="approach-stage"]')!
     const beatsLeft = () => Number(document.querySelector('.approach-count')?.textContent ?? 0)
+    // Newcomers get a ring that waits for them first
+    const press = () => stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    const letGo = () => dispatchEvent(new PointerEvent('pointerup'))
+    const lesson = () => document.querySelector<HTMLElement>('[data-testid="approach-lesson"]')?.dataset.say
+    while (!beatsLeft()) {
+      if (lesson() === 'now') press()
+      if (lesson() === 'letGo') letGo()
+      await new Promise(requestAnimationFrame)
+    }
     // The beat that begins right now is the only one with a known age
     const seen = beatsLeft()
-    while (seen && beatsLeft() === seen) await new Promise(requestAnimationFrame)
+    while (beatsLeft() === seen) await new Promise(requestAnimationFrame)
     const start = performance.now() - (3 - beatsLeft()) * (BREATH / 3)
-    for (const meets of moments) {
-      await new Promise((touch) => setTimeout(touch, start + BREATH + meets - performance.now()))
-      stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    const until = (moment: number) => new Promise((go) => setTimeout(go, start + BREATH + moment - performance.now()))
+    for (const { meets, hold } of notes) {
+      await until(meets)
+      press()
+      if (hold) await until(meets + hold)
+      letGo()
     }
-  }, rings.filter(({ decoy }) => !decoy).map(({ meets }) => meets))
+  }, rings.filter(({ decoy }) => !decoy).map(({ meets, hold }) => ({ meets, hold })))
 }
 
 const BAITS = ['pearl', 'shell', 'reed', 'moon']
@@ -103,6 +123,7 @@ export async function throwUntilCaught(page: Page): Promise<string> {
     const { rings } = approach!
     if (rings.length) await playRings(page, rings)
     const { caught } = (await (await answered!).json()) as OfferResult
+    await hearAnswer(page)
     await expect(page.getByTestId('throw-result').and(page.locator(`[data-caught="${caught}"]`))).toBeVisible()
     if (caught) return species.name
   }

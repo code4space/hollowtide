@@ -33,7 +33,17 @@
 
 @media (max-width: 599px) {
   .catching-field { height: 290px; }
+  /* The rings need room for their words */
+  [data-phase='approach'] .catching-field { height: 430px; }
   .bait-row { gap: var(--space-2); }
   .catching-bait { padding: var(--space-1); }
 }
-@media (max-width: 599px) and (max-height: 700px) { .catching-field { height: 230px; } }
+@media (max-width: 599px) and (max-height: 700px) {
+  .catching-field { height: 230px; }
+  [data-phase='approach'] .catching-field { height: 400px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .catching-field { height: 150px; }
+  [data-phase='approach'] .catching-field { height: calc(100svh - 140px); }
+}
+@media (max-width: 599px) and (max-height: 620px) { [data-phase='approach'] .catching-field { height: 330px; } }

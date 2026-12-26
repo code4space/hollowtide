@@ -11,7 +11,7 @@ import { dayOf } from '../journal/calendar.js';
 import { count, seenKey } from '../journal/counters.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 import { addCreature, viewOf } from '../roster/service.js';
-import { drawApproach, judgeTouches, qualityOf, steadyTouches } from './approach.js';
+import { completed, drawApproach, judgeTouches, mendedOf, qualityOf, steadyTouches } from './approach.js';
 import { attemptsOf, guestsOf, guestView, meetingWith, meetOf } from './guests.js';
 import { accepts, chanceOfTiers, offerChance, openTiers, RARE_TIERS, rollEncounter, tierShares, type Random } from './odds.js';
 
@@ -84,7 +84,7 @@ export const beginApproach = (db: Db, random: Random, playerId: string, { charm,
 
 export const makeOffer = (db: Db, random: Random, playerId: string, { touches, ...body }: OfferBody): Promise<OfferResult> => withPlayer(db, playerId, async (tx, player) => {
   const { guest, guests } = await guestFor(tx, playerId, body);
-  const { approach } = guest;
+  const approach = completed(guest.approach);
   if (!approach) throw conflict('no_approach', 'Put some bait out first');
   const { charm } = approach;
   if (!touches && !BAIT[charm].sure && await meetingWith(tx, playerId, guest, guests) !== 'crew') throw rejected('not_known', 'Your Familiars have not met this kind yet. This one is up to you');
@@ -92,7 +92,7 @@ export const makeOffer = (db: Db, random: Random, playerId: string, { touches, .
   const quality = qualityOf(judged, charm);
   const meet = await meetOf(tx, player, guest, await kindsOf(tx, playerId));
   const chance = offerChance(meet, charm, quality);
-  const told = { chance, touches: judged, quality: Math.round(quality * 100) };
+  const told = { chance, touches: judged, quality: Math.round(quality * 100), mended: mendedOf(judged, charm) };
   if (!accepts(random, chance)) return { ...told, ...await refuse(tx, player, guest), caught: false, creature: null, duplicate: null, state: await gachaState(tx, playerId) };
   await count(tx, playerId, { befriended: 1, moonCharmsUsed: charm === 'moon' ? 1 : 0 });
   await tx.update(encounters).set({ status: 'caught', approach: null }).where(eq(encounters.id, guest.id));

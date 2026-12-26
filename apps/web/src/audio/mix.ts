@@ -17,7 +17,7 @@ export const LADDER = {
 export const RANK = { small: 0, note: 1, plain: 2, big: 3, moment: 4 } as const
 export type Rank = (typeof RANK)[keyof typeof RANK]
 
-const SMALL = ['hover', 'press', 'open', 'shut', 'tick', 'click', 'select', 'page', 'step', 'stepHop', 'stepTrot', 'stepGlide', 'stepHeavy', 'ringNear']
+const SMALL = ['hover', 'press', 'open', 'shut', 'tick', 'click', 'select', 'page', 'step', 'stepHop', 'stepTrot', 'stepGlide', 'stepHeavy']
 const BIG = [
   ...LADDER.crit, ...LADDER.signature, 'command', 'chain2', 'chain3', 'chain4', 'revive', 'waveFull', 'summonIn', 'ultCall', 'roar', 'faint',
 ]

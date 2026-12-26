@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Element, EncounterView, OfferResult, Tier } from '@hollowtide/contracts'
-import { makeGuest } from '../../../test/guests'
+import { makeAnswer, makeGlade, makeGuest } from '../../../test/guests'
+import { joinScriptFor } from '../join/joinScript'
 import { answerCues, callCues, decideCues, revealCues, type Cue } from './cues'
 import { planFor } from './deciding'
-import { scriptFor } from './script'
+import { gradeOf, scriptFor } from './script'
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8]
 const cuesFor = (tier: Tier, elements: Element[] = ['ember'], patch: Partial<EncounterView> = {}) => {
@@ -42,12 +43,13 @@ describe('the sounds of a reveal', () => {
     }
   })
 
-  it('keep the music the same for everybody until the tier is told', () => {
-    const levels = TIERS.map((tier) => {
-      const { script, cues } = cuesFor(tier)
+  it('let the glade fall silent before somebody rare, and only then', () => {
+    const [plain, quiet] = [[1, 2, 3, 4], [5, 6, 7, 8]].map((tiers) => tiers.map((tier) => {
+      const { script, cues } = cuesFor(tier as Tier)
       return cues.flatMap((cue) => ('hush' in cue && cue.at < script.told ? [cue.hush] : []))
-    })
-    for (const level of levels) expect(level).toEqual(levels[0])
+    }))
+    for (const level of plain!) expect(level).toEqual(plain![0])
+    for (const [level] of quiet!) expect(level).toBeLessThan(plain![0]![0]!)
   })
 
   it('give every element a voice of its own', () => {
@@ -70,24 +72,49 @@ describe('the sounds of a reveal', () => {
 })
 
 describe('bait and answers', () => {
-  const answerFor = (tier: Tier, patch: Partial<OfferResult>) => named(answerCues({ caught: true, escaped: false, duplicate: null, ...patch }, makeGuest(tier)))
+  const cuesOf = (tier: Tier, patch: Partial<OfferResult>) => {
+    const result = { ...makeAnswer(true, makeGlade(null)), ...patch }
+    return answerCues({ result, guest: makeGuest(tier), join: result.caught ? joinScriptFor(tier, true) : null })
+  }
+  const answerFor = (tier: Tier, patch: Partial<OfferResult>) => named(cuesOf(tier, patch))
 
   it('sound different when bait is scattered', () => expect(named(callCues('reed'))[0]).not.toBe(named(callCues(null))[0]))
 
   it('beat once for every thought', () => {
     const plan = planFor({ tier: 7, sure: false, steady: false })
-    expect(named(decideCues(plan, 5))).toHaveLength(plan.beats)
+    expect(named(decideCues(plan, 5)).filter((name) => name === 'heart')).toHaveLength(plan.thoughts.length)
+  })
+
+  it('tell nothing while it thinks', () => {
+    for (const tier of TIERS) expect(named(decideCues(planFor({ tier, chance: 50 }), gradeOf(tier)))).not.toEqual(expect.arrayContaining(['caught']))
+  })
+
+  it('end the thinking in silence for somebody rare', () => {
+    const levels = decideCues(planFor({ tier: 6 }), 4).flatMap((cue) => ('hush' in cue ? [cue.hush] : []))
+    expect(levels.at(-1)).toBe(0)
   })
 
   it('have a theme for a yes and none for a no', () => {
     expect(answerFor(6, {})).toContain('caught')
     expect(answerFor(6, { duplicate: { starGained: true, shards: 0, dust: 5 } })).toContain('starFly')
     expect(answerFor(6, { duplicate: { starGained: false, shards: 20, dust: 5 } })).toContain('shards')
-    expect(answerCues({ caught: false, escaped: false, duplicate: null }, makeGuest(6)).some((cue) => 'jingle' in cue)).toBe(false)
+    expect(cuesOf(6, { caught: false }).some((cue) => 'jingle' in cue)).toBe(false)
   })
 
-  it('give each of the greatest a feast of its own', () => {
-    expect(new Set(([5, 6, 7, 8] as Tier[]).map((tier) => answerFor(tier, {}).join())).size).toBe(4)
+  it('greet every rarity in its own way, and the greatest with a theme', () => {
+    const themes = TIERS.flatMap((tier) => cuesOf(tier, {}).flatMap((cue) => ('jingle' in cue ? [cue.jingle] : [])))
+    expect(themes).toEqual(['joinStars', 'joinMoon', 'joinTide'])
+    expect(new Set(([2, 3, 4, 5, 6, 7, 8] as Tier[]).map((tier) => answerFor(tier, {}).join())).size).toBe(7)
+  })
+
+  it('come in order, and give the music back with the plate', () => {
+    for (const tier of TIERS) {
+      const cues = cuesOf(tier, {})
+      const times = cues.map(({ at }) => at)
+      expect(times).toEqual([...times].sort((a, b) => a - b))
+      expect(times[0]).toBeGreaterThanOrEqual(0)
+      expect(cues.flatMap((cue) => ('hush' in cue ? [cue.hush] : [])).at(-1)).toBe(1)
+    }
   })
 
   it('tell an escape from a refusal', () => {
