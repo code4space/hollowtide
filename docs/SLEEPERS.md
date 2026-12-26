@@ -71,7 +71,7 @@ One sheet for each look. Harrowhull has `deck`, `bare` and `lit` for the phases,
 | `rear`, `lunge` | 1 each | Winding up and striking |
 | `swell`, `burst` | 1 each | A second kind of attack |
 | `roar0..1`, `dig0..1` | 2 each | Its name comes up. The great blow is on its way |
-| `hurt`, `daze0..1` | 1 and 2 | Taking a hit. Broken, wide open |
+| `hurt`, `daze0..1` | 1 and 2 | Taking a hit. Broken, wide open. It stays on the ground through a change of phase |
 | `settle0..4`, `sleep0..3` on `end` | 5 and 4 | Lying down, then breathing in its sleep |
 
 A part: `idle`, one loop for "raised", one for "open" (broken), one still for each wind-up and each strike, `hurt`, `sinking`, `down`.
@@ -234,7 +234,7 @@ A whole fight by the rules of the server, without a server or an account. Start 
 /tools/deep/index.html?id=<id>&phase=2&tell=<move>&team=Buccanotter,Cairnlet,Dewmote&depth=1&seed=5&level=30&twist=<id>&fallen&lying&open
 ```
 
-Everything but `id` may be left out. `phase` jumps through the gate, `tell` waits until that move is raised, `fallen` lays two friends down with a captain who can call one back, `lying` finds it Broken and one hit before its next phase, `open` plays the entrance (`localStorage.clear()` for the long one). In the console: `deep.smart()` plays one good turn, `deep.next('<event or move>')` plays the next turn that brings it (also `phase`, `answered`, `end`, `lost`), `deep.until('<move>')` waits until it is raised. After the end you see the result page. `&dream=cairnlet` stands in for a Familiar that has no pictures yet.
+Everything but `id` may be left out. `phase` jumps through the gate, `tell` waits until that move is raised, `fallen` lays two friends down with a captain who can call one back, `lying` finds it Broken and one hit before its next phase, `open` plays the entrance (`localStorage.clear()` for the long one). In the console: `deep.smart()` plays one good turn, `deep.next('<event or move>')` plays the next turn that brings it (also `phase`, `answered`, `end`, `lost`), `deep.until('<move>')` waits until it is raised. After the end you see the result page. `&dream=cairnlet` stands in for a Familiar that has no pictures yet, and `&noshare` shows a defeat whose reason has no share of the damage.
 
 Pictures and films, with the web server running:
 
