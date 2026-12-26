@@ -99,7 +99,7 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 | `id`, `track`, `sheets` | Its id, its song, and the imported `sheets.json` |
 | `figures` | The lead first, then its parts **in the order of the server** (`parts` in the content file) |
 | `stands.wide` | `share` of the stage width for its feet, `lift` above the lower edge |
-| `stands.narrow` | On phones and tablets: `share` of the width, `sink` below the heads of the team, `face`: how much room its face needs above its feet. The team shrinks until that fits |
+| `stands.narrow` | On phones and tablets: `share` of the width, `sink` below the heads of the team, `face`: how much of it has to be seen above its feet. The team shrinks until that fits |
 | `scene` | `feet`: the line in your pictures the lead stands on. `layers(phase)`, `floor(phase)`: a colour for whatever is below |
 | `moves` | One entry for **every** move in the content file |
 | `tells` | One entry for every move with a `tell`, and for an `omen` if you want a picture for it |
@@ -123,6 +123,16 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 - `root`: where it leaves the ground, for its plate. `foot`: a picture that hides that place.
 - `eyes`: size of the slit, how far it wanders, which colours count as an eye. It looks at whoever acts, or at whoever it has marked.
 - A **stand-in** is drawn from the ordinary sheets in the ordinary size. For Axolullaby's Borrowed Dream, whose `sprite` comes with the event `arrive`.
+
+### Never hide its eyes
+
+On phones and tablets the notice and the sign of a raised blow share one slot right below the boss bar, `SLOT` in `boss/layout.ts` high. The frame puts the eyes of the lead below that slot, in every phase. It knows them from the spots `eye0` and `eye1` of your sheets, so **every `idle` frame of every sheet needs them**. Without them it falls back on `stands.narrow.face`.
+
+Arms and other parts are small tiles beside the bar there, a raised one turns red. An answer ("what helps") fits in the slot up to about 110 signs. Longer ones belong into the notes.
+
+### Outside of a fight
+
+The Undertow (`features/deep`) shows your Sleeper in its cave, on its own page and behind the end of a fight. It takes the show and a battle nobody fights (`calmLook` in `boss/calm.ts`): no marks, no intents, no gauge, one unit for each part. `sheet`, `rest` and `eyes.slit` must get along with that, for all three phases, awake and asleep. The cave is 340 by 248 with the ground at 214. What is wider is cut off at the rock, which looks right for limbs and wrong for a face.
 
 ### Moves
 
@@ -213,9 +223,21 @@ COLUMNS=4 SHARE=0.33 node tools/deep/shoot.ts out.png "id=<id>" wide rest next:<
 
 `film:<milliseconds>:<pictures>` puts them side by side. Sizes: `wide`, `full`, `tablet`, `phone`, `flat`. `WEB_URL` if your port is another one, `CALM=1` for reduced motion.
 
+### In the real game
+
+`apps/api/scripts/seed.ts` makes players who are already there (in the throwaway database of `npm run dev`):
+
+```
+cd apps/api
+node ../../node_modules/tsx/dist/cli.mjs scripts/seed.ts scenes <password> diver      has settled things, flies a flag, one is restless
+node ../../node_modules/tsx/dist/cli.mjs scripts/seed.ts scenes <password> paddler    has just finished the first island
+```
+
+Look at `/deep`, at `/deep/<id>`, and at the end of a fight there. The door under a finished island uses `portrait.png`. The flag of your Sleeper is there already (`art/deep/flags.ts`, a plain and a gilded one). Change it if your beast turned out differently, then `node art/deep/build.ts flag`.
+
 ## 5. Tests are your list
 
-As soon as your show is in `boss/registry.ts`, `boss/tests/shows.test.ts` checks it: a figure for each part, every sheet with the size it claims, every pose with its frames, a staging for every move, a sign for every tell, a sketch for every blow, moments that are not too long, a song with three layers, icons, portraits, arena pictures. `fx/show/sketches/sketches.test.ts` counts the moves of all five that have no sketch yet, and the audio tests listen to every sound, song and voice (loudness, length, silence at the end, too alike).
+As soon as your show is in `boss/registry.ts`, `boss/tests/shows.test.ts` checks it: a figure for each part, every sheet with the size it claims, every pose with its frames, a staging for every move, a sign for every tell, a sketch for every blow, moments that are not too long, a song with three layers, icons, portraits, arena pictures, and whether it can be drawn outside of a fight. `boss/tests/layout.test.ts` looks for its eyes below the sign on every small screen. `fx/show/sketches/sketches.test.ts` counts the moves of all five that have no sketch yet, and the audio tests listen to every sound, song and voice (loudness, length, silence at the end, too alike).
 
 ```
 node ../../node_modules/vitest/vitest.mjs run --maxWorkers=3 src/features/battle/boss src/audio
