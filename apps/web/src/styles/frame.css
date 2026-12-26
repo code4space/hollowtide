@@ -102,6 +102,8 @@ dialog.modal {
 }
 dialog.modal::backdrop { background: url('/ui/scrim.png') 0 0 / calc(4 * var(--u)); image-rendering: pixelated; animation: fade var(--motion-panel) steps(4); }
 dialog.modal[data-width='wide'] { width: min(860px, calc(100vw - 24px)); }
+dialog.modal[data-width='full'] { width: min(1800px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-height: none; }
+dialog.modal[data-width='full'] > .pixel { height: 100%; max-height: none; }
 dialog.modal > .pixel { display: flex; flex-direction: column; max-height: calc(88dvh - 8 * var(--u)); }
 .modal-head {
   display: flex;
@@ -120,6 +122,7 @@ dialog.modal > .pixel { display: flex; flex-direction: column; max-height: calc(
 @media (max-width: 600px) {
   dialog.modal,
   dialog.modal[data-width='wide'] { --from: 100%; width: 100vw; margin: auto 0 0; }
+  dialog.modal[data-width='full'] { width: 100vw; height: 100dvh; margin: 0; }
   dialog.modal > .pixel { max-width: none; margin-bottom: 0; }
   .modal-body { padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); }
 }

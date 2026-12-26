@@ -1,4 +1,4 @@
-import type { DragEvent } from 'react'
+import type { DragEvent, ReactNode } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
 import { errorMessage } from '../../../api/errors'
 import { elementIcon, roleIcon, uiIcon } from '../../../lib/art'
@@ -6,7 +6,7 @@ import { Familiar } from '../../../life/Familiar'
 import { whoIs } from '../../../life/who'
 import { Icon } from '../../../ui/Icon'
 import { KeyHint } from '../../../ui/KeyCap'
-import { aimHandlers } from '../../roster/team/peek'
+import type { Gaze } from './gaze'
 
 interface Props {
   index: number
@@ -16,20 +16,23 @@ interface Props {
   open: boolean
   // Somebody asks for this place
   asked: boolean
-  wagerable: boolean
-  wagered: boolean
+  // Just hopped in
+  fresh: boolean
+  gaze: Gaze
+  // Stands below the plate, and lights the berth when marked
+  extra?: ReactNode
+  marked?: boolean
   onPress: () => void
-  onWager: () => void
   onRemove: () => void
   onDrag?: (event: DragEvent) => void
   onDrop: (event: DragEvent) => void
 }
 
-export function Berth({ index, id, creature, error, open, asked, wagerable, wagered, onPress, onWager, onRemove, onDrag, onDrop }: Props) {
+export function Berth({ index, id, creature, error, open, asked, fresh, gaze, extra, marked = false, onPress, onRemove, onDrag, onDrop }: Props) {
   const name = creature?.species.name ?? 'Driftkin'
-  const promised = creature?.species.source === 'mission'
+  const react = asked ? { kind: 'wish', key: `asked-${id}` } as const : fresh ? { kind: 'greet', key: id } as const : null
   return (
-    <li className="berth" data-open={open} data-asked={asked} data-wagered={wagerable && wagered && !promised} onDragOver={(event) => event.preventDefault()} onDrop={onDrop}>
+    <li className="berth" data-open={open} data-asked={asked} data-fresh={fresh} data-wagered={marked} onDragOver={(event) => event.preventDefault()} onDrop={onDrop}>
       <button
         type="button"
         className="berth-spot"
@@ -40,10 +43,13 @@ export function Berth({ index, id, creature, error, open, asked, wagerable, wage
         draggable={onDrag ? true : undefined}
         onDragStart={onDrag}
         onClick={onPress}
-        {...(asked ? aimHandlers(index) : {})}
+        onPointerEnter={(event) => { if (creature && !asked && event.pointerType === 'mouse') gaze.arrive(creature, event) }}
+        onPointerMove={gaze.pass}
+        onPointerLeave={gaze.rest}
+        onFocus={({ target }) => { if (creature && !asked && target.matches(':focus-visible')) gaze.look(creature) }}
         data-testid={`berth-${index}`}
       >
-        {creature && <Familiar key={creature.id} form={creature.species.sprite} {...whoIs(creature)} className="creature-sprite" scene={{ place: 'player' }} react={asked ? { kind: 'wish', key: id } : null} />}
+        {creature && <Familiar key={creature.id} form={creature.species.sprite} {...whoIs(creature)} className="creature-sprite" scene={{ place: 'player' }} react={react} />}
         <span className="berth-plate">
           <i className="berth-number" aria-hidden>{index + 1}</i>
           {creature ? (
@@ -64,13 +70,7 @@ export function Berth({ index, id, creature, error, open, asked, wagerable, wage
       <button type="button" className="berth-remove" aria-label={`Remove ${name}`} onClick={onRemove} data-testid={`remove-${id}`}>
         <Icon src={uiIcon('close')} />
       </button>
-      {wagerable && promised && <span className="wager wager-never" data-testid={`promised-${id}`}>Came by a promise, never a wager</span>}
-      {wagerable && creature && !promised && (
-        <label className="wager">
-          <input type="radio" name="wager" checked={wagered} onChange={onWager} data-testid={`wager-${id}`} />
-          Wager
-        </label>
-      )}
+      {extra}
     </li>
   )
 }

@@ -102,6 +102,13 @@ export function reportOf(team: Scouted[], foes: Foes): TeamReport {
   };
 }
 
+// Names whoever sets a combo off, and only others as partners
+export function whoSets(from: string[], to: string[]) {
+  const others = to.filter((name) => !from.includes(name));
+  if (others.length) return `${listed(from)} with ${listed(others)}.`;
+  return from.length === 1 && to.length ? `${from[0]} does it alone.` : `${listed(from)}.`;
+}
+
 // Everything good about a team, one entry each
 function goodsOf({ bonuses, bonds, covers }: TeamReport, foes: Foes): ShiftView[] {
   return [
@@ -109,7 +116,7 @@ function goodsOf({ bonuses, bonds, covers }: TeamReport, foes: Foes): ShiftView[
       const [name, text] = label.split(/: (.*)/);
       return { id: `bonus-${name}`, kind: 'bonus', icon: null, name: name!, text: text ? `${capital(text)}.` : null };
     }),
-    ...bonds.map(({ id, kind, icon, name, from, to }): ShiftView => ({ id: `${kind}-${id}`, kind, icon, name, text: from.join() === to.join() ? `${from[0]} does it alone.` : `${listed(from)}${to.length ? ` with ${listed(to)}` : ''}.` })),
+    ...bonds.map(({ id, kind, icon, name, from, to }): ShiftView => ({ id: `${kind}-${id}`, kind, icon, name, text: whoSets(from, to) })),
     ...(foes.length ? covers.filter(({ by }) => by.length > 0).map(({ foe, by }): ShiftView => (
       { id: `covers-${foe.join('.')}`, kind: 'covers', icon: foe[0]!, name: `Hits ${foe.join(' and ')} hard`, text: `${listed(by)}.` })) : []),
   ];

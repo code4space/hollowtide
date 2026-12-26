@@ -78,12 +78,6 @@
 .roost-loft-change { position: absolute; right: max(var(--space-5), calc(50% - 226 * var(--u))); bottom: calc(6 * var(--u)); }
 
 .roost-loft-number { display: grid; place-items: center; min-width: calc(8 * var(--u)); height: calc(8 * var(--u)); background: #b8362a; box-shadow: 0 0 0 var(--u) #2a1513; color: var(--c-white); font: 400 var(--pixel-sm) / 1 var(--font-pixel); text-shadow: none; }
-.roost-loft-kin[aria-pressed='true'] .roost-loft-body { opacity: 0.45; }
-.roost-loft-kin:is([aria-pressed='true'], [data-asked='true']) .roost-loft-name { color: var(--c-brass); }
-
-/* Follows the player to the lower edge */
-.roost-team-bar { position: sticky; z-index: var(--z-bar); bottom: calc(2 * var(--u) + env(safe-area-inset-bottom)); align-self: center; width: min(100%, 1120px); }
-
 /* Without room beside them the button moves below */
 @media (max-width: 1099px) {
   .roost-loft { margin-bottom: calc(30 * var(--u)); }
@@ -96,5 +90,3 @@
   .roost-loft-name .evo-mark { top: calc(-14 * var(--u)); right: calc(-6 * var(--u)); }
 }
 @media (min-width: 768px) and (max-height: 800px) { .roost-loft { height: calc(112 * var(--u)); } }
-/* Room for the dock below the filter strip */
-@media (max-width: 767px) { .roost[data-editing='true'] { --dock-room: calc(84px + 7 * var(--u)); } }

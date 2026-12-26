@@ -5,7 +5,7 @@ import { SPECIES, speciesNamed } from '../../src/content/species.js';
 import { answersTo, giftsOf, TALENT_IDS } from '../../src/content/talents.js';
 import type { CreatureRow } from '../../src/db/schema.js';
 import { powerRating } from '../../src/engine/stats.js';
-import { fittingIds, isStrong, reportOf, scouted, scoutLooks, suggestTeam, type Foes } from '../../src/modules/roster/scout.js';
+import { fittingIds, isStrong, reportOf, scouted, scoutLooks, suggestTeam, whoSets, type Foes } from '../../src/modules/roster/scout.js';
 
 const row = (name: string, over: Partial<CreatureRow> = {}) => ({
   id: over.id ?? name, speciesId: speciesNamed(name).id, level: 20, star: 1, temperament: 'even', affinity: 0, roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, ...over,
@@ -83,6 +83,13 @@ describe('what somebody would change', () => {
     expect(swaps).toHaveLength(1);
     expect(names(swaps[0]!.losses)).toEqual(expect.arrayContaining(['No Support', 'Nobody here can heal', 'Full Crew']));
   });
+  it('never names somebody as its own partner', () => {
+    expect(whoSets(['Nyumbra'], ['Nyumbra', 'Cupidkodok'])).toBe('Nyumbra with Cupidkodok.');
+    expect(whoSets(['Nyumbra'], ['Nyumbra'])).toBe('Nyumbra does it alone.');
+    expect(whoSets(['Nyumbra', 'Fizzard'], ['Fizzard'])).toBe('Nyumbra and Fizzard.');
+    expect(whoSets(['Nyumbra'], [])).toBe('Nyumbra.');
+  });
+
   it('is the same team that the numbers belong to', () => {
     const { swaps } = look('Blazehart', team);
     const sum = (members: string[]) => crew(members).reduce((all, { power }) => all + power, 0);

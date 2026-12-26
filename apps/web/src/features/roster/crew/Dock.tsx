@@ -1,50 +1,42 @@
-import type { DragEvent, ReactNode, Ref } from 'react'
-import type { Role } from '@hollowtide/contracts'
+import type { DragEvent, ReactNode } from 'react'
 import { elementIcon, iconOf, roleIcon, statIcon, uiIcon } from '../../../lib/art'
 import { TEAM_SIZE } from '../../../lib/game'
 import { Icon } from '../../../ui/Icon'
-import { draggedInto } from './drag'
-import { aimHandlers } from './peek'
-import { TeamPreview } from './TeamPreview'
-import type { Lineup } from './useLineup'
-import type { Member } from './useTeam'
+import { draggedInto } from '../team/drag'
+import type { Lineup } from '../team/useLineup'
+import type { Member } from '../team/useTeam'
+import { useCrew } from './crewContext'
 import './dock.css'
 
-interface Props {
-  lineup: Lineup
-  members: Member[]
-  onSeek: (role: Role) => void
-  // Buttons that finish the choice
-  children: ReactNode
-}
-
-interface PlaceProps { index: number; member?: Member; lineup: Lineup }
-
-function Place({ index, member, lineup: { open, incoming, send } }: PlaceProps) {
+function Place({ index, member }: { index: number; member?: Member }) {
+  const { lineup: { open, incoming, joined, send }, gaze, fit } = useCrew()
   const creature = member?.data
+  const asked = incoming !== null && member !== undefined
   const onDrop = (event: DragEvent) => {
     const dragged = draggedInto(event)
     if (dragged) send({ type: 'drop', index, ...dragged })
   }
+  // On a phone a face at hand is there to be read
+  const press = () => (fit === 'narrow' && creature && !asked ? gaze.open(creature) : send({ type: 'berth', index }))
   return (
     <li>
       <button
         type="button"
         className="roost-dock-place"
         data-berth
-        data-asked={incoming !== null && member !== undefined}
+        data-asked={asked}
+        data-fresh={creature && joined.includes(creature.id)}
         aria-pressed={open === index}
-        aria-label={creature ? `${creature.species.name}, place ${index + 1}, ${creature.species.role}, ${creature.species.elements.join(' and ')}, power ${creature.power}. Swap` : `Place ${index + 1} is free`}
-        onClick={() => send({ type: 'berth', index })}
+        aria-label={creature ? `${creature.species.name}, place ${index + 1}, ${creature.species.role}, ${creature.species.elements.join(' and ')}, power ${creature.power}` : `Place ${index + 1} is free`}
+        onClick={press}
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
-        {...(incoming && member ? aimHandlers(index) : {})}
         data-testid={`dock-place-${index}`}
       >
         <span className="roost-dock-number" aria-hidden>{index + 1}</span>
         {creature && (
           <>
-            <img className="roost-dock-face" src={iconOf(creature.species.sprite)} alt="" draggable={false} />
+            <img key={creature.id} className="roost-dock-face" src={iconOf(creature.species.sprite)} alt="" draggable={false} />
             <span className="roost-dock-kinds" aria-hidden>
               <Icon src={roleIcon(creature.species.role)} size={16} />
               {creature.species.elements.map((element) => <Icon key={element} src={elementIcon(element)} size={16} />)}
@@ -64,13 +56,14 @@ export const UndoButton = ({ lineup: { undo, canUndo } }: { lineup: Lineup }) =>
 )
 
 // The team at the thumb while the stage is out of sight
-export function TeamDock({ lineup, members, onSeek, children, ref }: Props & { ref?: Ref<HTMLElement> }) {
+export function Dock({ news, children }: { news: ReactNode; children: ReactNode }) {
+  const { lineup, members } = useCrew()
   return (
-    <section ref={ref ?? lineup.dock} className="pixel night roost-dock" aria-label="Your team at hand">
+    <section ref={lineup.dock} className="pixel night roost-dock" aria-label="Your team at hand">
+      {news}
       <ol className="roost-dock-places">
-        {Array.from({ length: TEAM_SIZE }, (_, index) => <Place key={index} index={index} member={members[index]} lineup={lineup} />)}
+        {Array.from({ length: TEAM_SIZE }, (_, index) => <Place key={index} index={index} member={members[index]} />)}
       </ol>
-      <TeamPreview lineup={lineup} members={members} onSeek={onSeek} asks />
       <div className="roost-dock-acts">
         <UndoButton lineup={lineup} />
         {children}

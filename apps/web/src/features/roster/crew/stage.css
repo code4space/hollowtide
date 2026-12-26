@@ -11,13 +11,12 @@
   image-rendering: pixelated;
   border-image: url('/ui/night.png') 7 7 9 / calc(7 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u)) / calc(3 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u)) repeat;
   overflow: visible;
+  container-type: inline-size;
 }
-/* A wager needs a row of its own */
-@media (min-width: 1100px) and (max-height: 1000px) { .lineup[data-stakes='true'] { --stand: 1; min-height: 236px; } }
 .lineup::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(15 12 34 / 0.35) 34%, transparent 0) 0 0 / 100% 100%; transition: background-color 400ms steps(5); }
 /* The light turns when something is at stake */
 .lineup[data-stakes='true']::before { background-color: rgb(92 11 18 / 0.5); }
-@media (min-width: 768px) and (max-width: 1099px), (min-width: 1100px) and (min-height: 860px) { .lineup { --stand: 2; min-height: 330px; } }
+@media (min-width: 768px) and (max-width: 899px) and (min-height: 860px) { .lineup { --stand: 2; min-height: 330px; } }
 
 .lineup-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); }
 .lineup-head h2 { margin-right: auto; font: 400 var(--pixel-md) / 1.2 var(--font-pixel); }
@@ -101,11 +100,27 @@
 .berth[data-wagered='true'] .wager { background: var(--c-coral); color: var(--c-white); }
 .lineup[data-stakes='true'] { --shade: 124px; }
 
-@media (max-width: 767px) {
+@container (max-width: 540px) {
   .berth-power { display: none; }
   .berth-plate { padding-inline: 5px; }
   .berth-number { position: absolute; bottom: calc(100% - 5px); left: 4px; }
   .berth-number + strong { flex-basis: 100%; }
   .berth-plate strong { font-size: var(--pixel-xs); }
   .berth-kinds .icon { width: 16px; height: 16px; }
+}
+
+/* Somebody hops into its berth, or out of the picture */
+.berth[data-fresh='true'] .creature-sprite { animation: berth-hop-in var(--motion-med) steps(8); }
+@keyframes berth-hop-in {
+  from { transform: translate(calc(-22 * var(--u)), calc(-6 * var(--u))); opacity: 0; }
+  35% { transform: translate(calc(-11 * var(--u)), calc(-16 * var(--u))); opacity: 1; }
+  70% { transform: none; }
+  84% { transform: translateY(calc(-4 * var(--u))); }
+}
+.berths-leaving { position: absolute; inset: auto 0 calc(74px + 2 * var(--u)); z-index: 2; margin: 0; pointer-events: none; }
+.berth-leaver { display: grid; justify-items: center; animation: berth-hop-out var(--motion-med) steps(8) forwards; }
+.berth-leaver img { width: calc(96px * var(--stand)); height: calc(96px * var(--stand)); image-rendering: pixelated; }
+@keyframes berth-hop-out {
+  40% { transform: translate(calc(8 * var(--u)), calc(-14 * var(--u))); opacity: 1; }
+  to { transform: translate(calc(26 * var(--u)), calc(4 * var(--u))); opacity: 0; }
 }

@@ -3,8 +3,8 @@ import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
-  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult, PlayerView, PracticeBoard, PracticeId, PracticeResult, Rehearsal, Role, RosterPage, RosterSort, SearchResult, SortWay, SwapBody, TeamView,
-  StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, TowerStep, TowerView, VisitorsPage,
+  DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult, PlayerView, PracticeBoard, PracticeId, PracticeResult, Rehearsal, Role, RosterPage, RosterSort, ScoutRule, ScoutView, SearchResult, SortWay, SuggestionView, SwapBody, TalentId,
+  StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, Tier, TowerStep, TowerView, VisitorsPage,
 } from '@hollowtide/contracts'
 import { signedIn, signedOut } from './session'
 
@@ -19,7 +19,19 @@ export interface RosterQuery {
   search?: string
   // Only driftkin that could evolve now
   ready?: boolean
+  tier?: Tier
+  talent?: TalentId
+  // Only those who hit the foes hard, or do the team good
+  strong?: boolean
+  fits?: boolean
+  team?: string
+  foes?: string
+  rule?: ScoutRule
 }
+export interface Outlook { foes?: string; rule?: ScoutRule }
+export interface ScoutQuery extends Outlook { team?: string; looks?: string }
+
+const filled = (params: object) => Object.fromEntries(Object.entries(params).filter(([, value]) => value))
 
 // Places can pay out, so balances refresh
 const afterTravel = {
@@ -148,18 +160,19 @@ export const api = createApi({
     }),
 
     getRoster: build.query<RosterPage, RosterQuery>({
-      query: (params) => ({
-        url: 'roster',
-        params: Object.fromEntries(Object.entries(params).filter(([, value]) => value)),
-      }),
+      query: (params) => ({ url: 'roster', params: filled(params) }),
       providesTags: ['Roster'],
     }),
     getCreature: build.query<CreatureView, string>({
       query: (id) => `roster/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, id) => [{ type: 'Creature', id }],
     }),
-    getTeam: build.query<TeamView, string[]>({
-      query: (ids) => ({ url: 'roster/team', params: { ids: ids.join() } }),
+    getScout: build.query<ScoutView, ScoutQuery>({
+      query: (params) => ({ url: 'roster/scout', params: filled(params) }),
+      providesTags: ['Roster'],
+    }),
+    getSuggestion: build.query<SuggestionView, Outlook & { without?: string }>({
+      query: (params) => ({ url: 'roster/suggestion', params: filled(params) }),
       providesTags: ['Roster'],
     }),
     evolve: build.mutation<EvolveResult, { id: string; targetSpeciesId: number }>({
@@ -398,7 +411,7 @@ export const {
   useRestoreSessionMutation, useRegisterMutation, useLoginMutation, useLogoutMutation,
   useGetPlayerQuery, useSaveLoadoutMutation, useGetCaptainQuery, useSaveCommandsMutation, useGetStarterQuery, useChooseStarterMutation,
   useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery,
-  useGetRosterQuery, useGetCreatureQuery, useGetTeamQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
+  useGetRosterQuery, useGetCreatureQuery, useGetScoutQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
   useGetRehearsalQuery, useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
   useGetPracticeQuery, useStartPracticeMutation, useFinishPracticeMutation,
   useGetGuideQuery, useLookAtLandmarkMutation, useGetCoveQuery, useSearchSpotMutation, useSwapTreatsMutation,

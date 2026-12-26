@@ -1,15 +1,13 @@
-import { skipToken } from '@reduxjs/toolkit/query'
-import type { CreatureView, Element, TeamBond, TeamView } from '@hollowtide/contracts'
-import { useGetTeamQuery } from '../../../api/endpoints'
-import { conditionIcon, elementIcon, reactionIcon, weatherIcon } from '../../../lib/art'
+import type { Element, TeamBond, TeamReport } from '@hollowtide/contracts'
+import { elementIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
-import { TeamBonuses } from '../hud/TeamBonuses'
-import { Weaknesses } from './Weaknesses'
+import { TeamBonuses } from '../../battle/hud/TeamBonuses'
+import { listed, shiftIcon } from '../dossier/shiftArt'
+import './together.css'
 
 const VERBS: Record<NonNullable<TeamBond['status']>, string> = {
   burn: 'burns foes', poison: 'poisons foes', chill: 'chills foes', shock: 'shocks foes', sleep: 'puts foes to sleep', marked: 'marks foes',
 }
-const listed = (names: string[]) => names.join(', ').replace(/, ([^,]*)$/, ' and $1')
 const plural = (names: string[], one: string, more: string) => (names.length === 1 ? one : more)
 
 function wordsOf({ kind, status, from, to }: TeamBond) {
@@ -20,13 +18,8 @@ function wordsOf({ kind, status, from, to }: TeamBond) {
   return `${from.length > 1 ? from.join(' or ') : from[0]} ${verb}, ${to.length > 1 ? to.join(' or ') : to[0]} ${does}.`
 }
 
-function pictureOf({ kind, icon }: TeamBond) {
-  if (kind === 'weather') return weatherIcon(icon as Parameters<typeof weatherIcon>[0])
-  return kind === 'reaction' ? reactionIcon(icon as Parameters<typeof reactionIcon>[0]) : conditionIcon(icon as Parameters<typeof conditionIcon>[0])
-}
-
-function Teamwork({ view: { bonuses, bonds, gap }, onSeek }: { view: TeamView; onSeek: (element: Element) => void }) {
-  if (!bonuses.length && !bonds.length && !gap) return <p className="muted">Nothing special between these. Each fights alone.</p>
+function Teamwork({ report: { bonuses, bonds, gap }, onSeek }: { report: TeamReport; onSeek: (element: Element) => void }) {
+  if (!bonuses.length && !bonds.length && !gap) return <p>Nothing special between these. Each fights alone.</p>
   return (
     <>
       {bonuses.length > 0 && <p className="together-bonuses" data-testid="team-bonuses"><TeamBonuses labels={bonuses} /></p>}
@@ -34,7 +27,7 @@ function Teamwork({ view: { bonuses, bonds, gap }, onSeek }: { view: TeamView; o
         <ul className="bonds" data-testid="bonds">
           {bonds.map((bond) => (
             <li key={bond.id} data-kind={bond.kind}>
-              <Icon src={pictureOf(bond)} size={32} />
+              <Icon src={shiftIcon(bond)} size={32} />
               <span>
                 <strong>{bond.name}</strong>
                 {wordsOf(bond)}
@@ -55,23 +48,37 @@ function Teamwork({ view: { bonuses, bonds, gap }, onSeek }: { view: TeamView; o
   )
 }
 
+const Fears = ({ fears }: Pick<TeamReport, 'fears'>) => (
+  <div className="weaknesses">
+    <h3>Watch out for</h3>
+    <ul>
+      {fears.map(({ element, names }) => (
+        <li key={element} data-shared={names.length > 1} title={`${element} hurts ${listed(names)}`}>
+          <Icon src={elementIcon(element)} />
+          <span className={names.length > 1 ? 'weak-name' : 'sr-only'}>{element}</span>
+          {names.length > 1 && <span aria-hidden>×{names.length}</span>}
+          <span className="sr-only">hurts {listed(names)}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)
+
 interface Props {
-  ids: string[]
-  // Members that have loaded
-  team: CreatureView[]
+  size: number
+  report?: TeamReport
+  failed: boolean
   onSeek: (element: Element) => void
 }
 
-export function Together({ ids, team, onSeek }: Props) {
-  const alone = ids.length < 2
-  const { data, isError } = useGetTeamQuery(alone ? skipToken : ids)
+export function Together({ size, report, failed, onSeek }: Props) {
   return (
     <section className="pixel panel together" aria-label="What they do together">
       <h2>Together</h2>
-      {alone && <p className="muted">Two or more can help each other.</p>}
-      {!alone && isError && <p className="muted">Could not check how they fit together. You can still battle.</p>}
-      {!alone && !isError && data && <Teamwork view={data} onSeek={onSeek} />}
-      <Weaknesses team={team} />
+      {size < 2 && <p>Two or more can help each other.</p>}
+      {size > 1 && failed && <p>Could not check how they fit together. You can still go.</p>}
+      {size > 1 && !failed && report && <Teamwork report={report} onSeek={onSeek} />}
+      {report && report.fears.length > 0 && <Fears fears={report.fears} />}
     </section>
   )
 }

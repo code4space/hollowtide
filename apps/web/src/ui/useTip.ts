@@ -7,7 +7,12 @@ const LINGER_MS = 1800
 
 const viewSize = () => ({ width: document.documentElement.clientWidth, height: window.innerHeight })
 
-export function useTip() {
+interface Options {
+  // A tap opens it too, until the next touch elsewhere
+  tap?: boolean
+}
+
+export function useTip({ tap = false }: Options = {}) {
   const tip = useRef<HTMLSpanElement>(null)
   const anchor = useRef<Element | null>(null)
   const timer = useRef(0)
@@ -47,11 +52,14 @@ export function useTip() {
   useEffect(() => {
     // follows its anchor while the page scrolls
     window.addEventListener('scroll', place, { capture: true, passive: true })
+    const elsewhere = ({ target }: Event) => { if (tap && anchor.current && !anchor.current.contains(target as Node)) hide() }
+    document.addEventListener('pointerdown', elsewhere)
     return () => {
       window.removeEventListener('scroll', place, { capture: true })
+      document.removeEventListener('pointerdown', elsewhere)
       hide()
     }
-  }, [place, hide])
+  }, [place, hide, tap])
 
   const anchorOf = ({ currentTarget }: { currentTarget: Element }) => currentTarget.firstElementChild ?? currentTarget
   const handlers = {
@@ -63,9 +71,14 @@ export function useTip() {
     onPointerDown: (event: PointerEvent) => {
       const element = anchorOf(event)
       if (event.pointerType === 'mouse') hide()
-      else after(PRESS_MS, () => show(element))
+      else if (!tap) after(PRESS_MS, () => show(element))
     },
-    onPointerUp: (event: PointerEvent) => event.pointerType !== 'mouse' && after(anchor.current ? LINGER_MS : 0, hide),
+    onPointerUp: (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') return
+      if (!tap) after(anchor.current ? LINGER_MS : 0, hide)
+      else if (anchor.current) hide()
+      else show(anchorOf(event))
+    },
     onPointerCancel: hide,
     onFocus: (event: FocusEvent) => event.target.matches(':focus-visible') && show(anchorOf(event)),
     onBlur: hide,

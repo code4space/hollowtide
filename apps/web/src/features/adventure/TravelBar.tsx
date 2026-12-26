@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import type { ExpeditionMemberView } from '@hollowtide/contracts'
 import { useGetCreatureQuery } from '../../api/endpoints'
 import { iconOf } from '../../lib/art'
@@ -44,12 +43,12 @@ function Waiting({ id }: { id: string }) {
 }
 
 // The team that would set out
-export const WaitingBar = ({ loadout, teamPage }: { loadout: string[]; teamPage: string | null }) => (
+export const WaitingBar = ({ loadout, onChange }: { loadout: string[]; onChange?: () => void }) => (
   <section className="pixel night travel-bar" aria-label="Current team">
     <ul>
       {loadout.map((id) => <Waiting key={id} id={id} />)}
       {Array.from({ length: TEAM_SIZE - loadout.length }, (_, i) => <li key={i} className="seat" data-empty="true">Free spot</li>)}
     </ul>
-    {teamPage && <Link className="btn btn-dark" to={teamPage} data-testid="hub-edit-team">Change team</Link>}
+    {onChange && <Button tone="dark" hint="t" aria-haspopup="dialog" onClick={onChange} data-testid="change-team">Change team</Button>}
   </section>
 )

@@ -39,7 +39,7 @@ export const species: SpeciesView = {
 }
 
 export const creature: CreatureView = {
-  id: 'c1', species, level: 12, exp: 30, expToNext: 100, levelCap: 30, star: 1, maxStar: 5, starUpCost: 20,
+  id: 'c1', gist: 'Strikes hard: burns foes.', talents: ['burn'], species, level: 12, exp: 30, expToNext: 100, levelCap: 30, star: 1, maxStar: 5, starUpCost: 20,
   temperament: { id: 'fierce', name: 'Fierce', up: 'atk', down: 'def' },
   stats: { hp: 120, atk: 80, def: 60, spd: 75 }, power: 335,
   skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 100, facts: [{ icon: 'damage', text: '100% damage' }] }],

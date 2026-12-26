@@ -65,7 +65,8 @@ async function suitedTo(db: Db, playerId: string, { strong, fits, team = [], foe
   const roster = rows.map((row) => scouted(row, rule));
   const fitting = fits && fittingIds({ team: (await ownedTeam(db, playerId, team)).map((row) => scouted(row, rule)), roster, foes, rule });
   const hitting = strong && new Set(roster.filter((each) => isStrong(each, foes)).map(({ id }) => id));
-  return (id) => (!fitting || fitting.has(id)) && (!hitting || hitting.has(id));
+  // Whoever is in it already stays in sight
+  return (id) => (!fitting || fitting.has(id) || team.includes(id)) && (!hitting || hitting.has(id));
 }
 
 export async function scout(db: Db, playerId: string, { team, looks, foes, rule }: z.output<typeof scoutQuerySchema>): Promise<ScoutView> {

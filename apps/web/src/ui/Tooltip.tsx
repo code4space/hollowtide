@@ -6,12 +6,14 @@ interface Props {
   tip: ReactNode
   // One focusable element
   children: ReactElement<{ 'aria-describedby'?: string }>
+  // Opens on a tap instead of a long press
+  tap?: boolean
 }
 
 // Hover, keyboard focus, or a long press on touch
-export function Tooltip({ tip: content, children }: Props) {
+export function Tooltip({ tip: content, children, tap }: Props) {
   const id = useId()
-  const { tip, handlers } = useTip()
+  const { tip, handlers } = useTip({ tap })
   return (
     <span className="tooltip-anchor" {...handlers}>
       {cloneElement(children, { 'aria-describedby': id })}

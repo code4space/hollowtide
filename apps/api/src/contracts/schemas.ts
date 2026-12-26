@@ -65,7 +65,7 @@ export const inviteToDuelSchema = z.strictObject({ creatureIds: duelTeam, friend
 export const joinDuelSchema = z.strictObject({ creatureIds: duelTeam, code: z.string().trim().toUpperCase().regex(CODE_PATTERN, 'That is not a duel code') }) satisfies z.ZodType<JoinDuelBody>;
 export const addFriendSchema = z.strictObject({ username }) satisfies z.ZodType<AddFriendBody>;
 const teamIds = z.string().max(120).transform((ids) => ids.split(',')).pipe(z.array(id).min(1).max(TEAM_SIZE));
-// As many as one page of the roster shows
+// One page of the roster, and the team
 const manyIds = z.string().max(1800).transform((ids) => ids.split(',')).pipe(z.array(id).max(48));
 const element = z.enum(ELEMENTS as [Element, ...Element[]]);
 // Foes with a comma between them, the elements of one with a dot
