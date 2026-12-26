@@ -11,7 +11,7 @@ interface Props extends CardProps {
 }
 
 // Opens the commands where there is no room for all
-export function CaptainButton({ card, captain: { resolve, most }, heard, live, on, onPress, onPoint, onPointerDown }: Props) {
+export function CaptainButton({ card, captain: { resolve, most }, heard, live, on, rest, onPress, onPoint, onPointerDown }: Props) {
   return (
     <button
       type="button"
@@ -20,7 +20,9 @@ export function CaptainButton({ card, captain: { resolve, most }, heard, live, o
       data-on={on}
       data-heard={heard}
       aria-label={`Captain, ${resolve} of ${most} Resolve${heard ? '' : ', no command now'}`}
-      aria-disabled={!live || undefined}
+      data-rest={rest !== null || undefined}
+      aria-description={rest ?? undefined}
+      aria-disabled={!live || rest !== null || undefined}
       aria-keyshortcuts="C"
       data-testid={live ? 'captain-button' : undefined}
       onClick={onPress}

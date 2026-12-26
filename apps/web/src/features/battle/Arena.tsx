@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import type { BattleAction, BattleView } from '@hollowtide/contracts'
 import { useAppSelector } from '../../app/store'
 import { CommandDeck } from './deck/CommandDeck'
+import type { Gate } from './deck/gate'
 import { useDeck } from './deck/useDeck'
 import type { Frame } from './frame'
 import { BossStrip, OmenBanner } from './hud/BossStrip'
@@ -24,6 +25,14 @@ import './battle.css'
 import './hud/hud.css'
 import './sheets/sheets.css'
 
+// A lesson that leads through the fight
+export interface Lead {
+  // Null while every move is free
+  gate: Gate | null
+  speaks: boolean
+  strip: ReactNode
+}
+
 interface Props {
   battle: BattleView
   frame?: Frame
@@ -35,6 +44,7 @@ interface Props {
   versus?: ReactNode
   waiting?: string
   roundLimit?: number
+  lead?: Lead | null
   act: (action: BattleAction) => void
   forfeit: () => void
   skipAhead?: () => void
@@ -42,13 +52,13 @@ interface Props {
 
 type Sheet = 'menu' | 'help' | 'forfeit' | 'boss' | null
 
-export function Arena({ battle, frame, sheets, log, busy, playing = false, status, versus, waiting = 'Hold fast...', roundLimit, act, forfeit, skipAhead }: Props) {
+export function Arena({ battle, frame, sheets, log, busy, playing = false, status, versus, waiting = 'Hold fast...', roundLimit, lead = null, act, forfeit, skipAhead }: Props) {
   const [sightId, setSightId] = useState<string | null>(null)
   const [sheet, setSheet] = useState<Sheet>(null)
   const speed = useAppSelector((state) => state.settings.battleSpeed)
   const stage = useStageSize()
   const root = useRef<HTMLElement>(null)
-  const deck = useDeck({ root, battle, busy, playing, act, skipAhead, onSight: setSightId })
+  const deck = useDeck({ root, battle, busy: busy || Boolean(lead?.speaks), playing, gate: lead?.gate, act, skipAhead, onSight: setSightId })
   useBattleKeys({ deck, onMenu: () => setSheet('menu'), onSight: setSightId })
   const sighted = battle.units.find((unit) => unit.id === sightId)
   const close = () => setSheet(null)
@@ -91,7 +101,8 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
           />
         </Pace>
 
-        <CommandDeck battle={battle} deck={deck} playing={playing} message={log.at(-1) ?? ''} waiting={waiting} status={status} onSkip={skipAhead} />
+        {lead?.strip}
+        <CommandDeck inert={lead?.speaks} battle={battle} deck={deck} playing={playing} message={log.at(-1) ?? ''} waiting={waiting} status={status} onSkip={skipAhead} />
         <div className="sr-only" role="log" aria-live="polite" data-testid="battle-log">
           {log.map((line, index) => <p key={index}>{line}</p>)}
         </div>

@@ -11,12 +11,12 @@ export function useLesson() {
   const dispatch = useAppDispatch()
   const [start, { isLoading, error, originalArgs }] = useStartPracticeMutation()
 
-  async function begin({ id, battle }: Pick<PracticeView, 'id' | 'battle'>) {
+  async function begin({ id, battle }: Pick<PracticeView, 'id' | 'battle'>, { replace = false } = {}) {
     if (!battle) return void navigate(PAGE_OF[id] ?? '/practice')
     const { data } = await start(id)
     if (!data) return
     dispatch(battleStarted(data))
-    void navigate('/battle')
+    void navigate('/battle', { replace })
   }
   const starting: PracticeId | null = isLoading ? originalArgs ?? null : null
   return { begin, starting, error }

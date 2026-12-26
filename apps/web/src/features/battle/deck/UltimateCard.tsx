@@ -8,7 +8,7 @@ import { ULTIMATE_COST } from '../commands'
 import type { CardProps } from './CallTile'
 
 // The wave of the team, in the hands of whoever is up
-export function UltimateCard({ card, momentum, live, on, armed, onPress, onPoint, onPointerDown }: CardProps & { momentum: number }) {
+export function UltimateCard({ card, momentum, live, on, armed, rest, onPress, onPoint, onPointerDown }: CardProps & { momentum: number }) {
   const share = percentOf(momentum, ULTIMATE_COST)
   const full = share >= 100
   const wasFull = useRef(full)
@@ -28,7 +28,9 @@ export function UltimateCard({ card, momentum, live, on, armed, onPress, onPoint
       data-armed={armed}
       data-full={full}
       data-guide={full ? 'momentum' : undefined}
-      aria-disabled={!live || !full || undefined}
+      data-rest={rest !== null || undefined}
+      aria-description={rest ?? undefined}
+      aria-disabled={!live || !full || rest !== null || undefined}
       aria-keyshortcuts="F"
       data-testid={live && full ? 'command-ultimate' : undefined}
       onClick={onPress}

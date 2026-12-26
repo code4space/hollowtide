@@ -1,6 +1,6 @@
 import type { BattleAction, BattleEvent, CommandId, ConditionId, DrillLook, DrillNumber, DrillPage, DrillPlace, DrillResult, WeatherId } from '@hollowtide/contracts';
 import type { BattleState, Intent, Unit } from '../../engine/types.js';
-import { say, type PersonId } from '../cast.js';
+import { PEOPLE, say, type PersonId } from '../cast.js';
 
 export interface Fighter {
   name: string; level: number;
@@ -68,7 +68,8 @@ export interface Drill {
 
 export const page = (who: PersonId, text: string, at?: DrillPlace | [DrillPlace, string], compare: DrillNumber[] = []): DrillPage => {
   const look: DrillLook | null = !at ? null : typeof at === 'string' ? { at } : { at: at[0], id: at[1] };
-  return { ...say(who, text), look, compare };
+  // Just the name, the title takes a whole line
+  return { ...say(who, text), speaker: PEOPLE[who].split(',')[0]!, look, compare };
 };
 export const came = (title: string, text: string, compare: [label: string, value: number][] = []): DrillResult =>
   ({ title, text, compare: compare.map(([label, value]) => ({ label, value })) });

@@ -31,15 +31,18 @@ function Pay({ reward }: Pick<PracticeView, 'reward'>) {
 }
 
 export function Slate({ lesson, index, isNext, isStarting, isBusy, opensWith, onStart }: Props) {
-  const { id, title, text, open, done, reward } = lesson
+  const { id, title, text, teaches, open, done, reward } = lesson
   const state = !open ? 'locked' : done ? 'done' : 'open'
   return (
     <li className="slate" data-state={state} data-next={isNext} style={{ '--i': index } as CSSProperties} data-testid={`practice-${id}`}>
       {/* Whoever has to wait sleeps */}
       <Familiar form={NOTES[id].form} seed={`practice-${id}`} className="slate-familiar" hold={open ? null : 'sleep'} signs={open} />
       <div className="pixel night slate-board">
-        <h2>{title}</h2>
-        <p className="slate-text">{text}</p>
+        <h3>{title}</h3>
+        <div className="slate-text">
+          <p>{text}</p>
+          <ul aria-label="What it teaches">{teaches.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+        </div>
         {state === 'locked' && <p className="slate-lock"><Icon src={uiIcon('lock')} size={16} /> <span><b>First:</b> {opensWith ?? 'follow the guide a little further'}</span></p>}
         {state === 'open' && <Pay reward={reward} />}
         {state === 'done' && <p className="slate-done"><Icon src={uiIcon('check')} size={16} /> Learned</p>}

@@ -23,10 +23,11 @@ interface Props {
   message: string
   waiting: string
   status?: ReactNode
+  inert?: boolean
   onSkip?: () => void
 }
 
-export function CommandDeck({ battle, deck, playing, message, waiting, status, onSkip }: Props) {
+export function CommandDeck({ battle, deck, playing, message, waiting, status, inert, onSkip }: Props) {
   const { live, actor, cards, calls, state, spread, calling, lying } = deck
   const captain = calls.length ? battle.captain : null
   const { propsOf, release } = usePresses(deck)
@@ -49,6 +50,7 @@ export function CommandDeck({ battle, deck, playing, message, waiting, status, o
   return (
     <section
       className="deck"
+      inert={inert}
       data-own-focus
       data-live={live}
       data-step={state.step}
