@@ -28,9 +28,14 @@
     font-size: var(--text-md);
   }
 }
+/* The task of a drill lies over the end of the page */
+@media (max-width: 699px) and (max-height: 559px) {
+  .battle:has(> .drill-strip) { min-height: 900px; padding-bottom: calc(60px + 4 * var(--u)); }
+}
 /* A phone on its side: one row of everything, bosses look after themselves */
 @media (min-width: 700px) and (max-width: 999px) and (max-height: 559px) {
   .battle[data-boss='false'] { min-height: 412px; }
+  .battle[data-boss='false']:has(> .drill-strip) { min-height: 468px; }
   .battle[data-boss='false'] .hud { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; }
   .battle[data-boss='false'] .turn-rope { grid-column: 2; grid-row: 1; }
   .battle[data-boss='false'] .hud-side { grid-column: 3; grid-row: 1; }

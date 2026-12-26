@@ -59,6 +59,10 @@
 }
 .deck[data-live='false'] .hand { opacity: 0.55; }
 .deck[data-live='false'] .pilot { opacity: 0.7; }
+/* Whoever speaks may point at a card */
+.deck[inert] :is(.hand, .pilot) { opacity: 1; }
+/* Asked for something else, so these rest */
+.deck [data-rest='true'] { filter: grayscale(0.7) brightness(0.62); }
 
 @media (min-width: 2200px) and (min-height: 1100px) {
   .deck { --hand-h: 176px; padding-bottom: 22px; }

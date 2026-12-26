@@ -29,10 +29,6 @@
 .drill-dots [data-on='true'] { background: #ffcf73; }
 .drill-dots [data-now='true'] { background: #fff; }
 
-/* Whoever speaks may point at a card */
-.deck[inert] :is(.hand, .pilot) { opacity: 1; }
-/* Asked for something else, so these rest */
-[data-rest='true'] { filter: grayscale(0.7) brightness(0.62); }
 
 .drill-veil { position: fixed; z-index: calc(var(--z-tip) - 2); inset: 0; width: 100vw; height: 100vh; opacity: 0; pointer-events: none; transition: opacity var(--motion-panel); }
 .drill-veil[data-on='true'] { opacity: 1; }
@@ -73,7 +69,7 @@
 .drill-compare > div { display: grid; grid-template-columns: minmax(0, 11em) 1fr; align-items: center; gap: var(--space-2); }
 .drill-compare dt { font-size: var(--text-sm); font-weight: 700; line-height: 1.15; }
 .drill-compare dd { display: grid; grid-template-columns: 1fr 3ch; align-items: center; gap: var(--space-2); margin: 0; }
-.drill-compare i { height: 14px; background: var(--c-paper-line); transform: scaleX(var(--share)); transform-origin: left; animation: drill-grow var(--motion-long) steps(12) calc(var(--i) * 120ms + 120ms) backwards; }
+.drill-compare i { height: 14px; background: var(--c-paper-line); transform: scaleX(var(--share)); transform-origin: left; animation: drill-grow var(--motion-long) steps(12) calc(var(--i) * var(--motion-fast) + var(--motion-fast)) backwards; }
 .drill-compare b { font-family: var(--font-pixel); font-size: var(--pixel-md); font-weight: 400; line-height: 1; }
 [data-kind='result'] .drill-compare > :first-child i { background: var(--c-tide); }
 [data-kind='result'] .drill-compare > :first-child :is(dt, b) { color: var(--c-tide); }
@@ -82,8 +78,8 @@
 /* A yes at the very control */
 .drill-praise { position: fixed; z-index: var(--z-tip); display: none; pointer-events: none; }
 .drill-praise[data-on='true'] { display: block; }
-.drill-praise i { position: absolute; inset: 0; box-shadow: 0 0 0 calc(2 * var(--u)) #9ed68c; opacity: 0; animation: drill-yes 420ms steps(7) backwards; }
-.drill-praise i + i { animation-delay: 110ms; }
+.drill-praise i { position: absolute; inset: 0; box-shadow: 0 0 0 calc(2 * var(--u)) #9ed68c; opacity: 0; animation: drill-yes var(--motion-long) steps(7) backwards; }
+.drill-praise i + i { animation-delay: var(--motion-fast); }
 @keyframes drill-yes { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.18); } }
 
 @media (max-width: 699px) {
@@ -100,13 +96,9 @@
   .drill-task { flex: 0 1 auto; }
   .drill-ask { font-size: var(--text-md); }
 }
-@media (min-width: 700px) and (max-width: 999px) and (max-height: 559px) {
-  .battle[data-boss='false']:has(> .drill-strip) { min-height: 468px; }
-}
-/* A small phone on its side has no room: the page scrolls, and the light leads */
+/* A small phone on its side: the page scrolls, the task stays */
 @media (max-width: 699px) and (max-height: 559px) {
-  .battle:has(> .drill-strip) { min-height: 900px; padding-bottom: calc(60px + 4 * var(--u)); }
-  .battle > .drill-strip { position: fixed; z-index: 1230; right: 0; bottom: 0; left: 0; }
+  .drill-strip { position: fixed; z-index: 1230; right: 0; bottom: 0; left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .drill-ring, .drill-card, .drill-compare i, .drill-title img { animation: none; }
