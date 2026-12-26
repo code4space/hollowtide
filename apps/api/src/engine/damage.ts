@@ -56,6 +56,9 @@ export function screensOf({ units }: BattleState, target: Unit) {
 }
 const defenceOf = (unit: Unit) => unit.def * (1 + amountOf(unit, 'defUp') - amountOf(unit, 'defDown'));
 
+// A share of the whole body, whatever its defence
+export const crushOn = (target: Unit, share: number) => target.maxHp * share * (1 - amountOf(target, 'braced')) * (1 - amountOf(target, 'guarded'));
+
 // Hard to get away in water
 const isWading = (state: BattleState, unit: Unit) => underWeather(state, 'springTide') && (unit.status?.kind === 'chill' || conditionOf(unit, 'spdDown') !== undefined);
 

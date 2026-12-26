@@ -4,9 +4,9 @@ import { RANK_BONUS } from '../../content/skills.js';
 import { applyCondition, cure, endConditions, isBoon, isBurden, takeBoon, tickAmount } from '../ailments.js';
 import { weaknessHit } from '../bosses.js';
 import { addLink } from '../chain.js';
-import { averageDamage, slipChance, type Blow } from '../damage.js';
+import { averageDamage, crushOn, slipChance, type Blow } from '../damage.js';
 import { pick } from '../rng.js';
-import { alive, amountOf, conditionOf, elementOf, foesOf, mates, skillDef, stockOf, weakestOf } from '../rules.js';
+import { alive, conditionOf, elementOf, foesOf, mates, skillDef, stockOf, weakestOf } from '../rules.js';
 import { counter, chipGuard, strike } from '../strike.js';
 import { summon } from '../summons.js';
 import { targetsFor } from '../targets.js';
@@ -170,7 +170,7 @@ export const chipRule: Rule<'chip'> = {
 export const crushRule: Rule<'crush'> = {
   apply: ({ scene, user, target, boost }, { share, to }) => {
     for (const foe of to ? foesOf(scene.state, user) : [target]) {
-      if (foe.hp > 0) loseHealth(scene, foe, foe.maxHp * share * boost * (1 - amountOf(foe, 'braced')) * (1 - amountOf(foe, 'guarded')), { source: 'boss', by: user });
+      if (foe.hp > 0) loseHealth(scene, foe, crushOn(foe, share * boost), { source: 'boss', by: user });
     }
   },
   worth: ({ state, user }, { share, to }) => ({ score: share, damage: share * (to ? sum(foesOf(state, user), ({ maxHp }) => maxHp) : 1) }),

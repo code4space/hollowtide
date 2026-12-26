@@ -79,6 +79,11 @@ export function scriptFor(state: BattleState, unit: Unit): ScriptAction {
 }
 // What was announced holds, whatever happened since
 export const keepsTo = (state: BattleState, unit: Unit, action: ScriptAction): ScriptAction => redirect(stageIn(state)!, unit, action);
+// What a move does this time, for the blow itself and for its sign
+export function playedBy(stage: Stage, unit: Unit, move: string, target: Unit | null): { skill: Skill; target: Unit | null; borrowed: boolean; boost: number } {
+  const other = ruleOf(stage).plays?.(stage, unit, move, target);
+  return { ...(other ?? { skill: moveOf(stage, move).skill, target }), borrowed: Boolean(other), boost: ruleOf(stage).power?.(stage, unit, move) ?? 1 };
+}
 export const scriptNow = (state: BattleState, unit: Unit): ScriptAction =>
   (unit.intent?.action.type === 'script' ? keepsTo(state, unit, unit.intent.action) : scriptFor(state, unit));
 export function scriptIntent(state: BattleState, unit: Unit): Intent {
