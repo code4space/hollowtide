@@ -1,18 +1,19 @@
 import type { LeaderboardEntry } from '@hollowtide/contracts'
 import { useGetLeaderboardQuery } from '../../api/endpoints'
 import { iconOf, spireArt } from '../../lib/art'
+import { Flag } from '../../ui/Flag'
 import { Modal } from '../../ui/Modal'
 import { QueryState, Skeleton } from '../../ui/states'
 import { counted } from '../../lib/counted'
 
 function Row({ entry, testId }: { entry: LeaderboardEntry; testId?: string }) {
-  const { rank, username, title, floor, rounds, sprite, you } = entry
+  const { rank, username, title, flag, floor, rounds, sprite, you } = entry
   return (
     <li className="rank-row" data-you={you} data-testid={testId}>
       <span className="num rank"><span className="sr-only">Rank </span>{rank}</span>
       <img src={sprite ? iconOf(sprite) : spireArt('shade-0')} alt="" width={48} height={48} data-unmet={!sprite} />
       <span className="rank-name">
-        <strong>{username}{you && ' (you)'}</strong>
+        <strong>{username}{you && ' (you)'} <Flag flag={flag} /></strong>
         {title && <span>{title}</span>}
       </span>
       <span className="rank-score">

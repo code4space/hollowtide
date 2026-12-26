@@ -3,7 +3,7 @@ import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
-  DeepView, DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult,
+  DeepView, DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FlagBody, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult,
   PlayerView, PracticeBoard, PracticeId, PracticeResult, Rehearsal, Role, RosterPage, RosterSort, ScoutRule, ScoutView, SearchResult, SortWay, StartBattleBody, StarterResponse, StartExpeditionBody, StartSleeperBody, StartTowerBody, SuggestionView, SwapBody, TalentId,
   Tier, TowerStep, TowerView, VisitorsPage,
 } from '@hollowtide/contracts'
@@ -297,6 +297,14 @@ export const api = createApi({
       // the server saves the team
       invalidatesTags: (_result, error) => (error ? ['Battle', 'Deep'] : ['Player']),
     }),
+    flyFlag: build.mutation<DeepView, FlagBody>({
+      query: (body) => ({ url: 'deep/flag', method: 'PUT', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (result) dispatch(api.util.upsertQueryData('getDeep', undefined, result.data))
+      },
+      invalidatesTags: (_result, error) => (error ? ['Deep'] : ['Player', 'Lobby', 'Friends']),
+    }),
     getTower: build.query<TowerView, void>({ query: () => 'tower', providesTags: ['Tower'] }),
     getLeaderboard: build.query<LeaderboardView, void>({ query: () => 'tower/leaderboard', keepUnusedDataFor: 0 }),
     startTower: build.mutation<TowerStep, StartTowerBody>({
@@ -425,7 +433,7 @@ export const {
   useGetActiveBattleQuery, useStartBattleMutation, useBattleActionMutation, useForfeitBattleMutation,
   useGetAdventureQuery, useStartExpeditionMutation, useMoveExpeditionMutation, useChooseOptionMutation, useLeaveExpeditionMutation,
   useGetJournalQuery, useClaimGoalMutation, useSetTitleMutation, useGetAlmanacQuery, useGetAlmanacPageQuery, useClaimMilestoneMutation,
-  useGetDeepQuery, useStartSleeperMutation,
+  useGetDeepQuery, useStartSleeperMutation, useFlyFlagMutation,
   useGetTowerQuery, useGetLeaderboardQuery, useStartTowerMutation, useClimbTowerMutation, useChooseBoonMutation, useLeaveTowerMutation,
   useGetLobbyQuery, useSearchDuelMutation, useStopSearchMutation, useInviteToDuelMutation, useCancelInviteMutation, useDeclineCallMutation, useJoinDuelMutation,
   useGetCurrentDuelQuery, useDuelActionMutation, useForfeitDuelMutation,

@@ -1,0 +1,5 @@
+/* Eight pictures of 31 by 24 pixels in a row */
+.flag { --f: 1px; flex: none; display: inline-block; position: relative; overflow: hidden; width: calc(31 * var(--f)); height: calc(24 * var(--f)); vertical-align: middle; }
+.flag[data-large='true'] { --f: 2px; }
+.flag > i { position: absolute; inset: 0 auto 0 0; width: 800%; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; animation: flag-fly 1.12s steps(8) infinite; }
+@keyframes flag-fly { to { transform: translateX(-100%); } }

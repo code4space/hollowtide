@@ -1,6 +1,7 @@
 import type { DuelCallView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
 import { Button } from '../../ui/Button'
+import { Flag } from '../../ui/Flag'
 import { TimeLeft } from '../journal/TimeLeft'
 import type { LobbyProps } from './lobbyProps'
 import { momentAfter } from './time'
@@ -11,7 +12,7 @@ export function Calls({ calls, heardAt, ready, team, actions, onStale }: LobbyPr
     <ul className="sign-calls" aria-label="Duel calls">
       {calls.map(({ id, code, from, expiresIn }) => (
         <li key={id} data-testid="duel-call">
-          <p className="sign-main">{from.username} calls you</p>
+          <p className="sign-main"><Flag flag={from.flag} /> {from.username} calls you</p>
           <TimeLeft label={`to a friendly duel. Rating ${from.rating}, open for`} endsAt={momentAfter(heardAt, expiresIn)} onEnd={onStale} />
           <div className="row">
             <Button

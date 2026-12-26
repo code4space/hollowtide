@@ -673,7 +673,7 @@ export interface TowerView {
 export interface TowerStep { tower: TowerView; battle: BattleStep | null }
 export interface StartTowerBody { creatureIds: string[]; floor: number }
 export interface ChooseBoonBody { boonId: string }
-export interface LeaderboardEntry { rank: number; username: string; title: string | null; floor: number; rounds: number; sprite: string | null; you: boolean }
+export interface LeaderboardEntry { rank: number; username: string; title: string | null; flag: FlagView | null; floor: number; rounds: number; sprite: string | null; you: boolean }
 export interface LeaderboardView { season: { id: string; endsAt: string }; entries: LeaderboardEntry[]; you: LeaderboardEntry | null }
 
 export type DuelKind = 'ranked' | 'friendly';
