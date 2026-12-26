@@ -1,0 +1,50 @@
+/* What is left of the fight stands behind the result */
+.sleeper-backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.sleeper-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(15 12 34 / 0.2), rgb(15 12 34 / 0.1) 34%, rgb(15 12 34 / 0.86) 74%); }
+.result[data-won='false'] .sleeper-backdrop { filter: brightness(0.62) saturate(0.8); }
+.result[data-sleeper][data-won='false'] .deep-water { background: none; }
+/* Its face comes first, the team stands before it */
+.result[data-sleeper] .result-head { min-height: clamp(150px, 19vh, 300px); justify-content: flex-start; }
+
+.result[data-sleeper] .result-head .pill { text-align: center; }
+
+.dream { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--space-4); width: min(720px, 100%); min-height: 128px; padding: var(--space-3) var(--space-4); color: var(--c-night-text); background: rgb(23 20 46 / 0.94); box-shadow: 0 0 0 var(--u) #ffcf73, 0 0 0 calc(2 * var(--u)) #17142e; }
+.dream h2 { font-size: var(--pixel-lg); line-height: 1; color: #ffe6a8; }
+.dream small, .deep-advice small, .deep-won small { display: block; margin-bottom: 4px; font: 400 var(--pixel-sm) / 1 var(--font-pixel); }
+.dream small { color: #9fe8ff; }
+.dream p { display: flex; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.dream-link { display: inline-flex; align-items: center; min-height: 44px; color: #9fe8ff; font: 400 var(--pixel-sm) / 1 var(--font-pixel); text-underline-offset: 3px; }
+.dream-body { --sprite-size: 192px; flex: none; display: block; margin: -72px 0 -8px; animation: dream-rises 1100ms steps(18) 700ms backwards; }
+/* A lantern goes on where it will stand */
+.dream-glow { position: absolute; left: calc(var(--space-4) + 96px); bottom: 0; z-index: -1; width: 256px; height: 256px; translate: -50% 30%; clip-path: inset(0 0 77px); background: url('/ui/halo.png') 0 0 / 100% 100%; image-rendering: pixelated; opacity: 0.55; animation: dream-glow 1500ms steps(12) 300ms backwards; }
+@keyframes dream-rises { from { opacity: 0; filter: brightness(0); transform: translateY(48px); } 45% { opacity: 1; filter: brightness(0); } 60% { filter: brightness(2.2); } }
+@keyframes dream-glow { from { opacity: 0; scale: 0.2; } 60% { opacity: 1; } }
+.result[data-settled='true'] :is(.dream-body, .dream-glow) { animation: none; }
+
+.deep-haul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-3); }
+.deep-won { display: flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-4) 6px var(--space-2); color: var(--c-night-text); font: 400 var(--pixel-md) / 1 var(--font-pixel); background: #2b2351; box-shadow: 0 0 0 var(--u) #17142e, inset 0 0 0 var(--u) #ffcf73; }
+.deep-won small { color: #ffcf73; }
+
+.deep-advice h2 { font-size: var(--pixel-lg); line-height: 1; }
+.deep-advice small { color: var(--c-danger, #a5262c); }
+.deep-advice p { max-width: 52ch; margin: var(--space-2) auto 0; font-size: var(--text-md); font-weight: 700; }
+.deep-learned h2 { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.deep-learned ul { display: grid; gap: var(--space-2); max-width: 60ch; margin: 0 auto; text-align: left; }
+.deep-learned li { padding-left: var(--space-5); background: url('/icons/ui/check.png') 0 4px / 16px no-repeat; image-rendering: pixelated; }
+
+@media (min-width: 1000px) {
+  .result[data-sleeper] .result-notes { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; width: min(1080px, 100%); }
+  .result[data-sleeper] .result-notes > * { width: 100%; }
+  .result[data-sleeper] .result-notes > :only-child, .result[data-sleeper] .result-notes > .spoils, .result[data-sleeper] .result-notes > .alert { grid-column: 1 / -1; }
+  .result[data-sleeper] .result-notes > :is(.deep-learned, .stir, .panel:not(.deep-advice)) { order: 1; }
+  .deep-haul { flex-direction: column; align-items: stretch; }
+}
+
+@media (max-width: 599px) {
+  .dream { gap: var(--space-2); padding: var(--space-2) var(--space-3); min-height: 0; }
+  .dream-body { --sprite-size: 96px; margin-top: -24px; }
+  .dream-glow { left: calc(var(--space-3) + 48px); width: 160px; height: 160px; }
+  .deep-won { flex: 1 1 100%; }
+}
+@media (max-height: 480px) { .result[data-sleeper] .result-head { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .dream-body, .dream-glow { animation: none; } }

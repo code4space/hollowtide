@@ -4,7 +4,7 @@ import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse, DeepView,
   DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult, PlayerView, PracticeBoard, PracticeId, PracticeResult, Rehearsal, Role, RosterPage, RosterSort, SearchResult, SortWay, SwapBody, TeamView,
-  StartBattleBody, StartExpeditionBody, StarterResponse, StartTowerBody, TowerStep, TowerView, VisitorsPage,
+  StartBattleBody, StartExpeditionBody, StarterResponse, StartSleeperBody, StartTowerBody, TowerStep, TowerView, VisitorsPage,
 } from '@hollowtide/contracts'
 import { signedIn, signedOut } from './session'
 
@@ -278,6 +278,11 @@ export const api = createApi({
     }),
 
     getDeep: build.query<DeepView, void>({ query: () => 'deep', providesTags: ['Deep'] }),
+    startSleeper: build.mutation<BattleStep, StartSleeperBody>({
+      query: (body) => ({ url: 'deep/fights', method: 'POST', body }),
+      // the server saves the team
+      invalidatesTags: (_result, error) => (error ? ['Battle', 'Deep'] : ['Player']),
+    }),
     getTower: build.query<TowerView, void>({ query: () => 'tower', providesTags: ['Tower'] }),
     getLeaderboard: build.query<LeaderboardView, void>({ query: () => 'tower/leaderboard', keepUnusedDataFor: 0 }),
     startTower: build.mutation<TowerStep, StartTowerBody>({
@@ -406,7 +411,7 @@ export const {
   useGetActiveBattleQuery, useStartBattleMutation, useBattleActionMutation, useForfeitBattleMutation,
   useGetAdventureQuery, useStartExpeditionMutation, useMoveExpeditionMutation, useChooseOptionMutation, useLeaveExpeditionMutation,
   useGetJournalQuery, useClaimGoalMutation, useSetTitleMutation, useGetAlmanacQuery, useGetAlmanacPageQuery, useClaimMilestoneMutation,
-  useGetDeepQuery,
+  useGetDeepQuery, useStartSleeperMutation,
   useGetTowerQuery, useGetLeaderboardQuery, useStartTowerMutation, useClimbTowerMutation, useChooseBoonMutation, useLeaveTowerMutation,
   useGetLobbyQuery, useSearchDuelMutation, useStopSearchMutation, useInviteToDuelMutation, useCancelInviteMutation, useDeclineCallMutation, useJoinDuelMutation,
   useGetCurrentDuelQuery, useDuelActionMutation, useForfeitDuelMutation,

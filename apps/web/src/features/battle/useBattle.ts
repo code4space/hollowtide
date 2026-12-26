@@ -24,7 +24,7 @@ export function useBattle() {
   const fresh = (active.fulfilledTimeStamp ?? 0) >= mountedAt
 
   const refreshAll = useCallback(
-    () => dispatch(api.util.invalidateTags(['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Adventure', 'Tower', 'Almanac', 'Journal'])),
+    () => dispatch(api.util.invalidateTags(['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Adventure', 'Tower', 'Almanac', 'Journal', 'Deep'])),
     [dispatch],
   )
   const settle = useCallback((step: BattleStep) => { if (step.battle.winner !== null) refreshAll() }, [refreshAll])

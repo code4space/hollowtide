@@ -4,7 +4,11 @@ import type { BattleView } from '@hollowtide/contracts'
 import { sceneOf } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { Scene } from '../../../ui/Scene'
+import { ErrorAlert } from '../../../ui/states'
 import { Story } from '../../../ui/Story'
+import { SleeperBackdrop } from '../boss/end/SleeperBackdrop'
+import { SleeperSpoils } from '../boss/end/SleeperSpoils'
+import { showOf } from '../boss/registry'
 import { celebrate } from '../celebrate'
 import { NewCommand } from '../prepare/NewCommand'
 import { sceneFor } from '../stage/sceneFor'
@@ -30,7 +34,8 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
   const victors = victorsOf(battle)
   const lesson = lessonOf(battle)
   const lost = victors.find(({ exiled }) => exiled)
-  const next = nextStep(mode, won)
+  const next = nextStep(battle, won)
+  const sleeper = showOf(battle)
   const rematch = useRematch(battle)
   const { settled, settle } = useSettled(SHOW)
   const actions = useRef<HTMLElement>(null)
@@ -42,8 +47,8 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
   }, [settled])
 
   return (
-    <main className="result" data-won={won} data-settled={settled} onPointerDown={settled ? undefined : settle} data-testid="screen-result">
-      <Scene src={sceneOf(sceneFor(battle))} clear={won} />
+    <main className="result" data-won={won} data-settled={settled} data-sleeper={sleeper?.id} onPointerDown={settled ? undefined : settle} data-testid="screen-result">
+      {sleeper ? <SleeperBackdrop show={sleeper} battle={battle} /> : <Scene src={sceneOf(sceneFor(battle))} clear={won} />}
       {won ? <Confetti elements={victors.map(({ unit }) => unit.elements[0]!)} /> : <div className="deep-water" aria-hidden />}
       <i className="tide" aria-hidden />
       <header className="result-head">
@@ -61,6 +66,7 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
         </ul>
       )}
       <div className="result-notes">
+        {rewards?.deep && <SleeperSpoils deep={rewards.deep} settled={settled} />}
         {children && <div className="pixel panel">{children}</div>}
         {rewards && <Spoils balances={rewards.balances} trainerExp={rewards.trainerExp} settled={settled} />}
         {rewards?.learned && <NewCommand command={rewards.learned} settled={settled} />}
@@ -71,6 +77,7 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
         {rewards && rewards.story.length > 0 && <div className="pixel panel"><Story lines={rewards.story} /></div>}
         {rewards && <Stirring creatures={rewards.stirring} />}
         {lesson && <LessonNote lesson={lesson} />}
+        <ErrorAlert error={rematch?.error} />
       </div>
       <nav ref={actions} className="result-actions" aria-label="Next">
         <Link className="btn btn-dark btn-big" to="/" data-testid="result-home">Home</Link>

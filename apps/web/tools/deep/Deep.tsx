@@ -1,9 +1,10 @@
 // A whole fight with a Sleeper, by the rules of the server, without a server
 // ?id=harrowhull&depth=1&phase=2&team=Buccanotter,Cairnlet,Dewmote&seed=5&level=30&tell=anchorDrop
 // &open lets the entrance play. In the page: deep.act(action), deep.smart(), deep.until(move),
+// After the end comes the result, with everything a first win brings. &dream=buccanotter stands in for a Familiar without pictures
 // deep.next('phase') plays the next action with such an event or move. 'lost' lets the team go down, best with a low level
 import { useCallback, useEffect, useState } from 'react'
-import type { BattleAction, Depth, SleeperId, TwistId } from '@hollowtide/contracts'
+import type { BattleAction, BattleRewards, BattleView, CreatureView, Depth, SleeperId, TwistId } from '@hollowtide/contracts'
 import { insightful } from '../../../api/scripts/insight.ts'
 import { FIRST_COMMANDS } from '../../../api/src/content/captain.ts'
 import { getSleeper } from '../../../api/src/content/sleepers.ts'
@@ -15,6 +16,7 @@ import { creatureStats } from '../../../api/src/engine/stats.ts'
 import type { BattleState } from '../../../api/src/engine/types.ts'
 import { battleView } from '../../../api/src/engine/view.ts'
 import { Arena } from '../../src/features/battle/Arena'
+import { ResultView } from '../../src/features/battle/result/ResultView'
 import { useBattleMusic } from '../../src/features/battle/useBattleMusic'
 import { usePlayback } from '../../src/features/battle/usePlayback'
 
@@ -63,6 +65,24 @@ function before(state: BattleState, kind: string, way: Way) {
 const momentOf = (state: BattleState, kind: string) => (kind === 'lost' ? null : before(state, kind, smart)) ?? before(state, kind, idle)
 const viewOf = (state: BattleState, version: number) => battleView(state, 0, { id: 'deep', mode: 'deep', version, rewards: null, islandId: null })
 
+// What a first win or a defeat may bring, only to look at
+function told({ winner, sleeper }: BattleState): BattleRewards {
+  const def = getSleeper(id)
+  const won = winner === 0
+  const [worst] = Object.entries(sleeper!.toll).sort(([, a], [, b]) => b - a)
+  const all = Object.values(sleeper!.toll).reduce((sum, amount) => sum + amount, 0)
+  const learned = def.notes.slice(0, won ? 1 : 2).map(({ text }) => text)
+  return {
+    balances: won ? def.depths[depth].reward : {}, trainerExp: 0, creatures: [], exiled: null, story: won ? def.after : [], summary: [], stirring: [],
+    deep: {
+      sleeperId: id, depth, first: won, learned, feats: won ? [def.feats[0]!.name] : [], title: won ? def.depths[depth].name : null, flag: won ? { id, name: def.flag, gilded: false } : null,
+      familiar: won ? ({ id: 'dream', species: { ...speciesNamed(def.familiar), sprite: query.get('dream') ?? def.familiar.toLowerCase() } } as unknown as CreatureView) : null,
+      advice: won || !worst ? null : { name: def.moves[worst[0]]!.skill.name, share: Math.round((100 * worst[1]) / all), text: def.moves[worst[0]]!.answer },
+    },
+  }
+}
+const over = (view: BattleView, state: BattleState): BattleView => ({ ...view, rewards: told(state) })
+
 const first = opened()
 const opening = query.has('open') ? start() : null
 
@@ -92,5 +112,6 @@ export function Deep() {
     }
   }, [act, run, state, playing, version, reset])
   if (!shown) return null
+  if (!playing && state.winner !== null) return <ResultView battle={over(shown, state)} />
   return <Arena battle={shown} frame={frame} sheets={sheets} log={log} busy={playing} playing={playing} act={act} forfeit={() => undefined} skipAhead={skipAhead} />
 }
