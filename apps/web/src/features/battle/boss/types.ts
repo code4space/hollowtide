@@ -1,9 +1,9 @@
-import type { ComponentType } from 'react'
-import type { BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
+import type { ComponentType, CSSProperties } from 'react'
+import type { BattleEvent, BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
 import type { SoundName, TrackName } from '../../../audio/AudioManager'
 import type { Call } from '../../../audio/names'
 import type { SleeperSign } from '../../../lib/art'
-import type { Frame } from '../frame'
+import type { Beat, Frame } from '../frame'
 import type { Places } from '../stage/layout'
 
 export type Point = [x: number, y: number]
@@ -50,6 +50,7 @@ export interface Giant {
   // Hides where it leaves the ground
   foot?: Prop
   eyes?: Eyes
+  overlay?: Overlay
 }
 // Somebody in the ordinary size, drawn from the ordinary sheets
 export interface StandIn { kind: 'standin'; at: Giant['at'] }
@@ -65,6 +66,16 @@ export interface Eyes {
   color: string
 }
 
+// Drawn into every picture while it runs, such as hands on a dial
+export interface Overlay {
+  state: (look: Look, frame?: Frame) => string
+  // A new picture whenever this changes
+  step: (now: OverlayNow) => string
+  draw: (context: CanvasRenderingContext2D, spots: Record<string, Point>, now: OverlayNow) => void
+}
+// The state it is in, the one before, and for how long. Forever with reduced motion
+export interface OverlayNow { state: string; before: string | null; ms: number }
+
 export interface Prop { picture: (phase: BossPhase) => string; at: Point; w: number; h: number }
 export interface Layer {
   picture: string
@@ -78,11 +89,12 @@ export interface Layer {
   drift: number
   before?: true
   className?: string
+  style?: CSSProperties
 }
 export interface SceneArt {
   // Line in the picture the lead stands on
   feet: number
-  layers: (phase: BossPhase) => Layer[]
+  layers: (phase: BossPhase, battle?: BattleView) => Layer[]
   // Fills whatever is below
   floor: (phase: BossPhase) => string
 }
@@ -142,6 +154,9 @@ export interface PropsOnStage {
   still: boolean
 }
 
+// One event on its way to the stage
+export interface Moment { beat: Beat; event: BattleEvent; later: BattleEvent[]; before: BattleView; after: BattleView }
+
 export interface SleeperShow {
   id: SleeperId
   // Three layers, one more with each phase
@@ -160,4 +175,10 @@ export interface SleeperShow {
   Props?: ComponentType<PropsOnStage>
   // Marks its props draw themselves, so no sign hangs there
   draws?: readonly BossMark['icon'][]
+  // Its own beats for an event, null leaves it to the usual ones
+  beats?: (moment: Moment) => Frame[] | null
+  // Goes over a whole step, for what no event says
+  retell?: (frames: Frame[], final: BattleView) => Frame[]
+  // The song stops for as long as this holds
+  hushed?: (battle: BattleView) => boolean
 }

@@ -3,6 +3,7 @@ import type { Beat, Frame } from '../frame'
 import { foesOf } from './figure'
 import { phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
 import { showOf } from './registry'
+import type { Moment } from './types'
 
 const ENDS_MOVE = ['move', 'turn', 'round', 'phase', 'end']
 const untilNext = (later: BattleEvent[]) => {
@@ -27,14 +28,15 @@ const TELL = 1050
 const RISES = 240
 const NOTHING = ['momentum', 'resolve', 'guard', 'recover']
 
-interface Moment { beat: Beat; event: BattleEvent; later: BattleEvent[]; before: BattleView; after: BattleView }
-
 // Its own beats in place of the plain ones, null where the plain ones do
-export function bossBeats({ beat, event, later, before, after }: Moment): Frame[] | null {
+export function bossBeats(moment: Moment): Frame[] | null {
+  const { beat, event, later, before, after } = moment
   const show = showOf(after)
   const lead = foesOf(after)[0]
   if (!show || !lead) return null
   const isOver = lead.hp <= 0
+  const own = isOver ? null : show.beats?.(moment)
+  if (own) return own
   switch (event.t) {
     case 'tell':
       return [{ ...beat, battle: after, callout: undefined, duration: TELL, sound: show.tells[event.id]?.sound ?? beat.sound }]
@@ -65,6 +67,8 @@ export const fallsAsleep = (event: BattleEvent, later: BattleEvent[], { boss, un
   if (!boss?.sleeper || (event.t !== 'damage' && event.t !== 'tick') || event.hp > 0) return false
   return Boolean(units.find(({ id }) => id === event.unit)?.boss) && !later.some((next) => next.t === 'damage' && next.unit === event.unit)
 }
+
+export const retold = (frames: Frame[], final?: BattleView): Frame[] => (final && showOf(final)?.retell?.(frames, final)) || frames
 
 // Its last health is gone, but it stands until it sinks
 export function reeling(frames: Frame[]): Frame[] {

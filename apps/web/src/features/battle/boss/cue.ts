@@ -10,5 +10,8 @@ export interface BossCue {
   cry?: Call
   // It reels while its last health is gone, and sleeps only after that
   moment?: 'wakes' | 'gathers' | 'turns' | 'reels' | 'sinks' | 'sleeps' | 'gloats'
+  // For its own props and overlay, and how far it is, 0 to 1
+  act?: string
+  share?: number
   card?: { over: string; title: string; text?: string }
 }

@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react'
-import type { BossPhase } from '@hollowtide/contracts'
+import type { BattleView, BossPhase } from '@hollowtide/contracts'
 import { cssOf, sceneView, type View } from '../camera'
 import { pictureOf } from './registry'
 import type { Layer, Point, SleeperShow } from './types'
 
 interface Props {
   show: SleeperShow
+  battle: BattleView
   phase: BossPhase
   // Feet of the lead on the screen
   spot: Point
@@ -26,7 +27,7 @@ function leftOf({ from, x = 0, w }: Layer, screen: number, lead: number, s: numb
 }
 
 // Its own seabed, a few sheets deep
-export function BossScene({ show, phase, spot: [leadX, feet], scale, pan, dim, view, top, screen, lens, still }: Props) {
+export function BossScene({ show, battle, phase, spot: [leadX, feet], scale, pan, dim, view, top, screen, lens, still }: Props) {
   const { scene } = show
   const line = feet - scene.feet * scale
   const layer = (one: Layer) => {
@@ -34,11 +35,11 @@ export function BossScene({ show, phase, spot: [leadX, feet], scale, pan, dim, v
     const size = one.from === 'middle' ? Math.max(scale, Math.ceil(screen.width / one.w)) : scale
     const style: CSSProperties = {
       left: leftOf(one, screen.width, leadX, size), top: one.from === 'middle' ? line + one.y * scale - (size - scale) * (scene.feet - one.y) : line + one.y * scale, width: one.w * size, height: one.h * size,
-      backgroundImage: `url(${pictureOf(show.id, one.picture)})`, transform: `translate3d(${still ? 0 : Math.round(-pan * one.drift * 3) * scale}px, 0, 0)`,
+      backgroundImage: `url(${pictureOf(show.id, one.picture)})`, transform: `translate3d(${still ? 0 : Math.round(-pan * one.drift * 3) * scale}px, 0, 0)`, ...one.style,
     }
     return <i key={`${one.picture} ${one.x ?? ''}`} className={`boss-layer ${one.className ?? ''}`} style={style} />
   }
-  const layers = scene.layers(phase)
+  const layers = scene.layers(phase, battle)
   return (
     <>
       <div className="scene boss-scene" data-dim={dim} data-phase={phase} data-near={view.zoom > 1} style={{ ...lens, '--s': `${scale}px`, background: scene.floor(phase) } as CSSProperties} aria-hidden>

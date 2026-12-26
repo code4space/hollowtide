@@ -1,7 +1,7 @@
 import type { BattleEvent, BattleView, SummonView, UnitView } from '@hollowtide/contracts'
 import { aroundBlow } from './around'
 import { describe, FELLED } from './beats'
-import { bossBeats, fallsAsleep, reeling, weighty } from './boss/beats'
+import { bossBeats, fallsAsleep, reeling, retold, weighty } from './boss/beats'
 import { sleeperOpening } from './boss/moments'
 import type { Action, Beat, Frame } from './frame'
 import { actionOf, moveBeats } from './move'
@@ -118,7 +118,7 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
   // hand control back at once
   const last = frames.at(-1)
   if (last && events.at(-1)?.t === 'turn') last.duration = 0
-  return reeling(frames)
+  return reeling(retold(frames, final))
 }
 
 const ENTRANCE = { teams: 760, boss: 1250, habit: 1500 }

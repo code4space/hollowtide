@@ -72,6 +72,7 @@ export function BossFighter({ show, giant, battle, unit, frame, place, places, w
   const front = facts.front.length > 0
   const art = {
     url: pictureOf(show.id, name), facts, pose: giant.poses[key] ?? giant.poses.idle!, poseKey: `${name} ${key}`, pace,
+    overlay: giant.overlay, overlayState: giant.overlay?.state(look, frame),
     eyes: giant.eyes, slit: giant.eyes?.slit(look), gaze: giant.eyes && gazeAt(place, seen ? places[seen] : undefined), blinks: Boolean(giant.eyes) && key === 'idle',
   }
   return (
