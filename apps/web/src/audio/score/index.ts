@@ -12,10 +12,11 @@ import { rival } from './rival.ts'
 import { stillwater } from './stillwater.ts'
 import { title } from './title.ts'
 import { tower } from './tower.ts'
+import { undertow } from './undertow.ts'
 import { vane } from './vane.ts'
 import { warden } from './warden.ts'
 
 export const songs: Record<ScoreName, Song> = {
   title, harbor, cove, drybell, lanternmire, kiln, vane, stillwater, battle, rival, warden, finale, tower,
-  harrowhull,
+  undertow, harrowhull,
 }

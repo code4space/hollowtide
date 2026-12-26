@@ -15,14 +15,14 @@ import { count, kinKey } from '../src/modules/journal/counters.js';
 import { SCENES } from './seed/scenes.js';
 
 // npm run seed -- [username] [password] [level] [islands finished]
-// npm run seed -- scenes [password]
-const [username = 'demo', password = 'long-enough-1', level = '30', finished = '0'] = process.argv.slice(2);
+// npm run seed -- scenes [password] [only this one]
+const [username = 'demo', password = 'long-enough-1', level, finished = '0'] = process.argv.slice(2);
 // Only the throwaway database of npm run dev
 const { db, close } = connect(`postgres://postgres:local@127.0.0.1:${localPortOf(process.env)}/postgres`);
 const signUp = async (name: string) => (await register(db, loadConfig({ NODE_ENV: 'development' }), { username: name, password })).response.player;
 
 if (username === 'scenes') {
-  for (const { username: name, shows, build } of SCENES) {
+  for (const { username: name, shows, build } of SCENES.filter(({ username: name }) => !level || name === level)) {
     const { id } = await signUp(name);
     await db.transaction((tx) => build(tx, id));
     console.log(`${name}: ${shows}`);
@@ -35,7 +35,7 @@ const ROLES: Role[] = ['Tanker', 'Combat', 'Support'];
 
 const player = await signUp(username);
 await db.transaction(async (tx) => {
-  const top = Number(level);
+  const top = Number(level ?? 30);
   const rows = await tx.insert(creatures).values(SPECIES.map((species, i) => {
     const own = Math.max(1, top - (i % 7) * 2);
     return { playerId: player.id, speciesId: species.id, level: own, star: Math.min(5, Math.max(Math.ceil(own / 30), 1 + (i % 3))), temperament: TEMPERAMENT_IDS[i % TEMPERAMENT_IDS.length]! };
@@ -52,4 +52,4 @@ await db.transaction(async (tx) => {
   await tx.update(players).set({ starterTaken: true, loadout, journeyStep: JOURNEY.length }).where(eq(players.id, player.id));
 });
 await close();
-console.log(`Seeded ${username} with ${SPECIES.length} driftkin around level ${level}`);
+console.log(`Seeded ${username} with ${SPECIES.length} driftkin around level ${level ?? 30}`);

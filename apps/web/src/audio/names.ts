@@ -1,7 +1,7 @@
 export const TRACKS = [
   'title', 'harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater',
   'battle', 'rival', 'warden', 'finale', 'tower',
-  'harrowhull',
+  'undertow', 'harrowhull',
 ] as const
 
 export const INTERFACE = ['hover', 'press', 'open', 'shut', 'unlock', 'teamIn', 'teamOut', 'sortTurn'] as const

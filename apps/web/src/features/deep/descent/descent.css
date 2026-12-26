@@ -1,0 +1,124 @@
+/* --k: one drawn pixel, --sky: height of the evening, --rope: where the bell goes down */
+.screen[data-testid='screen-deep'] { background: #0a1c33; }
+.screen[data-testid='screen-deep'] .screen-body { max-width: none; padding: 0; }
+.descent {
+  --k: 1px;
+  --s: 2px;
+  --sky: 262px;
+  --rope: calc(100% - 38px);
+  --look: 63%;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  margin-top: calc(-72px - 5 * var(--u));
+  flex: 1;
+  background: linear-gradient(#1f8a90 var(--sky), #176780 calc(var(--sky) + 300px), #123f66, #0e2349 68%, #080d26);
+  image-rendering: pixelated;
+}
+.descent::before,
+.descent::after { content: ''; position: absolute; top: calc(var(--sky) + 24 * var(--k)); bottom: calc(60 * var(--k)); left: 0; width: calc(128 * var(--k)); background: url('/deep/wall-left.png') 0 0 / 100% auto; }
+.descent::after { left: auto; right: 0; background-image: url('/deep/wall-right.png'); transform: scaleX(-1); }
+
+.caverns::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, rgb(6 8 28 / 0.62)); }
+
+/* The shore */
+.shore { position: relative; z-index: 1; min-height: calc(var(--sky) + 40 * var(--k)); padding-top: calc(var(--sky) + 26px); }
+.shore-picture { position: absolute; inset: 0 0 auto; height: calc(var(--sky) + 260 * var(--k)); overflow: hidden; pointer-events: none; }
+.shore-picture > i { position: absolute; background: 0 0 / 100% 100% no-repeat; }
+.shore-picture > .shore-sky { inset: 0 0 auto; height: calc(var(--sky) + 8 * var(--k)); background: url('/deep/sky.png') var(--look) 100% / auto calc(190 * var(--s)); background-color: #141a45; transform: scaleX(-1); }
+.shore-picture > .shore-rays { left: calc(50% - 128 * var(--s)); top: calc(var(--sky) + 6 * var(--k)); width: calc(256 * var(--s)); height: calc(260 * var(--k)); background-image: url('/deep/rays.png'); opacity: 0.34; animation: deep-rays 9s ease-in-out infinite alternate; }
+.shore-picture > .shore-water { left: 0; width: calc(100% + 128 * var(--k)); top: calc(var(--sky) + 2 * var(--k)); height: calc(14 * var(--k)); background: url('/deep/surface.png') 0 0 / calc(128 * var(--k)) 100% repeat-x; animation: deep-swell 8s steps(64) infinite; }
+.shore-picture > .shore-bank { top: calc(var(--sky) - 22 * var(--k)); left: 0; width: calc(176 * var(--k)); height: calc(66 * var(--k)); background-image: url('/deep/bank-left.png'); }
+.shore-picture > .shore-bank[data-side='right'] { left: auto; right: 0; background-image: url('/deep/bank-right.png'); transform: scaleX(-1); }
+.shore-picture > .shore-jetty { left: calc(var(--rope) - 258 * var(--k)); top: calc(var(--sky) - 98 * var(--k)); width: calc(300 * var(--k)); height: calc(132 * var(--k)); background-image: url('/deep/jetty.png'); }
+.shore-picture > .shore-planks { left: 0; width: calc(var(--rope) - 258 * var(--k)); top: calc(var(--sky) - 17 * var(--k)); height: calc(51 * var(--k)); background: url('/deep/planks.png') 100% 0 / calc(60 * var(--k)) 100% repeat-x; }
+@keyframes deep-swell { to { transform: translateX(calc(-128 * var(--k))); } }
+@keyframes deep-rays { from { opacity: 0.2; transform: translateX(calc(-6 * var(--k))); } to { opacity: 0.4; transform: translateX(calc(6 * var(--k))); } }
+
+/* Text stands on one smooth plank */
+.recess { position: relative; isolation: isolate; }
+.recess::before { content: ''; position: absolute; z-index: -1; inset: 2px calc(1 * var(--u)); background: #51302e; box-shadow: inset 0 var(--u) 0 #361d24, inset 0 calc(-1 * var(--u)) 0 #7d4d3c; }
+
+.shore-board { position: relative; display: flex; flex-direction: column; margin: 0 var(--space-3); }
+.pinned { padding: var(--space-3) var(--space-4) var(--space-4); display: grid; gap: var(--space-2); font-size: var(--text-sm); line-height: 1.45; }
+.pinned h2 { font: 400 var(--pixel-lg) / 1 var(--font-pixel); }
+.pinned strong { color: #ffd98a; }
+.pinned-week { font: 400 var(--pixel-xs) / 1 var(--font-pixel); color: #ffc36b; }
+.pinned-deal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+
+.rack ul { display: flex; justify-content: center; gap: 2px; }
+.rack { margin-bottom: calc(-2 * var(--u)); }
+.pinned-flag { margin-top: var(--space-1); padding-top: var(--space-2); border-top: 2px dashed rgb(224 192 138 / 0.4); font-size: var(--text-xs); }
+.rack-pole { display: grid; place-items: end start; width: 62px; height: 56px; padding: 0; background: none; border: 0; cursor: pointer; transition: transform var(--motion-press) steps(2); }
+.rack-pole[data-empty] { cursor: default; background: url('/deep/flag/none.png') 0 100% / 62px 48px no-repeat; opacity: 0.7; }
+.rack-pole:is(button):hover { transform: translateY(-4px); }
+.rack-pole:is(button)[aria-pressed='false'] .flag { filter: brightness(0.62) saturate(0.7); }
+.rack-pole:is(button):is(:hover, :focus-visible)[aria-pressed='false'] .flag { filter: none; }
+
+/* The bell */
+.bell-line { position: absolute; z-index: 2; top: calc(var(--sky) - 86 * var(--k)); bottom: calc(96 * var(--k)); left: var(--rope); width: 0; clip-path: inset(0 calc(-60 * var(--k))); pointer-events: none; }
+.bell { position: sticky; top: 24vh; width: calc(60 * var(--k)); height: calc(72 * var(--k)); margin-left: calc(-30 * var(--k)); background: url('/deep/bell.png') 0 0 / 100% 100%; animation: bell-drift 5s ease-in-out infinite alternate; }
+.bell::before { content: ''; position: absolute; left: calc(29 * var(--k)); bottom: calc(100% - 3 * var(--k)); width: calc(2 * var(--k)); height: 400vh; background: repeating-linear-gradient(#e0c08a 0 calc(3 * var(--k)), #8a6a50 0 calc(5 * var(--k))); }
+.bell::after { content: ''; position: absolute; left: calc(-20 * var(--k)); top: calc(-10 * var(--k)); width: calc(100 * var(--k)); height: calc(100 * var(--k)); background: radial-gradient(closest-side, rgb(255 206 120 / 0.34), transparent); }
+.bell-window { position: absolute; left: calc(17 * var(--k)); top: calc(27 * var(--k)); width: calc(26 * var(--k)); height: calc(26 * var(--k)); overflow: hidden; border-radius: 50%; }
+.bell-window img { display: block; width: calc(24 * var(--k)); height: calc(24 * var(--k)); margin: calc(2 * var(--k)) var(--k); }
+@keyframes bell-drift { from { transform: translateX(calc(-1 * var(--k))); } to { transform: translateX(var(--k)); } }
+.bubble { position: absolute; left: calc(12 * var(--k)); top: 0; width: calc(4 * var(--k)); height: calc(4 * var(--k)); background: rgb(200 255 244 / 0.7); border-radius: 50%; opacity: 0; animation: deep-bubble 1.6s linear infinite; }
+.bubble:nth-of-type(2) { left: calc(40 * var(--k)); width: calc(6 * var(--k)); height: calc(6 * var(--k)); animation-delay: -0.5s; }
+.bubble:nth-of-type(3) { left: calc(48 * var(--k)); width: calc(3 * var(--k)); height: calc(3 * var(--k)); animation-delay: -1.1s; }
+.bell:not([data-moving='true']) .bubble { visibility: hidden; }
+@keyframes deep-bubble { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(5 * var(--k)), calc(-70 * var(--k))); } }
+
+/* The caves */
+.caverns { position: relative; padding: calc(26 * var(--k)) 0 calc(60 * var(--k)); }
+.cavern { display: grid; justify-items: center; padding-bottom: calc(30 * var(--k)); scroll-margin: 90px; }
+.hollow { position: relative; z-index: 1; width: calc(340 * var(--k)); height: calc(248 * var(--k)); max-width: none; background: url('/deep/cave-hollow.png') 0 0 / 100% 100%; }
+.hollow-inside { position: absolute; inset: 0; clip-path: ellipse(43.5% 43% at 50% 51.5%); }
+.hollow-inside .giant { left: 50%; top: calc(212 * var(--k)); transition: none; }
+.hollow-rim { position: absolute; inset: 0; background: url('/deep/cave-rim.png') 0 0 / 100% 100%; }
+.hollow-mound { position: absolute; left: calc(50 * var(--k)); top: calc(98 * var(--k)); width: calc(240 * var(--k)); height: calc(120 * var(--k)); background: url('/deep/mound.png') 0 0 / 100% 100%; }
+.hollow::before { content: ''; position: absolute; inset: 14% 12% 18%; background: radial-gradient(closest-side, rgb(74 120 190 / 0.5), transparent); }
+.hollow[data-mood='locked'] :is(.giant, .hollow-mound) { filter: brightness(0) drop-shadow(0 0 calc(2 * var(--k)) #3f68a8); opacity: 0.86; }
+.hollow[data-mood='asleep'] .giant { filter: brightness(0.86) saturate(0.9); }
+.hollow[data-mood='restless']::before { background: radial-gradient(closest-side, rgb(255 122 74 / 0.62), transparent); animation: deep-restless 1.8s steps(6) infinite alternate; }
+@keyframes deep-restless { from { opacity: 0.35; } to { opacity: 1; } }
+
+.cavern-sign { z-index: 3; width: min(420px, 100% - 2 * var(--space-4)); margin-top: calc(-22 * var(--k)); padding: var(--space-3) var(--space-4) var(--space-4); display: grid; gap: var(--space-2); justify-items: start; }
+.cavern-sign h2 { font: 400 var(--pixel-xl) / 0.86 var(--font-pixel); }
+.cavern-sign > .btn { justify-self: stretch; }
+.cavern-mood { font: 400 var(--pixel-xs) / 1 var(--font-pixel); color: #ffc36b; }
+.cavern[data-mood='restless'] .cavern-mood { color: #ff9a84; }
+.cavern-epithet { font: 400 var(--pixel-sm) / 1 var(--font-pixel); color: #ffe6b0; }
+.cavern-place, .cavern-count { font-size: var(--text-xs); font-weight: 700; color: #e2c7a4; }
+.cavern-lock { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; font-size: var(--text-sm); }
+.cavern-lock a { color: #ffd98a; }
+.floats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.floats li { position: relative; display: grid; justify-items: center; text-align: center; font-size: var(--text-xs); line-height: 1.25; }
+.floats li + li::before { content: ''; position: absolute; top: 24px; left: calc(-50% + 14px); width: calc(100% - 22px); height: 3px; background: repeating-linear-gradient(90deg, #e0c08a 0 6px, #8a6a50 0 9px); }
+.floats li[data-state='locked'] { color: #cbb292; }
+
+.seafloor { position: relative; z-index: 1; height: calc(150 * var(--k)); margin-top: calc(-20 * var(--k)); display: grid; align-items: end; justify-items: center; padding-bottom: calc(14 * var(--k)); background: url('/deep/bottom.png') 50% 100% / calc(640 * var(--k)) auto repeat-x; }
+.seafloor p { padding: 0 var(--space-4); color: #9fb2e4; font-size: var(--text-sm); font-weight: 700; text-align: center; }
+
+@media (min-width: 600px) and (min-height: 501px) {
+  .descent { --k: 2px; --sky: 330px; --rope: calc(100% - 80px); }
+  .shore-board { width: min(560px, 100% - 40px); margin-inline: auto; }
+}
+/* Room for a cave on one side, its sign on the other */
+@media (min-width: 900px), (min-width: 700px) and (max-height: 500px) {
+  .descent { --rope: 50%; --look: 30%; --sky: 400px; }
+  .shore { padding-top: 92px; min-height: calc(var(--sky) + 70 * var(--k)); }
+  .shore-board { width: auto; margin: 0 max(20px, 50% - 620px) 0 calc(50% + 40 * var(--k)); }
+  .cavern { grid-template-columns: 1fr 1fr; align-items: center; padding-bottom: 0; }
+  .cavern > .hollow { justify-self: end; margin-right: calc(16 * var(--k)); }
+  .cavern > .cavern-sign { justify-self: start; margin: 0 0 0 calc(40 * var(--k)); width: min(430px, 100% - 60 * var(--k)); }
+  .cavern:nth-child(even) > .hollow { order: 2; justify-self: start; margin: 0 0 0 calc(16 * var(--k)); }
+  .cavern:nth-child(even) > .cavern-sign { justify-self: end; margin: 0 calc(40 * var(--k)) 0 0; }
+}
+@media (min-width: 700px) and (max-height: 500px) {
+  .descent { --sky: 190px; }
+  .shore { padding-top: 70px; }
+}
+@media (min-width: 1280px) { .descent { --s: 3px; } }
+@media (min-width: 1920px) { .descent { --s: 4px; } }
+@media (min-width: 2200px) and (min-height: 1100px) { .descent { --k: 3px; --sky: 560px; } }

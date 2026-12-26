@@ -1,10 +1,12 @@
 import { eq } from 'drizzle-orm';
 import { ISLANDS } from '../../src/content/islands.js';
+import { JOURNEY } from '../../src/content/journey.js';
 import type { Memories } from '../../src/content/memories.js';
 import { speciesNamed, WARDEN_BEASTS, WILD_SPECIES } from '../../src/content/species.js';
 import type { Tx } from '../../src/db/client.js';
 import { creatures, goalClaims, islandProgress, players } from '../../src/db/schema.js';
 import { grantReward, type Amounts } from '../../src/economy/ledger.js';
+import { saveProgress } from '../../src/modules/deep/progress.js';
 import { count, kinKey, seenKey, winsKey } from '../../src/modules/journal/counters.js';
 
 interface Friend { name: string; level: number; star?: number; rank?: number; memories?: Memories }
@@ -65,6 +67,26 @@ export const SCENES: Scene[] = [
     async build(tx, playerId) {
       await befriend(tx, playerId, [{ name: 'Cinderkid', level: 3 }]);
       await fund(tx, playerId, { draw: 5, reed: 5, dust: 40 });
+    },
+  },
+  {
+    username: 'paddler', shows: 'the Undertow just opened, nobody met yet',
+    async build(tx, playerId) {
+      await befriend(tx, playerId, [{ name: 'Brinehelm', level: 13 }, { name: 'Slagbuck', level: 13 }, { name: 'Lampincer', level: 12 }, { name: 'Lurelet', level: 11 }]);
+      await finish(tx, playerId, 1);
+      await tx.update(players).set({ journeyStep: JOURNEY.length }).where(eq(players.id, playerId));
+      await fund(tx, playerId, { draw: 5, dust: 200 });
+    },
+  },
+  {
+    username: 'diver', shows: 'the Undertow half explored: one Sleeper settled twice and restless again, one tried, one new, two out of reach',
+    async build(tx, playerId) {
+      await befriend(tx, playerId, [{ name: 'Brinehelm', level: 34 }, { name: 'Slagbuck', level: 34 }, { name: 'Lampincer', level: 33 }, { name: 'Inkeeper', level: 20 }, { name: 'Erminence', level: 32 }, { name: 'Cairnox', level: 30 }]);
+      await finish(tx, playerId, 3);
+      await saveProgress(tx, playerId, { sleeperId: 'harrowhull', depth: 2, tries: 4, wins: 2, seen: ['phase2', 'phase3'], feats: ['harrowhull-dry'], best: { 1: 9, 2: 14 } });
+      await saveProgress(tx, playerId, { sleeperId: 'axolullaby', depth: 0, tries: 1, wins: 0, seen: [], feats: [], best: {} });
+      await tx.update(players).set({ flag: { id: 'harrowhull', gilded: false }, journeyStep: JOURNEY.length }).where(eq(players.id, playerId));
+      await fund(tx, playerId, { draw: 10, dust: 900, shard: 60 });
     },
   },
 ];
