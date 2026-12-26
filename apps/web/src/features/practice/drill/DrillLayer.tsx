@@ -5,7 +5,7 @@ import { Pointer } from '../../guide/Pointer'
 import { useHush } from '../../guide/hush'
 import type { Spot } from '../../battle/deck/gate'
 import { standFor, type Box } from './boxes'
-import { askedPlaces, deckPlace, placeOf, placesOf } from './places'
+import { askedPlaces, deckPlace, handTop, placeOf, placesOf } from './places'
 import { SpeechCard } from './SpeechCard'
 import { Spotlight } from './Spotlight'
 import type { Drill, Speech } from './useDrill'
@@ -59,7 +59,7 @@ function Refusal({ at, text, onDone }: { at: Spot; text: string; onDone: () => v
     return () => window.removeEventListener('pointerdown', onDone)
   }, [onDone])
   return (
-    <Pointer find={() => placeOf(at)} rest={deckPlace} label="Not this" testId="drill-refusal">
+    <Pointer find={() => placeOf(at)} rest={deckPlace} shelf={handTop} label="Not this" testId="drill-refusal">
       <p role="alert">{text}</p>
     </Pointer>
   )
