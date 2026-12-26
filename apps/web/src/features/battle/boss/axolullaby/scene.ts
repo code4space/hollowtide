@@ -2,7 +2,7 @@ import type { BossPhase } from '@hollowtide/contracts'
 import type { Layer, SceneArt } from '../types'
 
 const WHOLE = { w: 512, h: 400, y: 0, from: 'middle' } as const
-const NEAR = { w: 150, h: 288, y: -18, drift: 3, before: true } as const
+const NEAR = { w: 150, h: 360, y: -18, drift: 3, before: true } as const
 const SKY = { 1: '#050818', 2: '#150a38', 3: '#03040d' } as const
 const FLOOR = { 1: '#040713', 2: '#170a3c', 3: '#04050e' } as const
 // The other lake, the one it hangs from
@@ -22,7 +22,7 @@ export const SCENE: SceneArt = {
     ...(phase === 1 ? [{ picture: 'mobile', from: 'lead', x: -92, y: -4, w: 172, h: 92, drift: 0.6, className: 'lull-mobile' } as const] : []),
     ...(phase === 2 ? SHEEP : []),
     { ...WHOLE, picture: `lake${phase}`, drift: 1 },
-    { ...NEAR, picture: `near-left${phase}`, from: 'left' },
-    { ...NEAR, picture: `near-right${phase}`, from: 'right' },
+    { ...NEAR, picture: `near-left${phase}`, from: 'left', className: 'lull-near-left' },
+    { ...NEAR, picture: `near-right${phase}`, from: 'right', className: 'lull-near-right' },
   ],
 }

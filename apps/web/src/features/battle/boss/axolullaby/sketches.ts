@@ -10,8 +10,8 @@ const PETALS = ['#fff0f7', '#f3bcd6', '#d989b6'] as const
 const GOLD = '#ffd878'
 const TURN = Math.PI * 2
 
-function petal(b: Brush, { x, y }: Point, turn: number, i: number, alpha = 1) {
-  const [long, thick] = [3.4, 1.4 + Math.abs(Math.sin(turn * TURN)) * 1.6]
+function petal(b: Brush, { x, y }: Point, turn: number, i: number, alpha = 1, size = 1) {
+  const [long, thick] = [3.4 * size, (1.4 + Math.abs(Math.sin(turn * TURN)) * 1.6) * size]
   b.disc(x, y, long, PETALS[2], alpha, (thick + 0.8) / long)
   b.disc(x, y - 0.6, long - 0.7, PETALS[i % 2]!, alpha, thick / long)
 }
@@ -48,13 +48,14 @@ export const LULL_SKETCHES: Record<string, Sketch> = {
   // Everything on its back flowers at once
   growBack: (s) => {
     s.paint(0, 0.7, (b, k) => b.glow(s.me.x, s.me.y, 90 * ease.out(k), '#9adf9a', 0.24 * (1 - k)), 'back')
-    range(9).forEach((i) => {
-      const at = { x: s.me.x + (i - 4) * 26 + (luck(i) - 0.5) * 12, y: s.me.y + mix(-34, 26, Math.abs(i - 4) / 4) + luck(i + 4) * 12 }
-      s.paint(0.04 + i * 0.03, 0.62, (b, k) => {
+    range(11).forEach((i) => {
+      const [size, side] = [1.1 + luck(i + 2) * 0.9, (i - 5) / 5]
+      const at = { x: s.me.x + side * 118, y: s.me.y + mix(-62, 34, side * side) + luck(i + 4) * 14 }
+      s.paint(0.04 + Math.abs(i - 5) * 0.05, 0.7, (b, k) => {
         const open = ease.back(span(k, 0, 0.45))
         const alpha = 1 - span(k, 0.75, 1)
-        range(7).forEach((p) => { const angle = (p / 7) * TURN + i; petal(b, { x: at.x + Math.cos(angle) * 6.4 * open, y: at.y + Math.sin(angle) * 4.4 * open }, p / 7, p, alpha) })
-        b.disc(at.x, at.y, 2.6 * open, GOLD, alpha)
+        range(7).forEach((p) => { const angle = (p / 7) * TURN + i; petal(b, { x: at.x + Math.cos(angle) * 6.4 * size * open, y: at.y + Math.sin(angle) * 4.4 * size * open }, p / 7, p, alpha, size) })
+        b.disc(at.x, at.y, 2.6 * size * open, GOLD, alpha)
       })
     })
     range(14).forEach((i) => s.paint(0.1 + luck(i) * 0.3, 0.5, (b, k) => b.rect(s.me.x + (luck(i + 2) - 0.5) * 220, s.me.y + 40 - k * (50 + luck(i + 6) * 40), 2, 3, i % 2 ? '#c8f0c0' : '#ffffff', 1 - k)))

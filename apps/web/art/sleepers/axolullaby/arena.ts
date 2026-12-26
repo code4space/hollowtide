@@ -197,6 +197,16 @@ const NEAR: Record<Phase, { ramp: string[]; rim: string; leaf: string[] }> = {
   2: { ramp: ['#10062a', '#200e48', '#381a6a', '#65358e'], rim: '#e08cc4', leaf: ['#1b0c40', '#432070', '#7a3f94'] },
   3: { ramp: ['#020308', '#06080f', '#0d1019', '#211a22'], rim: '#a5583a', leaf: ['#05070d', '#0e1213', '#23201c'] },
 }
+// On phones the water goes on below them
+const DEEPER = 72
+function intoTheWater(side: Layer) {
+  const layer = new Layer(NEAR_W, NEAR_H + DEEPER)
+  layer.stamp(side, 0, 0)
+  const last = NEAR_H - 1
+  for (let y = NEAR_H; y < NEAR_H + DEEPER; y++) for (let x = 0; x < NEAR_W; x++)
+    if (side.has(x, last) && bayer(x, y) > (y - NEAR_H) / DEEPER) layer.set(x, y, side.color(x, last))
+  return layer
+}
 // Roots that close above it like the hood of a cradle
 function nearSide(left: boolean, phase: Phase) {
   const layer = new Layer(NEAR_W, NEAR_H)
@@ -236,5 +246,5 @@ function nearSide(left: boolean, phase: Phase) {
 
 export const ARENA_PICTURES: Record<string, () => Layer> = Object.fromEntries(([1, 2, 3] as const).flatMap((phase) => [
   [`sky${phase}`, heavens[phase]], [`far${phase}`, phase === 2 ? hanging : fars[phase]], [`lake${phase}`, lakes[phase]],
-  [`near-left${phase}`, () => nearSide(true, phase)], [`near-right${phase}`, () => nearSide(false, phase)],
+  [`near-left${phase}`, () => intoTheWater(nearSide(true, phase))], [`near-right${phase}`, () => intoTheWater(nearSide(false, phase))],
 ])) as Record<string, () => Layer>

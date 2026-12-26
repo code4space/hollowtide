@@ -1,11 +1,12 @@
 import { useState, type CSSProperties } from 'react'
 import { elementIcon } from '../../../../lib/art'
-import { foesOf, isRaised, lookOf } from '../figure'
+import { foesOf, isRaised, lookOf, poseOf } from '../figure'
 import { marksOn } from '../marks'
 import { showOf } from '../registry'
 import type { PropsOnStage } from '../types'
-import { GOES_ON, GOES_OUT, lanternsOf, type Lantern } from './lamps'
+import { GOES_ON, GOES_OUT, giantOf, lanternsOf, type Lantern } from './lamps'
 import { LullNight } from './LullNight'
+import { useStep } from './useStep'
 import './lull.css'
 
 type Hung = ReturnType<typeof lanternsOf>
@@ -38,9 +39,9 @@ function Lights({ hung: { pose, lit, lanterns }, water }: { hung: Hung; water: n
   const [last, setLast] = useState({ now: lit.length, before: 0 })
   if (last.now !== lit.length) setLast({ now: lit.length, before: last.now })
   return lanterns.map((lantern) => {
-    const n = Number(lantern.spot.slice(-1))
-    const late = pose === 'lights' ? n * GOES_ON + GOES_ON : pose === 'sleep' ? (n ? (lit.length - n) * GOES_OUT : 0) : 0
-    return <Light key={`${lantern.spot} ${lit.includes(lantern.spot)}`} lantern={lantern} isLit={lit.includes(lantern.spot)} late={late} water={water} was={n < last.before} pose={pose} />
+    const n = lit.indexOf(lantern.spot)
+    const late = pose === 'lights' ? (n + 1) * GOES_ON : pose === 'sleep' && n > 0 ? (lit.length - n) * GOES_OUT : 0
+    return <Light key={`${lantern.spot} ${n >= 0}`} lantern={lantern} isLit={n >= 0} late={late} water={water} was={Number(lantern.spot.slice(-1)) < last.before} pose={pose} />
   })
 }
 
@@ -48,7 +49,7 @@ function Lights({ hung: { pose, lit, lanterns }, water }: { hung: Hung; water: n
 const heardBy = ({ units }: PropsOnStage['battle'], text: string) =>
   units.filter(({ side }) => side === 0).flatMap(({ skills }) => skills).find(({ name }) => text.endsWith(`: ${name}`))
 
-function Dream({ battle, frame, places, scale, eyes }: PropsOnStage & { eyes: Hung['eyes'] }) {
+function Dream({ battle, frame, places, scale, wide, eyes }: PropsOnStage & { eyes: Hung['eyes'] }) {
   const [lead, dream] = foesOf(battle)
   if (!dream || dream.away || dream.hp <= 0 || lead!.hp <= 0) return null
   const { body } = places[dream.id]!
@@ -61,7 +62,7 @@ function Dream({ battle, frame, places, scale, eyes }: PropsOnStage & { eyes: Hu
       <i className="lull-mist" style={{ left: body.x + body.w / 2, top: body.y + body.h }} />
       {[0.22, 0.48, 0.74].map((share, i) => <i key={share} className="lull-thought" style={{ left: from.x + (to.x - from.x) * share, top: from.y + (to.y - from.y) * share - 6 * scale, scale: 1 - i * 0.2, animationDelay: `${i * -420}ms` }} />)}
       {!speaks && (
-        <span className="lull-bubble" key={skill?.id ?? 'none'} style={{ left: body.x + 4 * scale, top: body.y + 12 * scale }}>
+        <span className="lull-bubble" key={skill?.id ?? 'none'} data-turned={!wide || undefined} style={{ left: body.x + (wide ? 4 * scale : body.w - 4 * scale), top: body.y + 12 * scale }}>
           {skill ? <img src={elementIcon(skill.element ?? dream.elements[0]!)} alt="" /> : <b>?</b>}
         </span>
       )}
@@ -73,7 +74,12 @@ export function LullProps(props: PropsOnStage) {
   const { battle, frame, places, scale, wide, still } = props
   const [lead] = foesOf(battle)
   const home = places[lead!.id]!
-  const hung = lanternsOf(showOf(battle)!, lookOf(battle, lead!, wide, frame), frame, home)
+  const show = showOf(battle)!
+  const giant = giantOf(show)
+  const look = lookOf(battle, lead!, wide, frame)
+  const pose = poseOf(show, giant, look, frame)
+  const step = useStep(giant.poses[pose]!, pose, still)
+  const hung = lanternsOf(show, { look, pose, step, home })
   const [left, right] = hung.eyes
   const sings = !still && battle.winner === null && !isRaised(lead!) && ['idle', 'sing', 'greets'].includes(hung.pose)
   return (

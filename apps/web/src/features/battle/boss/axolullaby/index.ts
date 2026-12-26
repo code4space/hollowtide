@@ -49,7 +49,7 @@ export const AXOLULLABY: SleeperShow = {
   moments: {
     entrance: [
       { poses: ['under'], ms: 700, sound: 'lullWater' },
-      { poses: ['lights'], ms: GOES_ON * 7, sound: 'lullLamps', zoom: 1.25 },
+      { poses: ['lights'], ms: GOES_ON * 7, sound: 'lullLamps', zoom: 1.1 },
       { poses: ['rise'], ms: 720, sound: 'lullRises', shake: 'small' },
       { poses: ['greets'], ms: 1540, sound: 'lullHum', card: true },
     ],
@@ -59,7 +59,7 @@ export const AXOLULLABY: SleeperShow = {
       3: [{ poses: ['sinks'], ms: 800, sound: 'lullSinks', shake: 'small' }, { poses: ['stands'], ms: 1950, sound: 'lullStandsUp', cry: 'grow', shake: 'big' }],
     },
     end: [{ poses: ['settle'], ms: 2300, sound: 'lullSettles', cry: 'sleepy' }, { poses: ['sleep'], ms: GOES_OUT * 5, sound: 'lullSleeps', zoom: 1.12 }],
-    gloats: { poses: ['hush'], ms: 1000, sound: 'lullHum' },
+    gloats: { poses: ['sing'], ms: 1100, sound: 'lullHum' },
   },
   draws: ['bubble', 'lamp'],
   heard: (before, after) => (pairsLit(after) < pairsLit(before) ? 'lullLampOut' : 'lullLampOn'),

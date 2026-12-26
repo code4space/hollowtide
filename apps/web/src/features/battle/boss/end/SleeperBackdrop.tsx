@@ -25,13 +25,14 @@ export function SleeperBackdrop({ show, battle }: { show: SleeperShow; battle: B
   const wide = width >= WIDE_FROM
   const spot: Point = [Math.round(width / 2) + (wide ? ASIDE * scale : 0), Math.round(height * FEET[wide ? 'wide' : 'narrow'])]
   const facts = giant?.kind === 'giant' ? show.sheets[giant.sheet(look)] : undefined
+  const lights = giant?.kind === 'giant' ? giant.lights : undefined
   return (
     <div className="sleeper-backdrop" aria-hidden>
       <BossScene show={show} phase={look.phase} spot={spot} scale={scale} pan={0} dim={false} view={STILL} top={0} screen={{ width, height }} lens={{}} still />
       {giant?.kind === 'giant' && facts && (
         <div className="giant" style={{ left: spot[0], top: spot[1], '--z': 0, '--s': `${scale}px` } as CSSProperties}>
           <div className="giant-body" style={{ width: facts.width * scale, height: facts.height * scale, left: -facts.centerX * scale, top: -facts.baseline * scale }}>
-            <BossFigure url={pictureOf(show.id, giant.sheet(look))} facts={facts} pose={giant.poses[giant.rest(look)]!} poseKey={giant.rest(look)} eyes={giant.eyes} slit={giant.eyes?.slit(look)} gaze={[0, 0.8]} blinks={!look.asleep} pace={1} />
+            <BossFigure url={pictureOf(show.id, giant.sheet(look))} facts={facts} pose={giant.poses[giant.rest(look)]!} poseKey={giant.rest(look)} eyes={giant.eyes} slit={giant.eyes?.slit(look)} gaze={[0, 0.8]} blinks={!look.asleep} lights={lights} burning={lights && (() => lights.lit(look, giant.rest(look), Infinity))} pace={1} />
           </div>
         </div>
       )}

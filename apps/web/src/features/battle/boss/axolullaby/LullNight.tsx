@@ -7,8 +7,6 @@ import SHEETS from './sheets.json'
 
 const GOOD_NIGHT = 'goodNight'
 const TAIL = 'softTail'
-const POSES = ['peeks', 'rises', 'leans', 'flops', 'slips'] as const
-type TailPose = (typeof POSES)[number]
 const { width: W, height: H, centerX: X, baseline: Y } = SHEETS.tail
 // Beside whoever it lies down on
 const BESIDE = 34
@@ -20,9 +18,8 @@ function Tail({ frame, places, scale }: PropsOnStage) {
   const target = action?.skillId === TAIL ? places[action.targets[0] ?? ''] : undefined
   if (!target) return null
   const { body } = target
-  const cell = (pose: TailPose) => <i key={pose} data-tail={pose} style={{ backgroundPositionX: -POSES.indexOf(pose) * W * scale }} />
   const at: CSSProperties = { left: body.x + body.w / 2 + (BESIDE - X) * scale, top: body.y + body.h + (6 - Y) * scale, width: W * scale, height: H * scale }
-  return <span key={action!.phase} className="lull-tail" data-act={action!.phase} style={at}>{POSES.map(cell)}</span>
+  return <span key={action!.phase} className="lull-tail" data-act={action!.phase} style={at}><i /></span>
 }
 
 // It has got up, and two of them did not come along
