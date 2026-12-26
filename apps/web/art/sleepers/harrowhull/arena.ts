@@ -232,12 +232,29 @@ function ripple() {
 function bank(colours: string[]) {
   const layer = new Layer(320, 40)
   const ramp = spread(7, ...colours)
-  const balls = Array.from({ length: 30 }, (_, i) => ({ x: 8 + i * 10.4, y: 22 + Math.abs(i - 14.5) * 0.35 + noise(i, 2, 4) * 5, r: 9 + noise(i, 3, 4) * 7, flat: 0.6 }))
-  lumps(layer, balls, ramp, { seed: 12, grain: 4, rough: 0.26 })
-  layer.rim(ramp.at(-1)!, ramp[0]!, 0.28)
+  const balls = Array.from({ length: 34 }, (_, i) => ({ x: 14 + i * 8.9, y: 20 + Math.abs(i - 16.5) * 0.3 + noise(i, 2, 4) * 4, r: 9 + noise(i, 3, 4) * 5, flat: 0.42 }))
+  lumps(layer, balls, ramp.slice(1, 6), { seed: 12, grain: 7, rough: 0.2 })
+  // Runs out into the floor
+  layer.each((color, x, y) => {
+    const out = clampTo((y - 18) / 9)
+    if (out > bayer(x, y)) layer.set(x, y, [0, 0, 0], 0)
+    return undefined
+  })
   return layer
 }
 
+// Where the water breaks on it
+function foam() {
+  const layer = new Layer(320, 40)
+  for (const [y, long, ink, share] of [[13, 118, '#f0fff6', 0.5], [15, 132, '#a8ecd9', 0.5], [19, 146, '#58c2bb', 0.42], [24, 126, '#3aa3a8', 0.34]] as const)
+    layer.fill(160 - long, y - 3, 160 + long, y + 4, (x, py) => {
+      const bow = y + ((x - 160) / long) ** 2 * -5
+      return Math.abs(py - bow) < 1 && noise(x / 8, y, 5) < share + 0.1 ? hex(ink) : undefined
+    })
+  return layer
+}
+
+const clampTo = (value: number) => Math.min(1, Math.max(0, value))
 const once = <T>(make: () => T) => {
   let made: T | undefined
   return () => (made ??= make())
@@ -248,7 +265,7 @@ const fars = { 1: once(() => distance(CALM, false)), 2: once(() => distance(WIND
 const above = (phase: 1 | 2 | 3) => {
   const layer = new Layer(W, H)
   layer.stamp(skies[phase]())
-  layer.stamp(moon(), 346 - 88, -12)
+  layer.stamp(moon(), 346 - 156, -16)
   layer.stamp(fars[phase]())
   return layer
 }
@@ -257,5 +274,5 @@ export const ARENA_PICTURES: Record<string, () => Layer> = {
   sky1: skies[1], sky2: skies[2], sky3: skies[3], far1: fars[1], far2: fars[2], far3: fars[3], moon,
   ground1: () => drySeabed(CALM, above(1), false), ground2: () => drySeabed(WINDY, above(2), true), ground3: () => backOnTop(FLOODED, above(3)), surge,
   'near-left': () => nearSide(true, false), 'near-right': () => nearSide(false, false), 'near-left-wet': () => nearSide(true, true), 'near-right-wet': () => nearSide(false, true),
-  burrow1: () => burrow(CALM.sand), burrow2: () => burrow(WINDY.sand), burrow3: ripple, bank1: () => bank(CALM.sand), bank2: () => bank(WINDY.sand), bank3: () => bank(FLOODED.sand),
+  burrow1: () => burrow(CALM.sand), burrow2: () => burrow(WINDY.sand), burrow3: ripple, bank1: () => bank(CALM.sand), bank2: () => bank(WINDY.sand), bank3: foam,
 }
