@@ -19,7 +19,7 @@ export const turns: Drill = {
     {
       title: 'The rope',
       pages: [
-        page('perrin', 'A dry run on the quay. I shout, you do it. Nobody gets wet.'),
+        page('perrin', 'Two against two. Everybody gets one move, and then it is somebody else\'s turn.'),
         page('perrin', 'This rope is the order. Whoever hangs in front acts now, and then the next one along.', 'order'),
       ],
       asks: {
