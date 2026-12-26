@@ -155,4 +155,26 @@ export const LUMEN: Record<string, Lore> = {
     ],
     note: { by: 'juno', text: 'Mine sings before I win. It has had a sore throat lately. Do not write that down.' },
   },
+  insomnolotl: {
+    epithet: 'Still Up',
+    size: '0.7 m, 4 kg, half a kilo of it candle',
+    diet: 'Cold tea, crumbs, the last biscuit',
+    habitat: 'Wherever there is a light on under the door. It has been found in kitchens, in lighthouses, and once in the margin of a very long book.',
+    rumour: 'Somebody is walking about on Lanternmire at three in the morning with a candle, very quietly, so as not to wake you. You were not asleep. That is why it came.',
+    origin: 'The thing under the mire has been dreaming since before there were beds, and in one of its dreams it was awake. That was the exciting one. When the sleeper had put its lamps out at last, a single small light was still on, and it was asking whether anybody else would like some toast.',
+    nature: 'It has read everything, some of it twice. It wants to know what you are thinking, and what you thought before that. It will keep you company until the birds start, and then tell you, with great kindness, that you ought to have been in bed for hours.',
+    gift: 'Nobody can sing it to sleep, and many have tried. It sits up for whoever comes in last, and is waiting on the stairs with a hot poker. Its candle burns at both ends. That is not good for the candle, but you should see the light.',
+    growth: 'It does not get any older, because that happens at night, while one is asleep. It has worked this out. It is quite proud of it, and does not see where the grey hairs come from.',
+    secrets: [
+      {
+        hint: 'It did fall asleep once.',
+        text: 'It was on Nettie Sallow\'s shoulder, in the middle of a sentence about owls. She did not move for six hours. When it woke up it was horrified, and asked what it had missed. "Nothing," she said, and it was true, and she had never been able to say that before.',
+      },
+      {
+        hint: 'There is a list under the candle.',
+        text: 'It is called "Things to think about", and it has four hundred entries. Number one is "why it is dark". Number nine is "where the water goes". The last one has been added in very small letters, and crossed out, and added again: "whether it misses me".',
+      },
+    ],
+    note: { by: 'nettie', text: 'It asked me how one falls asleep. I said I would show it. We are both still working on that.' },
+  },
 };

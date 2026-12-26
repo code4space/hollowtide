@@ -1,24 +1,36 @@
 import type { BattleEvent, BossPhase, BossView, Depth, IntentView, OmenView, SleeperId, TwistId } from '@hollowtide/contracts';
 import type { Skill } from '../../content/effects.js';
 import { getSleeper, getTwist } from '../../content/sleepers.js';
+import { applyCondition } from '../ailments.js';
 import { addResolve } from '../resolve.js';
 import { willAct } from '../rules.js';
 import type { BattleState, Intent, Scene, ScriptAction, SleeperState, TurnAction, Unit } from '../types.js';
-import { addMomentum, restoreGuard, stand } from '../vitals.js';
+import { addMomentum, MOMENTUM, restoreGuard, stand } from '../vitals.js';
 import { setWeather } from '../weather.js';
 import { dealtBy, LEAD, moveOf, nextMove, partsOf, raise, redirect, shakeOff, stageIn, stageOf, stepOn, tried } from './common.js';
+import { axolullaby } from './axolullaby.js';
+import { fugurnace } from './fugurnace.js';
 import { harrowhull } from './harrowhull.js';
-import type { SleeperRule, Stage } from './kinds.js';
+import { horologgerhead } from './horologgerhead.js';
+import type { Answered, SleeperRule, Stage } from './kinds.js';
+import { tempesteel } from './tempesteel.js';
 
-const RULES: Partial<Record<SleeperId, SleeperRule>> = { harrowhull };
-export const ruleOf = ({ sleeper }: Pick<Stage, 'sleeper'>): SleeperRule => RULES[sleeper.id]!;
+const RULES: Record<SleeperId, SleeperRule> = { harrowhull, axolullaby, fugurnace, tempesteel, horologgerhead };
+export const ruleOf = ({ sleeper }: Pick<Stage, 'sleeper'>): SleeperRule => RULES[sleeper.id];
 
 // Second wind for the team between two phases
 const RELIEF = { resolve: 1, momentum: 15 };
 const RISKY = { high: 2, medium: 1, low: 0 };
 
 export interface SleeperPlan { id: SleeperId; depth: Depth; twist?: TwistId | null }
-export const newSleeper = ({ id, depth, twist = null }: SleeperPlan): SleeperState => ({ id, lead: 'b0', depth, twist, phase: 1, memo: {}, toll: {}, done: {} });
+export const newSleeper = ({ id, depth, twist = null }: SleeperPlan): SleeperState => ({ id, lead: 'b0', depth, twist, phase: 1, memo: {}, kept: {}, toll: {}, done: {} });
+// Whatever comes later waits out of sight
+export function putAway(state: BattleState, { id }: SleeperPlan) {
+  for (const { key, from = 1, called } of getSleeper(id).parts) {
+    const part = state.units.find((unit) => unit.part === key)!;
+    if (called || from > 1) Object.assign(part, { hp: 0, fainted: true, away: true });
+  }
+}
 
 const isWinding = (unit: Unit) => Boolean(unit.tell);
 function omenOf(stage: Stage): OmenView | null {
@@ -36,7 +48,7 @@ export function sleeperView(state: BattleState): BossView | null {
   const { name, text } = def.phases[phase - 1]!;
   const rule = ruleOf(stage);
   return {
-    name: def.species, rule: text, phase, notice: awake ? rule.notice(stage) : def.endText, gauge: (awake && rule.gauge?.(stage)) || null, omen: awake ? omenOf(stage) : null,
+    name: def.species, rule: text, phase, notice: awake ? rule.notice(stage) : def.endText, gauge: (awake && rule.gauge?.(stage)) || null, omen: awake ? omenOf(stage) ?? rule.omen?.(stage) ?? null : null,
     sleeper: { id, depth, gates: def.gates, phaseName: name, marks: awake ? rule.marks?.(stage) ?? [] : [], ghost: (awake && rule.ghost?.(stage)) || null },
   };
 }
@@ -52,6 +64,12 @@ export function sleeperRound(scene: Scene) {
   const text = scene.state.round === 1 ? stage.def.phases[0].says : null;
   const more = ruleOf(stage).round?.(stage);
   scene.events.splice(slot, 0, { t: 'boss', text: [text, more].filter(Boolean).join(' '), boss: sleeperView(scene.state)! });
+}
+export function sleeperOrder(scene: Scene) {
+  const stage = stageOf(scene);
+  if (!stage || stage.lead.hp <= 0) return;
+  const text = ruleOf(stage).ordered?.(stage);
+  if (text) announce(stage, text);
 }
 export const isScripted = (unit: Unit) => unit.part !== undefined;
 export function scriptFor(state: BattleState, unit: Unit): ScriptAction {
@@ -80,6 +98,11 @@ export function takesOf(state: BattleState, attacker: Unit, target: Unit): numbe
   const stage = stageIn(state)!;
   return ruleOf(stage).takes?.(stage, attacker, target) ?? 1;
 }
+export function extraChipOf(state: BattleState, attacker: Unit, target: Unit): number {
+  if (!state.sleeper || !isScripted(target)) return 0;
+  const stage = stageIn(state)!;
+  return ruleOf(stage).chips?.(stage, attacker, target) ?? 0;
+}
 export const healingLeft = ({ sleeper }: BattleState) => getTwist(sleeper?.twist ?? null)?.healing ?? 1;
 
 // No blow, however big, skips a phase
@@ -95,19 +118,43 @@ export function sleeperPhase(scene: Scene) {
   sleeper.phase = (sleeper.phase + 1) as BossPhase;
   tried(stage, `phase${sleeper.phase}`);
   const { name, says, weather } = def.phases[sleeper.phase - 1]!;
+  ruleOf(stage).phase?.(stage);
   for (const unit of [lead, ...partsOf(stage)]) {
     Object.assign(unit, { tell: null, beat: 0 });
-    if (unit.hp <= 0) { raise(scene, unit, 1); continue; }
+    if (unit.hp <= 0) {
+      if (comesWith(stage, unit)) raise(scene, unit, 1);
+      continue;
+    }
     shakeOff(scene, unit);
     if (unit.broken) stand(scene, unit);
     restoreGuard(scene, unit, unit.maxGuard);
   }
-  ruleOf(stage).phase?.(stage);
   for (const unit of [lead, ...partsOf(stage)]) unit.intent = willAct(scene.state, unit) ? scriptIntent(scene.state, unit) : null;
   scene.events.push({ t: 'phase', unit: lead.id, phase: sleeper.phase, name, text: says, boss: sleeperView(scene.state)! });
   if (weather) setWeather(scene, weather);
   addResolve(scene, 0, RELIEF.resolve);
   addMomentum(scene, 0, RELIEF.momentum);
+}
+
+function comesWith({ def, sleeper }: Stage, { part }: Unit) {
+  const { from = 1, called } = def.parts.find(({ key }) => key === part)!;
+  return !called && from <= sleeper.phase;
+}
+
+const OPEN_TURNS = 2;
+// The right answer opens it at once
+export function answer(stage: Stage, unit: Unit, { move, text = moveOf(stage, move).tell?.stopped ?? '', by }: Answered) {
+  const { scene } = stage;
+  tried(stage, 'answered');
+  tried(stage, `answered:${move}`);
+  unit.tell = null;
+  scene.events.push({ t: 'answered', unit: unit.id, id: move, text, ...(by && { by }) });
+  if (unit.broken || unit.hp <= 0) return;
+  Object.assign(unit, { guard: 0, broken: true, intent: null });
+  scene.events.push({ t: 'guard', unit: unit.id, guard: 0 }, { t: 'break', unit: unit.id, ...(by && { by }) });
+  addMomentum(scene, 0, MOMENTUM.break);
+  sleeperBroken(scene, unit);
+  applyCondition(scene, unit, { id: 'marked', turns: OPEN_TURNS }, unit);
 }
 
 // What it raised comes down for nothing
@@ -120,7 +167,8 @@ export function sleeperBroken(scene: Scene, unit: Unit) {
     stepOn(stage, unit, tell.move);
     announce(stage, moveOf(stage, tell.move).tell!.stopped);
   }
-  ruleOf(stage).broken?.(stage, unit);
+  const answered = ruleOf(stage).broken?.(stage, unit);
+  if (answered) answer(stage, unit, answered);
 }
 export function sleeperFalls(scene: Scene, unit: Unit) {
   const stage = stageOf(scene);
@@ -131,16 +179,21 @@ export function sleeperFalls(scene: Scene, unit: Unit) {
   // Nothing of it stands without the rest
   for (const part of partsOf(stage)) part.hp = 0;
 }
-export function sleeperTurn(scene: Scene, unit: Unit) {
+// True when it was brought down in this very moment
+export function sleeperTurn(scene: Scene, unit: Unit): boolean {
   const stage = stageOf(scene);
-  if (stage && stage.lead.hp > 0) ruleOf(stage).turn?.(stage, unit);
+  if (!stage || stage.lead.hp <= 0) return false;
+  const answered = ruleOf(stage).turn?.(stage, unit);
+  if (answered) answer(stage, stage.lead, answered);
+  return Boolean(answered);
 }
 export function sleeperHurt(scene: Scene, unit: Unit, amount: number, by?: Unit) {
   if (!scene.state.sleeper || !isScripted(unit)) return;
   const stage = stageOf(scene)!;
   if (by && !isScripted(by)) dealtBy(stage.sleeper, by.id, amount);
   if (unit.tell) unit.tell.taken += amount;
-  ruleOf(stage).hurt?.(stage, unit, amount);
+  const answered = ruleOf(stage).hurt?.(stage, unit, amount);
+  if (answered) answer(stage, unit, { by: by?.id, ...answered });
 }
 
 // Health the team lost since then, kept for the word after a defeat
@@ -150,5 +203,7 @@ export function countToll({ scene, sleeper }: Stage, move: string, from: number)
 }
 export function sleeperActed(scene: Scene, unit: Unit, action: TurnAction) {
   const stage = stageOf(scene);
-  if (stage && stage.lead.hp > 0) ruleOf(stage).acted?.(stage, unit, action);
+  if (!stage || stage.lead.hp <= 0) return;
+  const answered = ruleOf(stage).acted?.(stage, unit, action);
+  if (answered) answer(stage, stage.lead, { by: unit.id, ...answered });
 }

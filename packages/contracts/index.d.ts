@@ -287,6 +287,8 @@ export interface UnitView {
   intent: IntentView | null;
   // An arm or a bubble of a Sleeper. It falls with its owner
   part: boolean;
+  // A part that has not come up yet
+  away?: true;
 }
 export interface IntentView {
   label: string; targetId: string | null; danger: 'low' | 'medium' | 'high'; unsure?: true;
@@ -352,6 +354,8 @@ export type BattleEvent =
   | { t: 'phase'; unit: string; phase: BossPhase; name: string; text: string; boss: BossView }
   // Everybody is back where they were
   | { t: 'rewind'; units: { unit: string; hp: number }[] }
+  // A part comes up for the first time, or looks like somebody else now
+  | { t: 'arrive'; unit: string; name: string; sprite: string; elements: Element[]; hp: number; maxHp: number; guard: number }
   // Tips over instead of fainting, and comes back up
   | { t: 'tip'; unit: string; up: boolean; hp: number }
   | { t: 'barrier'; unit: string; amount: number; barrier: number; by?: string }

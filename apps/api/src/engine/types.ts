@@ -57,6 +57,8 @@ export interface Unit {
   guarding?: boolean;
   // Only for Sleepers: its part, its place in the pattern, and the round it fell
   part?: string; beat?: number; tell?: Tell | null; fellIn?: number;
+  // Has not come up yet
+  away?: true;
   // Skills of one side that hit it this round, one after another
   chain?: { round: number; side: Side; links: number; last: string };
   lastSkill?: string;
@@ -69,6 +71,7 @@ export interface SleeperState {
   id: SleeperId; lead: string; depth: Depth; twist: TwistId | null; phase: BossPhase;
   // Counts that only its own rule understands
   memo: Record<string, number>;
+  kept: Record<string, string>;
   // Health the team lost to each move, and what it did right
   toll: Record<string, number>; done: Record<string, number>;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleAction, BattleEvent, Depth } from '@hollowtide/contracts';
+import type { Depth } from '@hollowtide/contracts';
 import { MOVE_WORDS, spoken } from './sleeper-words.js';
 import { SLEEPERS, TWISTS } from '../../src/content/sleepers.js';
 import { SLEEPER_BEASTS, speciesNamed } from '../../src/content/species.js';
@@ -7,14 +7,10 @@ import { TITLES } from '../../src/content/titles.js';
 import { applyAction } from '../../src/engine/battle.js';
 import { buildSleeper } from '../../src/engine/enemies.js';
 import { activeUnit } from '../../src/engine/rules.js';
-import { battleView } from '../../src/engine/view.js';
-import type { BattleState } from '../../src/engine/types.js';
 import { act, attack, defend, only, passRound } from './combat-kit.js';
-import { descend, mine, partIn, reach } from './sleeper-kit.js';
+import { descend, heal, mine, named, onceMoved, partIn, reach, see, untilTell } from './sleeper-kit.js';
 
 const DEPTHS: Depth[] = [1, 2, 3];
-const CARD = { id: 'x', version: 0, mode: 'deep', rewards: null, islandId: null } as const;
-const see = (state: BattleState) => battleView(state, 0, CARD);
 
 describe.each(SLEEPERS)('$species on paper', (def) => {
   it('has a page, a familiar that cannot be drawn, and titles of its own', () => {
@@ -52,7 +48,7 @@ describe.each(SLEEPERS)('$species on paper', (def) => {
     expect(lead.skills.length).toBeGreaterThan(1);
     expect(view.boss!.sleeper).toMatchObject({ id: def.id, depth: 1, gates: def.gates });
     expect(view.units.filter(({ part }) => part)).toHaveLength(def.parts.length);
-    for (const unit of view.units.filter(({ side }) => side === 1)) expect(unit.intent).toMatchObject({ text: expect.stringMatching(MOVE_WORDS), answer: expect.any(String) });
+    for (const unit of view.units.filter(({ side, away }) => side === 1 && !away)) expect(unit.intent).toMatchObject({ text: expect.stringMatching(MOVE_WORDS), answer: expect.any(String) });
   });
 });
 
@@ -116,25 +112,7 @@ describe('the shape of the fight', () => {
   });
 });
 
-const named = (events: BattleEvent[], id: string) => only(events, 'move').filter((event) => event.id === id);
 describe('Harrowhull', () => {
-  // Plays on until the wanted tell is up
-  function untilTell(state: BattleState, move: string, tries = 40) {
-    let now = state;
-    for (let i = 0; i < tries; i++) {
-      if (now.units.some(({ tell }) => tell?.move === move)) return now;
-      now = act(now, attack('b0')).state;
-    }
-    throw new Error(`${move} never came`);
-  }
-  function onceMoved(from: BattleState, move: string, action: BattleAction) {
-    let state = from;
-    const events: BattleEvent[] = [];
-    while (!named(events, move).length) { const step = act(state, action); state = step.state; events.push(...step.events); }
-    return { state, events };
-  }
-  const heal = (state: BattleState) => { const next = structuredClone(state); for (const unit of mine(next)) unit.hp = unit.maxHp; return next; };
-
   it('hides behind the hatch, until the Hatch Arm is down', () => {
     const start = descend('harrowhull').state;
     const open = structuredClone(start);

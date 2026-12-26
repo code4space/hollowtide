@@ -20,6 +20,18 @@ export const TITLES = {
   'all-hands': 'The Eleventh Hand',
   'holds-their-breath': 'Holds Their Breath',
   'the-harrows-captain': "The Harrow's Captain",
+  'up-past-bedtime': 'Up Past Bedtime',
+  'counts-the-lamps': 'Counts the Lamps',
+  'the-mires-lullaby': "The Mire's Lullaby",
+  'handle-with-care': 'Handle With Care',
+  'breath-of-glass': 'Breath of Glass',
+  'the-first-furnace': 'The First Furnace',
+  'well-earthed': 'Well Earthed',
+  'rides-the-bolt': 'Rides the Bolt',
+  'the-storms-tail': "The Storm's Tail",
+  'a-minute-early': 'A Minute Early',
+  'the-twelfth-stroke': 'The Twelfth Stroke',
+  'keeper-of-hours': 'Keeper of Hours',
 } as const;
 export type TitleId = keyof typeof TITLES;
 
