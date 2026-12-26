@@ -22,8 +22,8 @@ export const TIDE_KITS = {
   dewmote: {
     knack: skill('ebbBack', 'Ebb Back', 'Give a teammate back 85% of the HP it lost since your last turn', ['ally', 'support', 1], 'tide',
       { kind: 'restore', share: 0.85, to: 'target' }),
-    signature: grows(skill('moonHum', 'Moon Hum', 'The team restores 9% HP a turn for 3 turns', ['team', 'support', 4], 'tide',
-      { kind: 'condition', id: 'regen', turns: 3, to: 'team', amount: 0.09 }), 'Also brings Spring Tide', { kind: 'weather', id: 'springTide' }),
+    signature: grows(skill('moonHum', 'Moon Hum', 'The team restores 11% HP a turn for 3 turns', ['team', 'support', 4], 'tide',
+      { kind: 'condition', id: 'regen', turns: 3, to: 'team', amount: 0.11 }), 'Also brings Spring Tide', { kind: 'weather', id: 'springTide' }),
     ultimate: ultimate('highC', 'High C', 'One note that breaks glass: foes lose their barriers and one buff. The team restores 20% HP, and 8% more a turn for 2 turns', 'team', 'tide',
       { kind: 'strip', to: 'foes' }, { kind: 'heal', share: 0.2, to: 'team' }, { kind: 'condition', id: 'regen', turns: 2, to: 'team', amount: 0.08 }),
   },

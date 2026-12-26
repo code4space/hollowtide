@@ -20,8 +20,8 @@ export const GALE_KITS = {
   cumulamb: {
     knack: skill('rainShare', 'Rain Share', 'Bring Spring Tide and heal the team by 14%', ['team', 'support', 2], 'tide',
       { kind: 'weather', id: 'springTide' }, { kind: 'heal', share: 0.14, to: 'team' }),
-    signature: grows(skill('softLanding', 'Soft Landing', 'Give a teammate a barrier, and 12% HP a turn for 3 turns', ['ally', 'support', 3], 'gale',
-      { kind: 'barrier', scale: 2, to: 'target' }, { kind: 'condition', id: 'regen', turns: 3, to: 'target', amount: 0.12 }), 'Also cures it', { kind: 'cure', to: 'target' }),
+    signature: grows(skill('softLanding', 'Soft Landing', 'Give a teammate a barrier, 1 Guard, and 13% HP a turn for 3 turns', ['ally', 'support', 3], 'gale',
+      { kind: 'barrier', scale: 2.3, to: 'target' }, { kind: 'mend', guard: 1, to: 'target' }, { kind: 'condition', id: 'regen', turns: 3, to: 'target', amount: 0.13 }), 'Also cures it', { kind: 'cure', to: 'target' }),
     ultimate: ultimate('rainCheck', 'Rain Check', 'Bring Spring Tide. The team is cured, restores 24% HP and gets a barrier', 'team', 'tide',
       { kind: 'weather', id: 'springTide' }, { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.24, to: 'team' }, { kind: 'barrier', scale: 1.1, to: 'team' }),
   },
