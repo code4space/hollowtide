@@ -17,8 +17,8 @@ async function joinWithTeam(page: Page) {
   await seeDeckOf(page, 1)
   await pick(page, page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first())
   await seeDeckOf(page, 2)
-  await page.getByTestId('save-team').click()
-  await expect(page.getByText('Team saved.')).toBeVisible()
+  // The same two as before
+  await expect(page.getByTestId('save-team')).toHaveText('Saved')
 }
 
 test('a new team lands, explores the wreck, finds the secret and rests', async ({ page }) => {

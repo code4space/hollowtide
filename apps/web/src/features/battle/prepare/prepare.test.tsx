@@ -26,3 +26,15 @@ it('keeps the team when the stakes change, and waits for a wager', async () => {
   fireEvent.click(screen.getByTestId('wager-a'))
   await waitFor(() => expect(start().disabled).toBe(false))
 })
+
+it('says whether the team is saved, and saves it only when it is not', async () => {
+  const { calls } = mockCrew(['a', 'c'])
+  renderApp('/prepare')
+  const save = await screen.findByTestId('save-team')
+  expect(save.textContent).toBe('Saved')
+  fireEvent.click(save)
+  fireEvent.click(await screen.findByRole('button', { name: /^Dell, level/ }))
+  await waitFor(() => expect(save.textContent).toBe('Save team'))
+  fireEvent.click(save)
+  await waitFor(() => expect(calls.filter(({ key }) => key === 'PUT player/loadout').map(({ body }) => body)).toEqual([{ creatureIds: ['a', 'c', 'd'] }]))
+})
