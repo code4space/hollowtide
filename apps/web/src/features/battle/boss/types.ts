@@ -168,7 +168,8 @@ export interface SleeperShow {
   figures: readonly Figure[]
   // Of the lead: share of the width, then pixels above the lower edge on wide stages,
   // or below the heads of the team on narrow ones, where its face needs so much room above its feet
-  stands: { wide: { share: number; lift: number }; narrow: { share: number; sink: number; face: number } }
+  // and the stage has to hold so much of its width
+  stands: { wide: { share: number; lift: number }; narrow: { share: number; sink: number; face: number; span?: number } }
   scene: SceneArt
   moves: Record<string, MoveStaging>
   tells: Record<string, TellArt>

@@ -36,7 +36,7 @@ export const AXOLULLABY: SleeperShow = {
   track: 'axolullaby',
   sheets: SHEETS as unknown as SheetBook,
   figures: [body, { kind: 'standin', at: ({ wide }) => (wide ? [-58, 20] : [-58, 34]) }],
-  stands: { wide: { share: 0.69, lift: 40 }, narrow: { share: 0.5, sink: 12, face: 150 } },
+  stands: { wide: { share: 0.69, lift: 40 }, narrow: { share: 0.5, sink: 12, face: 150, span: 282 } },
   scene: SCENE,
   moves: {
     softTail: { poses: ['rear', 'lunge', 'lunge'], ms: [380, 300], sounds: { ready: 'lullTailRises', strike: 'lullTailFalls' } },

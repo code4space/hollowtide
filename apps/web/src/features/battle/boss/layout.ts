@@ -50,12 +50,13 @@ function placed(figure: Figure, unit: UnitView, [x, feet]: Point, scale: number,
 }
 
 const headsOf = (places: Places) => Math.min(...Object.values(places).map(({ body }) => body.y))
-// Largest size at which its face is still in sight
+// Largest size at which its face, and all it must show, is still in sight
 function teamOn({ stands: { narrow } }: SleeperShow, units: UnitView[], width: number, height: number, density: number): Places {
   const steps = Math.max(1, Math.round(density))
   let scale = scaleFor(width, height, density)
   let places = stageLayout(width, height, units, density, scale)
-  while (width < WIDE_FROM && scale > 1 && headsOf(places) < (narrow.face - narrow.sink) * scale) {
+  const tooLarge = () => headsOf(places) < (narrow.face - narrow.sink) * scale || (narrow.span ?? 0) * scale > width
+  while (width < WIDE_FROM && scale > 1 && tooLarge()) {
     scale -= 1 / steps
     places = stageLayout(width, height, units, density, scale)
   }
