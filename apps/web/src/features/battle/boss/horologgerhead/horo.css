@@ -1,8 +1,9 @@
 /* One sky pushes the other out, a round at a time */
 .horo-sky-goes { mask: url('/sleepers/horologgerhead/front.png') 0 0 / 100% 100% no-repeat; }
-.horo-sky-comes { animation: horo-comes calc(1100ms * var(--tempo, 1)) steps(28) backwards; }
-.horo-sky-goes { translate: -100% 0; animation: horo-goes calc(1100ms * var(--tempo, 1)) steps(28) backwards; }
-@keyframes horo-comes { from { translate: 80% 0; } to { translate: 0 0; } }
+.horo-sky-comes { animation: horo-comes calc(1300ms * var(--tempo, 1)) steps(24) backwards; }
+.horo-sky-goes { translate: -100% 0; animation: horo-goes calc(1300ms * var(--tempo, 1)) steps(30) backwards; }
+/* Stays a fifth behind the front, or the front would show a gap */
+@keyframes horo-comes { from { translate: 80% 0; } 80%, to { translate: 0 0; } }
 @keyframes horo-goes { from { translate: 0 0; } to { translate: -100% 0; } }
 .horo-wave { transition: transform calc(420ms * var(--tempo, 1)) steps(6), translate calc(900ms * var(--tempo, 1)) steps(9); }
 

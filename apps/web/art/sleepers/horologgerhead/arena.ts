@@ -5,7 +5,8 @@ import { boat, lamp, post, rope } from '../../scenes/kit/built.ts'
 import { curve, Layer, type Point } from '../../scenes/kit/layer.ts'
 import { glints, glow, haze } from '../../scenes/kit/light.ts'
 import { lumps, rock, tuft } from '../../scenes/kit/nature.ts'
-import { bits, front, halo, hand, HANDS, hour, SPANS } from './light.ts'
+import { FLOOR } from '../../../src/features/battle/boss/horologgerhead/scene.ts'
+import { bits, front, GRAIN, halo, hand, HANDS, hour, SPANS } from './light.ts'
 import { ARENA, heldWave, looseWave, SKIES } from './skies.ts'
 
 const { w: W, h: H, ground: HORIZON } = ARENA
@@ -34,7 +35,12 @@ const STONES: Record<1 | 2 | 3, Stone> = {
 }
 
 // Water stays open, the sky shows from under it
-function terrace({ slabs, brass, wet, shine }: Stone) {
+// Below the picture there is only the plain floor, so it gets there bit by bit
+const FADE = { from: 292, to: 392 }
+function sink(layer: Layer, floor: string) {
+  layer.fill(0, FADE.from, W - 1, H - 1, (x, y) => ((y - FADE.from) / (FADE.to - FADE.from) > (GRAIN[(y % 4) * 4 + (x % 4)]! + 0.5) / 16 ? hex(floor) : undefined))
+}
+function terrace({ slabs, brass, wet, shine }: Stone, floor: string) {
   const layer = new Layer(W, H)
   const [stone, metal] = [spread(9, ...slabs), spread(5, ...brass)]
   const pool = (x: number, y: number) => {
@@ -68,6 +74,7 @@ function terrace({ slabs, brass, wet, shine }: Stone) {
   layer.each((_c, x, y) => { if (y > HORIZON + 10 && !layer.has(x, y + 1) && y < H - 1 && noise(x / 9, y / 5, 7) > 0.42) edges.push([x, y]); return undefined })
   for (const [x, y] of edges) layer.set(x, y, mix(layer.color(x, y), hex(shine), 0.36))
   glints(layer, HORIZON + 9, H - 1, hex(shine), { seed: 14, share: 0.05, amount: 0.4 })
+  sink(layer, floor)
   return layer
 }
 
@@ -143,8 +150,9 @@ function nearSide(left: boolean, late: boolean) {
   const lit = hex(late ? '#ffb45a' : '#5d7ab0')
   weight(layer, at(16), left ? 132 : 96, 54, ramp)
   weight(layer, at(41), left ? 74 : 128, 40, ramp)
-  cog(layer, at(4), 242, 42, 13, ramp, 0.2)
-  cog(layer, at(54), 276, 25, 9, ramp, 0.1)
+  // Low on the side of the team
+  cog(layer, at(4), left ? 272 : 242, left ? 30 : 42, left ? 11 : 13, ramp, 0.2)
+  cog(layer, at(left ? 42 : 54), left ? 286 : 276, left ? 18 : 25, 9, ramp, 0.1)
   layer.rim(lit, ramp[0]!, 0.5)
   const line = rope(layer, [at(-2), 20], [at(66), -4], 26, ramp[3]!, 1)
   for (const i of [7, 12, 17]) {
@@ -191,7 +199,7 @@ export const ARENA_PICTURES: Record<string, () => Layer> = {
   ...SKIES, held: heldWave, loose: looseWave, drops, hour, bits, front,
   halo: () => halo(SPANS.halo), 'halo-wide': () => halo(SPANS['halo-wide']), hand: () => hand(HANDS.hand), 'hand-wide': () => hand(HANDS['hand-wide']),
   far1: () => distance(NIGHT), far2: calmBand, far3: () => distance(LATE),
-  ground1: () => terrace(STONES[1]), ground2: () => terrace(STONES[2]), ground3: () => terrace(STONES[3]),
+  ground1: () => terrace(STONES[1], FLOOR[1]), ground2: () => terrace(STONES[2], FLOOR[2]), ground3: () => terrace(STONES[3], FLOOR[3]),
   'near-left': () => nearSide(true, false), 'near-right': () => nearSide(false, false), 'near-left-late': () => nearSide(true, true), 'near-right-late': () => nearSide(false, true),
   bank1: () => lap(['#e6f4ff', '#a9cdec', '#6a96c8', '#456ba4']), bank2: () => lap(['#fffaea', '#d9e2dc', '#a8b8bc', '#7c90a0']), bank3: () => lap(['#eafff4', '#a8ecd9', '#58c2bb', '#3aa3a8']),
 }

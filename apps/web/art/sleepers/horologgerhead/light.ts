@@ -73,7 +73,7 @@ export function hour() {
 }
 
 // Where one weather ends and the next one shows through
-const GRAIN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+export const GRAIN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 export function front() {
   const [wide, high, soft] = [256, 200, 44]
   const layer = new Layer(wide, high)

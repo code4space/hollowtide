@@ -2,8 +2,9 @@ import type { BattleView, BossPhase, WeatherId } from '@hollowtide/contracts'
 import type { Layer, SceneArt } from '../types'
 
 const WHOLE = { w: 512, h: 400, y: 0, from: 'middle' } as const
-const NEAR = { w: 150, h: 288, y: -18, drift: 2, before: true } as const
-const FLOOR = { 1: '#141c42', 2: '#2c3352', 3: '#081330' } as const
+const NEAR = { w: 150, h: 288, y: -18, drift: 1.2, before: true } as const
+// The ground fades into it, see terrace in art/sleepers/horologgerhead/arena.ts
+export const FLOOR = { 1: '#141c42', 2: '#2c3352', 3: '#081330' } as const
 
 // In the order in which they go by, see CLOCK.skies on the server
 export const SKIES: readonly WeatherId[] = ['springTide', 'kilnHeat', 'thunderhead', 'overgrowth', 'longDusk']
