@@ -64,7 +64,7 @@ test('a Sleeper is found, settled at two depths and leaves its dream and its fla
 })
 
 test('a lost dive says what cost most and what would have helped', async ({ page }) => {
-  await arrive(page, 6, 1)
+  await arrive(page, 4, 1)
   await page.goto('/deep/harrowhull')
   await dive(page, 1)
   await playToTheEnd(page, attack)

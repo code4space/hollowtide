@@ -38,7 +38,6 @@
 .companion-kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
 .companion-kind span:last-child { display: inline-flex; align-items: center; gap: 4px; }
 @keyframes companion-says { from { opacity: 0; transform: translateY(8px); } }
-/* There from the start, for whoever cannot wait */
 .companion p.companion-ways { display: flex; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); animation: companion-says 400ms steps(5) 2400ms backwards; }
 
 @media (min-width: 700px) and (min-height: 700px) { .companion-body { --sprite-size: 288px; } }

@@ -61,6 +61,13 @@ describe('a fight with a Sleeper', () => {
     expect([...sheet.querySelectorAll('.sleeper-notes li')].map((line) => line.getAttribute('data-known'))).toEqual(['false', 'true'])
     expect(sheet.textContent).toContain('is raised')
   })
+
+  it('puts what lies on the great one into words there', async () => {
+    const [lead] = foesOf(marked)
+    await fight({ ...marked, units: marked.units.map((unit) => (unit === lead ? { ...unit, broken: true } : unit)) })
+    fireEvent.click(screen.getByTestId('boss-bar'))
+    expect((await screen.findByTestId('sheet-conditions')).textContent).toContain('Broken. Loses its next turn')
+  })
 })
 
 describe('after the fight', () => {
