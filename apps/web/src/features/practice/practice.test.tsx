@@ -74,6 +74,14 @@ describe('the door of a drill', () => {
     expect(calls.some(({ key }) => key.endsWith('/start'))).toBe(false)
   })
 
+  it('stays shut before its time, and asks the server for nothing', async () => {
+    const calls = serveLessons({ someone: learner(EARLY) })
+    const { router } = renderApp('/practice/weather')
+    expect((await screen.findByTestId('practice-weather')).dataset.state).toBe('locked')
+    expect(router.state.location.pathname).toBe('/practice')
+    expect(calls.some(({ key }) => key.endsWith('/start'))).toBe(false)
+  })
+
   it('lets another open fight go first', async () => {
     serveLessons({ handlers: withFight(fights('turns').opening.battle) })
     const { router } = renderApp('/practice/captain')
