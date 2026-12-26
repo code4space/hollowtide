@@ -32,12 +32,12 @@ export const turns: Drill = {
     {
       title: 'The soft spot',
       pages: [
-        page('perrin', 'Brinepup is Tide. The small marks on a plate show which elements that one fears.', ['plate', CINDERKID]),
+        page('perrin', 'Brinepup is Tide. Behind "Weak", a plate shows the elements that one fears.', ['plate', CINDERKID]),
         page('perrin', 'Hit a weak spot, and a shield comes off its Guard as well.', ['guard', CINDERKID]),
       ],
       asks: {
         task: 'Attack the foe that fears Tide',
-        does: 'attack', to: [CINDERKID], not: { [QUARRAT]: 'Quarrat does not mind water. Look for the Tide mark on their plates.' },
+        does: 'attack', to: [CINDERKID], not: { [QUARRAT]: 'Quarrat does not mind water. Look for Tide behind "Weak" on their plates.' },
         refusal: 'A plain Attack is enough. What matters is who gets it.',
       },
       result: (told) => came('Weak spot', 'Half as much again, and one shield less. The same hit on Quarrat would only have been a hit.', [

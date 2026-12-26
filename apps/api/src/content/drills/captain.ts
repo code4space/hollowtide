@@ -58,7 +58,7 @@ export const captain: Drill = {
       pages: [page('perrin', 'A command never costs the turn. Buccanotter is Tide, so look which of the two minds water.', ['plate', FIZZARD])],
       asks: {
         task: 'Attack the foe that fears Tide',
-        does: 'attack', to: [FIZZARD], not: { [QUARRAT]: 'Quarrat does not mind water. The Tide mark is on the other plate.' },
+        does: 'attack', to: [FIZZARD], not: { [QUARRAT]: 'Quarrat does not mind water. The other plate says "Weak", and then Tide.' },
         refusal: 'Keep the big ones for when they finish something. A plain Attack, on the one that fears Tide.',
       },
       result: (told) => came('Two for one', `One command and ${told.dealt(FIZZARD)} damage, all in one turn.`),

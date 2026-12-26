@@ -27,7 +27,7 @@ export const elements: Drill = {
         does: 'attack', to: [MANGRAVE], not: { [CINDERKID]: 'Cinderkid is Ember. To that one, Gale is only a draught.' },
         refusal: 'A plain Attack will show it best. Pick the right one of the two.',
       },
-      result: (told) => came('Two at once', 'More than double. The marks on a plate show every element that one fears.', [
+      result: (told) => came('Two at once', 'More than double. Behind "Weak", a plate shows every element that one fears.', [
         ['On Mangrave', told.dealt(MANGRAVE)],
         ['With no weak spot', Math.round(told.dealt(MANGRAVE) / DOUBLE)],
       ]),
