@@ -31,7 +31,8 @@ describe('buildFrames', () => {
       { t: 'damage', unit: 'foe', amount: 5, absorbed: 0, hp: 95, barrier: 0, effect, crit: false, source: 'hit' },
     ])
     expect(frame!.popup?.tone).toBe(effect)
-    expect(frame!.sound).toBe(effect === 'normal' ? 'hit' : effect)
+    expect(frame!.sound).toBe(effect === 'normal' ? undefined : effect)
+    expect(frame!.sounds!.map(({ name }) => name)).toEqual([effect === 'weak' ? 'blowSolid' : 'blowGraze'])
   })
 
   it('describes turns, misses, heals and the end', () => {
@@ -108,7 +109,7 @@ describe('staging', () => {
       { t: 'turn', unit: 'foe' },
     ])
     expect(frames.map((frame) => frame.action?.phase)).toEqual(['ready', 'strike', 'impact', undefined])
-    expect(frames[2]).toMatchObject({ hurt: 'foe', effects: [{ kind: 'burst', to: ['foe'], element: 'ember' }] })
+    expect(frames[2]).toMatchObject({ hurt: 'foe', effects: [{ kind: 'impact', to: ['foe'], from: 'hero', element: 'ember' }] })
     expect(frames.at(-1)!.duration).toBe(0)
   })
 
@@ -130,7 +131,7 @@ describe('staging', () => {
     ])
     expect(frames[0]!.cutIn).toBe(true)
     expect(frames.map(({ show }) => show?.phase)).toEqual(['rise', 'strike', 'hit'])
-    expect(frames[2]!.effects?.map((effect) => effect.kind)).toEqual(['burst', 'shatter'])
+    expect(frames[2]!.effects?.map((effect) => effect.kind)).toEqual(['impact', 'shatter'])
   })
 
   it('adds up many blows of one move, and starts over with the next', () => {
@@ -159,7 +160,7 @@ describe('staging', () => {
     const falls = frames.filter(({ fall }) => fall)
     expect(falls.map(({ fall }) => fall!.unit)).toEqual(foes)
     expect(falls.at(-1)!.camera?.on).toEqual([foes.at(-1)])
-    expect(falls[0]!.camera).toBeUndefined()
+    expect(falls[0]!.camera!.zoom).toBeLessThan(falls.at(-1)!.camera!.zoom)
   })
 
   it.each(['melee', 'ranged', 'area'] as const)('plays a full %s enemy round in under 4 seconds', (style) => {

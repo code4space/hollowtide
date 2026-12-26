@@ -16,6 +16,7 @@ import { keepsake } from './keepsake.ts'
 import { mood } from './mood.ts'
 import { nature } from './nature.ts'
 import { node } from './node.ts'
+import { quirk } from './quirk.ts'
 import { rank } from './rank.ts'
 import { resource } from './resource.ts'
 import { picture } from './picture.ts'
@@ -28,7 +29,7 @@ import { ui } from './ui.ts'
 import { weather } from './weather.ts'
 
 export const SETS: Record<string, Record<string, () => Sketch | Canvas>> = {
-  charm, resource, treat, keepsake, element, role, stat, command, captain, summon, fact, condition, weather, reaction, node, menu, emblem, ui, picture, brand,
+  charm, resource, treat, keepsake, element, role, stat, command, captain, summon, fact, condition, quirk, weather, reaction, node, menu, emblem, ui, picture, brand,
   care, nature, mood, rank, feature, sleeper, tide: tideEvent, bond: bondGift,
 }
 

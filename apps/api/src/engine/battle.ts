@@ -11,9 +11,10 @@ import { giveCommand, newCaptain } from './captain.js';
 import { runEffects, type Cast } from './effects/index.js';
 import { activeUnit, alive, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef } from './rules.js';
 import { buildUnit, NO_BONUS, teamBonuses } from './setup.js';
+import { blockerOf, quirksAct, runAway } from './quirks/habits.js';
 import { isScripted, newSleeper, putAway, scriptNow, sleeperActed, type SleeperPlan } from './sleepers/index.js';
 import { playScript } from './sleepers/play.js';
-import { covererOf, targetsFor } from './targets.js';
+import { targetsFor } from './targets.js';
 import { bearer, plainAttack, rulesOf, traitWorks } from './traits.js';
 import { beginTurn, endTurn, openWith, startRound } from './turns.js';
 import { IllegalAction, type BattleState, type Grade, type Scene, type Side, type TurnAction, type Unit, type UnitSetup } from './types.js';
@@ -138,10 +139,7 @@ function aimedAt(state: BattleState, unit: Unit, id: string): Unit {
   throw new IllegalAction(unit.luredTo ? `${unit.name} cannot look away from ${first!.name}` : 'That opponent is hiding');
 }
 // Someone may step in front
-const struckBy = (state: BattleState, unit: Unit, id: string) => {
-  const target = aimedAt(state, unit, id);
-  return covererOf(state, target) ?? target;
-};
+const struckBy = (scene: Scene, unit: Unit, id: string) => blockerOf(scene, aimedAt(scene.state, unit, id));
 
 const rolls = (unit: Unit, action: TurnAction) => {
   const move = action.type === 'skill' ? skillDef(unit, action.skillId) : action.type === 'ultimate' ? ultimateOf(unit) : undefined;
@@ -157,7 +155,7 @@ function perform(scene: Scene, unit: Unit, action: TurnAction) {
   const { state, events } = scene;
   switch (action.type) {
     case 'attack': {
-      const target = struckBy(state, unit, action.target);
+      const target = struckBy(scene, unit, action.target);
       events.push({ t: 'move', unit: unit.id, id: 'attack', name: 'Attack', target: target.id, style: 'melee', element: elementOf(unit) });
       addMomentum(scene, unit.side, MOMENTUM.attack + humFor(state, unit));
       const { status } = target;
@@ -175,11 +173,13 @@ function perform(scene: Scene, unit: Unit, action: TurnAction) {
       break;
     case 'skill': useSkill(scene, unit, action); break;
     case 'ultimate': useUltimate(scene, unit, action.target); break;
+    case 'flee': runAway(scene, unit); break;
     case 'script': playScript(scene, unit, action); break;
   }
   sleeperActed(scene, unit, action);
   if (!rolls(unit, action)) endConditions(scene, unit, ({ id }) => id === 'rolling');
   settle(scene);
+  quirksAct(scene, unit, action);
 }
 const act = (scene: Scene, user: Unit, target: Unit, { element = elementOf(user), boost = 1, skilled = false, name, id }: Pick<Cast, 'name' | 'id'> & { element?: Element; boost?: number; skilled?: boolean }, effects: SkillEffect[]) =>
   runEffects({ scene, user, target, element, boost, name, skilled, dodged: false, ...(id && { id }) }, effects);
@@ -191,7 +191,7 @@ function useSkill(scene: Scene, unit: Unit, action: { skillId: string; target: s
   if (conditionOf(unit, 'muffled')) throw new IllegalAction(`${unit.name} is Muffled and cannot use skills`);
   if (slot.cooldown > 0) throw new IllegalAction(`${def.name} is not ready yet`);
   const chosen = (units: Unit[]) => units.find((u) => u.id === action.target && u.hp > 0);
-  const target = def.anyone ? chosen(scene.state.units) : def.target === 'enemy' ? struckBy(scene.state, unit, action.target)
+  const target = def.anyone ? chosen(scene.state.units) : def.target === 'enemy' ? struckBy(scene, unit, action.target)
     : def.target === 'ally' ? chosen(alive(scene.state, unit.side)) : unit;
   if (!target) throw new IllegalAction(def.anyone ? 'Pick somebody who still stands' : 'Pick a standing teammate');
   slot.cooldown = def.cooldown + 1;
@@ -207,7 +207,7 @@ function useUltimate(scene: Scene, unit: Unit, targetId: string) {
   const { state, events } = scene;
   if (state.momentum[unit.side] < ULTIMATE_COST) throw new IllegalAction('Momentum is not full');
   const { id, name, element, target: aim, effects } = ultimateOf(unit);
-  const target = aim === 'enemy' ? struckBy(state, unit, targetId) : unit;
+  const target = aim === 'enemy' ? struckBy(scene, unit, targetId) : unit;
   state.momentum[unit.side] = 0;
   events.push(
     { t: 'momentum', side: unit.side, value: 0 },

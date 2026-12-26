@@ -27,8 +27,16 @@ export const HARROW_SOUNDS = [
 ] as const
 export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS] as const
 
+/** What a blow weighs, what it is made of, and what it does to a Guard. */
+export const BLOWS = [
+  'blowGraze', 'blowSolid', 'blowHeavy', 'blowCrush',
+  'strikeTide', 'strikeEmber', 'strikeBloom', 'strikeGale', 'strikeStone', 'strikeSpark', 'strikeFrost', 'strikeVenom', 'strikeGloom', 'strikeLumen',
+  'ward', 'guardChip', 'guardBreak', 'swingLight', 'swingHeavy', 'lowHealth',
+  'quirkShout', 'quirkGrow', 'quirkSpill', 'quirkRun', 'quirkCopy', 'quirkStep',
+] as const
+
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS, ...SKILLS, ...SLEEPER_SOUNDS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS, ...SKILLS, ...BLOWS, ...SLEEPER_SOUNDS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',

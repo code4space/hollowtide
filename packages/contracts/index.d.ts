@@ -296,9 +296,26 @@ export interface UnitView {
   part: boolean;
   // A part that has not come up yet
   away?: true;
+  // Missing on everybody without one
+  quirk?: QuirkView;
 }
+// A habit of a foe, and what helps against it
+export type QuirkId = 'ringleader' | 'bodyguard' | 'hothead' | 'coward' | 'hoarder' | 'copycat';
+export interface QuirkKind { id: QuirkId; name: string; text: string; answer: string }
+export interface QuirkView extends QuirkKind {
+  // What it has gathered so far, null where nothing adds up
+  gauge: { value: number; max: number } | null;
+  // What that means right now, in a few words
+  now: string | null;
+  // False while it is Broken or asleep
+  awake: boolean;
+}
+export type QuirkDeed = 'silenced' | 'steps' | 'grows' | 'cools' | 'runs' | 'saves' | 'spends' | 'spills' | 'copies';
+export interface IntentHit { id: string; damage: number; fells: boolean }
 export interface IntentView {
   label: string; targetId: string | null; danger: 'low' | 'medium' | 'high'; unsure?: true;
+  // What it is likely to do to each of yours, barriers not counted
+  hits?: IntentHit[];
   // Only great beasts explain themselves
   text?: string; answer?: string;
   // It is still gathering strength, and strikes on the turn after
@@ -315,7 +332,7 @@ export interface CommandView extends CommandInfo {
 }
 export interface CaptainView { resolve: number; most: number; commands: CommandView[]; spoken: boolean }
 export interface SummonView { id: string; kind: SummonId; name: string; description: string; side: 0 | 1; owner: string; rounds: number }
-export type DamageSource = 'hit' | 'thorns' | 'boss' | 'splash' | 'reaction' | 'fuse' | 'seed' | 'recoil' | 'counter' | 'link' | 'assist' | 'storm' | 'summon' | 'command';
+export type DamageSource = 'hit' | 'thorns' | 'boss' | 'splash' | 'reaction' | 'fuse' | 'seed' | 'recoil' | 'counter' | 'link' | 'assist' | 'storm' | 'summon' | 'command' | 'splinters';
 // What a team can do for each other, asked before a fight
 export interface TeamBond {
   id: string; kind: 'reaction' | 'weather' | 'gain'; icon: ReactionId | WeatherId | StatusKind | 'marked'; name: string;
@@ -420,6 +437,8 @@ export type BattleEvent =
   | { t: 'weather'; weather: WeatherView | null }
   | { t: 'reaction'; unit: string; id: ReactionId; name: string; by: string }
   | { t: 'trait'; unit: string; name: string }
+  // A habit at work. Other is whoever it was about, quirk is how it stands now
+  | { t: 'quirk'; unit: string; deed: QuirkDeed; text: string; quirk: QuirkView; other?: string }
   | { t: 'order'; unit: string; change: 'hurried' | 'delayed'; order: string[] }
   | { t: 'pressure'; percent: number }
   | { t: 'momentum'; side: 0 | 1; value: number }
@@ -545,9 +564,11 @@ export type Wind = 'east' | 'west';
 export type NodeKind =
   | 'battle' | 'rival' | 'elite' | 'event' | 'camp' | 'hidden' | 'warden'
   | 'lamp' | 'spring' | 'vane' | 'seal' | 'unknown';
+// Who waits, as far as anyone can tell before the fight
+export interface FoesView { count: number; elements: Element[]; quirks?: QuirkKind[] }
 export interface IslandNodeView {
   id: string; name: string; kind: NodeKind; x: number; y: number; level: number | null; exits: string[]; cleared: boolean;
-  foes: { count: number; elements: Element[] } | null; bossRule: { name: string; text: string } | null;
+  foes: FoesView | null; bossRule: { name: string; text: string } | null;
   firstReward: Partial<Balances> | null; story: StoryLine[];
   // The fight here begins in it
   weather: WeatherKind | null;
@@ -656,7 +677,7 @@ export interface AlmanacPage {
 
 export interface BoonView { id: string; name: string; description: string; count: number }
 export interface TowerFloorView {
-  floor: number; kind: 'normal' | 'elite' | 'boss'; theme: { name: string; text: string } | null; level: number; foes: { count: number; elements: Element[] };
+  floor: number; kind: 'normal' | 'elite' | 'boss'; theme: { name: string; text: string } | null; level: number; foes: FoesView;
   bossRule: { name: string; text: string } | null; firstReward: Partial<Balances> | null;
 }
 export interface TowerRunView {

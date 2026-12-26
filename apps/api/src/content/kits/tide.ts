@@ -2,8 +2,8 @@ import { becomes, grows, skill, ultimate, type Kit } from '../effects.js';
 
 export const TIDE_KITS = {
   brinepup: {
-    knack: skill('shieldOath', 'Shield Oath', 'Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder', ['ally', 'guard', 2], 'tide',
-      { kind: 'cover' }, { kind: 'barrier', scale: 1.1, to: 'self' }, { kind: 'ready', to: 'target', power: 0.25 }),
+    knack: skill('shieldOath', 'Shield Oath', 'Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 50% harder', ['ally', 'guard', 2], 'tide',
+      { kind: 'cover' }, { kind: 'barrier', scale: 1.2, to: 'self' }, { kind: 'ready', to: 'target', power: 0.5 }),
     signature: becomes(skill('shellParry', 'Shell Parry', 'Raise a strong barrier. For 2 turns, the whole team returns 35% of each hit', ['self', 'guard', 3], 'tide',
       { kind: 'barrier', scale: 1.6, to: 'self' }, { kind: 'condition', id: 'thorns', turns: 2, to: 'team' }),
     'Attackers are slowed', 'Raise a strong barrier. For 2 turns, the whole team returns 35% of each hit and slows the attacker',
@@ -36,8 +36,8 @@ export const TIDE_KITS = {
       { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }, { kind: 'hit', power: 1.15, to: 'foes' }, { kind: 'hurry', to: 'self' }),
   },
   cupidkodok: {
-    knack: skill('heartstring', 'Heartstring', 'Tie a teammate to the weakest other for 3 turns: healing one also heals the other by 50%. Then heal it by 18%', ['ally', 'support', 2], 'tide',
-      { kind: 'tie', share: 0.5, turns: 3 }, { kind: 'heal', share: 0.18, to: 'target' }),
+    knack: skill('heartstring', 'Heartstring', 'Tie a teammate to the weakest other for 3 turns: healing one also heals the other by 70%. Then heal it by 20%', ['ally', 'support', 2], 'tide',
+      { kind: 'tie', share: 0.7, turns: 3 }, { kind: 'heal', share: 0.2, to: 'target' }),
     signature: skill('specialDelivery', 'Special Delivery', 'A 120% hit. The target is Smitten for 2 turns: it hits you 40% more softly, and must target you on its next turn', ['enemy', 'ranged', 3], 'lumen',
       { kind: 'hit', power: 1.2 }, { kind: 'condition', id: 'smitten', turns: 2, to: 'target', amount: 0.4 }, { kind: 'lure' }),
     ultimate: ultimate('everyLetter', 'Every Letter, Delivered', 'An arrow for everyone: every foe is Smitten for 2 turns, and the team restores 24% HP and has 25% more attack for 2 turns', 'team', 'lumen',
@@ -46,7 +46,7 @@ export const TIDE_KITS = {
   inkeeper: {
     knack: skill('potOfTheDay', 'Pot of the Day', 'A teammate restores 20% HP and is cured. Its next hit also burns', ['ally', 'support', 2], 'ember',
       { kind: 'heal', share: 0.2, to: 'target' }, { kind: 'cure', to: 'target' }, { kind: 'ready', to: 'target', burns: true }),
-    signature: skill('inkTheWindows', 'Ink the Windows', 'Hit every foe for 50%. For 2 turns their attack is lower, and the team slips 10% of all hits', ['foes', 'area', 3], 'tide',
+    signature: skill('inkTheWindows', 'Ink the Windows', 'Hit every foe for 50%. For 2 turns their attack is 10% lower, and the team slips 10% of all hits', ['foes', 'area', 3], 'tide',
       { kind: 'hit', power: 0.5, to: 'foes' }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'foes', amount: 0.1 }, { kind: 'condition', id: 'evasion', turns: 2, to: 'team', amount: 0.1 }),
     ultimate: ultimate('roomForEveryone', 'Room for Everyone', 'The team restores 20% HP and 2 Guard, and gets a barrier. Every foe waits outside until the end of the round', 'team', 'ember',
       { kind: 'heal', share: 0.2, to: 'team' }, { kind: 'mend', guard: 2, to: 'team' }, { kind: 'barrier', scale: 1, to: 'team' }, { kind: 'delay', to: 'foes' }),

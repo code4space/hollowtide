@@ -34,7 +34,7 @@ export function Fighter({ battle, unit, frame, place, staging, fieldHeight, prev
   return (
     <li className="unit" data-testid={`unit-${unit.id}`} data-active={active} data-fainted={unit.hp <= 0} data-side={unit.side} aria-current={active ? 'true' : undefined}>
       <Actor unit={unit} place={place} staging={staging} index={battle.units.indexOf(unit)} active={active} lit={lit} missing={missing} cracked={frame?.crack === unit.id} condition={conditionOf(battle, unit, staging.pose, frame?.fall?.unit)} />
-      {place.plate.w > 0 && <Plate battle={battle} unit={unit} place={place} fieldHeight={fieldHeight} preview={preview} aimed={mark === 'main'} looked={looked} onClick={onPress} />}
+      {place.plate.w > 0 && <Plate battle={battle} unit={unit} place={place} fieldHeight={fieldHeight} preview={preview} aimed={mark === 'main'} looked={looked} playing={Boolean(frame)} onClick={onPress} />}
       {unit.hp > 0 && (
         <UnitButton
           unit={unit}

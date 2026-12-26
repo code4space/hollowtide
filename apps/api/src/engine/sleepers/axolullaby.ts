@@ -50,7 +50,7 @@ export const axolullaby: SleeperRule = {
   },
   power: (stage, _unit, move) => (move === 'sayItBack' && heardOf(stage) ? LULLABY.repeats : 1),
   acted: (stage, unit, action) => {
-    if (unit.side === 1 || action.type === 'script') return;
+    if (unit.side === 1 || action.type === 'script' || action.type === 'flee') return;
     const { kept } = stage.sleeper;
     if (action.type === 'skill') kept.heard = `${unit.id} ${action.skillId}`;
     const kind = action.type;

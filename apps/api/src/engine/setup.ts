@@ -6,7 +6,7 @@ import { rulesOf } from './traits.js';
 import type { Side, Unit, UnitSetup } from './types.js';
 
 const GUARD = 3;
-type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'even' | 'part'>>;
+type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'even' | 'part' | 'quirk'>>;
 type Ranks = number | [knack: number, element: number, signature: number];
 // The one place that turns a species into a fighter
 export function unitSetup(species: Species, level: number, stats: Stats, ranks: Ranks = 1, extras: Extras = {}): UnitSetup {
@@ -46,7 +46,7 @@ export const FRESH = {
 } satisfies Partial<Unit>;
 
 export function buildUnit(setup: UnitSetup, side: Side, slot: number, bonus: Bonus): Unit {
-  const { stats, skillRanks, maxGuard = GUARD, health = 1, even: _, ...identity } = setup;
+  const { stats, skillRanks, maxGuard = GUARD, health = 1, even: _, quirk, ...identity } = setup;
   const maxHp = Math.round(stats.hp * bonus.all);
   const guard = maxGuard + (rulesOf(identity as Unit).steadfast ? 1 : 0);
   return {
@@ -54,6 +54,7 @@ export function buildUnit(setup: UnitSetup, side: Side, slot: number, bonus: Bon
     ...identity, ...FRESH, anchored: true, id: `${side === 0 ? 'a' : 'b'}${slot}`, side, young: isYoung(setup), maxHp, hp: Math.max(1, Math.round(maxHp * health)),
     atk: Math.round(stats.atk * bonus.all * bonus.atk), def: Math.round(stats.def * bonus.all), spd: Math.round(stats.spd * bonus.all),
     guard, maxGuard: guard, conditions: [], wounds: [], spent: [],
+    ...(quirk && { quirk: { id: quirk, count: 0, round: 0 } }),
     skills: knownSkills(setup).map(({ id }) => ({ id, rank: skillRanks[id] ?? 1, cooldown: 0 })),
   };
 }

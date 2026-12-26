@@ -4,6 +4,7 @@ import { IDEAS } from '../content/crews.js';
 import { RIVAL_SPECIES, speciesNamed, WILD_SPECIES, type Species } from '../content/species.js';
 import { TEMPERAMENT_IDS } from '../content/temperaments.js';
 import { getSleeper, getTwist } from '../content/sleepers.js';
+import { drawQuirks, mostQuirks, withQuirks } from './quirks/assign.js';
 import { pick, roll, type RngHolder } from './rng.js';
 import { unitSetup } from './setup.js';
 import { LEAD } from './sleepers/common.js';
@@ -11,19 +12,20 @@ import type { SleeperPlan } from './sleepers/index.js';
 import { creatureStats, starPower } from './stats.js';
 import type { Grade, UnitSetup } from './types.js';
 
-interface Difficulty { grade: Grade; strongestCounts: number; levels: [number, number]; tierShift: number; strength: number; guard: number; skillRank: number; ideas: number; bulk: number }
+interface Difficulty { grade: Grade; strongestCounts: number; levels: [number, number]; tierShift: number; strength: number; guard: number; skillRank: number; ideas: number; bulk: number; quirks: number }
 export const DIFFICULTY: Record<ArenaMode, Difficulty> = {
-  normal: { grade: 'trainer', strongestCounts: 0.5, levels: [-1, 1], tierShift: 0, strength: 0.9, guard: 3, skillRank: 1, ideas: 0.35, bulk: 1.04 },
-  highStakes: { grade: 'elite', strongestCounts: 1, levels: [0, 2], tierShift: 0.5, strength: 0.9, guard: 4, skillRank: 2, ideas: 0.7, bulk: 1.15 },
+  normal: { grade: 'trainer', strongestCounts: 0.5, levels: [-1, 1], tierShift: 0, strength: 0.9, guard: 3, skillRank: 1, ideas: 0.35, bulk: 1.04, quirks: 0.65 },
+  highStakes: { grade: 'elite', strongestCounts: 1, levels: [0, 2], tierShift: 0.5, strength: 0.87, guard: 4, skillRank: 2, ideas: 0.7, bulk: 1.15, quirks: 1 },
 };
 // From here on the hidden forms show up
 const SECRETS_FROM_TIER = 5;
+const ARENA_QUIRKS_FROM = 6;
 
 export interface Rival { level: number; tier: Tier; star?: number; skillRanks?: Record<string, number> }
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
 const BULK_PER_RANK = 0.08;
 export function buildEnemies(rng: RngHolder, mode: ArenaMode, team: Rival[]): UnitSetup[] {
-  const { strongestCounts, levels, tierShift, guard, ideas, ...base } = DIFFICULTY[mode];
+  const { strongestCounts, levels, tierShift, guard, ideas, quirks, ...base } = DIFFICULTY[mode];
   const average = (key: 'level' | 'tier') => mean(team.map((unit) => unit[key]));
   const strongest = Math.max(...team.map((unit) => unit.level));
   // Newcomers must not make fights trivial
@@ -37,10 +39,13 @@ export function buildEnemies(rng: RngHolder, mode: ArenaMode, team: Rival[]): Un
   const bulk = base.bulk * (1 + BULK_PER_RANK * (trained - 1));
   const known = average('tier') >= SECRETS_FROM_TIER ? RIVAL_SPECIES : WILD_SPECIES;
   const near = known.filter((species) => Math.abs(species.tier - teamTier) <= 1);
-  return trio(rng, near.length >= team.length ? near : known, team.length, ideas).map((species) => {
+  const foes = trio(rng, near.length >= team.length ? near : known, team.length, ideas).map((species) => {
     const level = Math.max(1, teamLevel + levels[0] + Math.floor(roll(rng) * (levels[1] - levels[0] + 1)));
     return foe(rng, species, { level, strength, guard, skillRank, bulk });
   });
+  if (teamLevel < ARENA_QUIRKS_FROM || roll(rng) >= quirks) return foes;
+  const count = roll(rng) < quirks / 2 ? mostQuirks(teamLevel) : 1;
+  return withQuirks(rng, foes, drawQuirks(rng, teamLevel, foes.map(({ role }) => role), count));
 }
 
 // Some trios are built around an idea
@@ -84,12 +89,13 @@ export const poolFor = ({ elements, tiers: [low, high] }: Extract<FoeSlot, { ele
 const SMALL_TEAM_EASE: Record<number, { strength: number; bulk: number }> = { 1: { strength: 0.85, bulk: 0.6 }, 2: { strength: 0.9, bulk: 0.8 } };
 
 // Wild creatures never outnumber the team
-export function buildFight(rng: RngHolder, { foes, boss, ...power }: Fight, teamSize: number): UnitSetup[] {
+export function buildFight(rng: RngHolder, { foes, boss, quirks, ...power }: Fight, teamSize: number): UnitSetup[] {
   const wild = power.grade === 'wild';
   const slots = wild ? foes.slice(0, teamSize) : foes;
   const ease = (wild && SMALL_TEAM_EASE[teamSize]) || { strength: 1, bulk: 1 };
   const strength = power.strength * ease.strength;
   const chosen: Species[] = [];
   for (const slot of slots) chosen.push('species' in slot ? speciesNamed(slot.species) : pick(rng, poolFor(slot).filter((species) => !chosen.includes(species))));
-  return chosen.map((species, i) => foe(rng, species, { ...power, strength, bulk: ease.bulk, ...(boss && i === 0 ? { bulk: boss.bulk, guard: boss.guard } : {}) }));
+  const setups = chosen.map((species, i) => foe(rng, species, { ...power, strength, bulk: ease.bulk, ...(boss && i === 0 ? { bulk: boss.bulk, guard: boss.guard } : {}) }));
+  return withQuirks(rng, setups, quirks);
 }

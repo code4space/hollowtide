@@ -56,7 +56,7 @@
    {
     "id": "shieldOath",
     "name": "Shield Oath",
-    "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder",
+    "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 50% harder",
     "cooldown": 2,
     "target": "ally",
     "element": "tide",
@@ -74,7 +74,7 @@
      },
      {
       "icon": "buff",
-      "text": "Next hit of the target: 25% harder"
+      "text": "Next hit of the target: 50% harder"
      }
     ],
     "signature": false,
@@ -251,7 +251,7 @@
      },
      "knack": {
       "name": "Shield Oath",
-      "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder"
+      "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 50% harder"
      },
      "element": {
       "name": "Riptide Coil",
@@ -341,7 +341,7 @@
    {
     "id": "shieldOath",
     "name": "Shield Oath",
-    "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder",
+    "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 50% harder",
     "cooldown": 2,
     "target": "ally",
     "element": "tide",
@@ -359,7 +359,7 @@
      },
      {
       "icon": "buff",
-      "text": "Next hit of the target: 25% harder"
+      "text": "Next hit of the target: 50% harder"
      }
     ],
     "signature": false,
@@ -530,7 +530,7 @@
      },
      "knack": {
       "name": "Shield Oath",
-      "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 25% harder"
+      "description": "Take every hit aimed at a teammate until your next turn, raise a barrier, and make its next hit 50% harder"
      },
      "element": {
       "name": "Scree Fall",

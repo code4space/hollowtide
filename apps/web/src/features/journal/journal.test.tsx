@@ -6,6 +6,7 @@ import { renderApp } from '../../test/renderApp'
 import { TimeLeft } from './TimeLeft'
 import { formatCountdown } from './time'
 import { addUp, firstReadyPage, metalOf, pageNamed, urgentFirst } from './goals'
+import { LADDERS } from '../../../../api/src/content/goals/ladders'
 import { senderOf, sketchOf, stampColumn } from './journalArt'
 
 const goal = (id: string, patch: Partial<GoalView> = {}): GoalView => ({
@@ -70,6 +71,11 @@ describe('pictures for goals', () => {
   it('draws unknown ones as their topic, place or keeper', () => {
     expect(stampColumn(goal('ladder-guards-2'))).toBe(1)
     expect(stampColumn(goal('ladder-new-1', { topic: 'tower' }))).toBe(21)
+  })
+
+  it('gives every ladder a stamp of its own', () => {
+    const ladders = new Map(LADDERS.map((step) => [step.id.replace(/-\d+$/, ''), stampColumn(step)]))
+    expect(new Set(ladders.values()).size).toBe(ladders.size)
     expect(sketchOf('story-kiln-warden')).toEqual({ src: '/journal/story-kiln-warden.png', place: 'Kiln Atoll' })
     expect(sketchOf('story-new-camp').place).toBe('Somewhere out there')
     expect(senderOf('side-moth-tower').name).toBe('Moth')

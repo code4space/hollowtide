@@ -38,9 +38,9 @@ export const FROST_KITS = {
   },
   floeling: {
     knack: skill('roomForOne', 'Room for One', 'Raise a barrier and give your whole barrier to a teammate. Aimed at yourself, you keep it', ['ally', 'guard', 1], 'frost',
-      { kind: 'give', scale: 6.2, share: 1, to: 'target' }),
+      { kind: 'give', scale: 6.6, share: 1, to: 'target' }),
     signature: grows(skill('roomForAll', 'Room for All', 'Raise a barrier, then give it all up: each teammate gets a barrier as strong', ['team', 'guard', 3], 'tide',
-      { kind: 'give', scale: 7.4, share: 1, to: 'team' }), 'Also restores 13% HP to the team', { kind: 'heal', share: 0.13, to: 'team' }),
+      { kind: 'give', scale: 7.8, share: 1, to: 'team' }), 'Also restores 13% HP to the team', { kind: 'heal', share: 0.13, to: 'team' }),
     ultimate: ultimate('comeAboard', 'Come Aboard, All of You', 'Give up your whole barrier: every teammate gets one far stronger, and you a small one. The team also restores 6% HP a turn for 2 turns', 'team', 'tide',
       { kind: 'condition', id: 'regen', turns: 2, to: 'team', amount: 0.06 }, { kind: 'give', scale: 6.5, share: 1, to: 'team' }, { kind: 'barrier', scale: 2.2, to: 'self' }),
   },

@@ -11,6 +11,8 @@ import { act, battle, condition, lastOf, slotOf, unit } from './combat-kit.js';
 
 const GRADES: Grade[] = ['wild', 'trainer', 'elite', 'boss'];
 const NEW: KitId[] = ['cupidkodok', 'tboy', 'nyaminyut', 'nyamelody', 'snuffox', 'floeling', 'fizzard', 'threadle', 'trumpetal', 'parasquall', 'glasshush', 'tumbleslate'];
+// Rare abilities show in every fifth fight
+const FIGHTS = 24;
 const wear = (of: Unit, ...worn: Unit['conditions']) => { of.conditions.push(...worn); };
 const named = (action: BattleAction) => (action.type === 'skill' ? `${action.skillId} ${action.target}` : action.type);
 // Worth of a move as the best grade sees it, without noise
@@ -24,7 +26,7 @@ const start = (name: string, foes = 2) =>
 describe('every grade', () => {
   it.each(GRADES)('uses every new ability now and then as a foe (%s)', (grade) => {
     const used = new Set<string>();
-    for (const kit of NEW) for (let seed = 1; seed <= 12; seed++) {
+    for (const kit of NEW) for (let seed = 1; seed <= FIGHTS; seed++) {
       const others = SPECIES.filter((species) => species.kit !== kit);
       const crew = [lastOf(kit), others[(seed * 7) % others.length]!, others[(seed * 13 + 5) % others.length]!].map(duelSetup);
       let { state, events } = createBattle({ seed, teams: [[1, 2, 3].map((i) => duelSetup(others[(seed * 17 * i) % others.length]!)), crew], ai: [null, grade], roundLimit: 15 });
@@ -36,7 +38,7 @@ describe('every grade', () => {
     }
     const missing = NEW.flatMap((kit) => ([0, 1, 2] as const).map((slot) => slotOf(lastOf(kit), slot).name)).filter((name) => !used.has(name));
     expect(missing).toEqual([]);
-  }, 20_000);
+  }, 40_000);
 });
 
 describe('the best grade', () => {

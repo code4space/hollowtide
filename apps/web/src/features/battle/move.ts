@@ -5,6 +5,7 @@ import { elementIcon } from '../../lib/art'
 import { cueOf } from './cue'
 import type { Action, Beat, Effect } from './frame'
 import { SKETCHES } from './fx/show/sketches'
+import { buildOf } from './stage/mass'
 import { unitName } from './state'
 import { ultimateBeats } from './ultimateBeats'
 
@@ -29,7 +30,8 @@ export function actionOf(battle: BattleView, move: Move, rest: BattleEvent[]): A
   return {
     unit: move.unit,
     name: move.name,
-    skillId: skill?.id ?? (move.style === 'ultimate' || battle.boss?.sleeper ? move.id : null),
+    // A copycat borrows the picture too
+    skillId: skill?.id ?? (move.style === 'ultimate' || battle.boss?.sleeper || SKETCHES[move.id] ? move.id : null),
     style: move.style,
     element: move.element,
     targets: targets.length ? targets : [move.unit],
@@ -46,7 +48,8 @@ const isSketched = ({ skillId }: Action) => Boolean(skillId && SKETCHES[skillId]
 function strikeEffects(action: Action): Effect[] {
   const { unit, style, element, targets, signature, skillId } = action
   const shared = { from: unit, element: element ?? undefined, strong: signature }
-  const kind = isSketched(action) ? null : PLAIN_EFFECT[style]
+  if (isSketched(action)) return []
+  const kind = PLAIN_EFFECT[style]
   return [
     ...(kind ? [{ ...shared, kind, to: style === 'guard' ? [unit] : targets }] : []),
     ...(signature && skillId ? [{ ...shared, kind: 'signature' as const, to: targets, skillId }] : []),
@@ -55,6 +58,8 @@ function strikeEffects(action: Action): Effect[] {
 
 const STRIKE_TIME: Record<MoveStyle, number> = { melee: 170, ranged: 230, area: 280, support: 200, guard: 120, ultimate: 0 }
 const READY_TIME = { plain: 170, signature: 460 }
+
+const swingOf = (battle: BattleView, { unit }: Action): SoundName => (buildOf(battle.units.find(({ id }) => id === unit)?.sprite ?? '') === 'heavy' ? 'swingHeavy' : 'swingLight')
 
 function moveSound(action: Action): SoundName {
   const { style, element } = action
@@ -83,7 +88,7 @@ export function moveBeats(battle: BattleView, move: Move, action: Action): Beat[
     callout: action.signature ? ready.callout : undefined,
     effects: strikeEffects(action),
     show: isSketched(action) ? cueOf(action, 'sketch') : undefined,
-    sound: ownSound(action) ?? (action.signature && element ? castSound(element) : undefined),
+    sound: ownSound(action) ?? (action.signature && element ? castSound(element) : action.style === 'melee' ? swingOf(battle, action) : undefined),
     duration: STRIKE_TIME[action.style] + (action.signature ? 160 : 0),
   }
   return [ready, strike]

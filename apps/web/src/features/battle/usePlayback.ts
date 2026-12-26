@@ -44,9 +44,12 @@ export function usePlayback(speed: BattleSpeed) {
     return () => clearTimeout(timer)
   }, [frames, index, speed, pace, sheets.ready])
 
+  const paceNow = useRef(pace)
+  useEffect(() => { paceNow.current = pace }, [pace])
   useEffect(() => {
     if (!frame) return
     if (frame.sound) audio.play(frame.sound)
+    for (const { name, delay = 0, ...voice } of frame.sounds ?? []) audio.play(name, { ...voice, delay: delay / paceNow.current })
     criesOf(frame).forEach(speak)
     if (frame.finale) audio.slow()
   }, [frame])
@@ -56,8 +59,6 @@ export function usePlayback(speed: BattleSpeed) {
 
   // Runs on through later beats, unless they are skipped
   const breakOff = useRef(() => {})
-  const paceNow = useRef(pace)
-  useEffect(() => { paceNow.current = pace }, [pace])
   useEffect(() => {
     if (!frame?.score) return
     breakOff.current()

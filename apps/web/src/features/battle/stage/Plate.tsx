@@ -1,10 +1,13 @@
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
-import { conditionIcon, elementIcon, iconOf } from '../../../lib/art'
+import { conditionIcon, elementIcon } from '../../../lib/art'
 import { chainHint } from '../chainHint'
+import { AimedBy } from './AimedBy'
 import { GuardPips } from './GuardPips'
+import { HabitBadge } from './HabitBadge'
 import { HpBar } from './HpBar'
+import { isLow } from './low'
 import { Intent } from './Intent'
-import { intentTargets } from './intentTargets'
+import { threatTo } from './intentTargets'
 import type { Placement } from './layout'
 import { Marks } from './Marks'
 
@@ -16,6 +19,8 @@ interface Props {
   preview?: ForecastView
   aimed: boolean
   looked: boolean
+  // Signs hold only while nobody moves
+  playing: boolean
   onClick: () => void
 }
 
@@ -43,32 +48,22 @@ function marksIn(width: number, unit: UnitView) {
   return Math.max(2, Math.min(5, Math.floor((width - 14 - unit.elements.length * icon - weak) / (icon + 11))))
 }
 
-function AimedBy({ battle, unit }: { battle: BattleView; unit: UnitView }) {
-  if (unit.side !== 0 || unit.hp <= 0) return null
-  const foes = battle.units.filter((other) => other.side === 1 && intentTargets(battle, other).some(({ id }) => id === unit.id))
-  if (!foes.length) return null
-  return (
-    <span className="aimed-by" role="img" aria-label={`Targeted by ${foes.map(({ name }) => name).join(', ')}`}>
-      {foes.map(({ id, sprite }) => <img key={id} src={iconOf(sprite)} alt="" width={24} height={24} />)}
-    </span>
-  )
-}
-
-export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked, onClick }: Props) {
+export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked, playing, onClick }: Props) {
   const enemy = unit.side === 1
   const { body, plate, scale } = place
   const fallen = unit.hp <= 0
   const position = enemy ? { bottom: fieldHeight - body.y + 2 * scale } : { top: body.y + body.h + 3 * scale }
+  const threat = threatTo(battle, unit)
   const loss = preview ? Math.max(0, preview.damage - unit.barrier) : 0
   return (
-    <div className="plate" data-side={unit.side} data-aimed={aimed} data-looked={looked} data-forecast={Boolean(preview)} style={{ ...position, left: plate.x, width: plate.w }} onClick={onClick}>
+    <div className="plate" data-side={unit.side} data-aimed={aimed} data-looked={looked} data-forecast={Boolean(preview)} data-low={!enemy && !fallen && isLow(unit) || undefined} style={{ ...position, left: plate.x, width: plate.w }} onClick={onClick}>
       {enemy && !fallen && <Intent battle={battle} unit={unit} />}
       <div className="plate-body">
         <p className="plate-name">
           <span className="plate-title">{unit.name}</span>
           <span className="plate-level"><i>Lv.</i>{unit.level}</span>
         </p>
-        <HpBar unit={unit} preview={preview} />
+        <HpBar unit={unit} preview={preview} threat={playing ? 0 : threat?.damage} />
         <p className="plate-vitals">
           <span className="plate-numbers">
             {preview || unit.barrier > 0 ? <span>{unit.hp}<span className="plate-max">/{unit.maxHp}</span></span> : <span>{`${unit.hp}/${unit.maxHp}`}</span>}
@@ -90,7 +85,8 @@ export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked
             )}
           </p>
         )}
-        <AimedBy battle={battle} unit={unit} />
+        {threat && <AimedBy unit={unit} threat={threat} />}
+        <HabitBadge unit={unit} />
       </div>
     </div>
   )

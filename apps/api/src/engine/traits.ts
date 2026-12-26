@@ -54,7 +54,8 @@ export function hitChanges(state: BattleState, attacker: Unit, target: Unit): Ch
   if (ripens) add(attacker, 1 + Math.min(ripens.upTo, ripens.by * Math.max(0, state.round - 1)));
   const leader = mates(state, attacker).find((mate) => rulesOf(mate).leadsIn && placeOf(state, mate) === placeOf(state, attacker) - 1);
   if (leader) add(leader, 1 + rulesOf(leader).leadsIn!);
-  const { firstHitLess, padded } = rulesOf(target);
+  const { firstHitLess, padded, curled } = rulesOf(target);
+  if (curled && isCurled(target)) add(target, 1 - curled);
   if (padded) add(target, 1 - heldShare(target, padded));
   if (firstHitLess && target.hitIn < state.round) add(target, 1 - firstHitLess);
   for (const unit of state.units) {
@@ -87,9 +88,9 @@ export function critAgainst(attacker: Unit, target: Unit): number {
 }
 
 export function healingFactor(state: BattleState, healer: Unit, target: Unit): number {
-  const { healsWounded = 0, healsGrow } = rulesOf(healer);
+  const { healsWounded = 0, healsInCalm = 0, healsGrow } = rulesOf(healer);
   const wounded = target.hp < target.maxHp / 2 ? healsWounded : 0;
-  return 1 + wounded + (healsGrow ? Math.min(healsGrow.upTo, healsGrow.by * (state.round - 1)) : 0);
+  return 1 + wounded + (state.weather ? 0 : healsInCalm) + (healsGrow ? Math.min(healsGrow.upTo, healsGrow.by * (state.round - 1)) : 0);
 }
 export const tickFactor = (unit: Unit, kind: StatusKind) => rulesOf(unit).tougher?.[kind] ?? 1;
 export function resists(state: BattleState, unit: Unit, bad: StatusKind | 'muffled'): Unit | undefined {

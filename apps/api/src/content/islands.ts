@@ -1,4 +1,4 @@
-import type { Element, NodeKind, StoryLine, Tier, WeatherId, Wind } from '@hollowtide/contracts';
+import type { Element, NodeKind, QuirkId, StoryLine, Tier, WeatherId, Wind } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 import type { Grade } from '../engine/types.js';
 import type { BossRuleId } from './bosses.js';
@@ -12,7 +12,7 @@ import { VANE } from './islands/vane.js';
 export type FoeSlot = { species: string } | { elements: Element[]; tiers: [Tier, Tier] };
 export interface Fight {
   grade: Grade; level: number; strength: number; guard: number; skillRank: number; foes: FoeSlot[];
-  boss?: { rule: BossRuleId; bulk: number; guard: number }; weather?: WeatherId;
+  boss?: { rule: BossRuleId; bulk: number; guard: number }; weather?: WeatherId; quirks?: QuirkId[];
 }
 export interface Outcome {
   chance: number; hint: string; text: string; reward?: Amounts; health?: number; reveals?: string[]; heat?: number; wind?: Wind;

@@ -4,6 +4,7 @@ import { spireArt } from '../../lib/art'
 import { Button } from '../../ui/Button'
 import { RewardList } from '../../ui/RewardList'
 import { TypeList } from '../../ui/TypeBadge'
+import { HabitList } from '../battle/habits/HabitList'
 import { BattleFirst } from '../battle/ResumeBattle'
 import { KIND_NAMES } from './floors'
 import { counted } from '../../lib/counted'
@@ -41,6 +42,7 @@ export function NextFloor({ next, picksLeft, busy, fighting, onClimb }: Props) {
           <TypeList elements={foes.elements} />
         </div>
       </div>
+      <HabitList quirks={foes.quirks} />
       {theme && <Rule kind="theme" {...theme} />}
       {bossRule && <Rule kind="boss" {...bossRule} />}
       {firstReward && (

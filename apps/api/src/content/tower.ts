@@ -25,8 +25,8 @@ export const forceOf = (floor: number) => along(FORCE, floor);
 
 export interface Might { hp: number; atk: number; def: number; guard: number }
 export const MIGHT: Record<FloorKind, Might> = {
-  normal: { hp: 1.12, atk: 0.72, def: 0.85, guard: 3 },
-  elite: { hp: 1.45, atk: 0.84, def: 0.92, guard: 4 },
+  normal: { hp: 1.12, atk: 0.69, def: 0.85, guard: 3 },
+  elite: { hp: 1.45, atk: 0.81, def: 0.92, guard: 4 },
   boss: { hp: 1.05, atk: 0.8, def: 0.9, guard: 3 },
 };
 export const skillRankOf = (floor: number) => Math.min(5, 1 + Math.floor(floor / 15));

@@ -1,8 +1,9 @@
-import type { Role, SkillSlot } from '@hollowtide/contracts';
+import type { Role, SkillSlot, WeatherId } from '@hollowtide/contracts';
 import { DUEL_ROUNDS, duelSetup } from '../src/content/duels.js';
 import type { KitId } from '../src/content/roster.js';
 import { skillsFor } from '../src/content/skills.js';
 import { SPECIES, type Species } from '../src/content/species.js';
+import { WEATHERS } from '../src/content/weather.js';
 import { FIRST_COMMANDS } from '../src/content/captain.js';
 import { chooseCommand, chooseIntent, optionsFor, type Option } from '../src/engine/ai.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
@@ -12,9 +13,9 @@ import type { BattleState, Side, UnitSetup } from '../src/engine/types.js';
 import { ARCHETYPES, type Archetype } from './archetypes.js';
 import { sharded } from './shards.js';
 
-// npm run sim -- [lines|forms|abilities|leanings|synergy|company] [battles for each row] [names, with commas]
+// npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [battles for each row] [names, with commas]
 const [scope = 'lines', amount, ...rest] = process.argv.slice(2);
-const DEFAULTS: Record<string, number> = { lines: 400, forms: 600, abilities: 600, leanings: 600, synergy: 1200, company: 600 };
+const DEFAULTS: Record<string, number> = { lines: 400, forms: 600, abilities: 600, leanings: 600, synergy: 1200, company: 600, weather: 600 };
 const RUNS = Number(amount ?? DEFAULTS[scope]);
 const part = rest.find((text) => text.includes('/'));
 const NAMED = rest.find((text) => text !== part)?.toLowerCase().split(',');
@@ -28,10 +29,10 @@ const lineOf = (kit: KitId) => LINES.find((species) => species.kit === kit)!;
 
 interface Watch { id: string; ready: number[]; used: number[]; turns: number }
 let reactions: [number, number] = [0, 0];
-interface Fight { seed: number; teams: [UnitSetup[], UnitSetup[]]; watch?: Watch; banned?: { id: string; slot: number }; lean?: { id: string; slot: number; by: number } }
+interface Fight { seed: number; teams: [UnitSetup[], UnitSetup[]]; watch?: Watch; banned?: { id: string; slot: number }; lean?: { id: string; slot: number; by: number }; weather?: WeatherId }
 // Two equal minds that look again before every turn
-function play({ seed, teams, watch, banned, lean }: Fight): BattleState {
-  let { state } = createBattle({ seed, teams, ai: [null, null], roundLimit: DUEL_ROUNDS, commands: [FIRST_COMMANDS, FIRST_COMMANDS] });
+function play({ seed, teams, watch, banned, lean, weather }: Fight): BattleState {
+  let { state } = createBattle({ seed, teams, ai: [null, null], roundLimit: DUEL_ROUNDS, commands: [FIRST_COMMANDS, FIRST_COMMANDS], weather });
   if (banned?.slot === TRAIT) unitOf(state, banned.id)!.masked = true;
   else if (banned) unitOf(state, banned.id)!.skills[banned.slot]!.cooldown = 999;
   while (state.winner === null) {
@@ -160,6 +161,27 @@ function synergy(own: Archetype[]): TeamRow[] {
   });
 }
 
+interface WeatherRow { id: WeatherId; under: number; clear: number; count: number }
+// The same fight under a sky one side likes, and under a clear one
+function skies(own: WeatherId[]): WeatherRow[] {
+  return own.map((id) => {
+    const likes = ({ elements }: Species) => elements.some((element) => WEATHERS[id].elements.includes(element));
+    let [under, clear] = [0, 0];
+    for (let seed = 1; seed <= RUNS; seed++) {
+      const rng = { rng: seed * 7919 };
+      const odd = pick(rng, ROLES);
+      const crew = ROLES.map((role) => pick(rng, LINES.filter((species) => species.role === role && likes(species) === (role !== odd))));
+      const rivals = ROLES.map((role) => pick(rng, LINES.filter((species) => species.role === role && !likes(species))));
+      const side = (seed % 2) as Side;
+      const [mine_, theirs] = [crew.map(duelSetup), rivals.map(duelSetup)];
+      const teams: Fight['teams'] = side === 0 ? [mine_, theirs] : [theirs, mine_];
+      under += Number(play({ seed, teams, weather: id }).winner === side);
+      clear += Number(play({ seed, teams }).winner === side);
+    }
+    return { id, under, clear, count: RUNS };
+  });
+}
+
 const share = (part_: number, whole: number) => `${((100 * part_) / Math.max(1, whole)).toFixed(0)}%`;
 const mine = <T>(list: T[]) => ({ index, of }: { index: number; of: number }) => list.filter((_, i) => i % of === index);
 async function main() {
@@ -185,6 +207,9 @@ async function main() {
       const [knack, , signature] = skillsFor(lineOf(kit));
       console.log(lineOf(kit).name.padEnd(12), [knack, signature].map(({ name }, i) => `${name}: more ${share(without[i * 2]!, RUNS)}, less ${share(without[i * 2 + 1]!, RUNS)}`.padEnd(46)).join(''));
     }
+  } else if (scope === 'weather') {
+    const rows = await sharded(args, part, (shard) => skies(mine(Object.keys(WEATHERS) as WeatherId[])(shard)));
+    for (const { id, under, clear, count } of rows ?? []) console.log(WEATHERS[id].name.padEnd(12), `wins under it ${share(under, count)}`.padEnd(20), `under a clear sky ${share(clear, count)}`);
   } else if (scope === 'company') {
     const rows = await sharded(args, part, (shard) => company(mine(named(LINES))(shard)));
     for (const { name, beside, against, count } of rows ?? []) console.log(name.padEnd(12), `team with it ${share(beside, count)}`.padEnd(20), `same team without it ${share(against, count)}`);
