@@ -48,7 +48,7 @@ What makes it hard is the rule, never the size of the numbers. Measured with 200
 | **Harrowhull** (Tide, Gloom), an octopus wearing a wreck | Drybell Cay | One arm covers it, the other drops an anchor on whoever is marked. Guard, and the anchor sticks | **Inkeeper**, Support |
 | **Axolullaby** (Gloom, Bloom), a pale axolotl with lamps on its gills | Lanternmire | Doing the same kind of move twice in a row lights a pair of lamps. Three pairs and everybody sleeps. Three different kinds in a row and it loses the tune | **Insomnolotl**, Combat |
 | **Fugurnace** (Ember, Lumen), a blowfish of molten glass | Kiln Atoll | Hard as glass, except while it breathes in. Hit it hard enough then and it bursts | **Pufferglass**, Tanker |
-| **Tempesteel** (Spark, Frost), a storm eel | The Vane Stacks | Lightning strikes a place in the turn order, not a person. Move the order until the place is its own | **Reelectric**, Combat |
+| **Tempesteel** (Spark, Frost), a storm eel | The Vane Stacks | Lightning strikes a place in the turn order, not a person. Move the order until the place is its own, and be ready for what it does without a storm | **Reelectric**, Combat |
 | **Horologgerhead** (Lumen, Tide), a turtle with a clock for a shell | The Standing Sea | Every few rounds it turns everybody's health back to what it was. Break its Guard and the clock stops | **Tortock**, Support |
 
 ### Depths, and what they pay

@@ -1,8 +1,8 @@
 # Hollowtide
 
-RPG koleksi makhluk berbasis browser: 90 Familiar yang masing-masing punya sifat, suara, dan cara bergerak sendiri, battle turn-based tiga lawan tiga dengan 57 ultimate yang semuanya berbeda, lima pulau untuk dijelajahi, minigame menangkap yang sepenuhnya gratis, misi, duel, dan menara tanpa akhir.
+RPG koleksi makhluk berbasis browser: 95 Familiar yang masing-masing punya sifat, suara, dan cara bergerak sendiri, battle turn-based tiga lawan tiga dengan 57 ultimate yang semuanya berbeda, lima pulau untuk dijelajahi, lima bos raksasa di bawahnya, minigame menangkap yang sepenuhnya gratis, misi, duel, dan menara tanpa akhir.
 
-Pemain baru mulai di the Cove, pantai tempat Familiar tinggal, berjalan, dan dirawat. Pemandu membuka fitur satu per satu. Semakin akrab dengan satu Familiar, semakin banyak yang terbuka: kostum, aksesori, suara, gerakan, dan cerita. Tidak ada yang menambah kekuatan, dan tidak ada yang hilang kalau absen.
+Pemain baru mulai di the Cove, pantai tempat Familiar tinggal, berjalan, dan dirawat. Pemandu membuka fitur satu per satu, dan empat latihan bertarung mengajarkan caranya langsung di dalam battle. Semakin akrab dengan satu Familiar, semakin banyak yang terbuka: kostum, aksesori, suara, gerakan, dan cerita. Tidak ada yang menambah kekuatan, dan tidak ada yang hilang kalau absen.
 
 <img src="./docs/images/cove.png" width="640" alt="The Cove saat Lantern Night: pemain berdiri di antara enam Familiar, lentera mengapung di laut"/>
 
@@ -11,6 +11,12 @@ Pemain baru mulai di the Cove, pantai tempat Familiar tinggal, berjalan, dan dir
 <img src="./docs/images/battle.png" width="640" alt="Battle di arena: Cupidkodok membidik Shiveryak, urutan giliran di atas, kartu skill dan captain di bawah"/>
 
 <img src="./docs/images/ultimate.png" width="640" alt="Ultimate Cupidkodok, Every Letter, Delivered: surat-surat membentuk hati di atas arena yang meredup"/>
+
+Di bawah setiap pulau tidur seekor **Sleeper**, sepuluh kali lebih besar dari tim. Masing-masing punya satu aturan sendiri, tiga fase, dan tiga kedalaman. Yang pertama kali dikalahkan mengirim satu Familiar yang tidak bisa didapat dengan cara lain.
+
+<img src="./docs/images/undertow.png" width="640" alt="The Undertow: lonceng selam turun melewati gua Harrowhull, Axolullaby menunggu di bawahnya"/>
+
+<img src="./docs/images/sleeper.png" width="640" alt="Melawan Tempesteel, belut badai yang memenuhi layar, di atas atap-atap yang basah"/>
 
 <img src="./docs/images/approach.png" width="640" alt="Encounter: lingkaran mengecil ke arah Tumbleslate, sentuh saat bertemu cahaya"/>
 
@@ -32,7 +38,7 @@ Buka `http://localhost:5300`. Server game berjalan di `http://localhost:3101`, d
 | `apps/api` | Server: aturan battle, hadiah, progres. Express, Drizzle, Postgres |
 | `apps/web` | Game di browser: React, Vite, dan `art` yang memahat semua gambar dari kode |
 | `packages/contracts` | Tipe yang dipakai bersama oleh server dan browser |
-| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [perombakan gameplay](docs/OVERHAUL.md), [arsitektur](docs/ARCHITECTURE.md), [Familiar baru](docs/ROSTER.md) |
+| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [perombakan gameplay](docs/OVERHAUL.md), [bos, latihan, dan tangkapan](docs/DEEP_WATER.md), [cara membuat Sleeper](docs/SLEEPERS.md), [arsitektur](docs/ARCHITECTURE.md), [Familiar baru](docs/ROSTER.md) |
 
 ## Perintah
 
