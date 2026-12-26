@@ -73,19 +73,20 @@ export const POOL_WALL = { x: POOLS.rock.x, y: POOLS.rock.y, halfX: 38, halfY: 1
 export const START: Point = [1010, 356]
 export const HEARTH = { x: 950, y: 384 }
 
-export interface Place { x: number; y: number; stand: Point }
-const at = (x: number, y: number, stand: Point): Place => ({ x, y, stand })
+export interface Place { x: number; y: number; stand: Point; drawn: readonly Thing[] }
+// Every place stands on the same x as its picture
+const at = (x: number, y: number, stand: Point, ...sprites: string[]): Place => ({ x, y, stand, drawn: [...THINGS, ...FLAT].filter((one) => one.x === x && sprites.includes(one.sprite)) })
 export const SPOTS: Record<string, Place> = {
-  rockpool: at(1096, 388, [1096, 422]), driftwood: at(1236, 318, [1212, 350]), oldnet: at(1462, 316, [1452, 346]), mudflat: at(1580, 316, [1566, 344]),
-  hollowtree: at(316, 296, [322, 332]), bush: at(576, 290, [582, 322]), stonering: at(156, 372, [160, 374]),
-  echopool: at(2030, 390, [2030, 418]), crystals: at(1878, 304, [1884, 344]), crabpot: at(2930, 312, [2930, 342]), lanternpost: at(3022, 310, [3004, 338]),
+  rockpool: at(1096, 388, [1096, 422], 'rock-pool'), driftwood: at(1236, 318, [1212, 350], 'driftwood'), oldnet: at(1462, 316, [1452, 346], 'oldnet'), mudflat: at(1580, 316, [1566, 344], 'mudflat'),
+  hollowtree: at(316, 296, [322, 332], 'hollow-tree'), bush: at(576, 290, [582, 322], 'plum'), stonering: { ...at(156, 372, [160, 374]), drawn: STONES },
+  echopool: at(2030, 390, [2030, 418], 'echo-pool'), crystals: at(1878, 304, [1884, 344], 'glass-shelf'), crabpot: at(2930, 312, [2930, 342], 'crab-pot'), lanternpost: at(3022, 310, [3004, 338], 'lantern-post'),
 }
 export const LANDMARKS: Record<string, Place> = {
-  boat: at(1024, 306, [1016, 344]), bell: at(1402, 358, [1376, 388]), prints: at(1300, 414, [1238, 430]), bottle: at(1180, 346, [1196, 364]),
+  boat: at(1024, 306, [1016, 344], 'boat'), bell: at(1402, 358, [1376, 388], 'bell'), prints: at(1300, 414, [1238, 430], 'prints'), bottle: { ...at(1180, 346, [1196, 364]), drawn: [thing('bottle', 1180, 352)] },
 }
-export const SIGNS: Partial<Record<CornerId, Place>> = { grove: at(876, 340, [898, 368]), cave: at(1668, 352, [1646, 384]), jetty: at(2286, 352, [2264, 384]) }
-export const SHELF: Place = at(898, 296, [898, 332])
-export const STALL: Place = at(1300, 378, [1300, 402])
+export const SIGNS: Partial<Record<CornerId, Place>> = { grove: at(876, 340, [898, 368], 'sign'), cave: at(1668, 352, [1646, 384], 'sign'), jetty: at(2286, 352, [2264, 384], 'sign') }
+export const SHELF: Place = at(898, 296, [898, 332], 'shelf')
+export const STALL: Place = { ...at(1300, 378, [1300, 402]), drawn: [thing('stall', 1300, 364), thing('counter', 1300, 378)] }
 // Counter and the person behind it
 export const STALL_SOLID = { x: 1300, y: 365, halfX: 66, halfY: 18 }
 

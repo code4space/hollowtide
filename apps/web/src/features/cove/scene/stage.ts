@@ -6,12 +6,13 @@ import type { Land } from '../../../life/ground'
 import { Pack, type Spot, type World } from '../../../life/pack'
 import { seeded, seedOf } from '../../../life/random'
 import type { Reactions } from '../../../life/reactions'
-import { HAUNTS, HEARTH, LANDMARKS, SHELF, SIGNS, SPOTS, STALL, STALL_SOLID, START, STRANDED } from '../coveMap'
+import { HAUNTS, HEARTH, LANDMARKS, SHELF, SIGNS, SPOTS, STALL, STALL_SOLID, START, STRANDED, type Place } from '../coveMap'
+import { boxAround, boxesOf, boxOf, boxOfBody } from '../boxes'
 import { groundOf, isFree, nearestFree, viewLimits, type Ground } from '../ground'
 import type { Point, Surface } from '../land'
 import { Paths } from '../paths'
 import { hitTarget, pickTarget, PULL, type Target, type TargetKind } from '../targets'
-import { Camera, lensFor } from './camera'
+import { Camera, lensFor, type Attention } from './camera'
 import { Cat, Crabs, Flutters, SeaFolk, ShoreGulls } from './critters'
 import { beingOf, enliven, spotOf, strangerOf, type Being, type CoveFamiliar } from './familiar'
 import type { Guest, Living, Sound, Tools } from './living'
@@ -45,6 +46,9 @@ export interface StageEvents {
 
 const [LONGEST, SLICE] = [0.12, 1 / 60]
 const BESIDE = 54
+// Half a creature, so none is cut in two
+const EDGE = 34
+const FLAMES = boxAround(HEARTH.x - 13, HEARTH.y - 31, 26, 26, HEARTH.y)
 // Where the prompt hangs, over the head of each kind
 const TALL: Partial<Record<TargetKind, number>> = { familiar: 84, stranger: 84, spot: 58, landmark: 58, stall: 104 }
 const LEAVES = 7
@@ -86,6 +90,9 @@ export class CoveStage {
   private target: Target | null = null
   private called: string | null = null
   private attended: string | null = null
+  // Whoever the open text is about, and what it hides of the picture
+  private actor: string | null = null
+  private covered = 0
   private holds: string | null = null
   private goal: { x: number; y: number; age: number } | null = null
   private invitation = 0
@@ -188,6 +195,7 @@ export class CoveStage {
       if (known) return known.be(being.who)
       const met = this.strangers.find(({ id }) => id === `stranger:${crew[place]!.species.id}`)
       if (met) this.pack.remove(met.id)
+      if (met && met.id === this.actor) this.actor = being.id
       const [x, y] = met ? [met.x, met.y] : nearestFree(this.ground, this.walker.x + (place % 2 ? -1 : 1) * (70 + place * 34), this.walker.y + ((place * 23) % 50) - 14)
       this.welcome(being, [x, y]).react('greet')
     })
@@ -200,6 +208,7 @@ export class CoveStage {
     const beings = bold.map((species, i) => strangerOf(species, NATURES[i]!))
     await this.dress(beings)
     if (this.strangers.length || this.leaving) return
+    this.actor = beings[0]?.id ?? null
     beings.forEach((being, i) => {
       const haunt = STRANDED[i]!
       this.names.set(being.id, bold[i]!.name)
@@ -214,7 +223,7 @@ export class CoveStage {
   // The other two go to find their own way
   part(chosen: string) {
     this.leaving = LEAVES
-    this.chosen = chosen
+    this.chosen = this.actor = chosen
     this.strangers.forEach((one, i) => {
       if (one.id === chosen) return one.react('loved')
       one.visit(this.land, { id: `away ${i}`, x: 1690, y: 336 + i * 24, acts: ['look'], stays: true })
@@ -233,11 +242,11 @@ export class CoveStage {
     if (!this.state) return []
     const { corners, spots, landmarks, finds, tide, alone } = this.state
     return [
-      ...landmarks.flatMap(({ id, name, seen }): Target[] => (LANDMARKS[id] ? [{ id: `landmark:${id}`, kind: 'landmark', name, verb: seen ? 'Look again' : 'Look at', reach: 46, done: seen, ...LANDMARKS[id]! }] : [])),
-      ...(alone ? [] : spots.flatMap(({ id, name, searched }): Target[] => (SPOTS[id] ? [{ id: `spot:${id}`, kind: 'spot', name, verb: searched ? 'Search again' : 'Search', reach: 44, done: searched, ...SPOTS[id]! }] : []))),
-      ...corners.flatMap(({ id, open }): Target[] => (!open && SIGNS[id] && SIGNS[id]!.x < this.ground.right ? [{ id: `sign:${id}`, kind: 'sign', name: SIGN_NAMES[id], verb: 'Read', reach: 42, ...SIGNS[id]! }] : [])),
-      ...(finds.length ? [{ id: 'shelf', kind: 'shelf' as const, name: 'Your shelf', verb: 'Look at', reach: 40, ...SHELF }] : []),
-      ...(tide === 'marketDay' ? [{ id: 'stall', kind: 'stall' as const, name: "Oddment's stall", verb: 'Swap at', reach: 60, ...STALL }] : []),
+      ...landmarks.flatMap(({ id, name, seen }): Target[] => (LANDMARKS[id] ? [{ id: `landmark:${id}`, kind: 'landmark', name, verb: seen ? 'Look again' : 'Look at', reach: 46, done: seen, ...this.placed(LANDMARKS[id]!) }] : [])),
+      ...(alone ? [] : spots.flatMap(({ id, name, searched }): Target[] => (SPOTS[id] ? [{ id: `spot:${id}`, kind: 'spot', name, verb: searched ? 'Search again' : 'Search', reach: 44, done: searched, ...this.placed(SPOTS[id]!) }] : []))),
+      ...corners.flatMap(({ id, open }): Target[] => (!open && SIGNS[id] && SIGNS[id]!.x < this.ground.right ? [{ id: `sign:${id}`, kind: 'sign', name: SIGN_NAMES[id], verb: 'Read', reach: 42, ...this.placed(SIGNS[id]!) }] : [])),
+      ...(finds.length ? [{ id: 'shelf', kind: 'shelf' as const, name: 'Your shelf', verb: 'Look at', reach: 40, ...this.placed(SHELF) }] : []),
+      ...(tide === 'marketDay' ? [{ id: 'stall', kind: 'stall' as const, name: "Oddment's stall", verb: 'Swap at', reach: 60, ...this.placed(STALL) }] : []),
       ...(alone ? [] : this.toys()),
       ...(this.tide?.targets() ?? []),
       ...this.strangers.filter(({ id }) => !this.leaving && id !== this.chosen).map((one) => this.personOf(one, 'stranger')),
@@ -245,20 +254,25 @@ export class CoveStage {
     ]
   }
 
+  private placed({ x, y, stand, drawn }: Place) {
+    return { x, y, stand, boxes: boxesOf(this.painter.atlas, drawn) }
+  }
+
   private toys(): Target[] {
     const { x, y, z } = this.cat.at
+    const { bell, bottle } = LANDMARKS as Record<'bell' | 'bottle', Place>
     return [
-      { id: 'toy:cat', kind: 'toy', name: 'A cat', verb: 'Greet', x, y: y + z + 30, stand: [x, y + 24], reach: 36 },
-      { id: 'toy:fire', kind: 'toy', name: 'The fire', verb: 'Poke', ...HEARTH, stand: [HEARTH.x + 34, HEARTH.y + 6], reach: 34 },
-      { id: 'toy:bell', kind: 'toy', name: 'Bell without a rope', verb: 'Knock on', ...LANDMARKS.bell!, reach: 38 },
-      ...(this.bottle.here ? [{ id: 'toy:bottle', kind: 'toy' as const, name: 'A bottle', verb: 'Open', ...BEACHED, stand: [BEACHED.x + 14, BEACHED.y + 12] as const, reach: 34 }] : []),
+      { id: 'toy:cat', kind: 'toy', name: 'A cat', verb: 'Greet', x, y: y + z + 30, stand: [x, y + 24], reach: 36, boxes: [boxOf(this.painter.atlas, { sprite: 'cat', x, y: y + z }, y + 1)] },
+      { id: 'toy:fire', kind: 'toy', name: 'The fire', verb: 'Poke', ...HEARTH, stand: [HEARTH.x + 34, HEARTH.y + 6], reach: 34, boxes: [boxOf(this.painter.atlas, { sprite: 'hearth', ...HEARTH }), FLAMES] },
+      { id: 'toy:bell', kind: 'toy', name: 'Bell without a rope', verb: 'Knock on', reach: 38, ...this.placed(bell) },
+      ...(this.bottle.here ? [{ id: 'toy:bottle', kind: 'toy' as const, name: 'A bottle', verb: 'Open', reach: 34, ...this.placed(bottle), ...BEACHED, stand: [BEACHED.x + 14, BEACHED.y + 12] as const }] : []),
     ]
   }
 
   private personOf(one: CoveFamiliar, kind: 'familiar' | 'stranger'): Target {
-    const { x, y } = one
+    const { x, y, z, living: { height } } = one
     const side = this.walker.x < x ? -1 : 1
-    return { id: `${kind}:${one.id}`, kind, name: this.names.get(one.id) ?? '', verb: kind === 'familiar' ? 'Be with' : 'Meet', x, y, stand: [x + side * BESIDE, y + 3], reach: 52 }
+    return { id: `${kind}:${one.id}`, kind, name: this.names.get(one.id) ?? '', verb: kind === 'familiar' ? 'Be with' : 'Meet', x, y, stand: [x + side * BESIDE, y + 3], reach: 52, boxes: [boxOfBody(x, y, z, height)] }
   }
 
   // What matters most comes first
@@ -274,6 +288,7 @@ export class CoveStage {
     const reached = () => {
       const now = this.find(id) ?? target
       this.walker.look(now.x, now.y)
+      this.actor = this.called ?? id
       this.called = null
       arrived(now)
     }
@@ -311,6 +326,8 @@ export class CoveStage {
   }
 
   attend(id: string | null) { this.attended = id }
+  // A text lies over this much of the screen, counted from below
+  cover(pixels: number) { this.covered = pixels }
   react(id: string, kind: Reactions) { this.being(id)?.react(kind) }
   cheer(id: string, count = 4) {
     const one = this.being(id)
@@ -351,9 +368,19 @@ export class CoveStage {
     this.tide?.step(dt, this.guests, this.time, this.calm)
     this.painter.step(dt, this.guests, this.state!.tideBack, this.calm)
     const heading = this.calm ? 0 : Math.max(-1, Math.min(1, walker.vx / 122))
-    const focus = this.attended ? (this.being(this.attended)?.x ?? null) : null
-    this.camera.follow(walker.at, heading, viewLimits(this.ground), this.calm ? 1 : dt, focus === null ? null : (focus + walker.x) / 2)
+    this.camera.follow(walker.at, heading, viewLimits(this.ground), this.calm ? 1 : dt, this.attention())
   }
+
+  // Both of them in the picture, and nobody behind the text
+  private attention(): Attention {
+    const { walker, covered, camera: { lens: { width, height, scale } } } = this
+    const clear = height - covered / scale
+    const other = this.attended ? this.being(this.attended) : covered ? this.company() : null
+    if (!other) return { feet: walker.y, clear }
+    const isNear = Math.abs(other.x - walker.x) < width - EDGE * 2
+    return { focus: isNear || this.attended ? (other.x + walker.x) / 2 : null, feet: Math.max(walker.y, isNear ? other.y : 0), clear }
+  }
+  private company = () => (this.actor && this.walker.speed < STANDS_STILL ? this.being(this.actor) ?? this.find(this.actor) : null)
 
   private meet() {
     const { x, y, speed } = this.walker

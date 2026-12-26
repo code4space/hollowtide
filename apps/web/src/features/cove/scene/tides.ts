@@ -7,6 +7,7 @@ import { css, type Light } from '../../hub/scene/light'
 import { seeded } from '../../../life/random'
 import { noiseAt } from './noise'
 import { backAt, tideAt, type Point } from '../land'
+import { boxAround, boxOf } from '../boxes'
 import type { Target } from '../targets'
 import type { Camera } from './camera'
 import { flap } from './critters'
@@ -64,7 +65,7 @@ class LanternNight implements TideScene {
   targets(): Target[] {
     if (!this.stuck) return []
     const { x, y } = this.stuck
-    return [{ id: 'tide:lantern', kind: 'tide', name: 'A lantern, stuck', verb: 'Push it off', x, y, stand: [x, y + 12], reach: 42 }]
+    return [{ id: 'tide:lantern', kind: 'tide', name: 'A lantern, stuck', verb: 'Push it off', x, y, stand: [x, y + 12], reach: 42, boxes: [boxOf(this.kit.atlas, { sprite: 'paper-0', x, y })] }]
   }
 
   act() {
@@ -172,7 +173,8 @@ class FogBell implements TideScene {
 
   targets(): Target[] {
     const [x, y] = this.bell
-    return [{ id: 'tide:bell', kind: 'tide', name: 'The bell in the fog', verb: 'Ring it back', x, y, stand: [x - 22, y + 4], reach: 48 }]
+    const { atlas } = this.kit
+    return [{ id: 'tide:bell', kind: 'tide', name: 'The bell in the fog', verb: 'Ring it back', x, y, stand: [x - 22, y + 4], reach: 48, boxes: [boxOf(atlas, { sprite: 'jetty-post', x, y }), boxOf(atlas, { sprite: 'find-mudBell', x: x + 10, y: y - 16 }, y)] }]
   }
 
   act() {
@@ -228,6 +230,7 @@ const [BURNS, HIGH] = [11, 330]
 // Far ones cross the sky, each lane at its own pace
 const LANES = [3.1, 4.3, 5.9, 7.7]
 const CROSSING = 0.9
+const GLOW = 16
 class FallingStars implements TideScene {
   private stars: Star[] = []
   private wait = 2.5
@@ -265,7 +268,7 @@ class FallingStars implements TideScene {
   }
 
   targets(): Target[] {
-    return this.stars.filter(({ z, fallen }) => z === 0 && fallen < BURNS).slice(0, 1).map(({ x, y }) => ({ id: 'tide:star', kind: 'tide', name: 'A fallen star', verb: 'Pick up', x, y, stand: [x, y], reach: 60 }))
+    return this.stars.filter(({ z, fallen }) => z === 0 && fallen < BURNS).slice(0, 1).map(({ x, y }) => ({ id: 'tide:star', kind: 'tide', name: 'A fallen star', verb: 'Pick up', x, y, stand: [x, y], reach: 60, boxes: [boxAround(x - GLOW, y - 6 - GLOW, GLOW * 2, GLOW * 2, y)] }))
   }
   act() {
     const star = this.stars.find(({ z, fallen }) => z === 0 && fallen < BURNS)
@@ -366,7 +369,8 @@ class GullRaid implements TideScene {
 
   targets(): Target[] {
     if (this.wait > 0) return []
-    return [{ id: 'tide:gulls', kind: 'tide', name: 'Three gulls, one crust', verb: 'Shoo', x: CRUST[0], y: CRUST[1], stand: [CRUST[0], CRUST[1] + 6], reach: 60 }]
+    const boxes = this.thieves.filter(({ away }) => !away).map(({ x, y, z }) => boxOf(this.kit.atlas, { sprite: 'seagull-stand', x, y: y - z }, y))
+    return [{ id: 'tide:gulls', kind: 'tide', name: 'Three gulls, one crust', verb: 'Shoo', x: CRUST[0], y: CRUST[1], stand: [CRUST[0], CRUST[1] + 6], reach: 60, boxes: [boxAround(CRUST[0] - 5, CRUST[1] - 6, 11, 6, CRUST[1]), ...boxes] }]
   }
   act() {
     for (const thief of this.thieves) if (!thief.away) Object.assign(thief, { away: 1, vx: (thief.beat % 4 ? -1 : 1) * 110, z: Math.max(1, thief.z) })

@@ -252,6 +252,7 @@
   .cove-story > .pixel > div { flex: 1 1 100%; }
 }
 @media (max-height: 460px) {
+  .cove-places > .pixel { max-height: calc(100vh - 176px); }
   .cove-tide { top: var(--space-3); left: 120px; }
   .cove-stranger.cove-stranger { max-height: calc(100vh - 16px); }
   .cove-plate.cove-plate { top: -44px; left: 166px; width: 150px; transform: none; }

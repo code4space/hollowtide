@@ -6,7 +6,7 @@ import { App } from '../../app/App'
 import { createStore } from '../../app/store'
 import { Steering } from '../../input/Steering'
 import { companion, cove, creature, mockApi, player, signedInHandlers, species } from '../../test/fixtures'
-import { useHushed } from '../guide/hush'
+import { useHushed, useIsAside } from '../guide/hush'
 import CovePage from './CovePage'
 import { LANDMARKS, SPOTS } from './coveMap'
 import type { CoveState } from './scene/stage'
@@ -20,7 +20,7 @@ vi.mock('./scene/useCoveStage', () => ({
   useCoveTime: () => {},
 }))
 
-const target = (kind: Target['kind'], id: string, name: string): Target => ({ id: `${kind}:${id}`, kind, name, verb: 'Go to', x: 0, y: 0, stand: [0, 0], reach: 40 })
+const target = (kind: Target['kind'], id: string, name: string): Target => ({ id: `${kind}:${id}`, kind, name, verb: 'Go to', x: 0, y: 0, stand: [0, 0], reach: 40, boxes: [] })
 
 class StageDouble {
   state: CoveState | null = null
@@ -37,6 +37,7 @@ class StageDouble {
   rise = vi.fn()
   put = vi.fn()
   frame = vi.fn()
+  cover = vi.fn()
   invite = vi.fn(async () => {})
   set = (state: CoveState) => { this.state = state }
   strand = async (options: readonly { id: number; name: string }[]) => { this.strangers = options.map(({ id, name }) => target('stranger', `stranger:${id}`, name)) }
@@ -83,6 +84,19 @@ it('searches a spot, and tells what was in it', async () => {
 
   fireEvent.keyDown(document.body, { key: 'Enter' })
   await waitFor(() => expect(screen.queryByTestId('cove-story-close')).toBeNull())
+})
+
+it('tells the stage how much a text hides, and when it is gone', async () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    return { top: this.className === 'cove-story' ? window.innerHeight - 260 : 0 } as DOMRect
+  })
+  open({ 'POST cove/spots/rockpool': () => ({ body: { cove, text: 'A boot.', balances: {}, find: null } }) })
+  await go('spot:rockpool')
+  await told('A boot.')
+  expect(stage.cover).toHaveBeenLastCalledWith(260)
+  fireEvent.click(screen.getByTestId('cove-story-close'))
+  expect(stage.cover).toHaveBeenLastCalledWith(0)
+  vi.restoreAllMocks()
 })
 
 it('says so if a place has been searched today', async () => {
@@ -246,6 +260,16 @@ it('keeps the guide quiet until the three have arrived', async () => {
   expect(screen.getByTestId('guide').textContent).toBe('quiet')
   fireEvent.click(screen.getByTestId('cove-story-close'))
   expect(screen.getByTestId('guide').textContent).toBe('speaks')
+})
+
+it('folds the card of the guide while the list is open', async () => {
+  function Guide() { return <p data-testid="guide">{useIsAside() ? 'aside' : 'open'}</p> }
+  mockApi(signedInHandlers)
+  render(<App store={createStore()} router={createMemoryRouter([{ path: '/cove', element: <><CovePage /><Guide /></> }], { initialEntries: ['/cove'] })} />)
+  fireEvent.click(await screen.findByTestId('cove-places'))
+  expect(screen.getByTestId('guide').textContent).toBe('aside')
+  fireEvent.click(screen.getByTestId('cove-places'))
+  expect(screen.getByTestId('guide').textContent).toBe('open')
 })
 
 it('leaves the arrow keys to the list while it is open', async () => {

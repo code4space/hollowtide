@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import type { CoveView, PlayerView, SpeciesView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
 import { useVoices } from '../../audio/useVoices'
@@ -43,7 +43,7 @@ const between = (value: number, low: number, high: number) => Math.max(low, Math
 
 export function Cove({ cove, player, strangers, lost, refetch }: Props) {
   const { width, height } = useViewport()
-  const [canvas, prompt, wheel, bubble] = [useRef<HTMLCanvasElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)]
+  const [canvas, story, prompt, wheel, bubble] = [useRef<HTMLCanvasElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)]
   const [target, setTarget] = useState<Target | null>(null)
   const [places, setPlaces] = useState<readonly Target[] | null>(null)
   const step = player.journey.step?.id ?? null
@@ -119,11 +119,16 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
     readOn()
   }
   const told = waking ? { text: WAKING, stays: true } : tale
+  const text = told?.text
+  // The text may lie over the beach, never over who it is about
+  useLayoutEffect(() => stage?.cover(text && story.current ? Math.max(0, height - story.current.getBoundingClientRect().top) : 0), [stage, story, text, width, height])
   const answerKey = () => (told?.stays ? goOn() : target && goTo(target.id))
   // The three are still on their way
   const expecting = player.needsStarter && !ashore && !company && !lost && !failed
   // The care wheel has hints of its own
   useHush(expecting || told?.stays === true || answer !== null || (panel !== null && panel.kind !== 'care'))
+  // The list may reach up to his card
+  useHush(places !== null, 'aside')
   const lookAround = () => setPlaces((open) => (open ? null : (stage?.listed() ?? [])))
 
   useWalkKeys(stage, free && !places)
@@ -167,7 +172,7 @@ export function Cove({ cove, player, strangers, lost, refetch }: Props) {
           {panel?.kind === 'stall' && <Stall balances={player.balances} left={cove.swapsLeft} onClose={close} />}
           {cove.tide && <TideSign tide={cove.tide} />}
           {free && <Places open={places !== null} targets={places ?? []} onToggle={lookAround} onGo={(place) => goTo(place.id)} />}
-          <StoryBox tale={told} onClose={goOn} />
+          <StoryBox tale={told} onClose={goOn} box={story} />
         </>
       )}
     </div>

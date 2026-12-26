@@ -16,7 +16,7 @@ function open(id: TideId) {
   let seed = 5
   const say = vi.fn()
   const kit = {
-    bits: { mark: vi.fn() }, sound: vi.fn(), say, random: () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+    atlas: { info: () => ({ at: [0, 0, 18, 18], foot: [9, 17] }) }, bits: { mark: vi.fn() }, sound: vi.fn(), say, random: () => (seed = (seed * 16807) % 2147483647) / 2147483647,
     isFree: (x: number, y: number) => isFree(ground, x, y), reach: [ground.left, ground.right],
   } as unknown as TideKit
   return { scene: tideScene(id, kit), say }

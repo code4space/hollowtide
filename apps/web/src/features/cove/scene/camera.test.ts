@@ -29,6 +29,29 @@ describe.each(SIZES)('on %i by %i', (width, height) => {
     }
   })
 
+  // As much as the longest text takes
+  const clear = () => {
+    const { scale } = lensFor(width, height)
+    return (height - Math.min(height * 0.5, 300)) / scale
+  }
+
+  it.each([330, 380, 440, 462])('keeps feet at %i above an open text, and comes back', (feet) => {
+    const camera = make()
+    for (let i = 0; i < 240; i++) camera.follow([1500, 360], 0, LIMITS, 1 / 60, { feet, clear: clear() })
+    expect(feet - camera.top).toBeLessThan(clear())
+    for (let i = 0; i < 240; i++) camera.follow([1500, 360], 0, LIMITS, 1 / 60)
+    expect(camera.top + camera.lens.height).toBeLessThanOrEqual(470)
+  })
+
+  it('stays where it is if the text hides nobody', () => {
+    const [still, told] = [make(), make()]
+    for (let i = 0; i < 60; i++) {
+      still.follow([1500, 330], 0, LIMITS, 1 / 60)
+      told.follow([1500, 330], 0, LIMITS, 1 / 60, { clear: still.lens.height - 10 })
+    }
+    expect(told.top).toBe(still.top)
+  })
+
   it('looks ahead of the walker', () => {
     const [still, moving] = [make(), make()]
     for (let i = 0; i < 300; i++) {
