@@ -1,5 +1,11 @@
 [
  {
+  "gist": "Stands in front: draws the hits to itself, makes the others stronger and washes off barriers.",
+  "talents": [
+   "taunts",
+   "strengthens",
+   "strips"
+  ],
   "id": "rehearsal-brinepup",
   "species": {
    "id": 2101,
@@ -279,6 +285,12 @@
   }
  },
  {
+  "gist": "Stands in front: draws the hits to itself, makes the others stronger and washes off barriers.",
+  "talents": [
+   "taunts",
+   "strengthens",
+   "strips"
+  ],
   "id": "rehearsal-brinehelm",
   "species": {
    "id": 2102,

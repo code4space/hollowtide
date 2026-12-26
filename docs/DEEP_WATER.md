@@ -103,6 +103,11 @@ The guide has fifteen steps. Four of them are drills: guided fights with a fixed
 
 Every place that picks a team (arena, islands, Spire, duels, Undertow) uses the same panel: what a Familiar does, in facts, with its passive, trait and numbers, what it adds to or takes from the team as it stands, a comparison with whoever it would replace, and the reason when it cannot come along. Looking never changes the choice.
 
+- **A mouse reads by resting**, keys by walking, a thumb by tapping. Only a thumb needs a second press to pick, so nobody is picked by accident.
+- **What it changes** is told for each of the three places, with the best one named and why. When the team is better as it is, the panel says that too.
+- **Words of the game** such as Guard, Chain or Set Up are underlined and explained where they stand.
+- **Finding** works by name and by deed: "heals", "taunt", "breaks guard", "weather".
+
 ## 5. Ordinary fights
 
 - Every blow has weight that follows its strength: a pause, a push, particles of its element.

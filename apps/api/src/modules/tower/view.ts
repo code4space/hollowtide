@@ -43,8 +43,9 @@ export async function towerView(db: Db | Tx, playerId: string): Promise<TowerVie
   const [player] = await db.select({ best: players.towerBest }).from(players).where(eq(players.id, playerId));
   const best = player?.best ?? 0;
   const run = await currentRun(db, playerId);
+  const checkpoints = checkpointsOf(best);
   return {
-    season, best, seasonBest: await seasonBest(db, playerId, season.id), checkpoints: checkpointsOf(best), eliteEvery: ELITE_EVERY, bossEvery: BOSS_EVERY,
+    season, best, seasonBest: await seasonBest(db, playerId, season.id), checkpoints, doors: checkpoints.map((floor) => floorView(season.id, floor, best)), eliteEvery: ELITE_EVERY, bossEvery: BOSS_EVERY,
     milestones: MILESTONES.map(({ floor, reward }) => ({ floor, reward, reached: best >= floor })),
     run: run && runView(run, await companions(db, run.team), best),
   };

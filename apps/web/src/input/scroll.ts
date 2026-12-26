@@ -13,6 +13,10 @@ function scrollerFor(from: Element | null, scope: HTMLElement): Element | null {
   return document.scrollingElement
 }
 
+// Up and down read on in a text marked data-reader, sideways leaves it
+export const readerOf = (from: Element, direction: Direction) =>
+  direction === 'up' || direction === 'down' ? from.closest<HTMLElement>('[data-reader]') : null
+
 export function reveal(element: Element) {
   element.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: behavior() })
 }

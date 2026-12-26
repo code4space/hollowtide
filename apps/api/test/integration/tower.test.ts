@@ -413,7 +413,7 @@ describe('responses', () => {
     const step: TowerStep = (await climb()).body;
     const shown = JSON.stringify([step, await look(p), await board(p)]);
     expect(shown).not.toMatch(/"(rng|seed|species|slots|grade|strength|startFloor|skillRanks|index|playerId|passwordHash)"/);
-    expect(Object.keys(step.tower).sort()).toEqual(['best', 'bossEvery', 'checkpoints', 'eliteEvery', 'milestones', 'run', 'season', 'seasonBest']);
+    expect(Object.keys(step.tower).sort()).toEqual(['best', 'bossEvery', 'checkpoints', 'doors', 'eliteEvery', 'milestones', 'run', 'season', 'seasonBest']);
     expect(Object.keys(step.tower.run!).sort()).toEqual(['boons', 'floor', 'id', 'inBattle', 'next', 'offers', 'picksLeft', 'rounds', 'team']);
     expect(Object.keys(step.tower.run!.next).sort()).toEqual(['bossRule', 'firstReward', 'floor', 'foes', 'kind', 'level', 'theme']);
     await p.call('post', `/battles/${step.battle!.battle.id}/forfeit`);

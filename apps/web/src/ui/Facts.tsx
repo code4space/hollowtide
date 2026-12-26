@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { FactView } from '@hollowtide/contracts'
 import { factIcon } from '../lib/art'
 import { partsOf } from './factParts'
@@ -15,27 +16,32 @@ interface Props {
   limit?: number
   label?: string
   className?: string
+  // Draws a text with its own words explained
+  as?: Words
 }
 
-function Fact({ fact: { icon, text }, brief }: { fact: FactView; brief: boolean }) {
+type Words = (props: { text: string }) => ReactNode
+const AsIs: Words = ({ text }) => text
+
+function Fact({ fact: { icon, text }, brief, as: Text }: { fact: FactView; brief: boolean; as: Words }) {
   const { head, reach, note } = partsOf(text)
   return (
     <li className="fact" data-icon={icon} title={brief && note ? text : undefined}>
       <span className="fact-mark"><img src={factIcon(icon)} alt="" width={16} height={16} draggable={false} /></span>
-      <span className="fact-text"><b>{head}</b>{reach}{!brief && note && <span className="fact-note">{note}</span>}</span>
+      <span className="fact-text"><b><Text text={head} /></b>{reach}{!brief && note && <span className="fact-note"><Text text={note} /></span>}</span>
     </li>
   )
 }
 
 // What an ability does, straight from its rules
-export function Facts({ facts, size = 'normal', layout = 'list', brief = false, limit = facts.length, label = 'What it does', className = '' }: Props) {
+export function Facts({ facts, size = 'normal', layout = 'list', brief = false, limit = facts.length, label = 'What it does', className = '', as = AsIs }: Props) {
   if (!facts.length) return null
   // A count of one would take the same room
   const shown = facts.length > limit ? facts.slice(0, limit - 1) : facts
   const rest = facts.slice(shown.length)
   return (
     <ul className={`facts ${className}`} data-size={size} data-layout={layout} aria-label={label}>
-      {shown.map((fact, index) => <Fact key={index} fact={fact} brief={brief} />)}
+      {shown.map((fact, index) => <Fact key={index} fact={fact} brief={brief} as={as} />)}
       {rest.length > 0 && <li className="fact fact-rest" title={rest.map(({ text }) => text).join('\n')}>+{rest.length} more</li>}
     </ul>
   )

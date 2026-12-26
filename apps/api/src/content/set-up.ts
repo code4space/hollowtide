@@ -2,7 +2,7 @@ import type { StatusKind } from '@hollowtide/contracts';
 import { COATS } from './conditions.js';
 import { unfolded, type SkillEffect } from './effects.js';
 import { REACTIONS } from './reactions.js';
-import { knownSkills, type Skilled } from './skills.js';
+import { knownSkills, oncePerKind, type Skilled } from './skills.js';
 import { TRAITS, type HitMoment, type TraitRules } from './traits.js';
 
 // What one member leaves and another makes use of
@@ -27,9 +27,13 @@ export function likes(cue: Cue, { dealsMore, dampens, critAgainst, feedsOnBurns,
 
 type Member = Skilled & { level: number };
 const does = (member: Member, test: (effect: SkillEffect) => boolean) => knownSkills(member).some(({ effects }) => unfolded(effects).some(test));
-export const brings = (cue: Cue, member: Member) => TRAITS[member.kit].rules.brands?.status === cue || does(member, leaves(cue));
-const makesUseOf = (cue: Cue, member: Member) =>
+const leavesAny = (cue: Cue, member: Member) => TRAITS[member.kit].rules.brands?.status === cue || does(member, leaves(cue));
+const takesAny = (cue: Cue, member: Member) =>
   (cue !== 'marked' && member.elements.includes(REACTIONS[cue].trigger)) || likes(cue, TRAITS[member.kit].rules) || does(member, uses(cue));
+
+const tiesOf = oncePerKind((member) => ({ brings: CUES.filter((cue) => leavesAny(cue, member)), takes: CUES.filter((cue) => takesAny(cue, member)) }));
+export const brings = (cue: Cue, member: Member) => tiesOf(member).brings.includes(cue);
+const makesUseOf = (cue: Cue, member: Member) => tiesOf(member).takes.includes(cue);
 export function setUpOf(team: Member[]): SetUp | null {
   const takesPart = (cue: Cue, member: Member) => {
     const [gives, takes] = [brings(cue, member), makesUseOf(cue, member)];
