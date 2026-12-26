@@ -77,14 +77,14 @@ export const HARROWHULL: SleeperShow = {
   stands: { wide: { share: 0.68, lift: 40 }, narrow: { share: 0.5, sink: 14, face: 124 } },
   scene: SCENE,
   moves: {
-    inkBroadside: { poses: ['swell', 'burst', 'burst'], ms: [360, 300], heavy: true },
+    inkBroadside: { poses: ['swell', 'burst', 'burst'], ms: [360, 300] },
     loosePlanks: { poses: ['rear', 'lunge', 'lunge'], ms: [300, 240] },
     dragAnchor: { poses: ['back', 'sweep', 'sweep'], ms: [260, 200] },
-    anchorDrop: { poses: ['lift', 'drop', 'drop'], ms: [260, 240], lead: ['rear', 'roar', 'idle'], sounds: { strike: 'harrowAnchorFalls' }, heavy: true },
+    anchorDrop: { poses: ['lift', 'drop', 'drop'], ms: [260, 240], lead: ['rear', 'roar', 'idle'], sounds: { strike: 'harrowAnchorFalls' } },
     slamHatch: { poses: ['back', 'slam', 'slam'], ms: [260, 180] },
     haulIn: { poses: ['grope', 'grab', 'grip'], ms: [260, 220], lead: ['idle', 'lunge', 'idle'], sounds: { strike: 'harrowGrips' } },
     squeeze: { poses: ['grip', 'squeeze', 'squeeze'], ms: [140, 220], sounds: { strike: 'harrowGrips' } },
-    everybodyUnder: { poses: ['dig', 'roar', 'roar'], ms: [900, 700], sounds: { ready: 'harrowPulls', strike: 'harrowSeaReturns' }, heavy: true },
+    everybodyUnder: { poses: ['dig', 'roar', 'roar'], ms: [900, 700], sounds: { ready: 'harrowPulls', strike: 'harrowSeaReturns' } },
   },
   tells: {
     anchorDrop: { picture: 'anchor', sound: 'harrowAnchorUp', answered: 'harrowAnchorSticks', guards: true },

@@ -29,7 +29,7 @@ export function BossHud({ battle, aiming, onOpen, onPress }: Props) {
         </div>
       )}
       <BossNotice battle={battle} boss={battle.boss} lead={lead} />
-      <TellSign battle={battle} onOpen={onOpen} />
+      <TellSign battle={battle} />
     </div>
   )
 }

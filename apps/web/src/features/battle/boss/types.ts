@@ -95,7 +95,6 @@ export interface MoveStaging {
   lead?: readonly [ready: string, strike: string, impact: string]
   // In place of the usual ones. The strike stays silent when it is answered
   sounds?: { ready?: SoundName; strike?: SoundName }
-  heavy?: true
 }
 
 // One step of a moment

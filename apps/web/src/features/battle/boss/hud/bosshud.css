@@ -81,7 +81,9 @@
 .part-chip[data-down='true'] { opacity: 0.6; }
 
 /* The strongest sign on the screen */
+/* A finger reaches the Sleeper behind it */
 .tell-sign {
+  pointer-events: none;
   position: relative;
   display: flex;
   align-items: stretch;

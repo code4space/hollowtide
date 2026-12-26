@@ -12,7 +12,7 @@ const BASE = process.env.WEB_URL ?? 'http://localhost:5335'
 const COLUMNS = Number(process.env.COLUMNS ?? 4)
 
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: size === 'phone' ? 2 : 1, hasTouch: size === 'phone', reducedMotion: process.env.CALM ? 'reduce' : 'no-preference' })
+const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(process.env.DENSITY ?? (size === 'phone' ? 2 : 1)), hasTouch: size === 'phone', reducedMotion: process.env.CALM ? 'reduce' : 'no-preference' })
 page.on('pageerror', (error) => console.log('PROBLEM', error.message))
 page.on('console', (line) => { if (line.type() === 'error') console.log('CONSOLE', line.text().slice(0, 300)) })
 await page.goto(`${BASE}/tools/deep/index.html?${query}`)

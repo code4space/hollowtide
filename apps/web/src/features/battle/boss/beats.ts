@@ -39,7 +39,7 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
     case 'tell':
       return [{ ...beat, battle: after, callout: undefined, duration: TELL, sound: show.tells[event.id]?.sound ?? beat.sound }]
     case 'answered':
-      return [{ ...beat, battle: after, sound: show.tells[event.id]?.answered ?? beat.sound }]
+      return [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
     // Arms come back up on the way into a new phase
     case 'revive':
       return untilNext(later).length < later.length && later[untilNext(later).length]!.t === 'phase' && event.unit !== lead.id

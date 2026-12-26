@@ -12,14 +12,14 @@ function when({ turns, rounds }: Pick<Tell, 'turns' | 'rounds'>) {
 }
 
 // What is coming, on whom, when, and what helps
-export function TellSign({ battle, onOpen }: { battle: BattleView; onOpen: () => void }) {
+export function TellSign({ battle }: { battle: BattleView }) {
   const tell = battle.winner === null ? tellOf(battle) : null
   if (!tell) return null
   const { id, name, answer, text, target, progress } = tell
   const { count, word } = when(tell)
   const art = showOf(battle)?.tells[id]
   return (
-    <div key={`${name} ${target?.id}`} className="tell-sign" role="status" data-soon={count === NOW} onClick={onOpen} data-testid="tell-sign">
+    <div key={`${name} ${target?.id}`} className="tell-sign" role="status" data-soon={count === NOW} data-testid="tell-sign">
       <img className="tell-icon" src={sleeperIcon(art?.picture ?? 'clock')} alt="" width={48} height={48} />
       <div className="tell-words">
         <p className="tell-name">
