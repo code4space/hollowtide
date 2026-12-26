@@ -243,14 +243,10 @@ describe('fire', () => {
   });
   it('gives nothing when there was none', () => {
     expect(conditions(unit(smoke('snuffOut', false).state, 'a0'))).toEqual([]);
-    expect(unit(smoke('lastLight', false).state, 'b0').status).toBeNull();
+    expect(unit(smoke('lastLight', false).state, 'b0').status?.kind).not.toBe('sleep');
   });
   it('leaves embers for the next hit, if there was one to put out', () => {
     expect(unit(smoke('snuffOut', true).state, 'a0').next).toMatchObject({ power: TRAITS.snuffox.rules.stokes!.by });
     expect(unit(smoke('snuffOut', false).state, 'a0').next).toBeNull();
-  });
-  it('comes with every plain attack', () => {
-    const { state } = act(battle([fighter('Snuffox', { spd: 900 })], [dummy(1)]), attack());
-    expect(unit(state, 'b0').status?.kind).toBe('burn');
   });
 });

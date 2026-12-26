@@ -73,10 +73,12 @@ export function attackFactor({ units }: BattleState, unit: Unit): number {
   const fallen = units.filter((other) => other.side === unit.side && other.hp <= 0).length;
   return 1 + rage * quarters + mourning * fallen;
 }
-// What a plain attack does for this unit
-export function plainAttack(unit: Unit): SkillEffect[] {
+export const PLAIN_ATTACK: SkillEffect[] = [{ kind: 'hit', power: 1 }];
+// What its hits set off by themselves, unless there is some already
+export function branded(unit: Unit, target: Unit, effects: SkillEffect[]): SkillEffect[] {
   const { brands } = rulesOf(unit);
-  return [{ kind: 'hit', power: 1 }, ...(brands ? [{ kind: 'status' as const, ...brands, to: 'target' as const }] : [])];
+  const isFresh = brands && target.side !== unit.side && target.status?.kind !== brands.status;
+  return isFresh && effects.some(({ kind }) => kind === 'hit' || kind === 'volley') ? [...effects, { kind: 'status', ...brands, to: 'target' }] : effects;
 }
 export const tipsNow = (unit: Unit) => unit.hp <= 0 && !unit.fainted && canTip(unit);
 export const canTip = (unit: Unit) => rulesOf(unit).tipsOver !== undefined && !unit.spent.includes('tipsOver');

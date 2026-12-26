@@ -10,7 +10,7 @@ export interface TraitRules {
   padded?: { by: number; upTo: number }; sings?: { by: number; upTo: number };
   keepsBarrier?: number; sticky?: boolean; snow?: number; splinters?: number;
   rage?: number; mourning?: number; streak?: { by: number; upTo: number };
-  critAgainst?: { when: StatusKind | 'marked'; by: number }; critDamage?: number; critHeals?: number; critShocks?: number;
+  critAgainst?: { when: StatusKind | 'marked'; by: number }; critDamage?: number; critHeals?: number;
   firstHitLess?: number; shelter?: number; dampens?: { foes: 'chilled' | 'poisoned' | 'marked' | 'muffled' | 'smitten'; by: number };
   tougher?: Partial<Record<StatusKind, number>>; immune?: StatusKind; clearMinds?: boolean;
   stores?: { by: number; upTo: number }; answers?: { chance: number; status?: StatusKind; condition?: ConditionId };
@@ -47,16 +47,16 @@ export const TRAITS: Record<KitId, TraitDef> = {
   bellowhale: trait('Big Lungs', 'Its barriers last one more round', { barrierLonger: 1 }),
 
   cairnlet: trait('Unmoved', 'Has 1 more Guard and cannot be delayed', { steadfast: true }),
-  mosshenge: trait('Old Growth', 'The team restores 3% HP at the start of its turn', { springs: 0.03 }),
+  mosshenge: trait('Old Growth', 'The team restores 4% HP at the start of its turn', { springs: 0.04 }),
   quarrat: trait('Chisel Teeth', 'Deals 35% more damage to foes that are Broken or burning', { dealsMore: { when: 'cracked', by: 0.35 } }),
   amethowl: trait('Clear Mind', 'Nobody on the team can be put to sleep or Muffled', { clearMinds: true }),
 
-  hopfuse: trait('Live Wire', '50% more critical chance against shocked foes, and its critical hits shock', { critAgainst: { when: 'shock', by: 0.5 }, critShocks: 1 }),
+  hopfuse: trait('Live Wire', 'Each of its moves has a 35% chance to shock. 50% more critical chance against shocked foes', { brands: { status: 'shock', chance: 0.35 }, critAgainst: { when: 'shock', by: 0.5 } }),
   shortfuse: trait('Last Spark', 'Hits 25% harder below 35% HP. When it faints, every foe takes a 50% hit', { dealsMore: { when: 'nearlyDown', by: 0.25 }, lastWord: 0.5 }),
   filabee: trait('Hive Hum', 'Attacks and skills of teammates give 6 more Momentum', { hums: 6 }),
   coilossus: trait('Capacitor', 'Every hit it takes makes its next hit 20% stronger, up to 90%', { stores: { by: 0.2, upTo: 0.9 } }),
 
-  erminkle: trait('Good Posture', 'It and its weakest teammate start the battle with a barrier', { opensWith: 1.1 }),
+  erminkle: trait('Good Posture', 'The whole team starts the battle with a barrier', { opensWith: 1.1 }),
   stoatiletto: trait('Perfect Point', 'Its critical hits deal double damage. Hits 65% harder while foes must target a teammate', { critDamage: 2, dealsMore: { when: 'drawn', by: 0.65 } }),
   yaklet: trait('Thick Coat', 'Burn and poison hurt it half as much, and it cannot be chilled', { tougher: { burn: 0.5, poison: 0.5 }, immune: 'chill' }),
   borealynx: trait('Night Hunter', '40% more critical chance against Marked foes. A critical hit restores 25% of its HP', { critAgainst: { when: 'marked', by: 0.4 }, critHeals: 0.25 }),
@@ -85,7 +85,7 @@ export const TRAITS: Record<KitId, TraitDef> = {
   tortock: trait('In Good Time', 'Has 1 more Guard and cannot be delayed. The first teammate to drop below 35% HP restores 10%', { steadfast: true, bottle: 0.1 }),
   nyaminyut: trait('Round Belly', 'Takes 15% less damage for each effect it holds, up to 45%', { padded: { by: 0.15, upTo: 0.45 } }),
   nyamelody: trait('Refrain', 'At the start of its turn the team restores 2% HP for each effect it holds, up to 8%', { sings: { by: 0.02, upTo: 0.08 } }),
-  snuffox: trait('Smoulder', 'Its plain attack burns. Putting a fire out gives 15 Momentum and makes its next hit 40% stronger', { brands: { status: 'burn', chance: 1 }, stokes: { by: 0.4, momentum: 15 } }),
+  snuffox: trait('Smoulder', 'Each of its moves has a 60% chance to burn. Putting a fire out gives 15 Momentum and makes its next hit 50% stronger', { brands: { status: 'burn', chance: 0.6 }, stokes: { by: 0.5, momentum: 15 } }),
   floeling: trait('Old Ice', 'Its barrier does not melt: up to 70% of its HP stays from round to round', { keepsBarrier: 0.7 }),
   fizzard: trait('Since Spring', 'Hits 8% harder for each round that has passed, up to 48%', { ripens: { by: 0.08, upTo: 0.48 } }),
   threadle: trait('Sticky End', 'Whoever hits a teammate through its threads is slowed for 2 turns', { sticky: true }),

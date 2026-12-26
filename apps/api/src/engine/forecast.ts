@@ -8,7 +8,7 @@ import { covererOf, targetsFor } from './targets.js';
 import { playedBy } from './sleepers/index.js';
 import { stageIn } from './sleepers/common.js';
 import type { BattleState, FleeAction, PlainAction, ScriptAction, Unit } from './types.js';
-import { canTip, plainAttack } from './traits.js';
+import { canTip, PLAIN_ATTACK } from './traits.js';
 
 // A volley counts as what the target can expect of it
 function hitIn(effects: SkillEffect[], foes: number): HitEffect | undefined {
@@ -48,7 +48,7 @@ function look({ state, unit, target: aimed }: Aim, action: string, element: Elem
 export function intentHits(state: BattleState, unit: Unit, action: PlainAction | FleeAction): IntentHit[] {
   if (action.type === 'flee' || action.type === 'defend') return [];
   const def = action.type === 'skill' ? skillDef(unit, action.skillId) : action.type === 'ultimate' ? ultimateOf(unit) : null;
-  const effects = def?.effects ?? plainAttack(unit);
+  const effects = def?.effects ?? PLAIN_ATTACK;
   const foes = foesOf(state, unit);
   const hit = hitIn(effects, foes.length);
   if (!hit) return [];

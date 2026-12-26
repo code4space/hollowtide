@@ -15,7 +15,7 @@ import { blockerOf, quirksAct, runAway } from './quirks/habits.js';
 import { isScripted, newSleeper, putAway, scriptNow, sleeperActed, watch, type SleeperPlan } from './sleepers/index.js';
 import { playScript } from './sleepers/play.js';
 import { targetsFor } from './targets.js';
-import { bearer, plainAttack, rulesOf, traitWorks } from './traits.js';
+import { bearer, branded, PLAIN_ATTACK, rulesOf, traitWorks } from './traits.js';
 import { beginTurn, endTurn, openWith, startRound } from './turns.js';
 import { IllegalAction, type BattleState, type Grade, type Scene, type Side, type TurnAction, type Unit, type UnitSetup } from './types.js';
 import { addBarrier, addMomentum, FIRST_SWELL, heal, MOMENTUM, restoreGuard } from './vitals.js';
@@ -161,9 +161,7 @@ function perform(scene: Scene, unit: Unit, action: TurnAction) {
       const target = struckBy(scene, unit, action.target);
       events.push({ t: 'move', unit: unit.id, id: 'attack', name: 'Attack', target: target.id, style: 'melee', element: elementOf(unit) });
       addMomentum(scene, unit.side, MOMENTUM.attack + humFor(state, unit));
-      const { status } = target;
-      act(scene, unit, target, { name: 'Attack' }, plainAttack(unit));
-      if (target.status !== status && target.status?.kind === rulesOf(unit).brands?.status) traitWorks(scene, unit);
+      act(scene, unit, target, { name: 'Attack' }, PLAIN_ATTACK);
       break;
     }
     case 'defend':
@@ -184,8 +182,11 @@ function perform(scene: Scene, unit: Unit, action: TurnAction) {
   settle(scene);
   quirksAct(scene, unit, action);
 }
-const act = (scene: Scene, user: Unit, target: Unit, { element = elementOf(user), boost = 1, skilled = false, name, id }: Pick<Cast, 'name' | 'id'> & { element?: Element; boost?: number; skilled?: boolean }, effects: SkillEffect[]) =>
-  runEffects({ scene, user, target, element, boost, name, skilled, dodged: false, ...(id && { id }) }, effects);
+function act(scene: Scene, user: Unit, target: Unit, { element = elementOf(user), boost = 1, skilled = false, name, id }: Pick<Cast, 'name' | 'id'> & { element?: Element; boost?: number; skilled?: boolean }, effects: SkillEffect[]) {
+  const { status } = target;
+  runEffects({ scene, user, target, element, boost, name, skilled, dodged: false, ...(id && { id }) }, branded(user, target, effects));
+  if (target.status !== status && target.status?.kind === rulesOf(user).brands?.status) traitWorks(scene, user);
+}
 
 function useSkill(scene: Scene, unit: Unit, action: { skillId: string; target: string }) {
   const slot = unit.skills.find((s) => s.id === action.skillId);

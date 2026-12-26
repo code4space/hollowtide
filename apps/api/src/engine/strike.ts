@@ -154,8 +154,7 @@ export function chipGuard(scene: Scene, attacker: Unit, target: Unit, amount: nu
 }
 
 function afterwards(scene: Scene, attacker: Unit, target: Unit, crit: boolean) {
-  const { critHeals, critShocks, anotherTurn } = rulesOf(attacker);
-  if (critShocks && crit && target.hp > 0 && chance(scene.state, critShocks) && inflict(scene, target, 'shock', attacker)) traitWorks(scene, attacker);
+  const { critHeals, anotherTurn } = rulesOf(attacker);
   if (critHeals && crit && attacker.hp > 0) { traitWorks(scene, attacker); heal(scene, attacker, attacker.maxHp * critHeals); }
   if (!anotherTurn || target.hp > 0 || tipsNow(target) || attacker.hp <= 0 || attacker.spent.includes('anotherTurn') || activeUnit(scene.state) !== attacker) return;
   attacker.spent.push('anotherTurn');

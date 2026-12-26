@@ -12,7 +12,7 @@ import { echoRisk } from './quirks/echo.js';
 import { between } from './rng.js';
 import { alive, amountOf, barrierFor, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef, standing } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
-import { plainAttack } from './traits.js';
+import { bearer, branded, PLAIN_ATTACK, rulesOf } from './traits.js';
 import type { BattleState, FleeAction, Grade, Intent, PlainAction, TurnAction, Unit } from './types.js';
 import { MOMENTUM } from './vitals.js';
 
@@ -35,12 +35,12 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   const gathers = (momentum: number) => Math.min(momentum, ULTIMATE_COST - state.momentum[unit.side]) * PER_MOMENTUM;
   const met = (foe: Unit) => covererOf(state, foe) ?? foe;
   const consider = (action: PlainAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) => {
-    const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost, sight, skilled: action.type !== 'attack' }, effects);
+    const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost, sight, skilled: action.type !== 'attack' }, branded(unit, target, effects));
     options.push({ action, damage, score: score - (effects.some(({ kind }) => kind === 'roll') ? 0 : stopping) });
   };
 
   for (const foe of open) {
-    consider({ type: 'attack', target: foe.id }, met(foe), plainAttack(unit));
+    consider({ type: 'attack', target: foe.id }, met(foe), PLAIN_ATTACK);
     if (sight.planning) options.at(-1)!.score += gathers(MOMENTUM.attack);
   }
   const planned = mates(state, unit).some((mate) => mate.intent?.action.type === 'ultimate');
@@ -62,7 +62,10 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   }
   const shield = shieldWorth({ sight }, unit, barrierFor(state, unit) * (unit.role === 'Tanker' ? 1.6 : 1.2));
   const steadies = sight.planning && unit.guard === 1 && sight.hitsOn(unit) > 0.6 ? 0.06 : 0;
-  options.push({ action: { type: 'defend' }, damage: 0, score: shield + steadies - stopping + (sight.planning ? gathers(MOMENTUM.defend) : 0.01) });
+  const host = bearer(state, unit.side, 'hosts');
+  const { heals = 0, momentum = 0 } = host ? rulesOf(host).hosts! : {};
+  const welcome = heals ? judge({ state, user: unit, target: unit, element, boost: 1, sight, skilled: false }, [{ kind: 'heal', share: heals, to: 'self' }]).score + gathers(momentum) : 0;
+  options.push({ action: { type: 'defend' }, damage: 0, score: shield + steadies + welcome - stopping + (sight.planning ? gathers(MOMENTUM.defend) : 0.01) });
   return options;
 }
 

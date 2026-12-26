@@ -8,7 +8,7 @@ import { plannedIntent } from './drills/plans.js';
 import { setOrder } from './order.js';
 import { blockerOf, quirksRound } from './quirks/habits.js';
 import { chance } from './rng.js';
-import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
+import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
 import { floorOf, isScripted, scriptIntent, sleeperOrder, sleeperTurn } from './sleepers/index.js';
 import { summonsAct } from './summons.js';
@@ -202,8 +202,7 @@ export function openWith(scene: Scene) {
     // Extra Guard and speed are plain to see
     if (steadfast || swift) traitWorks(scene, unit);
     if (!opensWith) continue;
-    const weakest = mates(scene.state, unit).reduce<Unit | null>((low, mate) => (!low || mate.maxHp < low.maxHp ? mate : low), null);
     traitWorks(scene, unit);
-    for (const each of [unit, ...(weakest ? [weakest] : [])]) addBarrier(scene, each, opensWith, unit);
+    for (const each of alive(scene.state, unit.side)) addBarrier(scene, each, opensWith, unit);
   }
 }
