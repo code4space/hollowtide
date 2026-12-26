@@ -18,7 +18,7 @@ Di bawah setiap pulau tidur seekor **Sleeper**, sepuluh kali lebih besar dari ti
 
 <img src="./docs/images/sleeper.png" width="640" alt="Melawan Tempesteel, belut badai yang memenuhi layar, di atas atap-atap yang basah"/>
 
-<img src="./docs/images/approach.png" width="640" alt="Encounter: lingkaran mengecil ke arah Tumbleslate, sentuh saat bertemu cahaya"/>
+<img src="./docs/images/approach.png" width="640" alt="Encounter: sentuhan Perfect pada Loominous, lingkaran berikutnya sudah mengecil ke arahnya"/>
 
 ## Untuk mulai
 
