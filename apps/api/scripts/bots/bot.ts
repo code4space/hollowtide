@@ -1,9 +1,10 @@
 import { eq } from 'drizzle-orm';
 import type {
-  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleStep, Charm, ClaimResult, CreatureView, EvolveResult, GachaState, IslandView,
-  JournalView, MilestoneResult, PlayerView, Role, RosterPage, StarterResponse, OfferResult, TowerStep, TowerView,
+  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleAction, BattleStep, BattleView, Charm, ClaimResult, CreatureView, EvolveResult, GachaState, IslandView,
+  JournalView, MilestoneResult, PlayerView, PracticeBoard, PracticeView, Role, RosterPage, StarterResponse, OfferResult, TowerStep, TowerView,
 } from '@hollowtide/contracts';
 import { battles } from '../../src/db/schema.js';
+import { litMoves } from '../asks.js';
 import type { Policy } from '../policies.js';
 import { finishGuide } from '../seed/guide.js';
 import { touchesFor } from '../touches.js';
@@ -52,6 +53,8 @@ export class Bot {
     await finishGuide(this.world.db, player.id);
     const { options } = await this.call<StarterResponse>('GET', '/starter');
     await this.call('POST', '/starter', { speciesId: options[Math.floor(Math.random() * options.length)]!.id });
+    const { lessons } = await this.call<PracticeBoard>('GET', '/practice');
+    for (const lesson of lessons) if (lesson.battle) await this.drill(lesson);
     while (this.fights.length < this.budget) {
       await this.prepare();
       await this.record();
@@ -157,6 +160,26 @@ export class Bot {
     this.fights.push({ mode, place, ...grownOf(await this.team()), won: winner === 0, rounds: round, team: level(0), foes: level(1), at: this.fights.length });
     if (!rewards) this.problems.add('a finished battle has no rewards');
     return step;
+  }
+
+  // As the page asks, and then as it plays everywhere else
+  private async drill({ id }: PracticeView) {
+    const { battle } = await this.call<BattleStep>('POST', `/practice/${id}/start`);
+    let now = battle;
+    while (now.winner === null) {
+      const [row] = await this.world.db.select({ state: battles.state }).from(battles).where(eq(battles.id, now.id));
+      const step = await this.firstTaken(now, now.drill?.asks ? litMoves(now) : [this.policy(row!.state)]);
+      if (!step) return void this.problems.add(`the drill ${id} takes nothing it lights at "${now.drill?.title}"`);
+      now = step.battle;
+    }
+    if (now.winner !== 0) this.problems.add(`the drill ${id} was lost`);
+  }
+  private async firstTaken({ id, version }: BattleView, moves: BattleAction[]): Promise<BattleStep | null> {
+    for (const action of moves) {
+      try { return await this.call<BattleStep>('POST', `/battles/${id}/actions`, { version, action }); }
+      catch (error) { if (!String(error).includes('drill_step')) throw error; }
+    }
+    return null;
   }
 
   private async arena() {
