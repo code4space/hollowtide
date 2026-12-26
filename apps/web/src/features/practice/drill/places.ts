@@ -17,12 +17,18 @@ function cardOf({ units, activeUnit }: BattleView, move: string): CardId {
 }
 const cardPlaces = (card: CardId) => (isCall(card) ? firstOf(`[data-card="${card}"]`, '[data-card="captain"]') : seen(`[data-card="${card}"]`))
 
+// Phones have no room for the chip, but the team is there
+function bonusPlaces({ units }: BattleView) {
+  const chip = seen('.chip-team')
+  return chip.length ? chip : units.filter(({ side }) => side === 0).flatMap(({ id }) => unitPlaces(id))
+}
+
 export function placesOf(battle: BattleView, { at, id = '' }: DrillLook): HTMLElement[] {
   switch (at) {
     case 'order': return seen('[data-guide="turn-order"]')
     case 'weather': return seen('[data-testid="weather-chip"]')
     case 'momentum': return seen('[data-card="ultimate"]')
-    case 'bonuses': return seen('.chip-team')
+    case 'bonuses': return bonusPlaces(battle)
     case 'resolve': return firstOf('[data-testid="captain-board"]', '[data-testid="captain-button"]')
     case 'unit': return unitPlaces(id)
     case 'plate': return partOf(id, '.plate-body')

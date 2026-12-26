@@ -28,7 +28,7 @@ export const weather: Drill = {
         does: 'attack', to: [CINDERKID], not: { [FLOELING]: 'Floeling is Frost and Tide, and miserable in this. The heat is good for Ember. Who is that?' },
         refusal: 'Read the sky first. Then give a plain Attack to whoever it helps.',
       },
-      result: (told) => came('That was the heat', 'Kindlebrand, with the weather behind it. And now Cumulamb is on fire as well.', [
+      result: (told) => came('That was the heat', 'Cinderkid hit back, with the weather behind it. And now Cumulamb is on fire as well.', [
         ['Under Kiln Heat', told.hit(CUMULAMB)],
         ['Under an empty sky', told.had({ before: under(null) }).hit(CUMULAMB)],
       ]),
