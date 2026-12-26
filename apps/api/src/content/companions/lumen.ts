@@ -158,4 +158,56 @@ export const LUMEN: Record<string, Companion> = {
       text: 'I used to beg it to let me sleep. Then I was away for a winter. I slept until noon, and nobody told me a thing about the weather. The night I came back I stood below the ledge at four in the morning, in the dark, and waited. It sang. It had sung every day, they told me, facing the path, in case I was early.',
     },
   },
+  insomnolotl: {
+    nature: 'curious', food: 'nut', gift: 'posy', loves: 'talk', dislikes: 'rest', home: 'lanternmire',
+    acts: {
+      pet: 'It keeps on reading. After a while it turns the page with its tail, so that you need not stop.',
+      feed: 'It eats the middle and puts the crust aside for four in the morning, which it says is a different meal.',
+      play: 'You hide. It finds you at once, sits down beside you, and asks what one does now.',
+      talk: 'It asks why. You explain. It asks why that is. It is the best evening it has had in ages.',
+      rest: 'It lies down, looks at the ceiling very hard, and tells you after a minute that this is not working.',
+      gift: 'It wants to know where it grew, who saw it first, and what it is called in other places.',
+      practise: 'It does the same move forty times, and writes down which one was best. It was the eleventh.',
+    },
+    refuses: 'It holds up one finger. It is in the middle of a chapter, and there are only two hundred pages left.',
+    talk: [
+      'It wants to know if you are up as well. You are standing in front of it. It would still like to hear you say so.',
+      'It has a theory about the moon. It draws it in the sand, crosses it out, and asks for yours.',
+      'It tells you that other people breathe differently once they are asleep. It listens to it sometimes, from the stairs. It is its favourite sound.',
+      'It asks if you would wake it, supposing it ever did drop off. Then it thinks again. It asks if you would not.',
+    ],
+    emote: { name: 'Bright Idea', text: 'Both ends of the candle flare up, and it holds a finger in the air until it has forgotten what it was.' },
+    idle: { name: 'One More Chapter', text: 'Turns a page that is not there, and leans closer to the light.' },
+    greeting: { name: 'There You Are', text: 'Comes down three steps with the candle held up, looks you over for damage, and goes to put the kettle on.' },
+    accessory: { name: 'Reading Glasses', text: 'Round, with thin wire. It has excellent eyes. It says that they are for thinking.' },
+    skin: { name: 'Four in the Morning', text: 'Ink blue to the tips of the gills, with stars that only show from the side, and a flame gone white.' },
+    voice: { name: 'So As Not to Wake Anybody', text: 'A whisper with a great deal of air in it, and now and then a word that comes out much too loud.' },
+    errand: {
+      title: 'What They Do at Night', need: { care: 'talk', target: 6 },
+      text: 'It has never seen a morning from the other side, the one you come to from sleep. It would like to know what that is like. Sit down and talk with somebody, six times, and let it listen.',
+      done: 'It has filled a whole book. On the last page is written "they go away, and they come back, and they are not even surprised". It has underlined "come back".',
+    },
+    scenes: [
+      {
+        title: 'The Small Hours', lines: [
+          tell('You wake up, and there is a light under the door. It is sitting on the stairs with two cups.'),
+          tell('The second one is for you. It has been making one every night, in case, and pouring it out in the morning.'),
+          say('nettie', 'So you are up too? Move over. No, do not get anything. Just move over.'),
+          tell('Nobody says anything for a good while. It is so happy about it that the candle drips.'),
+        ],
+      },
+      {
+        title: 'Lights Out', lines: [
+          tell('It has a question that is not in the book. It wants to know if you will still be there.'),
+          tell('You tell it that you will. It looks at the candle for a long time, first at one end and then at the other.'),
+          tell('Then it wets two fingers, and puts out one of them. Only the one. It is trying it out.'),
+          tell('Its head is on your knee before the smoke has gone. It is not asleep, it says. It says so again a little later. Then it does not.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'There is a ring of candle wax on this page.',
+      text: 'I sleep badly, and have done for years. One lies there and is the only one in the world. It turned up in the second week. It did not try to help. It only wanted to know whether I thought that fish were ever bored, and we went into that until it was light. An Insomnolotl does not cure anything. But I have not been the only one since then, and that was the part that hurt.',
+    },
+  },
 };

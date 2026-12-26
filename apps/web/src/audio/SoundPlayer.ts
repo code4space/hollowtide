@@ -51,6 +51,8 @@ const UNDER_A_MOMENT = 0.5
 const LOOSE: Partial<Record<SoundName, number>> = {
   hit: 0.05, step: 0.09, miss: 0.05, page: 0.05, charmShake: 0.04, click: 0.02,
   hover: 0.03, press: 0.03, resist: 0.05, defeatCrumble: 0.05, defeatTopple: 0.05,
+  blowGraze: 0.07, blowSolid: 0.06, blowHeavy: 0.05, blowCrush: 0.04, ward: 0.03, guardChip: 0.06, swingLight: 0.08, swingHeavy: 0.06,
+  strikeTide: 0.07, strikeEmber: 0.07, strikeBloom: 0.05, strikeGale: 0.08, strikeStone: 0.07, strikeSpark: 0.09, strikeFrost: 0.05, strikeVenom: 0.07, strikeGloom: 0.05, strikeLumen: 0.03,
   stepHop: 0.12, stepTrot: 0.1, stepGlide: 0.1, stepHeavy: 0.08, munch: 0.08, pet: 0.06, dig: 0.07, splash: 0.07, toss: 0.05,
 }
 

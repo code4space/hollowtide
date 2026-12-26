@@ -24,6 +24,8 @@ export interface Voice {
   /** Two takes, left and right. */
   wide?: boolean
   danger?: boolean
+  /** Third layer, only for the last phase of a Sleeper. */
+  storm?: boolean
   /** Octave stack that fades at both ends. */
   endless?: number
 }

@@ -4,6 +4,7 @@ import { audio } from '../../audio/AudioManager'
 import { useVoices } from '../../audio/useVoices'
 import { speak } from '../../life/calls'
 import type { BattleSpeed } from '../settings/settingsSlice'
+import { spritesOf } from './boss/sprites'
 import { celebrate } from './celebrate'
 import { criesOf } from './cries'
 import { paceOf } from './pace'
@@ -24,7 +25,7 @@ export function usePlayback(speed: BattleSpeed) {
   const [state, setState] = useState<Playback>(empty)
   const { final, frames, index } = state
   const pace = paceOf(speed)
-  const sheets = useSheets(final?.units.map((unit) => unit.sprite) ?? [])
+  const sheets = useSheets(final ? spritesOf(final) : [])
   useVoices(final?.units.map(({ sprite, look }) => ({ form: sprite, own: look?.voice ?? false })) ?? [])
   const scores = (final?.units.flatMap(({ ultimate }) => ultimate?.id ?? []) ?? []).join()
   useEffect(() => { if (scores) audio.prepareUltimates(scores.split(',')) }, [scores])
@@ -43,9 +44,12 @@ export function usePlayback(speed: BattleSpeed) {
     return () => clearTimeout(timer)
   }, [frames, index, speed, pace, sheets.ready])
 
+  const paceNow = useRef(pace)
+  useEffect(() => { paceNow.current = pace }, [pace])
   useEffect(() => {
     if (!frame) return
     if (frame.sound) audio.play(frame.sound)
+    for (const { name, delay = 0, ...voice } of frame.sounds ?? []) audio.play(name, { ...voice, delay: delay / paceNow.current })
     criesOf(frame).forEach(speak)
     if (frame.finale) audio.slow()
   }, [frame])
@@ -55,8 +59,6 @@ export function usePlayback(speed: BattleSpeed) {
 
   // Runs on through later beats, unless they are skipped
   const breakOff = useRef(() => {})
-  const paceNow = useRef(pace)
-  useEffect(() => { paceNow.current = pace }, [pace])
   useEffect(() => {
     if (!frame?.score) return
     breakOff.current()

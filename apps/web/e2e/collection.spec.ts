@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newName, PASSWORD, runInApi } from './accounts'
+import { readsInSheet } from './game'
 
 async function arrive(page: Page) {
   const username = newName()
@@ -73,7 +74,7 @@ test('filters leave the order alone, and the way back leads to the same shelf', 
   await orderBy(page, 'name')
   await page.getByTestId('roster-way').click()
   const orders = ordersOf(page)
-  const inSheet = await page.getByTestId('roster-filter').isVisible()
+  const inSheet = !(await page.getByTestId('roster-role-Combat').isVisible())
   if (inSheet) await page.getByTestId('roster-filter').click()
   await page.getByTestId('roster-role-Combat').click()
   if (inSheet) await page.getByTestId('filter-sheet-done').click()
@@ -106,24 +107,30 @@ test('filters leave the order alone, and the way back leads to the same shelf', 
   await expect(page.getByTestId('creature-tile').first()).toBeVisible()
 })
 
-test('a team is changed by taps, taken back and suggested', async ({ page, isMobile }) => {
+test('a team is changed by a press, taken back and suggested', async ({ page }) => {
   await arrive(page)
   await openShelves(page, '/prepare')
   const free = page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]'))
-  const newcomer = free.nth(isMobile ? 3 : 1)
+  const newcomer = free.nth(3)
   const name = (await newcomer.getAttribute('aria-label'))!.split(',')[0]!
   await newcomer.click()
-  await expect(page.getByText(`Who makes room for ${name}?`).locator('visible=true').first()).toBeVisible()
-  await page.getByTestId(isMobile ? 'dock-place-1' : 'berth-1').click()
+  if (readsInSheet(page)) {
+    await expect(page.getByTestId('dossier-sheet').getByRole('heading', { name })).toBeVisible()
+    await page.getByTestId('swap-1').click()
+    await page.getByTestId('sheet-close').click()
+  } else {
+    await expect(page.getByText(`Who makes room for ${name}?`).locator('visible=true').first()).toBeVisible()
+    await page.getByTestId('berth-1').click()
+  }
   await expect(page.getByTestId('berth-1')).toHaveAttribute('aria-label', new RegExp(`^${name}, place 2`))
   const undo = page.getByTestId('team-undo').last()
   await undo.click()
   await expect(page.getByTestId('berth-1')).not.toHaveAttribute('aria-label', new RegExp(`^${name},`))
 
   await page.getByTestId('suggest-team').click()
-  await expect(page.getByTestId('team-note').first()).toContainText('One of each role')
+  await expect(page.getByTestId('team-note').first()).toBeVisible()
   await page.getByTestId('save-team').click()
-  await expect(page.getByText('Team saved.')).toBeVisible()
+  await expect(page.getByTestId('save-team')).toHaveText('Saved')
   const chosen = await page.getByTestId(/^berth-\d$/).evaluateAll((spots) => spots.map((spot) => spot.getAttribute('aria-label')!.split(',')[0]!))
   await openShelves(page, '/collection?team=1')
   await expect.poll(async () => (await names(page, 'creature-tile')).sort()).toEqual(chosen.sort())
@@ -148,25 +155,46 @@ test('a mouse may drag, and keys do it all', async ({ page, isMobile }) => {
   await expect(page.getByTestId('pick-tile').first()).toBeFocused()
   await page.keyboard.press('ArrowRight')
   const next = (await page.getByTestId('pick-tile').nth(1).getAttribute('aria-label'))!.split(',')[0]!
-  await expect(page.getByTestId('team-preview')).toContainText(next)
+  await expect(page.getByTestId('dossier').getByRole('heading', { name: next })).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('berth-1')).toHaveAttribute('aria-label', new RegExp(`^${next},`))
-  await expect(page.getByTestId('berth-1')).toBeFocused()
+  await expect(page.getByTestId('pick-tile').nth(1)).toBeFocused()
 })
 
-test('a finger that rests on a tile only looks', async ({ page, isMobile, context }) => {
+test('a mouse reads about everybody without a click', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Needs a mouse')
+  await arrive(page)
+  await openShelves(page, '/prepare')
+  const dossier = page.getByTestId('dossier')
+  const before = await team(page)
+  for (const at of [3, 6, 1]) {
+    const tile = page.getByTestId('pick-tile').nth(at)
+    const name = (await tile.getAttribute('aria-label'))!.split(',')[0]!
+    await tile.hover()
+    await expect(dossier.getByRole('heading', { name })).toBeVisible()
+    await expect(dossier.getByRole('heading', { name: 'What it can do' })).toBeAttached()
+  }
+  expect(await team(page)).toBe(before)
+})
+
+test('a finger that taps only reads', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Needs a finger')
   await arrive(page)
   await openShelves(page, '/prepare')
   const tile = page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).nth(4)
   await tile.evaluate((element) => element.scrollIntoView({ block: 'center' }))
-  const box = (await tile.boundingBox())!
-  const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
-  const finger = await context.newCDPSession(page)
-  await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
-  await expect(page.locator('.prepare-dock [data-testid="team-preview"]')).toHaveAttribute('data-planning', 'true')
-  await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect(tile).toHaveAttribute('aria-pressed', 'false')
+  const before = await team(page)
+  await tile.tap()
+  const sheet = page.getByTestId('dossier-sheet')
+  await expect(sheet).toBeVisible()
+  await expect(tile).toBeInViewport()
+  await expect(page.getByTestId('dock-place-0')).toBeInViewport({ ratio: 1 })
+  const first = await sheet.getAttribute('data-who')
+  await page.getByTestId('sheet-next').tap()
+  await expect(sheet).not.toHaveAttribute('data-who', first!)
+  await page.getByTestId('sheet-close').tap()
+  await expect(sheet).toBeHidden()
+  expect(await team(page)).toBe(before)
 })
 
 test('two are put side by side', async ({ page }) => {

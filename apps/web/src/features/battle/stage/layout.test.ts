@@ -38,7 +38,7 @@ describe('stageLayout', () => {
   })
 
   it('draws whole pixels, larger on larger screens', () => {
-    expect(STAGES.map(([width, height]) => scaleFor(width, height))).toEqual([2, 1, 1, 3, 3, 3, 4, 6])
+    expect(STAGES.map(([width, height]) => scaleFor(width, height, 1, isWide(width, height)))).toEqual([2, 1, 1, 3, 3, 3, 4, 6])
   })
 
   it('uses the finer pixels of phones between two sizes', () => {

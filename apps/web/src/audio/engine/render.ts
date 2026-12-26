@@ -13,6 +13,8 @@ export interface Rendered {
   base: Stereo
   /** Mono danger layer of the same length. */
   danger: Float32Array | null
+  /** Mono, and only ever on top of danger. */
+  storm: Float32Array | null
 }
 
 interface Options {
@@ -94,17 +96,19 @@ export function renderSong(song: Song, { loop = true, only, gain: fixed }: Optio
   const frames = 2 * Math.round(((score.beats * beat + (loop ? 0 : song.tail ?? TAIL)) * RATE) / 2)
   const lane = () => new Float32Array(frames)
   const base: Bus = { dry: [lane(), lane()], room: lane(), echo: lane() }
-  const mono = lane()
-  const danger: Bus | null = Object.values(song.voices).some((voice) => voice.danger)
-    ? { dry: [mono, mono], room: lane(), echo: null }
-    : null
+  const layerOf = (kind: 'danger' | 'storm'): Bus | null => {
+    if (!Object.values(song.voices).some((voice) => voice[kind])) return null
+    const mono = lane()
+    return { dry: [mono, mono], room: lane(), echo: null }
+  }
+  const [danger, storm] = [layerOf('danger'), layerOf('storm')]
   const time = clock(song)
   const take = noteCache(song)
 
   for (const [name, voice] of Object.entries(song.voices)) {
     if (only && !only.includes(name)) continue
     const { room = 0, echo: repeats = 0, pan = 0, gate: share = 0.94 } = voice
-    const { dry: [left, right], room: roomBus, echo: echoBus } = voice.danger ? danger! : base
+    const { dry: [left, right], room: roomBus, echo: echoBus } = voice.storm ? storm! : voice.danger ? danger! : base
     const loose = random(hash(song.name + name))
     const angle = ((pan + 1) * Math.PI) / 4
     let count = 0
@@ -118,7 +122,7 @@ export function renderSong(song: Song, { loop = true, only, gain: fixed }: Optio
       for (const pitch of octaves(voice, note.midi)) {
         const gain = decibels(voice.gain) * note.velocity * touch * pitch.share
         const sample = take(name, voice, pitch.midi, gate, variant)
-        if (voice.danger) mix(sample, start, loop, left, gain * CENTER, roomBus, gain * room)
+        if (voice.danger || voice.storm) mix(sample, start, loop, left, gain * CENTER, roomBus, gain * room)
         else if (voice.wide) {
           mix(sample, start, loop, left, gain * CENTER, roomBus, gain * room * CENTER)
           mix(take(name, voice, pitch.midi, gate, 1 - variant), start, loop, right, gain * CENTER, roomBus, gain * room * CENTER)
@@ -131,15 +135,16 @@ export function renderSong(song: Song, { loop = true, only, gain: fixed }: Optio
   }
 
   if (song.echo && base.echo) echo(base.echo, base.dry, song.echo.beats * beat, song.echo.feedback, loop, base.room)
-  for (const bus of danger ? [base, danger] : [base]) reverb(bus.room, bus.dry, song.room ?? DEFAULT_ROOM, loop)
+  const layers = [danger, storm].filter((bus) => bus !== null)
+  for (const bus of [base, ...layers]) reverb(bus.room, bus.dry, song.room ?? DEFAULT_ROOM, loop)
 
-  const layer = danger && mono
-  const channels = layer ? [...base.dry, layer] : base.dry
+  const monos = layers.map(({ dry }) => dry[0])
+  const channels = [...base.dry, ...monos]
   for (const channel of channels) polish(channel, loop)
   const gain = fixed ?? decibels(LOUDNESS + (song.level ?? 0) - loudness(base.dry))
   if (Number.isFinite(gain)) for (const channel of channels) for (let i = 0; i < frames; i++) channel[i]! *= gain
-  limit(base.dry, layer, loop)
+  limit(base.dry, monos, loop)
   if (!loop) for (const channel of channels) gainCurve(channel, (t) => Math.min(1, Math.max(0, frames / RATE - t) / FADE))
 
-  return { rate: RATE, beat, meter: song.meter, gain, base: base.dry, danger: layer }
+  return { rate: RATE, beat, meter: song.meter, gain, base: base.dry, danger: danger && danger.dry[0], storm: storm && storm.dry[0] }
 }

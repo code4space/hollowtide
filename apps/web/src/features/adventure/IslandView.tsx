@@ -8,7 +8,8 @@ import { CommandChoice } from '../battle/prepare/CommandChoice'
 import { ResumeBattle } from '../battle/ResumeBattle'
 import { teamPageOf } from '../guide/doors'
 import { useHush } from '../guide/hush'
-import type { BattleMode } from '@hollowtide/contracts'
+import { SavedTeamSheet, type Foes } from '../roster/crew'
+import type { BattleMode, IslandView as Island } from '@hollowtide/contracts'
 import { LeaveSheet } from './LeaveSheet'
 import { IslandMap } from './map/IslandMap'
 import { arrivalTime } from './map/pace'
@@ -24,12 +25,21 @@ import './slip/slip.css'
 
 const BELLS = ['warden', 'lamp', 'seal']
 
+// What still stands in the way here, or what stood there once
+function foesOn({ name, nodes }: Island): Foes {
+  const fights = nodes.filter(({ foes }) => foes !== null)
+  const ahead = fights.filter(({ cleared }) => !cleared)
+  const elements = (ahead.length ? ahead : fights).flatMap(({ foes }) => foes?.elements ?? [])
+  return { title: ahead.length ? `Still ahead on ${name}` : `They live on ${name}`, kinds: [...new Set(elements)].map((element) => [element]) }
+}
+
 interface Props { latest: Scene; fighting: BattleMode | null }
 
 export function IslandView({ latest, fighting }: Props) {
   const player = useGetPlayerQuery().data
   const loadout = player?.loadout ?? []
-  const teamPage = teamPageOf(player?.journey.open ?? [])
+  const [teaming, setTeaming] = useState(false)
+  const onTeam = teamPageOf(player?.journey.open ?? []) ? () => { audio.play('click'); setTeaming(true) } : undefined
   const [picked, setPicked] = useState<string | null>(null)
   const [leaving, setLeaving] = useState(false)
   const paper = useRef<HTMLDivElement>(null)
@@ -56,6 +66,8 @@ export function IslandView({ latest, fighting }: Props) {
     void steps.move(nodeId, arrivalTime(wayBetween(island.nodes, steps.partyAt!, nodeId), expedition!.team.length))
   }
   useShortcuts({ g: { run: () => canGo && travel(selected.id), label: 'Go to the chosen place' } }, { title: 'Island', active: expedition !== null })
+
+  useShortcuts({ t: { run: () => onTeam?.(), label: 'Change the team' } }, { title: 'Island', active: expedition === null && onTeam !== undefined })
 
   return (
     <div className="isle-room" data-mode={expedition ? 'travel' : 'plan'}>
@@ -90,11 +102,12 @@ export function IslandView({ latest, fighting }: Props) {
           </div>
         )}
         {!expedition && (
-          <SetOutSlip key={`${island.id}-${island.camps.length}`} island={island} teamSize={loadout.length} teamPage={teamPage} busy={steps.busy} onSetOut={(campId) => void steps.start(campId, loadout)} />
+          <SetOutSlip key={`${island.id}-${island.camps.length}`} island={island} teamSize={loadout.length} onTeam={onTeam} busy={steps.busy} onSetOut={(campId) => void steps.start(campId, loadout)} />
         )}
         {!expedition && <CommandChoice />}
       </div>
-      {expedition ? <TravelBar team={expedition.team} busy={steps.busy || expedition.inBattle} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} teamPage={teamPage} />}
+      {expedition ? <TravelBar team={expedition.team} busy={steps.busy || expedition.inBattle} onLeave={() => setLeaving(true)} /> : <WaitingBar loadout={loadout} onChange={onTeam} />}
+      {teaming && !expedition && <SavedTeamSheet loadout={loadout} foes={foesOn(island)} hint="HP carries over between fights. Camps restore everything." onClose={() => setTeaming(false)} />}
       {leaving && expedition && (
         <LeaveSheet
           onClose={() => setLeaving(false)}

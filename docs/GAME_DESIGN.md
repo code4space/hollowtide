@@ -13,7 +13,7 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 ### The round
 
 - Speed decides the turn order each round. The order is shown, and some abilities change it.
-- Foes show their next move. Guard, Taunt, Hide, Fog Jar and moving first are answers to it. A Broken or sleeping foe shows none, and if it wakes early it acts without warning.
+- Foes show their next move: what it is, whom it is meant for and how much it is likely to take, barriers not counted. The one it is meant for carries the same number on its own plate, and the part of its health that is at stake is striped. Guard, Taunt, Hide, Fog Jar and moving first are answers to it. A Broken or sleeping foe shows none, and if it wakes early it acts without warning.
 - **Nobody falls before a first turn.** Until then a hit that would end them leaves 1 HP, and an anchor on the plate says so. The order of the first round must not decide the fight.
 - **Captain commands** do not end the turn. They cost Resolve, which the whole team shares: 2 at the start, 1 more each round and whenever a teammate falls, up to 5. Each command has a cooldown, and only one is given per round. A captain brings four of nine, chosen before the fight.
 - **Openings**: each family line has a skill that does more under one condition, such as against a chilled foe, or as the last one standing.
@@ -62,11 +62,26 @@ Some abilities and some places bring weather for 4 rounds. Two elements hit 20% 
 
 | Weather | Elements | Rule |
 |---|---|---|
-| Spring Tide | tide, frost | Nobody can be burned |
+| Spring Tide | tide, frost | Nobody can be burned, and anyone chilled or slowed takes 15% more damage |
 | Kiln Heat | ember, stone | New barriers are 30% weaker |
 | Thunderhead | gale, spark | Critical chance is 6% higher |
 | Overgrowth | bloom, venom | Healing and poison are 30% stronger |
-| Long Dusk | gloom, lumen | Statuses last one turn longer |
+| Long Dusk | gloom, lumen | Statuses and marks last one turn longer |
+
+### Habits of foes
+
+In the arena, on the islands and in the Spire one or two foes of a fight may have a habit. It hangs as a badge on the plate, introduces itself with its answer when the fight begins, and says what it does whenever it does it. Previews of a fight name it, so a team can be chosen for it.
+
+| Habit | From level | What it does | The answer |
+|---|---|---|---|
+| Hothead | 5 | Hits 35% harder for each round that nobody touches it, up to 105% | Any hit cools it down |
+| Ringleader | 7 | While it stands, the others hit 35% harder | Fell it first, or Break it or put it to sleep |
+| Bodyguard | 11 | Every other round it takes a blow meant for somebody else, and then takes 40% more until the round ends | Let it catch something small, or hit all of them |
+| Coward | 12 | Below 45% HP it runs behind the others and restores 30% HP | Finish it before its turn, or Break it |
+| Hoarder | 20 | Puts 15 Momentum aside each round and throws it in at 45 | Break or fell it, and the savings are yours |
+| Copycat | 28 | After its own move it repeats the last skill of your team at half strength | Let an Attack or a Guard come last |
+
+The first places of Drybell, drills, duels and Wardens have none. In the arena and the Spire two in one fight come from level 26 on. Rivals and elites that carry one are weaker in numbers for it. A habit is a rule, not a stat: it must change whom one hits first, not how often one wins. A foe with a habit plays by it, too: the others keep a Ringleader alive, a Copycat counts what it may repeat.
 
 ### Team bonuses
 
@@ -77,7 +92,7 @@ Some abilities and some places bring weather for 4 rounds. Two elements hit 20% 
 | Small Fry | Three members that can still evolve | 14% on every stat |
 | Set Up | One member leaves a status or a Mark that another makes use of | Every hit of the team may leave it too: 12% for each member that takes part. 8% attack when all three do |
 
-Before a fight the server tells the player what the chosen team does together, from the same functions the battle uses (`GET /roster/team`). It also names the one element that would complete a reaction.
+Before a fight the server tells the player what the chosen team does together, from the same functions the battle uses (`GET /roster/scout`): bonuses, reactions, whom it hits hard among the foes that are known, what it lacks, and what anybody else would add or take away. It also names the one element that would complete a reaction. A suggestion follows the same reckoning and says why. It is advice, never a rule: every team of one to three may go, a duel asks for three, and nobody stands beside another of its own species.
 
 ## Growth
 
@@ -247,13 +262,33 @@ Each Warden's countdown or state is always on screen, and each one changes when 
 
 A finished island gets a new line on the sea chart. After Thalassar the harbour itself changes: the water is back, and boats float where they lay in the mud.
 
+## The Undertow
+
+Five Sleepers, one under each island, for whoever finished the guide and the island above. A dive is one fight against something ten times the size of the team. It costs nothing, and a defeat loses nothing.
+
+| Sleeper | Levels of its depths | What it asks | What answers it |
+|---|---|---|---|
+| Harrowhull | 11, 27, 46 | Whom does the anchor hang over? | That one Guards. Break the arm that covers it, and its health is open |
+| Axolullaby | 20, 34, 49 | Can you stop repeating yourself? | Attack, Guard, skill and ultimate are four kinds of moves. Three different ones in a row put a lamp out, the same twice lights one. All lamps lit, and it says good night |
+| Fugurnace | 30, 41, 52 | Can you wait? | Its glass keeps two thirds of every hit out, until it breathes in and takes almost double. 18% of its health in that one breath, and it bursts |
+| Tempesteel | 40, 48, 56 | Whose turn is it when lightning strikes? | Each Guard moves the bolt on by one turn. On its own turn it comes down, and stays down for a round |
+| Horologgerhead | 50, 55, 60 | What will still be done when the clock strikes? | Every four rounds all health is what it was. In the round before, each hit takes 1 more Guard off. A broken Guard stops the clock |
+
+- **Three phases.** At two shares of its health it can be pushed no further in one blow. The scene and the weather change and the rule gets a second half: a dream that says back your last skill, a glass bubble round one of you, a fight in the clouds, a new sky every round. The team gets 15 Momentum and 1 Resolve.
+- **Tells.** A great move is raised a turn before it lands, says what helps, and shows how far the answer has come. The right answer breaks the Guard at once.
+- **Fair.** Everything that is coming is on screen before it matters. After a defeat the game names the move that cost most and what helps against it, and one more note is filled in.
+- **Rewards.** First win at each depth: a dream joins as a Familiar, its flag, a gilded flag. Three feats each ask for another way to win. Later wins pay a little Dust and Shards, about as much as two arena wins, so nobody has to grind there.
+- **Restless.** Each week one Sleeper that you have beaten wakes again with a twist (no moon, thin ice, heavy air and others) and pays 5 draws, a Pearl Lure, 15 Shards and 60 Dust once.
+
+What a player gets out of knowing the rule is measured with `npm run sim:sleepers`, see Balance.
+
 ## Journal
 
 Missions read counters the server keeps while you play. Every claim pays once.
 
 - **Story** (16) and **side** (15) missions, given by the people of the islands.
 - **Daily**: three of ten a day, worth a little more than two arena wins. **Weekly**: three of nine a week, worth about nine, always with one Moon Charm.
-- **Achievements**: 16 ladders in combat, exploration, collection and the Spire. The last step of a ladder can give a title, 15 in all, shown on your plate and the leaderboard.
+- **Achievements**: 29 ladders in combat, exploration, collection and the Spire. The last step of a ladder can give a title, 18 in all, shown on your plate and the leaderboard. Seven of them ask for another team or another way to win: many different winners, no Support, one element, three natures, two reactions in one round, every foe Broken at once, habits answered.
 
 ## The Drowned Spire
 
@@ -268,8 +303,8 @@ An endless tower in weekly seasons. Everyone climbs the same floors that week, s
 
 | Team level | 10 | 20 | 40 | 60 | 100 | 150 |
 |---|---|---|---|---|---|---|
-| Median floor, sensible | 9 | 19 | 38 | 55 | 89 | 119 |
-| Median floor, attack only | 1 | 3 | 13 | 19 | 36 | 56 |
+| Median floor, sensible | 9 | 19 | 36 | 55 | 86 | 114 |
+| Median floor, attack only | 1 | 3 | 12 | 21 | 37 | 57 |
 
 ## Duels
 
@@ -315,46 +350,63 @@ Arena, `npm run sim -- growth 600`, one of each role. "Best" is a team of the th
 
 | Mode | Team | Attack only | Biggest number | Sensible | Rounds | Sensible, best | Rounds |
 |---|---|---|---|---|---|---|---|
-| Normal | Level 8, new | 20% | 79% | 95% | 5.8 | 99% | 5.2 |
-| Normal | Level 20, 2 stars | 13% | 75% | 95% | 5.8 | 98% | 5.2 |
-| Normal | Level 35, 3 stars | 7% | 68% | 94% | 6.0 | 98% | 5.3 |
-| Normal | Level 60, 5 stars | 3% | 62% | 91% | 6.0 | 96% | 5.6 |
-| High Stakes | Level 8, new | 1% | 20% | 64% | 8.8 | 73% | 8.5 |
-| High Stakes | Level 20, 2 stars | 0% | 25% | 69% | 8.5 | 79% | 8.0 |
-| High Stakes | Level 35, 3 stars | 0% | 25% | 68% | 8.2 | 80% | 8.0 |
-| High Stakes | Level 60, 5 stars | 0% | 18% | 62% | 8.1 | 72% | 7.9 |
+| Normal | Level 8, new | 19% | 76% | 91% | 6.0 | 99% | 5.4 |
+| Normal | Level 20, 2 stars | 11% | 71% | 91% | 5.9 | 95% | 5.3 |
+| Normal | Level 35, 3 stars | 6% | 66% | 91% | 5.8 | 97% | 5.5 |
+| Normal | Level 60, 5 stars | 3% | 56% | 88% | 6.3 | 94% | 5.8 |
+| High Stakes | Level 8, new | 0% | 22% | 63% | 8.5 | 71% | 7.9 |
+| High Stakes | Level 20, 2 stars | 1% | 24% | 64% | 7.9 | 78% | 7.7 |
+| High Stakes | Level 35, 3 stars | 0% | 23% | 64% | 8.1 | 72% | 7.9 |
+| High Stakes | Level 60, 5 stars | 0% | 17% | 58% | 7.8 | 69% | 7.5 |
 
-The strongest three win only 3 to 12% more than any three. A plan is worth more. `npm run sim -- synergy 2400` sends teams built around one idea against equal teams without one:
+The strongest three win only 4 to 14% more than any three. A plan is worth more. `npm run sim -- synergy 2400` sends teams built around one idea against equal teams without one:
 
 | Idea | Wins | Reactions a fight |
 |---|---|---|
-| Wildfire | 51 to 57% | 1.2 to 1.8 |
-| Shatter | 56% | 2.4 |
-| Conduct | 60 to 62% | 1.2 to 1.3 |
-| Flashpoint | 54% | 1.4 to 1.5 |
-| Rude Awakening | 53 to 54% | 0.8 to 1.0 |
+| Wildfire | 52 to 56% | 1.7 to 2.0 |
+| Shatter | 56 to 58% | 2.4 |
+| Conduct | 60 to 63% | 1.3 to 1.4 |
+| Flashpoint | 55% | 1.4 |
+| Rude Awakening | 53 to 54% | 0.9 to 1.1 |
 | Poison garden | 63% | none |
-| Shield and glass: one draws the foes, one hits hard | 60% | 1.1 |
-| Kiln Heat, Long Dusk | 61%, 60% | 1.2, 1.4 |
-| Thunderhead, Spring Tide | 61%, 52% | 0.5, 0.3 |
-| One held breath: echoes and weather that stays | 56% | 0.4 |
-| First and last, a wall, pack hunters | 52%, 51%, 50% | 0.5, 0.6, none |
-| A marching band | 49% | 0.9 |
-| Two on a string: Cupidkodok and somebody worth healing | 48% | 0.5 |
-| Fire put out twice | 45% | 0.5 |
-| Nothing gets through: glass, threads and somebody who will not fall | 42% | 1.2 |
+| Kiln Heat, Long Dusk | 57%, 61% | 1.2, 1.4 |
+| Thunderhead, Spring Tide | 60%, 53% | 0.5, 0.3 |
+| One held breath: echoes and weather that stays | 55% | 0.4 |
+| First and last | 55% | 0.5 |
+| A marching band | 52% | 0.9 |
+| Shield and glass: one draws the foes, one hits hard | 53% | 1.0 |
+| A wall, pack hunters | 51%, 51% | 0.6, none |
+| Two on a string: Cupidkodok and somebody worth healing | 51% | 0.6 |
+| Fire put out twice | 47% | 0.5 |
+| Nothing gets through: glass, threads and somebody who will not fall | 46% | 1.3 |
 
-The last four are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would.
+The last two are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would. Shield and glass was at 60% while bots kept hitting into the shield. They know now who stands in front of whom.
+
+Weather, `npm run sim -- weather 1200`, a crew that likes it, under it and under a clear sky: Spring Tide 55 and 52%, Overgrowth 49 and 45%, Kiln Heat 53 and 50%, Long Dusk 47 and 46%, Thunderhead 56 and 52%. Each is worth bringing, none decides a fight. Long Dusk gives least.
+
+Habits, `npm run sim -- quirks`, sensible play at level 30 (High Stakes 35). "Falls first" is how often the one with the habit is the first to go, for a player who knows the habit and for one who does not:
+
+| Habit | Wins | Wins, High Stakes | Falls first, known | Falls first, not known |
+|---|---|---|---|---|
+| None | 95% | 68% | | |
+| Hothead | 93% | 66% | 47% | 45% |
+| Ringleader | 91% | 62% | 53% | 37% |
+| Bodyguard | 88% | 55% | 51% | 45% |
+| Coward | 95% | 67% | 38% | 34% |
+| Hoarder | 93% | 64% | 24% | 15% |
+| Copycat | 91% | 58% | 38% | 38% |
+
+A habit costs 0 to 7% of normal fights and asks for another move in up to one turn of six. The one who always takes the biggest number loses 2 to 12% to it.
 
 Islands, `npm run sim -- islands 400`, a team one level under the fight, grown as far as bots are by then:
 
 | Island | Wild fights, sensible | Rival and elite, sensible | Warden, sensible | Warden, biggest number | Warden, attack only |
 |---|---|---|---|---|---|
-| Drybell Cay | 100%, 3 to 6 rounds | 81 to 93%, 5 to 7 | 77%, 9 rounds | 45% | 2% |
-| Lanternmire | 97 to 98%, 5 | 90 to 94%, 7 | 59%, 9 | 16% | 0% |
-| Kiln Atoll | 91 to 98%, 5 to 6 | 83 to 85%, 6 to 7 | 60%, 8 | 14% | 1% |
-| The Vane Stacks | 89 to 97%, 5 to 7 | 76 to 85%, 6 to 8 | 64%, 8 | 21% | 0% |
-| The Standing Sea | 80 to 99%, 5 to 7 | 86%, 7 | 76%, 9 | 8% | 0% |
+| Drybell Cay | 100%, 3 to 6 rounds | 77 to 92%, 5 to 8 | 80%, 9 rounds | 45% | 2% |
+| Lanternmire | 95 to 99%, 5 to 6 | 87 to 88%, 7 | 63%, 9 | 16% | 0% |
+| Kiln Atoll | 92 to 98%, 5 to 6 | 79 to 82%, 6 | 63%, 9 | 12% | 0% |
+| The Vane Stacks | 88 to 96%, 5 to 7 | 73 to 80%, 5 to 6 | 66%, 8 | 20% | 0% |
+| The Standing Sea | 91 to 99%, 5 to 7 | 75 to 84%, 5 to 7 | 72%, 9 | 8% | 0% |
 
 First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 95 to 100% of the very first fight and 92 to 100% of the second, in 4 to 12 rounds. With two friends the second fight is harder, 88 to 91%, because the foes come in threes too.
 
@@ -366,7 +418,7 @@ Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play w
 | Any teams | 48% | 9.1 | 10% |
 | Tier 6 and up against tier 1 to 3 | 49% | 9.5 | 12% |
 
-Over 1200 duels each, all 90 forms win 45 to 57% against other families (`npm run sim -- forms 1200`). Lowest are Cumulamb, Krakenopy and Lampinch, highest Requimoth and Thunderjack. Two forms of one family can still counter each other: Sporrow beats Toadstork in 85% of duels and Stormanta beats Kitelet in 80%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
+Over 1200 duels each, 90 of 91 forms win 45 to 57% against other families (`npm run sim -- forms 1200`), and Finalizard 44%. Next lowest are Toadstork, Mangrave and Floemperor at 45%, highest Inkeeper at 57% and Requimoth, Parasquall and Coilossus at 56%. The shield line of Brinepup lost ten points when bots learned to see who stands in front of whom, and got a stronger oath for it. One ability carries Inkeeper: without Ink the Windows it wins 26%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 84% of duels and Stormanta beats Kitelet in 79%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
 
 Every ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show (up to 52%).
 
@@ -377,7 +429,8 @@ Every ability is worth using (`npm run sim -- abilities 1000`): a team that may 
 - Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
 - A driftkin alone in the arena meets one foe, and wins 77 to 88% with good play.
 - Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
-- Some gifts make no difference that bots can show: Halcyora, Tumbleslate, Thunderjack, Cupidkodok, Vixtinguish and Nyumbra win 50 to 52% without theirs. People may find more in them.
+- Some gifts make little difference that bots can show: Thunderjack, Cupidkodok and Nyumbra win 49% without theirs, Vixtinguish 51%. People may find more in them. Tumbleslate (42%) and Halcyora (46%) are clearly worse off without.
+- A Bodyguard in High Stakes is the hardest habit. It stays above the lower end of the target, but not by much.
 - About one duel in ten ends by the round limit, one in five between two equal teams.
 - Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.
 - Someone with many accounts can still collect five prizes a day by beating each of them once.

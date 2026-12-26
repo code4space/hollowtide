@@ -2,7 +2,7 @@ import { audio } from '../audio/AudioManager'
 import { mapPage } from './floating'
 import { closest, nearest, type Box, type Direction } from './geometry'
 import { boxOf, firstIn, focused, inHeader, radiosOf, reachableIn, scopeOf } from './reach'
-import { isFarOff, reveal, scrollOn } from './scroll'
+import { isFarOff, readerOf, reveal, scrollOn } from './scroll'
 import { ownsArrow } from './targets'
 
 // Steer around what would hold the player up
@@ -35,8 +35,9 @@ function radioBeside(from: HTMLElement, direction: Direction): HTMLInputElement 
 
 export function moveFocus(direction: Direction) {
   const from = focused()
-  const scope = scopeOf(from)
-  if (!from || !scope.contains(from)) return startAgain(scope)
+  const whole = scopeOf(from)
+  if (!from || !whole.contains(from)) return startAgain(whole)
+  const scope = readerOf(from, direction) ?? whole
 
   const radio = radioBeside(from, direction)
   if (radio) {

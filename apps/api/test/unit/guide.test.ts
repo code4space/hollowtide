@@ -11,7 +11,7 @@ import { lootOf } from '../../src/modules/cove/service.js';
 
 const LOOKED = Object.keys(LANDMARKS).slice(0, LANDMARKS_NEEDED);
 const facts = (values: Partial<Facts> = {}): Facts => ({
-  kin: [], owned: [], met: new Set(), knowledge: () => 0, topLevel: 1, topStar: 1, topSignature: 1, towerBest: 0, secrets: 0,
+  kin: [], owned: [], winners: [], met: new Set(), knowledge: () => 0, topLevel: 1, topStar: 1, topSignature: 1, towerBest: 0, secrets: 0,
   tally: () => 0, cared: () => 0, landmarks: [], found: () => false, bonds: () => 0, places: () => 0, camps: () => 0, finished: () => false, practised: () => false, depth: () => 0, feats: [], ...values,
 });
 

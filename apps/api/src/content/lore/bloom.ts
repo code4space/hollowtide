@@ -221,4 +221,26 @@ export const BLOOM: Record<string, Lore> = {
     ],
     note: { by: 'perrin', text: 'We raced to the end of the pier. I let it win. It took all summer.' },
   },
+  tortock: {
+    epithet: 'A Quarter Past',
+    size: '0.8 m, 34 kg with the pendulum',
+    diet: 'Dandelions, on the hour',
+    habitat: 'Sunny walls, garden paths, the third step of any staircase. It leaves in good time, and it is always there already.',
+    rumour: 'Out on the Standing Sea somebody has set a table for tea in front of the end of the world. They say that the pot is always just hot.',
+    origin: 'The great one under the observatory held on to one hour for forty years. You cannot hold an egg for that long and expect nothing to come of it. When the clock had stopped, there was a knock from inside the works. Out came a small door, and out of the door came a small head, which said that it was a quarter past.',
+    nature: 'It has all the time in the world and is glad to share. It does not say that everything will be all right. It says: sit down, it was all right a moment ago, let us go back and see where we left it. There is moss on it, and somebody has moved in.',
+    gift: 'What has just happened to you has not quite happened yet, as far as it is concerned. It moves one hand back, and there you are, as you were. It cannot do it for long ago. It has tried, for Halden, and they had tea instead.',
+    growth: 'Each year it grows one ring, one leaf and one minute. It means to give the minutes back. It is keeping them in the shell, in order, with a label on every one.',
+    secrets: [
+      {
+        hint: 'The little door does not open for everyone.',
+        text: 'Behind it there should be a cuckoo. There is a chair in there, a very small one, and a lamp. It is where it keeps the moments that people wished to have again. Most of them are quite short. Somebody laughs in the next room, and that is all. It dusts them on Sundays.',
+      },
+      {
+        hint: 'It was late, exactly once.',
+        text: 'It had stopped on the path, because Halden Sable had stopped. He was looking at the wall of water, and he said that he had wasted it all. It thought about this for eleven minutes. Then it sat down on his foot, so that he could not go anywhere, and waited with him for five past four.',
+      },
+    ],
+    note: { by: 'halden', text: 'It brings me my slippers a minute before I think of them. I have begun to think of better things.' },
+  },
 };

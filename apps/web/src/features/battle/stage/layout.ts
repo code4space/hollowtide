@@ -17,7 +17,7 @@ export interface Fighter { id: string; side: 0 | 1; boss: boolean; sprite: strin
 export type Places = Record<string, Placement>
 
 export const CELL = 96
-const WIDE_FROM = 1000
+export const WIDE_FROM = 1000
 // A phone on its side, too low for one team above the other
 const LOW_FROM = 700
 const LOW = 0.45
@@ -53,7 +53,7 @@ export const isWide = (width: number, height: number, units: readonly Pick<Fight
 const ROWS = { tablet: 1.5, phone: 1.65 }
 
 // Largest size that still fits, always in whole screen pixels
-export function scaleFor(width: number, height: number, density = 1, wide = isWide(width, height)) {
+export function scaleFor(width: number, height: number, density = 1, wide = width >= WIDE_FROM) {
   const parts = wide ? 1 : Math.max(1, Math.round(density))
   const { enemyPlate, allyPlate } = metricsOf(width)
   for (let part = (wide ? MAX_SCALE : MAX_NARROW) * parts; part > parts; part--) {
@@ -81,9 +81,10 @@ function columns(team: Fighter[]) {
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
 
-export function stageLayout(width: number, height: number, units: Fighter[], density = 1): Places {
-  const wide = isWide(width, height, units)
-  const scale = scaleFor(width, height, density, wide)
+// Bosses bring their own size, and stand by width alone
+export function stageLayout(width: number, height: number, units: Fighter[], density = 1, own?: number): Places {
+  const wide = own ? width >= WIDE_FROM : isWide(width, height, units)
+  const scale = own ?? scaleFor(width, height, density, wide)
   const metrics = metricsOf(width)
   const placed: Places = {}
 

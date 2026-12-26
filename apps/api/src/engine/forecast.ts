@@ -1,12 +1,12 @@
 import type { HitEffect, SkillEffect } from '../content/effects.js';
 import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
-import type { Element, ForecastView } from '@hollowtide/contracts';
+import type { Element, ForecastView, IntentHit } from '@hollowtide/contracts';
 import { averageOf, blowOf, chipOf, effectOn, reactionFor, sharedBy } from './damage.js';
 import { runEffects } from './effects/index.js';
 import { conditionOf, elementOf, ULTIMATE_COST, foesOf, skillDef, unitOf } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
-import type { BattleState, Unit } from './types.js';
-import { canTip } from './traits.js';
+import type { BattleState, FleeAction, PlainAction, Unit } from './types.js';
+import { canTip, plainAttack } from './traits.js';
 
 // A volley counts as what the target can expect of it
 function hitIn(effects: SkillEffect[], foes: number): HitEffect | undefined {
@@ -41,6 +41,22 @@ function look({ state, unit, target: aimed }: Aim, action: string, element: Elem
     action, target: aimed.id, damage, effect: effect > 1.05 ? 'weak' : effect < 0.95 ? 'resist' : 'normal', reaction: reaction && { id: reaction.id, name: reaction.name },
     breaks: !target.broken && chipOf(state, unit, target, blow) >= target.guard, fells: enough && !holds, ...(enough && holds && { holds }),
   };
+}
+// Whom an announced move will hurt, and how much
+export function intentHits(state: BattleState, unit: Unit, action: PlainAction | FleeAction): IntentHit[] {
+  if (action.type === 'flee' || action.type === 'defend') return [];
+  const def = action.type === 'skill' ? skillDef(unit, action.skillId) : action.type === 'ultimate' ? ultimateOf(unit) : null;
+  const effects = def?.effects ?? plainAttack(unit);
+  const foes = foesOf(state, unit);
+  const hit = hitIn(effects, foes.length);
+  if (!hit) return [];
+  const rank = action.type === 'skill' ? unit.skills.find(({ id }) => id === action.skillId)?.rank ?? 1 : 1;
+  const [element, boost] = [def?.element ?? elementOf(unit), action.type === 'ultimate' ? trainingOf(unit.skills) : 1 + (rank - 1) * RANK_BONUS];
+  return foes.filter(({ id }) => hit.to === 'foes' || id === action.target).map((target) => {
+    const { damage, fells } = look(prepared({ state, unit, target }, effects, element, boost), action.type, element, hit, boost);
+    const met = (hit.to !== 'foes' && covererOf(state, target)) || target;
+    return { id: met.id, damage, fells };
+  });
 }
 // What the acting unit would do on average
 export function forecastFor(state: BattleState, unit: Unit): ForecastView[] {

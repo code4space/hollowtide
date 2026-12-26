@@ -6,6 +6,10 @@ export type Sketch = (s: Kit) => void
 
 export const NIGHT = ['#3a2f6b', '#c3a8ff', '#1b1542'] as const
 export const GOLD = ['#ffd35c', '#fff6cf', '#c98a1a'] as const
+export const TURN = Math.PI * 2
+export const fade = (k: number, from = 0.78) => 1 - span(k, from, 1)
+// Springs up to its full size
+export const pop = (k: number, by = 0.35) => Math.max(0.02, ease.back(span(k, 0, by)))
 export const over = (body: Body, by = 0) => ({ x: body.x, y: body.top - by })
 
 // Something travels from one body to another

@@ -1,0 +1,29 @@
+/* Looked at: four brass corners. In the team: a pennant. Cannot come: a lock and its reason */
+.roost-crew-tile { scroll-margin-block: calc(60 * var(--u)) 120px; }
+.roost-crew-seen {
+  --arm: calc(9 * var(--u));
+  z-index: 2;
+  inset: calc(-2 * var(--u));
+  background:
+    linear-gradient(var(--c-brass) 0 0) 0 0 / var(--arm) calc(2 * var(--u)), linear-gradient(var(--c-brass) 0 0) 0 0 / calc(2 * var(--u)) var(--arm),
+    linear-gradient(var(--c-brass) 0 0) 100% 0 / var(--arm) calc(2 * var(--u)), linear-gradient(var(--c-brass) 0 0) 100% 0 / calc(2 * var(--u)) var(--arm),
+    linear-gradient(var(--c-brass) 0 0) 0 100% / var(--arm) calc(2 * var(--u)), linear-gradient(var(--c-brass) 0 0) 0 100% / calc(2 * var(--u)) var(--arm),
+    linear-gradient(var(--c-brass) 0 0) 100% 100% / var(--arm) calc(2 * var(--u)), linear-gradient(var(--c-brass) 0 0) 100% 100% / calc(2 * var(--u)) var(--arm);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 0 var(--c-ink));
+  pointer-events: none;
+}
+.roost-crew-marks { z-index: 1; bottom: calc(32 * var(--u)); left: calc(4 * var(--u)); display: flex; gap: 2px; }
+.roost-crew-marks i { display: grid; place-items: center; width: 20px; height: 20px; background: var(--c-ink); }
+.roost-crew-marks i[data-mark='fits'] { background: #23552b; box-shadow: inset 0 0 0 2px #9be08a; }
+.roost-crew-marks i[data-mark='strong'] { background: #6b460e; box-shadow: inset 0 0 0 2px var(--c-brass); }
+.roost-crew-marks i[data-mark='wary'] { background: #611424; box-shadow: inset 0 0 0 2px #ff9a84; }
+.roost-crew-marks .icon { width: 12px; height: 12px; }
+.roost-crew-pin { z-index: 2; top: calc(8 * var(--u)); right: calc(4 * var(--u)); display: grid; place-items: center; width: 22px; height: 22px; background: var(--c-brass); box-shadow: 0 0 0 2px var(--c-ink); }
+.tile:has(> .tile-pennant) > .roost-crew-pin { top: calc(24 * var(--u)); }
+.roost-crew-tag { z-index: 2; right: calc(4 * var(--u)); bottom: calc(23 * var(--u)); left: calc(4 * var(--u)); display: flex; align-items: center; justify-content: center; gap: 4px; min-height: calc(9 * var(--u)); padding: 2px 3px; background: #45408a; color: var(--c-white); font: 800 var(--text-xs) / 1.1 var(--font-body); text-align: center; }
+.roost-crew-tag[data-barred='true'] { background: #5c0b12; }
+.roost-crew-tile[data-barred='true'] { cursor: not-allowed; }
+.roost-crew-tile[data-barred='true'] :is(.tile-art, .tile-frame) { filter: grayscale(1) brightness(0.7); }
+.roost-crew-tile[data-asking='true'] { animation: roost-asking 600ms steps(3) infinite alternate; }
+@keyframes roost-asking { to { transform: translateY(calc(-3 * var(--u))); } }

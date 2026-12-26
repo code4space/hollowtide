@@ -2,7 +2,8 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { BattleRewards, SoloMode } from '@hollowtide/contracts';
 import { enemyExp, GROWING_EXP_BONUS, LOSS_EXP_SHARE, LOSS_MIN_ROUNDS, LOSS_REWARDS, MOON_CHARM_CHANCE, WIN_REWARDS } from '../../content/economy.js';
 import { canGrow } from '../../content/evolutions.js';
-import { getSpecies, isGreatBeast } from '../../content/species.js';
+import { natureOf } from '../../content/companions.js';
+import { getSpecies, isGreatBeast, type Species } from '../../content/species.js';
 import type { Tx } from '../../db/client.js';
 import { creatures, expeditions, players, type BattleRow, type CreatureRow, type PlayerRow } from '../../db/schema.js';
 import { combined, grantReward, type Amounts } from '../../economy/ledger.js';
@@ -31,10 +32,10 @@ function winnings(mode: SoloMode, random: Random): Amounts {
   return random() < MOON_CHARM_CHANCE[mode] ? { ...WIN_REWARDS[mode], moon: 1 } : { ...WIN_REWARDS[mode] };
 }
 
-function tallyOf(mode: SoloMode, state: BattleState): Tally {
+export function tallyOf(mode: SoloMode, state: BattleState): Tally {
   const { winner, feats, units, ai: [, grade] } = state;
   const team = units.filter(({ side }) => side === 0);
-  const { units: _, ...deeds } = feats!;
+  const { units: _, thisRound: _now, ...deeds } = feats!;
   const always = { ...deeds, reactions: team.reduce((sum, { id }) => sum + featsOf(state, id).reactions, 0) };
   if (winner !== 0) return always;
   const arena = mode === 'normal' || mode === 'highStakes';
@@ -42,6 +43,16 @@ function tallyOf(mode: SoloMode, state: BattleState): Tally {
     ...always, battlesWon: 1, arenaWon: arena ? 1 : 0, highStakesWon: mode === 'highStakes' ? 1 : 0,
     elitesBeaten: !arena && grade === 'elite' ? 1 : 0, wardensBeaten: mode === 'adventure' && grade === 'boss' ? 1 : 0,
     cleanWins: team.every(({ id, fainted }) => !fainted && !featsOf(state, id).falls) ? 1 : 0,
+    ...crewTally(team.map(({ speciesId }) => getSpecies(speciesId))),
+  };
+}
+// Which kind of three it was
+function crewTally(crew: Species[]): Tally {
+  if (crew.length < 3) return {};
+  return {
+    noSupportWins: crew.every(({ role }) => role !== 'Support') ? 1 : 0,
+    oneElementWins: crew[0]!.elements.some((element) => crew.every(({ elements }) => elements.includes(element))) ? 1 : 0,
+    threeNaturesWins: new Set(crew.map(natureOf)).size === crew.length ? 1 : 0,
   };
 }
 // Won with a friend, or against a great beast

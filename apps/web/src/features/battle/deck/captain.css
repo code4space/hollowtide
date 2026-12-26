@@ -83,7 +83,7 @@
 .captain-button:active { transform: translateY(var(--u)); }
 .captain-button .move-key { position: absolute; right: 5px; bottom: 5px; }
 
-.fallen { flex: 1; min-width: 0; display: flex; gap: 10px; min-height: var(--hand-h); }
+.fallen-row { flex: 1; min-width: 0; display: flex; gap: 10px; min-height: var(--hand-h); }
 .fallen-face {
   flex: 1;
   max-width: 300px;

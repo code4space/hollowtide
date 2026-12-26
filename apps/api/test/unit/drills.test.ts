@@ -111,6 +111,16 @@ describe('a drill', () => {
   it('is the same every time', () => {
     for (const id of IDS) expect(JSON.stringify(walk(id))).toBe(JSON.stringify(WALKS.get(id)));
   });
+  it('meets foes without habits, who say what they are up to', () => {
+    each(({ state, view }, name) => {
+      expect(state.units.filter(({ quirk }) => quirk), name).toEqual([]);
+      const threats = view.units.flatMap(({ side, intent }) => (side === 1 && intent?.hits ? intent.hits : []));
+      for (const { id, damage } of threats) {
+        expect(unitOf(state, id)?.side, name).toBe(0);
+        expect(damage, name).toBeGreaterThan(0);
+      }
+    });
+  });
   it('keeps every promise its words make', () => {
     each(({ next }, name, at, id) => expect(PROMISES[id]![at]!(next, see(next.state).drill!.result!.compare), name).toBe(true));
     for (const id of IDS) expect(PROMISES[id], id).toHaveLength(DRILLS[id]!.beats.length);

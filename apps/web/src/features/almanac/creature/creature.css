@@ -137,7 +137,9 @@
 @media (max-width: 480px) {
   .creature-page { --stranger: 2; }
   .size-chart { display: grid; gap: 4px; }
-  .size-words { display: flex; align-items: baseline; gap: 10px; }
+  .size-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .size-words .type-label { white-space: nowrap; }
+  .size-words strong { white-space: normal; }
   .stuck { grid-template-columns: 1fr; justify-items: start; }
   .stuck-blot { position: absolute; right: 12px; top: -10px; width: 96px; }
 }

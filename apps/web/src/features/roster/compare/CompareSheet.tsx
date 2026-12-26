@@ -30,7 +30,7 @@ const Ability = ({ name, text, facts }: { name: string; text: string; facts?: Fa
   </div>
 )
 
-function Head({ creature, onAway }: { creature: CreatureView; onAway: () => void }) {
+function Head({ creature, onAway, children }: { creature: CreatureView; onAway: () => void; children?: ReactNode }) {
   const { species, level, star } = creature
   return (
     <div className="roost-compare-head" data-testid={`compare-${creature.id}`}>
@@ -41,6 +41,7 @@ function Head({ creature, onAway }: { creature: CreatureView; onAway: () => void
       <h3>{species.name}</h3>
       <p>Lv {level}, {star} {star === 1 ? 'star' : 'stars'}</p>
       <RarityMark tier={species.tier} />
+      {children}
     </div>
   )
 }
@@ -61,10 +62,18 @@ function Stat({ measure, creatures }: { measure: Measure; creatures: CreatureVie
   )
 }
 
-function Row({ title, creatures, children }: { title: string; creatures: CreatureView[]; children: (creature: CreatureView) => ReactNode }) {
+interface RowProps {
+  title: string
+  creatures: CreatureView[]
+  // Marks the row when they are not all alike
+  by: (creature: CreatureView) => string
+  children: (creature: CreatureView) => ReactNode
+}
+function Row({ title, creatures, by, children }: RowProps) {
+  const differs = new Set(creatures.map(by)).size > 1
   return (
-    <div className="roost-compare-row">
-      <h4>{title}</h4>
+    <div className="roost-compare-row" data-differs={differs}>
+      <h4>{title}{!differs && creatures.length > 1 && <small> the same</small>}</h4>
       {creatures.map((creature) => <div key={creature.id}>{children(creature)}</div>)}
     </div>
   )
@@ -77,24 +86,31 @@ function Sheet({ creatures }: { creatures: CreatureView[] }) {
   return (
     <>
       <section aria-label="Strengths">{MEASURES.map((measure) => <Stat key={measure} measure={measure} creatures={creatures} />)}</section>
-      <Row title="Role" creatures={creatures}>{({ species }) => <span className="roost-compare-elements"><span><Icon src={roleIcon(species.role)} />{species.role}</span></span>}</Row>
-      <Row title="Element" creatures={creatures}>{({ species }) => <Elements elements={species.elements} />}</Row>
-      <Row title="Fears" creatures={creatures}>{({ species }) => <Elements elements={species.weakTo} />}</Row>
-      <Row title="Shrugs off" creatures={creatures}>{({ species }) => <Elements elements={species.resists} />}</Row>
+      <Row title="In a fight" creatures={creatures} by={({ gist }) => gist}>{({ gist }) => <p>{gist}</p>}</Row>
+      <Row title="Role" creatures={creatures} by={({ species }) => species.role}>{({ species }) => <span className="roost-compare-elements"><span><Icon src={roleIcon(species.role)} />{species.role}</span></span>}</Row>
+      <Row title="Element" creatures={creatures} by={({ species }) => species.elements.join()}>{({ species }) => <Elements elements={species.elements} />}</Row>
+      <Row title="Fears" creatures={creatures} by={({ species }) => species.weakTo.join()}>{({ species }) => <Elements elements={species.weakTo} />}</Row>
+      <Row title="Shrugs off" creatures={creatures} by={({ species }) => species.resists.join()}>{({ species }) => <Elements elements={species.resists} />}</Row>
       {SLOTS.map(([slot, title]) => (
-        <Row key={slot} title={title} creatures={creatures}>
+        <Row key={slot} title={title} creatures={creatures} by={({ skills }) => skills.filter((skill) => skill.slot === slot).map(({ name }) => name).join()}>
           {({ skills }) => skills.filter((skill) => skill.slot === slot).map(({ id, name, description, facts }) => <Ability key={id} name={name} text={description} facts={facts} />)}
         </Row>
       ))}
-      <Row title="Ultimate" creatures={creatures}>{({ ultimate }) => ultimateOf(ultimate)}</Row>
-      <Row title="Trait" creatures={creatures}>{({ trait }) => <Ability name={trait.name} text={trait.description} />}</Row>
-      <Row title="Role gift" creatures={creatures}>{({ passive }) => <Ability name={passive.name} text={passive.description} />}</Row>
+      <Row title="Ultimate" creatures={creatures} by={({ ultimate }) => ultimate.name}>{({ ultimate }) => ultimateOf(ultimate)}</Row>
+      <Row title="Trait" creatures={creatures} by={({ trait }) => trait.name}>{({ trait }) => <Ability name={trait.name} text={trait.description} />}</Row>
+      <Row title="Role gift" creatures={creatures} by={({ passive }) => passive.name}>{({ passive }) => <Ability name={passive.name} text={passive.description} />}</Row>
     </>
   )
 }
 
+interface Props {
+  first: readonly string[]
+  onClose: () => void
+  // What can be done with each of them from here
+  acts?: (creature: CreatureView) => ReactNode
+}
 // Two next to each other, three where there is room
-export function CompareSheet({ first, onClose }: { first: readonly string[]; onClose: () => void }) {
+export function CompareSheet({ first, onClose, acts }: Props) {
   const room = useMediaQuery(WIDE) ? 3 : 2
   const [picked, setIds] = useState(first)
   // The place being filled, null while all are chosen
@@ -114,7 +130,7 @@ export function CompareSheet({ first, onClose }: { first: readonly string[]; onC
     <Modal title="Side by side" onClose={onClose} testId="compare-sheet" width="wide">
       <div className="roost-compare" data-count={Math.max(2, creatures.length)} aria-label={names}>
         <div className="roost-compare-heads">
-          {creatures.map((creature, index) => <Head key={creature.id} creature={creature} onAway={() => setFilling(index)} />)}
+          {creatures.map((creature, index) => <Head key={creature.id} creature={creature} onAway={() => setFilling(index)}>{acts?.(creature)}</Head>)}
           {seat === null && ids.length < room && (
             <button type="button" className="roost-compare-more" onClick={() => setFilling(ids.length)} data-testid="compare-more"><Icon src={uiIcon('plus')} />A third</button>
           )}

@@ -180,7 +180,7 @@ describe('the collection', () => {
     const calls = open('/collection', { ...roster, 'PUT player/loadout': () => ({ body: player }) })
     await click('change-team')
     fireEvent.click((await screen.findAllByTestId('pick-tile'))[0]!)
-    await click('save-team')
+    await click('team-done')
     await waitFor(() => expect(calls.find(({ key }) => key === 'PUT player/loadout')?.body).toEqual({ creatureIds: ['c1', 'p1-0'] }))
   })
 })

@@ -1,7 +1,8 @@
 import type { SleeperMove } from '../../content/sleepers/types.js';
 import { getSleeper } from '../../content/sleepers.js';
+import { getSpecies, spriteOf } from '../../content/species.js';
 import { endConditions, isBurden } from '../ailments.js';
-import { unitOf } from '../rules.js';
+import { alive, unitOf } from '../rules.js';
 import { targetsFor } from '../targets.js';
 import type { BattleState, Scene, ScriptAction, SleeperState, Unit } from '../types.js';
 import { restoreGuard } from '../vitals.js';
@@ -29,9 +30,15 @@ export function regrow(stage: Stage, rests: number, share: number): Unit[] {
   return back;
 }
 export function raise(scene: Scene, part: Unit, share: number) {
-  Object.assign(part, { hp: Math.round(part.maxHp * share), fainted: false, broken: false, tell: null, fellIn: undefined });
-  scene.events.push({ t: 'revive', unit: part.id, hp: part.hp });
+  const isNew = part.away;
+  Object.assign(part, { hp: Math.round(part.maxHp * share), fainted: false, broken: false, tell: null, fellIn: undefined, beat: 0 });
+  delete part.away;
+  if (isNew) arrive(scene, part);
+  else scene.events.push({ t: 'revive', unit: part.id, hp: part.hp });
   restoreGuard(scene, part, part.maxGuard);
+}
+export function arrive({ events }: Scene, { id, name, speciesId, elements, hp, maxHp, maxGuard }: Unit) {
+  events.push({ t: 'arrive', unit: id, name, sprite: spriteOf(getSpecies(speciesId)), elements, hp, maxHp, guard: maxGuard });
 }
 export function shakeOff(scene: Scene, unit: Unit) {
   if (unit.status) {
@@ -46,10 +53,12 @@ const best = (units: Unit[], worth: (unit: Unit) => number) => units.reduce<Unit
 // Always the same answer for the same board, so nobody is surprised
 const dealtKey = (id: string) => `dealt:${id}`;
 export const dealtBy = ({ memo }: SleeperState, id: string, amount: number) => { memo[dealtKey(id)] = (memo[dealtKey(id)] ?? 0) + amount; };
+const dealtTo = ({ memo }: SleeperState) => ({ id }: Unit) => memo[dealtKey(id)] ?? 0;
+export const strongestOf = ({ scene, sleeper }: Stage) => best(alive(scene.state, 0), dealtTo(sleeper));
 export function aimAt({ scene: { state }, sleeper }: Stage, unit: Unit, { aim }: SleeperMove): Unit | null {
   const team = targetsFor(state, unit);
   switch (aim) {
-    case 'strongest': return best(team, ({ id }) => sleeper.memo[dealtKey(id)] ?? 0);
+    case 'strongest': return best(team, dealtTo(sleeper));
     case 'weakest': return best(team, (unit) => -share(unit));
     case 'healthiest': return best(team, share);
     default: return null;

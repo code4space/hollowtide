@@ -1,19 +1,36 @@
 import { useNavigate } from 'react-router-dom'
 import type { BattleView } from '@hollowtide/contracts'
-import { useStartBattleMutation } from '../../../api/endpoints'
+import { useGetPlayerQuery, useStartBattleMutation } from '../../../api/endpoints'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
+import { useDive } from '../../deep/useDive'
 import { battleStarted } from '../battleSlice'
 
+// Down again to the same one, with whoever went last time
+function useSecondDive({ mode, winner, boss }: BattleView) {
+  const last = useAppSelector((state) => state.battle.lastDive)
+  const loadout = useGetPlayerQuery(undefined, { skip: mode !== 'deep' }).data?.loadout
+  const dive = useDive()
+  const sleeper = boss?.sleeper
+  if (mode !== 'deep' || winner !== 1 || !sleeper) return null
+  const sameOne = last?.sleeperId === sleeper.id && last.depth === sleeper.depth
+  const body = sameOne ? last : loadout?.length ? { sleeperId: sleeper.id, depth: sleeper.depth, creatureIds: loadout } : null
+  return body && { isLoading: dive.isLoading, error: dive.error, run: () => dive.run(body) }
+}
+
 // Only where nothing is at stake
-export function useRematch({ mode, winner }: BattleView) {
+export function useRematch(battle: BattleView) {
+  const { mode, winner } = battle
+  const deeper = useSecondDive(battle)
   const team = useAppSelector((state) => state.battle.lastTeam)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const [start, { isLoading }] = useStartBattleMutation()
+  if (deeper) return deeper
   if (mode !== 'normal' || winner !== 1 || !team) return null
 
   return {
     isLoading,
+    error: undefined,
     run: async () => {
       const { data } = await start({ mode, creatureIds: team })
       if (data) dispatch(battleStarted(data))

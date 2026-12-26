@@ -9,9 +9,9 @@ export type KitId =
   | 'mopewing' | 'lullamoth' | 'lurelet' | 'hollowulf' | 'lampinch' | 'wreckluse' | 'prismite' | 'halcyora'
   | 'cupidkodok' | 'tboy' | 'nyaminyut' | 'nyamelody' | 'snuffox' | 'floeling' | 'fizzard' | 'threadle'
   | 'trumpetal' | 'parasquall' | 'glasshush' | 'tumbleslate'
-  | 'inkeeper'
+  | 'inkeeper' | 'insomnolotl' | 'pufferglass' | 'reelectric' | 'tortock'
   | 'tollgrim' | 'murkmother' | 'slagmaw' | 'vanegloria' | 'thalassar'
-  | 'harrowhull';
+  | 'harrowhull' | 'axolullaby' | 'fugurnace' | 'tempesteel' | 'horologgerhead';
 export interface RosterEntry {
   id: number; name: string; elements: Element[]; role: Role; tier: Tier; base: Stats; kit: KitId;
   evolvesTo: number[]; evolvesFrom: number | null; source: SpeciesSource;
@@ -68,6 +68,7 @@ const ENTRIES: RosterEntry[] = [
   ...line(2206, 'Tanker', [['Kilnadillo', 5, ['ember', 'stone']]], [28, 19, 38, 15]),
   ...branch(2207, 2202, 'Combat', ['Blazehart', 6, ['ember', 'gale']], [20, 31, 16, 33]),
   ...line(2211, 'Combat', [['Snuffox', 3, ['ember', 'gloom']], ['Vixtinguish', 5, ['ember', 'gloom']]]),
+  ...earned(2215, 'Tanker', [['Pufferglass', 6, ['ember', 'frost']]], [35, 21, 29, 15]),
 
   ...line(2301, 'Support', [['Thimbloom', 2, ['bloom']], ['Brambloom', 4, ['bloom']], ['Hedgerow', 6, ['bloom', 'lumen']]], [34, 19, 27, 20]),
   ...line(2304, 'Combat', [['Sporrow', 1, ['bloom']], ['Toadstork', 3, ['bloom', 'venom']]], [23, 32, 20, 25]),
@@ -75,6 +76,7 @@ const ENTRIES: RosterEntry[] = [
   ...branch(2307, 2302, 'Tanker', ['Briarmour', 6, ['bloom', 'venom']], [30, 18, 38, 14]),
   ...line(2311, 'Support', [['Trumpetal', 3, ['bloom', 'spark']], ['Elephanfare', 5, ['bloom', 'spark']]]),
   ...line(2314, 'Tanker', [['Glasshush', 6, ['bloom', 'frost']]]),
+  ...earned(2316, 'Support', [['Tortock', 8, ['bloom', 'gale']]], [31, 22, 27, 20]),
 
   ...line(2401, 'Combat', [['Kitelet', 2, ['gale']], ['Gustray', 4, ['gale']], ['Stormanta', 6, ['gale', 'spark']]], [21, 30, 17, 32]),
   ...line(2404, 'Support', [['Cumulamb', 3, ['gale']], ['Nimbaram', 5, ['gale', 'tide']]], [34, 18, 25, 23]),
@@ -95,6 +97,7 @@ const ENTRIES: RosterEntry[] = [
   ...line(2606, 'Tanker', [['Coilossus', 7, ['spark', 'stone']]], [32, 22, 32, 14]),
   ...branch(2607, 2602, 'Combat', ['Shortfuse', 6, ['spark', 'gloom']], [20, 37, 14, 29]),
   ...line(2611, 'Combat', [['Fizzard', 2, ['spark', 'ember']], ['Finalizard', 4, ['spark', 'ember']]]),
+  ...earned(2615, 'Combat', [['Reelectric', 7, ['spark', 'frost']]], [21, 31, 17, 31]),
 
   ...line(2701, 'Support', [['Erminkle', 2, ['frost']], ['Erminence', 4, ['frost']], ['Rimeregent', 6, ['frost', 'lumen']]], [33, 22, 23, 22]),
   ...line(2704, 'Tanker', [['Yaklet', 1, ['frost']], ['Shiveryak', 3, ['frost', 'stone']]], [35, 20, 30, 15]),
@@ -117,6 +120,7 @@ const ENTRIES: RosterEntry[] = [
   ...line(3004, 'Combat', [['Prismite', 1, ['lumen']], ['Prismantis', 3, ['lumen', 'tide']]], [19, 35, 18, 28]),
   ...line(3006, 'Support', [['Halcyora', 5, ['lumen', 'gale']]], [30, 21, 20, 29]),
   ...branch(3007, 3002, 'Combat', ['Wreckluse', 6, ['gloom', 'tide']], [29, 32, 25, 14]),
+  ...earned(3011, 'Combat', [['Insomnolotl', 6, ['lumen', 'ember']]], [26, 34, 20, 20]),
 
   ...warden(3101, 'Tollgrim', ['stone', 'gloom'], 'Tanker', [30, 24, 28, 18]),
   ...warden(3102, 'Murkmother', ['bloom', 'venom'], 'Support', [34, 25, 23, 18]),
@@ -125,7 +129,13 @@ const ENTRIES: RosterEntry[] = [
   ...warden(3105, 'Thalassar', ['tide', 'gloom'], 'Tanker', [32, 26, 25, 17]),
 
   ...sleeper(3201, 'Harrowhull', ['tide', 'gloom'], 'Combat', [32, 26, 24, 18]),
+  ...sleeper(3202, 'Axolullaby', ['gloom', 'bloom'], 'Combat', [34, 24, 23, 19]),
+  ...sleeper(3203, 'Fugurnace', ['ember', 'lumen'], 'Combat', [32, 26, 26, 16]),
+  ...sleeper(3204, 'Tempesteel', ['spark', 'frost'], 'Combat', [33, 29, 26, 12]),
+  ...sleeper(3205, 'Horologgerhead', ['lumen', 'tide'], 'Combat', [34, 26, 28, 12]),
   ...part(3211, 'Anchor Arm', 'harrowhull', ['stone'], 'Combat', [30, 28, 24, 18]),
   ...part(3212, 'Hatch Arm', 'harrowhull', ['bloom'], 'Combat', [32, 22, 28, 18]),
+  ...part(3221, 'Borrowed Dream', 'axolullaby', ['gloom'], 'Combat', [30, 27, 24, 19]),
+  ...part(3231, 'Glass Bubble', 'fugurnace', ['frost'], 'Tanker', [34, 20, 26, 20]),
 ];
 export const ROSTER: RosterEntry[] = ENTRIES.map((entry) => ({ ...entry, evolvesTo: ENTRIES.filter(({ evolvesFrom }) => evolvesFrom === entry.id).map(({ id }) => id) }));

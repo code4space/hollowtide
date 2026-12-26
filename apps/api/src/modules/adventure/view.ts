@@ -1,6 +1,7 @@
 import type { ExpeditionView, IslandNodeView, IslandView } from '@hollowtide/contracts';
 import { BOSS_RULES } from '../../content/bosses.js';
 import { findIsland, getNode, type Island, type IslandNode } from '../../content/islands.js';
+import { quirkKind } from '../../content/quirks.js';
 import { getSpecies, speciesNamed, spriteOf } from '../../content/species.js';
 import { weatherKind } from '../../content/weather.js';
 import type { CreatureRow, ExpeditionMember, ExpeditionRow } from '../../db/schema.js';
@@ -39,7 +40,7 @@ function knownNode(island: Island, node: IslandNode, progress: Progress, isNear:
   const story = cleared ? [...node.before, ...(node.after ?? [])] : isNear ? node.before : [];
   return {
     id, name, kind, x, y, cleared, exits,
-    level: fight?.level ?? null, foes: fight ? { count: fight.foes.length, elements: elementsOf(node) } : null,
+    level: fight?.level ?? null, foes: fight ? { count: fight.foes.length, elements: elementsOf(node), ...(fight.quirks && { quirks: fight.quirks.map(quirkKind) }) } : null,
     bossRule: fight?.boss ? { name: BOSS_RULES[fight.boss.rule].name, text: BOSS_RULES[fight.boss.rule].describe(1) } : null,
     firstReward: cleared || !(first || node.hidden) ? null : combined(first ?? {}, firstKeepsake(island.id, node)),
     weather: fight?.weather ? weatherKind(fight.weather) : null,

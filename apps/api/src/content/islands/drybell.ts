@@ -65,7 +65,7 @@ export const DRYBELL: Island = {
       id: 'kelp', name: 'Standing Kelp', kind: 'battle', x: 59, y: 49, exits: ['belltower', 'stair'],
       before: [tell('With no water to hold it, the kelp should have fallen. It is still standing, and it is watching you.')],
       after: [tell('The stalks lean aside. Every one of them points at the tower.')],
-      fight: { weather: 'springTide', grade: 'wild', level: 6, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['bloom'], tiers: [2, 3] }, { elements: ['tide'], tiers: [2, 3] }, { elements: ['stone', 'gloom'], tiers: [2, 3] }] },
+      fight: { quirks: ['hothead'], weather: 'springTide', grade: 'wild', level: 6, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['bloom'], tiers: [2, 3] }, { elements: ['tide'], tiers: [2, 3] }, { elements: ['stone', 'gloom'], tiers: [2, 3] }] },
       first: { draw: 1, shell: 1, dust: 20 }, repeat: { dust: 8 },
     },
     {
@@ -87,7 +87,7 @@ export const DRYBELL: Island = {
       id: 'belltower', name: 'Tower Gate', kind: 'elite', x: 75, y: 26, exits: ['bellfoot'],
       before: [tell('Storm birds circle the gate, driven half mad by the ringing. They will not let anything past.')],
       after: [tell('The flock scatters inland. For a moment there is no sound at all. Then the bell starts again.')],
-      fight: { grade: 'elite', level: 7, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['gale'], tiers: [2, 4] }, { elements: ['spark'], tiers: [2, 3] }, { elements: ['gale'], tiers: [2, 3] }] },
+      fight: { quirks: ['ringleader'], grade: 'elite', level: 7, strength: 0.8, guard: 3, skillRank: 1, foes: [{ elements: ['gale'], tiers: [2, 4] }, { elements: ['spark'], tiers: [2, 3] }, { elements: ['gale'], tiers: [2, 3] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 30, shard: 5 }, repeat: { dust: 12 },
     },
     {

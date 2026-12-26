@@ -152,4 +152,29 @@ describe('roster', () => {
     expect((await p.call('get', `/roster/team?ids=${stranger.starterId}`)).status).toBe(404);
     for (const bad of ['', 'nobody', [...ids, stranger.starterId].join()]) expect((await p.call('get', `/roster/team?ids=${bad}`)).status).toBe(400);
   });
+  it('finds somebody by what it does, and who suits a fight', async () => {
+    const p = await game.join(false);
+    const given = await Promise.all(['Thimbloom', 'Cinderkid', 'Brinepup', 'Quarrat'].map((name) => game.give(p.id, name, { level: 10 })));
+    const found = async (query: string) => (await p.call('get', `/roster?sort=name&${query}`)).body.creatures.map(({ species }: { species: { name: string } }) => species.name);
+    expect(await found('search=heals')).toEqual(['Thimbloom']);
+    expect(await found('talent=burn')).toEqual(['Cinderkid']);
+    expect(await found('strong=true&foes=frost')).toEqual(['Cinderkid']);
+    expect(await found(`tier=${given[1] && SPECIES.find(({ name }) => name === 'Cinderkid')!.tier}`)).toContain('Cinderkid');
+    // The team itself stays in sight, so a pick never vanishes
+    expect(await found(`fits=true&team=${given[3]!.id}`)).toContain('Quarrat');
+    for (const bad of ['talent=juggles', 'foes=mustard', 'tier=9']) expect((await p.call('get', `/roster?${bad}`)).status).toBe(400);
+  });
+  it('scouts a team and whoever is looked at, but nobody else\'s', async () => {
+    const [p, stranger] = [await game.join(false), await game.join()];
+    const ids = (await Promise.all(['Brinepup', 'Cinderkid', 'Thimbloom', 'Quarrat'].map((name) => game.give(p.id, name, { level: 12 })))).map(({ id }) => id);
+    const { status, body } = await p.call('get', `/roster/scout?team=${ids.slice(0, 3)}&looks=${[ids[3], stranger.starterId]}&foes=frost,ember.gale`);
+    expect(status).toBe(200);
+    expect(body.team).toMatchObject({ covers: [{ foe: ['frost'], weakTo: ['ember', 'lumen'], by: ['Cinderkid'] }, { foe: ['ember', 'gale'] }], bonuses: expect.arrayContaining([expect.stringContaining('Full Crew')]) });
+    expect(body.looks).toHaveLength(1);
+    expect(body.looks[0]).toMatchObject({ id: ids[3], swaps: [{ place: 0 }, { place: 1 }, { place: 2 }] });
+    expect((await p.call('get', `/roster/scout?team=${stranger.starterId}`)).status).toBe(404);
+    expect((await p.call('get', '/roster/scout')).body.team.bonuses).toEqual([]);
+    const { creatureIds } = (await p.call('get', `/roster/suggestion?without=${ids[1]}`)).body;
+    expect([...creatureIds].sort()).toEqual([ids[0], ids[2], ids[3]].sort());
+  });
 });

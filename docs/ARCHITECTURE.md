@@ -40,7 +40,9 @@ src/http        errors and middleware
 
 **Weather and reactions are tables.** `src/content/weather.ts` and `reactions.ts` describe them, `src/engine/weather.ts` and `strike.ts` apply them. The forecast runs the real hit rules without luck, so the preview and the result cannot drift apart.
 
-**Hints before a fight come from the rules of the fight.** `GET /roster/team` answers what three creatures do together, through the same `teamBonuses` and `setUpOf` the battle calls. The browser holds no copy of those rules, so a hint cannot promise what the battle does not do.
+**Hints before a fight come from the rules of the fight.** `GET /roster/scout?team&looks&foes&rule` answers what the team does together, what it should worry about, and what up to 48 others would change in each of its places, through the same `teamBonuses` and `setUpOf` the battle calls. `GET /roster/suggestion` weighs whole teams the same way. The browser holds no copy of those rules, so a hint cannot promise what the battle does not do.
+
+**One screen chooses every team.** `<Crew>` in `features/roster/crew` is the team, the shelves and the dossier. A page keeps the team with `useLineup` and says what is special about its place: who waits there, how many must go, who cannot come. `<CrewSheet>` is the same over another page. Whom the player looks at lives outside React (`gaze.ts`), so only the dossier follows the pointer and ninety portraits stay still. Portraits out of sight are not drawn at all.
 
 **Creatures remember.** After each won or lost fight `src/modules/battle/memory.ts` adds what a creature did (knockouts, healing, foes poisoned, wins in a weather) to the `memories` column of its row, in the transaction that settles the battle. An evolution path is a list of needs that read those memories, items and progress. A new path is one entry in `src/content/evolutions.ts`.
 
@@ -90,7 +92,7 @@ src/http        errors and middleware
 
 **Battle playback is a timeline.** The server sends events. `timeline.ts` turns them into beats, and the stage plays them. Skipping jumps to the last beat, so an animation can never change or block a result.
 
-**Three layers of keyboard control.** `src/input` moves the focus with arrows or WASD on every screen, by position and not by order in the page. Screens add shortcuts with `useShortcuts`, which also puts them on the `?` sheet and as small key caps on the buttons, and say what Escape does with `useBack`. Keys are left alone in text fields and whenever Ctrl, Alt or Meta is held.
+**Three layers of keyboard control.** `src/input` moves the focus with arrows or WASD on every screen, by position and not by order in the page. Screens add shortcuts with `useShortcuts`, which also puts them on the `?` sheet and as small key caps on the buttons, and say what Escape does with `useBack`. Keys are left alone in text fields and whenever Ctrl, Alt or Meta is held. Inside `data-reader`, up and down read a long text to its end before the focus leaves it. A shortcut only answers in the dialog its hook was called in, so hooks of a sheet belong inside the `Modal`.
 
 **Places are one canvas.** Home, the glade and the title paint scenery, light and creatures on a single canvas with whole pixels, and stop while the tab is hidden. Buttons and text stay normal HTML above it, so focus, screen readers and touch work as everywhere else.
 

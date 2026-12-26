@@ -1,0 +1,30 @@
+import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
+import { GuardPips } from '../stage/GuardPips'
+import { HpBar } from '../stage/HpBar'
+import { marksOn } from './marks'
+import { Intent } from '../stage/Intent'
+import type { Placement } from '../stage/layout'
+
+interface Props {
+  battle: BattleView
+  unit: UnitView
+  place: Placement
+  preview?: ForecastView
+  aimed: boolean
+  looked: boolean
+  onClick: () => void
+}
+
+// Smaller than others, so eyes stay on the boss
+export function PartPlate({ battle, unit, place: { plate }, preview, aimed, looked, onClick }: Props) {
+  return (
+    <div className="plate part-plate" data-side={1} data-aimed={aimed} data-looked={looked} style={{ left: plate.x, width: plate.w}} onClick={onClick}>
+      <Intent battle={battle} unit={unit} />
+      <div className="plate-body">
+        <p className="plate-name"><span className="plate-title">{unit.name}</span><GuardPips unit={unit} breaks={Boolean(preview?.breaks)} /></p>
+        <HpBar unit={unit} preview={preview} />
+        {marksOn(battle, unit.id).map(({ icon, text }) => <p key={icon} className="part-word">{text}</p>)}
+      </div>
+    </div>
+  )
+}

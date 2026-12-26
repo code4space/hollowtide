@@ -7,6 +7,7 @@ import { critChance, effectOn, expectedDamage, fullChipOf, isWeak, reactionFor, 
 import { bossBroken } from './bosses.js';
 import { between, chance, pick } from './rng.js';
 import { activeUnit, conditionOf, elementOf, foesOf, unitOf } from './rules.js';
+import { quirkStops, quirkStruck } from './quirks/habits.js';
 import { breakGlass, catchParts } from './screens.js';
 import { bearer, critDamageOf, hitChanges, isCurled, rulesOf, tipsNow, traitWorks } from './traits.js';
 import type { Scene, Unit } from './types.js';
@@ -38,6 +39,7 @@ export function strike(scene: Scene, attacker: Unit, target: Unit, blow: Blow, {
   const { group, share } = sharedBy(state, target);
   for (const unit of group) loseHealth(scene, unit, damage * share, unit === target ? { effect: weak ? 'weak' : effect < 0.95 ? 'resist' : 'normal', crit, source, by: attacker, piercing: blow.piercing } : { source: 'link', by: attacker });
   target.hitIn = state.round;
+  quirkStruck(scene, target);
   if (broken) breakGlass(scene, broken);
   if (reaction) afterReaction(scene, attacker, target, reaction, damage, poisonLeft);
   if (target.status?.kind === 'sleep') wake(scene, attacker, target);
@@ -141,6 +143,7 @@ export function chipGuard(scene: Scene, attacker: Unit, target: Unit, amount: nu
   Object.assign(target, { broken: true, next: null, intent: null, hidden: false });
   scene.events.push({ t: 'break', unit: target.id, by: attacker.id });
   addMomentum(scene, attacker.side, MOMENTUM.break);
+  quirkStops(scene, target);
   bossBroken(scene, target);
   const salvager = bearer(scene.state, attacker.side, 'salvages');
   if (!salvager) return;
@@ -149,7 +152,8 @@ export function chipGuard(scene: Scene, attacker: Unit, target: Unit, amount: nu
 }
 
 function afterwards(scene: Scene, attacker: Unit, target: Unit, crit: boolean) {
-  const { critHeals, anotherTurn } = rulesOf(attacker);
+  const { critHeals, critShocks, anotherTurn } = rulesOf(attacker);
+  if (critShocks && crit && target.hp > 0 && chance(scene.state, critShocks) && inflict(scene, target, 'shock', attacker)) traitWorks(scene, attacker);
   if (critHeals && crit && attacker.hp > 0) { traitWorks(scene, attacker); heal(scene, attacker, attacker.maxHp * critHeals); }
   if (!anotherTurn || target.hp > 0 || tipsNow(target) || attacker.hp <= 0 || attacker.spent.includes('anotherTurn') || activeUnit(scene.state) !== attacker) return;
   attacker.spent.push('anotherTurn');

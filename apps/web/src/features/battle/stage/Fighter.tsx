@@ -3,6 +3,7 @@ import type { Frame } from '../frame'
 import { Actor } from './Actor'
 import { conditionOf } from './condition'
 import type { Placement } from './layout'
+import { outlookOf } from './outlook'
 import { Plate } from './Plate'
 import type { Staging } from './staging'
 import { UnitButton, type Mark } from './UnitButton'
@@ -26,9 +27,6 @@ interface Props {
   onLeave: () => void
 }
 
-const outlookOf = (row: ForecastView | undefined) =>
-  row ? `, ${row.damage} damage${row.effect === 'weak' ? ', weak' : row.effect === 'resist' ? ', resists' : ''}${row.breaks ? ', breaks guard' : ''}${row.fells ? ', fells' : ''}${row.holds ? ', cannot fall yet' : ''}` : ''
-
 // One creature with its plate and its button
 export function Fighter({ battle, unit, frame, place, staging, fieldHeight, preview, mark, friendly, looked, lit, missing, onPress, onHold, onPoint, onLeave }: Props) {
   const active = unit.id === battle.activeUnit
@@ -36,7 +34,7 @@ export function Fighter({ battle, unit, frame, place, staging, fieldHeight, prev
   return (
     <li className="unit" data-testid={`unit-${unit.id}`} data-active={active} data-fainted={unit.hp <= 0} data-side={unit.side} aria-current={active ? 'true' : undefined}>
       <Actor unit={unit} place={place} staging={staging} index={battle.units.indexOf(unit)} active={active} lit={lit} missing={missing} cracked={frame?.crack === unit.id} condition={conditionOf(battle, unit, staging.pose, frame?.fall?.unit)} />
-      <Plate battle={battle} unit={unit} place={place} fieldHeight={fieldHeight} preview={preview} aimed={mark === 'main'} looked={looked} onClick={onPress} />
+      {place.plate.w > 0 && <Plate battle={battle} unit={unit} place={place} fieldHeight={fieldHeight} preview={preview} aimed={mark === 'main'} looked={looked} playing={Boolean(frame)} onClick={onPress} />}
       {unit.hp > 0 && (
         <UnitButton
           unit={unit}
