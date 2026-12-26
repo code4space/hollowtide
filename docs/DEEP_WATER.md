@@ -64,6 +64,18 @@ What makes it hard is the rule, never the size of the numbers. Measured with 200
 - Each week one Sleeper that was already beaten is **restless**, with a twist and one extra reward.
 - The five dreams are never drawn. The roster ends at 95.
 
+### What each one teaches about the rest of the game
+
+A Sleeper is also an exam in something every fight has, so that nothing learned down there is only of use down there.
+
+| Sleeper | Asks again for | Teams that shine |
+|---|---|---|
+| Harrowhull | Reading a sign over one friend, Guard, picking the right target | Anybody with a Tanker who covers |
+| Axolullaby | All four kinds of moves, not only the best one | Cheap skills, sleep-proof Familiars, a full bar held back |
+| Fugurnace | Saving, then everything at once | Momentum, commands, chains, Frost |
+| Tempesteel | The turn order, and Guard as a move of its own | Tankers, whoever hurries, slows or delays |
+| Horologgerhead | Breaking Guard on time, weather | Many small hits, weaknesses, extra Guard damage |
+
 ## 2. The drills
 
 The guide has fifteen steps. Four of them are drills: guided fights with a fixed course. The server only accepts what the current step asks for, and answers anything else with `409 drill_step` and a reason. The page shows the same task, lights the one control that is needed and rests the others.

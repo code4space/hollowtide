@@ -79,9 +79,35 @@ Large driftkin that stand with their Warden. They cannot be befriended.
 | vanegloria | Vanegloria | Gale, Spark | An iron weathercock grown huge, copper tail of arrows, one foot always raised | **Turning Wind**: a headwind makes the slowest act first |
 | thalassar | Thalassar | Tide, Gloom | A leviathan made of standing water, ribs of old ships, a brass moon dial in its chest | **The Held Tide**: the water climbs each round and breaks at the top. Weakness hits push it back |
 
+## Sleepers
+
+Every Warden held something back, and it was not the tide. Under each island lies something that the sea has rocked to sleep since before there were harbours. The sea has stopped, and they are turning over. Nobody means to kill them. The drifter goes down to sing, hit, trick or tire them back to sleep, and each time a piece of the dream comes up along with them.
+
+They are not evil, and they are not monsters. Each wants one simple thing that everybody knows: company, one more song, to let its breath out, to be on time, to be allowed to stop.
+
+| Id | Name | Elements | Under | Look | What it wants |
+|---|---|---|---|---|---|
+| harrowhull | Harrowhull | Tide, Gloom | Drybell Cay | An octopus that wears the wreck of the Harrow like a hermit crab. Lamplight in the cabin windows, one arm round the anchor, one behind a cargo hatch | The crew it still keeps warm |
+| axolullaby | Axolullaby | Gloom, Bloom | Lanternmire | A vast pale axolotl in black water, six lamps hanging from its gill fronds, a smile it cannot help, water lilies on its back | One more song, and the light left on |
+| fugurnace | Fugurnace | Ember, Lumen | Kiln Atoll | A blowfish of molten glass, half blown. You can see the fire through its cheeks. Spines like glass pipes, soot round the mouth | To breathe out without breaking anything |
+| tempesteel | Tempesteel | Spark, Frost | The Vane Stacks | An eel as long as the horizon, slate and silver, its body turning to cloud where it goes round the back. Copper weathervanes stuck in its hide | An answer to three short, one long |
+| horologgerhead | Horologgerhead | Lumen, Tide | The Standing Sea | A loggerhead turtle whose shell is a tower clock: a pale dial, brass hands, wheels in the seams. Barnacles on the numbers | For somebody to say until when |
+
+### Their dreams
+
+Whoever brings a Sleeper to rest for the first time finds a small one beside the water in the morning. It is what the great one was dreaming of being. It joins of its own accord, and only once.
+
+| Name | From | Elements | Role | Tier | Look |
+|---|---|---|---|---|---|
+| Inkeeper | Harrowhull | Tide, Ember | Support | 5 | Small round octopus in an apron, a pot on its head, always one arm free for a guest |
+| Insomnolotl | Axolullaby | Lumen, Ember | Combat | 6 | Lean young axolotl on its hind legs, wide awake, a candle burning at both ends, gills like quills, rings under its eyes |
+| Pufferglass | Fugurnace | Ember, Frost | Tanker | 6 | A round fish like a glass fishing float, green and slightly lopsided, a warm glow inside, a maker's mark underneath |
+| Reelectric | Tempesteel | Spark, Frost | Combat | 7 | A thin copper eel wound up like a fishing reel, one end always loose, sparks where it touches itself |
+| Tortock | Horologgerhead | Bloom, Gale | Support | 8 | A mossy tortoise with a cuckoo clock for a shell: a little door, a pendulum, one leaf that has just come out |
+
 ## Roster
 
-Ninety driftkin. The first sixty can be met, six to an element: a line of three (A), a line of two (B) and one alone (C). Sixteen later arrivals can be met too. Eleven are hidden forms, a second path that a player has to earn. Three come only with a mission. Ids are the lower case names.
+Ninety-five driftkin. The first sixty can be met, six to an element: a line of three (A), a line of two (B) and one alone (C). Sixteen later arrivals can be met too. Eleven are hidden forms, a second path that a player has to earn. Three come only with a mission, and five are the dreams of the Sleepers. Ids are the lower case names.
 
 The full page of every creature (story, home, temper, secrets) is in `apps/api/src/content/lore`, one file per element.
 

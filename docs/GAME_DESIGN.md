@@ -247,6 +247,26 @@ Each Warden's countdown or state is always on screen, and each one changes when 
 
 A finished island gets a new line on the sea chart. After Thalassar the harbour itself changes: the water is back, and boats float where they lay in the mud.
 
+## The Undertow
+
+Five Sleepers, one under each island, for whoever finished the guide and the island above. A dive is one fight against something ten times the size of the team. It costs nothing, and a defeat loses nothing.
+
+| Sleeper | Levels of its depths | What it asks | What answers it |
+|---|---|---|---|
+| Harrowhull | 11, 27, 46 | Whom does the anchor hang over? | That one Guards. Break the arm that covers it, and its health is open |
+| Axolullaby | 20, 34, 49 | Can you stop repeating yourself? | Attack, Guard, skill and ultimate are four kinds of moves. Three different ones in a row put a lamp out, the same twice lights one. All lamps lit, and it says good night |
+| Fugurnace | 30, 41, 52 | Can you wait? | Its glass keeps half of every hit out, until it breathes in. 18% of its health in that one breath, and it bursts |
+| Tempesteel | 40, 48, 56 | Whose turn is it when lightning strikes? | Each Guard moves the bolt on by one turn. On its own turn it comes down, and stays down for a round |
+| Horologgerhead | 50, 55, 60 | What will still be done when the clock strikes? | Every four rounds all health is what it was. In the round before, each hit takes 1 more Guard off. A broken Guard stops the clock |
+
+- **Three phases.** At two shares of its health it can be pushed no further in one blow. The scene and the weather change and the rule gets a second half: a dream that says back your last skill, a glass bubble round one of you, a fight in the clouds, a new sky every round. The team gets 15 Momentum and 1 Resolve.
+- **Tells.** A great move is raised a turn before it lands, says what helps, and shows how far the answer has come. The right answer breaks the Guard at once.
+- **Fair.** Everything that is coming is on screen before it matters. After a defeat the game names the move that cost most and what helps against it, and one more note is filled in.
+- **Rewards.** First win at each depth: a dream joins as a Familiar, its flag, a gilded flag. Three feats each ask for another way to win. Later wins pay a little Dust and Shards, about as much as two arena wins, so nobody has to grind there.
+- **Restless.** Each week one Sleeper that you have beaten wakes again with a twist (no moon, thin ice, heavy air and others) and pays 5 draws, a Pearl Lure, 15 Shards and 60 Dust once.
+
+What a player gets out of knowing the rule is measured with `npm run sim:sleepers`, see Balance.
+
 ## Journal
 
 Missions read counters the server keeps while you play. Every claim pays once.
