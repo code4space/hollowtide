@@ -21,7 +21,11 @@ export interface Giant {
   turn?: V3
   lamps?: Lamp[]
   frames: Record<string, (k: Rig) => Pose | void>
+  // Has the last word on every picture, such as to lay it on water
+  finish?: (draw: Draw) => Canvas
 }
+// Draws the frame once more, with something around it
+export type Draw = (around?: (k: Rig, build: () => void) => void) => Canvas
 export interface Face { sprite: string; build: (k: Rig) => Pose | void; middle: V3; radius: number; portrait: { middle: V3; radius: number }; lamps?: Lamp[] }
 export interface SleeperArt {
   id: string
@@ -66,7 +70,13 @@ export function showFrame(giant: Giant, name: string): Shown {
     const [x, y] = apply(view, at)
     return [spot, [Math.round(centerX + x * zoom), Math.round(baseline - y * zoom)] as [number, number]] as const
   })
-  return { image: render(rig, shot), front: pose.front ? render(rig, shot, false, 'worn') : null, spots: Object.fromEntries(spots) }
+  const draw: Draw = (around) => {
+    if (!around) return render(rig, shot)
+    const again = new Rig()
+    around(again, () => { giant.frames[name]!(again) })
+    return render(again, shot)
+  }
+  return { image: giant.finish ? giant.finish(draw) : draw(), front: pose.front ? render(rig, shot, false, 'worn') : null, spots: Object.fromEntries(spots) }
 }
 
 export function showFace({ build, middle, radius, lamps = [MOON] }: Pick<Face, 'build' | 'middle' | 'radius' | 'lamps'>, size: number): Canvas {
