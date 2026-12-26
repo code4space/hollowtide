@@ -5,6 +5,7 @@ import { boat, lamp, post, rope } from '../../scenes/kit/built.ts'
 import { curve, Layer, type Point } from '../../scenes/kit/layer.ts'
 import { glints, glow, haze } from '../../scenes/kit/light.ts'
 import { lumps, rock, tuft } from '../../scenes/kit/nature.ts'
+import { bits, front, halo, hand, HANDS, hour, SPANS } from './light.ts'
 import { ARENA, heldWave, looseWave, SKIES } from './skies.ts'
 
 const { w: W, h: H, ground: HORIZON } = ARENA
@@ -187,7 +188,8 @@ function lap(inks: string[]) {
 const NIGHT = { ramp: ['#141b45', '#212c60', '#36427a', '#5a6594'], light: '#a9c4e8', mist: '#46608c', veil: 0.2, lampLight: 1 }
 const LATE = { ramp: ['#070d28', '#0f1c40', '#1b3356', '#2f5a6e'], light: '#7fd0c4', mist: '#2f6a74', veil: 0.14, lampLight: 1.3 }
 export const ARENA_PICTURES: Record<string, () => Layer> = {
-  ...SKIES, held: heldWave, loose: looseWave, drops,
+  ...SKIES, held: heldWave, loose: looseWave, drops, hour, bits, front,
+  halo: () => halo(SPANS.halo), 'halo-wide': () => halo(SPANS['halo-wide']), hand: () => hand(HANDS.hand), 'hand-wide': () => hand(HANDS['hand-wide']),
   far1: () => distance(NIGHT), far2: calmBand, far3: () => distance(LATE),
   ground1: () => terrace(STONES[1]), ground2: () => terrace(STONES[2]), ground3: () => terrace(STONES[3]),
   'near-left': () => nearSide(true, false), 'near-right': () => nearSide(false, false), 'near-left-late': () => nearSide(true, true), 'near-right-late': () => nearSide(false, true),
