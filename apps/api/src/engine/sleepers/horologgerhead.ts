@@ -53,7 +53,11 @@ export const horologgerhead: SleeperRule = {
     memo.left = roundsOf(stage);
     return `It strikes. Everybody is where they were ${WORDS[roundsOf(stage)]} rounds ago.`;
   },
-  phase: (stage) => { stage.sleeper.memo.strokes = 0; setClock(stage); },
+  phase: (stage) => {
+    stage.sleeper.memo.strokes = 0;
+    setClock(stage);
+    if (counts(stage)) setWeather(stage.scene, null);
+  },
   plan: (stage, unit) => (counts(stage) && !unit.tell && strokesOf(stage) >= CLOCK.warns ? { type: 'script', move: 'twelfthStroke', target: null, winds: true } : null),
   acted: (stage, unit, action) => {
     if (!counts(stage)) return;

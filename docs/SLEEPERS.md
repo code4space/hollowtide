@@ -108,10 +108,9 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 | `holds` | Who hangs where, or null. Only for a Sleeper that takes hold of somebody |
 | `Props` | A component for everything on the stage that is no figure |
 | `draws` | Marks your `Props` show themselves, so no sign hangs there as well |
-| `hears` | A sound for when its own rule or its marks change, or none. Gets the fight before and after (optional) |
-| `follows` | `(battle, event) => battle`, called after every event. For what the server only sends with the last picture: the gauge of Fugurnace rises with each blow this way. Only to look at, never a result |
+| `hears` | Sounds for when its own rule or its marks change, or none. Gets the fight before and after (optional). They go with the event that changed it |
+| `follows` | `(before, event, after) => after`, called after every event. For what only the stage has to remember: where the bubble of Fugurnace was while its splinters fly. Never for gauge, headline or marks, the server sends those itself the moment they change (event `stage`) |
 | `beats` | Your own frames for one event, or null for the usual ones. `boss.act` and `boss.share` in a frame tell your `Props` and your overlay what is going on |
-| `retell` | Goes over all frames of a step, for what no event says, such as a gauge that has to move earlier |
 | `hushed` | The song stops for as long as this is true |
 
 ### Figures
@@ -157,7 +156,7 @@ tells: { anchorDrop: { picture: 'anchor', sound: 'harrowAnchorUp', answered: 'ha
 
 Pictures so far: `anchor`, `bolt`, `lamp`, `bubble`, `hand`, `wave`, `clock`, `breath` (`public/icons/sleeper`, drawn in `art/icons/sets/sleeper.ts`). For a new one add it there and to `SleeperSign` in `lib/art.ts`. Without a `sound` it is `sleeperTell`, without `answered` it is `sleeperAnswered`.
 
-`bursts` is a row of steps in place of the one beat for an answer. "Answered!" comes with the last of them, and `frame.boss.burst` tells your `Props` which one is on (the cork of Fugurnace flies in the second). The same row plays when its Guard breaks while that move is up, then with "Guard broken" at the end.
+An answer worth more than one beat goes into `moments.answered`, see below.
 
 Words come from the server: `tell.text`, `tell.stopped` and `answer` in the content file.
 
@@ -185,7 +184,7 @@ A moment is a row of steps: `{ poses: ['roar', 'raised', 'grope'], ms: 1700, sou
 | `entrance` | 3 to 5, exactly one with `card` | 5.0 s | The team walks in before it. Only the first time in this browser |
 | `greeting` | 1 or 2, exactly one with `card` | 1.8 s | Every time after that |
 | `phases[2]`, `phases[3]` | `[gathers, turns]` | 2.8 s together | The sheet changes between the two, with a flash and the name of the phase |
-| `answered.<move>` | Any number | Your choice | For an answer worth a scene (optional). "Answered!" comes with the last step, and it stays down until its Guard breaks |
+| `answered.<move>` | Any number | Your choice | For an answer worth a scene (optional). "Answered!" comes with the last step, `frame.boss.step` tells your `Props` which one is on. The same row plays when its Guard breaks while that move is raised |
 | `end` | `[sinks, sleeps]` | about 4.5 s | It reels first. Then the last words of the server |
 | `gloats` | 1 | about 1 s | Before the verdict, when the team is down |
 

@@ -64,7 +64,7 @@ export function aimAt({ scene: { state }, sleeper }: Stage, unit: Unit, { aim }:
     default: return null;
   }
 }
-function dueOf({ def, sleeper }: Stage, unit: Unit): string {
+export function dueOf({ def, sleeper }: Stage, unit: Unit): string {
   const pattern = def.cycles[unit.part!]![sleeper.phase - 1]!;
   return pattern[(unit.beat ?? 0) % pattern.length]!;
 }

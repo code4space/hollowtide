@@ -31,7 +31,8 @@ export interface SleeperRule {
   turn?: (stage: Stage, unit: Unit) => Answered | void;
   acted?: (stage: Stage, unit: Unit, action: TurnAction) => Answered | void;
   hurt?: (stage: Stage, unit: Unit, amount: number) => Answered | void;
-  broken?: (stage: Stage, unit: Unit) => Answered | void;
+  // With what it had raised, if anything
+  broken?: (stage: Stage, unit: Unit, raised: string | null) => Answered | void;
   fallen?: (stage: Stage, unit: Unit) => void;
   phase?: Told<void>;
   notice: Told<string>;

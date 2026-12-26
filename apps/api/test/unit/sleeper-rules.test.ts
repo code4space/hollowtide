@@ -10,7 +10,7 @@ import { SPECIES } from '../../src/content/species.js';
 import { conditionOf, placeOf, skillDef } from '../../src/engine/rules.js';
 import type { BattleState } from '../../src/engine/types.js';
 import { act, attack, cast, defend, only, passRound, say, unit } from './combat-kit.js';
-import { descend, heal, mine, named, partIn, reach, run, see, untilTell, upNow } from './sleeper-kit.js';
+import { crew, descend, heal, mine, named, onceMoved, partIn, reach, run, see, untilTell, upNow } from './sleeper-kit.js';
 
 const hit = attack('b0');
 const AIMS = { enemy: () => 'b0', ally: (state: BattleState) => upNow(state).id, self: (state: BattleState) => upNow(state).id, team: (state: BattleState) => upNow(state).id, foes: () => 'b0' };
@@ -169,7 +169,13 @@ describe('Tempesteel', () => {
   const start = () => sturdy('tempesteel');
   const boltOf = (state: BattleState) => state.sleeper!.memo.bolt!;
   const set = (state: BattleState, place: number) => change(state, (next) => { next.sleeper!.memo.bolt = place; });
-  it('is slower than nearly everybody, so that there is time', () => expect(placeOf(start(), leadOf(start()))).toBe(3));
+  it('always goes last, however slow the team is, and says so for the next round as well', () => {
+    const { state } = descend('tempesteel', { team: crew().map((each) => ({ ...each, spd: 1 })) });
+    for (const each of [state, passRound(state).state]) {
+      expect(placeOf(each, leadOf(each))).toBe(each.order.length - 1);
+      expect(see(each).nextOrder.at(-1)).toBe('b0');
+    }
+  });
   it('hangs its lightning over a turn, never the first, and shows which', () => {
     for (let seed = 1; seed < 20; seed++) {
       const { state } = descend('tempesteel', { seed });
@@ -209,6 +215,17 @@ describe('Tempesteel', () => {
     const up = run(state, hit, hit, hit);
     expect(leadOf(up.state).broken).toBe(false);
     expect(named(up.events, 'coldCurrent').length + named(up.events, 'tailSnap').length).toBeGreaterThan(0);
+  });
+  it('comes for the team itself while its clouds are empty, and keeps the sky for later', () => {
+    const calm = (state: BattleState, on: number) => change(state, (next) => { Object.assign(next.sleeper!.memo, { calm: on, bolt: -1, fork: -1 }); });
+    const snap = (on: number) => {
+      const { events } = onceMoved(calm(start(), on), 'tailSnap', defend);
+      const from = events.findIndex((event) => event.t === 'move' && event.id === 'tailSnap');
+      return only(events.slice(from), 'damage')[0]!.amount;
+    };
+    expect(snap(1)).toBeGreaterThan(snap(0) * 1.5);
+    const third = change(calm(reach(start(), 3), 1), (next) => { next.sleeper!.memo.rest = 2; Object.assign(leadOf(next), { beat: 0, intent: null }); });
+    expect(passRound(heal(third)).state.units.some(({ tell }) => tell?.move === 'wholeSky')).toBe(false);
   });
   it('lets the lightning go out over the sea when it is led too far', () => {
     const state = change(set(start(), 3), (next) => { next.order = ['a0', 'b0', 'a1', 'a2']; next.turn = 0; });

@@ -4,7 +4,7 @@ import { hurry } from '../order.js';
 import { alive, conditionOf } from '../rules.js';
 import type { Unit } from '../types.js';
 import { loseHealth } from '../vitals.js';
-import { partOf, raise, tried } from './common.js';
+import { dueOf, partOf, raise, tried } from './common.js';
 import type { SleeperRule, Stage } from './kinds.js';
 
 const isInhaling = ({ lead }: Stage) => !lead.broken && lead.tell?.move === 'glassStorm';
@@ -27,9 +27,8 @@ export const fugurnace: SleeperRule = {
   plan: (stage, unit) => {
     if (unit.tell) return null;
     if (unit.part === 'bubble') return { type: 'script', move: 'coolOff', target: insideOf(stage)?.id ?? null, winds: true };
-    const isDue = stage.def.cycles.lead![stage.sleeper.phase - 1]![(unit.beat ?? 0) % stage.def.cycles.lead![stage.sleeper.phase - 1]!.length] === 'blowBubble';
     // One bubble at a time, and never round the last of you
-    const isIdle = isDue && (bubbleOf(stage).hp > 0 || alive(stage.scene.state, 0).length < 2);
+    const isIdle = dueOf(stage, unit) === 'blowBubble' && (bubbleOf(stage).hp > 0 || alive(stage.scene.state, 0).length < 2);
     return isIdle ? { type: 'script', move: 'flare', target: null } : null;
   },
   lands: (stage, _unit, move, target) => {
@@ -47,7 +46,11 @@ export const fugurnace: SleeperRule = {
   },
   takes: (stage, _attacker, target) => (target !== stage.lead || target.broken ? 1 : isInhaling(stage) ? FURNACE.wide : FURNACE.shut),
   hurt: (stage, unit) => (unit === stage.lead && isInhaling(stage) && unit.tell!.taken >= needed(stage) ? { move: 'glassStorm' } : undefined),
-  broken: (_stage, unit) => { if (unit.part === 'bubble') unit.hp = 0; },
+  // It goes off like a cork either way
+  broken: (stage, unit, raised) => {
+    if (unit.part === 'bubble') unit.hp = 0;
+    if (raised === 'glassStorm') tried(stage, 'answered:glassStorm');
+  },
   fallen: (stage) => {
     const friend = insideOf(stage);
     if (!friend) return;

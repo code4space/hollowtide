@@ -9,8 +9,9 @@ export const TEMPEST = {
   sky: 0.6,
   // What gets through while it is up in the clouds
   aloft: 0.6,
-  // Rounds without lightning once it was struck itself
-  rest: 1,
+  // Rounds without lightning once it was struck itself, and how much harder it hits then
+  rest: 2,
+  fury: 1.8,
   bolts: { 1: 1, 2: 1, 3: 2 },
 };
 
@@ -33,7 +34,7 @@ export const TEMPESTEEL: SleeperDef = {
     say('orla', 'A small one has been winding itself round my barometer since this morning. It is ruining the readings. I have given it a name.'),
   ],
   phases: [
-    { name: 'A Drop in Pressure', text: 'Lightning hangs over one turn of the round and strikes whoever has it. Each Guard moves it on by one.', says: 'Every hair on every one of you stands up at once.' },
+    { name: 'A Drop in Pressure', text: 'It always goes last. Lightning hangs over a turn before it and strikes whoever has that one. Each Guard moves it on by one.', says: 'Every hair on every one of you stands up at once.' },
     { name: 'Back Up There', text: 'It fights from the clouds, where little reaches it. Only its own lightning brings it down.', says: 'It goes up, and up, and there is still some of it down here.' },
     { name: 'The Eye of It', text: 'Two bolts each round now, and the whole sky behind them.', says: 'It goes quiet. That is not better.', weather: 'thunderhead' },
   ],
@@ -41,7 +42,7 @@ export const TEMPESTEEL: SleeperDef = {
   parts: [],
   moves: {
     tailSnap: { skill: TEMPESTEEL_MOVES.tailSnap, aim: 'strongest', danger: 'medium', answer: 'It snaps at whoever hurts it most. A Tanker can step in front.' },
-    coldCurrent: { skill: TEMPESTEEL_MOVES.coldCurrent, aim: 'everyone', danger: 'medium', answer: 'A chilled one is slower. Look at the order again before you place the lightning.' },
+    coldCurrent: { skill: TEMPESTEEL_MOVES.coldCurrent, aim: 'everyone', danger: 'medium', answer: 'A chilled one is slower. Look at the order again, the lightning may be over somebody else.' },
     lightning: { skill: TEMPESTEEL_MOVES.lightning, aim: 'weakest', danger: 'high', answer: 'Each Guard moves the lightning on by one turn. Let it end up on Tempesteel itself.' },
     wholeSky: {
       skill: TEMPESTEEL_MOVES.wholeSky, aim: 'everyone', danger: 'high', answer: 'Lead a bolt into it, or break its Guard. Failing that, Hold the Line.',
@@ -62,7 +63,7 @@ export const TEMPESTEEL: SleeperDef = {
   ],
   notes: [
     { hint: 'It was not aiming at you. It was aiming at just then.', text: 'The lightning hangs over a turn in the order, and strikes whoever has that turn when it comes.', tries: 1 },
-    { hint: 'It flinched once, when it was its own turn.', text: 'Each Guard moves the lightning on by one turn. On the turn of Tempesteel it brings it down, and it is open.', tries: 1 },
+    { hint: 'It flinched once, when it was its own turn.', text: `Each Guard moves the lightning on by one turn. On the turn of Tempesteel it brings it down, and it is open. The clouds are empty for ${TEMPEST.rest} rounds after that, and it hits ${percent(TEMPEST.fury - 1)} harder itself.`, tries: 1 },
     { hint: 'You could hardly reach it up there.', text: `In the clouds it takes ${percent(1 - TEMPEST.aloft)} less. Brought down, it takes everything. Save your best for then.`, done: 'phase2' },
     { hint: 'It pulled the sky tight, and you did not stay to look.', text: 'The Whole Sky needs a turn. One bolt in the right place undoes it, and slowing or hurrying somebody moves a turn as well.', done: 'phase3' },
   ],

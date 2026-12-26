@@ -191,7 +191,7 @@ export function sleeperBroken(scene: Scene, unit: Unit) {
     stepOn(stage, unit, tell.move);
     announce(stage, moveOf(stage, tell.move).tell!.stopped);
   }
-  const answered = ruleOf(stage).broken?.(stage, unit);
+  const answered = ruleOf(stage).broken?.(stage, unit, tell?.move ?? null);
   if (answered) answer(stage, unit, answered);
   keepShown(scene);
 }

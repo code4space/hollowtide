@@ -25,7 +25,8 @@
 @keyframes boss-card { from { opacity: 0; transform: translateX(-60px); } }
 .boss-card[data-moment='sleeps'] p { align-items: center; animation-name: boss-hush; animation-duration: 700ms; }
 @keyframes boss-hush { from { opacity: 0; } }
-@media (max-height: 480px) { .boss-card { padding-bottom: 60px; } .boss-card strong { font-size: 3rem; } }
+/* Clear of the deck on phones that lie on their side */
+@media (max-height: 480px) { .boss-card { padding-bottom: 128px; } .boss-card strong { font-size: 2.5rem; } }
 @media (prefers-reduced-motion: reduce) { .boss-card p { animation: none; } }
 
 /* A mark that hangs over one of the team */
