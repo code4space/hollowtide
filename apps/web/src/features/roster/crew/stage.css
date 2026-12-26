@@ -119,7 +119,6 @@
 }
 .berths-leaving { position: absolute; inset: auto 0 calc(74px + 2 * var(--u)); z-index: 2; margin: 0; pointer-events: none; }
 .berth-leaver { display: grid; justify-items: center; animation: berth-hop-out var(--motion-med) steps(8) forwards; }
-.berth-leaver img { width: calc(96px * var(--stand)); height: calc(96px * var(--stand)); image-rendering: pixelated; }
 @keyframes berth-hop-out {
   40% { transform: translate(calc(8 * var(--u)), calc(-14 * var(--u))); opacity: 1; }
   to { transform: translate(calc(26 * var(--u)), calc(4 * var(--u))); opacity: 0; }

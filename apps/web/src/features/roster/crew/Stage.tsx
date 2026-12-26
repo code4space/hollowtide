@@ -5,7 +5,8 @@ import { useGetCreatureQuery } from '../../../api/endpoints'
 import { sceneOf } from '../../../lib/art'
 import { TEAM_SIZE } from '../../../lib/game'
 import { prefersReducedMotion } from '../../../lib/motion'
-import { CreatureImage } from '../../../ui/CreatureImage'
+import { Familiar } from '../../../life/Familiar'
+import { whoIs } from '../../../life/who'
 import { dragOut, draggedInto } from '../team/drag'
 import { useFinePointer } from '../team/useFinePointer'
 import { Berth } from './Berth'
@@ -19,7 +20,7 @@ function Leaver({ id, index }: { id: string; index: number }) {
   if (gone || !data) return null
   return (
     <span className="berth-leaver" style={{ gridColumn: index + 1 }} aria-hidden onAnimationEnd={() => setGone(true)}>
-      <CreatureImage sprite={data.species.sprite} name="" element={data.species.elements[0]!} alt="" look={data.bond.look} />
+      <Familiar form={data.species.sprite} {...whoIs(data)} className="creature-sprite" scene={{ place: 'player' }} signs={false} />
     </span>
   )
 }
