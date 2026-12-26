@@ -65,7 +65,7 @@ export function Readiness({ onSeek, brief = false, blocked }: Props) {
     return (
       <ul className="roost-ready-list" data-testid="team-warnings">
         {shown.map((worry) => <Worry key={worry.id} worry={worry} onSeek={onSeek} />)}
-        {shown.length < worries.length && <li className="roost-ready-more">and {worries.length - shown.length} more</li>}
+        {shown.length < worries.length && <li className="roost-ready-more" aria-label={`and ${worries.length - shown.length} more`}>+{worries.length - shown.length}</li>}
       </ul>
     )
   }

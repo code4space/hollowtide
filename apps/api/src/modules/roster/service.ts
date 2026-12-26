@@ -19,7 +19,7 @@ import { knowledgeKey, count, kinKey, raiseTo, seenKey } from '../journal/counte
 import { isClimbing } from '../tower/run.js';
 import { creatureView, rankFieldOf } from './creature.js';
 import { isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
-import { fittingIds, isStrong, reportOf, scouted, scoutLooks, suggestTeam } from './scout.js';
+import { fittingIds, isStrong, preview, scouted, scoutLooks, suggestTeam } from './scout.js';
 
 const PAGE_SIZE = 40;
 const owned = (playerId: string) => and(eq(creatures.playerId, playerId), isNull(creatures.exiledAt));
@@ -68,12 +68,12 @@ async function suitedTo(db: Db, playerId: string, { strong, fits, team = [], foe
   return (id) => (!fitting || fitting.has(id) || team.includes(id)) && (!hitting || hitting.has(id));
 }
 
-export async function scout(db: Db, playerId: string, { team, looks, foes, rule }: z.output<typeof scoutQuerySchema>): Promise<ScoutView> {
+export async function scout(db: Db, playerId: string, { team, looks, foes, rule, level }: z.output<typeof scoutQuerySchema>): Promise<ScoutView> {
   const rows = await db.select().from(creatures).where(owned(playerId));
   const roster = rows.map((row) => scouted(row, rule));
   const members = (await ownedTeam(db, playerId, team)).map((row) => roster.find(({ id }) => id === row.id)!);
   const asked = looks.flatMap((id) => roster.find((each) => each.id === id) ?? []);
-  return { team: reportOf(members, foes), looks: scoutLooks(asked, { team: members, roster, foes, rule }) };
+  return { team: preview(members, foes, { level: rule ? undefined : level, roster }), looks: scoutLooks(asked, { team: members, roster, foes, rule }) };
 }
 
 export async function suggest(db: Db, playerId: string, { foes, rule, without }: z.output<typeof suggestQuerySchema>): Promise<SuggestionView> {

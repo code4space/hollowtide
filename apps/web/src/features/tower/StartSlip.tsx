@@ -18,7 +18,8 @@ interface Props {
   onStart: () => void
 }
 
-const foesOf = ({ floor, theme, foes, bossRule }: TowerFloorView) => ({
+const foesOf = ({ floor, theme, level, foes, bossRule }: TowerFloorView) => ({
+  level,
   title: `Waiting on floor ${floor}`, kinds: foes.elements.map((element) => [element]), note: bossRule?.text ?? theme?.text,
 })
 

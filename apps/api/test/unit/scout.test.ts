@@ -5,7 +5,7 @@ import { SPECIES, speciesNamed } from '../../src/content/species.js';
 import { answersTo, giftsOf, TALENT_IDS } from '../../src/content/talents.js';
 import type { CreatureRow } from '../../src/db/schema.js';
 import { powerRating } from '../../src/engine/stats.js';
-import { fittingIds, isStrong, reportOf, scouted, scoutLooks, suggestTeam, whoSets, type Foes } from '../../src/modules/roster/scout.js';
+import { fittingIds, isStrong, preview, reportOf, scouted, scoutLooks, suggestTeam, whoSets, type Foes } from '../../src/modules/roster/scout.js';
 
 const row = (name: string, over: Partial<CreatureRow> = {}) => ({
   id: over.id ?? name, speciesId: speciesNamed(name).id, level: 20, star: 1, temperament: 'even', affinity: 0, roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, ...over,
@@ -53,6 +53,22 @@ describe('a team before the fight', () => {
     const { covers } = report(['Cinderkid', 'Thimbloom'], [['frost'], ['lumen']]);
     expect(covers).toEqual([{ foe: ['frost'], weakTo: ['ember', 'lumen'], by: ['Cinderkid'] }, { foe: ['lumen'], weakTo: ['stone', 'gloom'], by: [] }]);
     expect(report(['Cinderkid']).covers).toHaveLength(10);
+  });
+  it('says so when the coming foe is far above it, however small the team', () => {
+    const roster = crew(['Cinderkid', 'Quarrat', 'Cairnlet']);
+    const worries = (size: number, level?: number) => preview(roster.slice(0, size), [], { level, roster }).worries;
+    expect(worries(1, 33)[0]).toMatchObject({ id: 'outmatched', name: 'Level 33 waits there', text: expect.stringContaining('about level 20') });
+    expect(worries(3, 33)[0]!.id).toBe('outmatched');
+    expect(worries(3, 24).map(({ id }) => id)).not.toContain('outmatched');
+    expect(worries(3).map(({ id }) => id)).not.toContain('outmatched');
+  });
+  it('only offers to look for somebody who is there', () => {
+    const team = crew(['Cinderkid', 'Quarrat', 'Hopfuse']);
+    const seen = (others: string[]) => preview(team, [], { roster: [...team, ...crew(others)] }).worries;
+    expect(seen([]).find(({ id }) => id === 'noHealer')).toMatchObject({ seek: null, text: 'Nobody you have met can, so far.' });
+    expect(seen([]).map(({ id }) => id)).not.toContain('noSupport');
+    expect(seen(['Thimbloom']).find(({ id }) => id === 'noHealer')).toMatchObject({ seek: { talent: 'heals' } });
+    expect(seen(['Thimbloom']).map(({ id }) => id)).toContain('noSupport');
   });
   it('warns of a weakness that is coming', () => {
     const team = ['Cinderkid', 'Slagbuck', 'Thimbloom'];

@@ -3,11 +3,10 @@ import type {
 } from '@hollowtide/contracts';
 import { duelSetup } from '../../content/duels.js';
 import { TEAM_SIZE } from '../../content/economy.js';
-import { unfolded, type SkillEffect } from '../../content/effects.js';
-import { defenceProfile, effectiveness, ELEMENTS } from '../../content/elements.js';
+import { defenceProfile, ELEMENTS, hurts } from '../../content/elements.js';
 import { REACTIONS } from '../../content/reactions.js';
 import { brings, type Cue } from '../../content/set-up.js';
-import { knownSkills, oncePerKind, ultimateOf } from '../../content/skills.js';
+import { oncePerKind, strikesOf } from '../../content/skills.js';
 import { getSpecies } from '../../content/species.js';
 import { giftsOf } from '../../content/talents.js';
 import { WEATHERS } from '../../content/weather.js';
@@ -24,16 +23,8 @@ export interface Scouted { id: string; row: CreatureRow; setup: UnitSetup; power
 
 const ROLES: Role[] = ['Tanker', 'Combat', 'Support'];
 const FAR_BEHIND = 12;
-const BLOWS: SkillEffect['kind'][] = ['hit', 'volley', 'douse', 'storm'];
-const hurts = (element: Element, foe: Element[]) => effectiveness(element, foe) > 1.05;
 const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
-// Elements it can really hit with
-const strikesOf = oncePerKind((creature): Element[] => {
-  const own = creature.elements[0]!;
-  const moves = [...knownSkills(creature), ultimateOf(creature)].filter(({ effects }) => unfolded(effects).some(({ kind }) => BLOWS.includes(kind)));
-  return [...new Set([own, ...moves.map(({ element }) => element ?? own)])];
-});
 const fearsAlone = oncePerKind(({ elements }) => defenceProfile(elements).weakTo);
 const talentsAlone = oncePerKind((creature) => giftsOf(creature).talents);
 
@@ -82,6 +73,25 @@ function worriesOf(team: Scouted[], foes: Foes): WorryView[] {
     ...team.filter(({ setup }) => strongest - setup.level >= FAR_BEHIND)
       .map(({ id, setup }) => worry(`behind-${id}`, null, `${setup.name} is behind`, `${strongest - setup.level} levels less than the strongest.`)),
   ];
+}
+
+const FAR_ABOVE = 6;
+interface Beyond { level?: number; roster: Scouted[] }
+const isGiven = ({ setup, talents }: Scouted, { role, talent }: NonNullable<WorryView['seek']>) => (role ? setup.role === role : talents.includes(talent!));
+// What nobody of theirs could change is no advice
+function heeded(worries: WorryView[], roster: Scouted[]): WorryView[] {
+  return worries.flatMap((each) => {
+    if (!each.seek || roster.some((other) => isGiven(other, each.seek!))) return [each];
+    return each.seek.role ? [] : [{ ...each, text: 'Nobody you have met can, so far.', seek: null }];
+  });
+}
+function outmatched(team: Scouted[], level?: number): WorryView[] {
+  const own = Math.round(total(team, ({ setup }) => setup.level) / team.length);
+  return level && level - own >= FAR_ABOVE ? [worry('outmatched', null, `Level ${level} waits there`, `Your team is about level ${own}, so every hit will hurt more than it should.`)] : [];
+}
+export function preview(team: Scouted[], foes: Foes, { level, roster }: Beyond): TeamReport {
+  const report = reportOf(team, foes);
+  return { ...report, worries: [...(team.length ? outmatched(team, level) : []), ...heeded(report.worries, roster)] };
 }
 
 const RELIEF: Record<string, (icon: ShiftView['icon']) => string> = {

@@ -2,9 +2,9 @@ import { useSyncExternalStore, type PointerEvent } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
 import type { Member } from '../team/useTeam'
 
-const REST_MS = 110
-// Drawn past faster than this, nobody is meant. Pixels per millisecond
-const PASSING = 0.55
+const REST_MS = 120
+// Only a pointer that nearly stands still means somebody. Pixels per millisecond
+const PASSING = 0.08
 
 export interface Gazing {
   seen: CreatureView | null

@@ -60,7 +60,7 @@ export function Divers({ deep, sleeper, dive, loadout }: Props) {
       {battle && <ResumeBattle mode={battle.mode} />}
       <Crew
         lineup={lineup}
-        foes={{ title: sleeper.name, kinds: [sleeper.elements], note: `One Sleeper, level ${level}. Watch what it raises: every heavy blow has an answer.` }}
+        foes={{ title: sleeper.name, kinds: [sleeper.elements], level, note: `One Sleeper, level ${level}. Watch what it raises: every heavy blow has an answer.` }}
         hint="Lose, and you are pulled back up. Nobody is lost, and what you learned stays."
         look={{ title: 'Divers', scene: 'battle/undertow' }}
         start={{

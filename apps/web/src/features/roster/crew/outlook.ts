@@ -5,6 +5,8 @@ import type { Outlook } from '../../../api/endpoints'
 export interface Foes {
   title: string
   kinds: readonly (readonly Element[])[]
+  // Of whoever comes first
+  level?: number
   note?: string
 }
 // Why somebody cannot come, and what would change it
@@ -13,5 +15,5 @@ export type Unavailable = ReadonlyMap<string, Obstacle>
 
 export function outlookOf(foes?: Foes, rule?: ScoutRule): Outlook {
   const kinds = [...new Set(foes?.kinds.filter(({ length }) => length > 0).map((kind) => kind.join('.')))]
-  return { foes: kinds.join() || undefined, rule }
+  return { foes: kinds.join() || undefined, rule, ...(foes?.level && { level: foes.level }) }
 }

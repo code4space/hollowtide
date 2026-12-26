@@ -35,6 +35,19 @@ describe('whom the player looks at', () => {
     expect(gaze.read().seen).toBe(ash)
   })
 
+  it('keeps to its choice while the pointer strolls to the button beside it', () => {
+    const gaze = createGaze()
+    gaze.look(ash)
+    gaze.arrive(bay, at(0, 0))
+    for (let time = 16; time <= 480; time += 16) {
+      gaze.pass(at(time * 0.2, time))
+      vi.advanceTimersByTime(16)
+    }
+    gaze.rest()
+    vi.advanceTimersByTime(500)
+    expect(gaze.read().seen).toBe(ash)
+  })
+
   it('forgets whoever the pointer left at once', () => {
     const gaze = createGaze()
     gaze.look(ash)
