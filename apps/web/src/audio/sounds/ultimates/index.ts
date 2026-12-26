@@ -1,5 +1,6 @@
 import type { Part, UltimateId } from './beats.ts'
 import { bloom, lowWater } from './bloom.ts'
+import { dreams } from './dreams.ts'
 import { ember, meltdown } from './ember.ts'
 import { frost } from './frost.ts'
 import { allPoints, gale } from './gale.ts'
@@ -12,7 +13,7 @@ import { tide, tideComesHome } from './tide.ts'
 import { venom } from './venom.ts'
 
 export const RECIPES: Record<UltimateId, Ultimate> = {
-  ...tide, ...ember, ...bloom, ...gale, ...stone, ...spark, ...frost, ...venom, ...gloom, ...lumen,
+  ...tide, ...ember, ...bloom, ...gale, ...stone, ...spark, ...frost, ...venom, ...gloom, ...lumen, ...dreams,
   lastBell, lowWater, meltdown, allPoints, tideComesHome,
 }
 
