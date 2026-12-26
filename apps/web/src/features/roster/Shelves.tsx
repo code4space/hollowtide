@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { startTransition, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { CreatureView } from '@hollowtide/contracts'
 import { useGetPlayerQuery } from '../../api/endpoints'
 import { audio } from '../../audio/AudioManager'
 import { useBack } from '../../input'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { Button } from '../../ui/Button'
 import { EmptyState, QueryState } from '../../ui/states'
 import { Chips } from './collection/Chips'
@@ -52,8 +53,16 @@ function Nobody({ filters, onClear }: { filters: RosterFilters; onClear: () => v
   )
 }
 
+// Whoever stands below the first look comes a moment later
+function Place({ atOnce, children }: { atOnce: boolean; children: ReactNode }) {
+  const [here, setHere] = useState(atOnce)
+  useEffect(() => startTransition(() => setHere(true)), [])
+  return <li>{here && children}</li>
+}
+
 export function Shelves({ shelf: { offers, wanted, order, choose, update, roster }, renderTile, team, compact = false }: ShelvesProps) {
   const top = useRef<HTMLElement>(null)
+  const firstLook = useMediaQuery('(max-width: 767px)') ? 9 : 24
   const everyone = useGetPlayerQuery().data?.creatureCount
   // Null while nobody compares
   const [compared, setCompared] = useState<string[] | null>(null)
@@ -94,7 +103,7 @@ export function Shelves({ shelf: { offers, wanted, order, choose, update, roster
             {creatures.length > 0
               ? (
                   <ul className="tile-grid" aria-busy={roster.isFetching} data-testid="roster-grid">
-                    {creatures.map((creature, index) => <li key={creature.id}>{compared ? compareTile(creature) : renderTile(creature, index)}</li>)}
+                    {creatures.map((creature, index) => <Place key={creature.id} atOnce={index < firstLook}>{compared ? compareTile(creature) : renderTile(creature, index)}</Place>)}
                   </ul>
                 )
               : <Nobody filters={wanted} onClear={() => update(CLEARED)} />}

@@ -23,7 +23,10 @@ export function Looking({ page, onCompare, onShut, ref }: Props) {
   // Ready to speak when it joins
   useVoices(creature ? [{ form: creature.species.sprite, own: creature.bond.look.voice }] : [])
   useEffect(() => {
-    if (reading) roster.current?.querySelector('[data-seen="true"]')?.scrollIntoView?.({ block: 'nearest' })
+    if (!reading) return
+    // The sheet comes first, scrolling is slow
+    const frame = requestAnimationFrame(() => roster.current?.querySelector('[data-seen="true"]')?.scrollIntoView?.({ block: 'nearest' }))
+    return () => cancelAnimationFrame(frame)
   }, [reading, creature?.id, roster])
 
   if (!creature) return null

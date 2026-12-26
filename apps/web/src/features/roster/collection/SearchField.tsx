@@ -5,7 +5,7 @@ import { uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { KeyHint } from '../../../ui/KeyCap'
 
-const PAUSE = 220
+const PAUSE = 140
 
 export function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const input = useRef<HTMLInputElement>(null)
