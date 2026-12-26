@@ -73,6 +73,15 @@ function wake(state: BattleState, plan: SleeperPlan) {
   if (resolve !== undefined && state.captains?.[0]) state.captains[0].resolve = resolve;
 }
 
+// Where a move leaves everybody, before anyone answers it
+export function rightAfter(previous: BattleState, action: BattleAction): BattleState {
+  const scene: Scene = { state: structuredClone(previous), events: [] };
+  watch(scene);
+  const unit = activeUnit(scene.state)!;
+  if (action.type === 'command') command(scene, unit, action.commandId, action.target);
+  else perform(scene, unit, action);
+  return scene.state;
+}
 export function applyAction(previous: BattleState, side: Side, action: BattleAction): Outcome {
   const scene: Scene = { state: structuredClone(previous), events: [] };
   watch(scene);

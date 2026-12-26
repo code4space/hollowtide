@@ -17,6 +17,8 @@ export const boardFor = (open: readonly Feature[], done: readonly PracticeId[] =
 
 type Handlers = Parameters<typeof mockApi>[0]
 interface Served { someone?: typeof player; done?: PracticeId[]; handlers?: Handlers }
+// Asked steps that are behind the player already
+interface Course extends Served { answered?: 'all' }
 
 export const serveLessons = ({ someone = player, done = [], handlers = {} }: Served = {}) => mockApi({
   ...signedInHandlers,
@@ -28,10 +30,11 @@ export const serveLessons = ({ someone = player, done = [], handlers = {} }: Ser
 })
 
 // The page plays against the drill engine of the server
-export function serveDrill(fights: Awaited<ReturnType<typeof loadFights>>, lesson: PracticeId, served: Served = {}) {
+export function serveDrill(fights: Awaited<ReturnType<typeof loadFights>>, lesson: PracticeId, { answered, ...served }: Course = {}) {
   const fight = fights(lesson)
   let { battle } = fight.opening
-  let isOn = false
+  let isOn = answered === 'all'
+  while (isOn && battle.drill!.asks) battle = fight.act(fight.answer()!).battle
   const calls = serveLessons({
     ...served,
     handlers: {

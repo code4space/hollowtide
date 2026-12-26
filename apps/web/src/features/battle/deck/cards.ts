@@ -1,4 +1,4 @@
-import type { BattleAction, BattleView, CommandId, CommandTarget, Element, FactView, ForecastView, SkillSlot, SkillTarget, UnitView } from '@hollowtide/contracts'
+import type { BattleAction, BattleView, CommandId, CommandTarget, Element, FactView, ForecastView, SkillSlot, SkillTarget, ThreatView, UnitView } from '@hollowtide/contracts'
 import { alliesOf, enemiesOf, fallenOf, isVisible, ULTIMATE_COST, targetableEnemies } from '../commands'
 
 // 'captain' only opens the commands on small screens
@@ -59,6 +59,12 @@ export const isReady = ({ state }: Card) => state === 'ready'
 export function forecastOf(battle: BattleView, card: Card | undefined): Map<string, ForecastView> {
   const rows = card?.action && card.state === 'ready' ? battle.forecast.filter(({ action }) => action === card.action) : []
   return new Map(rows.map((row) => [row.target, row]))
+}
+
+// What foes would still do to whom, were this card played
+export function shelterOf({ shelter }: BattleView, { id, state }: Card): ThreatView[] {
+  const action = id === 'guard' ? 'defend' : id
+  return (state === 'ready' && shelter?.find((row) => row.action === action)?.threats) || []
 }
 
 // A captain is heard past any taunt

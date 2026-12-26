@@ -93,7 +93,8 @@ Two more work the same way, but nobody has to play them: `elements` The Soft Spo
 - A step asks a question where it can: two or three controls are lit, and a wrong answer says why it would not have worked.
 - The page never knows the right answer. It knows what is lit, and what the server said to the last try.
 - What came of a step is compared with what would have come of another move. Both numbers are played by the engine, not written down.
-- Each drill ends with a few free turns, so that the last thing done is a decision.
+- Each drill ends with a few free turns and one open goal: do the taught thing once, unasked ("Make one Chain"). What came of every turn is told, a missed chance with its number. The turns go on until the goal was reached, with help that gets clearer after two misses.
+- Where a step teaches reading a plate, the numbers and tags over the foes stay away until the answer was right.
 - A drill takes one to two minutes. Leaving it costs nothing, a reload finds the same step.
 - Players from before keep everything they had opened (`migrations/0003_undertow.sql`).
 

@@ -15,12 +15,13 @@
   align-items: center;
   gap: 10px;
   max-width: 1560px;
-  height: 64px;
-  margin: 0 auto 6px;
+  height: 66px;
+  margin: 0 auto 4px;
 }
 .deck-line p { margin: 0; }
 /* Words and facts flow as one text */
-.deck-detail { flex: 1; min-width: 0; max-height: 100%; font-size: 0.8125rem; font-weight: 700; line-height: 1.25; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 2px 12px; overflow: hidden; }
+.deck-detail { flex: 1; min-width: 0; max-height: 100%; font-size: 0.8125rem; font-weight: 700; line-height: 1.25; display: flex; flex-wrap: wrap; align-items: center; align-content: safe center; gap: 2px 12px; overflow: hidden; }
+.deck-detail[data-dense='true'] { row-gap: 0; line-height: 1.2; }
 .deck-detail .facts { display: contents; }
 .deck-detail strong { font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-xs); color: #ffcf73; line-height: 1; }
 .deck-aim { margin-inline: 6px; padding: 0 5px; background: #4c4a80; color: #fff; font-size: var(--text-xs); }

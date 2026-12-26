@@ -1,4 +1,4 @@
-import type { BattleEvent, BattleMode, BattleRewards, BattleView, IntentHit, IntentView, PracticeId, UltimateView, UnitView } from '@hollowtide/contracts';
+import type { BattleEvent, BattleMode, BattleRewards, BattleView, PracticeId, UltimateView, UnitView } from '@hollowtide/contracts';
 import { natureOf } from '../content/companions.js';
 import { CONDITIONS } from '../content/conditions.js';
 import { defenceProfile } from '../content/elements.js';
@@ -6,16 +6,17 @@ import { explain } from '../content/facts.js';
 import { PASSIVES, trainingOf, ultimateOf } from '../content/skills.js';
 import { getSpecies, spriteOf } from '../content/species.js';
 import { traitOf } from '../content/traits.js';
-import { describeAction, planNow } from './ai.js';
 import { bossView } from './bosses.js';
 import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
-import { drillView } from './drills/index.js';
-import { forecastFor, intentHits, scriptHits } from './forecast.js';
+import { drillView, isUnaided } from './drills/index.js';
+import { forecastFor } from './forecast.js';
+import { intentView } from './intents.js';
 import { nextRound } from './order.js';
 import { quirkView } from './quirks/read.js';
 import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
-import { describeScript, isScripted, keepsTo, movesOf, raisedIntent, returnsIn, sleeperView } from './sleepers/index.js';
+import { shelterFor } from './shelter.js';
+import { isScripted, movesOf, returnsIn, sleeperView } from './sleepers/index.js';
 import { summonView } from './summons.js';
 import { covererOf } from './targets.js';
 import type { BattleState, NextHit, Side, Unit } from './types.js';
@@ -37,19 +38,6 @@ function nextHitText({ power, crit, guard, hits, burns, seeks }: NextHit): strin
 export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[] = []): UltimateView {
   const { id, name, description, target, element, effects } = ultimateOf(unit);
   return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(skills) - 1) * 100) };
-}
-const withHits = (intent: IntentView, hits: IntentHit[]): IntentView => ({ ...intent, ...(hits.length && { hits }) });
-function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
-  // Whatever is up stays in sight until it falls
-  if (unit.tell && unit.hp > 0) return withHits(raisedIntent(state, unit, unit.tell), scriptHits(state, unit, keepsTo(state, unit, { type: 'script', ...unit.tell })));
-  if (!unit.intent) return null;
-  if (unit.intent.action.type === 'script') {
-    const script = keepsTo(state, unit, unit.intent.action);
-    return withHits(describeScript(state, script, unit.intent.danger), scriptHits(state, unit, script));
-  }
-  const action = planNow(state, unit, unit.intent.action);
-  if (!action) return { label: 'Thinking again', targetId: null, danger: 'low', unsure: true };
-  return withHits({ label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: action.type === 'flee' ? 'low' : unit.intent.danger }, intentHits(state, unit, action));
 }
 function backIn(state: BattleState, unit: Unit): Pick<UnitView, 'backIn'> {
   const rounds = returnsIn(state, unit);
@@ -88,10 +76,15 @@ function publicState(state: BattleState, viewer: Side): BattleState {
   if (!state.units.some((unit) => isVeiled(state, unit, viewer) && !unit.traitShown)) return state;
   return { ...state, units: state.units.map((unit) => (isVeiled(state, unit, viewer) && !unit.traitShown ? { ...unit, masked: true } : unit)) };
 }
-function forecast(state: BattleState, viewer: Side) {
+function setUpView({ setUps }: BattleState, viewer: Side): Pick<BattleView, 'setUp'> {
+  const setUp = setUps?.[viewer];
+  return setUp ? { setUp: { percent: Math.round(setUp.chance * 100), leaves: setUp.cues } } : {};
+}
+function foresee(state: BattleState, viewer: Side): Pick<BattleView, 'forecast' | 'shelter'> {
   const known = publicState(state, viewer);
   const unit = known.winner === null ? activeUnit(known) : null;
-  return unit && unit.side === viewer && !known.ai[viewer] ? forecastFor(known, unit) : [];
+  if (!unit || unit.side !== viewer || known.ai[viewer]) return { forecast: [], shelter: [] };
+  return { forecast: isUnaided(known) ? [] : forecastFor(known, unit), shelter: shelterFor(known, unit) };
 }
 
 interface Card { id: string; mode: BattleMode; version: number; rewards: BattleRewards | null; islandId: string | null; lesson?: PracticeId | null }
@@ -101,10 +94,10 @@ export function battleView(state: BattleState, viewer: Side, { id, mode, version
     nextOrder: state.winner === null ? nextRound(state).map((unit) => unit.id) : [],
     units: state.units.map((unit) => unitView(state, unit, viewer)),
     momentum: viewer === 0 ? state.momentum : [state.momentum[1], state.momentum[0]],
-    teamBonuses: state.bonuses[viewer], winner: state.winner === null ? null : relative(state.winner, viewer),
+    teamBonuses: state.bonuses[viewer], ...setUpView(state, viewer), winner: state.winner === null ? null : relative(state.winner, viewer),
     boss: state.boss ? bossView(state.boss, standing(state, state.boss.lead)) : sleeperView(state), drill: drillView(state),
     captain: captainView(state, viewer), rivalResolve: captainOf(state, viewer === 0 ? 1 : 0)?.resolve ?? null, summons: (state.summons ?? []).map((each) => summonView(each, viewer)),
-    weather: weatherView(state), pressure: Math.round(pressureOf(state) * 100), forecast: forecast(state, viewer),
+    weather: weatherView(state), pressure: Math.round(pressureOf(state) * 100), ...foresee(state, viewer),
   };
 }
 

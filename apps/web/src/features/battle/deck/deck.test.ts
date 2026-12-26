@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ForecastView, SkillSlot, UnitView } from '@hollowtide/contracts'
 import { makeBattle, makeCaptain, makeUnit } from '../../../test/fixtures'
 import { callsOf } from './calls'
-import { cardsOf, firstTarget, forecastOf, targetsOf, toAction, type CardId } from './cards'
+import { cardsOf, firstTarget, forecastOf, shelterOf, targetsOf, toAction, type CardId } from './cards'
 import { deckReducer, FRESH, neighbour, type DeckEvent } from './deckState'
 import { lineOf } from './lineOf'
 
@@ -118,7 +118,7 @@ describe('commands', () => {
     const from = { ...field, captain }
     expect(callsOf(from).map(({ state }) => state)).toEqual(['cooling', 'blocked', 'ready'])
     expect(targetsOf(from, hero, call('mend', from))).toEqual([])
-    expect(lineOf(from, call('mend', from), FRESH).text).toBe('Needs 4 Resolve.')
+    expect(lineOf(from, call('mend', from), FRESH).text).toBe('Needs 4 Resolve. Catch Your Breath.')
     expect(callsOf({ ...field, captain: makeCaptain(['gap'], { spoken: true }) })[0]).toMatchObject({ state: 'blocked', call: { reason: 'One command each round' } })
   })
 
@@ -136,6 +136,56 @@ describe('commands', () => {
     const aimed = { ...FRESH, step: 'target' as const, target: 'foe' }
     expect(lineOf(from, card('knack', from, striker), aimed).text).toBe('about 60 damage, chain +24% and cracks Guard')
     expect(lineOf(from, card('attack', from, striker), aimed).text).toBe('about 30 damage')
+  })
+})
+
+describe('the line above the cards', () => {
+  const coil = skill('knack', { name: 'Kindlebrand', facts: [
+    { icon: 'damage', text: '130% damage, one foe' }, { icon: 'damage', text: '+15% critical chance' }, { icon: 'status', text: '90% chance of burn, target' },
+    { icon: 'debuff', text: 'Defence Down, target, 2 turns: Defence is 35% lower' },
+  ] })
+  const striker = makeUnit('hero', 0, { skills: [coil, skill('element', { facts: [{ icon: 'damage', text: '2 x 48% damage, one foe' }] })] })
+  const from = makeBattle({ units: [striker, makeUnit('foe', 1)], forecast: [row('knack', 'foe', 52), row('element', 'foe', 40), row('attack', 'foe', 30)] })
+  const aimed = { ...FRESH, step: 'target' as const, target: 'foe' }
+  const texts = (id: CardId, battleNow = from) => lineOf(battleNow, card(id, battleNow, striker), aimed).facts.map(({ text }) => text)
+
+  it('says what the hit does to this one, and what else comes with it', () => {
+    expect(lineOf(from, card('knack', from, striker), aimed)).toMatchObject({ title: 'Kindlebrand: foe', text: 'about 52 damage' })
+    expect(texts('knack')).toEqual(['+15% critical chance', '90% chance of burn', 'Defence Down, 2 turns: Defence is 35% lower'])
+    expect(texts('element')).toEqual(['2 x 48% damage'])
+    expect(texts('attack')).toEqual([])
+  })
+  it('keeps everything where nobody can tell the damage', () => {
+    expect(texts('knack', { ...from, forecast: [] })[0]).toBe('130% damage')
+  })
+  it('names the Set Up of the team on every hit', () => {
+    const crew = { ...from, setUp: { percent: 36, leaves: ['burn' as const, 'marked' as const] } }
+    expect(texts('attack', crew)).toEqual(['Set Up, 36% chance: burn or a Mark'])
+    expect(texts('knack', crew).at(-1)).toBe('Set Up, 36% chance: burn or a Mark')
+  })
+  it('names whom an effect reaches only where the line has not', () => {
+    const facts = [{ icon: 'heal' as const, text: 'Restores 20% HP, whole team' }, { icon: 'damage' as const, text: '80% damage, every foe' }]
+    const spoken = (aim: 'team' | 'foes') => lineOf(from, { ...card('knack', from, striker), aim, facts }, FRESH).facts.map(({ text }) => text)
+    expect(spoken('team')).toEqual(['Restores 20% HP', '80% damage, every foe'])
+    expect(spoken('foes')).toEqual(['Restores 20% HP, whole team', '80% damage'])
+  })
+  it('explains a command in full, before and while it is aimed', () => {
+    const captain = makeCaptain(['press', 'mend'])
+    captain.commands[0]!.description = 'The whole team hits 25% harder, for one turn each'
+    captain.commands[1]!.description = 'A teammate restores 25% HP and is cured'
+    const field = { ...from, captain }
+    const [press, mend] = callsOf(field)
+    expect(lineOf(field, press!, { ...FRESH, armed: true })).toMatchObject({ text: 'The whole team hits 25% harder, for one turn each.', facts: [] })
+    expect(lineOf(field, mend!, { ...FRESH, step: 'target', target: 'hero' }).text).toMatch(/ HP\. A teammate restores 25% HP and is cured\.$/)
+  })
+  it('says what Guard would leave of the announced blows', () => {
+    const foe = makeUnit('foe', 1, { intent: { label: 'Slam', targetId: 'hero', danger: 'high', hits: [{ id: 'hero', damage: 91, fells: false }] } })
+    const field = { ...from, units: [striker, foe], shelter: [{ action: 'defend', threats: [{ id: 'hero', damage: 46, falls: false }] }] }
+    const guard = (battleNow: typeof field) => lineOf(battleNow, card('guard', battleNow, striker), FRESH)
+    expect(guard(field).facts.map(({ text }) => text)).toEqual([`About 46 gets through, instead of ${91 - striker.barrier}`])
+    expect(guard({ ...field, shelter: [{ action: 'defend', threats: [{ id: 'hero', damage: 0, falls: false }] }] }).facts[0]!.text).toMatch(/^Nothing gets through/)
+    expect(guard({ ...field, shelter: [] }).facts).toEqual([])
+    expect(shelterOf(field, card('attack', field, striker))).toEqual([])
   })
 })
 

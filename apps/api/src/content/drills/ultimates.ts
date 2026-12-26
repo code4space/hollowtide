@@ -1,4 +1,5 @@
-import { BROKE, FELLED, GUARDED, HURT, PLAIN, SAVED, UNLEASHED, WEAK } from './notices.js';
+import { readyForSign } from './goals/index.js';
+import { BROKE, COMPARED, FELLED, GUARDED, HELD, HURT, SAVED, UNLEASHED, WEAK } from './notices.js';
 import { attack, came, page, type Drill } from './types.js';
 
 const [KITELET, BRINEPUP, QUARRAT, SPORROW] = ['a0', 'a1', 'b0', 'b1'] as const;
@@ -24,7 +25,7 @@ export const ultimates: Drill = {
         task: 'Fill the bar with this one turn',
         does: 'attack', to: [SPORROW], not: { [QUARRAT]: 'Quarrat does not fear Gale, so that makes 5. You need 17. Look for a weak spot.' },
         or: { defend: 'Guard makes 8, and you need 17. An Attack on a weak spot would do it.' },
-        refusal: 'A skill hits harder, but only a plain Attack gives those first 5.',
+        refusal: 'A skill hits harder, but only a plain Attack gives those first 5.', unaided: true,
       },
       result: () => came('Full', '5 for the Attack, 12 for the weak spot. The bar belongs to the team: whoever is up may use it.'),
     },
@@ -48,7 +49,13 @@ export const ultimates: Drill = {
   free: {
     title: 'Your big moment', turns: 3, sets: (stage) => stage.momentum(FULL),
     pages: [page('juno', 'Quarrat will try it again. I filled your bar, once. Stop it, floor it, or stand behind a Guard. Three turns.', ['sign', QUARRAT])],
-    notices: [SAVED, FELLED, BROKE, UNLEASHED, HURT, GUARDED, WEAK, PLAIN],
+    goal: readyForSign({
+      foe: QUARRAT, task: 'Get ready once before Quarrat brings the roof down',
+      hint: page('juno', 'It goes for both of you, every round, until somebody is ready for it. Guard needs no full bar.', ['sign', QUARRAT]),
+      then: { [QUARRAT]: { does: 'ultimate', danger: 'high' }, [SPORROW]: { does: 'attack', at: KITELET } },
+      upkeep: (stage) => stage.theirMomentum(FULL),
+    }),
+    notices: [SAVED, FELLED, BROKE, HELD, UNLEASHED, HURT, GUARDED, WEAK, COMPARED],
   },
 };
 

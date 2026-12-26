@@ -8,15 +8,14 @@ import { comparesOf, type Speech } from './useDrill'
 
 interface Props {
   speech: Speech
-  // Nothing was asked, so nothing was right
-  isFree: boolean
+  isRight: boolean
   onNext: () => void
 }
 
 // The second half of a double click must not turn a page
 const SETTLE_MS = 250
 
-export function SpeechCard({ speech, isFree, onNext }: Props) {
+export function SpeechCard({ speech, isRight, onNext }: Props) {
   const id = useId()
   const card = useRef<HTMLDivElement>(null)
   const since = useRef(0)
@@ -35,11 +34,11 @@ export function SpeechCard({ speech, isFree, onNext }: Props) {
   useShortcuts({ Enter: next, Space: next })
 
   return (
-    <div ref={card} className="pixel drill-card" role="dialog" aria-labelledby={`${id}-who`} aria-describedby={`${id}-what`} data-kind={speech.kind} data-testid="drill-card">
+    <div ref={card} className="pixel drill-card" role="dialog" aria-labelledby={`${id}-who`} aria-describedby={`${id}-what`} data-kind={speech.kind} data-right={(!isPage && isRight) || undefined} data-testid="drill-card">
       {isPage && speech.page.portrait && <img className="drill-face" src={personOf(speech.page.portrait)} alt="" width={96} height={96} draggable={false} />}
       <div className="drill-words">
         <strong id={`${id}-who`} className="drill-title">
-          {!isPage && !isFree && <img src={uiIcon('check')} alt="" width={24} height={24} />}
+          {!isPage && isRight && <img src={uiIcon('check')} alt="" width={24} height={24} />}
           {isPage ? speech.page.speaker : speech.result.title}
         </strong>
         <p id={`${id}-what`} data-testid="drill-text">{text}</p>

@@ -1,4 +1,4 @@
-import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
+import type { BattleView, ForecastView, ThreatView, UnitView } from '@hollowtide/contracts'
 import { conditionIcon, elementIcon } from '../../../lib/art'
 import { chainHint } from '../chainHint'
 import { AimedBy } from './AimedBy'
@@ -17,6 +17,8 @@ interface Props {
   place: Placement
   fieldHeight: number
   preview?: ForecastView
+  // What foes would do if the chosen card were played
+  shelter?: ThreatView
   aimed: boolean
   looked: boolean
   // Signs hold only while nobody moves
@@ -48,7 +50,7 @@ function marksIn(width: number, unit: UnitView) {
   return Math.max(2, Math.min(5, Math.floor((width - 14 - unit.elements.length * icon - weak) / (icon + 11))))
 }
 
-export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked, playing, onClick }: Props) {
+export function Plate({ battle, unit, place, fieldHeight, preview, shelter, aimed, looked, playing, onClick }: Props) {
   const enemy = unit.side === 1
   const { body, plate, scale } = place
   const fallen = unit.hp <= 0
@@ -63,7 +65,7 @@ export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked
           <span className="plate-title">{unit.name}</span>
           <span className="plate-level"><i>Lv.</i>{unit.level}</span>
         </p>
-        <HpBar unit={unit} preview={preview} threat={playing ? 0 : threat?.damage} />
+        <HpBar unit={unit} preview={preview} threat={playing ? 0 : threat?.damage} sheltered={playing ? undefined : shelter?.damage} />
         <p className="plate-vitals">
           <span className="plate-numbers">
             {preview || unit.barrier > 0 ? <span>{unit.hp}<span className="plate-max">/{unit.maxHp}</span></span> : <span>{`${unit.hp}/${unit.maxHp}`}</span>}
@@ -85,7 +87,7 @@ export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked
             )}
           </p>
         )}
-        {threat && <AimedBy unit={unit} threat={threat} />}
+        {threat && <AimedBy unit={unit} threat={threat} shelter={shelter} />}
         <HabitBadge unit={unit} />
       </div>
     </div>

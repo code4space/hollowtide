@@ -1,4 +1,5 @@
-import { BROKE, FELLED, GUARDED, HURT, PLAIN, WEAK } from './notices.js';
+import { readyForSign } from './goals/index.js';
+import { BROKE, COMPARED, FELLED, GUARDED, HELD, HURT, SAVED, WEAK } from './notices.js';
 import { attack, came, page, use, type Drill } from './types.js';
 
 const [KITELET, BRINEPUP, CINDERKID, QUARRAT] = ['a0', 'a1', 'b0', 'b1'] as const;
@@ -38,7 +39,7 @@ export const turns: Drill = {
       asks: {
         task: 'Attack the foe that fears Tide',
         does: 'attack', to: [CINDERKID], not: { [QUARRAT]: 'Quarrat does not mind water. Look for Tide behind "Weak" on their plates.' },
-        refusal: 'A plain Attack is enough. What matters is who gets it.',
+        refusal: 'A plain Attack is enough. What matters is who gets it.', unaided: true,
       },
       result: (told) => came('Weak spot', 'Half as much again, and one shield less. The same hit on Quarrat would only have been a hit.', [
         ['On Cinderkid', told.dealt(CINDERKID)],
@@ -70,7 +71,7 @@ export const turns: Drill = {
       asks: {
         task: 'Use Riptide Coil on the foe it will Break',
         does: 'riptideCoil', to: [CINDERKID], not: { [QUARRAT]: 'Quarrat has all its shields, and no fear of water. Nothing would Break.' },
-        refusal: 'Riptide Coil is Tide, and Cinderkid is down to its last shield. Now is the moment.',
+        refusal: 'Riptide Coil is Tide, and Cinderkid is down to its last shield. Now is the moment.', unaided: true,
       },
       result: (told) => came('Broken', `${told.dealt(CINDERKID)} damage, and the last shield is gone. Cinderkid loses its next turn.`),
     },
@@ -90,7 +91,12 @@ export const turns: Drill = {
   ],
   free: {
     title: 'Your turn', turns: 3,
-    pages: [page('perrin', 'That was all of it. Three turns are yours. Read the signs, look for weak spots, and do as you like.')],
-    notices: [FELLED, BROKE, HURT, GUARDED, WEAK, PLAIN],
+    pages: [page('perrin', 'That was all of it. Three turns are yours. Once, I want to see you ready when a sign points at you.')],
+    goal: readyForSign({
+      task: 'Be ready once when a sign points at you',
+      hint: page('perrin', 'When a face and a number hang over Kitelet, somebody is about to hit it. Guard then, and hit back afterwards.', ['unit', KITELET]),
+      then: { [CINDERKID]: { does: 'attack', at: KITELET, danger: 'medium' }, [QUARRAT]: { does: 'attack', at: KITELET, danger: 'medium' } },
+    }),
+    notices: [SAVED, FELLED, BROKE, HELD, HURT, GUARDED, WEAK, COMPARED],
   },
 };

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { BattleView, DrillView } from '@hollowtide/contracts'
-import { useBack } from '../../../input'
-import { Pointer } from '../../guide/Pointer'
 import { useHush } from '../../guide/hush'
 import type { Spot } from '../../battle/deck/gate'
 import { standFor, type Box } from './boxes'
-import { askedPlaces, deckPlace, handTop, placeOf, placesOf } from './places'
+import { askedPlaces, deckPlace, placeOf, placesOf, stripPlace } from './places'
+import { Refusal } from './Refusal'
+import { layOver } from './layOver'
 import { SpeechCard } from './SpeechCard'
 import { Spotlight } from './Spotlight'
 import type { Drill, Speech } from './useDrill'
@@ -27,7 +27,6 @@ export function DrillLayer({ lesson }: { lesson: Drill }) {
 }
 
 const keyOf = (speech: Speech) => (speech.kind === 'page' ? speech.at : speech.kind)
-const stripPlace = () => [...document.querySelectorAll<HTMLElement>('.drill-strip')]
 
 function stand(shelf: HTMLElement | null, lights: Box[]) {
   const card = shelf?.firstElementChild as HTMLElement | null
@@ -45,24 +44,10 @@ function Told({ battle, drill, speech, onNext }: { battle: BattleView; drill: Dr
     <>
       {/* First, so the light finds it when it is drawn */}
       <div ref={shelf} className="drill-shelf">
-        <SpeechCard speech={speech} isFree={drill.free !== null && drill.pages.length === 0} onNext={onNext} />
+        <SpeechCard speech={speech} isRight={drill.right} onNext={onNext} />
       </div>
       <Spotlight scene={`${battle.version} ${keyOf(speech)}`} find={() => (look ? placesOf(battle, look) : [])} onMove={settle} />
     </>
-  )
-}
-
-// Why not this, right where it was pressed
-function Refusal({ at, text, onDone }: { at: Spot; text: string; onDone: () => void }) {
-  useBack(onDone)
-  useEffect(() => {
-    window.addEventListener('pointerdown', onDone)
-    return () => window.removeEventListener('pointerdown', onDone)
-  }, [onDone])
-  return (
-    <Pointer find={() => placeOf(at)} rest={deckPlace} shelf={handTop} label="Not this" testId="drill-refusal">
-      <p role="alert">{text}</p>
-    </Pointer>
   )
 }
 
@@ -70,11 +55,6 @@ function Praise({ at }: { at: Spot }) {
   const mark = useRef<HTMLSpanElement>(null)
   // Stays where it was earned, whoever moves
   const spot = useRef(at)
-  useEffect(() => {
-    const box = placeOf(spot.current)?.getBoundingClientRect()
-    if (!box || !mark.current) return
-    Object.assign(mark.current.style, { left: `${Math.round(box.left)}px`, top: `${Math.round(box.top)}px`, width: `${Math.round(box.width)}px`, height: `${Math.round(box.height)}px` })
-    mark.current.dataset.on = 'true'
-  }, [])
+  useLayoutEffect(() => layOver(mark.current, placeOf(spot.current)), [])
   return <span ref={mark} className="drill-praise" aria-hidden data-testid="drill-praise"><i /><i /></span>
 }

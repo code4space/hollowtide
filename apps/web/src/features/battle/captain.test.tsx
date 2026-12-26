@@ -128,7 +128,7 @@ describe('captain by keyboard', () => {
     const sent = await enter({ captain })
     press('6')
     press('6')
-    expect(screen.getByText('Needs 2 Resolve.')).toBeTruthy()
+    expect(screen.getByText(/^Needs 2 Resolve\. /)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Press the Attack, Needs 2 Resolve' }).getAttribute('aria-disabled')).toBe('true')
     expect(sent()).toBeUndefined()
   })

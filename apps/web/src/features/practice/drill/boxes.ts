@@ -29,6 +29,15 @@ export function outline({ left, top, right, bottom }: Box, cut: number): string 
   return `M${l} ${top}H${r}V${t}H${right}V${b}H${r}V${bottom}H${l}V${b}H${left}V${t}H${l}Z`
 }
 
+// Below the task and above the cards, on the line that explains the chosen one
+export function slipFor(slip: Size, line: Box, strip: Box | null, view: Size): { left: number; top: number } {
+  const middle = (line.left + line.right) / 2
+  const left = Math.max(0, Math.min(view.width - slip.width, middle - slip.width / 2))
+  // On a small phone on its side the task lies below, in front of the page
+  const floor = strip && strip.top >= line.top ? strip.bottom : line.bottom
+  return { left: Math.round(left), top: Math.floor(Math.max(0, floor - slip.height)) }
+}
+
 // The frame of the card reaches past its box
 const EDGE = 18
 
