@@ -95,6 +95,12 @@ describe('what lies on the great one', () => {
 const HERE = join(process.cwd(), 'src/features/battle')
 const cssOf = (...files: string[]) => files.map((file) => readFileSync(join(HERE, file), 'utf8')).join('\n')
 
+describe('the sign', () => {
+  it('grows with its words, or they would lie on the arena', () => {
+    expect(cssOf('boss/hud/bosshud.css', 'boss/hud/flat.css')).not.toMatch(/\.tell-sign \{[^}]*max-height/)
+  })
+})
+
 describe('no size of screen', () => {
   // Labels may go, what they stand for may not
   it.each(['.marks', '.boss-bar-weak', '.plate-vitals', '.boss-next', '.move-row', '.part-back'])('hides %s', (kept) => {

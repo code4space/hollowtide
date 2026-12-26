@@ -137,7 +137,7 @@
 .tell-aim { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
 .tell-aim img { object-fit: none; image-rendering: pixelated; }
 .tell-answer { font-weight: 700; }
-.tell-count { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 66px; margin: calc(-7px + var(--u)) var(--u) calc(-7px + var(--u)) 0; background: #0f0c22; }
+.tell-count { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 66px; padding-inline: 4px; margin: calc(-7px + var(--u)) var(--u) calc(-7px + var(--u)) 0; background: #0f0c22; }
 .tell-count b { font: 400 calc(var(--pixel-lg) * 1.25) / 0.85 var(--font-pixel); color: #ffe98c; }
 .tell-count small { font-size: var(--text-xs); font-weight: 700; }
 .tell-sign[data-soon='true'] .tell-count { animation: omen-beat 640ms steps(2) infinite; }
@@ -181,7 +181,11 @@
 @media (max-width: 999px) {
   /* Notice and sign share one slot on the stage, SLOT in layout.ts is as high */
   :is(.boss-foot, .tell-sign) { position: absolute; left: 0; right: 0; top: calc(100% + 5px); }
-  .tell-sign { max-height: 82px; }
+  /* Up beside the name, it has no line to spare */
+  .tell-words { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 10px; }
+  .tell-answer { grid-area: 2 / 1 / auto / -1; }
+  .tell-words > .tell-gauge { grid-area: 1 / 2; }
+  .tell-aim img { margin-block: -3px; }
   .boss-foot:has(~ .tell-sign) { visibility: hidden; }
   /* The arms stand beside the bar, every line below belongs to the face */
   .boss-hud { flex-direction: row; }
@@ -213,10 +217,14 @@
   .boss-bar .pip[data-state='cracked'] { background-position-x: -34px; }
   .tell-sign { gap: 7px; padding: 5px 0 5px 6px; }
   .tell-icon { width: 36px; height: 36px; }
-  .tell-name { gap: 0 7px; }
+  .tell-name { gap: 0 5px; }
+  .tell-aim { gap: 3px; }
+  /* No room beside the name, and the answer says what it counts */
+  .tell-words > .tell-gauge { grid-area: 3 / 1; margin-top: 3px; }
+  .tell-words > .tell-gauge small { display: none; }
   .tell-words { font-size: 0.8125rem; line-height: 1.2; }
   .tell-name strong { font-size: var(--pixel-sm); }
-  .tell-count { min-width: 54px; margin-block: calc(-5px + var(--u)); }
+  .tell-count { min-width: 48px; margin-block: calc(-5px + var(--u)); }
 }
 /* What lies on it matters more than what its phase is called */
 @container (max-width: 330px) { .boss-bar-head em { display: none; } }

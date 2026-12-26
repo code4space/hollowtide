@@ -15,11 +15,12 @@
     .boss-foot { gap: 2px 10px; min-height: 0; line-height: 1.1; }
     .tell-sign { gap: 7px; padding: 2px 0 3px 6px; }
     .tell-icon { width: 24px; height: 24px; }
-    .tell-name { gap: 0 8px; }
+    .tell-name { gap: 0 4px; }
+    .tell-aim { gap: 2px; }
     .tell-name strong { font-size: var(--pixel-sm); }
     .tell-aim img { margin-block: -3px; }
     .tell-answer { font-size: var(--text-xs); line-height: 1.1; }
-    .tell-count { min-width: 44px; margin-block: calc(-3px + var(--u)); }
+    .tell-count { min-width: 44px; padding-inline: 2px; margin-block: calc(-3px + var(--u)); }
     .tell-count b { font-size: var(--pixel-md); }
 
     /* Its progress stands beside the name */
@@ -27,6 +28,7 @@
     .tell-answer { grid-area: 2 / 1 / auto / -1; }
     .tell-words > .tell-gauge { grid-area: 1 / 2; }
     .tell-words > .tell-gauge small { display: none; }
+    .tell-meter { width: 64px; }
 
     .plate-max { display: none; }
     .plate-vitals { min-height: 13px; font-size: 12px; line-height: 13px; }
