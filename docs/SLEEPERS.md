@@ -100,18 +100,21 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 | `figures` | The lead first, then its parts **in the order of the server** (`parts` in the content file) |
 | `stands.wide` | `share` of the stage width for its feet, `lift` above the lower edge |
 | `stands.narrow` | On phones and tablets: `share` of the width, `sink` below the heads of the team, `face`: how much room its face needs above its feet. The team shrinks until that fits |
-| `scene` | `feet`: the line in your pictures the lead stands on. `layers(phase)`, `floor(phase)`: a colour for whatever is below |
+| `scene` | `feet`: the line in your pictures the lead stands on. `layers(phase, battle?)`, `floor(phase)`: a colour for whatever is below. A layer may change with the battle, such as a sky for each round, but must also work without it |
 | `moves` | One entry for **every** move in the content file |
 | `tells` | One entry for every move with a `tell`, and for an `omen` if you want a picture for it |
 | `moments` | Entrance, greeting, phases, end, gloating |
 | `holds` | Who hangs where, or null. Only for a Sleeper that takes hold of somebody |
 | `Props` | A component for everything on the stage that is no figure |
 | `draws` | Marks your `Props` show themselves, so no sign hangs there as well |
+| `beats` | Your own frames for one event, or null for the usual ones. `boss.act` and `boss.share` in a frame tell your `Props` and your overlay what is going on |
+| `retell` | Goes over all frames of a step, for what no event says, such as a gauge that has to move earlier |
+| `hushed` | The song stops for as long as this is true |
 
 ### Figures
 
 ```ts
-{ kind: 'giant', sheet, poses, rest, at, box, root?, foot?, eyes? }
+{ kind: 'giant', sheet, poses, rest, at, box, root?, foot?, eyes?, overlay? }
 { kind: 'standin', at }
 ```
 
@@ -122,6 +125,7 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 - `box` is what a finger can press, from its own feet: `[x, y, w, h]`. At least 44 pixels must stay free of the team and of other parts, the layout test checks that.
 - `root`: where it leaves the ground, for its plate. `foot`: a picture that hides that place.
 - `eyes`: size of the slit, how far it wanders, which colours count as an eye. It looks at whoever acts, or at whoever it has marked.
+- `overlay`: something drawn into every picture while it runs, such as the hands on Horologgerhead's dial. `state` says what it shows, `step` when a new picture is due, `draw` paints it. With reduced motion it is told that its state has lasted forever.
 - A **stand-in** is drawn from the ordinary sheets in the ordinary size. For Axolullaby's Borrowed Dream, whose `sprite` comes with the event `arrive`.
 
 ### Moves

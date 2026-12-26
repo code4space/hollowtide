@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { foesOf } from '../figure'
 import type { PropsOnStage } from '../types'
+import { SKIES } from './scene'
 import SHEETS from './sheets.json'
 import './horo.css'
 
@@ -14,6 +15,12 @@ const BITS = [
   [-70, -92, 0], [54, -104, 1], [-28, -120, 2], [88, -70, 3], [12, -132, 0], [-104, -58, 1], [112, -34, 2], [36, -84, 3], [-52, -46, 1], [72, -118, 0],
 ] as const
 
+// Whatever has to be there at once when its moment comes
+const LATER = [...SKIES, 'loose', 'halo', 'halo-wide', 'hand', 'hand-wide', 'hour', 'bits', 'front']
+function useLaterPictures() {
+  useEffect(() => { for (const picture of LATER) new Image().src = `/sleepers/horologgerhead/${picture}.png` }, [])
+}
+
 type Halo = 'whirls' | 'fades' | 'waits' | 'sweeps' | 'lands'
 function haloOf({ frame }: PropsOnStage): Halo | null {
   const { act, share = 0 } = frame?.boss ?? {}
@@ -25,6 +32,7 @@ function haloOf({ frame }: PropsOnStage): Halo | null {
 // The great dial over the stage, and whatever flies off the small one
 export function HoroProps(props: PropsOnStage) {
   const { battle, frame, places, scale, wide, still } = props
+  useLaterPictures()
   const lead = foesOf(battle)[0]!
   const { x, feet } = places[lead.id]!
   const middle = { left: x + DIAL_X * scale, top: feet + DIAL_Y * scale }
