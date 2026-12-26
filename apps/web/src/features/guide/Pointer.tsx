@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react'
 import { placeTip } from '../../ui/placeTip'
-import { intoView, overShelf } from './target'
+import { intoView, keptFree, overShelf, standClear } from './target'
 import './coach.css'
 
 interface Props {
@@ -25,10 +25,14 @@ function place(target: Element | null, anchor: Element | null, shelf: number | n
   const box = (target ?? anchor)?.getBoundingClientRect() ?? middleOf(view)
   const { area, inView } = intoView(box, view)
   const stand = overShelf(area, shelf)
-  const { left, top, side, point } = placeTip(stand.area, { width: bubble.offsetWidth, height: bubble.offsetHeight }, view)
-  bubble.dataset.side = target && stand.points ? side : 'none'
+  const size = { width: bubble.offsetWidth, height: bubble.offsetHeight }
+  const tip = placeTip(stand.area, size, view)
+  const clear = standClear(area, { ...size, left: tip.left, top: tip.top }, view, keptFree())
+  const { left, top } = clear ?? tip
+  bubble.dataset.clear = String(clear !== null)
+  bubble.dataset.side = target && stand.points && !clear ? tip.side : 'none'
   bubble.style.transform = `translate(${left}px, ${top}px)`
-  bubble.style.setProperty('--point', `${point}px`)
+  bubble.style.setProperty('--point', `${tip.point}px`)
   ring.hidden = !target || !inView
   Object.assign(ring.style, { transform: `translate(${Math.round(box.left)}px, ${Math.round(box.top)}px)`, width: `${Math.round(box.width)}px`, height: `${Math.round(box.height)}px` })
 }

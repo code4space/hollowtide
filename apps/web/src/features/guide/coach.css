@@ -16,6 +16,13 @@
   border-image: url('/ui/tip.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
 }
 .coach-mark[data-wide='true'] { width: min(340px, calc(100vw - 24px)); max-width: none; }
+/* One flat strip, where something has to stay in sight. It covers Perrin, who says the same */
+@media (max-width: 599px) {
+  :root:has([data-guide-keep]) .coach-mark { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-3); max-width: calc(100vw - 24px); }
+  :root:has([data-guide-keep]) .coach-mark > :not(.btn) { grid-column: 1; }
+  :root:has([data-guide-keep]) .coach-mark > .btn { grid-area: 1 / 2 / 3; }
+  :root:has(.coach-mark[data-clear='true']) .guide-token { visibility: hidden; }
+}
 .coach-mark strong { color: var(--c-tide); font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; line-height: 1.1; }
 .coach-mark .btn { justify-self: end; }
 .coach-mark::after {

@@ -10,6 +10,7 @@ import { Belt } from './belt/Belt'
 import { RecipeSheet } from './belt/Recipe'
 import { OddsBook, type Chapter } from './book/OddsBook'
 import { ChanceMeter } from './ChanceMeter'
+import { useFurniture } from './furniture'
 import { keepFocus } from './keepFocus'
 import { NameBoard } from './NameBoard'
 import { Notice } from './Notice'
@@ -48,7 +49,9 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const thinking = act.kind === 'bait' || act.kind === 'approach' || act.kind === 'decide' || performing
   // After the greatest only the name comes down at first
   const alone = unfolding || performing || act.kind === 'approach' || (act.kind === 'reveal' && isGreatest(act.script.grade))
-  const state = useHeld(fresh, unfolding || thinking || trouble.checking, visit.known)
+  const held = useHeld(fresh, unfolding || thinking || trouble.checking, visit.known)
+  const { knows, scatters } = useFurniture(held)
+  const state = scatters ? held : { ...held, lures: [] }
   const { data: odds } = useGetOddsQuery()
   const lead = useLead()
   const [chapter, setChapter] = useState<Chapter | null>(null)
@@ -81,17 +84,19 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
     if (rests && !chapter && !recipe) keepFocus(foot.current)
   }, [rests, act.kind, chapter, recipe, guest?.id])
 
-  useShortcuts({ o: { label: 'Show the odds', run: () => setChapter('who') }, v: { label: 'Everybody who came', run: () => setChapter('visitors') } }, { active: rests })
+  useShortcuts({ o: { label: 'Show the odds', run: () => setChapter('who') }, v: { label: 'Everybody who came', run: () => setChapter('visitors') } }, { active: rests && knows })
 
   return (
     <>
       <div className="glade-sky">
         <div className="glade-top" data-away={alone || thinking || joined} inert={!rests}>
-          <PityRow state={state} low={size === 'low'} onOpen={setChapter} />
+          {knows && <PityRow state={state} low={size === 'low'} onOpen={setChapter} />}
         </div>
         {guest && !unfolding && !thinking && <NameBoard key={guest.id} guest={guest} size={size}>{size === 'tall' && refusal}</NameBoard>}
-        {!state.encounter && act.kind === 'rest' && !trouble.checking && <><Notice state={state} /><RumourSlip /></>}
+        {knows && !state.encounter && act.kind === 'rest' && !trouble.checking && <><Notice state={state} /><RumourSlip /></>}
       </div>
+
+      {guest && !unfolding && !thinking && <span className="glade-guest" data-guide-keep="actor" aria-hidden />}
 
       <p className="sr-only" role="status">{newsOf(show)}</p>
       {late && <p className="pill glade-late" role="status">The reeds take their time today. Still listening.</p>}
@@ -111,7 +116,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
       <div className="glade-foot" ref={foot} data-away={alone || act.kind === 'decide'} inert={!rests} data-ready={rests}>
         {size !== 'tall' && refusal}
         <Belt
-          state={state} guest={guest} answer={answer} odds={odds} lead={lead} trouble={trouble} rests={rests && !chapter && !recipe} laid={act.kind === 'bait' ? act.charm : null} last={refused?.charm ?? null}
+          state={state} plain={!knows} guest={guest} answer={answer} odds={odds} lead={lead} trouble={trouble} rests={rests && !chapter && !recipe} laid={act.kind === 'bait' ? act.charm : null} last={refused?.charm ?? null}
           onSearch={(lure) => void visit.search(lure)} onBait={(who, charm) => void visit.begin(who, charm)} onEntrust={(who, charm) => void visit.entrust(who, charm)} onRetry={() => void visit.retry()}
           onNext={visit.next} onRecipe={() => setRecipe(true)}
         />
