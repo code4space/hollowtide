@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { SLEEPER_FORMS } from '../names'
 import type { Job, Rendering } from '../perform'
 
 const RATE = 100
@@ -110,7 +111,7 @@ export function fakeAudio(): FakeAudio {
         rate: RATE,
         channels: wide ? [samples, samples] : [samples],
         danger: job.kind === 'track' ? samples : null,
-        storm: job.kind === 'track' && job.name === 'harrowhull' ? samples : null,
+        storm: job.kind === 'track' && (SLEEPER_FORMS as readonly string[]).includes(job.name) ? samples : null,
         beat: music ? 0.5 : 0,
         meter: 4,
       }

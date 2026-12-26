@@ -2,6 +2,7 @@ export const TRACKS = [
   'title', 'harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater',
   'battle', 'rival', 'warden', 'finale', 'tower',
   'harrowhull',
+  'fugurnace',
 ] as const
 
 export const INTERFACE = ['hover', 'press', 'open', 'shut', 'unlock', 'teamIn', 'teamOut', 'sortTurn'] as const
@@ -25,7 +26,11 @@ export const SHARED_SLEEPER_SOUNDS = ['sleeperTell', 'sleeperAnswered'] as const
 export const HARROW_SOUNDS = [
   'harrowStirs', 'harrowRoar', 'harrowBreaks', 'harrowAnchorUp', 'harrowAnchorFalls', 'harrowAnchorSticks', 'harrowGropes', 'harrowGrips', 'harrowPulls', 'harrowSeaReturns', 'harrowSleeps',
 ] as const
-export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS] as const
+export const FURNACE_SOUNDS = [
+  'furnaceStirs', 'furnaceYawns', 'furnaceBreaks', 'furnaceRoar', 'furnaceHatOff', 'furnaceBoils', 'furnaceSpits', 'furnaceDamper', 'furnaceInhales', 'furnaceHolds', 'furnaceStorm', 'furnaceTaut', 'furnacePop', 'furnaceThump',
+  'furnaceBlows', 'furnaceCloses', 'furnaceCools', 'furnaceSnaps', 'furnaceShatters', 'furnaceBreathesOut',
+] as const
+export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS, ...FURNACE_SOUNDS] as const
 
 export const SOUNDS = [
   ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS, ...SKILLS, ...SLEEPER_SOUNDS,
@@ -59,7 +64,7 @@ export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', '
 export const IDLES = 3
 
 /** Sleepers with a voice. They never fall, they only sleep. */
-export const SLEEPER_FORMS = ['harrowhull'] as const
+export const SLEEPER_FORMS = ['harrowhull', 'fugurnace'] as const
 
 /** Every creature with a voice, by its art folder. */
 export const FORMS = [
