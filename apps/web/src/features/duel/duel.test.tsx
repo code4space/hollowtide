@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { BattleEvent, DuelStep, DuelView } from '@hollowtide/contracts'
 import { creature, friends, isListening, lobby, makeDuel, makeStep, makeUnit, mockApi, player, say, signedInHandlers } from '../../test/fixtures'
@@ -149,6 +149,14 @@ describe('friends', () => {
     expect((await screen.findByTestId('open-invite')).textContent).toContain('Waiting for Rowan')
     expect(screen.queryByTestId('duel-code')).toBeNull()
     expect(bodyOf('POST duels/invite')).toMatchObject({ friendshipId: 'f1' })
+  })
+
+  it('shows the flag a friend flies, and nothing for who has none', async () => {
+    const flag = { id: 'harrowhull', name: 'The Torn Jack', gilded: true }
+    await open('/duel', { 'GET friends': () => ({ body: { ...friends, friends: [{ ...rowan, status: 'online', flag }, { ...rowan, id: 'f2', username: 'Wren', status: 'online', flag: null }] } }) })
+    const [flies, bare] = await screen.findAllByTestId('friend')
+    expect(within(flies!).getByRole('img', { name: 'Flies The Torn Jack, with gold thread' })).toBeTruthy()
+    expect(within(bare!).queryByRole('img')).toBeNull()
   })
 
   it('explains a name that does not exist, and asks before parting', async () => {
