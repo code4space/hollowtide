@@ -9,6 +9,8 @@ export const lessonEnd = (page: Page) => page.getByTestId('lesson-end')
 
 // A page cannot be turned the moment it appears
 const SETTLE_MS = 300
+// A press that nothing answers is a bug, not a slow machine
+const PRESS_MS = 10_000
 
 // The words never lie on what they are about
 const expectClear = (page: Page) => expect.poll(() => page.evaluate(() => {
@@ -46,15 +48,16 @@ async function expectLight(page: Page) {
 // Tries what is lit, one way after the other. Tells whether the server took it
 async function pressLit(page: Page, attempt: number) {
   if (await isAiming(page)) await page.keyboard.press('Escape')
+  await expect(cardsLit(page).first()).toBeVisible()
   const cards = await cardsLit(page).count()
   const card = cardsLit(page).nth(attempt % cards)
   // This one only opens the commands
   if ((await card.getAttribute('data-card')) === 'captain') {
-    await card.click()
+    await card.click({ timeout: PRESS_MS })
     return false
   }
-  const answered = page.waitForResponse((response) => response.url().includes('/actions'))
-  await card.click()
+  const answered = page.waitForResponse((response) => response.url().includes('/actions'), { timeout: 2 * PRESS_MS })
+  await card.click({ timeout: PRESS_MS })
   if (await isAiming(page)) {
     const units = await unitsLit(page).count()
     await unitsLit(page).nth(Math.floor(attempt / cards) % units).click()
@@ -65,10 +68,19 @@ async function pressLit(page: Page, attempt: number) {
   return (await answered).ok()
 }
 
+// Why it was wrong never hides what may be right
+const expectOpen = (page: Page) => expect.poll(() => page.evaluate(() => {
+  const said = document.querySelector('[data-testid="drill-refusal"]')?.getBoundingClientRect()
+  if (!said) return []
+  const isUnder = ({ left, right, top, bottom }: DOMRect) => said.left < right && left < said.right && said.top < bottom && top < said.bottom
+  return [...document.querySelectorAll<HTMLElement>('.deck [data-card]:not([aria-disabled="true"])')].filter((card) => isUnder(card.getBoundingClientRect())).map(({ dataset }) => dataset.card)
+})).toEqual([])
+
 async function answer(page: Page) {
   await expectLight(page)
   for (let attempt = 0; attempt < 16; attempt++) {
     if (await pressLit(page, attempt)) return
+    await expectOpen(page)
   }
   throw new Error(`Nothing that is lit answers "${await page.getByTestId('drill-task').innerText()}"`)
 }

@@ -179,7 +179,9 @@ test.describe('with motion turned down', () => {
 test('the lessons that are not open yet say what comes first', async ({ page }) => {
   await enroll(page, 'landing')
   await page.goto('/practice')
-  await expect(page.getByTestId('practice-turns')).toHaveAttribute('data-state', 'open')
+  // The guide came through this one, and nobody was at the other
+  await expect(page.getByTestId('practice-turns')).toHaveAttribute('data-state', 'done')
+  await expect(page.getByTestId('practice-elements')).toHaveAttribute('data-state', 'open')
   await expect(page.getByTestId('practice-captain')).toHaveAttribute('data-state', 'locked')
   await expect(page.getByTestId('practice-captain')).toContainText('befriend another driftkin')
   // An address typed too early asks for nothing
