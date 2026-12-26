@@ -46,7 +46,7 @@ export const HOROLOGGERHEAD: SleeperShow = {
   track: 'horologgerhead',
   sheets: SHEETS as unknown as SheetBook,
   figures: [turtle],
-  stands: { wide: { share: 0.68, lift: 40 }, narrow: { share: 0.49, sink: 10, face: 150 } },
+  stands: { wide: { share: 0.68, lift: 40 }, narrow: { share: 0.57, sink: 10, face: 150 }, resting: 34 },
   scene: SCENE,
   moves: {
     slowPaddle: { poses: ['heave', 'slam', 'slam'], ms: [460, 200], sounds: { ready: 'horoHeaves', strike: 'horoSlaps' } },

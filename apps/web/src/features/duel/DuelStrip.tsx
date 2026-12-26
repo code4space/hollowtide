@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { DuelistView, DuelView } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
+import { Flag } from '../../ui/Flag'
 import { useNow } from '../journal/time'
 import { secondsLeft } from './time'
 
@@ -9,6 +10,7 @@ const HURRY = 10
 function Duelist({ person, side }: { person: DuelistView; side: 0 | 1 }) {
   return (
     <p className="duelist" data-side={side}>
+      <Flag flag={person.flag} />
       <strong>{side === 0 ? 'You' : person.username}</strong>
       <span className="num">{person.rating}</span>
     </p>

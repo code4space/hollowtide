@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { BattleRewards, UnitSummary } from '@hollowtide/contracts'
+import type { BattleRewards, BattleView, SleeperStage, UnitSummary } from '@hollowtide/contracts'
 import { makeBattle, makeUnit } from '../../../test/fixtures'
 import { lessonOf } from './lesson'
+import { nextStep } from './nextStep'
 import { titlesOf } from './titles'
 import { outcomeOf, victorsOf } from './victors'
 
@@ -10,6 +11,19 @@ const feats = (name: string, patch: Partial<UnitSummary> = {}): UnitSummary => (
 })
 const rewards = (patch: Partial<BattleRewards> = {}): BattleRewards => ({
   balances: {}, trainerExp: 0, creatures: [], exiled: null, story: [], summary: [], stirring: [], ...patch,
+})
+
+describe('nextStep below the islands', () => {
+  const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, gates: [], phaseName: '', marks: [], ghost: null }
+  const { boss } = makeBattle({ boss: { name: 'Harrowhull', sleeper } as BattleView['boss'] })
+  const fight = { mode: 'deep', boss } as const
+  it('leads back to where it sleeps', () => {
+    expect(nextStep(fight, true).to).toBe('/deep#harrowhull')
+  })
+  it('leads whoever lost straight to the team, at the same depth', () => {
+    expect(nextStep(fight, false)).toMatchObject({ to: '/deep/harrowhull?team=2', label: 'Change team' })
+    expect(nextStep(fight, false, true).to).toBe('/deep/harrowhull?team=restless')
+  })
 })
 
 describe('titlesOf', () => {

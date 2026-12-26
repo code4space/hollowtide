@@ -5,8 +5,8 @@
 .porthole-lit { opacity: 0; }
 .porthole .icon { position: absolute; right: -4px; bottom: -4px; width: calc(12 * var(--u)); height: calc(12 * var(--u)); }
 
-/* Eight share a round of 16 seconds, so one moves at a time */
-.porthole[data-idle='true'] .porthole-glass img { animation: porthole-idle 16s steps(1) calc(1s + var(--turn) * 2s) infinite; }
+/* Nine share a round of 18 seconds, so one moves at a time */
+.porthole[data-idle='true'] .porthole-glass img { animation: porthole-idle 18s steps(1) calc(1s + var(--turn) * 2s) infinite; }
 @keyframes porthole-idle {
   0%, 8%, 100% { transform: none; }
   2% { transform: translateX(-25%); }

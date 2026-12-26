@@ -25,7 +25,7 @@ describe.each(SLEEPERS)('$species on paper', (def) => {
     for (const [id, { skill, answer, tell }] of Object.entries(def.moves)) {
       expect(skill.id).toBe(id);
       expect(answer.length).toBeGreaterThan(20);
-      expect(answer.length).toBeLessThan(150);
+      expect(answer.length).toBeLessThanOrEqual(110);
       if (tell) expect(tell.stopped).toBeTruthy();
     }
   });

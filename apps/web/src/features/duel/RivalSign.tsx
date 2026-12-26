@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAppSelector } from '../../app/store'
 import { audio } from '../../audio/AudioManager'
 import { Button } from '../../ui/Button'
+import { Flag } from '../../ui/Flag'
 import { useNow } from '../journal/time'
 import { TimeLeft } from '../journal/TimeLeft'
 import { Calls } from './Calls'
@@ -43,7 +44,7 @@ export function RivalSign(props: LobbyProps) {
       {running && (
         <Link className="sign-return" to="/duel/battle" onClick={() => audio.play('click')} data-testid="return-duel">
           <strong className="sign-main">Your duel is running</strong>
-          <span>{view.opponent.username} is waiting, and so is the clock.</span>
+          <span><Flag flag={view.opponent.flag} /> {view.opponent.username} is waiting, and so is the clock.</span>
           <span className="btn btn-yellow">Return</span>
         </Link>
       )}

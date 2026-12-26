@@ -54,7 +54,7 @@ export class Theatre {
   }
 
   resize(width: number, height: number, focus: 'kin' | 'view') {
-    if (!width || !height) return
+    if (!width || !height) return null
     const ratio = window.devicePixelRatio || 1
     const frame = frameOf({ width, height }, ratio, focus)
     this.frame = frame
@@ -62,6 +62,7 @@ export class Theatre {
     Object.assign(this.canvas.style, { width: `${frame.width * frame.scale}px`, height: `${frame.height * frame.scale}px` })
     this.ctx.imageSmoothingEnabled = false
     this.draw()
+    return frame
   }
 
   show(cast: Cast) {

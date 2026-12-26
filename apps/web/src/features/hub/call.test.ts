@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AdventureView, IslandNodeView } from '@hollowtide/contracts'
 import { learner, makeBattle, makeDuel, player } from '../../test/fixtures'
+import { makeDeep, restless, settled } from '../deep/tests/deepView'
 import { pickCall } from './call'
 
 const node = (id: string, more: Partial<IslandNodeView> = {}): IslandNodeView => ({
@@ -48,6 +49,18 @@ describe('pickCall', () => {
 
   it('knows when the story is over', () => {
     expect(pickCall({ player: { ...player, storyFinished: true } })).toMatchObject({ to: '/adventure', kicker: 'The tide is back' })
+  })
+
+  it('looks under the islands once they are quiet', () => {
+    const finished = { ...player, storyFinished: true }
+    expect(pickCall({ player: finished, deep: makeDeep() })).toMatchObject({ to: '/deep/harrowhull', title: 'Harrowhull', place: 'deep' })
+    expect(pickCall({ player: finished, deep: makeDeep({ sleepers: [settled], restless }) }).kicker).toBe('It cannot sleep')
+    expect(pickCall({ player: finished, deep: makeDeep({ sleepers: [settled] }) }).to).toBe('/adventure')
+    expect(pickCall({ player, adventure, deep: makeDeep() }).to).toBe('/adventure')
+  })
+
+  it('names the place of a dive that is not over', () => {
+    expect(pickCall({ player, battle: makeBattle({ mode: 'deep' }) })).toMatchObject({ place: 'deep', kicker: 'The Undertow' })
   })
 
   it('still knows the way when the islands did not load', () => {

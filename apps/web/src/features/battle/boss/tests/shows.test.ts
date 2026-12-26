@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { SLEEPERS } from '../../../../../../api/src/content/sleepers'
 import { songs } from '../../../../audio/score'
 import { dive, toPhase, viewOf } from '../../../../../tools/deep/fight'
+import { calmLook } from '../calm'
 import { foesOf, lookOf } from '../figure'
 import { SHOWS } from '../registry'
 import { SLEEPER_SKETCHES } from '../sketches'
@@ -86,6 +87,21 @@ describe.each(known)('%s', (id, show: SleeperShow) => {
 
   it('has the small pictures that everybody has', () => {
     for (const { sprite } of foesOf(phases[0]!)) for (const name of ['icon', 'portrait']) expect(existsSync(path.join(PUBLIC, 'creatures', sprite, `${name}.png`)), `${sprite}/${name}`).toBe(true)
+    // Its page in the Almanac: node art/sleepers/build.ts <id>/figure
+    for (const file of [`creatures/${id}/figure.png`, `book/pencil/${id}.png`]) expect(existsSync(path.join(PUBLIC, file)), file).toBe(true)
+  })
+
+  // The Undertow and the end of a fight show it without a battle
+  it('can be drawn outside of a fight, awake and asleep', () => {
+    const [giant] = show.figures
+    if (giant?.kind !== 'giant') throw new Error('The lead is a giant')
+    for (const phase of [1, 2, 3] as const) for (const asleep of [false, true]) {
+      const look = calmLook(show, { phase, asleep })
+      const { frames } = show.sheets[giant.sheet(look)]!
+      const pose = giant.poses[giant.rest(look)]!
+      expect(pose.steps.filter((step) => !frames[step])).toEqual([])
+      expect(giant.eyes?.slit(look)).toBeTruthy()
+    }
   })
 
   it('has its arena', () => {

@@ -86,6 +86,21 @@ const tower: Emblem = (lit, pose = 0) => porthole(lit, 'gloom', (_, y) => (y < 9
   .stamp(18, 21, ['##', '  ', '  '], { '#': 'steel1' })
   .fill(inGlass(waves(27)), 'tide', { bevel: 2, lift: 0.04 })
 
+// Somebody large looks up at a small bell
+const deep: Emblem = (lit, pose = 0) => {
+  const [sway, open, glance] = ([[0, 4.8, 0], [1, 5.6, 1.4], [0, 6.4, 0], [-1, 1.4, -1.4]] as const)[pose]
+  const eye = within(disc(16, 33 - open, 11), disc(16, 11 + open, 11))
+  const bell = (shape: Shape) => shift(shape, sway, 0)
+  return porthole(lit, 'night', (_, y) => (y < 9 ? 3 : y < 14 ? 2 : 1))
+    .fill(inGlass(oval(16, 27, 13, 12)), 'gloom', { bevel: 5, lift: -0.12 })
+    .fill(inGlass(eye), 'spark', { bevel: 3, lift: 0.04 })
+    .fill(within(disc(16 + glance, 22, 4.2), eye), 'ember', { flat: 4, seam: false })
+    .fill(within(oval(16 + glance, 22, 1.4, 4.4), eye), 'night', { flat: 0, seam: false })
+    .fill(bell(box(15.4, 0, 16.6, 6)), 'cream', { flat: 3 })
+    .fill(bell(join(oval(16, 8.6, 4, 4.4), poly([[12, 8.6], [20, 8.6], [21.4, 14], [10.6, 14]], 0.4))), 'brass', { bevel: 2.4, lift: 0.1 })
+    .fill(bell(disc(16, 10, 1.9)), 'spark', { flat: 5 })
+}
+
 const encounter: Emblem = (lit, pose = 0) => {
   const glance = [0, -1.4, 1.4, 0][pose]!
   const blade = (foot: number, tip: number, top: number) => curve([[foot, 30, 2], [foot + (tip - foot) * 0.35, 21, 1.8], [tip, top, 0.4]])
@@ -169,7 +184,7 @@ const strip = (draw: (pose: Pose) => Sketch) => () => {
   return canvas
 }
 
-const places: Record<string, Emblem> = { adventure, arena, duels, tower, encounter, collection, almanac, journal }
+const places: Record<string, Emblem> = { adventure, arena, duels, tower, deep, encounter, collection, almanac, journal }
 export const emblem: Record<string, () => Sketch | Canvas> = {
   ...Object.fromEntries(Object.entries(places).flatMap(([name, draw]) => [
     [name, () => draw(false)], [`${name}-lit`, () => draw(true)],

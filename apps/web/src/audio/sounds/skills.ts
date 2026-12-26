@@ -3,8 +3,8 @@ import { wood } from '../engine/drums.ts'
 import { celesta, chime, flute, glass, handBell, marimba, musicBox } from '../engine/instruments.ts'
 import type { SKILLS } from '../names.ts'
 import type { Recipe } from './cook.ts'
-import { arc, boom, clicks, creak, cry, ease, fire, grow, pace, plop, pour, series, swish, tune } from './foley.ts'
-import { bubbles, harp, hiss, layers, path, reversed, run, scatter, sweep, swell, thud } from './kit.ts'
+import { arc, boom, clicks, creak, cry, ease, fire, grow, gulp, pace, plop, pour, series, squelch, swish, tune } from './foley.ts'
+import { bubbles, clang, harp, hiss, layers, path, reversed, run, scatter, sweep, swell, thud } from './kit.ts'
 
 /** A match, and then a flame that means it. */
 const match = (next: Random, tone: number) =>
@@ -15,7 +15,37 @@ const match = (next: Random, tone: number) =>
 /** One wooden tick that knows where it is going. */
 const tock = (next: Random, note: string) => layers(0.12, [run(next, wood(), note, 0, 0, 0.09), 1], [thud(190, 120, 0.05), 0.5])
 
+/** A lid, a ladle or a bowl. */
+const crockery = (freq: number, length = 0.3) => clang(freq, [[1, 0.8, length * 0.5], [2.76, 0.5, length * 0.25], [5.4, 0.25, 0.04]], length)
+/** Something wet meets a window. */
+const splat = (next: Random, size: number) =>
+  layers(0.34, [squelch(next, 0.2, 900 / size, 260 / size), 1.2], [hiss(next, 'low', path([0, 3200], [0.12, 500]), 0.14, { attack: 0.001 }), 1.1], [thud(210 / size, 70, 0.14), 0.9])
+
 export const skills: Record<(typeof SKILLS)[number], Recipe> = {
+  // along the counter, and it stops where you sit
+  skillPotOfTheDay: {
+    gain: -2.6, room: 0.22,
+    make: (next) => layers(1.25,
+      [crockery(980, 0.3), 0.6],
+      [pour(next, 0.26, 420, 900, 40), 0.8, 0.05],
+      [swell(hiss(next, 'band', path([0, 700], [0.3, 1900], [0.42, 900]), 0.42, { q: 2.4, hold: 0.4 }), 0.14, 1, 1.2), 1.1, 0.14],
+      [creak(next, 0.3, path([0, 95], [0.3, 40]), 1500, 0.04), 0.25, 0.16],
+      [layers(0.4, [crockery(1420, 0.36), 1], [run(next, wood(), 'g4', 0, 0, 0.1), 0.8]), 0.9, 0.44],
+      [bubbles(next, 7, 0.5, 500, 1300), 0.6, 0.4],
+      [tune(next, marimba(0.8), 'd5 f#5 a5 d6', [0.5, 0.57, 0.64, 0.74], 0, 1.2), 0.7],
+      [swell(fire(next, 0.42, { roar: 1000, crackle: 40, flicker: 18 }), 0.08, 1, 1.4), 1, 0.7]),
+  },
+  // one mouthful, every window
+  skillInkTheWindows: {
+    gain: -3, room: 0.16,
+    make: (next) => layers(1.15,
+      [gulp(next, 0.2, 220, 520), 1],
+      [swish(next, 0.2, 500, 1700, 0.6, 1.3), 0.9, 0.12],
+      [series(0.9, [0.24, 0.31, 0.38], (i) => splat(next, 1 + i * 0.18), (i) => 1 - i * 0.12), 1.2],
+      [creak(next, 0.24, path([0, 40], [0.24, 90]), path([0, 1900], [0.24, 1200]), 0.03), 0.3, 0.46],
+      [series(1.1, [0.62, 0.75, 0.93], (i) => plop(620 - i * 90, 0.12), (i) => 0.7 - i * 0.15), 0.8],
+      [layers(0.12, [clicks(next, 0.05, [0], 900), 1], [thud(160, 90, 0.08), 0.8]), 0.9, 0.8]),
+  },
   // one match for each end, and they meet
   skillBothEnds: {
     gain: -2.5, room: 0.1,

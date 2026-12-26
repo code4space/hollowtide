@@ -19,9 +19,48 @@ const psst = (next: Random, from: number, to: number, length: number) =>
 /** A pendulum as tall as a house. */
 const tick = (next: Random, note: string) => layers(0.4, [run(next, wood(), note, 0, 0, 0.2), 1.2], [thud(150, 84, 0.16), 0.9], [clang(620, [[1, 0.5, 0.12], [2.7, 0.3, 0.06]], 0.25), 0.25])
 
+/** A cask as big as a house finds its feet. */
+const settle = (next: Random, size: number) =>
+  layers(0.5, [thud(150 / size, 52 / size, 0.36), 1.5], [run(next, wood(), size > 1 ? 'd3' : 'a3', 0, 0, 0.16), 1.1], [creak(next, 0.2, path([0, 90], [0.2, 40]), 900 / size, 0.05), 0.5, 0.05])
+
+/** A bowl is put down, and it is full. */
+const served = (next: Random, note: string) =>
+  layers(0.5, [run(next, marimba(0.7), note, 0, 0, 0.45), 1], [clang(1380, [[1, 0.6, 0.14], [2.76, 0.4, 0.06]], 0.3), 0.4], [bubbles(next, 4, 0.3, 500, 1200), 0.4, 0.04])
+
 const STREET = ['d5', 'a4', 'f#5', 'b4', 'a5', 'd5', 'b5', 'e5'] as const
 
 export const dreams = {
+  // a house comes to you, and somebody else finds it shut
+  roomForEveryone: {
+    rise: {
+      length: 0.9, gain: 0.5, room: 0.3, hall: 1.5,
+      make: (next) => [
+        [grow(hiss(next, 'high', 3000, 0.9, { hold: 0.9 }), 0.6), 0.16],
+        [settle(next, 0.8), 0.7, 0, -0.4],
+        [settle(next, 1), 0.9, 0.17, -0.2],
+        [settle(next, 1.3), 1.2, 0.36, -0.3],
+        [lightOn(next, 'a4'), 0.7, 0.54, -0.5],
+        [lightOn(next, 'd5'), 0.8, 0.64, -0.1],
+        [swell(fire(next, 0.3, { roar: 900, crackle: 40 }), 0.08, 1, 1.4), 0.9, 0.62, -0.3],
+      ],
+    },
+    strike: {
+      length: 1.8, room: 0.3, hall: 1.6, dark: 0.35,
+      make: (next) => [
+        [creak(next, 0.3, path([0, 40], [0.3, 105]), path([0, 700], [0.3, 1500]), 0.04), 0.9, 0, -0.4],
+        [tune(next, handBell(0.6), 'a5 d6', [0.06, 0.16], 0, 0.7), 0.45, 0, -0.4],
+        [ease(tune(next, pad(2600, 0.08), 'd4+f#4+a4+b4', [0], 1.3, 1.7), 0.1, 0.5), 0.7, 0.08, -0.2],
+        [swish(next, 0.4, 420, 1500, 0.5, 1), 0.7, 0.14, across(0.4, -0.6, 0)],
+        ...['d5', 'f#5', 'a5'].map((note, i) => [served(next, note), 0.95, 0.36 + i * 0.09, -0.6 + i * 0.25] as const),
+        // the other side of the door
+        [series(0.3, pace(9, 0.034, 0.92), (i) => clang(900 + i * 60, [[1, 0.6, 0.03], [2.6, 0.4, 0.02]], 0.05)), 0.7, 0.32, 0.6],
+        [layers(0.4, [settle(next, 1.1), 1.1], [clang(480, [[1, 0.6, 0.12], [2.4, 0.4, 0.07]], 0.3), 0.5]), 1, 0.62, 0.6],
+        [layers(1.1, [run(next, harp(), 'd4 a4 d5 f#5 a5', 0.045, 0.4, 1), 1], [run(next, handBell(0.7), 'd5+f#5+a5', 0, 0, 1), 0.55], [boom(next, 0.4, { from: 170, to: 64, dirt: 0.4 }), 0.8]), 1.1, BEATS.roomForEveryone.blows[0], -0.3],
+        [series(0.6, [0, 0.22, 0.4], (i) => creak(next, 0.14, path([0, 34], [0.14, 52]), 1400 - i * 200, 0.03), (i) => 1 - i * 0.3), 0.3, 1.02, 0.6],
+      ],
+    },
+  },
+
   // a whisper, one window, and then the whole street
   stillUp: {
     rise: {

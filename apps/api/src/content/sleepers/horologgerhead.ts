@@ -45,9 +45,9 @@ export const HOROLOGGERHEAD: SleeperDef = {
     slowPaddle: { skill: HOROLOGGERHEAD_MOVES.slowPaddle, aim: 'healthiest', danger: 'medium', answer: 'It takes its time, and it means the healthiest of you. Guard with that one.' },
     gearTeeth: { skill: HOROLOGGERHEAD_MOVES.gearTeeth, aim: 'everyone', danger: 'medium', answer: 'A cure takes the lowered defence off again. Barriers go up before it, not after.' },
     windUp: { skill: HOROLOGGERHEAD_MOVES.windUp, aim: 'self', danger: 'low', answer: 'It mends its Guard. Break the rest of it before its turn comes round.' },
-    turnBack: { skill: HOROLOGGERHEAD_MOVES.turnBack, aim: 'everyone', danger: 'high', answer: 'In the round before, every hit takes 1 more Guard off. Break it, and the clock stops. Or let it strike, if you have more to gain.' },
+    turnBack: { skill: HOROLOGGERHEAD_MOVES.turnBack, aim: 'everyone', danger: 'high', answer: 'In the round before, each hit takes 1 more Guard off. Break it to stop the clock, or let it strike on purpose.' },
     twelfthStroke: {
-      skill: HOROLOGGERHEAD_MOVES.twelfthStroke, aim: 'everyone', danger: 'high', answer: 'While its hand is up, every hit takes 1 more Guard off. Break it, and the hands fall back to the beginning.',
+      skill: HOROLOGGERHEAD_MOVES.twelfthStroke, aim: 'everyone', danger: 'high', answer: 'While its hand is up, each hit takes 1 more Guard off. Break it, and the hands fall back to the start.',
       tell: { text: 'The great hand goes up, and there is hardly any clock left in front of it.', stopped: 'The hands spin back to the beginning!' },
     },
   },

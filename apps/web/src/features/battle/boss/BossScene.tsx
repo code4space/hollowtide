@@ -6,7 +6,8 @@ import type { Layer, Point, SleeperShow } from './types'
 
 interface Props {
   show: SleeperShow
-  battle: BattleView
+  // None at a resting place
+  battle?: BattleView
   phase: BossPhase
   // Feet of the lead on the screen
   spot: Point

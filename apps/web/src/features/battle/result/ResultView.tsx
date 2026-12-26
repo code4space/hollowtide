@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { BattleView } from '@hollowtide/contracts'
+import { useAppSelector } from '../../../app/store'
 import { sceneOf } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { Scene } from '../../../ui/Scene'
@@ -34,7 +35,8 @@ export function ResultView({ battle, children }: { battle: BattleView; children?
   const victors = victorsOf(battle)
   const lesson = lessonOf(battle)
   const lost = victors.find(({ exiled }) => exiled)
-  const next = nextStep(battle, won)
+  const lastDive = useAppSelector((state) => state.battle.lastDive)
+  const next = nextStep(battle, won, lastDive?.restless)
   const sleeper = showOf(battle)
   const rematch = useRematch(battle)
   const { settled, settle } = useSettled(SHOW)

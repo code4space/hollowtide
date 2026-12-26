@@ -98,5 +98,4 @@ export const sceneSchema = z.strictObject({ sceneId: contentId }) satisfies z.Zo
 export const landmarkSchema = z.strictObject({ landmarkId: contentId }) satisfies z.ZodType<LandmarkBody>;
 export const swapSchema = z.strictObject({ give: treat, take: treat }) satisfies z.ZodType<SwapBody>;
 export const spotParam = z.object({ spotId: contentId });
-export const teamQuerySchema = z.object({ ids: teamIds });
 export const idParam = z.object({ id });

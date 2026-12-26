@@ -1,6 +1,7 @@
-import type { AdventureView, BattleView, DuelView, IslandNodeView, IslandView, JourneyStepView, PlayerView, TowerRunView } from '@hollowtide/contracts'
+import type { AdventureView, BattleView, DeepView, DuelView, IslandNodeView, IslandView, JourneyStepView, PlayerView, TowerRunView } from '@hollowtide/contracts'
 import type { Place } from '../../lib/art'
 import { MODE_NAMES } from '../../lib/game'
+import { nextBelow, placeOf } from '../deep/sleepers'
 
 export interface Call {
   to: string
@@ -24,10 +25,17 @@ interface Board {
   run?: TowerRunView | null
   duel?: DuelView | null
   adventure?: AdventureView | null
+  deep?: DeepView
 }
 
 const ISLANDS = new Set(['drybell', 'lanternmire', 'kiln', 'vane', 'stillwater'])
 const pictureOf = (islandId: string | null | undefined) => `battle/${islandId && ISLANDS.has(islandId) ? islandId : 'drybell'}`
+
+function sceneOf({ mode, islandId }: BattleView): Pick<Call, 'place' | 'picture'> {
+  if (mode === 'deep') return { place: 'deep', picture: 'battle/undertow' }
+  if (islandId) return { place: 'adventure', picture: pictureOf(islandId) }
+  return mode === 'tower' ? { place: 'tower', picture: 'battle/tower' } : { place: 'arena', picture: 'battle/arena' }
+}
 
 // First fight or find on the way that is still open
 function nextStop({ nodes, camps }: IslandView): IslandNodeView | undefined {
@@ -66,7 +74,16 @@ function lesson(step: JourneyStepView, adventure: AdventureView | null): Call {
   }
 }
 
-export function pickCall({ player, battle = null, run = null, duel = null, adventure = null }: Board): Call {
+// Every island is quiet, so look under them
+function dive(deep: DeepView): Call | null {
+  const sleeper = nextBelow(deep)
+  return sleeper ? {
+    to: placeOf(sleeper.id), place: 'deep', picture: 'battle/undertow', testId: 'hub-dive',
+    kicker: sleeper.wins ? 'It cannot sleep' : 'Somebody woke up', title: sleeper.name, text: sleeper.place, action: 'Go down',
+  } : null
+}
+
+export function pickCall({ player, battle = null, run = null, duel = null, adventure = null, deep }: Board): Call {
   if (duel) {
     return {
       to: '/duel/battle', place: 'duels', picture: 'battle/arena', testId: 'hub-return-duel',
@@ -75,9 +92,8 @@ export function pickCall({ player, battle = null, run = null, duel = null, adven
   }
   if (battle) {
     return {
-      to: '/battle', place: battle.mode === 'tower' ? 'tower' : battle.islandId ? 'adventure' : 'arena', testId: 'resume-battle',
-      picture: battle.islandId ? pictureOf(battle.islandId) : battle.mode === 'tower' ? 'battle/tower' : 'battle/arena',
-      kicker: `${MODE_NAMES[battle.mode]} battle`, title: 'Unfinished fight', text: `Round ${battle.round}, and nobody has blinked`, action: 'Resume',
+      to: '/battle', ...sceneOf(battle), testId: 'resume-battle',
+      kicker: battle.mode === 'deep' ? MODE_NAMES.deep : `${MODE_NAMES[battle.mode]} battle`, title: 'Unfinished fight', text: `Round ${battle.round}, and nobody has blinked`, action: 'Resume',
     }
   }
   if (run) {
@@ -90,6 +106,8 @@ export function pickCall({ player, battle = null, run = null, duel = null, adven
   const base = { to: '/adventure', place: 'adventure', testId: 'hub-adventure' } as const
   const landing = adventure && sail(adventure)
   if (landing) return { ...base, ...landing }
+  const below = deep && dive(deep)
+  if (player.storyFinished && below) return below
   if (player.storyFinished) {
     return { ...base, picture: 'battle/stillwater', kicker: 'The tide is back', title: 'The islands', text: 'It brought things with it', action: 'Set sail' }
   }

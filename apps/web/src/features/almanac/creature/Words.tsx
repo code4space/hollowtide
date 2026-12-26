@@ -4,7 +4,7 @@ import { uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { TypeList } from '../../../ui/TypeBadge'
 import { Paws } from '../chapter/Paws'
-import { STEPS } from '../chapters'
+import { isBeast, STEPS } from '../chapters'
 import { Abilities } from './Abilities'
 import { FamilyTree } from './FamilyTree'
 import { Knowledge } from './Knowledge'
@@ -14,8 +14,9 @@ import { Passage } from './Passage'
 import { Secrets } from './Secrets'
 import { StuckPages } from './StuckPages'
 
-function Heading({ entry, creatureId }: { entry: AlmanacEntry; creatureId: string | null }) {
-  const { species, epithet, rumour, knowledge } = entry
+function Heading({ entry, page }: { entry: AlmanacEntry; page?: AlmanacPage }) {
+  const { species, chapter, epithet, rumour, knowledge } = entry
+  const creatureId = page?.creatureId
   if (!species) {
     return (
       <header className="creature-head">
@@ -31,7 +32,7 @@ function Heading({ entry, creatureId }: { entry: AlmanacEntry; creatureId: strin
       <div className="creature-facts">
         <TypeList elements={species.elements} />
         <span className="creature-role">{species.role}</span>
-        <span className="creature-known"><Paws level={knowledge} /> {knowledge > 0 && STEPS[knowledge - 1]}</span>
+        <span className="creature-known"><Paws entry={entry} /> {knowledge > 0 && (isBeast(chapter) ? page?.knowledge.name : STEPS[knowledge - 1])}</span>
         {creatureId && (
           <Link className="btn btn-small creature-visit" to={`/collection/${creatureId}`} data-testid="almanac-visit">
             <Icon src={uiIcon('paw')} /> Visit yours
@@ -50,12 +51,12 @@ interface Props {
 }
 
 export function Words({ entry, page, family }: Props) {
-  if (!page) return <><Heading entry={entry} creatureId={null} /><div className="creature-waiting" aria-busy="true" aria-label="Unfolding the page">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></>
+  if (!page) return <><Heading entry={entry} /><div className="creature-waiting" aria-busy="true" aria-label="Unfolding the page">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></>
   const { origin, nature, habitat, diet, gift, growth, note, skills, ultimate, trait, passive, secrets, knowledge } = page
   const closed = !origin && !nature && !growth && !skills
   return (
     <article className="creature-words">
-      <Heading entry={entry} creatureId={page.creatureId} />
+      <Heading entry={entry} page={page} />
       <Passage title="Origin" text={origin} initial={entry.chapter} />
       <Passage title="Nature" text={nature} />
       {note && <Note {...note} />}

@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../app/store'
 import { audio } from '../../audio/AudioManager'
 import { menuIcon } from '../../lib/art'
 import { Button } from '../../ui/Button'
+import { Flag } from '../../ui/Flag'
 import { Icon } from '../../ui/Icon'
 import { isRunning, lineChanged } from './duelSlice'
 import './notices.css'
@@ -46,7 +47,7 @@ export function DuelNotices() {
       {!running && !BUSY.includes(pathname) && calls.map(({ id, from }) => (
         <div key={id} className="pixel night notice" data-testid="notice-call">
           <Icon src={menuIcon('duel')} size={32} />
-          <p><strong>{from.username}</strong> calls you to a duel.</p>
+          <p><Flag flag={from.flag} /> <strong>{from.username}</strong> calls you to a duel.</p>
           <Link className="btn btn-yellow" to="/duel" onClick={() => audio.play('click')}>Answer</Link>
           <Button tone="dark" onClick={() => decline(id)}>Decline</Button>
         </div>

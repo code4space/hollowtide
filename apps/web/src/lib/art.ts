@@ -9,6 +9,8 @@ const file = (path: string) => `/${path}.png`
 export const portraitOf = (sprite: string) => file(`creatures/${sprite}/portrait`)
 export const iconOf = (sprite: string) => file(`creatures/${sprite}/icon`)
 export const sheetOf = (sprite: string) => file(`creatures/${sprite}/sheet`)
+// A Sleeper has no sheet, only one small picture of all of it
+export const figureOf = (sprite: string) => file(`creatures/${sprite}/figure`)
 export const personOf = (id: string) => file(`people/${id}`)
 export const sceneOf = (name: string) => file(`scenes/${name}`)
 export const spireArt = (name: string) => file(`spire/${name}`)
@@ -48,7 +50,7 @@ export function featureIcon(feature: Feature) {
   return ON_THE_MENU.includes(feature) ? menuIcon(feature) : file(`icons/feature/${feature}`)
 }
 
-export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'encounter' | 'collection' | 'almanac' | 'journal'
+export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'deep' | 'encounter' | 'collection' | 'almanac' | 'journal'
 // 32 pixel portholes, drawn at the size of --u
 export const emblemOf = (place: Place, lit = false) => file(`icons/emblem/${place}${lit ? '-lit' : ''}`)
 // Four poses side by side, the first is the still one

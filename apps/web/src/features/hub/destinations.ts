@@ -1,5 +1,6 @@
-import type { GuideView, PlayerView } from '@hollowtide/contracts'
+import type { DeepView, GuideView, PlayerView } from '@hollowtide/contracts'
 import type { Place } from '../../lib/art'
+import { strangers } from '../deep/sleepers'
 
 export interface Destination {
   place: Place
@@ -17,13 +18,15 @@ export interface Destination {
 }
 export interface Mooring { name: string; places: Destination[] }
 
-interface Harbour { callers?: number; visited?: readonly string[]; seen?: readonly string[]; locks?: GuideView['locks'] }
+interface Harbour { callers?: number; deep?: DeepView; visited?: readonly string[]; seen?: readonly string[]; locks?: GuideView['locks'] }
 type Sight = Omit<Destination, 'state' | 'told' | 'opensWith'>
 
 const NOTHING_DONE = 'Follow the guide a little further'
 
-export function destinationsFor(player: PlayerView, { callers = 0, visited, seen, locks = [] }: Harbour = {}): Mooring[] {
+export function destinationsFor(player: PlayerView, { callers = 0, deep, visited, seen, locks = [] }: Harbour = {}): Mooring[] {
   const { balances, towerBest, creatureCount, goalsReady, journey } = player
+
+  const awake = deep ? strangers(deep).length : 0
 
   function berth(sight: Sight): Destination {
     if (journey.open.includes(sight.place)) return { ...sight, state: visited && !visited.includes(sight.place) ? 'new' : 'open', told: !seen || seen.includes(sight.place) }
@@ -38,6 +41,10 @@ export function destinationsFor(player: PlayerView, { callers = 0, visited, seen
         { place: 'adventure', to: '/adventure', label: 'Adventure', note: 'Sail the isles', testId: 'hub-adventure' },
         { place: 'arena', to: '/prepare', label: 'Arena', note: 'Practice fights', testId: 'hub-battle' },
         { place: 'tower', to: '/tower', label: 'Tower', note: towerBest ? `Best floor ${towerBest}` : 'Not climbed yet', testId: 'hub-tower' },
+        {
+          place: 'deep', to: '/deep', label: 'Undertow', testId: 'hub-deep',
+          note: awake ? 'Somebody woke up' : deep?.restless?.done === false ? 'One cannot sleep' : 'Bosses below', badge: { count: awake, label: 'awake, and you have not met' },
+        },
         {
           place: 'duels', to: '/duel', label: 'Duels', testId: 'hub-duel',
           note: callers ? 'Someone calls' : 'Rivals, friends', badge: { count: callers, label: 'waiting for you' },

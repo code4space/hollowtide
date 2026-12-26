@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Feature } from '@hollowtide/contracts'
 import { guideFor, learner, player } from '../../test/fixtures'
+import { makeDeep, makeSleeper, restless, settled } from '../deep/tests/deepView'
 import { destinationsFor } from './destinations'
 
 const OPEN: Feature[] = ['cove', 'harbour', 'adventure', 'encounter']
@@ -28,6 +29,13 @@ describe('places at the harbour', () => {
     const eager = { ...newcomer, goalsReady: 4 }
     expect(sights(eager, { callers: 2 }).journal!.badge).toBeUndefined()
     expect(sights({ ...player, goalsReady: 4 }).journal!.badge).toMatchObject({ count: 4 })
+  })
+
+  it('tell of whoever woke up below', () => {
+    const note = (deep: ReturnType<typeof makeDeep>) => sights(player, { deep }).deep!
+    expect(note(makeDeep())).toMatchObject({ note: 'Somebody woke up', badge: { count: 1 } })
+    expect(note(makeDeep({ sleepers: [settled], restless }))).toMatchObject({ note: 'One cannot sleep', badge: { count: 0 } })
+    expect(note(makeDeep({ sleepers: [makeSleeper({ tries: 1 })] }))).toMatchObject({ note: 'Bosses below', badge: { count: 0 } })
   })
 
   it('light up until the first visit', () => {

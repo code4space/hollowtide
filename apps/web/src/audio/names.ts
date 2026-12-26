@@ -1,6 +1,7 @@
 export const TRACKS = [
   'title', 'harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater',
   'battle', 'rival', 'warden', 'finale', 'tower',
+  'undertow',
   'harrowhull',
   'axolullaby',
   'tempesteel',
@@ -29,6 +30,7 @@ export const DEFEATS = [
 /** Skills that sound like themselves, not like their element. */
 export const SKILLS = [
   'skillBothEnds', 'skillNightShift', 'skillBigBreath', 'skillLetItGo', 'skillCastOff', 'skillReelIn', 'skillAMinuteAgo', 'skillTeaAtFour',
+  'skillPotOfTheDay', 'skillInkTheWindows',
 ] as const
 
 // Great beasts, each with sounds of its own
@@ -107,7 +109,7 @@ export const FORMS = [
   'nudibrat', 'nudibrute', 'nudibaron', 'nudibastion', 'tonicat', 'apothecat', 'bogre', 'threadle', 'loominous',
   'mopewing', 'dolemoth', 'requimoth', 'lullamoth', 'lurelet', 'anglurk', 'hollowulf',
   'lampinch', 'lampincer', 'pharoclaw', 'wreckluse', 'prismite', 'prismantis', 'halcyora',
-  'insomnolotl', 'pufferglass', 'reelectric', 'tortock',
+  'inkeeper', 'insomnolotl', 'pufferglass', 'reelectric', 'tortock',
   'tollgrim', 'murkmother', 'slagmaw', 'vanegloria', 'thalassar',
   ...SLEEPER_FORMS,
 ] as const
