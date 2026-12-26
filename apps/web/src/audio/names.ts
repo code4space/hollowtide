@@ -57,6 +57,7 @@ export const FORMS = [
   'nudibrat', 'nudibrute', 'nudibaron', 'nudibastion', 'tonicat', 'apothecat', 'bogre', 'threadle', 'loominous',
   'mopewing', 'dolemoth', 'requimoth', 'lullamoth', 'lurelet', 'anglurk', 'hollowulf',
   'lampinch', 'lampincer', 'pharoclaw', 'wreckluse', 'prismite', 'prismantis', 'halcyora',
+  'insomnolotl', 'pufferglass', 'reelectric', 'tortock',
   'tollgrim', 'murkmother', 'slagmaw', 'vanegloria', 'thalassar',
 ] as const
 
