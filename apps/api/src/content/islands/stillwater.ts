@@ -24,7 +24,7 @@ export const STILLWATER: Island = {
       id: 'fleet', name: 'The Upright Fleet', kind: 'battle', x: 17, y: 11, exits: ['tally'],
       before: [tell('Forty ships stand on the sand exactly as they floated, sails up and lanterns out. Things from deep water live in the rigging now.')],
       after: [tell('Somebody has painted a date on every hull, and under each date the same word: "Sorry."')],
-      fight: { grade: 'wild', level: 40, strength: 1.15, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [4, 6] }, { elements: ['gloom', 'tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
+      fight: { quirks: ['coward', 'hothead'], grade: 'wild', level: 40, strength: 1.15, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [4, 6] }, { elements: ['gloom', 'tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
       first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 14 },
     },
     {
@@ -61,7 +61,7 @@ export const STILLWATER: Island = {
       id: 'terrace', name: 'The Moon Terraces', kind: 'battle', x: 32, y: 7, exits: ['tally', 'bell', 'lamp'],
       before: [tell('Stone steps, each one cut to the height of a different tide. The water left long ago. The creatures that waited for it did not.')],
       after: [tell('They settle on the lower steps, to wait some more.')],
-      fight: { weather: 'longDusk', grade: 'wild', level: 42, strength: 1.18, guard: 3, skillRank: 3, foes: [{ elements: ['lumen'], tiers: [4, 6] }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['lumen', 'tide'], tiers: [5, 6] }] },
+      fight: { quirks: ['copycat', 'bodyguard'], weather: 'longDusk', grade: 'wild', level: 42, strength: 1.18, guard: 3, skillRank: 3, foes: [{ elements: ['lumen'], tiers: [4, 6] }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['lumen', 'tide'], tiers: [5, 6] }] },
       first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 15 },
     },
     {
@@ -74,7 +74,7 @@ export const STILLWATER: Island = {
         say('isolde', 'One stroke. Not to call it, this time. Only to say that we are here.'),
         tell('The seal turns over in its socket, with a sound like a coin on a table.'),
       ],
-      fight: { grade: 'elite', level: 44, strength: 1.04, guard: 3, skillRank: 3, foes: [{ species: 'Strandelope' }, { elements: ['tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
+      fight: { quirks: ['ringleader', 'bodyguard'], grade: 'elite', level: 44, strength: 1.04, guard: 3, skillRank: 3, foes: [{ species: 'Strandelope' }, { elements: ['tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 40, shard: 7 }, repeat: { dust: 20 },
     },
     {
@@ -124,21 +124,21 @@ export const STILLWATER: Island = {
         say('juno', 'Thank you. I have forgotten every word.'),
         tell('Juno turns the dial. A day, a month, a year. The moon drops one notch, and the seal opens.'),
       ],
-      fight: { grade: 'trainer', level: 45, strength: 1.11, guard: 3, skillRank: 4, foes: [{ species: 'Stormanta' }, { species: 'Dolmenace' }, { species: 'Halcyora' }] },
+      fight: { quirks: ['hoarder'], grade: 'trainer', level: 45, strength: 1.11, guard: 3, skillRank: 4, foes: [{ species: 'Stormanta' }, { species: 'Dolmenace' }, { species: 'Halcyora' }] },
       first: { draw: 1, shell: 2, reed: 2, dust: 35, shard: 7 }, repeat: { dust: 14 },
     },
     {
       id: 'crest', name: 'The Crest Walk', kind: 'elite', x: 67, y: 14, exits: ['kettle'], sealed: true,
       before: [tell('A thin iron walk runs along the face of the wave. You can see all the islands from here. They look very small, and very easy to drown.')],
       after: [tell('The Amethowl moves over on the rail to make room. It has been watching the islands too. Somebody ought to, it seems to think.')],
-      fight: { grade: 'elite', level: 47, strength: 1.14, guard: 3, skillRank: 4, foes: [{ species: 'Amethowl' }, { elements: ['frost', 'lumen'], tiers: [5, 6] }, { elements: ['gloom'], tiers: [5, 6] }] },
+      fight: { quirks: ['copycat', 'ringleader'], grade: 'elite', level: 47, strength: 1.14, guard: 3, skillRank: 4, foes: [{ species: 'Amethowl' }, { elements: ['frost', 'lumen'], tiers: [5, 6] }, { elements: ['gloom'], tiers: [5, 6] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 45, shard: 8 }, repeat: { dust: 21 },
     },
     {
       id: 'engine', name: 'The Long Engine', kind: 'battle', x: 69, y: 39, exits: ['kettle', 'lowtide'], sealed: true,
       before: [tell('Wheels taller than houses, all turning, all tired. Every part has been mended, and then the mends have been mended.')],
       after: [tell('You oil what you can reach. It sounds a little less like somebody climbing stairs.')],
-      fight: { weather: 'springTide', grade: 'wild', level: 46, strength: 1.11, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [5, 6] }, { elements: ['tide', 'frost'], tiers: [5, 6] }, { elements: ['spark', 'stone'], tiers: [5, 6] }] },
+      fight: { quirks: ['hoarder', 'hothead'], weather: 'springTide', grade: 'wild', level: 46, strength: 1.11, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [5, 6] }, { elements: ['tide', 'frost'], tiers: [5, 6] }, { elements: ['spark', 'stone'], tiers: [5, 6] }] },
       first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 15 },
     },
     {

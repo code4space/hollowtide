@@ -8,6 +8,7 @@ import { amountOf, conditionOf, elementOf, foesOf, leads, mates } from '../rules
 import { bearer, canTip } from '../traits.js';
 import { counter, strike } from '../strike.js';
 import { PER_MOMENTUM } from '../foresight.js';
+import { quirkGain } from '../quirks/worth.js';
 import { dropBarrier, heal, loseHealth, MOMENTUM, spendOpening } from '../vitals.js';
 import { missing, sum, type Cast, type EffectOf, type Plan, type Rule, type Worth } from './kinds.js';
 
@@ -82,6 +83,7 @@ function hitWorth(plan: Plan, foe: Unit, effect: HitEffect): Worth {
   if (effect.spendsBarrier) score -= (user.barrier / user.maxHp) * 0.5;
   if (sight.planning) score += missing(foe) * 0.08 + (fells ? 0.12 + sight.output(foe) * 1.2 : sideWorth(plan, foe, blow, damage));
   else if (fells) score += 0.1;
+  if (sight.planning) score += quirkGain(plan, foe, { damage: Math.max(0, damage - (effect.piercing ? 0 : foe.barrier)), fells, breaks: !foe.broken && chipOf(state, user, foe, blow) >= foe.guard });
   return { damage: damage * lands, score: score * lands };
 }
 

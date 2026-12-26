@@ -67,6 +67,34 @@ const LADDER_LIST: Ladder[] = [
     text: (n) => `Set off ${n} reactions. Stand back a little.`,
   },
   {
+    id: 'winners', topic: 'combat', title: 'Everybody Gets a Turn', measure: ({ winners }) => winners.length, targets: [6, 18, 40],
+    text: (n) => `Win a battle with this many different kinds of driftkin: ${n}. The bench is cold.`, titleReward: 'picks-no-favourites',
+  },
+  {
+    id: 'no-support', topic: 'combat', title: 'Nobody Brought Soup', measure: 'noSupportWins', targets: [1, 10, 40],
+    text: (n) => `Battles to win with three Familiars and no Support among them: ${n}.`, titleReward: 'walks-it-off',
+  },
+  {
+    id: 'one-element', topic: 'combat', title: 'All of One Colour', measure: 'oneElementWins', targets: [1, 10, 40],
+    text: (n) => `Battles to win with three Familiars that share an element: ${n}.`, titleReward: 'all-one-colour',
+  },
+  {
+    id: 'natures', topic: 'combat', title: 'Three Opinions', measure: 'threeNaturesWins', targets: [3, 25, 90],
+    text: (n) => `Win ${n} battles with three Familiars of three different natures. They will talk all the way home.`,
+  },
+  {
+    id: 'chains', topic: 'combat', title: 'And Then the Shelf', measure: 'chainRounds', targets: [2, 15, 60],
+    text: (n) => `Rounds in which you set off 2 reactions: ${n}. Stand back twice.`,
+  },
+  {
+    id: 'all-broken', topic: 'combat', title: 'Not One Plate Left', measure: 'allBroken', targets: [1, 8, 30],
+    text: (n) => `Times to have every foe Broken at once, two at least: ${n}.`,
+  },
+  {
+    id: 'habits', topic: 'combat', title: 'They Always Do That', measure: 'habitsAnswered', targets: [5, 40, 150],
+    text: (n) => `Answer the habits of your foes ${n} times: silence a Ringleader, cool a Hothead, spill a Hoarder.`, titleReward: 'knows-their-type',
+  },
+  {
     id: 'wardens', topic: 'explore', title: 'Back for Another Look', measure: 'wardensBeaten', targets: [2, 8, 25],
     text: (n) => `Beat Wardens ${n} times. They have asked for the practice.`,
   },

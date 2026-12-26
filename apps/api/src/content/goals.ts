@@ -13,7 +13,7 @@ import type { TitleId } from './titles.js';
 // What a goal can look at besides counters
 export interface Facts {
   // Kin was befriended once, met includes Warden beasts
-  kin: Species[]; owned: Species[]; met: ReadonlySet<number>; knowledge: (species: Species) => KnowledgeLevel;
+  kin: Species[]; owned: Species[]; winners: Species[]; met: ReadonlySet<number>; knowledge: (species: Species) => KnowledgeLevel;
   topLevel: number; topStar: number; topSignature: number; towerBest: number; secrets: number;
   // Lifetime counts
   tally: (counter: Counter) => number; cared: (act: CareAct) => number; landmarks: string[]; found: (id: FindId) => boolean;

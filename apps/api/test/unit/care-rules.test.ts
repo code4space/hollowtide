@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleEvent } from '@hollowtide/contracts';
 import type { BattleState, Unit } from '../../src/engine/types.js';
+import { TRAITS } from '../../src/content/traits.js';
 import { act, attack, average, battle, cast, condition, conditions, dummy, effectOf, fighter, firstOf, hitsOn, only, passRound, unit, until } from './combat-kit.js';
 
 const wear = (of: Unit, ...worn: Unit['conditions']) => { of.conditions.push(...worn); };
@@ -179,6 +180,7 @@ describe('glass and threads', () => {
     expect(Math.abs(lostBy(events, 'a1') - plain * (1 - glass.share))).toBeLessThanOrEqual(2);
     expect(only(events, 'conditionEnd')).toContainEqual({ t: 'conditionEnd', unit: 'a0', id: 'glass' });
     expect(conditions(unit(state, 'b0'))).toContain('spdDown');
+    expect(only(events, 'damage').filter(({ source }) => source === 'splinters')).toMatchObject([{ unit: 'b0', by: 'a0' }]);
   });
   it('hold the snow in when the glass only times out', () => {
     let state = act(battle([fighter('Glasshush', { spd: 900 })], [dummy(1)]), cast('underGlass', 'a0')).state;
@@ -242,6 +244,10 @@ describe('fire', () => {
   it('gives nothing when there was none', () => {
     expect(conditions(unit(smoke('snuffOut', false).state, 'a0'))).toEqual([]);
     expect(unit(smoke('lastLight', false).state, 'b0').status).toBeNull();
+  });
+  it('leaves embers for the next hit, if there was one to put out', () => {
+    expect(unit(smoke('snuffOut', true).state, 'a0').next).toMatchObject({ power: TRAITS.snuffox.rules.stokes!.by });
+    expect(unit(smoke('snuffOut', false).state, 'a0').next).toBeNull();
   });
   it('comes with every plain attack', () => {
     const { state } = act(battle([fighter('Snuffox', { spd: 900 })], [dummy(1)]), attack());

@@ -36,8 +36,8 @@ export const TIDE_KITS = {
       { kind: 'condition', id: 'spdDown', turns: 2, to: 'foes' }, { kind: 'hit', power: 1.15, to: 'foes' }, { kind: 'hurry', to: 'self' }),
   },
   cupidkodok: {
-    knack: skill('heartstring', 'Heartstring', 'Tie a teammate to the weakest other for 3 turns: healing one also heals the other by 50%. Then heal it by 18%', ['ally', 'support', 2], 'tide',
-      { kind: 'tie', share: 0.5, turns: 3 }, { kind: 'heal', share: 0.18, to: 'target' }),
+    knack: skill('heartstring', 'Heartstring', 'Tie a teammate to the weakest other for 3 turns: healing one also heals the other by 70%. Then heal it by 20%', ['ally', 'support', 2], 'tide',
+      { kind: 'tie', share: 0.7, turns: 3 }, { kind: 'heal', share: 0.2, to: 'target' }),
     signature: skill('specialDelivery', 'Special Delivery', 'A 120% hit. The target is Smitten for 2 turns: it hits you 40% more softly, and must target you on its next turn', ['enemy', 'ranged', 3], 'lumen',
       { kind: 'hit', power: 1.2 }, { kind: 'condition', id: 'smitten', turns: 2, to: 'target', amount: 0.4 }, { kind: 'lure' }),
     ultimate: ultimate('everyLetter', 'Every Letter, Delivered', 'An arrow for everyone: every foe is Smitten for 2 turns, and the team restores 24% HP and has 25% more attack for 2 turns', 'team', 'lumen',

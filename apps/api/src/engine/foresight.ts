@@ -4,6 +4,7 @@ import { REACTION_MOMENTUM, REACTIONS } from '../content/reactions.js';
 import type { Element, StatusKind } from '@hollowtide/contracts';
 import { tickAmount } from './ailments.js';
 import { averageDamage, slipChance } from './damage.js';
+import { auraOf } from './quirks/read.js';
 import { alive, conditionOf, elementOf, foeOf, foesOf, mates, skillDef, willAct } from './rules.js';
 import type { BattleState, Unit } from './types.js';
 
@@ -25,8 +26,9 @@ export class Foresight {
   }
   // Giant health bars would make damage look useless
   share(unit: Unit, amount: number) { return amount / Math.min(unit.maxHp, this.bar); }
-  // Usual damage of one turn
-  output(unit: Unit): number {
+  // Usual damage of one turn, and what it brings out in others
+  output(unit: Unit): number { return this.own(unit) + auraOf(this.state, unit, (mate) => this.own(mate)); }
+  private own(unit: Unit): number {
     const known = this.outputs.get(unit);
     if (known !== undefined) return known;
     const foes = foesOf(this.state, unit);
@@ -43,6 +45,7 @@ export class Foresight {
     if (taunting.length) return taunting.includes(unit) ? 1 / taunting.length : 0.05;
     if (unit.hidden && team.length > 1) return 0.05;
     const action = foe.intent?.action;
+    if (action?.type === 'flee') return 0;
     if (action && 'target' in action && action.target?.[0] === unit.id[0]) return action.target === unit.id ? 1 : 0.1;
     // The hurt are aimed at more often
     const weight = (mate: Unit) => 1.6 - mate.hp / mate.maxHp;
@@ -59,7 +62,7 @@ export class Foresight {
     return threat;
   }
   // Damage a foe is likely to take from the whole other side
-  pressureOn(unit: Unit): number { return 0.6 * foesOf(this.state, unit).reduce((total, foe) => total + this.output(foe), 0); }
+  pressureOn(unit: Unit): number { return 0.6 * foesOf(this.state, unit).reduce((total, foe) => total + this.own(foe), 0); }
   // Chance that slow trouble still finds it standing
   stays(unit: Unit, turns: number): number {
     const doom = (this.pressureOn(unit) * turns) / (2 * Math.max(0.05, unit.hp / unit.maxHp));

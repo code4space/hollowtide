@@ -28,7 +28,7 @@ export const LANTERNMIRE: Island = {
       id: 'rush', name: 'Sunken Boardwalk', kind: 'battle', x: 18, y: 48, exits: ['teasel'],
       before: [tell('The boards lie a hand deep under still water. Things have moved in beneath them, and they were asleep.')],
       after: [tell('They swim off in good order. The last one turns round to give you a look.')],
-      fight: { grade: 'wild', level: 11, strength: 1.02, guard: 3, skillRank: 1, foes: [{ elements: ['venom'], tiers: [2, 4] }, { elements: ['venom', 'tide'], tiers: [2, 4] }, { elements: ['bloom'], tiers: [3, 4] }] },
+      fight: { quirks: ['bodyguard'], grade: 'wild', level: 11, strength: 1.02, guard: 3, skillRank: 1, foes: [{ elements: ['venom'], tiers: [2, 4] }, { elements: ['venom', 'tide'], tiers: [2, 4] }, { elements: ['bloom'], tiers: [3, 4] }] },
       first: { draw: 1, shell: 1, dust: 20 }, repeat: { dust: 9 },
     },
     {
@@ -56,7 +56,7 @@ export const LANTERNMIRE: Island = {
       id: 'teasel', name: 'Croaking Shallows', kind: 'battle', x: 32, y: 34, exits: ['hawthorn'],
       before: [tell('A hundred throats croak together. Then they stop together, which is worse.')],
       after: [tell('One croak, far away. Then another. It sounds a little like permission.')],
-      fight: { weather: 'longDusk', grade: 'wild', level: 12, strength: 1.02, guard: 3, skillRank: 1, foes: [{ elements: ['gloom'], tiers: [3, 5] }, { elements: ['gloom', 'venom'], tiers: [2, 4] }, { elements: ['gloom', 'bloom'], tiers: [2, 4] }] },
+      fight: { quirks: ['coward'], weather: 'longDusk', grade: 'wild', level: 12, strength: 1.02, guard: 3, skillRank: 1, foes: [{ elements: ['gloom'], tiers: [3, 5] }, { elements: ['gloom', 'venom'], tiers: [2, 4] }, { elements: ['gloom', 'bloom'], tiers: [2, 4] }] },
       first: { draw: 1, shell: 1, dust: 15 }, repeat: { dust: 9 },
     },
     {
@@ -98,7 +98,7 @@ export const LANTERNMIRE: Island = {
       id: 'moss', name: 'Drowned Orchard', kind: 'battle', x: 67, y: 47, exits: ['fennel', 'hazel'],
       before: [tell('Apple trees, up to their elbows in black water. Something has been eating the windfalls, and it does not plan to share.')],
       after: [tell('An apple bobs over to you. Only one bite is missing.')],
-      fight: { weather: 'overgrowth', grade: 'wild', level: 14, strength: 0.98, guard: 3, skillRank: 1, foes: [{ elements: ['bloom'], tiers: [3, 5] }, { elements: ['venom'], tiers: [3, 5] }, { elements: ['bloom', 'gloom'], tiers: [3, 5] }] },
+      fight: { quirks: ['hothead'], weather: 'overgrowth', grade: 'wild', level: 14, strength: 0.98, guard: 3, skillRank: 1, foes: [{ elements: ['bloom'], tiers: [3, 5] }, { elements: ['venom'], tiers: [3, 5] }, { elements: ['bloom', 'gloom'], tiers: [3, 5] }] },
       first: { draw: 1, reed: 2, dust: 20 }, repeat: { dust: 10 },
     },
     {
@@ -120,7 +120,7 @@ export const LANTERNMIRE: Island = {
       id: 'bryony', name: 'The Tree That Moved', kind: 'elite', x: 78, y: 8, exits: ['yarrow'],
       before: [tell('There was no tree here a moment ago. Now there is a very old one, with a hollow face and a lantern in its branches, exactly in the way.')],
       after: [tell('The Mangrave picks up its roots, one at a time, and lets you by. It hangs the lantern on a low branch, where you can reach.')],
-      fight: { grade: 'elite', level: 16, strength: 0.92, guard: 3, skillRank: 1, foes: [{ species: 'Mangrave' }, { elements: ['gloom'], tiers: [3, 5] }, { elements: ['bloom', 'venom'], tiers: [3, 5] }] },
+      fight: { quirks: ['bodyguard'], grade: 'elite', level: 16, strength: 0.92, guard: 3, skillRank: 1, foes: [{ species: 'Mangrave' }, { elements: ['gloom'], tiers: [3, 5] }, { elements: ['bloom', 'venom'], tiers: [3, 5] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 30, shard: 7 }, repeat: { dust: 14 },
     },
     {

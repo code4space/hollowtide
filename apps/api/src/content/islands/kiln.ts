@@ -24,7 +24,7 @@ export const KILN: Island = {
       id: 'row', name: 'Furnace Row', kind: 'battle', x: 17, y: 11, exits: ['garden'], heat: 3,
       before: [tell('Both sides of the street are on fire, on purpose. The creatures here like it that way.')],
       after: [tell('An apprentice, black to the eyebrows, leans out and hands you a bucket of sand. You never find out why.')],
-      fight: { weather: 'kilnHeat', grade: 'wild', level: 20, strength: 1.13, guard: 3, skillRank: 2, foes: [{ elements: ['ember'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 5] }] },
+      fight: { quirks: ['hothead'], weather: 'kilnHeat', grade: 'wild', level: 20, strength: 1.13, guard: 3, skillRank: 2, foes: [{ elements: ['ember'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 5] }] },
       first: { draw: 1, shell: 1, dust: 25 }, repeat: { dust: 11 },
     },
     {
@@ -59,7 +59,7 @@ export const KILN: Island = {
       id: 'garden', name: 'The Glass Roses', kind: 'battle', x: 33, y: 11, exits: ['annealer'], heat: 3,
       before: [tell('A garden of blown glass, made by somebody with very large hands and a great deal of patience. Something is grazing on it.')],
       after: [tell('Two roses broken. You leave the pieces where he will find them, so he will not think you hid it.')],
-      fight: { grade: 'wild', level: 21, strength: 1.09, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [3, 6] }, { elements: ['ember', 'stone'], tiers: [3, 5] }, { elements: ['lumen'], tiers: [3, 5] }] },
+      fight: { quirks: ['hoarder'], grade: 'wild', level: 21, strength: 1.09, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [3, 6] }, { elements: ['ember', 'stone'], tiers: [3, 5] }, { elements: ['lumen'], tiers: [3, 5] }] },
       first: { draw: 1, reed: 2, dust: 20 }, repeat: { dust: 10 },
     },
     {
@@ -78,7 +78,7 @@ export const KILN: Island = {
         say('juno', 'He wants to turn all six kilns on it and melt it. He showed me the drawings. He was so proud of them.'),
         say('juno', 'There is a building at the bottom of it. With a light on. I mean, I should think there is. I am guessing.'),
       ],
-      fight: { grade: 'trainer', level: 23, strength: 1.05, guard: 3, skillRank: 3, foes: [{ species: 'Gustray' }, { species: 'Halcyora' }, { species: 'Cairnox' }] },
+      fight: { quirks: ['ringleader'], grade: 'trainer', level: 23, strength: 1.05, guard: 3, skillRank: 3, foes: [{ species: 'Gustray' }, { species: 'Halcyora' }, { species: 'Cairnox' }] },
       first: { draw: 2, shell: 2, dust: 30, shard: 6 }, repeat: { dust: 12 },
     },
     {
@@ -100,7 +100,7 @@ export const KILN: Island = {
       id: 'dunes', name: 'Black Sand Dunes', kind: 'battle', x: 65, y: 53, exits: ['sluice', 'flue'], heat: 2,
       before: [tell('The sand is ash and ground glass. It sings when you walk on it, and something underneath sings back.')],
       after: [tell('The song goes on without you, a little flat.')],
-      fight: { grade: 'wild', level: 24, strength: 1.08, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 6] }, { elements: ['stone', 'ember'], tiers: [3, 5] }] },
+      fight: { quirks: ['coward'], grade: 'wild', level: 24, strength: 1.08, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 6] }, { elements: ['stone', 'ember'], tiers: [3, 5] }] },
       first: { draw: 1, shell: 1, dust: 25 }, repeat: { dust: 12 },
     },
     {
@@ -113,7 +113,7 @@ export const KILN: Island = {
       id: 'coil', name: 'The Lightning Mast', kind: 'elite', x: 80, y: 9, exits: ['bank'], heat: 3,
       before: [tell('The mast feeds lightning to the bellows. The thing holding it up is not part of the mast, and it has just noticed you.')],
       after: [tell('The Coilossus sits down with a clang and looks at its own hands. It has been holding that up for days. Nobody had told it to stop.')],
-      fight: { weather: 'thunderhead', grade: 'elite', level: 25, strength: 1.02, guard: 3, skillRank: 3, foes: [{ species: 'Coilossus' }, { elements: ['spark'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }] },
+      fight: { quirks: ['hoarder', 'ringleader'], weather: 'thunderhead', grade: 'elite', level: 25, strength: 1.02, guard: 3, skillRank: 3, foes: [{ species: 'Coilossus' }, { elements: ['spark'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 40, shard: 8 }, repeat: { dust: 16 },
     },
     {

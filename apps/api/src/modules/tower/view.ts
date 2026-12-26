@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { BOSS_RULES } from '../../content/bosses.js';
+import { quirkKind } from '../../content/quirks.js';
 import { getSpecies, spriteOf } from '../../content/species.js';
 import { BOSS_EVERY, CHECKPOINT_EVERY, ELITE_EVERY, firstClear, MILESTONES, startKit, startPicks } from '../../content/tower.js';
 import type { ExpeditionMemberView, TowerFloorView, TowerRunView, TowerView } from '@hollowtide/contracts';
@@ -14,9 +15,9 @@ import { currentRun, thisSeason, type CurrentRun } from './run.js';
 export const checkpointsOf = (best: number): number[] => Array.from({ length: Math.floor(best / CHECKPOINT_EVERY) + 1 }, (_, i) => i * CHECKPOINT_EVERY + 1);
 
 function floorView(season: string, floor: number, best: number): TowerFloorView {
-  const { kind, level, species, rule, theme } = floorPlan(season, floor);
+  const { kind, level, species, rule, theme, quirks } = floorPlan(season, floor);
   return {
-    floor, kind, level, theme: theme && { name: theme.name, text: theme.text }, foes: { count: species.length, elements: [...new Set(species.flatMap(({ elements }) => elements))] },
+    floor, kind, level, theme: theme && { name: theme.name, text: theme.text }, foes: { count: species.length, elements: [...new Set(species.flatMap(({ elements }) => elements))], ...(quirks.length && { quirks: quirks.map(quirkKind) }) },
     bossRule: rule && { name: BOSS_RULES[rule].name, text: BOSS_RULES[rule].describe(1) },
     firstReward: floor > best ? firstClear(floor, kind) : null,
   };

@@ -7,11 +7,13 @@ import { judge, type Worth } from './effects/index.js';
 import { shieldWorth } from './effects/care.js';
 import { reactionFor } from './damage.js';
 import { Foresight, PER_MOMENTUM, skillElement } from './foresight.js';
+import { runsAway } from './quirks/read.js';
+import { echoRisk } from './quirks/echo.js';
 import { between } from './rng.js';
 import { alive, amountOf, barrierFor, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef, standing } from './rules.js';
-import { targetsFor } from './targets.js';
+import { covererOf, targetsFor } from './targets.js';
 import { plainAttack } from './traits.js';
-import type { BattleState, Grade, Intent, PlainAction, TurnAction, Unit } from './types.js';
+import type { BattleState, FleeAction, Grade, Intent, PlainAction, TurnAction, Unit } from './types.js';
 import { MOMENTUM } from './vitals.js';
 
 const NOISE: Record<Grade, number> = { wild: 0.9, trainer: 0.4, elite: 0.1, boss: 0.1 };
@@ -31,26 +33,29 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   const stopping = sight.output(unit) * amountOf(unit, 'rolling') * 0.6;
   // A full bar holds no more
   const gathers = (momentum: number) => Math.min(momentum, ULTIMATE_COST - state.momentum[unit.side]) * PER_MOMENTUM;
+  const met = (foe: Unit) => covererOf(state, foe) ?? foe;
   const consider = (action: PlainAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) => {
     const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost, sight, skilled: action.type !== 'attack' }, effects);
     options.push({ action, damage, score: score - (effects.some(({ kind }) => kind === 'roll') ? 0 : stopping) });
   };
 
   for (const foe of open) {
-    consider({ type: 'attack', target: foe.id }, foe, plainAttack(unit));
+    consider({ type: 'attack', target: foe.id }, met(foe), plainAttack(unit));
     if (sight.planning) options.at(-1)!.score += gathers(MOMENTUM.attack);
   }
   const planned = mates(state, unit).some((mate) => mate.intent?.action.type === 'ultimate');
   if (grade !== 'wild' && state.momentum[unit.side] >= ULTIMATE_COST && !planned) {
     const { target: aim, element: own, effects } = ultimateOf(unit);
-    for (const target of aim === 'enemy' ? open : [unit]) consider({ type: 'ultimate', target: target.id }, target, effects, own ?? element, trainingOf(unit.skills));
+    for (const target of aim === 'enemy' ? open : [unit]) consider({ type: 'ultimate', target: target.id }, aim === 'enemy' ? met(target) : target, effects, own ?? element, trainingOf(unit.skills));
   }
   if (!conditionOf(unit, 'muffled')) for (const slot of unit.skills) {
     if (slot.cooldown - cooldownOffset > 0) continue;
     const def = skillDef(unit, slot.id)!;
     const targets = def.anyone ? state.units.filter(({ hp }) => hp > 0) : def.target === 'enemy' ? open : def.target === 'ally' ? alive(state, unit.side) : [unit];
+    const risk = sight.planning ? echoRisk({ state, user: unit, sight }, def, slot.rank) : 0;
     for (const target of targets) {
-      consider({ type: 'skill', skillId: def.id, target: target.id }, target, def.effects, def.element ?? element, 1 + (slot.rank - 1) * RANK_BONUS);
+      consider({ type: 'skill', skillId: def.id, target: target.id }, def.target === 'enemy' && !def.anyone ? met(target) : target, def.effects, def.element ?? element, 1 + (slot.rank - 1) * RANK_BONUS);
+      options.at(-1)!.score -= risk;
       // Keep the trigger until the setter has acted
       if (sight.planning && def.slot === 'element' && !reactionFor(target, skillElement(unit)) && sight.setupComing(skillElement(unit))) options.at(-1)!.score -= WAITING_FOR_SETUP;
     }
@@ -86,9 +91,13 @@ export function chooseCommand(state: BattleState, unit: Unit): { id: CommandId; 
   return best && best.gain > 0 ? best : null;
 }
 
+const FLEE: FleeAction = { type: 'flee' };
+export const planFor = (state: BattleState, unit: Unit, grade: Grade): Intent => (runsAway(state, unit) ? { action: FLEE, danger: 'low' } : chooseIntent(state, unit, grade));
+
 // The plan after all that happened since, or null when it fell through
-export function planNow(state: BattleState, unit: Unit, action: TurnAction, cooldownOffset = 1): PlainAction | null {
-  if (action.type === 'script') return null;
+export function planNow(state: BattleState, unit: Unit, action: TurnAction, cooldownOffset = 1): PlainAction | FleeAction | null {
+  if (runsAway(state, unit)) return FLEE;
+  if (action.type === 'script' || action.type === 'flee') return null;
   if (action.type === 'defend') return action;
   // Plans of older battles
   if (!PLANNED.includes(action.type)) return null;
@@ -102,11 +111,12 @@ export function planNow(state: BattleState, unit: Unit, action: TurnAction, cool
   if (!pool?.length || pool.some(({ id }) => id === action.target)) return action;
   return { ...action, target: pool.reduce((low, foe) => (foe.hp < low.hp ? foe : low)).id };
 }
-export const resolveIntent = (state: BattleState, unit: Unit, grade: Grade): PlainAction =>
-  (unit.intent && planNow(state, unit, unit.intent.action, 0)) ?? chooseIntent(state, unit, grade, 0).action;
+export const resolveIntent = (state: BattleState, unit: Unit, grade: Grade): PlainAction | FleeAction =>
+  runsAway(state, unit) ? FLEE : (unit.intent && planNow(state, unit, unit.intent.action, 0)) ?? chooseIntent(state, unit, grade, 0).action;
 
-export function describeAction(unit: Unit, action: PlainAction): string {
+export function describeAction(unit: Unit, action: PlainAction | FleeAction): string {
   switch (action.type) {
+    case 'flee': return 'Run and hide';
     case 'attack': return 'Attack';
     case 'defend': return 'Guard';
     case 'skill': return skillDef(unit, action.skillId)?.name ?? 'Skill';
