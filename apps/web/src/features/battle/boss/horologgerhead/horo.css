@@ -1,0 +1,80 @@
+/* One sky pushes the other out, a round at a time */
+.horo-sky-goes { mask: url('/sleepers/horologgerhead/front.png') 0 0 / 100% 100% no-repeat; }
+.horo-sky-comes { animation: horo-comes calc(1100ms * var(--tempo, 1)) steps(28) backwards; }
+.horo-sky-goes { translate: -100% 0; animation: horo-goes calc(1100ms * var(--tempo, 1)) steps(28) backwards; }
+@keyframes horo-comes { from { translate: 80% 0; } to { translate: 0 0; } }
+@keyframes horo-goes { from { translate: 0 0; } to { translate: -100% 0; } }
+.horo-wave { transition: transform calc(420ms * var(--tempo, 1)) steps(6), translate calc(900ms * var(--tempo, 1)) steps(9); }
+
+.horo-props { position: absolute; inset: 0; pointer-events: none; }
+.horo-props i { position: absolute; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+
+.horo-halo { position: absolute; z-index: 1090; opacity: 0.8; }
+.horo-halo { --span: calc(320 * var(--s)); --long: calc(150 * var(--s)); }
+.horo-halo[data-wide] { --span: calc(640 * var(--s)); --long: calc(286 * var(--s)); }
+.horo-props .horo-ring { left: calc(var(--span) / -2); top: calc(var(--span) / -2); width: var(--span); height: var(--span); background-image: url('/sleepers/horologgerhead/halo.png'); }
+.horo-props [data-wide] .horo-ring { background-image: url('/sleepers/horologgerhead/halo-wide.png'); }
+/* The axle is 12 pixels above its lower end */
+.horo-props .horo-hand { left: calc(-14 * var(--s)); top: calc(12 * var(--s) - var(--long)); width: calc(28 * var(--s)); height: var(--long); background-image: url('/sleepers/horologgerhead/hand.png'); transform-origin: 50% calc(100% - 12 * var(--s)); }
+.horo-props [data-wide] .horo-hand { background-image: url('/sleepers/horologgerhead/hand-wide.png'); }
+.horo-halo[data-way='whirls'] { animation: horo-lights calc(240ms * var(--tempo)) steps(4) backwards; }
+.horo-halo[data-way='whirls'] .horo-hand { rotate: -630deg; animation: horo-back calc(1020ms * var(--tempo)) steps(30) backwards; }
+@keyframes horo-back { from { rotate: 0deg; } to { rotate: -630deg; } }
+.horo-halo[data-way='waits'] { opacity: 0.85; animation: horo-lights calc(560ms * var(--tempo)) steps(7) backwards; }
+.horo-halo[data-way='waits'] .horo-hand { rotate: 120deg; animation: horo-shivers 180ms steps(2) infinite alternate; }
+@keyframes horo-shivers { from { rotate: 118deg; } to { rotate: 122deg; } }
+.horo-halo[data-way='sweeps'] { opacity: 0.95; }
+/* From four, past the whole team, up to twelve */
+.horo-halo[data-way='sweeps'] .horo-hand { rotate: 360deg; animation: horo-sweeps calc(1000ms * var(--tempo)) cubic-bezier(0.55, 0, 0.9, 0.6) backwards; }
+@keyframes horo-sweeps { from { rotate: 120deg; } to { rotate: 360deg; } }
+.horo-halo[data-way='fades'] { opacity: 0; animation: horo-fades calc(380ms * var(--tempo)) steps(5); }
+.horo-halo[data-way='fades'] .horo-hand { rotate: 90deg; }
+@keyframes horo-lights { from { opacity: 0; } }
+@keyframes horo-fades { from { opacity: 0.8; } to { opacity: 0; } }
+
+/* Whatever has fallen goes up again */
+.horo-props .horo-rain {
+  inset: 0;
+  z-index: 1080;
+  height: auto;
+  background: url('/sleepers/horologgerhead/drops.png') 0 0 / calc(512 * var(--s)) calc(190 * var(--s)) repeat;
+  animation: horo-rises calc(1100ms * var(--tempo)) steps(26) infinite;
+}
+@keyframes horo-rises { to { background-position-y: calc(-570 * var(--s)); } }
+
+.horo-props .horo-hour {
+  z-index: 1095;
+  width: calc(40 * var(--s));
+  height: calc(40 * var(--s));
+  margin: calc(-20 * var(--s)) 0 0 calc(-20 * var(--s));
+  background-image: url('/sleepers/horologgerhead/hour.png');
+  animation: horo-let-go calc(940ms * var(--tempo)) steps(20) forwards;
+}
+@keyframes horo-let-go {
+  0% { transform: none; }
+  25% { transform: translate(calc(-6 * var(--s)), calc(-10 * var(--s))); }
+  60% { transform: translate(calc(var(--x) * 0.4), calc(var(--y) - 46 * var(--s))); }
+  100% { transform: translate(var(--x), var(--y)); }
+}
+
+.horo-bits { position: absolute; z-index: 1060; }
+.horo-bits i {
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  margin: calc(-8 * var(--s)) 0 0 calc(-8 * var(--s));
+  background: url('/sleepers/horologgerhead/bits.png') 0 0 / calc(64 * var(--s)) 100%;
+  opacity: 0;
+  animation: horo-flies calc(1250ms * var(--tempo)) steps(20) calc(var(--late) * var(--tempo));
+}
+@keyframes horo-flies {
+  0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.1, 0.8, 0.4, 1); }
+  42% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--turn) * 0.6)); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+  100% { opacity: 1; transform: translate(calc(var(--x) * 1.4), 60vh) rotate(var(--turn)); }
+}
+
+.horo-props[data-still] i, .horo-props[data-still] .horo-halo { animation: none; }
+.horo-props[data-still] .horo-halo[data-way='whirls'] .horo-hand { rotate: 90deg; }
+@media (prefers-reduced-motion: reduce) {
+  .horo-sky-comes, .horo-sky-goes { animation: none; }
+  .horo-wave { transition: none; }
+}
