@@ -15,7 +15,7 @@ const eel: Giant = {
     // Three short, one long, and then it listens
     idle: loop('idle', 12, 180),
     rear: hold('rear'), lunge: hold('lunge'), swell: hold('swell'), burst: hold('burst'), hurt: hold('hurt'),
-    roar: loop('roar', 2, 130), pull: loop('pull', 2, 300), call: { steps: ['idle0', 'idle1', 'idle0', 'idle1', 'idle0', 'idle1', 'roar0'], ms: 90, once: true },
+    roar: loop('roar', 2, 130), pull: loop('pull', 2, 300), call: { steps: ['idle0', 'idle1', 'idle0', 'idle1', 'idle0', 'idle1', 'roar0'], ms: 120, once: true },
     struck: { steps: ['struck0', 'struck1', 'struck0', 'struck1'], ms: 190, once: true }, drop: hold('drop'), daze: loop('daze', 4, 240),
     cloud: hold('cloud0'), peeps: { steps: ['cloud0', 'cloud0', 'cloud1'], ms: 420, once: true }, clears: { steps: ['cloud1', 'cloud2', 'rear'], ms: 190, once: true },
     // Not a sound, it only looks
@@ -40,7 +40,8 @@ export const TEMPESTEEL: SleeperShow = {
     // The other end of it does the work
     tailSnap: { poses: ['rear', 'rear', 'stare'], ms: [420, 260], sounds: { strike: 'tempestTail' } },
     coldCurrent: { poses: ['swell', 'burst', 'burst'], ms: [420, 300], sounds: { strike: 'tempestBreath' } },
-    lightning: { poses: ['call', 'roar', 'stare'], ms: [560, 260], sounds: { ready: 'tempestCalls', strike: 'tempestBolt' } },
+    // The bolt itself is the long one
+    lightning: { poses: ['call', 'roar', 'stare'], ms: [760, 260], sounds: { ready: 'tempestCalls', strike: 'tempestBolt' } },
     wholeSky: { poses: ['pull', 'roar', 'roar'], ms: [900, 760], sounds: { ready: 'tempestGathers', strike: 'tempestSkyFalls' } },
   },
   tells: {

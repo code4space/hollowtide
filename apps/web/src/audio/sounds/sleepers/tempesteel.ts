@@ -8,7 +8,7 @@ import { clang, hiss, layers, path, reversed, run, scatter, swell, thud } from '
 import { giant, relief, under } from './shared.ts'
 
 /** When it calls: short, short, short, long. */
-const CALL = [0, 0.2, 0.4, 0.62] as const
+const CALL = [0, 0.24, 0.48, 0.76] as const
 const LONG = 3
 const call = (length: number, make: (long: boolean, i: number) => Float32Array) => series(length, CALL, (i) => make(i === LONG, i))
 
@@ -42,11 +42,12 @@ export const tempest: Record<(typeof TEMPEST_SOUNDS)[number], Recipe> = {
   },
   // three short, one long, and no answer
   tempestCalls: {
-    gain: -3, room: 0.45,
-    make: (next) => layers(1.7,
-      [call(1.5, (long) => ease(drive(hum(long ? 0.62 : 0.11, () => 98, 0.55), 2.2), 0.006, long ? 0.4 : 0.04)), 0.9],
-      [call(1.5, (long) => ease(arc(next, long ? 0.5 : 0.1, { rate: long ? 38 : 60 }), 0.003, 0.04)), 0.3],
-      [tune(next, glass(0.02), 'e5 e5 e5 b5', CALL, 0.12, 1.7, (i) => (i === LONG ? 1 : 0.6)), 0.5]),
+    gain: -2, room: 0.2,
+    make: (next) => layers(1.9,
+      [call(1.7, (long) => ease(drive(hum(long ? 0.72 : 0.1, () => 164.8, 0.6), 2.2), 0.005, long ? 0.45 : 0.03)), 0.7],
+      [call(1.7, (long) => ease(drive(hum(long ? 0.72 : 0.1, () => 82.4, 0.3), 1.6), 0.005, long ? 0.45 : 0.03)), 0.5],
+      [call(1.7, (long) => ease(arc(next, long ? 0.6 : 0.09, { rate: long ? 38 : 60 }), 0.003, 0.03)), 0.35],
+      [tune(next, glass(0.02), 'e5 e5 e5 b5', CALL, 0.1, 1.9, (i) => (i === LONG ? 1 : 0.7)), 0.8]),
   },
   // it has the whole sky in its coils, and pulls it tight
   tempestGathers: {
@@ -100,7 +101,7 @@ export const tempest: Record<(typeof TEMPEST_SOUNDS)[number], Recipe> = {
   },
   // sleet, sideways
   tempestBreath: {
-    gain: 2, room: 0.3,
+    gain: 0, room: 0.3,
     make: (next) => layers(1.4,
       [ease(cry(next, 1, path([0, 70], [1, 48]), path([0, 500], [1, 260]), { breath: 0.9, rough: 0.2, rate: 11 }), 0.05, 0.4), 0.7],
       [swell(hiss(next, 'band', path([0, 900], [0.35, 3400], [1.2, 1500]), 1.25, { attack: 0.3, q: 0.9 }), 0.35), 1.2],
@@ -127,7 +128,7 @@ export const tempest: Record<(typeof TEMPEST_SOUNDS)[number], Recipe> = {
   },
   // a moment in which it can see what is about to happen
   tempestFound: {
-    gain: 5, room: 0.35,
+    gain: 3.5, room: 0.35,
     make: (next) => layers(1.5,
       [series(1.1, [0, 0.13, 0.27], () => hiss(next, 'high', 1700, 0.07, { attack: 0.0006 })), 1.7],
       [ease(arc(next, 0.95, { low: 0.3, high: 2.4, rate: 44 }), 0.002, 0.2), 0.75],
@@ -139,18 +140,18 @@ export const tempest: Record<(typeof TEMPEST_SOUNDS)[number], Recipe> = {
   tempestPiano: {
     gain: 7, room: 0.45,
     make: (next) => {
-      const strings = pluck({ bright: 0.72, fade: 1.7, release: 0.5 })
+      const strings = pluck({ bright: 0.78, fade: 2.4, release: 0.6 })
       const keys = ['c2+c#2+g2', 'f#1+g1', 'a2+a#2+e3', 'd3+d#3', 'g3+g#3+c#4', 'b3+c4', 'e4+f4+b4', 'a4+a#4', 'd5+d#5', 'g5+c#6']
       return layers(2.9,
-        [boom(next, 1.2, { from: 180, to: 34, grit: 3.4, dirt: 1.1 }), 1.3],
-        [drive(tune(next, strings, keys.join(' '), pace(10, 0.007, 1.3), 1.6, 2.6, (i) => 1 - i * 0.05), 1.5), 1.15],
+        [boom(next, 0.8, { from: 210, to: 56, grit: 3, dirt: 1.1 }), 0.75],
+        [drive(tune(next, strings, keys.join(' '), pace(10, 0.007, 1.3), 2, 2.7, (i) => 1 - i * 0.04), 2), 2.1],
         // the lid, and then the lid again
         [series(0.7, [0, 0.21, 0.36], (i) => layers(0.24, [run(next, wood(), ['g2', 'c3', 'e3'][i]!, 0, 0, 0.2), 1], [thud(210, 84, 0.16), 0.9]), (i) => 1 - i * 0.32), 1, 0.05],
-        [clang(61.7, [[1, 1, 1.9], [1.008, 0.9, 1.8], [2.02, 0.6, 1.4], [3.05, 0.4, 1], [4.12, 0.25, 0.7]], 2.2), 0.6, 0.02],
+        [clang(61.7, [[1, 1, 1.9], [1.008, 0.9, 1.8], [2.02, 0.6, 1.4], [3.05, 0.4, 1], [4.12, 0.25, 0.7]], 2.2), 0.5, 0.02],
         [smash(next, 0.5, { low: 1300, high: 5200, count: 22 }), 0.35, 0.08],
         [rubble(next, 1, 18, { low: 110, high: 620 }), 0.5, 0.2],
         [relief(next), 0.8, 0.72],
-        [tune(next, strings, 'e6', [1.72], 0.4, 2.9), 0.5])
+        [tune(next, strings, 'e6', [1.72], 0.4, 2.9), 0.9])
     },
   },
   // three times around, and then it only rumbles

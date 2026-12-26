@@ -8,8 +8,8 @@ import { Bolt } from './Strikes'
 const PUFFS = [
   [-168, -14, 0], [-136, -44, 1], [-104, -26, 2], [-84, -74, 0], [-52, -52, 1], [-24, -88, 2], [14, -70, 0], [44, -92, 1], [78, -60, 2], [104, -78, 0], [128, -34, 1], [158, -48, 2], [184, -16, 0], [-60, -12, 2], [66, -14, 1],
 ] as const
-// From the first bolt to the last, along all of it
-const HITS = [[-20, -40, 0, 0], [96, -92, 1, 110], [58, 0, 2, 230], [150, -40, 0, 330]] as const
+// One on its head, then two more further back. Two flashes, no more
+const HITS = [[-20, -40, 0, 0], [58, 0, 2, 380], [122, -60, 1, 380]] as const
 
 // It is always larger than the stage
 export function TempestMoments({ battle, frame, places, scale, still }: PropsOnStage) {

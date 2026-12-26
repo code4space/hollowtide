@@ -102,16 +102,20 @@ const puffs = () => cells(PUFF.w, PUFF.h, 3, (cell, i) => {
   cell.outline(hex('#1a1d40'))
 })
 
-// One half of a wall of cloud, ragged where it meets the other
-const HALF = { w: 300, h: 400 }
+// One half of a wall of cloud, ragged where it meets the other. Goes on above and below
+const HALF = { w: 600, h: 400, edge: 60 }
 function half() {
-  const layer = new Layer(HALF.w, HALF.h)
-  layer.fill(0, 0, HALF.w - 60, HALF.h - 1, hex('#93abd0'))
+  const { w, h, edge } = HALF
+  const layer = new Layer(w, h)
+  layer.fill(0, 0, w - edge, h - 1, hex('#93abd0'))
   const next = random('half')
-  const row = (many: number, x: number, wander: number, r: number): Ball[] => Array.from({ length: many }, (_, i) => ({ x: x + (next() - 0.5) * wander, y: ((i + next() * 0.7) / many) * HALF.h, r: r * (0.7 + next() * 0.6) }))
+  const row = (many: number, x: number, wander: number, r: number): Ball[] => Array.from({ length: many }, (_, i) => {
+    const ball = { x: x + (next() - 0.5) * wander, y: ((i + next() * 0.7) / many) * h, r: r * (0.7 + next() * 0.6) }
+    return [ball, { ...ball, y: ball.y - h }, { ...ball, y: ball.y + h }]
+  }).flat()
   const inks = spread(8, '#5d79a8', '#8ea9d0', '#bed3ea', '#f1f9ff')
-  for (let i = 0; i < 6; i++) lumps(layer, row(11, i * 38 + 10, 40, 34), inks, { seed: i + 3, grain: 5 })
-  lumps(layer, [...row(12, 226, 26, 30), ...row(20, 254, 24, 15)], inks, { seed: 12, grain: 4 })
+  for (let x = 10; x < w - edge * 2; x += 38) lumps(layer, row(11, x, 40, 34), inks, { seed: x, grain: 5 })
+  lumps(layer, [...row(12, w - 74, 26, 30), ...row(20, w - 46, 24, 15)], inks, { seed: 12, grain: 4 })
   return layer
 }
 

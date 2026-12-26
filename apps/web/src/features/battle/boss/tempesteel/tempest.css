@@ -1,4 +1,4 @@
-.tempest-props { position: absolute; inset: 0; pointer-events: none; }
+.tempest-props { position: absolute; inset: 0; pointer-events: none; --hud: 300px; }
 .tempest-props i { position: absolute; image-rendering: pixelated; }
 
 /* Far away it goes past, all day long */
@@ -31,7 +31,7 @@
 .tempest-rain[data-near] { z-index: 1046; opacity: 0.75; animation-duration: 1050ms; background-position: calc(70 * var(--s)) calc(40 * var(--s)); }
 @keyframes tempest-rain { to { transform: translate(calc(-192 * var(--s)), calc(576 * var(--s))); } }
 /* It has stopped raining. The rain is still there */
-.tempest-drops { inset: 0 0 calc(-192 * var(--s)); background-image: url('/sleepers/tempesteel/drops.png'); opacity: 0.75; animation: tempest-drops 26s steps(192) infinite; }
+.tempest-drops { inset: calc(-1 * var(--hud)) 0 calc(-192 * var(--s)); background-image: url('/sleepers/tempesteel/drops.png'); opacity: 0.75; animation: tempest-drops 26s steps(192) infinite; }
 .tempest-drops[data-near] { z-index: 1046; opacity: 0.9; animation-duration: 15s; background-position: calc(90 * var(--s)) calc(50 * var(--s)); }
 @keyframes tempest-drops { to { transform: translateY(calc(-192 * var(--s))); } }
 
@@ -91,7 +91,8 @@
   opacity: 0;
   animation: tempest-bolt calc(420ms * var(--tempo)) steps(1) calc(var(--late) * var(--tempo));
 }
-@keyframes tempest-bolt { 0% { opacity: 1; } 34% { opacity: 0.25; } 46% { opacity: 1; } 78% { opacity: 0.45; } 100% { opacity: 0; } }
+/* Fades and never flickers */
+@keyframes tempest-bolt { 0% { opacity: 1; } 45% { opacity: 0.7; } 65% { opacity: 0.4; } 85% { opacity: 0.2; } 100% { opacity: 0; } }
 
 .tempest-tail { position: absolute; z-index: 1062; }
 .tempest-tail i { inset: 0; background: url('/sleepers/tempesteel/tail.png') 0 0 / 200% 100%; }
@@ -112,7 +113,7 @@
   animation: tempest-tight 1100ms steps(9) infinite;
 }
 @keyframes tempest-tight { from { opacity: 0; transform: scale(1.24) rotate(-10deg); } 35% { opacity: 0.9; } to { opacity: 0; transform: scale(0.7) rotate(12deg); } }
-.tempest-sky { position: absolute; inset: 0; z-index: 1090; overflow: hidden; }
+.tempest-sky { position: absolute; inset: calc(-1 * var(--hud)) 0 0; z-index: 1090; overflow: hidden; }
 .tempest-sky i {
   left: 0;
   right: 0;
@@ -137,7 +138,7 @@
   opacity: 0;
   animation: tempest-within calc(1500ms * var(--tempo)) steps(1);
 }
-@keyframes tempest-within { 0% { opacity: 0.2; } 13% { opacity: 0.4; } 27% { opacity: 0.6; } 41% { opacity: 1; } 78% { opacity: 0.5; } 86% { opacity: 0.25; } 94%, 100% { opacity: 0; } }
+@keyframes tempest-within { 0% { opacity: 0.2; } 16% { opacity: 0.4; } 32% { opacity: 0.6; } 51% { opacity: 1; } 84% { opacity: 0.5; } 90% { opacity: 0.25; } 96%, 100% { opacity: 0; } }
 
 /* Up, and up, and there is still some of it down here */
 .tempest-passing {
@@ -156,8 +157,8 @@
 @keyframes tempest-passes { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 110vh)); } }
 
 /* And then it is quiet */
-.tempest-halves { position: absolute; inset: 0; z-index: 1115; overflow: hidden; }
-.tempest-halves i { top: 0; left: auto; right: 44%; width: 160%; height: 100%; background: url('/sleepers/tempesteel/half.png') 100% 50% / calc(300 * var(--s)) calc(400 * var(--s)) no-repeat, linear-gradient(#93abd0, #93abd0) 0 0 / calc(100% - 200 * var(--s)) 100% no-repeat; animation: tempest-parts calc(1500ms * var(--tempo)) steps(26) both; }
+.tempest-halves { position: absolute; inset: calc(-1 * var(--hud)) 0 0; z-index: 1115; overflow: hidden; }
+.tempest-halves i { top: 0; left: auto; right: 44%; width: 160%; height: 100%; background: url('/sleepers/tempesteel/half.png') 100% 50% / calc(600 * var(--s)) calc(400 * var(--s)) repeat-y; animation: tempest-parts calc(1500ms * var(--tempo)) steps(26) both; }
 .tempest-halves i:last-child { right: auto; left: 44%; scale: -1 1; }
 @keyframes tempest-parts { 0%, 16% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); } 100% { transform: translateX(-70%); } }
 
@@ -190,10 +191,10 @@
   .tempest-coils, .tempest-pupil, .field[data-sleeper='tempesteel'] .giant-body { animation: none !important; }
 }
 /* Upright screens have no room at the sides */
-@media (max-width: 767px) and (orientation: portrait) { .tempest-near { display: none; } }
+@media (max-width: 999px) and (orientation: portrait) { .tempest-near { display: none; } }
 /* The weather is all around, only not here */
 .boss-scene:has(.tempest-pupil) ~ .weather[data-weather='thunderhead'] .weather-grade {
   background: radial-gradient(ellipse 78% 86% at 60% 42%, transparent 0 58%, rgb(18 16 50 / 0.14) 58% 74%, rgb(18 16 50 / 0.3) 74% 92%, rgb(18 16 50 / 0.46) 92%);
 }
 /* Upright, a word would lie right on top of the punch line */
-@media (max-width: 899px) { .field[data-sleeper='tempesteel']:has(.giant[data-pose='daze']) .callout[data-kind='answered'] { translate: 0 calc(-150 * var(--s, 1px)); } }
+@media (max-width: 999px) and (orientation: portrait) { .field[data-sleeper='tempesteel']:has(.giant[data-pose='daze']) .callout[data-kind='answered'] { translate: -50% calc(-50% - 12rem); } }
