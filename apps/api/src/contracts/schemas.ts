@@ -2,10 +2,12 @@ import { z } from 'zod';
 import { CODE_PATTERN, DUEL_TEAM } from '../content/duels.js';
 import { COMMAND_IDS, COMMAND_SLOTS } from '../content/captain.js';
 import { TEAM_SIZE } from '../content/economy.js';
+import { ELEMENTS } from '../content/elements.js';
 import { PRACTICE_IDS } from '../content/practice.js';
+import { TALENT_IDS } from '../content/talents.js';
 import type {
-  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
-  StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TitleBody, UpgradeSkillBody,
+  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, Element, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
+  StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TalentId, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
 const id = z.uuid();
@@ -63,6 +65,14 @@ export const inviteToDuelSchema = z.strictObject({ creatureIds: duelTeam, friend
 export const joinDuelSchema = z.strictObject({ creatureIds: duelTeam, code: z.string().trim().toUpperCase().regex(CODE_PATTERN, 'That is not a duel code') }) satisfies z.ZodType<JoinDuelBody>;
 export const addFriendSchema = z.strictObject({ username }) satisfies z.ZodType<AddFriendBody>;
 const teamIds = z.string().max(120).transform((ids) => ids.split(',')).pipe(z.array(id).min(1).max(TEAM_SIZE));
+// As many as one page of the roster shows
+const manyIds = z.string().max(1800).transform((ids) => ids.split(',')).pipe(z.array(id).max(48));
+const element = z.enum(ELEMENTS as [Element, ...Element[]]);
+// Foes with a comma between them, the elements of one with a dot
+const foes = z.string().max(400).transform((text) => text.split(',').map((foe) => foe.split('.'))).pipe(z.array(z.array(element).min(1).max(3)).max(30));
+const outlook = { foes: foes.default([]), rule: z.literal('even').optional() };
+export const scoutQuerySchema = z.object({ team: teamIds.default([]), looks: manyIds.default([]), ...outlook });
+export const suggestQuerySchema = z.object({ without: manyIds.default([]), ...outlook });
 export const rosterQuerySchema = z.object({
   ids: teamIds.optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
@@ -72,6 +82,10 @@ export const rosterQuerySchema = z.object({
   element: z.string().max(12).optional(),
   search: z.string().trim().max(30).optional(),
   ready: z.literal('true').optional(),
+  tier: z.coerce.number().int().min(1).max(8).optional(),
+  talent: z.enum(TALENT_IDS as [TalentId, ...TalentId[]]).optional(),
+  // Only those who hit the foes hard, or do the team good
+  strong: z.literal('true').optional(), fits: z.literal('true').optional(), team: teamIds.optional(), ...outlook,
 });
 export const rehearsalQuerySchema = z.object({ skill: z.string().max(40).optional() });
 export const pageQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(1000).default(1) });

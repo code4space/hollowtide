@@ -51,6 +51,21 @@ export const PASSIVES: Record<Role, { name: string; description: string }> = {
 };
 
 export interface Skilled { role: Role; elements: Element[]; kit: KitId; grown: boolean }
+// Alike in everything its abilities depend on
+export const kindOf = ({ kit, role, grown, elements }: Skilled) => `${kit}:${role}:${grown}:${elements.join()}`;
+// Reads the abilities of a kind once, for weighing many teams
+export function oncePerKind<Known>(read: (creature: Skilled & { level: number }) => Known) {
+  const [byKind, byCreature] = [new Map<string, Known>(), new WeakMap<object, Known>()];
+  return (creature: Skilled & { level: number }): Known => {
+    const seen = byCreature.get(creature);
+    if (seen !== undefined) return seen;
+    const key = `${kindOf(creature)}:${knowsAll(creature)}`;
+    const known = byKind.get(key) ?? read(creature);
+    byKind.set(key, known);
+    byCreature.set(creature, known);
+    return known;
+  };
+}
 export type SkillTrio = [knack: SkillDef, element: SkillDef, signature: SkillDef];
 const trios = new Map<string, SkillTrio>();
 function buildTrio({ role, elements, kit, grown }: Skilled): SkillTrio {
@@ -63,10 +78,11 @@ function buildTrio({ role, elements, kit, grown }: Skilled): SkillTrio {
   ];
 }
 export function skillsFor(creature: Skilled): SkillTrio {
-  const key = `${creature.kit}:${creature.role}:${creature.grown}:${creature.elements.join()}`;
+  const key = kindOf(creature);
   const trio = trios.get(key) ?? buildTrio(creature);
   trios.set(key, trio);
   return trio;
 }
 export const ultimateOf = ({ kit }: Pick<Skilled, 'kit'>): Skill => KITS[kit].ultimate;
-export const knownSkills = (creature: Skilled & { level: number }): SkillDef[] => skillsFor(creature).slice(0, creature.level >= SIGNATURE_LEVEL ? 3 : 2);
+export const knowsAll = ({ level }: { level: number }) => level >= SIGNATURE_LEVEL;
+export const knownSkills = (creature: Skilled & { level: number }): SkillDef[] => skillsFor(creature).slice(0, knowsAll(creature) ? 3 : 2);

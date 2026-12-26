@@ -1,13 +1,14 @@
 import { randomInt } from 'node:crypto';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { CreatureView, EvolveResult, RosterPage, RosterSort, TeamView } from '@hollowtide/contracts';
-import type { rosterQuerySchema } from '../../contracts/schemas.js';
+import type { CreatureView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView, TeamView } from '@hollowtide/contracts';
+import type { rosterQuerySchema, scoutQuerySchema, suggestQuerySchema } from '../../contracts/schemas.js';
 import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost, TEAM_SIZE } from '../../content/economy.js';
 import { ELEMENTS } from '../../content/elements.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
 import { getSpecies } from '../../content/species.js';
+import { answersTo } from '../../content/talents.js';
 import { TEMPERAMENT_IDS } from '../../content/temperaments.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { creatures, expeditions, players, type CreatureRow } from '../../db/schema.js';
@@ -18,6 +19,7 @@ import { knowledgeKey, count, kinKey, raiseTo, seenKey } from '../journal/counte
 import { isClimbing } from '../tower/run.js';
 import { battleSetup, creatureView, rankFieldOf } from './creature.js';
 import { isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
+import { fittingIds, isStrong, reportOf, scouted, scoutLooks, suggestTeam } from './scout.js';
 import { teamView } from './team.js';
 
 const PAGE_SIZE = 40;
@@ -36,17 +38,47 @@ const comparators: Record<RosterSort, (a: CreatureView, b: CreatureView) => numb
 export async function listRoster(db: Db, playerId: string, query: z.output<typeof rosterQuerySchema>): Promise<RosterPage> {
   const rows = await db.select().from(creatures).where(and(owned(playerId), query.ids && inArray(creatures.id, query.ids))).orderBy(desc(creatures.caughtAt), creatures.id);
   const deeds = await loadDeeds(db, playerId);
+  const suits = await suitedTo(db, playerId, query, rows);
   const search = query.search?.toLowerCase();
-  const matches = rows.map((row) => creatureView(row, deeds)).filter(({ species, evolutions }) =>
-    (!query.ready || evolutions.some(({ ready }) => ready))
-    && (!query.role || species.role === query.role)
-    && (!query.element || species.elements.some((element) => element === query.element))
-    && (!search || species.name.toLowerCase().includes(search)))
+  const isNamed = ({ species }: CreatureView) => !search || species.name.toLowerCase().includes(search);
+  const matches = rows.map((row) => creatureView(row, deeds)).filter((creature) =>
+    (!query.ready || creature.evolutions.some(({ ready }) => ready))
+    && (!query.role || creature.species.role === query.role)
+    && (!query.element || creature.species.elements.some((element) => element === query.element))
+    && (!query.tier || creature.species.tier === query.tier)
+    && (!query.talent || creature.talents.includes(query.talent))
+    && (isNamed(creature) || answersTo(getSpecies(creature.species.id), search!))
+    && suits(creature.id))
     .sort(comparators[query.sort]);
   if (query.way === 'up') matches.reverse();
-  const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+  // A name says more than what somebody does
+  const ordered = search ? [...matches.filter(isNamed), ...matches.filter((creature) => !isNamed(creature))] : matches;
+  const pageCount = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
   const page = Math.min(query.page, pageCount);
-  return { creatures: matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: matches.length, page, pageCount };
+  return { creatures: ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: ordered.length, page, pageCount };
+}
+
+type Suited = Pick<z.output<typeof rosterQuerySchema>, 'strong' | 'fits' | 'team' | 'foes' | 'rule'>;
+// Who does well against the coming foes, or beside the team
+async function suitedTo(db: Db, playerId: string, { strong, fits, team = [], foes, rule }: Suited, rows: CreatureRow[]): Promise<(id: string) => boolean> {
+  if (!strong && !fits) return () => true;
+  const roster = rows.map((row) => scouted(row, rule));
+  const fitting = fits && fittingIds({ team: (await ownedTeam(db, playerId, team)).map((row) => scouted(row, rule)), roster, foes, rule });
+  const hitting = strong && new Set(roster.filter((each) => isStrong(each, foes)).map(({ id }) => id));
+  return (id) => (!fitting || fitting.has(id)) && (!hitting || hitting.has(id));
+}
+
+export async function scout(db: Db, playerId: string, { team, looks, foes, rule }: z.output<typeof scoutQuerySchema>): Promise<ScoutView> {
+  const rows = await db.select().from(creatures).where(owned(playerId));
+  const roster = rows.map((row) => scouted(row, rule));
+  const members = (await ownedTeam(db, playerId, team)).map((row) => roster.find(({ id }) => id === row.id)!);
+  const asked = looks.flatMap((id) => roster.find((each) => each.id === id) ?? []);
+  return { team: reportOf(members, foes), looks: scoutLooks(asked, { team: members, roster, foes, rule }) };
+}
+
+export async function suggest(db: Db, playerId: string, { foes, rule, without }: z.output<typeof suggestQuerySchema>): Promise<SuggestionView> {
+  const rows = await db.select().from(creatures).where(owned(playerId));
+  return suggestTeam({ roster: rows.filter(({ id }) => !without.includes(id)).map((row) => scouted(row, rule)), foes, rule });
 }
 
 export async function ownedCreature(db: Db | Tx, playerId: string, id: string): Promise<CreatureRow> {
@@ -68,6 +100,7 @@ export const viewOf = async (db: Db | Tx, row: CreatureRow) => creatureView(row,
 export const readCreature = async (db: Db, playerId: string, id: string): Promise<CreatureView> => viewOf(db, await ownedCreature(db, playerId, id));
 
 export async function ownedTeam(db: Db | Tx, playerId: string, ids: string[]): Promise<CreatureRow[]> {
+  if (!ids.length) return [];
   const rows = await db.select().from(creatures).where(and(owned(playerId), inArray(creatures.id, ids)));
   const team = ids.map((id) => rows.find((row) => row.id === id));
   if (team.some((row) => !row)) throw notFound('A chosen creature is not in your collection');

@@ -93,7 +93,14 @@ export interface BondBrief {
   nature: NatureId; mood: MoodId; look: Look;
 }
 
+// What somebody can do for a team, read from its abilities
+export type TalentId =
+  | 'heals' | 'shields' | 'taunts' | 'revives' | 'cures' | 'strengthens' | 'quickens' | 'momentum'
+  | 'sweeps' | 'breaks' | 'strips' | 'weakens' | 'slows' | 'burn' | 'chill' | 'shock' | 'poison' | 'sleep' | 'marked' | 'weather' | 'summons';
+
 export interface CreatureView {
+  // One sentence on what it does in a fight, and the same as marks
+  gist: string; talents: TalentId[];
   id: string; species: SpeciesView; level: number; exp: number; expToNext: number | null; levelCap: number;
   star: number; maxStar: number; starUpCost: number | null;
   temperament: { id: TemperamentId; name: string; up: keyof Stats | null; down: keyof Stats | null };
@@ -314,6 +321,46 @@ export interface TeamBond {
 }
 export interface TeamGap { reaction: string; icon: ReactionId; status: StatusKind; from: string; element: Element }
 export interface TeamView { bonuses: string[]; bonds: TeamBond[]; gap: TeamGap | null }
+
+// Even means a duel, where everybody has the same level and strength
+export type ScoutRule = 'even';
+// One thing a team has, gains or loses. Icon names a picture of its kind
+export type ShiftKind = 'bonus' | TeamBond['kind'] | 'covers' | 'talent' | 'worry';
+export interface ShiftView { id: string; kind: ShiftKind; icon: TeamBond['icon'] | Element | Role | TalentId | null; name: string; text: string | null }
+// Who hits this foe on a weak spot. Without known foes there is one for each element
+export interface CoverView { foe: Element[]; weakTo: Element[]; by: string[] }
+// Seek is the filter that would help
+export interface WorryView extends ShiftView { kind: 'worry'; seek: { role?: Role; talent?: TalentId } | null }
+export interface TeamReport extends TeamView {
+  covers: CoverView[]; fears: { element: Element; names: string[] }[]; worries: WorryView[];
+  talents: { id: TalentId; names: string[] }[];
+  // Of all together, and on average
+  power: number; speed: number;
+}
+// What comes of it when somebody joins, or of a member who leaves. Place counts from 0
+export interface SwapView {
+  place: number; leaves: { id: string; name: string } | null; gains: ShiftView[]; losses: ShiftView[]; power: number; speed: number;
+  verdict: 'better' | 'even' | 'worse'; why: string;
+}
+// Something it sets off with others, and who of yours completes it
+export interface LinkView {
+  id: string; kind: TeamBond['kind']; icon: TeamBond['icon']; name: string; text: string;
+  alone: boolean; team: string[]; roster: string[]; more: number;
+}
+export interface LookView {
+  id: string;
+  // As they count in this fight. Best is the highest of yours at the same level
+  numbers: { level: number; stats: Stats; power: number; best: Stats };
+  // Elements of the coming foes that it hits hard, and that hurt it
+  strong: Element[]; wary: Element[];
+  // It would do this team good
+  fits: boolean;
+  links: LinkView[];
+  // Best is an index, null for a member of the team
+  swaps: SwapView[]; best: number | null;
+}
+export interface ScoutView { team: TeamReport; looks: LookView[] }
+export interface SuggestionView { creatureIds: string[]; text: string }
 
 export interface WeatherKind { id: WeatherId; name: string; description: string; elements: [Element, Element] }
 export interface WeatherView extends WeatherKind { roundsLeft: number }
@@ -612,7 +659,9 @@ export interface TowerRunView {
   boons: BoonView[]; offers: BoonView[]; picksLeft: number; next: TowerFloorView;
 }
 export interface TowerView {
-  season: { id: string; endsAt: string }; best: number; seasonBest: number; checkpoints: number[]; eliteEvery: number; bossEvery: number;
+  season: { id: string; endsAt: string }; best: number; seasonBest: number; checkpoints: number[];
+  // The first floor behind each checkpoint
+  doors: TowerFloorView[]; eliteEvery: number; bossEvery: number;
   milestones: { floor: number; reward: Partial<Balances>; reached: boolean }[]; run: TowerRunView | null;
 }
 export interface TowerStep { tower: TowerView; battle: BattleStep | null }
