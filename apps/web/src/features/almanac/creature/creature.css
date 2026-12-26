@@ -28,6 +28,8 @@
   view-transition-name: almanac-kin;
   box-shadow: 0 0 0 var(--u) var(--c-ink), 0 0 0 calc(2 * var(--u)) var(--c-paper-line), 0 0 0 calc(3 * var(--u)) var(--c-brass-deep);
 }
+/* Whoever is drawn beside the canvas, on the same spot and in the same pixels */
+.page-plate-giant { position: absolute; left: 50%; bottom: var(--foot); }
 .page-plate-turn { position: absolute; right: 10px; bottom: 10px; z-index: 1; }
 .page-plate-stranger {
   position: absolute;

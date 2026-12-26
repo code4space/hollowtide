@@ -56,6 +56,24 @@ function sculpt(build: (k: Rig) => Pose | void) {
   return { rig, pose }
 }
 
+// All of it, on the small sheet of paper everybody has in the Almanac
+const PAGE = { size: 96, rim: 2 }
+export function showFigure(giant: Giant, { build, lamps }: Face): Canvas {
+  const whole = { ...giant, lamps, frames: { whole: build } }
+  const { image } = showFrame(whole, 'whole')
+  let [left, top, right, bottom] = [image.width, image.height, 0, 0]
+  for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
+    if (image.get(x, y)[3] > 0) [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x), Math.max(bottom, y)]
+  }
+  const room = PAGE.size - PAGE.rim * 2
+  const share = room / Math.max(right - left + 1, bottom - top + 1)
+  return showFrame({
+    ...whole, zoom: giant.zoom * share, width: PAGE.size, height: PAGE.size,
+    centerX: PAGE.size / 2 - ((left + right + 1) / 2 - giant.centerX) * share,
+    baseline: PAGE.size - PAGE.rim - (bottom + 1 - giant.baseline) * share,
+  }, 'whole').image
+}
+
 export interface Shown { image: Canvas; front: Canvas | null; spots: Record<string, [number, number]> }
 export function showFrame(giant: Giant, name: string): Shown {
   const { width, height, zoom, centerX, baseline, lamps = [MOON] } = giant

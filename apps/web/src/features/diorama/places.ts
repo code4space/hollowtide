@@ -2,9 +2,7 @@ import type { AlmanacChapterId } from '@hollowtide/contracts'
 import { rgb, type Rgb } from './canvas'
 import type { Life } from './life/kinds'
 
-// Sleepers lie before the Held Tide until they have a place
-export type DioramaPlace = Exclude<AlmanacChapterId, 'sleeper'>
-export const placeOf = (chapter: AlmanacChapterId): DioramaPlace => (chapter === 'sleeper' ? 'warden' : chapter)
+export type DioramaPlace = AlmanacChapterId
 export type Plane = 'back' | 'mid' | 'ground' | 'front'
 
 export interface Lamp { plane: Plane; x: number; y: number; radius: number; color: Rgb; power: number; beat: number; flat?: number }
@@ -132,6 +130,16 @@ export const PLACES: Record<DioramaPlace, PlaceLook> = {
       { kind: 'bubbles', color: rgb('#dcf8e8'), edge: rgb('#5fb8b0'), pools: [[130, 150, 60, 4], [210, 140, 50, 4]], long: 80 },
       { kind: 'fog', color: rgb('#a3d8d8'), y: 158, thick: 9, power: 0.4 },
       { kind: 'motes', color: rgb('#c8ffe8'), count: 12, area: [50, 60, 280, 200], front: true },
+    ],
+  },
+  sleeper: {
+    light: [0.72, 0.84, 1], ambient: [4, 12, 30], rim: rgb('#8fe6d8'), sun: 1, shade: rgb('#04061a'), mirror: 0.08,
+    lamps: [lamp('back', 210, 59, 22, '#ffc861', 0.4, 1), lamp('back', 224, 143, 9, '#ffb43a', 0.3, 5)],
+    life: [
+      { kind: 'bubbles', color: rgb('#c9f8ec'), edge: rgb('#4a9fb0'), pools: [[108, 146, 26, 3], [224, 140, 22, 4], [160, 176, 70, 3]], long: 110 },
+      { kind: 'fog', color: rgb('#4f7fb0'), y: 164, thick: 10, power: 0.3 },
+      { kind: 'motes', color: rgb('#a9f0e0'), count: 16, area: [50, 40, 280, 200] },
+      { kind: 'motes', color: rgb('#e6fff4'), count: 6, area: [30, 80, 290, 226], front: true },
     ],
   },
 }

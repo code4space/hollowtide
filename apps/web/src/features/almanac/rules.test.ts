@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { besides, countsOf, familiesOf, isHeardOf, neighbour, spreadOf } from './chapters'
+import { besides, CHAPTERS, countsOf, familiesOf, isHeardOf, isInColour, neighbour, spreadOf } from './chapters'
 import { walkedTo } from './contents/trail'
 import { heightsIn, metresOf } from './creature/size'
 import { growTree } from './creature/tree'
@@ -7,6 +9,7 @@ import { readFilters, search, writeFilters } from './filters'
 import { branch, entry, known, makeView } from './testing'
 
 const { entries } = makeView()
+const PUBLIC = path.resolve(import.meta.dirname, '../../../public')
 const ids = (list: readonly { id: number }[]) => list.map(({ id }) => id)
 
 describe('chapters', () => {
@@ -24,6 +27,17 @@ describe('chapters', () => {
     expect(countsOf(entries, 'ember')).toEqual({ befriended: 1, met: 2, total: 3, complete: false })
     expect(countsOf(entries, 'tide').complete).toBe(true)
     expect(countsOf([known(3101, 'Tollgrim', { chapter: 'warden', state: 'met' })], 'warden').complete).toBe(true)
+    expect(countsOf([known(3201, 'Harrowhull', { chapter: 'sleeper', state: 'met' }), entry(3202, { chapter: 'sleeper' })], 'sleeper')).toMatchObject({ met: 1, total: 2, complete: false })
+  })
+
+  it('colours a beast once it was beaten, or put to sleep', () => {
+    const colours = (['warden', 'sleeper', 'ember'] as const).map((chapter) => [1, 2].map((knowledge) => isInColour(known(1, 'Somebody', { chapter, state: 'met', knowledge: knowledge as 1 }))))
+    expect(colours).toEqual([[false, true], [false, true], [false, false]])
+  })
+
+  it('has cloth, wax, ground and a place for every chapter', () => {
+    const files = CHAPTERS.flatMap(({ id }) => [`book/ribbon/${id}`, `book/ribbon/${id}-open`, `book/seal/${id}`, `diorama/${id}`, ...['line', 'pair', 'one', 'small'].map((size) => `book/ground/${id}-${size}`)])
+    expect(files.filter((file) => !existsSync(path.join(PUBLIC, `${file}.png`)))).toEqual([])
   })
 
   it('goes round the ribbons and past hidden pages', () => {

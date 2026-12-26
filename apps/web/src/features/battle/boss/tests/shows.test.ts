@@ -87,6 +87,8 @@ describe.each(known)('%s', (id, show: SleeperShow) => {
 
   it('has the small pictures that everybody has', () => {
     for (const { sprite } of foesOf(phases[0]!)) for (const name of ['icon', 'portrait']) expect(existsSync(path.join(PUBLIC, 'creatures', sprite, `${name}.png`)), `${sprite}/${name}`).toBe(true)
+    // Its page in the Almanac: node art/sleepers/build.ts <id>/figure
+    for (const file of [`creatures/${id}/figure.png`, `book/pencil/${id}.png`]) expect(existsSync(path.join(PUBLIC, file)), file).toBe(true)
   })
 
   // The Undertow and the end of a fight show it without a battle

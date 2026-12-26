@@ -9,6 +9,8 @@ const file = (path: string) => `/${path}.png`
 export const portraitOf = (sprite: string) => file(`creatures/${sprite}/portrait`)
 export const iconOf = (sprite: string) => file(`creatures/${sprite}/icon`)
 export const sheetOf = (sprite: string) => file(`creatures/${sprite}/sheet`)
+// A Sleeper has no sheet, only one small picture of all of it
+export const figureOf = (sprite: string) => file(`creatures/${sprite}/figure`)
 export const personOf = (id: string) => file(`people/${id}`)
 export const sceneOf = (name: string) => file(`scenes/${name}`)
 export const spireArt = (name: string) => file(`spire/${name}`)

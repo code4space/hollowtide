@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { AlmanacPage } from '@hollowtide/contracts'
 import { mockApi, signedInHandlers, species } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
-import { branch, makePage, makeView } from './testing'
+import { branch, known, makePage, makeView } from './testing'
 
 const view = makeView()
 const [, cinderkid, slagbuck, stranger] = view.entries
@@ -141,3 +141,27 @@ describe('a page of the book', () => {
   })
 })
 
+describe('a Sleeper', () => {
+  const show = async (knowledge: 1 | 2) => {
+    const harrowhull = known(3201, 'Harrowhull', { chapter: 'sleeper', family: 3201, state: 'met', knowledge, species: { ...species, id: 3201, name: 'Harrowhull', sprite: 'harrowhull' } })
+    const page = makePage(harrowhull, { size: '31 m', knowledge: { level: knowledge, name: 'Put to sleep', next: null } })
+    mockApi({ ...signedInHandlers, 'GET almanac': () => ({ body: makeView({ entries: [harrowhull] }) }), 'GET almanac/3201': () => ({ body: page }) })
+    renderApp('/almanac/3201')
+    return screen.findByTestId('almanac-giant')
+  }
+
+  it('lies asleep on its page, and wakes when asked', async () => {
+    expect((await show(2)).dataset.asleep).toBe('true')
+    expect(screen.queryByTestId('almanac-turn-around')).toBeNull()
+    expect(await screen.findByText('Put to sleep')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'See it awake' }))
+    expect(screen.getByTestId('almanac-giant').dataset.asleep).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: 'Let it sleep' }))
+    expect(screen.getByTestId('almanac-giant').dataset.asleep).toBe('true')
+  })
+
+  it('stays awake until somebody settles it', async () => {
+    expect((await show(1)).dataset.asleep).toBe('false')
+    expect(screen.queryByTestId('almanac-wake')).toBeNull()
+  })
+})

@@ -1,10 +1,11 @@
-// Usage: node art/sleepers/build.ts [ids, id/giant, id/faces or id/pictures] [--lanes=3]
+// Usage: node art/sleepers/build.ts [ids, id/giant, id/faces, id/figure or id/pictures] [--lanes=3]
 import { mkdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { isMainThread, parentPort, Worker } from 'node:worker_threads'
+import { pencil } from '../book/kin.ts'
 import { Canvas, encodePng } from '../kit/png.ts'
 import { limitPalette } from '../scenes/kit/color.ts'
-import { COLUMNS, showFace, showFrame, type Giant, type SheetFacts, type Shown } from './giant.ts'
+import { COLUMNS, showFace, showFigure, showFrame, type Giant, type SheetFacts, type Shown } from './giant.ts'
 import { SLEEPERS } from './index.ts'
 
 const ROOT = path.join(import.meta.dirname, '../..')
@@ -76,6 +77,12 @@ async function main() {
       writeFileSync(facts, `${JSON.stringify(known)}\n`)
     }
     if (asked(id, 'pictures')) for (const [name, draw] of Object.entries(pictures)) save(path.join(ROOT, `public/sleepers/${id}/${name}.png`), draw(), 96)
+    if (asked(id, 'figure')) {
+      const [[lead], [face]] = [giants, faces]
+      const figure = path.join(ROOT, `public/creatures/${face!.sprite}/figure.png`)
+      save(figure, showFigure(lead!, face!), 96)
+      save(path.join(ROOT, `public/book/pencil/${face!.sprite}.png`), pencil(figure))
+    }
     if (!asked(id, 'faces')) continue
     const jobs = faces.flatMap((_, face) => [144, 48].map((size): Job => ({ sleeper, face, size })))
     const shown = await spread(jobs, lanes)

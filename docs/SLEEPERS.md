@@ -80,6 +80,8 @@ The names are yours. Only `idle` and `hurt` must exist as **poses**: every giant
 
 `faces` makes `icon.png` (48) and `portrait.png` (144) for the lead and **every part**, for the turn strip, the chips, the sheet and the Almanac. `sprite` is the name of the species in small letters without spaces (`glassbubble`). `pictures` are flat canvases for the arena and for props.
 
+The Almanac shows all of it on 96 by 96 pixels, in colour and in pencil. `figure` renders both from your lead with the `build` of its first face, so give that one its pupils. On its own page the giant itself lies in the picture, larger than the frame.
+
 ### Build and look
 
 ```
@@ -87,6 +89,7 @@ cd apps/web
 node art/sleepers/build.ts <id>                 all of it, some minutes
 node art/sleepers/build.ts <id>/deck            one sheet
 node art/sleepers/build.ts <id>/faces           icons and portraits
+node art/sleepers/build.ts <id>/figure          all of it, small, for the Almanac
 node art/sleepers/build.ts <id>/pictures        arena and props
 ```
 
