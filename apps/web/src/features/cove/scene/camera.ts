@@ -16,6 +16,15 @@ export function lensFor(width: number, height: number, ratio = 1): Lens {
 }
 
 const [FOLLOW, LEAD] = [2.6, 0.13]
+// Sand to see under the feet
+const TOES = 12
+export interface Attention {
+  // Something to keep in the middle
+  focus?: number | null
+  // The lowest feet to show, and how much of the picture is not covered
+  feet?: number
+  clear?: number
+}
 // Low screens look up, or the sea is gone
 const eyeOf = (height: number) => height * (height < 300 ? 0.77 : 0.64)
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(Math.max(low, high), value))
@@ -27,15 +36,17 @@ export class Camera {
   // Where the walker stands on the picture. The world moves in whole pixels around it.
   private across: number | null = null
   private down: number | null = null
+  // Looks past the end of the sand while a text covers it
+  private lift = 0
 
   frame(lens: Lens) {
     this.lens = lens
     this.across = this.down = null
   }
 
-  // `heading` runs from -1 to 1, `focus` is something to keep in the middle
-  follow([x, y]: Point, heading: number, limits: Point, dt: number, focus: number | null = null) {
-    const { width, height } = this.lens
+  // `heading` runs from -1 to 1
+  follow([x, y]: Point, heading: number, limits: Point, dt: number, { focus = null, feet = y, clear = this.lens.height }: Attention = {}) {
+    const { width } = this.lens
     const aim = focus === null ? width * (0.5 - heading * LEAD) : x - focus + width / 2
     const ease = 1 - Math.exp(-dt * FOLLOW)
     this.across = this.across === null ? aim : this.across + (aim - this.across) * ease
@@ -43,12 +54,19 @@ export class Camera {
     this.left = clamp(wanted, limits[0], limits[1] - width)
     // At the end of the world the walker walks, not the picture
     if (this.left !== wanted) this.across = x - this.left
-    const lowest = COVE.bottom - height
-    if (lowest <= 0) { this.top = lowest; return }
-    const eye = eyeOf(height)
+    const level = this.levelFor(y, ease)
+    this.lift += (Math.max(0, feet + TOES - level - clear) - this.lift) * ease
+    this.top = level + Math.round(this.lift)
+  }
+
+  private levelFor(y: number, ease: number) {
+    const { height } = this.lens
+    const [eye, lowest] = [eyeOf(height), Math.max(0, COVE.bottom - height)]
     this.down = this.down === null ? eye : this.down + (eye - this.down) * ease
-    this.top = clamp(Math.round(y) - Math.round(this.down), Math.min(lowest, 60), lowest)
-    if (this.top !== Math.round(y) - Math.round(this.down)) this.down = y - this.top
+    const wanted = Math.round(y) - Math.round(this.down)
+    const level = clamp(wanted, Math.min(lowest, 60), lowest)
+    if (level !== wanted) this.down = y - level
+    return level
   }
 
   toWorld = (screenX: number, screenY: number): Point => [screenX / this.lens.scale + this.left, screenY / this.lens.scale + this.top]

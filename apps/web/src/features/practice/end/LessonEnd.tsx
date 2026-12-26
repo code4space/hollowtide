@@ -10,6 +10,7 @@ import { pressed } from '../../../ui/feel'
 import { Button } from '../../../ui/Button'
 import { RewardList } from '../../../ui/RewardList'
 import { ErrorAlert } from '../../../ui/states'
+import { useHush } from '../../guide/hush'
 import { NOTES } from '../lessons'
 import { useLesson } from '../useLesson'
 import './end.css'
@@ -42,6 +43,7 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
   const { data: player } = useGetPlayerQuery()
   const step = won && !real && own?.guided ? player?.journey.step : null
   const paid = Object.values(balances).some(Boolean)
+  useHush(true, 'aside')
   const again = onAgain ?? (() => void begin({ id: lesson, battle: true }))
 
   useEffect(() => {

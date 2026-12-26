@@ -1,3 +1,4 @@
+import { distanceTo, type Box } from './boxes'
 import type { Point } from './land'
 
 export type TargetKind = 'spot' | 'landmark' | 'sign' | 'shelf' | 'stall' | 'toy' | 'familiar' | 'stranger' | 'tide'
@@ -11,6 +12,8 @@ export interface Target {
   // Where the drifter stands to do it
   stand: Point
   reach: number
+  // All that is drawn of it
+  boxes: readonly Box[]
   // Nothing new here today
   done?: boolean
 }
@@ -34,12 +37,10 @@ export function pickTarget(targets: readonly Target[], at: Point, side: number, 
   return best
 }
 
-const [HALF, TALL] = [30, 70]
+// How far a finger may miss
+const FINGER = 7
 // What a finger landed on, things in front first
 export function hitTarget(targets: readonly Target[], [x, y]: Point): Target | null {
-  const hits = targets.filter((target) => {
-    const [half, tall] = target.kind === 'familiar' || target.kind === 'stranger' ? [HALF, TALL] : [34, 52]
-    return Math.abs(x - target.x) < half && y > target.y - tall && y < target.y + 14
-  })
-  return hits.sort((a, b) => PULL[b.kind] - PULL[a.kind] || b.y - a.y)[0] ?? null
+  const hits = targets.flatMap((target) => target.boxes.map((box) => ({ target, miss: distanceTo(box, x, y), front: box.front }))).filter(({ miss }) => miss <= FINGER)
+  return hits.sort((a, b) => a.miss - b.miss || b.front - a.front || PULL[b.target.kind] - PULL[a.target.kind])[0]?.target ?? null
 }

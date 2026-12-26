@@ -36,41 +36,40 @@
 .plate-rank { font-family: var(--font-pixel); font-size: var(--pixel-md); line-height: 1.05; }
 .plate-rank span { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; }
 
-/* Cut stars, set into the plate one by one */
-/* A dark groove, so that every stone shines on every board */
-.tier-stars {
+/* Cut gems, set one by one into a dark groove, so that every stone shines on every board */
+.tier-gems {
   display: flex;
   justify-content: center;
   align-self: center;
   margin: calc(-2 * var(--u)) 0 calc(2 * var(--u));
-  padding: calc(2 * var(--u)) calc(4 * var(--u)) var(--u);
+  padding: calc(2 * var(--u)) calc(4 * var(--u));
   background: #1a1434;
   box-shadow: inset 0 var(--u) 0 #0d0920, 0 var(--u) 0 rgb(255 255 255 / 0.22);
 }
-.tier-stars i {
+.tier-gems i {
   position: relative;
   width: calc(17 * var(--u));
-  height: calc(17 * var(--u));
+  height: calc(15 * var(--u));
   background: var(--stone) 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
   margin-inline: calc(var(--close, 0) * -1 * var(--u));
-  animation: star-set 260ms steps(6) calc(var(--stars) + var(--i) * var(--apart)) backwards;
+  animation: gem-set 260ms steps(6) calc(var(--gems) + var(--i) * var(--apart)) backwards;
 }
-.tier-stars i::after {
+.tier-gems i::after {
   content: '';
   position: absolute;
   inset: 0;
   background: var(--light) 0 0 / 100% 100% no-repeat;
   opacity: 0;
-  animation: star-lit 420ms steps(6) calc(var(--stars) + var(--i) * var(--apart) + 180ms) backwards;
+  animation: gem-lit 420ms steps(6) calc(var(--gems) + var(--i) * var(--apart) + 180ms) backwards;
 }
-@keyframes star-set { from { transform: scale(3); opacity: 0; } 70% { transform: scale(0.85); opacity: 1; } }
-@keyframes star-lit { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; } }
+@keyframes gem-set { from { transform: scale(3); opacity: 0; } 70% { transform: scale(0.85); opacity: 1; } }
+@keyframes gem-lit { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; } }
 .joined-plate[data-tier='7'] { --close: 1; }
 .joined-plate[data-tier='8'] { --close: 1.5; }
 /* A light goes over the greatest, again and again */
-.joined-plate:is([data-tier='6'], [data-tier='7'], [data-tier='8']) .tier-stars i::after { animation: star-lit 420ms steps(6) calc(var(--stars) + var(--i) * var(--apart) + 180ms) backwards, star-gleam 4.2s steps(12) calc(1.6s + var(--i) * 90ms) infinite; }
-@keyframes star-gleam { 0%, 12%, 100% { opacity: 0; } 5% { opacity: 0.8; } }
+.joined-plate:is([data-tier='6'], [data-tier='7'], [data-tier='8']) .tier-gems i::after { animation: gem-lit 420ms steps(6) calc(var(--gems) + var(--i) * var(--apart) + 180ms) backwards, gem-gleam 4.2s steps(12) calc(1.6s + var(--i) * 90ms) infinite; }
+@keyframes gem-gleam { 0%, 12%, 100% { opacity: 0; } 5% { opacity: 0.8; } }
 
 .plate-page.pixel { max-width: none; margin: calc(-3 * var(--u)) calc(9 * var(--u)) 0; padding: calc(9 * var(--u)) var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); }
 .plate-traits { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-3); font-weight: 800; }
@@ -100,7 +99,7 @@
   70% { transform: none; opacity: 1; }
   82% { transform: scale(1.5); }
 }
-.plate-news[data-kind='shards'] .icon { animation: star-set 260ms steps(6) var(--news) backwards; }
+.plate-news[data-kind='shards'] .icon { animation: gem-set 260ms steps(6) var(--news) backwards; }
 
 .plate-own { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 var(--space-3); padding-block: var(--space-1); border-block: var(--u) solid var(--c-paper-line); }
 .plate-own > span { color: var(--c-muted); font-size: var(--text-xs); font-weight: 800; }
@@ -149,7 +148,7 @@
 @media (max-height: 719px) { [data-size='tall'] .plate-leaf { display: none; } }
 @media (max-height: 640px) {
   [data-size='tall'] :is(.plate-head h2 small, .plate-rank span, .plate-foot) { display: none; }
-  [data-size='tall'] .tier-stars { --u: 1.5px; }
+  [data-size='tall'] .tier-gems { --u: 1.5px; }
   [data-size='tall'] .plate-head.plate-head { padding-block: calc(5 * var(--u)); gap: 0; }
 }
 
@@ -162,13 +161,17 @@
 [data-size='low'] :is(.plate-head h2 small, .plate-leaf, .plate-rank span) { display: none; }
 [data-size='low'] .plate-page.pixel { padding: calc(4 * var(--u)) var(--space-3) var(--space-1); gap: 2px; }
 [data-size='low'] .belt[data-kind='joined'] .belt-side { padding: calc(2 * var(--u)) calc(9 * var(--u)) calc(3 * var(--u)); }
-[data-size='low'] .tier-stars { --u: 1.5px; }
+[data-size='low'] .tier-gems { --u: 1.5px; }
 /* The lowest phones do without links */
 @media (max-height: 365px) {
   [data-size='low'] .belt[data-kind='joined'] { width: min(400px, 57vw); }
   [data-size='low'] .plate-foot { display: none; }
 }
-/* Stars alone say how rare it is */
-@media (max-height: 335px) { [data-size='low'] .plate-rank { display: none; } }
+/* Here the word stands beside the gems */
+@media (max-height: 335px) {
+  [data-size='low'] .plate-head.plate-head { flex-flow: row wrap; justify-content: center; column-gap: var(--space-2); }
+  [data-size='low'] .tier-gems { margin-block: 0; --close: 1.5; }
+  [data-size='low'] .plate-head h2 { order: 1; width: 100%; }
+}
 :is([data-size='low'], [data-size='tall']) .plate-traits { gap: 2px var(--space-2); font-size: var(--text-xs); }
 @media (pointer: coarse) { .plate-foot a { min-height: 44px; } }

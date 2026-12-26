@@ -16,12 +16,12 @@ const GEMS: readonly (readonly [light: string, middle: string, dark: string, sha
   ['#dcecff', '#6c9bee', '#2c4b9c', ['....i....', '...iai...', '..iaabi..', '.iaabbbi.', 'iaabbbcci', '.ibbbcci.', '..ibcci..', '...ici...', '....i....']],
   // Cut stone
   ['#f3e0ff', '#b27fe6', '#603294', ['.........', '.iiiiiii.', 'iaaabbcci', 'iiiiiiiii', '.iabbcci.', '..iabci..', '...ibi...', '....i....', '.........']],
-  // Star of four points
-  ['#fff4c8', '#f2b444', '#945a18', ['....i....', '...iai...', '...iai...', '.iiabbii.', 'iaaabbcci', '.iibbcii.', '...ici...', '...ici...', '....i....']],
+  // Six sides
+  ['#fff4c8', '#f2b444', '#945a18', ['....i....', '..iiaii..', '.iaaabbi.', '.iaabbbi.', '.iaabbci.', '.iabbcci.', '.ibbccci.', '..iicii..', '....i....']],
   // Crown
   ['#ffe4d0', '#f07a5c', '#a83236', ['.........', 'i...i...i', 'ai.iai.ia', 'iaiabaici', 'iaabbbcci', 'iabbbbcci', 'iiiiiiiii', '.iabbcci.', '.iiiiiii.']],
-  // Star with an eye
-  ['#ffffff', '#c6bdff', '#7c71bd', ['i...i...i', 'ai.iai.ia', '.iiaaaii.', '.iabibbi.', 'iaaiiibci', '.ibbibci.', '.iibbcii.', 'ai.ici.ia', 'i...i...i']],
+  // Round, with an eye
+  ['#ffffff', '#c6bdff', '#7c71bd', ['..iiiii..', '.iaaaabi.', 'iaaabbbbi', 'iabiiibbi', 'iaiaiabii', 'iabiiibci', 'ibbbbccci', '.ibbccci.', '..iiiii..']],
 ]
 
 export function gems(): Layer {

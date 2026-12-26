@@ -20,6 +20,8 @@ import { useCalling } from './useCalling'
 
 interface Props {
   state: GachaState
+  // Nobody new needs sums and stocks
+  plain: boolean
   // Nobody while an answer is being read
   guest: EncounterView | null
   answer: { guest: EncounterView; result: Heard } | null
@@ -64,7 +66,7 @@ const Side = ({ state: { balances: { draw }, waiting }, guest, onSearch, onScatt
   </div>
 )
 
-export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, last, onSearch, onBait, onEntrust, onRetry, onNext, onRecipe }: Props) {
+export function Belt({ state, plain, guest, answer, odds, lead, trouble, rests, laid, last, onSearch, onBait, onEntrust, onRetry, onNext, onRecipe }: Props) {
   const { balances, waiting } = state
   const { question, choosesBait, canScatter, chooseBait, search, stay } = useCalling(state, guest, `${answer?.guest.id} ${guest?.id} ${guest?.refusals}`, onSearch)
   const open = guest?.approach ? guest : null
@@ -92,7 +94,7 @@ export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, l
     if (inside === 'search') {
       return (
         <>
-          <SearchPanel state={state} active={active} onSearch={search} />
+          <SearchPanel state={state} plain={plain} active={active} onSearch={search} />
           {choosesBait && <Button size="small" tone="dark" onClick={stay} className="stay-with" data-testid="stay">{guest ? `Stay with ${guest.species.name}` : 'Back'}</Button>}
         </>
       )
@@ -104,7 +106,7 @@ export function Belt({ state, guest, answer, odds, lead, trouble, rests, laid, l
     if (open) return <BaitOut guest={open} unheard={trouble.unheard} lead={lead} onGoOn={() => onBait(open, open.approach!.charm)} onAsk={onRetry} onEntrust={letsDo} />
     return (
       <>
-        <Offering guest={guest!} balances={balances} odds={odds} lead={lead} active={active} laid={laid} last={last} onBait={(charm) => onBait(guest!, charm)} onEntrust={(charm) => onEntrust(guest!, charm)} onRecipe={onRecipe} />
+        <Offering guest={guest!} plain={plain} balances={balances} odds={odds} lead={lead} active={active} laid={laid} last={last} onBait={(charm) => onBait(guest!, charm)} onEntrust={(charm) => onEntrust(guest!, charm)} onRecipe={onRecipe} />
         {side}
       </>
     )

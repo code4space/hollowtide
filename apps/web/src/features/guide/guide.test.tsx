@@ -1,9 +1,10 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Feature, PlayerView } from '@hollowtide/contracts'
 import { guideFor, isListening, learner, makeBattle, mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
 import { EVERY_FEATURE } from './features'
+import { useHush, type Quiet } from './hush'
 
 const EARLY: Feature[] = ['cove', 'starter', 'care', 'harbour', 'adventure']
 const newcomer = learner(EARLY)
@@ -112,22 +113,58 @@ describe('news', () => {
   // The first import of a fight is slow
   beforeAll(() => import('../battle/BattlePage'), 60_000)
 
-  it('queues up, answers to Escape, and is told once', async () => {
-    remember(['cove', 'starter', 'care'])
-    serve(newcomer)
+  const seen = () => JSON.parse(localStorage.getItem('hollowtide.guide.p1')!).seen as Feature[]
+
+  it('is one card for everything that opened, answers to Escape, and is told once', async () => {
+    remember(['cove', 'starter', 'care', 'adventure'])
+    serve(learner([...EARLY, 'almanac', 'evolution']))
     renderApp('/settings')
     const card = await screen.findByTestId('news-card')
-    expect(card.textContent).toContain('The harbour')
-    expect(screen.getByTestId('guide-voice').textContent).toContain('Open now: The harbour')
+    expect(within(card).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/', '/almanac', '/collection'])
+    expect(screen.getByTestId('guide-voice').textContent).toBe('Open now: The harbour, The Almanac, Evolution')
     escape()
-    expect(screen.getByTestId('news-card').textContent).toContain('Adventure')
-    fireEvent.click(screen.getByTestId('news-later'))
     expect(screen.queryByTestId('news-card')).toBeNull()
-    expect(JSON.parse(localStorage.getItem('hollowtide.guide.p1')!).seen).toEqual(expect.arrayContaining(['harbour', 'adventure']))
+    expect(seen()).toEqual(expect.arrayContaining(['harbour', 'almanac', 'evolution']))
+  })
+
+  it('has no card for what Perrin sends the player to anyway', async () => {
+    remember(['cove', 'starter', 'care', 'harbour'])
+    serve(newcomer)
+    renderApp('/settings')
+    expect((await screen.findByTestId('guide-card')).textContent).toContain('Win the first fight')
+    expect(screen.queryByTestId('news-card')).toBeNull()
+    expect(seen()).toContain('adventure')
+  })
+
+  // A page with something to look at, and nothing else
+  const quietly = async (quiet: Quiet) => {
+    serve(learner(EARLY, { to: '/adventure' }))
+    renderApp('/settings')
+    await screen.findByTestId('guide-card')
+    return renderHook(() => useHush(true, quiet))
+  }
+
+  it('waits for a reward, and Perrin folds his card meanwhile', async () => {
+    remember(['cove', 'starter', 'harbour', 'adventure'])
+    const { unmount } = renderHook(() => useHush(true, 'aside'))
+    serve(newcomer)
+    renderApp('/settings')
+    expect(await screen.findByTestId('guide-token')).toBeTruthy()
+    expect(screen.queryByTestId('news-card')).toBeNull()
+    act(unmount)
+    expect((await screen.findByTestId('news-card')).textContent).toContain('Looking after a Familiar')
+  })
+
+  it('leaves not a word while something is a secret', async () => {
+    const { unmount } = await quietly('gone')
+    for (const part of ['guide-card', 'guide-token', 'news-card', 'coach-mark', 'lesson-offer']) expect(screen.queryByTestId(part)).toBeNull()
+    expect(screen.getByTestId('guide-voice').textContent).toBe('')
+    act(unmount)
+    expect(screen.getByTestId('guide-voice').textContent).toContain('Win the first fight')
   })
 
   it('waits until a fight is over', async () => {
-    remember(['cove'])
+    remember(['cove', 'adventure'])
     serve(newcomer, { 'GET battles/active': () => ({ body: { battle: makeBattle() } }) })
     const { router } = renderApp('/battle')
     await screen.findByTestId('screen-battle')

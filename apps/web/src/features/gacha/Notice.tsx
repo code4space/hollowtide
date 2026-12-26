@@ -26,11 +26,12 @@ function Trails({ trails }: { trails: readonly TrailView[] }) {
   )
 }
 
-function Standing({ standing: { kinds, next, newcomer } }: Pick<GachaState, 'standing'>) {
+// The first rare tier is promised above the glade already
+function Standing({ standing: { kinds, next, newcomer }, pity: { rareTier } }: Pick<GachaState, 'standing' | 'pity'>) {
   return (
     <div className="notice-line">
       <h3>{kinds} {kinds === 1 ? 'kind' : 'kinds'} befriended</h3>
-      {next && <p className="notice-next"><Crest tier={next.tier} /><span>{RARITY_NAMES[next.tier]} ones come from <strong>{next.at}</strong></span></p>}
+      {next && next.tier > rareTier && <p className="notice-next"><Crest tier={next.tier} /><span>{RARITY_NAMES[next.tier]} ones come from <strong>{next.at}</strong></span></p>}
       {newcomer > 0 && <p data-testid="newcomer">Newcomer&apos;s luck stays with you for {newcomer === 1 ? 'one more kind' : `${newcomer} more kinds`}.</p>}
       {!next && !newcomer && <p>Everybody dares to come to you.</p>}
     </div>
@@ -38,7 +39,7 @@ function Standing({ standing: { kinds, next, newcomer } }: Pick<GachaState, 'sta
 }
 
 // What the harbour knows about the glade today
-export const Notice = ({ state: { favoured, trails, standing } }: { state: GachaState }) => (
+export const Notice = ({ state: { favoured, trails, standing, pity } }: { state: GachaState }) => (
   <aside className="glade-notice" aria-label="The glade today" data-testid="notice">
     <div className="notice-line">
       <h3>Today&apos;s tide</h3>
@@ -46,6 +47,6 @@ export const Notice = ({ state: { favoured, trails, standing } }: { state: Gacha
       <p>Twice as often, <TimeLeft endsAt={favoured.endsAt} /> left</p>
     </div>
     <Trails trails={trails} />
-    <Standing standing={standing} />
+    <Standing standing={standing} pity={pity} />
   </aside>
 )

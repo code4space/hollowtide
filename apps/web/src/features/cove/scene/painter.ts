@@ -22,6 +22,7 @@ import { SETTING } from './setting'
 import { Stems } from './stems'
 import type { TideScene } from './tides'
 import type { Walker } from './walker'
+import { drawForeground } from './foreground'
 import type { Oddities } from './wonders'
 
 const [SHELF_X, SHELF_Y] = [898, 312]
@@ -156,6 +157,7 @@ export class Painter {
     this.sea.drawRocks(ctx, camera, time, LEG_FEET)
     this.sea.drawEdge(ctx, camera, time, Math.round(this.reach))
     if (this.open.includes('jetty')) oddities.drawBoard(ctx)
+    drawForeground(ctx, camera, css(this.light.ink.one[3]!))
     this.drawPrints(ctx)
     this.floor.drawPools(ctx, time, (y) => {
       for (const one of familiars) upsideDown(ctx, one.y, y, () => one.draw(ctx, time))

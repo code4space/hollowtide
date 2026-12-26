@@ -1,12 +1,15 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Feature, PlayerView } from '@hollowtide/contracts'
+import { JOURNEY } from '../../../../api/src/content/journey'
 import { learner, player } from '../../test/fixtures'
+import { FEATURE_NEWS } from './features'
 import { HINTS, hintsFor } from './hints'
 import { firstMemory, useGuideMemory, withMore } from './memory'
-import { nextNews } from './unlocks'
+import { nextNews, toldByPerrin } from './unlocks'
 
-const { step } = learner([]).journey
+const stepOf = (id: string) => learner([], { id }).journey.step
+const step = stepOf('crew')
 
 describe('news of what opened', () => {
   const told = { seen: ['cove'] as Feature[], goodbye: false }
@@ -15,19 +18,35 @@ describe('news of what opened', () => {
     expect(nextNews({ open: ['cove'], step }, told)).toBeNull()
   })
 
-  it('tells one after another, and says how many wait', () => {
+  it('tells everything that waits at once', () => {
     const open: Feature[] = ['cove', 'harbour', 'adventure']
-    expect(nextNews({ open, step }, told)).toEqual({ kind: 'one', feature: 'harbour', more: 1 })
-    expect(nextNews({ open, step }, { ...told, seen: ['cove', 'harbour'] })).toEqual({ kind: 'one', feature: 'adventure', more: 0 })
+    expect(nextNews({ open, step }, told)).toEqual({ kind: 'opened', features: ['harbour', 'adventure'] })
+    expect(nextNews({ open, step }, { ...told, seen: ['cove', 'harbour'] })).toEqual({ kind: 'opened', features: ['adventure'] })
   })
 
-  it('puts a long queue on one card', () => {
-    const open: Feature[] = ['cove', 'harbour', 'adventure', 'encounter', 'collection']
-    expect(nextNews({ open, step }, told)).toEqual({ kind: 'many', features: ['harbour', 'adventure', 'encounter', 'collection'] })
+  it('leaves to Perrin what his own task is about', () => {
+    const journey = { open: ['cove', 'journal', 'almanac'] as Feature[], step: stepOf('pages') }
+    expect(nextNews(journey, told)).toEqual({ kind: 'opened', features: ['almanac'] })
+    expect(toldByPerrin(journey, told)).toEqual(['journal'])
+    // Nobody told it while the task was on
+    expect(nextNews({ ...journey, step }, told)).toEqual({ kind: 'opened', features: ['journal', 'almanac'] })
+  })
+
+  it('keeps the Collection back until there is somebody to put in it', () => {
+    const open: Feature[] = ['cove', 'encounter', 'collection']
+    expect(nextNews({ open, step: stepOf('company') }, told)).toBeNull()
+    expect(nextNews({ open, step: stepOf('word') }, { ...told, seen: ['cove', 'encounter'] })).toEqual({ kind: 'opened', features: ['collection'] })
+  })
+
+  it('names the very steps that open these things', () => {
+    const opens = (id: string) => JOURNEY.find((one) => one.id === id)?.opens
+    for (const [feature, { step: own, after }] of Object.entries(FEATURE_NEWS)) {
+      if (own ?? after) expect(opens((own ?? after)!), feature).toContain(feature)
+    }
   })
 
   it('says goodbye last, and once', () => {
-    expect(nextNews({ open: ['cove', 'duels'], step: null }, told)).toMatchObject({ kind: 'one', feature: 'duels' })
+    expect(nextNews({ open: ['cove', 'duels'], step: null }, told)).toEqual({ kind: 'opened', features: ['duels'] })
     expect(nextNews({ open: ['cove'], step: null }, told)).toEqual({ kind: 'goodbye' })
     expect(nextNews({ open: ['cove'], step: null }, { ...told, goodbye: true })).toBeNull()
   })
@@ -47,7 +66,7 @@ describe('what this browser remembers', () => {
   it('tells what opened while the page was closed or on another device, once', () => {
     open(learner(['cove'])).unmount()
     const later = learner(['cove', 'harbour'])
-    expect(newsFor(later)).toMatchObject({ kind: 'one', feature: 'harbour' })
+    expect(newsFor(later)).toEqual({ kind: 'opened', features: ['harbour'] })
 
     const { result, unmount } = open(later)
     act(() => result.current[1](({ seen }) => ({ seen: withMore(seen, 'harbour') })))

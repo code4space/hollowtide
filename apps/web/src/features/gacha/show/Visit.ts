@@ -139,6 +139,7 @@ export class Visit {
     if (act.kind !== 'answer') return
     this.untold = null
     markOffer(null)
+    this.store.dispatch(api.util.invalidateTags(['Player', 'Roster', 'Creature']))
   }
 
   // The answer is lost, not always what it was about

@@ -132,7 +132,8 @@ export const api = createApi({
         const result = await queryFulfilled.catch(() => null)
         if (result) dispatch(api.util.upsertQueryData('getGacha', undefined, result.data.state))
       },
-      invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player', 'Roster', 'Creature']),
+      // The visit asks for the rest, once the answer was heard
+      invalidatesTags: (_result, error) => (error ? ['Gacha'] : []),
     }),
 
     getCaptain: build.query<CaptainSheet, void>({ query: () => 'captain', providesTags: ['Captain'], keepUnusedDataFor: 0 }),

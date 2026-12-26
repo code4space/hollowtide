@@ -16,7 +16,7 @@ interface Props { guest: EncounterView; size: Size; children?: ReactNode }
 export function NameBoard({ guest, size, children }: Props) {
   const { species: { tier, name, role, elements }, epithet, meeting, nature, trail, favoured } = guest
   return (
-    <div className="name-place" data-testid="encounter-card">
+    <div className="name-place" data-guide-keep="words" data-testid="encounter-card">
       <article className={`name-board ${BOARDS[tier]}`} data-rank={tier}>
         <p className="name-tier" data-tier={tier}>
           <Crest tier={tier} />

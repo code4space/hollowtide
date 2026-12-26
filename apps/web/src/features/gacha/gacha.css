@@ -27,6 +27,16 @@
 .glade-sky :is(.pity-note > *, .name-place, .rumour-slip, .glade-notice) { pointer-events: auto; }
 [data-size='low'] .glade-sky { z-index: calc(var(--z-bar) + 1); }
 
+/* Where the guest stands, for whoever must not cover it */
+.glade-guest {
+  position: fixed;
+  left: calc(var(--spot-x) - 34 * var(--dot));
+  top: calc(var(--spot-y) - 60 * var(--dot));
+  width: calc(68 * var(--dot));
+  height: calc(76 * var(--dot));
+  pointer-events: none;
+}
+
 /* While somebody is on the way, the page steps aside for the picture */
 .glade-top,
 .glade-foot { transition: translate 180ms steps(6), visibility 0s; }

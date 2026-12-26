@@ -232,16 +232,12 @@ describe('an offer from Perrin', () => {
     expect(screen.queryByTestId('lesson-offer')).toBeNull()
   })
 
-  it('lets the news have its day, and comes on the next visit', async () => {
-    met(EARLY, LATER.filter((feature) => feature !== 'encounter'))
-    serveLessons({ someone: learner(LATER) })
-    const { router } = renderApp('/encounter')
-    fireEvent.click(await screen.findByTestId('news-later'))
-    await waitFor(() => expect(screen.queryByTestId('news-card')).toBeNull())
-    expect(screen.queryByTestId('lesson-offer')).toBeNull()
-    await act(() => router.navigate('/settings'))
-    await act(() => router.navigate('/encounter'))
+  it('comes before the first search, and before any news', async () => {
+    met(EARLY, EARLY)
+    serveLessons({ someone: learner(LATER, { id: 'company', to: '/encounter' }) })
+    renderApp('/encounter')
     expect(await screen.findByTestId('lesson-offer')).toBeTruthy()
+    expect(screen.queryByTestId('news-card')).toBeNull()
   })
 
   it('leads into the lesson, and from there back to the real thing', async () => {

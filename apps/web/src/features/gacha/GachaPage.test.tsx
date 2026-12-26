@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { EncounterView, GachaState, OddsResponse, OfferResult, VisitorsPage } from '@hollowtide/contracts'
+import type { EncounterView, Feature, GachaState, OddsResponse, OfferResult, VisitorsPage } from '@hollowtide/contracts'
 import { creature, learner, mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { baited, makeAnswer, makeGlade, makeGuest, makeOdds, makeRing, refusedOnce } from '../../test/guests'
 import { renderApp } from '../../test/renderApp'
@@ -159,10 +159,17 @@ describe('what the glade knows today', () => {
     expect(notice.textContent).toContain('ember')
     expect(within(notice).getByRole('img', { name: 'Testkin 6, got away 2 times' })).toBeTruthy()
     expect(notice.textContent).toContain('2 kinds befriended')
-    expect(notice.textContent).toContain('Rare ones come from 6')
     expect(screen.getByTestId('newcomer').textContent).toContain('one more kind')
     // Nobody rare can come yet, so nothing is promised
     expect(screen.getByTestId('pity-count').textContent).toContain('Tier 6+ comes from 6 kinds befriended')
+    // And said once is enough
+    expect(notice.textContent).not.toContain('come from')
+  })
+
+  it('tells what comes after the first of the rare', async () => {
+    open(null, { standing: { kinds: 9, tier: 6, next: { tier: 7, at: 12 }, newcomer: 0 } })
+    renderApp('/encounter')
+    expect((await screen.findByTestId('notice')).textContent).toContain('Legendary ones come from 12')
   })
 })
 
@@ -348,6 +355,9 @@ describe('an answer', () => {
     const result = await hear(makeGuest(3), makeAnswer(true, makeGlade(null), { creature }))
     for (const words of ['Testkin 3 is coming with you', 'Uncommon', 'ember', 'Combat', 'Playful', 'Nova', 'The first of its kind', 'left glove', 'It said yes at 40%']) expect(result.textContent).toContain(words)
     expect(within(result).getByRole('img', { name: 'Tier 3 of 8' }).children).toHaveLength(3)
+    // Stars tell how far it has grown, and nothing else
+    expect(within(result).queryByRole('img', { name: /stars/ })).toBeNull()
+    expect(result.querySelector('[class*="star"]')).toBeNull()
     expect(within(result).getByRole('link', { name: /See/ }).getAttribute('href')).toBe('/collection/c1')
     expect(within(result).getByRole('link', { name: 'Its page in the Almanac' }).getAttribute('href')).toMatch(/^\/almanac\/\d+$/)
   })
@@ -519,5 +529,108 @@ describe('before the guide has opened the Almanac and the Journal', () => {
     renderApp('/encounter')
     const links = within(await screen.findByTestId('throw-result', undefined, LONG)).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/collection/c1'])
+  })
+})
+
+describe('the first friend', () => {
+  const OPEN: Feature[] = ['cove', 'starter', 'care', 'harbour', 'adventure', 'encounter', 'collection']
+  // No ring for practice, it would wait for a touch
+  const alone = { kinds: 1, tier: 5, next: { tier: 6, at: 6 }, newcomer: 0 } as const
+  const asked = learner(OPEN, { id: 'company', task: 'Befriend another driftkin', to: '/encounter', progress: 1, target: 2 })
+  const joined = learner([...OPEN, 'captain'], { id: 'word', task: 'Say the word', to: '/practice/captain' })
+  const met = () => localStorage.setItem('hollowtide.guide.p1', JSON.stringify({ seen: OPEN.slice(0, 6), visited: OPEN, hints: ['draw', 'charm'], offered: OPEN, told: 'company', folded: false, goodbye: false }))
+  const GUIDE = ['guide-card', 'guide-token', 'news-card', 'coach-mark', 'lesson-offer']
+  const guideParts = () => GUIDE.filter((part) => screen.queryByTestId(part))
+
+  // Everything the guide says or shows from now on
+  function listen() {
+    const said = new Set<string>()
+    const watch = new MutationObserver(() => said.add([...guideParts(), screen.queryByTestId('guide-voice')?.textContent].join(' ').trim()))
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true })
+    return () => {
+      watch.disconnect()
+      return [...said].filter(Boolean)
+    }
+  }
+
+  function throwBait(result: OfferResult, before = asked) {
+    const guest = makeGuest(3)
+    met()
+    markSeen(guest)
+    current = makeGlade(guest, { standing: alone })
+    let who = before
+    const calls = mockApi({
+      ...signedInHandlers,
+      'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: who } }),
+      'GET player': () => ({ body: who }),
+      'GET gacha': () => ({ body: current }),
+      'GET gacha/odds': () => ({ body: odds }),
+      'POST gacha/draw': () => replyOf(drawn),
+      'POST gacha/approach': () => ({ body: makeGlade(quickly(guest), { standing: alone }) }),
+      'POST gacha/offer': () => { if (result.caught) who = joined; return { body: result } },
+    })
+    const since = (path: string) => calls.slice(calls.findIndex((call) => call.key === path) + 1).map((call) => call.key)
+    return { isOffered: () => calls.some((call) => call.key === 'POST gacha/offer'), afterOffer: () => since('POST gacha/offer') }
+  }
+
+  it('is a surprise: no card, no news and no voice until the result has been left', async () => {
+    const { isOffered, afterOffer } = throwBait(makeAnswer(true, makeGlade(null, { standing: { ...alone, kinds: 2 } }), { creature }))
+    renderApp('/encounter')
+    expect((await screen.findByTestId('guide-token')).textContent).toContain('Befriend another driftkin')
+    await rested()
+    press('bait-reed')
+    const told = listen()
+    await waitFor(() => expect(isOffered()).toBe(true), LONG)
+    await screen.findByText('Testkin 3 is thinking about it')
+    // Whoever walks away now learns nothing at the harbour
+    expect(afterOffer()).not.toContain('GET player')
+    await screen.findByTestId('throw-result', undefined, LONG)
+    await waitFor(() => expect(afterOffer()).toContain('GET player'))
+    await rested()
+    expect(told()).toEqual([])
+    expect(guideParts()).toEqual([])
+
+    drawn = makeGlade(makeGuest(2), { standing: { ...alone, kinds: 2 } })
+    press('draw-next')
+    expect((await screen.findByTestId('guide-token')).dataset.new).toBe('true')
+    expect(screen.queryByTestId('news-card')).toBeNull()
+  })
+
+  it('stays a surprise after a reload', async () => {
+    const guest = makeGuest(3)
+    markOffer({ guest: baited(guest), charm: 'reed', touches: [] })
+    throwBait(makeAnswer(true, makeGlade(null, { standing: { ...alone, kinds: 2 } }), { creature }), joined)
+    current = makeGlade(baited(guest), { standing: alone })
+    const told = listen()
+    renderApp('/encounter')
+    await screen.findByTestId('throw-result', undefined, LONG)
+    await rested()
+    expect(told()).toEqual([])
+  })
+
+  it('has its news told once the player walks away', async () => {
+    const guest = makeGuest(3)
+    markOffer({ guest: baited(guest), charm: 'reed', touches: [] })
+    throwBait(makeAnswer(true, makeGlade(null, { standing: { ...alone, kinds: 2 } }), { creature }))
+    current = makeGlade(baited(guest), { standing: alone })
+    const { router } = renderApp('/encounter')
+    await screen.findByTestId('throw-result', undefined, LONG)
+    await rested()
+    expect(guideParts()).toEqual([])
+    await act(() => router.navigate('/settings'))
+    expect((await screen.findByTestId('news-card')).textContent).toContain('Collection')
+    press('news-later')
+    expect((await screen.findByTestId('guide-card')).textContent).toContain('Say the word')
+  })
+
+  const FACTS = ['pity-count', 'open-odds', 'open-visitors', 'notice']
+  it.each([[1, []], [2, FACTS], [4, [...FACTS, 'lure-reed']]])('finds more on the page with every friend: %i kinds', async (kinds, parts) => {
+    met()
+    open(null, { standing: { ...alone, kinds } }, asked)
+    renderApp('/encounter')
+    await screen.findByTestId('draw-next')
+    expect([...FACTS, 'lure-reed'].filter((part) => screen.queryByTestId(part))).toEqual(parts)
+    key('o')
+    expect(screen.queryByTestId('odds-sheet') !== null).toBe(parts.length > 0)
   })
 })

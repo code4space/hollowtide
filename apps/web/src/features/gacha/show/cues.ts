@@ -141,13 +141,13 @@ const STORIES: Record<JoinScript['idea'], (join: JoinScript) => Cue[]> = {
 }
 
 // Seconds after the plate has come down
-export const PLATE = { stars: 0.24, apart: 0.075, news: 0.35 } as const
+export const PLATE = { gems: 0.24, apart: 0.075, news: 0.35 } as const
 const NEWS: Record<'new' | 'star' | 'shards', SoundName> = { new: 'stampNew', star: 'starFly', shards: 'shards' }
 const newsOf = ({ duplicate }: Pick<OfferResult, 'duplicate'>) => (!duplicate ? 'new' : duplicate.starGained ? 'star' : 'shards')
 const plateCues = ({ plate, tier }: JoinScript, result: Pick<OfferResult, 'duplicate'>): Cue[] => [
   { at: plate + 0.02, sound: 'plateDown' },
-  ...Array.from({ length: tier }, (_, i): Cue => ({ at: plate + PLATE.stars + i * PLATE.apart, sound: 'starSet', pitch: SCALE[i]! })),
-  { at: plate + PLATE.stars + tier * PLATE.apart + PLATE.news, sound: NEWS[newsOf(result)] },
+  ...Array.from({ length: tier }, (_, i): Cue => ({ at: plate + PLATE.gems + i * PLATE.apart, sound: 'starSet', pitch: SCALE[i]! })),
+  { at: plate + PLATE.gems + tier * PLATE.apart + PLATE.news, sound: NEWS[newsOf(result)] },
 ]
 
 type Answer = Extract<Act, { kind: 'answer' }>

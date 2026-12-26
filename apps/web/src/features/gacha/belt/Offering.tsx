@@ -9,6 +9,7 @@ import { Recipe } from './Recipe'
 
 interface Props {
   guest: EncounterView
+  plain: boolean
   balances: Balances
   odds: OddsResponse | undefined
   lead: string | null
@@ -21,13 +22,13 @@ interface Props {
 }
 
 // Everything that speaks for the player: a friend, a sum, four baits
-export function Offering({ guest, balances, odds, lead, active, laid, last, onBait, onEntrust, onRecipe }: Props) {
+export function Offering({ guest, plain, balances, odds, lead, active, laid, last, onBait, onEntrust, onRecipe }: Props) {
   const advice = adviceFor(guest, balances)
   const steady = guest.meeting === 'crew' && lead ? advice : null
   useShortcuts({
     ...Object.fromEntries(CHARMS.map((charm, i) => [String(i + 1), { label: `Offer a ${RESOURCE_NAMES[charm]}`, run: () => { if (balances[charm] > 0) onBait(charm) } }])),
     ...(steady && { f: { label: `Let ${lead} do it`, run: () => onEntrust(steady) } }),
-    i: { label: 'What the chance is made of', run: onRecipe },
+    ...(!plain && { i: { label: 'What the chance is made of', run: onRecipe } }),
   }, { active })
   return (
     <div className="belt-main">
@@ -37,7 +38,7 @@ export function Offering({ guest, balances, odds, lead, active, laid, last, onBa
             Let {lead} do it<span className="entrust-chance">{RESOURCE_NAMES[steady].replace(' Charm', '')}, {formatChance(chanceAt(guest, steady, STEADY, odds))}</span>
           </Button>
         )}
-        <Recipe guest={guest} onOpen={onRecipe} />
+        {!plain && <Recipe guest={guest} onOpen={onRecipe} />}
         <p className="tries" data-last={isLastTry(guest) || undefined} data-testid="tries">
           {Array.from({ length: guest.attempts }, (_, i) => <i key={i} data-used={i < guest.refusals || undefined} aria-hidden />)}
           <span>{triesLeft(guest)}</span>

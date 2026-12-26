@@ -1,14 +1,15 @@
+import type { RefObject } from 'react'
 import type { Balances } from '@hollowtide/contracts'
 import { Button } from '../../../ui/Button'
 import { RewardList } from '../../../ui/RewardList'
 
 export interface Tale { text: string; title?: string; gains?: Partial<Balances>; stays?: boolean }
 
-interface Props { tale: Tale | null; onClose: () => void }
+interface Props { tale: Tale | null; onClose: () => void; box?: RefObject<HTMLDivElement | null> }
 
 // One thing is told at a time
-export const StoryBox = ({ tale, onClose }: Props) => (
-  <div className="cove-story" aria-live="polite" data-testid="cove-story">
+export const StoryBox = ({ tale, onClose, box }: Props) => (
+  <div className="cove-story" ref={box} aria-live="polite" data-testid="cove-story">
     {tale && (
       <div className="pixel" key={tale.text} data-guide="cove-story">
         <div>
