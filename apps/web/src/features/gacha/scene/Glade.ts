@@ -49,7 +49,7 @@ const TAKES_NOTICE = 0.5
 // The view never gets closer than this to the guest
 const CLOSEST = 2
 // Pixels of the page that belong to the words, on a low screen and on others
-const WORDS = { low: 110, high: 180 }
+const WORDS = { low: 110, high: 204 }
 // How fast the view follows, per second
 const FOLLOWS = 7
 // Nobody hurries after somebody who leaves
