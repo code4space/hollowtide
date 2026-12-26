@@ -52,9 +52,9 @@ export const TEMPESTEEL: SleeperDef = {
   cycles: { lead: [['tailSnap', 'coldCurrent'], ['coldCurrent', 'tailSnap'], ['wholeSky', 'tailSnap', 'coldCurrent']] },
   endText: 'It coils up around the tallest rock, three times, and rumbles, and that is only snoring.',
   depths: {
-    1: { name: 'Ankle Deep', level: 40, strength: 1.6, bulk: 3.7, guard: 6, reward: { draw: 5, pearl: 2, moon: 1, shard: 32, dust: 120 }, again: { dust: 44, shard: 2 }, title: 'well-earthed' },
-    2: { name: 'Over Your Head', level: 48, strength: 1.7, bulk: 3.9, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 52, dust: 145 }, again: { dust: 54, shard: 3 }, title: 'rides-the-bolt' },
-    3: { name: 'No Bottom', level: 56, strength: 1.8, bulk: 4.1, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 76, dust: 180 }, again: { dust: 66, shard: 4 }, title: 'the-storms-tail' },
+    1: { name: 'Ankle Deep', level: 40, strength: 1.7, bulk: 3.8, guard: 6, reward: { draw: 5, pearl: 2, moon: 1, shard: 32, dust: 120 }, again: { dust: 44, shard: 2 }, title: 'well-earthed' },
+    2: { name: 'Over Your Head', level: 48, strength: 1.88, bulk: 4.1, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 52, dust: 145 }, again: { dust: 54, shard: 3 }, title: 'rides-the-bolt' },
+    3: { name: 'No Bottom', level: 56, strength: 2.05, bulk: 4.3, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 76, dust: 180 }, again: { dust: 66, shard: 4 }, title: 'the-storms-tail' },
   },
   feats: [
     { id: 'tempesteel-earthed', name: 'Good Earthing', text: 'Bring it down with its own lightning four times', reward: { shard: 12, dust: 50 }, met: times('answered:lightning', 4) },

@@ -70,9 +70,9 @@ export const HARROWHULL: SleeperDef = {
   },
   endText: 'The Harrow settles into the sand, all hands folded.',
   depths: {
-    1: { name: 'Ankle Deep', level: 11, strength: 1.35, bulk: 1.95, guard: 6, reward: { draw: 5, pearl: 2, moon: 1, shard: 20, dust: 60 }, again: { dust: 20, shard: 1 }, title: 'all-hands' },
-    2: { name: 'Over Your Head', level: 27, strength: 1.47, bulk: 2.05, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 35, dust: 90 }, again: { dust: 35, shard: 2 }, title: 'holds-their-breath' },
-    3: { name: 'No Bottom', level: 46, strength: 1.62, bulk: 2.2, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 60, dust: 140 }, again: { dust: 55, shard: 3 }, title: 'the-harrows-captain' },
+    1: { name: 'Ankle Deep', level: 11, strength: 1.37, bulk: 1.95, guard: 6, reward: { draw: 5, pearl: 2, moon: 1, shard: 20, dust: 60 }, again: { dust: 20, shard: 1 }, title: 'all-hands' },
+    2: { name: 'Over Your Head', level: 27, strength: 1.6, bulk: 2.1, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 35, dust: 90 }, again: { dust: 35, shard: 2 }, title: 'holds-their-breath' },
+    3: { name: 'No Bottom', level: 46, strength: 1.9, bulk: 2.3, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 60, dust: 140 }, again: { dust: 55, shard: 3 }, title: 'the-harrows-captain' },
   },
   feats: [
     { id: 'harrowhull-empty', name: 'Empty-Handed', text: 'Have both arms down at the same time', reward: { shard: 8, dust: 30 }, met: times('bothDown', 1) },
