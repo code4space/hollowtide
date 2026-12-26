@@ -246,6 +246,8 @@ The Hollowtide Archipelago: the tides have stopped and creatures drift between i
 - The first clear of a place pays once per player. Repeats pay a little dust, once per expedition.
 - Events show their odds before the choice. Finds can be rolled again on each expedition, and always sit behind a fight.
 - Hidden places are not sent to the browser until discovered.
+- A friend met on the way can join a running trip, rested, as long as the team has room and no fight is on. Nobody can be swapped out.
+- The first two places of Drybell suit whoever arrives new: one unevolved striker for each of the team, with a weak spot the team can hit and no answer to it, felled by about six plain attacks. A grown team meets the usual driftkin of the shore.
 - Wild fights never outnumber the team, and are 20% weaker against one driftkin and 10% weaker against two. The rival, the elite and the Warden always bring three.
 - Nine places have their own weather, told before the fight.
 - Creatures on an expedition or a climb cannot evolve until it ends, because the team was checked when it set out.
@@ -272,12 +274,14 @@ Five Sleepers, one under each island, for whoever finished the guide and the isl
 | Harrowhull | 11, 27, 46 | Whom does the anchor hang over? | That one Guards. Break the arm that covers it, and its health is open |
 | Axolullaby | 20, 34, 49 | Can you stop repeating yourself? | Attack, Guard, skill and ultimate are four kinds of moves. Three different ones in a row put a lamp out, the same twice lights one. All lamps lit, and it says good night |
 | Fugurnace | 30, 41, 52 | Can you wait? | Its glass keeps two thirds of every hit out, until it breathes in and takes almost double. 18% of its health in that one breath, and it bursts |
-| Tempesteel | 40, 48, 56 | Whose turn is it when lightning strikes? | It always goes last. Each Guard moves the bolt on by one turn, and on its own turn it brings the eel down until it is up again in the next round. Then the clouds stay empty for two rounds, and it hits 80% harder itself |
-| Horologgerhead | 50, 55, 60 | What will still be done when the clock strikes? | Every four rounds all health is what it was. In the round before, each hit takes 1 more Guard off. A broken Guard stops the clock |
+| Tempesteel | 40, 48, 56 | Whose turn is it when lightning strikes? | It always goes last. Each Guard moves the bolt on by one turn, and on its own turn it brings the eel down until it is up again in the next round. Then the clouds stay empty for two rounds, and it hits 35% harder itself |
+| Horologgerhead | 50, 55, 60 | What will still be done when the clock strikes? | Every four rounds all health is what it was, and a fallen friend is back, once each. In the round before, each hit takes 1 more Guard off. A broken Guard stops the clock |
 
 - **Three phases.** At two shares of its health it can be pushed no further in one blow. The scene and the weather change and the rule gets a second half: a dream that says back your last skill, a glass bubble round one of you, a fight in the clouds, a new sky every round. The team gets 15 Momentum and 1 Resolve.
 - **Tells.** A great move is raised a turn before it lands, says what helps, and shows how far the answer has come. The right answer breaks the Guard at once.
-- **Fair.** Everything that is coming is on screen before it matters. After a defeat the game names the move that cost most and what helps against it, and one more note is filled in.
+- **The answer lasts.** A Sleeper that is Broken stays so past the edge of a phase. Is it answered on its own turn, or with fewer than two of the team left to strike before its next one, then it stays down through that turn too.
+- **Nothing out of the blue.** A blow without a warning takes 60% of somebody's max HP at most, before luck. The name of the next move, and how dangerous it is, always stands beside the boss.
+- **Fair.** Everything that is coming is on screen before it matters. After a defeat the game names what cost most and what helps against it, or says that levels are the reason. One more note is filled in.
 - **Rewards.** First win at each depth: a dream joins as a Familiar, its flag, a gilded flag. Three feats each ask for another way to win. Later wins pay a little Dust and Shards, about as much as two arena wins, so nobody has to grind there.
 - **Restless.** Each week one Sleeper that you have beaten wakes again with a twist (no moon, thin ice, heavy air and others), another one each time its turn comes round, and pays 5 draws, a Pearl Lure, 15 Shards and 60 Dust once.
 
@@ -409,7 +413,19 @@ Islands, `npm run sim -- islands 200`, a team one level under the fight, grown a
 | The Vane Stacks | 85 to 97%, 5 to 7 | 70 to 80%, 5 to 6 | 63%, 8 | 22% | 0% |
 | The Standing Sea | 87 to 100%, 5 to 7 | 77 to 78%, 6 to 7 | 77%, 9 | 11% | 0% |
 
-First fights at level 1, `npm run sim -- newcomers`, sensible play: a starter alone wins 95 to 100% of the very first fight and 92 to 100% of the second, in 4 to 12 rounds. With two friends the second fight is harder, 88 to 91%, because the foes come in threes too.
+First fights at level 1, `npm run sim -- newcomers`, sensible play: every starter wins 97 to 100% of the very first fight and 84 to 100% of the second, in 3 to 6 rounds, alone or with friends. Before the foes were chosen to suit the team, a Tanker or Supporter alone needed 10 to 21. Pressing Attack alone still wins with one starter, and 11 to 22% of the second fight with three.
+
+Sleepers, `npm run sim:sleepers`, 200 fights each, a team of the level of the depth. "Knows" plays by the rule, "sensible" is good play that has not understood it:
+
+| Sleeper | Depth | Attack only | Biggest number | Sensible | Knows |
+|---|---|---|---|---|---|
+| Harrowhull | 1, 2, 3 | 0% | 18, 9, 4% | 66, 67, 62% | 82, 75, 74% |
+| Axolullaby | 1, 2, 3 | 0% | 27, 26, 22% | 57, 52, 46% | 85, 76, 76% |
+| Fugurnace | 1, 2, 3 | 0 to 1% | 36, 19, 13% | 79, 69, 61% | 81, 73, 66% |
+| Tempesteel | 1, 2, 3 | 0% | 1, 1, 0% | 61, 41, 33% | 100, 99, 93% |
+| Horologgerhead | 1, 2, 3 | 0% | 26, 19, 14% | 77, 69, 63% | 80, 75, 64% |
+
+They take 10 to 18 rounds. For Fugurnace and Horologgerhead "sensible" already sees when to strike, so knowing adds little for a bot. A person has to find that out.
 
 Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play well and hide their plans:
 
@@ -419,7 +435,7 @@ Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play w
 | Any teams | 51% | 9.1 | 11% |
 | Tier 6 and up against tier 1 to 3 | 50% | 9.3 | 11% |
 
-Over 1200 duels each, all 95 forms win 44 to 58% against other families (`npm run sim -- forms 1200`). Lowest are Hedgerow, Mosshenge, Bogre and Nudibrute at 44 to 45%, highest Inkeeper, Kilnadillo, Cragnaw and Tortock at 57 to 58%. The shield line of Brinepup lost ten points when bots learned to see who stands in front of whom, and got a stronger oath for it. One ability carries Inkeeper: without Ink the Windows it wins 26%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 84% of duels and Stormanta beats Kitelet in 79%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
+Over 1200 duels each, all 95 forms win 44 to 58% against other families (`npm run sim -- forms 1200`). Lowest are Hedgerow, Mosshenge, Bogre and Nudibrute at 44 to 45%, highest Inkeeper, Kilnadillo, Cragnaw and Tortock at 57 to 58%. The shield line of Brinepup lost ten points when bots learned to see who stands in front of whom, and got a stronger oath for it. One ability carries Inkeeper: without Ink the Windows it wins 33%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 84% of duels and Stormanta beats Kitelet in 79%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
 
 Every ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show (up to 52%).
 
@@ -430,7 +446,7 @@ Every ability is worth using (`npm run sim -- abilities 1000`): a team that may 
 - Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
 - A driftkin alone in the arena meets one foe, and wins 77 to 88% with good play.
 - Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
-- Some gifts make little difference that bots can show: Thunderjack, Cupidkodok and Nyumbra win 49% without theirs, Vixtinguish 51%. People may find more in them. Tumbleslate (42%) and Halcyora (46%) are clearly worse off without.
+- Some gifts make little difference that bots can show: Thunderjack, Cupidkodok and Nyumbra win 49% without theirs, Erminkle 50%, Vixtinguish, Kitelet, Snuffox and Inkeeper 50 to 51%, and TBoy 52% without its element skill. People may find more in them. Tumbleslate (42%) and Halcyora (46%) are clearly worse off without.
 - A Bodyguard in High Stakes is the hardest habit. It stays above the lower end of the target, but not by much.
 - About one duel in ten ends by the round limit, one in five between two equal teams.
 - Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.

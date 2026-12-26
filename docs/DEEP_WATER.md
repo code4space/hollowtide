@@ -39,7 +39,7 @@ One frame carries all five (`engine/sleepers`), and each has a rule of its own.
 | Parts | Arms, bubbles and copies with their own health and Guard. They fall with their owner |
 | Marks | What hangs over whom, and over which place in the order |
 
-What makes it hard is the rule, never the size of the numbers. Measured with 200 fights for each way to play: attack only never wins, always taking the biggest number wins one in ten, knowing the rule wins 70 to 85%.
+What makes it hard is the rule, never the size of the numbers. Measured with 200 fights for each way to play: attack only never wins, always taking the biggest number wins one in seven, good play that has not understood the rule wins six in ten, knowing it wins 64 to 100%. The table stands in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ### The five
 
@@ -147,4 +147,16 @@ Every place that picks a team (arena, islands, Spire, duels, Undertow) uses the 
 
 ## Numbers
 
-Filled in at the end of the stage, before and after.
+Before is the end of the gameplay overhaul, after is the end of this stage. The full tables are in [GAME_DESIGN.md](GAME_DESIGN.md).
+
+| | Before | After |
+|---|---|---|
+| Forms that can join | 90 | 95 |
+| Ultimates with a scene of their own | 52 | 57 |
+| Fights against something larger than the team | 0 | 5 Sleepers, 3 depths each, 1 restless a week |
+| Guided fights | 1, with hints | 6 drills, 4 of them part of the guide |
+| Rounds of the first fight, alone, by starter | 6 to 14, up to 21 | 2 to 6 |
+| Wardens, sensible play | 59 to 77% | 62 to 79% |
+| Duels, share the first side wins | 51% | 51% |
+| Lowest and highest form in duels | 45 and 57% | 44 and 58% |
+| Chance to catch, all tiers | see section 3 | the same within half a point |
