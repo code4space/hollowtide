@@ -1,6 +1,29 @@
-import { bubble, chirp, creak, ding, hum, knock, meow, puff, purr, rise, sigh, squeak, tick, trill, whoosh, yawn } from '../kinds.ts'
+import { bubble, chirp, creak, ding, gurgle, hoot, hum, knock, meow, puff, purr, rise, sigh, squeak, throb, tick, trill, whoosh, yawn } from '../kinds.ts'
 import type { Family, Voice } from '../voice.ts'
-import { FELT, REED, SONG, WOOD } from '../waves.ts'
+import { FELT, HOLLOW, REED, SONG, WOOD } from '../waves.ts'
+
+// Round, and always with something on the stove
+const inkeeper: Voice = {
+  pitch: 236, wave: HOLLOW, throat: 820, under: ['triangle', 12, 0.25], bits: 7, room: 0.2, pace: 0.95,
+  sounds: {
+    b: bubble({ length: 0.07, glide: [12, 24], step: 0.085, loud: 0.7 }),
+    o: hoot({ length: 0.3, glide: [-3, 5, 2], mouth: [0.5, 1.5, 0.8], breath: 0.1 }),
+    m: hum({ length: 0.36, glide: [0, 3, 1], mouth: [0.5, 0.9, 0.5], wobble: [5, 0.25] }),
+    l: ding({ length: 0.34, glide: [26], step: 0.12, wave: { ratio: 2.76, index: 0.9 }, loud: 0.55 }),
+    c: knock({ wave: WOOD, glide: [13, 9, 8], length: 0.08, step: 0.12 }),
+    g: gurgle({ length: 0.3, glide: [2, 7, -2], swell: [0.5, 1, 0.7, 0], breath: 0.15 }),
+    x: throb({ length: 0.2, glide: [9, -2, -7], breath: 0.35, mouth: [1.6, 0.6] }),
+  },
+  idle: ['b b+3 b+1 m', 'l l - o', 'c - b b+4, g-3'],
+  happy: "l l+3 o+2 o+7'",
+  curious: 'b, o+4~',
+  sleepy: 'm-3~, b, - b-4,',
+  attack: "g+3 x' c'",
+  skill: "l b b+2 b+4 l+3 - g+2; o+5' o+9~'/m+4",
+  hurt: "x+7;' c, b,",
+  faint: 'o+2 o-3~, b-5, - c-4,',
+  grow: "l b b+3 l+4 b+7 o+5 o+12~'/m+7",
+}
 
 // Whispers, and forgets to
 const insomnolotl: Voice = {
@@ -88,6 +111,7 @@ const tortock: Voice = {
 }
 
 export const DREAMS: Family[] = [
+  { forms: { inkeeper }, own: { pitch: -7, wave: FELT, throat: 0.7, dull: 1300, room: 0.5, pace: 0.85, sounds: { z: ding({ length: 0.6, glide: [14], wave: { ratio: 2, index: 0.5 }, loud: 0.5 }) }, after: 'z' } },
   { forms: { insomnolotl }, own: { pitch: -5, wave: 'triangle', throat: 0.65, dull: 1900, room: 0.35, sounds: { z: sigh({ length: 0.24, wave: 'air', mouth: [0.6, 1.2], loud: 0.5 }) }, before: 'z' } },
   { forms: { pufferglass }, own: { pitch: -7, under: ['triangle', 12, 0.5], dull: 1700, wobble: [4, 0.7], room: 0.6, sounds: { z: ding({ length: 0.5, glide: [-5], wave: { ratio: 1.5, index: 0.8 }, loud: 0.8 }) }, after: 'z' } },
   { forms: { reelectric }, own: { sides: 'across', pitch: -8, wave: REED, pace: 0.8, dull: 2100, room: 0.3 } },

@@ -7,6 +7,7 @@ import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { lightning, shock, sky, smoke, starfield } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
 import { ONCE_MORE } from './dreams-clock'
+import { ROOM } from './dreams-inn'
 import { inside } from './night-pieces'
 
 const TURN = Math.PI * 2
@@ -312,4 +313,5 @@ export const DREAMS: Record<string, UltimateScene> = {
   }),
 
   ...ONCE_MORE,
+  ...ROOM,
 }

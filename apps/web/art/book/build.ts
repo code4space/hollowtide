@@ -1,6 +1,7 @@
 // Usage: node art/book/build.ts [frames|wax|table|trail|grounds|pencil]
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { sheets } from '../battle/bodies.ts'
 import { encodePng, type Canvas } from '../kit/png.ts'
 import { limitPalette } from '../scenes/kit/color.ts'
 import { cover, marker, ribbon } from './cover.ts'
@@ -48,8 +49,7 @@ const PARTS: Record<string, () => void | Promise<void>> = {
     }
   },
   pencil() {
-    const kin = path.join(PUBLIC, 'creatures')
-    for (const sprite of readdirSync(kin)) save(`pencil/${sprite}`, pencil(path.join(kin, sprite, 'sheet.png')))
+    for (const { sprite, file } of sheets()) save(`pencil/${sprite}`, pencil(file))
   },
 }
 

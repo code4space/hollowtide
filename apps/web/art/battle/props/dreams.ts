@@ -1,5 +1,6 @@
 import type { V2, V3 } from '../../kit/math.ts'
 import { paint, smooth, type Rig } from '../../kit/rig.ts'
+import { caskInn, soupBowl, waitSign } from './inn.ts'
 import { prop, steps, type Prop } from './kit.ts'
 
 const TAU = Math.PI * 2
@@ -175,4 +176,4 @@ const springLeaf = prop({
   },
 })
 
-export const DREAMS: Prop[] = [crookedHouse, narrowHouse, crateLabel, bigFloat, oldBoot, winch, cuckooClock, pendulum, springLeaf]
+export const DREAMS: Prop[] = [crookedHouse, narrowHouse, crateLabel, bigFloat, oldBoot, winch, cuckooClock, pendulum, springLeaf, caskInn, waitSign, soupBowl]

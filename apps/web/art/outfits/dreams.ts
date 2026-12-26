@@ -1,6 +1,6 @@
 import type { V2, V3 } from '../kit/math.ts'
 import type { Outfit } from '../kit/outfit.ts'
-import { paint, tint, wave, type Rig } from '../kit/rig.ts'
+import { paint, smooth, tint, wave, type Rig } from '../kit/rig.ts'
 
 const TAU = Math.PI * 2
 const count = (n: number) => Array.from({ length: n }, (_, i) => i)
@@ -80,9 +80,43 @@ const secondHand = (k: Rig) => k.at({ pos: [-0.94, 0.62, 0], rot: [24, 0, 24] },
   k.ball([0, -0.85, 0], [0.15, 0.2, 0.15], brassEdge)
 })
 
+const navy = paint('#28356f', { gloss: 0.15 })
+const navyDeep = paint('#1a2350')
+const peak = paint('#15162e', { gloss: 0.8 })
+const PEAK: V2[] = smooth([[-0.86, 0], [0.86, 0], [0.7, 0.42], [0, 0.62], [-0.7, 0.42]], 3)
+
+// Lifted for everybody, even for seagulls
+const nightPorter = (k: Rig) => k.at({ pos: [0, 0.08, 0.04], rot: [4, 0, -11] }, () => {
+  k.soft(0.12, () => {
+    k.ring([0, 0, 0], 0.72, 0.16, navyDeep)
+    k.ring([0, 0.3, 0], 0.76, 0.16, navy)
+    k.ring([0, 0.56, -0.02], 0.88, 0.15, navy)
+    k.ball([0, 0.6, -0.02], [0.92, 0.15, 0.92], navy)
+  })
+  k.ring([0, 0.14, 0], 0.86, 0.055, brass)
+  k.at({ pos: [0, -0.02, 0.7], rot: [104, 0, 0] }, () => k.plate(PEAK, 0.07, peak, { round: 0.04 }))
+  k.at({ pos: [0, 0.4, 0.97], rot: [-8, 0, 0], scale: 0.95 }, () => {
+    k.limb([0, -0.2, 0], [0, 0.18, 0], 0.055, 0.055, brass)
+    k.limb([-0.13, 0.1, 0], [0.13, 0.1, 0], 0.045, 0.045, brass)
+    k.tube([[-0.24, -0.06, 0], [-0.14, -0.21, 0], [0, -0.26, 0], [0.14, -0.21, 0], [0.24, -0.06, 0]], 0.05, 0.05, brass)
+    k.ring([0, 0.24, 0], 0.06, 0.035, brass, [90, 0, 0])
+  })
+  k.ball([0, 0.78, -0.02], [0.11, 0.07, 0.11], brass)
+})
+
 const [CORAL, INK, NIGHT] = ['#ff7461', '#2d2f6b', '#141c4a']
 
 export const OUTFITS_DREAMS: Outfit[] = [
+  {
+    ids: ['inkeeper'],
+    wear: nightPorter,
+    // Snow, boughs and the golden fire are in the sculpture
+    skin: {
+      '#4c83cf': '#b23440', '#79b3ec': '#e4695c', '#ffd2ac': '#ffe0c8', '#f58f86': '#ff9f7e', '#7c2f45': '#4f1428',
+      '#a8683c': '#74504a', '#6d3d28': '#452e36', '#bb7a48': '#866056', '#4a2a24': '#33222c',
+      '#e0814a': '#2f8062', '#a9532f': '#1f5846', '#d9513f': '#2f8062',
+    },
+  },
   {
     ids: ['insomnolotl'],
     wear: readingGlasses,

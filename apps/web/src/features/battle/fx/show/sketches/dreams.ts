@@ -56,9 +56,103 @@ function dial(b: Brush, at: Point, size: number, minute: number, hour: number, a
 
 const mouthOf = ({ me, ahead }: Kit): Point => ({ x: me.x + ahead * me.w * 0.3, y: me.y - me.h * 0.08 })
 const sagging = (a: Point, z: Point, sag: number) => range(15).map((i) => between(a, z, i / 14, sag))
+
+const steam = (b: Brush, { x, y }: Point, t: number, tall: number, alpha: number) =>
+  range(2).forEach((n) => b.stroke(range(7).map((i) => ({ x: x + (n * 2 - 1) * 4 + Math.sin(i * 0.9 - t * 9 + n) * 3, y: y - i * tall })), '#fff6dd', 3, 1, alpha))
+
+const INK = ['#141c4a', '#2d3f8f', '#79b3ec'] as const
+// One throw of ink, and what runs down from it
+function blot(b: Brush, { x, y }: Point, size: number, seed: number, run: number, alpha: number) {
+  range(9).forEach((i) => {
+    const [angle, far] = [(i / 9) * TURN + seed, size * (0.62 + luck(seed * 7 + i) * 0.5)]
+    b.disc(x + Math.cos(angle) * far, y + Math.sin(angle) * far * 0.8, size * (0.2 + luck(seed + i * 3) * 0.2), INK[0], alpha)
+  })
+  range(4).forEach((i) => {
+    const [at, long] = [x + (i - 1.5) * size * 0.42, size * (0.6 + luck(seed + i) * 1.1) * run]
+    b.stroke([{ x: at, y }, { x: at, y: y + size * 0.5 + long }], INK[0], 4, 3, alpha)
+    b.disc(at, y + size * 0.5 + long, 3, INK[0], alpha)
+  })
+  b.disc(x, y, size * 0.8, INK[0], alpha, 0.85)
+  b.disc(x - size * 0.3, y - size * 0.3, size * 0.16, INK[2], alpha)
+}
+
 const farBehind = (s: Kit, foe: Body) => foe.x + s.ahead * 34
 
 export const DREAM_SKILLS: Record<string, Sketch> = {
+  // Along a counter nobody sees, and it stops where you sit
+  potOfTheDay: (s) => {
+    const seat = { x: s.target.x + s.ahead * 4, y: s.target.feet + 3 }
+    const own = s.target.id === s.me.id
+    const from = own ? { x: seat.x - s.ahead * 84, y: seat.y } : { x: s.me.x + Math.sign(seat.x - s.me.x || 1) * 10, y: s.me.feet + 3 }
+    const at = (k: number) => between(from, seat, ease.out(k))
+    s.paint(0.1, 0.5, (b, k, t) => {
+      const [head, tail] = [at(span(t, 0, 0.32)), at(span(t, 0.1, 0.44))]
+      b.stroke([tail, head], '#ffd84a', 1, 5, 0.6 * (1 - k))
+      b.stroke([tail, head], '#fff6dd', 1, 2, 1 - k)
+    }, 'back')
+    s.paint(0.1, 0.76, (b, _, t) => {
+      const [go, stop] = [span(t, 0, 0.32), span(t, 0.3, 0.44)]
+      const bowl = at(go)
+      const fade = 1 - span(t, 0.66, 0.76)
+      range(4).forEach((i) => go < 1 && b.disc(at(Math.max(0, go - 0.09 * (i + 1))).x, bowl.y - 14 - i * 2, 4 - i * 0.7, '#fff6dd', 0.5 - i * 0.1))
+      b.thing('soupBowl', { x: bowl.x, y: bowl.y, foot: true, frame: 1, turn: Math.sin(stop * Math.PI) * 0.04 * Math.sign(seat.x - from.x), alpha: fade })
+      if (go === 1) steam(b, { x: bowl.x, y: bowl.y - 16 }, t, 6 * ease.out(span(t, 0.32, 0.6)), 0.85 * fade)
+    })
+    shine(s, 0.42, 0.46, s.target, { rays: 9, reach: 62, color: '#ffe27a', alpha: 0.42 })
+    s.burst(0.42, s.target, [geyser('plus', { count: 10 }), twinkle('star', { count: 6 })], ['#9be15d', '#fff6dd', '#ffd84a'])
+    // Whatever it hits next will know what was in it
+    s.paint(0.5, 0.42, (b, k, t) => {
+      const spot = { x: s.target.x, y: Math.max(26, s.target.top - 6) }
+      b.glow(spot.x, spot.y - 6, 22, FIRE[0], 0.5 * (1 - k))
+      if (k < 0.86) flame(b, spot, t, 1.5 * ease.back(span(k, 0, 0.3)) * (1 - span(k, 0.7, 1)) + 0.2)
+    })
+  },
+  // Nobody looks in, nobody looks out
+  inkTheWindows: (s) => {
+    const mouth = mouthOf(s)
+    s.foes.forEach((foe, i) => {
+      const lands = 0.26 + i * 0.07
+      const [half, tall] = [Math.max(24, foe.w * 0.5), Math.max(26, foe.h * 0.46)]
+      const y = foe.y - 2
+      s.paint(0.02 + i * 0.03, 0.96 - i * 0.03, (b, k, t) => {
+        const open = ease.back(span(t, 0, 0.16))
+        if (open < 0.1) return
+        const [w, h] = [half * open, tall * open]
+        const [dark, fade] = [span(t, lands - 0.02, lands + 0.12), 1 - span(k, 0.84, 1)]
+        b.rect(foe.x - w, y - h, w * 2, h * 2, FIRE[1], 0.28 * (1 - dark) * fade)
+        b.rect(foe.x - w, y - h, w * 2, h * 2, INK[1], 0.42 * dark * fade)
+        for (const way of [-1, 0, 1]) {
+          b.rect(foe.x + way * w - 2, y - h, 5, h * 2, '#4a2a24', fade)
+          b.rect(foe.x + way * w - 1, y - h, 2, h * 2, '#bb7a48', fade)
+          b.rect(foe.x - w, y + way * h - 2, w * 2 + 2, 5, '#4a2a24', fade)
+          b.rect(foe.x - w, y + way * h - 1, w * 2, 2, '#bb7a48', fade)
+        }
+        b.rect(foe.x - w - 5, y + h, w * 2 + 11, 5, '#6d3d28', fade)
+      })
+      s.paint(0.1 + i * 0.07, lands - 0.1 - i * 0.07, (b, k) => {
+        const spot = between(mouth, { x: foe.x, y }, k, 44)
+        const back = between(mouth, { x: foe.x, y }, Math.max(0, k - 0.12), 44)
+        b.stroke([back, spot], INK[0], 2, 9)
+        b.disc(spot.x, spot.y, 7, INK[0])
+        range(3).forEach((n) => b.disc(back.x - s.ahead * n * 6, back.y + (luck(n + i) - 0.5) * 12, 2, INK[0]))
+        b.disc(spot.x - 2, spot.y - 3, 2, INK[2])
+      })
+      s.paint(lands, 0.98 - lands, (b, k, t) => {
+        const fade = 1 - span(k, 0.8, 1)
+        const grown = ease.back(span(t, 0, 0.12))
+        blot(b, { x: foe.x - half * 0.42, y: y - tall * 0.4 }, half * 0.5 * grown, i + 1, ease.out(span(t, 0.1, 0.6)), fade)
+        if (t > 0.05) blot(b, { x: foe.x + half * 0.46, y: y + tall * 0.12 }, half * 0.42 * ease.back(span(t, 0.05, 0.18)), i + 4, ease.out(span(t, 0.18, 0.66)), fade)
+      })
+      s.burst(lands, { x: foe.x, y }, rose('drop', 6, { count: 16, size: 2, radius: 40 }), INK)
+    })
+    s.shake(0.27)
+    // And over here they only see a wet spot
+    s.team.forEach((mate, i) => s.paint(0.42 + i * 0.05, 0.44, (b, k) => {
+      b.disc(mate.x, mate.feet + 2, mate.w * 0.5 * ease.out(k), INK[1], 0.55 * (1 - k), 0.26)
+      b.hoop(mate.x, mate.feet + 2, 8 + mate.w * 0.5 * ease.out(k), INK[2], 3, 1 - k, 0.28)
+    }, 'back'))
+  },
+
   // Two flames, one candle, and they meet in the middle
   bothEnds: (s) => {
     carry(s, s.me, s.target, (at, k, b) => candle(b, at, 24, s.ahead * k * TURN * 0.5, k), { lasts: 0.18, arc: 34 })

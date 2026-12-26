@@ -128,6 +128,7 @@ export const HABITS: Record<string, Habit> = {
   threadle: habit('shade log net', 2, 'none', 'trot', ['shade', 'glow', 'Hiding under something that shines'], ['Shook hands with your finger', 'gleam'], warm),
   loominous: habit('top shade log', 2, 'few', 'trot', ['top', 'glow', 'One more row before the sun is up'], ['Has mended your cuff', 'gleam'], warm),
 
+  inkeeper: habit('fire kettle plank', 3, 'crowd', 'glide', ['fire', 'polish', 'Laying a place for somebody late'], ['Your usual place is still warm', 'steam'], warm),
   insomnolotl: habit('log fire shade', 3, 'crowd', 'trot', ['any', 'watch', 'Turning a page that is not there'], ['One more chapter, then. Just one.', 'spark'], { ...warm, ...nightly }),
   pufferglass: habit('shade net edge', 1, 'few', 'glide', ['any', 'puff', 'Checking the quay for draughts'], ['Tick, it says, cooling down', 'gleam'], warm),
   reelectric: habit('net plank open', 5, 'crowd', 'trot', ['any', 'spin', 'Following its own tail round, twice'], ['Now you have the loose end', 'spark'], cold),
