@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { CreatureView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView, TeamView } from '@hollowtide/contracts';
+import type { CreatureView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
 import type { rosterQuerySchema, scoutQuerySchema, suggestQuerySchema } from '../../contracts/schemas.js';
 import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost, TEAM_SIZE } from '../../content/economy.js';
 import { ELEMENTS } from '../../content/elements.js';
@@ -17,10 +17,9 @@ import { MAX_STAR } from '../../engine/stats.js';
 import { notFound, rejected } from '../../http/errors.js';
 import { knowledgeKey, count, kinKey, raiseTo, seenKey } from '../journal/counters.js';
 import { isClimbing } from '../tower/run.js';
-import { battleSetup, creatureView, rankFieldOf } from './creature.js';
+import { creatureView, rankFieldOf } from './creature.js';
 import { isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
 import { fittingIds, isStrong, reportOf, scouted, scoutLooks, suggestTeam } from './scout.js';
-import { teamView } from './team.js';
 
 const PAGE_SIZE = 40;
 const owned = (playerId: string) => and(eq(creatures.playerId, playerId), isNull(creatures.exiledAt));
@@ -108,8 +107,6 @@ export async function ownedTeam(db: Db | Tx, playerId: string, ids: string[]): P
   if (new Set(team.map((row) => row!.speciesId)).size !== ids.length) throw rejected('duplicate_species', 'A team cannot hold two of the same species');
   return team as CreatureRow[];
 }
-
-export const readTeam = async (db: Db, playerId: string, ids: string[]): Promise<TeamView> => teamView((await ownedTeam(db, playerId, ids)).map(battleSetup));
 
 // New kinds only, so a team never holds two alike
 async function joinTeam(tx: Tx, playerId: string, id: string) {

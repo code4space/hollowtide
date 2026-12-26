@@ -145,12 +145,12 @@ describe('roster', () => {
   it('tells what a team does together before the battle says the same', async () => {
     const [p, stranger] = [await game.join(false), await game.join()];
     const ids = (await Promise.all(['Toadstork', 'Nudibaron', 'Apothecat'].map((name) => game.give(p.id, name, { level: 30 })))).map(({ id }) => id);
-    const team = await p.call('get', `/roster/team?ids=${ids.join()}`);
-    expect([team.status, team.body.bonds.length > 0]).toEqual([200, true]);
+    const team = await p.call('get', `/roster/scout?team=${ids.join()}`);
+    expect([team.status, team.body.team.bonds.length > 0]).toEqual([200, true]);
     const { battle } = (await p.call('post', '/battles', { mode: 'normal', creatureIds: ids })).body;
-    expect(battle.teamBonuses).toEqual(team.body.bonuses);
-    expect((await p.call('get', `/roster/team?ids=${stranger.starterId}`)).status).toBe(404);
-    for (const bad of ['', 'nobody', [...ids, stranger.starterId].join()]) expect((await p.call('get', `/roster/team?ids=${bad}`)).status).toBe(400);
+    expect(battle.teamBonuses).toEqual(team.body.team.bonuses);
+    expect((await p.call('get', `/roster/scout?team=${stranger.starterId}`)).status).toBe(404);
+    for (const bad of ['nobody', [...ids, stranger.starterId].join()]) expect((await p.call('get', `/roster/scout?team=${bad}`)).status).toBe(400);
   });
   it('finds somebody by what it does, and who suits a fight', async () => {
     const p = await game.join(false);

@@ -187,6 +187,9 @@ describe('a real climb', () => {
     }
     expect(await look(p)).toMatchObject({ best: 10, seasonBest: 10, checkpoints: [1, 6, 11], run: { floor: 11, rounds, offers: [] } });
     expect((await board(p)).you).toMatchObject({ floor: 10, rounds, sprite: 'maelshield' });
+    expect((await board(p)).you!.flag).toBeNull();
+    await game.db.update(players).set({ flag: { id: 'harrowhull', gilded: true } }).where(eq(players.id, p.id));
+    expect((await board(p)).you!.flag).toMatchObject({ id: 'harrowhull', gilded: true });
   });
 });
 
