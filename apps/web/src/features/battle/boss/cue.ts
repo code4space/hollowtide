@@ -9,6 +9,6 @@ export interface BossCue {
   // The lead calls out
   cry?: Call
   // It reels while its last health is gone, and sleeps only after that
-  moment?: 'wakes' | 'gathers' | 'turns' | 'reels' | 'sinks' | 'sleeps' | 'gloats'
+  moment?: 'wakes' | 'gathers' | 'turns' | 'falls' | 'reels' | 'sinks' | 'sleeps' | 'gloats'
   card?: { over: string; title: string; text?: string }
 }

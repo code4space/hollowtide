@@ -1,7 +1,7 @@
 import type { BattleEvent, BattleView } from '@hollowtide/contracts'
 import type { Beat, Frame } from '../frame'
 import { foesOf } from './figure'
-import { phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
+import { answeredFrames, phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
 import { showOf } from './registry'
 
 const ENDS_MOVE = ['move', 'turn', 'round', 'phase', 'end']
@@ -38,8 +38,13 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
   switch (event.t) {
     case 'tell':
       return [{ ...beat, battle: after, callout: undefined, duration: TELL, sound: show.tells[event.id]?.sound ?? beat.sound }]
-    case 'answered':
-      return [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
+    case 'answered': {
+      const scene = show.moments.answered?.[event.id]
+      return scene ? answeredFrames(after, scene, beat) : [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
+    }
+    // It stays down until the shell cracks
+    case 'guard':
+      return isOver || (show.moments.answered && event.unit === lead.id && later[0]?.t === 'break') ? [] : null
     // Arms come back up on the way into a new phase
     case 'revive':
       return untilNext(later).length < later.length && later[untilNext(later).length]!.t === 'phase' && event.unit !== lead.id
@@ -51,7 +56,7 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
       if (event.unit === lead.id) return [sinkFrame(show, after, lead)]
       return isOver && foesOf(after).some(({ id }) => id === event.unit) ? [] : null
     case 'boss':
-      return isOver ? [sleepFrame(show, after, lead, event.text)] : null
+      return isOver ? [sleepFrame(show, after, lead, event.text)] : show.hears ? [{ ...beat, battle: after, sound: show.hears(before, after) ?? beat.sound }] : null
     case 'end':
       return event.winner === 1 ? [stepFrame(after, show.moments.gloats, { moment: 'gloats' }), { ...beat, battle: after }] : null
     default:

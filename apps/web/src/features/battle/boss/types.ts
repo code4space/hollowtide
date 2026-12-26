@@ -116,6 +116,8 @@ export interface Moments {
   // For those who know it already
   greeting: readonly Step[]
   phases: Partial<Record<BossPhase, readonly [gathers: Step, turns: Step]>>
+  // By move, for an answer that is worth a scene. The words come with the last step
+  answered?: Partial<Record<string, readonly Step[]>>
   end: readonly [sinks: Step, sleeps: Step]
   // The team is down
   gloats: Step
@@ -158,6 +160,8 @@ export interface SleeperShow {
   moments: Moments
   holds?: (battle: BattleView) => Hold | null
   Props?: ComponentType<PropsOnStage>
+  // When its marks change
+  hears?: (before: BattleView, after: BattleView) => SoundName | undefined
   // Marks its props draw themselves, so no sign hangs there
   draws?: readonly BossMark['icon'][]
 }

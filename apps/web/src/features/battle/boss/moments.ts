@@ -1,5 +1,5 @@
 import type { BattleEvent, BattleView, UnitView } from '@hollowtide/contracts'
-import type { Frame } from '../frame'
+import type { Beat, Frame } from '../frame'
 import type { BossCue } from './cue'
 import { foesOf } from './figure'
 import { isNew } from './known'
@@ -43,6 +43,10 @@ export function phaseFrames(show: SleeperShow, { phase, name, text }: Extract<Ba
     stepFrame(after, turns, { moment: 'turns', card: { over: ROMAN[phase], title: name, text } }, `${name}. ${text}`),
   ]
 }
+
+// It is worth more than a word
+export const answeredFrames = (battle: BattleView, steps: readonly Step[], { callout, message }: Beat): Frame[] =>
+  steps.map((step, i) => (i < steps.length - 1 ? { ...stepFrame(battle, step, { moment: 'falls' }), cinema: 0.45 } : { ...stepFrame(battle, step, { moment: 'falls' }, message), callout }))
 
 // Down it goes, arms and all
 export const sinkFrame = (show: SleeperShow, battle: BattleView, lead: UnitView): Frame =>
