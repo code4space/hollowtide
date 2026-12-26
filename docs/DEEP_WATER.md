@@ -73,10 +73,16 @@ The guide has fifteen steps. Four of them are drills: guided fights with a fixed
 | `turns` Taking Turns | Adventure | The order, the signs over foes, Guard, weak hits, Broken |
 | `captain` Your Word | The Journal | Healing when it matters, Resolve, a command before the blow |
 | `together` One After Another | The Arena | Full Crew, Set Up, a reaction, a chain, an ultimate |
-| `weather` Under a Changing Sky | The Spire, the Undertow | What a sky lifts and holds down, changing it, reading it before a fight |
+| `weather` Under a Changing Sky | The Spire, the Undertow | Which elements a sky lifts, for both sides, changing it, reading it before a fight |
+
+Two more work the same way, but nobody has to play them: `elements` The Soft Spot (weak hits, and who should take a blow) and `ultimates` The Big Moment (what fills Momentum, and an ultimate that is not about damage).
 
 - Every step is a scene, a short explanation (two lines at most a page), a task, and what came of it.
+- A step asks a question where it can: two or three controls are lit, and a wrong answer says why it would not have worked.
+- The page never knows the right answer. It knows what is lit, and what the server said to the last try.
+- What came of a step is compared with what would have come of another move. Both numbers are played by the engine, not written down.
 - Each drill ends with a few free turns, so that the last thing done is a decision.
+- A drill takes one to two minutes. Leaving it costs nothing, a reload finds the same step.
 - Players from before keep everything they had opened (`migrations/0003_undertow.sql`).
 
 ## 3. A catch worth remembering
