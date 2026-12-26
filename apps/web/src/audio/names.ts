@@ -9,13 +9,19 @@ export const CAPTAIN = [
   'resolve', 'chain2', 'chain3', 'chain4', 'summonIn', 'summonAct', 'summonOut', 'revive', 'waveFull', 'ultCall', 'ultRise', 'ultStrike',
 ] as const
 export const SHORE = ['baitDown', 'ringNear', 'ringPerfect', 'ringGood', 'ringMiss', 'ringStartle', 'lure', 'slipAway', 'trailFound'] as const
+/** Only heard where somebody is caught, and only prepared there. */
+export const CATCHING = [
+  'ringHold', 'ringMend', 'ringWhole', 'versePause', 'waiting', 'sniffs', 'grassStep', 'hintRare', 'hintEpic', 'hintLegend', 'hintLast',
+  'joinRise', 'joinSmall', 'joinFine', 'joinBright', 'joinRare', 'joinBurst', 'starFall', 'moonRise', 'moonBreak', 'eyesOpen', 'tideReturn',
+  'plateDown', 'starSet', 'stampNew', 'partSoft',
+] as const
 export const DEFEATS = [
   'defeatDissolve', 'defeatBurnOut', 'defeatWilt', 'defeatBlowAway', 'defeatCrumble', 'defeatShortOut', 'defeatShatter',
   'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
 ] as const
 
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...CATCHING, ...DEFEATS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',

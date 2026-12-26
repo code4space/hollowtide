@@ -1,27 +1,35 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-import type { NatureId, RingView } from '@hollowtide/contracts'
+import type { ApproachView, Charm, Element, NatureId, RingView } from '@hollowtide/contracts'
+import { audio } from '../../../audio/AudioManager'
 import { natureIcon } from '../../../lib/art'
 import { NATURE_NAMES } from '../../../lib/game'
 import { prefersReducedMotion } from '../../../lib/motion'
-import type { Spot } from '../../../stage/canvas'
 import { Icon } from '../../../ui/Icon'
+import type { DrillKind } from './Drill'
 import { hintOf } from './natures'
-import { Playing, type Handlers } from './Playing'
+import { Playing, type Handlers, type Snapshot } from './Playing'
+import type { RingStage, Seen } from './ringStage'
 import { BEATS, type Step } from './Round'
-import { spokenOf, wordOf } from './words'
+import { SmallStage } from './SmallStage'
+import { besideOf, DRILL_WORDS, leanOf, spokenOf, wordOf } from './words'
 import './approach.css'
 
 interface Props extends Handlers {
   // A new list is a new approach, so keep the same one while it runs
   rings: readonly RingView[]
   nature: NatureId | null
-  // Paints this guest. Leave it out where a scene behind shows one already
-  sprite?: string
+  elements: readonly Element[]
+  breath?: ApproachView['breath']
+  charm?: Charm
+  // Shown once before the first ring that counts
+  drill?: DrillKind | null
   name?: string
   // Said in place of what its nature does to the rings
   hint?: string
-  // Ground below the guest, in pixels from the upper left corner. The middle without it
-  spot?: Spot
+  // The scene that shows the guest, and where its light is seen. Without one the rings bring their own
+  stage?: RingStage | null
+  seen?: Seen | null
+  sprite?: string
   // Stands beside the marks at the foot
   children?: ReactNode
 }
@@ -34,45 +42,97 @@ function momentOf(event: { timeStamp: number }) {
   return age >= 0 && age < DOUBTFUL ? event.timeStamp : now
 }
 
-const Marks = ({ rings, told }: { rings: readonly RingView[]; told: readonly Step[] }) => (
+interface MarksProps { rings: readonly RingView[]; told: readonly Step[]; second: number; mended: number | null }
+const Marks = ({ rings, told, second, mended }: MarksProps) => (
   <ol className="approach-marks" aria-hidden data-testid="approach-marks">
-    {rings.map(({ decoy }, i) => {
+    {rings.map(({ decoy, hold, opens }, i) => {
       const verdict = told[i]?.verdict
+      const opensVerse = opens >= second && rings[i - 1]!.opens < second
       // A trap stays a secret until somebody steps on it
-      return decoy && verdict !== 'startled' ? null : <li key={i} data-verdict={verdict} />
+      return decoy && verdict !== 'startled' ? null : <li key={i} data-verdict={verdict} data-long={hold !== null || undefined} data-verse={opensVerse || undefined} data-mended={i === mended || undefined} />
     })}
   </ol>
 )
 
+// How early or late it was, as a needle on a small scale
+const Scale = ({ lean }: { lean: number }) => <i className="approach-scale" style={{ '--lean': lean } as CSSProperties} aria-hidden />
+
+function Word({ told, tuned, held }: Pick<Snapshot, 'told' | 'tuned' | 'held'>) {
+  const last = told.at(-1)
+  if (held) return <span key="held" className="approach-word" data-held aria-hidden><b>Hold</b><small>Let go when the band is used up</small></span>
+  if (!last) return null
+  const [beside, lean] = [besideOf(last), leanOf(last)]
+  return (
+    <span key={told.length} className="approach-word" data-verdict={last.verdict} aria-hidden>
+      <b>{wordOf(last)}</b>
+      {beside && <small>{beside}</small>}
+      {lean !== null && last.verdict !== 'perfect' && <Scale lean={lean} />}
+      {tuned && <em className="approach-tune">In tune. The miss is forgiven</em>}
+    </span>
+  )
+}
+
+const speechOf = ({ beat, told, held, drill, tuned }: Snapshot) => {
+  const last = told.at(-1)
+  if (drill) return DRILL_WORDS[drill.kind][drill.say].join('. ')
+  if (beat === BEATS) return 'Get ready'
+  if (held) return 'Hold'
+  return last ? `${spokenOf(last)}${tuned ? '. In tune, the miss is forgiven' : ''}` : ''
+}
+
 // The minigame. It fills its parent and knows no server
-export function ApproachStage({ rings, nature, sprite, name = 'the guest', hint, spot, onStep, onAgain, onSealed, onDone, children }: Props) {
+export function ApproachStage({ rings, nature, elements, breath = null, charm, drill: wantsDrill = null, name = 'the guest', hint, stage = null, seen = null, sprite, onStep, onAgain, onSealed, onDone, onDrilled, children }: Props) {
   const box = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [place, setPlace] = useState<{ x: number; y: number; glow: number } | null>(null)
-  const playing = useMemo(() => new Playing({ rings, nature, sprite, calm: prefersReducedMotion }), [rings, nature, sprite])
-  const { beat, told, again } = useSyncExternalStore(playing.subscribe, playing.getSnapshot)
+  const [own] = useState(() => (stage ? null : new SmallStage(sprite, nature, prefersReducedMotion)))
+  const [place, setPlace] = useState<Seen | null>(null)
+  // Whoever has passed the demonstration does not begin again for it
+  const [drill] = useState(wantsDrill)
+  const playing = useMemo(() => new Playing({ rings, elements, breath, charm, drill, calm: prefersReducedMotion }), [rings, elements, breath, charm, drill])
+  const now = useSyncExternalStore(playing.subscribe, playing.getSnapshot)
+  const { beat, told, again, breathing, mended, drill: lesson } = now
   // A key or finger also sends a click afterwards
   const pressed = useRef(false)
 
-  useLayoutEffect(() => playing.answer({ onStep, onAgain, onSealed, onDone }))
+  useLayoutEffect(() => playing.answer({
+    onStep: (step, verdicts) => { own?.heed(verdicts); onStep?.(step, verdicts) },
+    onAgain: () => { own?.heed([]); onAgain?.() },
+    onSealed, onDone, onDrilled,
+  }))
 
-  const [left, top] = spot ?? []
   useLayoutEffect(() => {
-    const measure = () => {
-      const { clientWidth, clientHeight } = box.current!
-      setPlace(playing.look(canvas.current!, [clientWidth, clientHeight], left === undefined || top === undefined ? null : [left, top]))
-    }
+    if (!own) return
+    const measure = () => setPlace(own.look(canvas.current!, [box.current!.clientWidth, box.current!.clientHeight]))
     measure()
     if (typeof ResizeObserver === 'undefined') return
     const watch = new ResizeObserver(measure)
     watch.observe(box.current!)
     return () => watch.disconnect()
-  }, [playing, left, top])
+  }, [own])
 
+  const painter = stage ?? own
   useEffect(() => {
+    audio.prepareCatching()
+    painter?.attend(playing)
     playing.start()
     box.current?.focus({ preventScroll: true })
-    return () => playing.stop()
+    return () => {
+      playing.stop()
+      painter?.attend(null)
+    }
+  }, [playing, painter])
+
+  // Wherever the finger is lifted, and whatever takes the page away
+  useEffect(() => {
+    const letGo = (event: Event) => playing.release(momentOf(event))
+    const lifted = (event: globalThis.KeyboardEvent) => { if (event.key === ' ' || event.key === 'Enter') letGo(event) }
+    const ends = ['pointerup', 'pointercancel', 'blur'] as const
+    for (const end of ends) addEventListener(end, letGo)
+    addEventListener('keyup', lifted)
+    return () => {
+      for (const end of ends) removeEventListener(end, letGo)
+      removeEventListener('keyup', lifted)
+    }
   }, [playing])
 
   const press = ({ nativeEvent }: PointerEvent | KeyboardEvent) => {
@@ -85,34 +145,39 @@ export function ApproachStage({ rings, nature, sprite, name = 'the guest', hint,
     event.preventDefault()
     if (!event.repeat) press(event)
   }
-  // Screen readers only send the click
+  // Screen readers only send the click, so long rings end by themselves
   const onClick = ({ nativeEvent }: MouseEvent) => {
-    if (!pressed.current) playing.touch(momentOf(nativeEvent))
+    if (!pressed.current) playing.touch(momentOf(nativeEvent), true)
     pressed.current = false
   }
 
-  const last = told.at(-1)
-  const style = place ? ({ '--x': `${place.x}px`, '--y': `${place.y}px`, '--glow': `${place.glow}px` } as CSSProperties) : undefined
+  const at = seen ?? place
+  const style = at ? ({ '--x': `${at.x}px`, '--y': `${at.y}px`, '--glow': `${at.glow}px` } as CSSProperties) : undefined
+  const [title, words] = lesson ? DRILL_WORDS[lesson.kind][lesson.say] : []
   return (
-    <div className="approach" data-focus-scope style={style} data-testid="approach">
+    <div className="approach" data-focus-scope style={style} data-testid="approach" data-drill={lesson?.kind}>
       <button
         ref={box} type="button" className="approach-stage" data-own-focus data-testid="approach-stage"
-        aria-label={`Approach ${name}. Press when a ring meets the glow. Two ticks lead up to each ring.`} aria-keyshortcuts="Space Enter"
+        aria-label={`Approach ${name}. Press when a ring meets the light around it. Two ticks lead up to each ring. Hold a thick ring until it is used up.`} aria-keyshortcuts="Space Enter"
         onPointerDown={onPointerDown} onKeyDown={onKeyDown} onClick={onClick} onContextMenu={(event) => event.preventDefault()}
       >
-        <canvas ref={canvas} aria-hidden />
+        {own && !stage && <canvas ref={canvas} aria-hidden />}
         {beat !== null && <span key={`beat ${beat}`} className="approach-count" aria-hidden>{beat}</span>}
-        {beat === null && last && <span key={told.length} className="approach-word" data-verdict={last.verdict} aria-hidden>{wordOf(last)}</span>}
+        {beat === null && !breathing && !lesson && <Word {...now} />}
+        {breathing && <span className="approach-word" data-breath aria-hidden><b>Breathe</b><small>It shows you its other side</small></span>}
+        {lesson && <span key={lesson.say} className="approach-lesson" data-say={lesson.say} data-testid="approach-lesson" aria-hidden><b>{title}</b><small>{words}</small></span>}
       </button>
       <div className="approach-foot">
         <p className="approach-hint">
           {nature && <Icon src={natureIcon(nature)} />}
-          {again && beat !== null ? <span>You looked away, so the rings begin again.</span> : hint ? <span>{hint}</span> : <span>{nature && <strong>{NATURE_NAMES[nature]}. </strong>}{hintOf(nature)}</span>}
+          {lesson ? <span>This one is for practice. It counts for nothing.</span>
+            : again && beat !== null ? <span>You looked away, so the rings begin again.</span>
+            : hint ? <span>{hint}</span> : <span>{nature && <strong>{NATURE_NAMES[nature]}. </strong>}{hintOf(nature)}</span>}
         </p>
-        <Marks rings={rings} told={told} />
+        <Marks rings={rings} told={told} second={breath?.until ?? Infinity} mended={mended} />
         {children}
       </div>
-      <p className="sr-only" role="status" aria-live="assertive">{beat === BEATS ? 'Get ready' : last ? spokenOf(last) : ''}</p>
+      <p className="sr-only" role="status" aria-live="assertive">{speechOf(now)}</p>
     </div>
   )
 }

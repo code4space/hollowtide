@@ -1,4 +1,4 @@
-import type { Charm, EncounterView, GachaState, Tier } from '@hollowtide/contracts'
+import type { Charm, EncounterView, GachaState, Press, Tier } from '@hollowtide/contracts'
 import { api } from '../../../api/endpoints'
 import { isConflict } from '../../../api/errors'
 import type { AppStore } from '../../../app/store'
@@ -116,7 +116,7 @@ export class Visit {
       markOffer(null)
       return false
     }
-    this.director.answer(guest, charm, { caught: fate === 'joined', escaped: fate === 'escaped', chance: null, touches: [], quality: 0, creature: null, duplicate: null, consolation: {}, state })
+    this.director.answer(guest, charm, { caught: fate === 'joined', escaped: fate === 'escaped', chance: null, touches: [], quality: 0, mended: null, creature: null, duplicate: null, consolation: {}, state })
     return true
   }
 
@@ -204,11 +204,11 @@ export class Visit {
   }
 
   // Whoever leaves now finds these touches sent
-  seal = (touches: number[]) => {
+  seal = (touches: Press[]) => {
     const { act } = this.director
     if (act.kind === 'approach') markOffer({ guest: act.guest, charm: act.charm, touches })
   }
-  finish = (touches: number[]) => {
+  finish = (touches: Press[]) => {
     const { act } = this.director
     return act.kind === 'approach' ? this.ask({ guest: act.guest, charm: act.charm, touches }) : undefined
   }

@@ -28,7 +28,7 @@ export class Stir {
     return this.shake > 0 ? Math.round(Math.sin(this.shake * 60) * 2) : 0
   }
 
-  private ripple(x: number, y: number, size: number, count = 1, wait = 0) {
+  ripple(x: number, y: number, size: number, count = 1, wait = 0) {
     for (let i = 0; i < count; i++) this.rings.push({ x, y, age: -i * wait, size })
   }
 

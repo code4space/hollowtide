@@ -1,5 +1,6 @@
-import { useCallback, type CSSProperties, type PointerEvent } from 'react'
+import { useCallback, useEffect, type CSSProperties, type PointerEvent } from 'react'
 import { useGetGachaQuery } from '../../api/endpoints'
+import { audio } from '../../audio/AudioManager'
 import { Screen } from '../../ui/Screen'
 import { QueryState } from '../../ui/states'
 import { Backdrop } from '../../stage/Backdrop'
@@ -23,6 +24,7 @@ export default function GachaPage() {
   const gacha = useGetGachaQuery()
   const { visit, show, trouble, entered } = useVisit(gacha.data)
   const { director } = visit
+  useEffect(() => audio.prepareCatching(), [])
   const { canvas, play, view } = useStage(useCallback(() => Glade.open(director), [director]))
 
   const [x, y] = spotOf(view)

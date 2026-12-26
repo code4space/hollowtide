@@ -1,7 +1,7 @@
 import { AmbiencePlayer } from './AmbiencePlayer.ts'
 import { Curtain } from './Curtain.ts'
 import { Fader } from './Fader.ts'
-import { JINGLES, SOUNDS, type Call, type JingleName, type Place, type ScoreName, type SoundName, type Tide } from './names.ts'
+import { CATCHING, JINGLES, SOUNDS, type Call, type JingleName, type Place, type ScoreName, type SoundName, type Tide } from './names.ts'
 import { RANK } from './mix.ts'
 import type { Job, Rendering } from './perform.ts'
 import { Renderer } from './Renderer.ts'
@@ -113,6 +113,7 @@ export class AudioManager {
   private upNext: ScoreName | null = null
   private loading = false
   private warm = false
+  private catches = false
   private intensity: 0 | 1 = 0
   private ringing: Voice | null = null
   private rising: Voice | null = null
@@ -221,6 +222,12 @@ export class AudioManager {
     this.draw([SLOW_IN, 0.4], [seconds, 0.45], [SLOW_OUT, 1])
   }
 
+  /** Milliseconds until a sound that is asked for now can be heard. */
+  get latency(): number {
+    const { context } = this
+    return context ? (context.outputLatency || context.baseLatency || 0) * 1000 : 0
+  }
+
   play(name: SoundName, options: PlayOptions = {}): Voice {
     const { context, sfxBus } = this
     if (!context || !sfxBus || !this.hasSfx() || document.hidden) return SILENT
@@ -275,6 +282,13 @@ export class AudioManager {
     const { context, sfxBus } = this
     if (!context || !sfxBus || context.state !== 'running' || !this.hasSfx() || document.hidden) return
     this.voices.say(context, sfxBus, form, call, options)
+  }
+
+  /** Renders everything that belongs to catching. Call where somebody can be caught. */
+  prepareCatching() {
+    if (this.catches) return
+    this.catches = true
+    if (this.warm) this.renderSounds(CATCHING)
   }
 
   /** Renders the calls of everyone on screen ahead of time. */
@@ -395,12 +409,18 @@ export class AudioManager {
   private warmUp() {
     if (this.warm || this.muted) return
     this.warm = true
-    for (const name of SOUNDS) {
+    const later = new Set<SoundName>(CATCHING)
+    this.renderSounds(SOUNDS.filter((name) => !later.has(name)))
+    if (this.catches) this.renderSounds(CATCHING)
+    if (this.wanted && this.hasMusic()) void this.load(this.wanted)
+    for (const name of JINGLES) this.loadJingle(name).catch(() => undefined)
+  }
+
+  private renderSounds(names: readonly SoundName[]) {
+    for (const name of names) {
       const job: Job = { kind: 'sound', name }
       this.quickRenderer.render(job).then((rendering) => this.effects.add(name, toClip(rendering).buffer), () => undefined)
     }
-    if (this.wanted && this.hasMusic()) void this.load(this.wanted)
-    for (const name of JINGLES) this.loadJingle(name).catch(() => undefined)
   }
 
   private loadJingle(name: JingleName) {

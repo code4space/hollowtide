@@ -20,7 +20,7 @@ export function practiceRings(round: number, bait: Bait): RingView[] {
   const { width: { [bait]: width }, glow } = RULES
   return Array.from({ length: REAL_RINGS + (decoyAt === null ? 0 : 1) }, (_, index) => {
     const meets = FIRST + travel + index * gap
-    return { opens: meets - travel, meets, perfect: Math.round(glow.perfect * width), good: Math.round(glow.good * width), pace: 'even', decoy: index === decoyAt }
+    return { opens: meets - travel, meets, perfect: Math.round(glow.perfect * width), good: Math.round(glow.good * width), pace: 'even', decoy: index === decoyAt, hold: null }
   })
 }
 

@@ -17,8 +17,9 @@ import { PityRow } from './PityRow'
 import { Refusal } from './Refusal'
 import { RumourSlip } from './RumourSlip'
 import type { Glade } from './scene/Glade'
-import { feetOf, sizeOf } from './scene/layout'
+import { sizeOf } from './scene/layout'
 import type { Snapshot } from './show/Director'
+import { drillFor, learn } from './show/memory'
 import { isGreatest } from './show/script'
 import type { Trouble, Visit } from './show/Visit'
 import { SkipLayer } from './SkipLayer'
@@ -50,6 +51,9 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const [chapter, setChapter] = useState<Chapter | null>(null)
   const [recipe, setRecipe] = useState(false)
   const size = sizeOf(view)
+  // Asked again after every touch, for the view comes closer
+  const seen = act.kind === 'approach' ? glade?.seen() : null
+  const drill = act.kind === 'approach' && act.guest.approach ? drillFor(act.guest.approach, fresh.standing) : null
 
   const answer = act.kind === 'answer' && (act.result.caught || act.result.escaped) ? act : null
   const refused = act.kind === 'answer' && !answer ? act : null
@@ -86,7 +90,11 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
 
       {act.kind === 'approach' && act.guest.approach && (
         <div className="glade-approach">
-          <ApproachStage rings={act.guest.approach.rings} nature={act.guest.nature} name={act.guest.species.name} spot={feetOf(view)} onStep={(_, told) => visit.director.heed(told)} onAgain={() => visit.director.heed([])} onSealed={visit.seal} onDone={(touches) => void visit.finish(touches)}>
+          <ApproachStage
+            rings={act.guest.approach.rings} breath={act.guest.approach.breath} charm={act.charm} nature={act.guest.nature} elements={act.guest.species.elements} name={act.guest.species.name}
+            stage={glade} seen={seen} sprite={act.guest.species.sprite} drill={drill}
+            onDrilled={learn} onStep={(_, told) => visit.director.heed(told)} onAgain={() => visit.director.heed([])} onSealed={visit.seal} onDone={(touches) => void visit.finish(touches)}
+          >
             <ChanceMeter guest={act.guest} charm={act.charm} verdicts={verdicts} rules={odds} />
           </ApproachStage>
         </div>

@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest'
-import type { Charm, RingView, Touch } from '@hollowtide/contracts'
+import type { Charm, Press, RingView, Touch } from '@hollowtide/contracts'
 import shared from '../../../../../../packages/contracts/fixtures/approach.json'
-import { judgeTouches, qualityOf } from './judge'
+import { judgeTouches, mendedOf, qualityOf } from './judge'
 
-const ring = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 1000, meets, perfect: 100, good: 250, pace: 'even', decoy: false, ...patch })
+const ring = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 1000, meets, perfect: 100, good: 250, pace: 'even', decoy: false, hold: null, ...patch })
 const three = [ring(1700), ring(2800), ring(3900)]
 const withDecoy = [ring(1700), ring(2800, { decoy: true }), ring(3900)]
 
-interface Case { name: string; rings: readonly RingView[]; touches: number[]; charm: Charm; verdicts: Touch[]; quality: number }
+interface Case { name: string; rings: readonly RingView[]; touches: Press[]; charm: Charm; verdicts: Touch[]; quality: number; mended?: number | null }
 const CASES: Case[] = [
   { name: 'all on the glow', rings: three, touches: [1700, 2800, 3900], charm: 'reed', verdicts: ['perfect', 'perfect', 'perfect'], quality: 1 },
   { name: 'the edge of Perfect belongs to it', rings: three, touches: [1600, 2900, 4001], charm: 'reed', verdicts: ['perfect', 'perfect', 'good'], quality: 2.5 / 3 },
@@ -36,7 +36,8 @@ it('does not reward hammering', () => {
 })
 
 // The server is tested with the very same cases
-it.each(shared as unknown as Case[])('agrees with the server: $name', ({ rings, touches, charm, verdicts, quality }) => {
+it.each(shared as unknown as Case[])('agrees with the server: $name', ({ rings, touches, charm, verdicts, quality, mended }) => {
   expect(judgeTouches(rings, touches)).toEqual(verdicts)
+  expect(mendedOf(verdicts, charm)).toBe(mended)
   expect(qualityOf(verdicts, charm)).toBeCloseTo(quality, 10)
 })

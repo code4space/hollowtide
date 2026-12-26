@@ -1,22 +1,24 @@
-import type { EncounterView } from '@hollowtide/contracts'
+import type { EncounterView, Touch } from '@hollowtide/contracts'
 import { loadArt, type Art } from '../../../stage/art'
 import { clamp, during, glide, makeSheet, seeded, type Ctx, type RGB, type Sheet, type Spot } from '../../../stage/canvas'
 import { drawGlow } from '../../../stage/glow'
-import type { Play, Shot } from '../../../stage/useStage'
+import { seenThrough, type Play, type Shot } from '../../../stage/useStage'
 import type { View } from '../../../stage/view'
+import type { Playing } from '../approach/Playing'
+import { CLOSER, type RingStage, type Seen } from '../approach/ringStage'
 import type { Act, Director } from '../show/Director'
-import { ANSWER, cheerFor, GIVES, LAID } from '../show/deciding'
+import { ANSWER, LAID } from '../show/deciding'
 import { BREATH, closeUpOf, gradeOf, isGreatest, momentAt, type Grade } from '../show/script'
 import { Bait, LANDS, LOST } from './Bait'
-import { Company, type Guest } from './Company'
+import { Company, trustIn, type Guest } from './Company'
 import { drawLand, drawSky } from './drawFar'
 import { feastOf, inksOf } from './Feast'
 import { Fireflies } from './Fireflies'
 import { Grass } from './Grass'
 import { Hangings } from './Hangings'
-import { FEET, layoutFor, NARROW, SEAT, type Layout } from './layout'
+import { FEET, layoutFor, NARROW, SEAT, sizeOf, type Layout } from './layout'
 import { mannerFor } from './manners'
-import { drifted, moodOf, veilOf, type Mood } from './mood'
+import { drifted, moodOf, veilOf, verseMood, type Mood } from './mood'
 import { drawAurora, drawMirror } from './Night'
 import { partingOf, TO_HARBOUR } from './partings'
 import { Prints } from './Prints'
@@ -39,8 +41,15 @@ const WATER = 13
 const FAR = 170
 const PARTS_AT = 1.2
 const TAKES_NOTICE = 0.5
-// Seconds in which the guest answers a ring
-const REACTS = 0.8
+// The view never gets closer than this to the guest
+const CLOSEST = 2
+// Pixels of the page that belong to the words, on a low screen and on others
+const WORDS = { low: 110, high: 180 }
+// How fast the view follows, per second
+const FOLLOWS = 7
+const ARRIVED = 0.012
+const FAR_RING = 118
+const WARMTH: RGB = [96, 70, 30]
 // The grass inside the hollow, around the feet of the tree
 const INSIDE = { left: 72, up: 72, wide: 144, high: 88 }
 
@@ -49,7 +58,7 @@ type Area = [x: number, y: number, width: number, height: number]
 const guestOf = ({ id, nature, species: { sprite, role, tier, elements } }: EncounterView): Guest => ({ id, sprite, role, tier, elements, nature })
 
 // Paints what the director says, second by second
-export class Glade implements Play {
+export class Glade implements Play, RingStage {
   private readonly random = seeded(Date.now())
   private readonly grass: Grass
   private readonly hangings: Hangings
@@ -79,7 +88,10 @@ export class Glade implements Play {
   private chord = 0
   // How many rings it has answered, and how long ago
   private heard = 0
-  private since = REACTS
+  // The game that is being played here, and the one that was
+  private rings: Playing | null = null
+  private zoom = 1
+  private aimed = false
   // Whose light it is, until the next tier has been told
   private ruler: Guest | undefined
 
@@ -93,9 +105,22 @@ export class Glade implements Play {
 
   get busy() {
     const { act, t } = this
-    // The rings have a canvas of their own, and need the time more
-    if (act.kind === 'approach') return this.since < REACTS
-    return act.kind !== 'rest' && !(act.kind === 'answer' && t >= ANSWER)
+    return (act.kind !== 'rest' && !(act.kind === 'answer' && t >= ANSWER)) || !this.aimed
+  }
+  get urgent() { return this.act.kind === 'approach' }
+
+  // Stays until the next guest, so its light can fade
+  attend(rings: Playing | null) {
+    if (rings) this.rings = rings
+  }
+  // Where the page sees the light around the guest, once the view has settled
+  seen(): Seen | null {
+    if (!this.view) return null
+    const { x, y } = this.aim
+    const { glow } = this.company.middle
+    const { act, verdicts } = this.director
+    const spot = seenThrough({ zoom: this.closenessAt(trustIn(act, verdicts)), at: [x, y] }, this.view, [x, y])
+    return { x: spot.x, y: spot.y, glow: glow * spot.dot }
   }
 
   private get spot(): Spot {
@@ -153,12 +178,29 @@ export class Glade implements Play {
       this.begin(act)
     }
     this.t = t
-    if (verdicts.length !== this.heard) this.since = 0
-    this.heard = verdicts.length
     this.company.follow(act, t, verdicts)
+    if (verdicts.length > this.heard) this.answerTouch(verdicts.at(-1)!)
+    this.heard = verdicts.length
+  }
+
+  // The whole glade has seen it
+  private answerTouch(verdict: Touch) {
+    const [x, y] = [this.company.middle.x, SEAT[1] - FEET]
+    if (verdict === 'perfect') {
+      this.grass.part(x, y, 190)
+      this.hangings.push(0.5)
+      this.stir.ripple(x, SEAT[1], 92)
+    }
+    if (verdict === 'good') this.grass.part(x, y, 80)
+    if (verdict === 'startled') {
+      this.hangings.push(1.1)
+      this.watchers.hide(1.2)
+      this.stir.land([x, SEAT[1]], 0.1)
+    }
   }
 
   private begin(act: Act) {
+    if (act.kind === 'call' || act.kind === 'reveal') this.rings = null
     if (act.kind === 'call') {
       this.side = this.random() < 0.5 ? -1 : 1
       this.watchers.hide(1.6)
@@ -255,12 +297,20 @@ export class Glade implements Play {
 
   private get goal(): Mood {
     const { standing } = this
-    return moodOf(this.act, this.t, standing ? gradeOf(standing.tier) : null)
+    const mood = moodOf(this.act, this.t, standing ? gradeOf(standing.tier) : null)
+    const { verse } = this
+    return verse || this.rings?.pause != null ? verseMood(mood, verse, this.rings?.pause ?? null) : mood
+  }
+  private get verse(): 0 | 1 {
+    const { act: { kind } } = this
+    return kind === 'approach' || kind === 'decide' ? (this.rings?.verse ?? 0) : 0
   }
 
-  step(dt: number) {
+  step(passed: number) {
+    // A good touch makes everything stand still for a moment
+    const dt = this.act.kind === 'approach' ? (this.rings?.step(passed) ?? passed) : passed
+    if (this.act.kind === 'decide') this.rings?.step(passed)
     this.time += dt
-    this.since += dt
     this.follow()
     this.happen(dt)
     this.company.step(dt, this.before)
@@ -279,7 +329,15 @@ export class Glade implements Play {
     this.watchers.step(dt)
     const { act, t } = this
     const suspense = act.kind === 'call' || (act.kind === 'reveal' && t < act.script.entrance.land)
-    this.flies.step(dt, act.kind === 'answer' && act.result.caught, suspense)
+    this.flies.step(dt, act.kind === 'answer' && act.result.caught ? 1 : this.company.trust * 0.85, suspense)
+    this.approach(dt)
+  }
+
+  // The eye of the player comes closer, and never jumps
+  private approach(dt: number) {
+    const way = this.closeness - this.zoom
+    this.aimed = Math.abs(way) < ARRIVED
+    this.zoom = this.aimed ? this.closeness : this.zoom + way * (1 - Math.exp(-dt * FOLLOWS))
   }
 
   settle() {
@@ -288,24 +346,48 @@ export class Glade implements Play {
     this.company.settle()
     this.rule()
     this.mood = this.goal
+    this.zoom = this.closeness
+    this.aimed = true
     this.stir.clear()
     this.prints.clear()
+  }
+
+  // The middle of the guest, in dots of the scene
+  private get aim() {
+    const [cx, floor] = this.spot
+    const { x, y } = this.company.middle
+    return { x: cx + Math.round(x), y: floor + FEET + y }
+  }
+  // As close as the whole light still fits between the words
+  private get closest() {
+    const { view, company: { middle: { glow } } } = this
+    const room = 2 * glow + 14
+    return clamp(Math.min(view.width / room, (view.height - WORDS[sizeOf(view) === 'low' ? 'low' : 'high'] / view.scale) / room), 1, CLOSEST)
+  }
+  private get closeness() {
+    const { act: { kind }, rings } = this
+    if (kind !== 'bait' && kind !== 'approach' && kind !== 'decide') return 1
+    // Steps back while the guest shows its other side
+    if (rings?.pause != null && rings.pause < 0.7) return Math.max(1, this.closenessAt(0) * 0.85)
+    return this.closenessAt(this.company.trust)
+  }
+  private closenessAt(trust: number) {
+    const first = Math.min(CLOSER, this.closest)
+    return first + (this.closest - first) * trust
+  }
+  private get closeUp(): Shot | null {
+    const { zoom, aimed, rings, act } = this
+    if (zoom <= 1.001) return null
+    const { x, y } = this.aim
+    const [punch, jolt] = rings && act.kind === 'approach' ? [rings.feel.punch, rings.feel.jolt] : [0, 0]
+    return { zoom: zoom * (1 + punch), at: [x + jolt, y], loose: !aimed || punch !== 0, steady: true }
   }
 
   // A cut to the hollow, one step closer with every beat of the heart
   camera(): Shot | null {
     const { act, t } = this
     const [x, floor] = this.spot
-    if (act.kind === 'answer' && act.result.caught) {
-      const { tier } = act.guest.species
-      return gradeOf(tier) >= 5 && t >= GIVES && t < cheerFor(tier) - 0.5 ? { zoom: 4 / 3, at: [x, floor - 20] } : null
-    }
-    // One step closer while the rare make up their mind
-    if (act.kind === 'decide') {
-      const steps = gradeOf(act.guest.species.tier) >= 4 && act.plan.beats > 1 ? Math.floor(t / act.plan.beat) : 0
-      return steps ? { zoom: 1 + Math.min(steps, 3) / 6, at: [x, floor - 24] } : null
-    }
-    if (act.kind !== 'reveal') return null
+    if (act.kind !== 'reveal') return this.closeUp
     const { grade, entrance, named } = act.script
     if (isGreatest(grade) && t >= entrance.land && t < named) return { zoom: 4 / 3, at: [x, floor - 20] }
     const shot = closeUpOf(act.script)
@@ -412,7 +494,7 @@ export class Glade implements Play {
     // Near things move more than far ones
     const slide = (depth: number) => cx - Math.round(this.gaze * depth)
     const x = slide(3)
-    const element = ruler?.elements[0] ?? null
+    const element = ruler?.elements[this.verse] ?? ruler?.elements[0] ?? null
     const veil = veilOf(mood, element)
     const aurora = ruler?.sprite === 'borealynx' ? clamp(mood.night * 1.2 - 0.2) : 0
     drawSky(ctx, this.art, { width: view.width, far: slide(1), floor: y, time, night: mood.night, aurora })
@@ -436,6 +518,7 @@ export class Glade implements Play {
     if (mood.flood < 0.5) this.stir.drawRings(ctx, x, y + FEET)
     this.prints.draw(ctx, x, y + FEET)
     this.feast(ctx, x, y, 'behind')
+    this.drawTrust(ctx, x, y + FEET)
     this.company.drawOutside(ctx, x, y + FEET, view)
     this.bait.draw(ctx, act, t, x, y + FEET)
     this.feast(ctx, x, y, 'before')
@@ -444,7 +527,24 @@ export class Glade implements Play {
     this.drawVeiled(ctx, veil, (pen) => this.drawNear(pen, x, y, 1 - mood.flood))
     this.stir.drawMotes(ctx, x, y + FEET)
     this.flies.draw(ctx, x, y, time)
+    if (act.kind === 'approach') this.rings?.over(ctx)
     this.drawDark(ctx)
+  }
+
+  // The light it stands in grows with its trust
+  private drawTrust(ctx: Ctx, x: number, y: number) {
+    const { rings, company: { middle, trust }, act: { kind } } = this
+    if (kind !== 'approach' && kind !== 'decide') return
+    const at = Math.round(x + middle.x)
+    const warm = 0.35 + trust * 0.65
+    drawGlow(ctx, at, y + SEAT[1], Math.round(34 + trust * 44), WARMTH, warm)
+    drawGlow(ctx, at, y + middle.y, Math.round(16 + trust * 26), WARMTH, warm * (0.8 + Math.sin(this.time * 5) * 0.2))
+    rings?.under(ctx, { x: at, y: y + middle.y, glow: middle.glow, far: this.farRing })
+  }
+  // On one axis at least a ring is in sight from the beginning
+  private get farRing() {
+    const { view, closest, company: { middle: { glow } } } = this
+    return Math.round(clamp(Math.max(view.width, view.height * 0.85) / closest / 2 - 4, glow + 34, FAR_RING))
   }
 
   private feast(ctx: Ctx, x: number, y: number, side: 'behind' | 'before') {

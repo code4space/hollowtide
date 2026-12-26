@@ -47,6 +47,12 @@ export const moodOf = (act: Act, t: number, standing: Grade | null): Mood => {
   return act.kind === 'approach' || act.kind === 'decide' ? { ...mood, dusk: Math.max(FOCUS, mood.dusk) } : mood
 }
 
+// The light opens for a breath, and closes over another world
+export function verseMood(mood: Mood, verse: 0 | 1, pause: number | null): Mood {
+  if (pause !== null && pause < 0.5) return { ...mood, dusk: 0.1, charms: 1 }
+  return verse ? { ...mood, dusk: 0.6, night: Math.max(mood.night, 0.6), flood: Math.max(mood.flood, 0.9), charms: 1 } : mood
+}
+
 // The dark comes at once, everything else flows
 const RATE: Mood = { charms: 3, dusk: 1.6, night: 1.4, flood: 1.2, dark: 12 }
 // The magic goes slowly, unless somebody new is on the way

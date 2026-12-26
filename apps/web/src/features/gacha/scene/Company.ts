@@ -8,6 +8,7 @@ import { LOOKS } from '../../../stage/looks'
 import { Performer } from '../../../stage/performer'
 import { shockwave, type Air } from '../../../stage/strokes'
 import { answerOf, nearnessOf } from '../approach/natures'
+import { reachOf } from '../approach/ringStage'
 import { GIVES } from '../show/deciding'
 import type { Act } from '../show/Director'
 import { gradeOf, type Entrance, type Grade } from '../show/script'
@@ -42,6 +43,12 @@ const [SHYEST, BRAVEST] = [13, -11]
 // Without a frame it moves as it likes
 const REST: Body = { x: 0, y: 0, lift: 0, show: true }
 const HIDDEN: Body = { ...REST, x: HOLLOW[0], y: HOLLOW[1], frame: 0, dark: 1, wide: 0.94, tall: 0.94 }
+
+// From 0 to 1, how much it trusts the hand so far. Who trusts the lead comes nearly all the way
+export function trustIn(act: Act, verdicts: readonly Touch[]): number {
+  if (act.kind !== 'approach' && act.kind !== 'decide') return 0
+  return act.kind === 'decide' && !verdicts.length ? 0.8 : nearnessOf(verdicts, act.guest.approach?.rings.length ?? 0)
+}
 
 // Whoever stands in the glade, and whoever is just leaving it
 export class Company {
@@ -107,14 +114,18 @@ export class Company {
     this.member?.performer.settle()
   }
 
+  // Whom the rings close in on, from the ground where it stands
+  get middle() {
+    const { glow, chest } = reachOf(this.member?.performer.art ?? null)
+    return { x: SEAT[0] + this.shift, y: SEAT[1] - chest, glow }
+  }
+
+  get trust() { return trustIn(this.act, this.verdicts) }
+
   // Steps away from its place, towards the bait
   private get nearness() {
-    const { act, verdicts } = this
-    if (act.kind !== 'approach' && act.kind !== 'decide') return 0
-    const rings = act.guest.approach?.rings.length ?? 0
-    // Who trusts the lead comes all the way
-    const share = act.kind === 'decide' && !verdicts.length ? 0.8 : nearnessOf(verdicts, rings)
-    return SHYEST + (BRAVEST - SHYEST) * share
+    const { act: { kind }, trust } = this
+    return kind === 'approach' || kind === 'decide' ? SHYEST + (BRAVEST - SHYEST) * trust : 0
   }
 
   // What it does of its own accord, whatever the scene does with it

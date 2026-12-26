@@ -1,38 +1,33 @@
-import type { NatureId, RingView, Touch } from '@hollowtide/contracts'
+import type { ApproachView, Charm, Element, Press, RingView, Touch } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
-import type { PlayOptions, SoundName } from '../../../audio/AudioManager'
-import type { ActName } from '../../../life/acts'
-import { clamp, type Spot } from '../../../stage/canvas'
-import { drawShadow } from '../../../stage/glow'
-import { Performer } from '../../../stage/performer'
-import { viewFor, type View } from '../../../stage/view'
+import type { PlayOptions, SoundName, Voice } from '../../../audio/AudioManager'
+import { clamp, type Ctx } from '../../../stage/canvas'
 import type { Reach } from './closing'
-import { answerOf, nearnessOf } from './natures'
-import { RingBoard } from './RingBoard'
-import { BEAT, BEATS, BREATH, Round, type Step } from './Round'
+import { Drill, type DrillKind, type Say } from './Drill'
+import { Feel } from './Feel'
+import { mendedOf } from './judge'
+import { RingBoard, type Look } from './RingBoard'
+import { BEAT, BEATS, BREATH, Round, type Held, type Step } from './Round'
+import { isWhole, noteOf } from './tune'
 
-export const GLOW = 44
-// From the ground up to the middle of the rings
-export const CHEST = 34
-const [NEAREST, FARTHEST] = [GLOW + 28, 132]
-const EDGE = 6
-// Pixels of the page for the hint and the marks
-const FOOT = 96
 // The last verdict is read before the page moves on
-const TAIL = 520
+const TAIL = 560
 // A page that slept has missed rings nobody could touch
 const SLEPT = 700
-const LONGEST_STEP = 0.1
 // Two ticks lead up to every ring, so it can be played by ear
 const LEAD = 280
-const SCALE = [1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888, 2]
+// Sounds are handed over this early, to be heard on the moment
+const AHEAD = 140
+const FADES = 1.6
 
 export interface Handlers {
   onStep?: (step: Step, verdicts: Touch[]) => void
   onAgain?: () => void
   // The last ring is over, leaving changes nothing any more
-  onSealed?: (touches: number[]) => void
-  onDone: (touches: number[], verdicts: Touch[]) => void
+  onSealed?: (touches: Press[]) => void
+  onDone: (touches: Press[], verdicts: Touch[]) => void
+  // The demonstration was understood
+  onDrilled?: (kind: DrillKind) => void
 }
 export interface Snapshot {
   // 3, 2, 1, then null
@@ -40,51 +35,71 @@ export interface Snapshot {
   told: readonly Step[]
   // Begun once more, because the page was hidden
   again: boolean
+  // A long ring is in the hand
+  held: boolean
+  // Between two verses
+  breathing: boolean
+  // The missed ring that a run of Perfects has made up for
+  mended: number | null
+  // It did so just now
+  tuned: boolean
+  drill: { kind: DrillKind; say: Say } | null
 }
-interface Options {
+export interface Options {
   rings: readonly RingView[]
-  nature: NatureId | null
-  sprite?: string
+  elements: readonly Element[]
+  breath?: ApproachView['breath']
+  // Some bait forgives a miss by itself
+  charm?: Charm
+  drill?: DrillKind | null
   calm: () => boolean
 }
+// The middle of the guest, and how far the rings reach
+export interface Place extends Reach { x: number; y: number }
 interface Cue { at: number; name: SoundName; options: PlayOptions }
 
-const cuesFor = (rings: readonly RingView[]): Cue[] => [
+const ticksFor = ({ meets }: Pick<RingView, 'meets'>): Cue[] => [2, 1].map((beats) => ({ at: meets - beats * LEAD, name: 'tick', options: { pitch: beats === 2 ? 1 : 1.26, level: 0.6 } }))
+const cuesFor = (rings: readonly RingView[], breath: ApproachView['breath']): Cue[] => [
   ...Array.from({ length: BEATS }, (_, i): Cue => ({ at: i * BEAT - BREATH, name: 'tick', options: { pitch: 0.75, level: 0.8 } })),
-  ...rings.flatMap(({ opens, meets, decoy }): Cue[] => (decoy
-    ? [{ at: opens + 120, name: 'charmShake', options: { pitch: 0.6, level: 0.7 } }]
-    : [2, 1].map((beats): Cue => ({ at: meets - beats * LEAD, name: 'tick', options: { pitch: beats === 2 ? 1 : 1.26, level: 0.6 } })))),
+  ...(breath ? [{ at: breath.from + 150, name: 'versePause', options: {} } satisfies Cue] : []),
+  ...rings.flatMap((ring): Cue[] => (ring.decoy ? [{ at: ring.opens + 120, name: 'charmShake', options: { pitch: 0.6, level: 0.7 } }] : ticksFor(ring))),
 ].sort((a, b) => a.at - b.at)
 
-const BUZZES: Record<Touch, number[]> = { perfect: [22], good: [10], missed: [], startled: [18, 40, 30], ignored: [] }
+const BUZZES: Record<Touch, number[]> = { perfect: [24], good: [10], missed: [], startled: [18, 40, 30], ignored: [] }
+const SOUNDS: Partial<Record<Touch, SoundName>> = { perfect: 'ringPerfect', good: 'ringGood', missed: 'ringMiss', startled: 'ringStartle' }
 
-// Runs one approach on a canvas: clock, rings, sounds and the answers of the guest
+// One approach: its clock, its sounds and its rings. Whoever has the canvas asks it to paint
 export class Playing {
   readonly round: Round
+  readonly feel = new Feel()
   private readonly board: RingBoard
   private readonly cues: Cue[]
-  private readonly guest: Performer | null
-  private ctx: CanvasRenderingContext2D | null = null
-  private view: View = viewFor(1, 1)
-  private spot: Spot = [0, 0]
-  private reach: Reach = { glow: GLOW, far: FARTHEST }
+  private readonly honest: number
+  private drill: Drill | null
+  private readonly drillBoard: RingBoard | null
+  private look: Look = { x: 0, y: 0, reach: { glow: 44, far: 110 }, calm: false, time: 0 }
   private handle = 0
   private last = 0
   private heard = 0
-  private snapshot: Snapshot = { beat: BEATS, told: [], again: false }
+  private snapshot: Snapshot = { beat: BEATS, told: [], again: false, held: false, breathing: false, mended: null, tuned: false, drill: null }
   private handlers: Handlers | null = null
   private readonly listeners = new Set<() => void>()
+  private scheduled: Voice[] = []
+  private humming: Voice | null = null
   private streak = 0
-  private near = 0
   private overAt = 0
   private done = false
+  private running = false
 
   constructor(private readonly options: Options) {
-    const { rings, sprite, nature } = options
-    this.round = new Round(rings, (step) => this.tell(step))
-    this.board = new RingBoard(rings)
-    this.cues = cuesFor(rings)
-    this.guest = sprite ? new Performer({ form: sprite, seed: sprite, nature }, { scene: { place: 'player' } }) : null
+    const { rings, elements, breath = null, drill = null } = options
+    this.round = new Round(rings, (step) => this.tell(step), (held) => this.take(held))
+    this.board = new RingBoard(rings, elements, breath?.until)
+    this.cues = cuesFor(rings, breath)
+    this.honest = rings.filter(({ decoy }) => !decoy).length
+    this.drill = drill && new Drill(drill)
+    this.drillBoard = this.drill && new RingBoard([this.drill.ring], elements)
+    if (this.drill) this.snapshot = { ...this.snapshot, beat: null, drill: { kind: this.drill.kind, say: 'watch' } }
   }
 
   subscribe = (listener: () => void) => {
@@ -100,81 +115,152 @@ export class Playing {
     for (const listener of this.listeners) listener()
   }
 
-  // Everything in pixels of the page, spot is the ground below the guest
-  look(canvas: HTMLCanvasElement, [width, height]: Spot, spot: Spot | null) {
-    this.view = viewFor(Math.max(1, width), Math.max(1, height), window.devicePixelRatio || 1)
-    const { scale } = this.view
-    Object.assign(canvas, { width: this.view.width, height: this.view.height })
-    Object.assign(canvas.style, { width: `${this.view.width * scale}px`, height: `${this.view.height * scale}px` })
-    this.ctx = canvas.getContext('2d')
-    if (this.ctx) this.ctx.imageSmoothingEnabled = false
-    this.spot = spot ? [Math.round(spot[0] / scale), Math.round(spot[1] / scale)] : [Math.round(this.view.width / 2), Math.round(this.view.height / 2) + CHEST]
-    const [x, y] = this.middle
-    this.reach = { glow: GLOW, far: clamp(Math.min(x, this.view.width - x, y, this.view.height - y - FOOT / scale) - EDGE, NEAREST, FARTHEST) }
-    return { x: x * scale, y: y * scale, glow: GLOW * scale, scale }
-  }
-  private get middle(): Spot { return [this.spot[0], this.spot[1] - CHEST] }
-
   start() {
-    this.begin()
+    this.running = true
+    this.last = performance.now()
+    if (!this.drill) this.begin()
     document.addEventListener('visibilitychange', this.turn)
     this.handle = requestAnimationFrame(this.frame)
   }
   stop() {
+    this.running = false
     cancelAnimationFrame(this.handle)
     document.removeEventListener('visibilitychange', this.turn)
+    this.quiet()
+  }
+  private quiet() {
+    for (const voice of this.scheduled) voice.stop(0.02)
+    this.scheduled = []
+    this.humming?.stop(0.05)
+    this.humming = null
   }
 
   private begin(again = false) {
     const now = performance.now()
+    this.quiet()
     this.round.begin(now)
     this.board.clear()
-    Object.assign(this, { last: now, heard: 0, streak: 0, near: 0, overAt: 0, done: false })
-    this.publish({ beat: BEATS, told: [], again })
+    this.feel.clear()
+    Object.assign(this, { last: now, heard: 0, streak: 0, overAt: 0, done: false })
+    this.publish({ beat: BEATS, told: [], again, held: false, breathing: false, mended: null, tuned: false, drill: null })
   }
   // Nobody can touch what nobody sees
   private again() {
-    if (this.done || this.overAt) return
+    if (this.done || this.overAt || this.drill) return
     this.begin(true)
     this.handlers?.onAgain?.()
   }
   private turn = () => { if (!document.hidden) this.again() }
 
-  touch(moment: number) {
-    if (!this.done) this.round.touch(moment)
+  // Helped is whoever can only click, and never hold
+  touch(moment: number, helped = false) {
+    if (this.drill) return this.tryOut(this.drill.press(helped))
+    if (!this.done) this.round.touch(moment, helped)
+  }
+  release(moment: number) {
+    if (this.drill) return this.tryOut(this.drill.release())
+    this.round.release(moment)
+  }
+
+  private tryOut(met: boolean) {
+    const { drill } = this
+    if (!drill) return
+    if (drill.held && met) this.hum(1)
+    else this.unhum()
+    if (drill.say === 'well' && this.snapshot.drill?.say !== 'well') {
+      this.drillBoard!.end({ ring: 0, verdict: 'perfect', off: 0 }, this.time, this.look)
+      this.feel.hit('perfect')
+      audio.play('ringPerfect', { pitch: noteOf(1, 1) })
+      this.handlers?.onDrilled?.(drill.kind)
+    }
+    this.sayDrill()
+  }
+  private sayDrill() {
+    const { drill, snapshot } = this
+    if (drill && snapshot.drill?.say !== drill.say) this.publish({ drill: { kind: drill.kind, say: drill.say } })
+  }
+
+  private hum(pitch: number, level = 1) {
+    this.unhum()
+    this.humming = audio.play('ringHold', { pitch, level })
+  }
+  private unhum() {
+    this.humming?.stop(0.1)
+    this.humming = null
+  }
+  private take({ beginning }: Held) {
+    // The note that is still to be earned
+    this.hum(noteOf(this.streak + 1, this.honest), beginning === 'perfect' ? 1 : 0.6)
+    this.feel.hit('good')
+    if (!this.options.calm()) navigator.vibrate?.(12)
+    this.publish({ held: true })
   }
 
   private tell(step: Step) {
     const { verdict } = step
-    const { nature, calm } = this.options
-    this.board.end(step, this.round.timeAt(performance.now()), this.reach)
+    const { calm, charm = 'reed' } = this.options
+    this.unhum()
+    this.board.end(step, this.round.timeAt(performance.now()), { ...this.look, calm: calm() })
     this.streak = verdict === 'perfect' ? this.streak + 1 : verdict === 'ignored' ? this.streak : 0
-    if (verdict === 'perfect') audio.play('ringPerfect', { pitch: SCALE[Math.min(SCALE.length, this.streak) - 1] })
-    else if (verdict !== 'ignored') audio.play(({ good: 'ringGood', missed: 'ringMiss', startled: 'ringStartle' } as const)[verdict])
+    this.sing(verdict)
+    if (!calm()) this.feel.hit(verdict)
     if (!calm() && BUZZES[verdict].length) navigator.vibrate?.(BUZZES[verdict])
-    this.guest?.living.perform(...(answerOf(nature, verdict) as ActName[]))
-    this.publish({ told: this.round.told })
+    const mended = mendedOf(this.verdicts, charm)
+    const tuned = mended !== null && this.snapshot.mended === null
+    if (tuned) audio.play('ringMend', { delay: 160 })
+    this.publish({ told: this.round.told, held: false, mended, tuned })
     this.handlers?.onStep?.(step, this.verdicts)
+  }
+  private sing(verdict: Touch) {
+    const name = SOUNDS[verdict]
+    if (!name) return
+    // Good sounds the same step of the tune, only plainer
+    const steps = verdict === 'perfect' ? this.streak : 1
+    audio.play(name, verdict === 'perfect' ? { pitch: noteOf(steps, this.honest) } : {})
+    if (verdict === 'perfect' && isWhole(this.streak, this.honest)) audio.play('ringWhole', { delay: 130 })
   }
   private get verdicts() { return this.round.told.map(({ verdict }) => verdict) }
 
   private frame = () => {
+    if (!this.running) return
     this.handle = requestAnimationFrame(this.frame)
     const now = performance.now()
     const passed = now - this.last
     this.last = now
+    if (this.drill) return this.practise(this.drill, passed)
     if (passed > SLEPT) this.again()
     this.round.tick(now)
     const t = this.round.timeAt(now)
     this.count(t)
-    for (; this.heard < this.cues.length && this.cues[this.heard]!.at <= t; this.heard++) audio.play(this.cues[this.heard]!.name, this.cues[this.heard]!.options)
-    this.paint(t, Math.min(LONGEST_STEP, passed / 1000))
+    this.cue(t)
     this.finish(now)
+  }
+
+  private practise(drill: Drill, passed: number) {
+    const before = drill.t
+    drill.step(Math.min(passed, 100))
+    if (drill.over) {
+      this.drill = null
+      return this.begin()
+    }
+    for (const { at, name, options } of ticksFor(drill.ring)) if (before < at && drill.t >= at) audio.play(name, options)
+    this.sayDrill()
+  }
+
+  private cue(t: number) {
+    const late = audio.latency
+    for (; this.heard < this.cues.length && this.cues[this.heard]!.at - late - AHEAD <= t; this.heard++) {
+      const { at, name, options } = this.cues[this.heard]!
+      this.scheduled.push(audio.play(name, { ...options, delay: Math.max(0, at - late - t) }))
+    }
+    if (this.scheduled.length > 8) this.scheduled = this.scheduled.slice(-4)
   }
 
   private count(t: number) {
     const beat = t < 0 ? Math.ceil(-t / BEAT) : null
-    if (beat !== this.snapshot.beat) this.publish({ beat })
+    const { breath } = this.options
+    const breathing = Boolean(breath && t > breath.from && t < breath.until)
+    if (beat !== this.snapshot.beat || breathing !== this.snapshot.breathing) this.publish({ beat, breathing })
   }
 
   private finish(now: number) {
@@ -189,25 +275,36 @@ export class Playing {
     this.handlers?.onDone(touches, verdicts)
   }
 
-  private paint(t: number, dt: number) {
-    const { ctx, view, reach, options } = this
-    if (!ctx) return
-    const calm = options.calm()
-    const [x, y] = this.middle
-    ctx.clearRect(0, 0, view.width, view.height)
-    this.drawGuest(ctx, dt, calm)
-    this.board.step(dt)
-    this.board.draw(ctx, t, this.round.told.length, { x, y, reach, calm })
+  // Milliseconds on the clock that is painted
+  private get time() { return (this.drill ? this.drill.t : this.round.timeAt(performance.now())) - this.feel.lag }
+  // The second verse shows the other side of the guest
+  get verse(): 0 | 1 { return this.options.breath && !this.drill && this.time >= this.options.breath.from ? 1 : 0 }
+  // How much of the breath is over
+  get pause(): number | null {
+    const { breath } = this.options
+    if (!breath || !this.snapshot.breathing) return null
+    return clamp((this.time - breath.from) / (breath.until - breath.from))
   }
 
-  private drawGuest(ctx: CanvasRenderingContext2D, dt: number, calm: boolean) {
-    if (!this.guest) return
-    const [x, y] = this.spot
-    this.near += (nearnessOf(this.verdicts, this.options.rings.length) - this.near) * Math.min(1, dt * 5)
-    const at = x + 9 - Math.round(this.near * 14)
-    if (calm) this.guest.settle()
-    else this.guest.step(dt)
-    drawShadow(ctx, at + 2, y - 2, 28, 5, '#0a1a28', 0.4)
-    this.guest.draw(ctx, at, y)
+  // Seconds that pass for the scene around it
+  step(dt: number): number {
+    const passed = this.feel.step(dt)
+    this.look.time += passed
+    this.active.step(passed)
+    return passed
+  }
+  private get active() { return this.drill ? this.drillBoard! : this.board }
+
+  // The whole picture in two layers, one behind the guest and one before it
+  under(ctx: Ctx, { x, y, glow, far }: Place) {
+    this.look = { ...this.look, x, y, reach: { glow, far }, calm: this.options.calm() }
+    const since = this.done || !this.running ? (performance.now() - this.overAt - TAIL) / 1000 : 0
+    this.active.under(ctx, this.time, this.drill ? [] : this.round.told, { ...this.look, mended: this.snapshot.mended, fades: this.overAt ? clamp(1 - since / FADES) : 1 })
+  }
+  over(ctx: Ctx) {
+    const { drill } = this
+    if (!drill) return this.board.over(ctx, this.time, this.round.told.length, this.round.held, this.look)
+    const held: Held | null = drill.held ? { ring: 0, began: drill.ring.meets, beginning: 'perfect', helped: false } : null
+    this.drillBoard!.over(ctx, this.time, drill.say === 'well' ? 1 : 0, held, this.look)
   }
 }

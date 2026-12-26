@@ -5,7 +5,7 @@ import { coveredAt, radiusAt } from './closing'
 import { judgeTouches } from './judge'
 import { BREATH, Round, type Step } from './Round'
 
-const ring = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 1000, meets, perfect: 100, good: 250, pace: 'even', decoy: false, ...patch })
+const ring = (meets: number, patch: Partial<RingView> = {}): RingView => ({ opens: meets - 1000, meets, perfect: 100, good: 250, pace: 'even', decoy: false, hold: null, ...patch })
 const RINGS = [ring(1700), ring(2700, { decoy: true }), ring(3700)]
 const START = 5000
 
@@ -70,6 +70,37 @@ describe('an approach in time', () => {
     expect(judgeTouches(rings, hasty.round.result.touches)).toEqual(['missed', 'missed', 'missed'])
   })
 
+  const LONG = [ring(1700, { hold: 700 }), ring(3700)]
+
+  it('keeps a long ring in the hand until it is let go', () => {
+    const { round, steps, at } = begun(LONG)
+    round.touch(at(1720))
+    expect(round.held).toMatchObject({ ring: 0, began: 1720, beginning: 'perfect' })
+    round.tick(at(2300))
+    // A second finger changes nothing
+    expect(round.touch(at(2310))).toBe(false)
+    round.release(at(2450))
+    expect(steps).toEqual([{ ring: 0, verdict: 'perfect', off: 20, end: 50 }])
+    expect(round.result.touches).toEqual([[1720, 2450]])
+  })
+
+  it('takes a long ring away from whoever never lets go', () => {
+    const { round, steps, at } = begun(LONG)
+    round.touch(at(1700))
+    round.tick(at(2400 + 250 + 100))
+    expect(round.held).toBeNull()
+    expect(steps).toHaveLength(1)
+    expect(judgeTouches(LONG, round.result.touches)[0]).toBe(steps[0]!.verdict)
+  })
+
+  it('does not begin to hold beside the light', () => {
+    const { round, steps, at } = begun(LONG)
+    round.touch(at(1300))
+    expect(round.held).toBeNull()
+    round.release(at(2400))
+    expect(steps).toEqual([{ ring: 0, verdict: 'missed', off: -400 }])
+  })
+
   it('starts over with nothing against the player', () => {
     const { round, at } = begun()
     round.touch(at(2700))
@@ -86,11 +117,15 @@ describe('an approach in time', () => {
       let meets = 1200
       // Close ones too, where late and early are easily confused
       const gap = game % 2 ? 450 : 800
-      const rings = Array.from({ length: 5 }, (_, i) => ring((meets += gap + random() * 700), { decoy: i > 0 && random() < 0.3 }))
+      const rings = Array.from({ length: 5 }, (_, i) => ring((meets += gap + random() * 700), i > 0 && random() < 0.3 ? { decoy: true } : { hold: random() < 0.4 ? 250 + random() * 300 : null }))
       const { round, steps, at } = begun(rings)
       const taps = Array.from({ length: Math.floor(random() * 14) }, () => random() * (meets + 500)).sort((a, b) => a - b)
-      for (let t = 0; t < meets + 600; t += 16) {
-        while (taps.length && taps[0]! <= t) round.touch(at(taps.shift()!))
+      for (let t = 0; t < meets + 1200; t += 16) {
+        while (taps.length && taps[0]! <= t) {
+          const tap = taps.shift()!
+          if (round.held) round.release(at(tap))
+          else round.touch(at(tap))
+        }
         round.tick(at(t))
       }
       const { touches, verdicts } = round.result
