@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Depth } from '@hollowtide/contracts';
 import { MOVE_WORDS, spoken } from './sleeper-words.js';
+import { HARROW } from '../../src/content/sleepers/harrowhull.js';
 import { SLEEPERS, TWISTS } from '../../src/content/sleepers.js';
 import { SLEEPER_BEASTS, speciesNamed } from '../../src/content/species.js';
 import { TITLES } from '../../src/content/titles.js';
@@ -48,6 +49,7 @@ describe.each(SLEEPERS)('$species on paper', (def) => {
     expect(lead.skills.length).toBeGreaterThan(1);
     expect(view.boss!.sleeper).toMatchObject({ id: def.id, depth: 1, gates: def.gates });
     expect(view.units.filter(({ part }) => part)).toHaveLength(def.parts.length);
+    expect(view.boss!.sleeper!.next).toMatchObject({ name: lead.intent!.label, danger: lead.intent!.danger });
     for (const unit of view.units.filter(({ side, away }) => side === 1 && !away)) expect(unit.intent).toMatchObject({ text: expect.stringMatching(MOVE_WORDS), answer: expect.any(String) });
   });
 });
@@ -82,8 +84,32 @@ describe('the shape of the fight', () => {
     const state = reach(wounded, 2);
     expect(partIn(state, 'lead')).toMatchObject({ status: null, broken: false, tell: null });
     expect(partIn(state, 'lead').guard).toBe(partIn(state, 'lead').maxGuard);
-    for (const key of ['anchor', 'hatch']) expect(partIn(state, key)).toMatchObject({ hp: partIn(state, key).maxHp, fainted: false });
     expect(state.momentum[0]).toBeGreaterThan(start.momentum[0]);
+  });
+  it('raises an arm that has been down for long, and leaves one that has just been felled', () => {
+    const start = structuredClone(descend('harrowhull').state);
+    start.round = 6;
+    Object.assign(partIn(start, 'anchor'), { hp: 0, fainted: true, fellIn: 1 });
+    Object.assign(partIn(start, 'hatch'), { hp: 0, fainted: true, fellIn: 6 });
+    Object.assign(partIn(start, 'lead'), { hp: 1 + Math.round(partIn(start, 'lead').maxHp * 0.7) });
+    for (const unit of mine(start)) unit.atk = 9000;
+    const { state } = act(start, attack('b0'));
+    expect(state.sleeper!.phase).toBe(2);
+    expect(partIn(state, 'anchor')).toMatchObject({ hp: partIn(state, 'anchor').maxHp, fainted: false });
+    expect(partIn(state, 'hatch').hp).toBe(0);
+    expect(see(state).units.find(({ id }) => id === partIn(state, 'hatch').id)!.backIn).toBe(HARROW.rests[2]);
+    expect(see(state).units.find(({ id }) => id === partIn(state, 'anchor').id)).not.toHaveProperty('backIn');
+  });
+  it('stays Broken past a new phase, until its next turn is over', () => {
+    const start = structuredClone(descend('harrowhull').state);
+    Object.assign(partIn(start, 'lead'), { hp: 1 + Math.round(partIn(start, 'lead').maxHp * 0.7), guard: 0, broken: true });
+    for (const unit of mine(start)) unit.atk = 9000;
+    const { state } = act(start, attack('b0'));
+    expect(state.sleeper!.phase).toBe(2);
+    expect(partIn(state, 'lead')).toMatchObject({ broken: true, guard: 0 });
+    const next = passRound(heal(state));
+    expect(only(next.events, 'skip')).toContainEqual({ t: 'skip', unit: 'b0', reason: 'broken' });
+    expect(partIn(passRound(heal(next.state)).state, 'lead')).toMatchObject({ broken: false });
   });
   it('is over once the great one falls, whatever else still stands', () => {
     const last = reach(descend('harrowhull').state, 3);
@@ -171,6 +197,7 @@ describe('Harrowhull', () => {
     expect(third.weather?.id).toBe('springTide');
     const lost = (down: string[]) => {
       const state = heal(third);
+      for (const key of ['anchor', 'hatch']) Object.assign(partIn(state, key), { hp: partIn(state, key).maxHp, fainted: false, broken: false });
       for (const key of down) Object.assign(partIn(state, key), { hp: 0, fainted: true, fellIn: state.round, tell: null });
       const { events } = passRound(state);
       return { events, amount: only(events, 'damage').filter(({ source, by }) => source === 'boss' && by === 'b0').reduce((sum, { amount }) => sum + amount, 0) };

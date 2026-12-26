@@ -36,7 +36,7 @@ export const AXOLULLABY: SleeperDef = {
     { name: 'A Dream of You', text: 'It dreams up one of you, who says back the last skill that was used.', says: 'Its eyes are shut. Somebody you know comes walking out from under the lids.' },
     { name: 'Long After Bedtime', text: 'Only four lamps are left, and four are enough.', says: 'The lamps burn low, and lower. It is so late that it is nearly early.', weather: 'longDusk' },
   ],
-  gates: [0.67, 0.34],
+  gates: [0.74, 0.37],
   parts: [{ key: 'dream', species: 'Borrowed Dream', bulk: 0.2, guard: 3, from: 2 }],
   moves: {
     softTail: { skill: AXOLULLABY_MOVES.softTail, aim: 'weakest', danger: 'medium', answer: 'It turns over onto whoever is weakest. A barrier or a heal there is well spent.' },

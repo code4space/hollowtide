@@ -8,6 +8,7 @@ import { SLEEPERS } from '../../src/content/sleepers.js';
 import { skillsFor } from '../../src/content/skills.js';
 import { SPECIES } from '../../src/content/species.js';
 import { conditionOf, placeOf, skillDef } from '../../src/engine/rules.js';
+import { lessonOf } from '../../src/engine/sleepers/index.js';
 import type { BattleState } from '../../src/engine/types.js';
 import { act, attack, cast, defend, only, passRound, say, unit } from './combat-kit.js';
 import { crew, descend, heal, mine, named, onceMoved, partIn, reach, run, see, untilTell, upNow } from './sleeper-kit.js';
@@ -40,6 +41,49 @@ describe('Axolullaby', () => {
     const { state } = run(two, knack(two));
     expect(lamps(state)).toBe(LULLABY.lit - 1);
     expect(state.sleeper!.kept.tune).toBe('');
+  });
+  it('says that a new row begins, right after one was finished', () => {
+    const two = run(start(), hit, defend).state;
+    expect(see(two).boss!.sleeper!.row).toMatchObject({ value: 2, max: 3 });
+    const boss = see(run(two, knack(two)).state).boss!;
+    expect(boss.sleeper!.row).toMatchObject({ value: 0, max: 3 });
+    expect(boss.notice).toMatch(/^A new row begins\. A skill again/);
+  });
+  it('names Good Night before it is raised, once every lamp is lit', () => {
+    const state = change(run(start(), hit).state, (next) => { next.sleeper!.memo.lamps = 3; });
+    expect(see(state).boss!.notice).toContain('Good Night comes next');
+  });
+  it('heals itself no more with a borrowed song than the one who sang it', () => {
+    const isHeal = (skill: ReturnType<typeof skillDef>) => skill!.effects.some(({ kind }) => kind === 'heal');
+    const second = reach(descend('axolullaby').state, 2);
+    const singer = mine(second).find((each) => each.skills.some(({ id }) => isHeal(skillDef(each, id))))!;
+    const { id, name, effects } = singer.skills.map(({ id: own }) => skillDef(singer, own)).find(isHeal)!;
+    const share = effects.reduce((sum, effect) => sum + (effect.kind === 'heal' ? effect.share : 0), 0);
+    const heard = change(second, (next) => {
+      next.sleeper!.kept.heard = `${singer.id} ${id}`;
+      Object.assign(leadOf(next), { maxHp: 80_000, hp: 30_000 });
+      next.order = ['a0', partIn(next, 'dream').id, 'a1', 'a2', 'b0'].filter((each, i, all) => all.indexOf(each) === i);
+      next.turn = 0;
+    });
+    const most = Math.round(singer.maxHp * share * LULLABY.repeats);
+    expect(see(heard).boss!.sleeper!.marks.at(-1)!.text).toBe(`Will say back: ${name}, and heal it by ${most}`);
+    const healed = only(act(heard, defend).events, 'heal').filter(({ unit: by }) => by === 'b0' || by === partIn(heard, 'dream').id);
+    for (const { amount } of healed) expect(amount).toBeLessThanOrEqual(most * 1.5);
+  });
+  it('stays down for another round when nobody is left to strike', () => {
+    const raised = untilTell(start(), 'goodNight');
+    const last = change(raised, (next) => {
+      next.sleeper!.kept.tune = 'attack defend';
+      next.sleeper!.kept.last = 'defend';
+      next.order = ['a1', 'a2', 'a0', 'b0'];
+      next.turn = 2;
+    });
+    const { state, events } = act(last, knack(last));
+    expect(only(events, 'skip').filter(({ unit: id }) => id === 'b0')).toHaveLength(1);
+    expect(leadOf(state)).toMatchObject({ broken: true, intent: { action: { type: 'script' } } });
+    const next = passRound(heal(state));
+    expect(only(next.events, 'move').some(({ unit: id }) => id === 'b0')).toBe(true);
+    expect(leadOf(next.state).broken).toBe(false);
   });
   it('does not count words from the captain', () => {
     const before = change(descend('axolullaby', { commands: ['brace'] }).state, (next) => { next.captains![0]!.resolve = 100; });
@@ -234,7 +278,7 @@ describe('Tempesteel', () => {
       const from = events.findIndex((event) => event.t === 'move' && event.id === 'tailSnap');
       return only(events.slice(from), 'damage')[0]!.amount;
     };
-    expect(snap(1)).toBeGreaterThan(snap(0) * 1.5);
+    expect(snap(1)).toBeGreaterThan(snap(0) * 1.2);
     const third = change(calm(reach(start(), 3), 1), (next) => { next.sleeper!.memo.rest = 2; Object.assign(leadOf(next), { beat: 0, intent: null }); });
     expect(passRound(heal(third)).state.units.some(({ tell }) => tell?.move === 'wholeSky')).toBe(false);
   });
@@ -275,6 +319,22 @@ describe('Horologgerhead', () => {
     expect(unit(after, 'a2')).toMatchObject({ hp: unit(after, 'a2').maxHp, fainted: false });
     expect(after.sleeper!.done).toMatchObject({ turnedBack: 1, broughtBack: 1 });
     expect(after.order).toContain('a2');
+  });
+  it('brings nobody back a second time', () => {
+    const fallen = (state: BattleState) => change(state, (next) => { Object.assign(unit(next, 'a2'), { hp: 0, fainted: true }); });
+    const once = rounds(fallen(start()), CLOCK.rounds[1]).state;
+    expect(unit(once, 'a2').hp).toBeGreaterThan(0);
+    const twice = rounds(fallen(once), CLOCK.rounds[1]);
+    expect(only(twice.events, 'rewind').flatMap(({ units }) => units.map(({ unit: id }) => id))).not.toContain('a2');
+    expect(unit(twice.state, 'a2').hp).toBe(0);
+  });
+  it('names itself as the reason once it gave much of its health back', () => {
+    const state = change(start(), (next) => { leadOf(next).hp -= 500; });
+    const after = rounds(state, CLOCK.rounds[1]).state;
+    expect(after.sleeper!.memo.given).toBe(500);
+    expect(lessonOf(after)).toBeNull();
+    const much = change(after, (next) => { next.sleeper!.memo.given = Math.round(leadOf(next).maxHp * 0.6); });
+    expect(lessonOf(much)).toMatchObject({ move: 'turnBack', text: expect.stringContaining('in 1 strike.') });
   });
   it('leaves whoever came back in the meantime on their feet', () => {
     const state = change(start(), (next) => { next.sleeper!.memo['then:a2'] = 0; unit(next, 'a2').hp = 900; });
@@ -342,6 +402,16 @@ describe('Horologgerhead', () => {
 });
 
 describe('every one of them', () => {
+  it.each(SLEEPERS.map(({ id }) => id))('%s fells nobody at full health with a blow it did not raise', (id) => {
+    let state = descend(id).state;
+    for (let i = 0; i < 18 && state.winner === null; i++) {
+      const before = change(heal(state), (next) => { for (const each of next.units) if (each.side === 1) each.atk = 5000; });
+      const raised = before.units.some(({ tell }) => tell);
+      const { state: after, events } = act(before, defend);
+      if (!raised) for (const { unit: by, amount, crit } of only(events, 'damage').filter(({ unit: hurt }) => hurt.startsWith('a'))) expect(amount, by).toBeLessThanOrEqual(unit(before, by).maxHp * (crit ? 0.95 : 0.7));
+      state = after;
+    }
+  });
   it.each(SLEEPERS.map(({ id }) => id))('%s shows no move of a phase that is still to come', (id) => {
     const { state } = descend(id);
     const shown = see(state).units.find(({ id: unitId }) => unitId === 'b0')!.skills.map(({ name }) => name);

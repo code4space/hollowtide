@@ -22,10 +22,11 @@ export const moveOf = ({ def }: Pick<Stage, 'def'>, id: string): SleeperMove => 
 // Kept for its notes and its feats
 export const tried = ({ sleeper }: Stage, what: string) => { sleeper.done[what] = (sleeper.done[what] ?? 0) + 1; };
 
-// Fallen parts come back after a while
+// Rounds until a fallen part comes back, none once it is due
+export const untilBack = ({ scene }: Stage, { hp, fellIn }: Unit, rests: number) => (hp <= 0 && fellIn !== undefined ? Math.max(0, fellIn + rests - scene.state.round) : null);
 export function regrow(stage: Stage, rests: number, share: number): Unit[] {
   const { scene } = stage;
-  const back = partsOf(stage).filter(({ hp, fellIn }) => hp <= 0 && fellIn !== undefined && scene.state.round - fellIn >= rests);
+  const back = partsOf(stage).filter((part) => untilBack(stage, part, rests) === 0);
   for (const part of back) raise(scene, part, share);
   return back;
 }

@@ -303,6 +303,8 @@ export interface UnitView {
   part: boolean;
   // A part that has not come up yet
   away?: true;
+  // Rounds until a fallen part is back
+  backIn?: number;
   // Missing on everybody without one
   quirk?: QuirkView;
 }
@@ -481,6 +483,10 @@ export interface SleeperStage {
   gates: number[]; phaseName: string; marks: BossMark[];
   // Health it will go back to, if nobody stops it
   ghost: number | null;
+  // How far the team has come with what its rule asks for
+  row: BossGauge | null;
+  // Its own next move, null while something is raised or it is down
+  next: { name: string; danger: 'low' | 'medium' | 'high'; winds: boolean } | null;
 }
 export interface UnitSummary { name: string; sprite: string; element: Element; dealt: number; taken: number; healed: number; shielded: number; knockouts: number; fainted: boolean }
 export interface BattleRewards {
@@ -582,7 +588,8 @@ export interface DeepRewards {
   // The first time at this depth
   first: boolean; familiar: CreatureView | null; title: string | null; flag: FlagView | null; feats: string[]; learned: string[];
   // After a defeat: what hurt most, and what helps against it
-  advice: { name: string; share: number; text: string } | null;
+  // No share where one move alone was not the reason
+  advice: { name: string; share: number | null; text: string } | null;
 }
 
 export type Wind = 'east' | 'west';

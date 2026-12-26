@@ -15,7 +15,7 @@ export function calmLook({ id, figures }: SleeperShow, { phase = 1, asleep = fal
   const parts = figures.slice(1).map((_, i): UnitView => ({ ...DUMMY, id: `part${i}`, boss: false, part: true }))
   const battle: BattleView = {
     id: 'calm', mode: 'deep', version: 0, round: 1, activeUnit: null, order: [], nextOrder: [], units: [unit, ...parts], momentum: [0, 0], teamBonuses: [], winner: null, rewards: null,
-    boss: { name: '', rule: '', phase, notice: '', gauge: null, omen: null, sleeper: { id, depth: 1, restless: false, gates: [], phaseName: '', marks: [], ghost: null } },
+    boss: { name: '', rule: '', phase, notice: '', gauge: null, omen: null, sleeper: { id, depth: 1, restless: false, gates: [], phaseName: '', marks: [], ghost: null, row: null, next: null } },
     islandId: null, lesson: null, drill: null, weather: null, captain: null, rivalResolve: null, summons: [], pressure: 0, forecast: [],
   }
   return { battle, unit, phase, wide, asleep }

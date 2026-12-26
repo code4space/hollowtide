@@ -17,9 +17,12 @@ const covers = (stage: Stage) => {
 };
 const armsDown = (stage: Stage) => ['anchor', 'hatch'].filter((key) => isDown(partOf(stage, key))).length;
 
+const rests = ({ sleeper: { phase } }: Stage) => HARROW.rests[phase];
+
 export const harrowhull: SleeperRule = {
+  rests,
   round: (stage) => {
-    const back = regrow(stage, HARROW.rests[stage.sleeper.phase], HARROW.regrows);
+    const back = regrow(stage, rests(stage), HARROW.regrows);
     return back.length ? `${back.map(({ name }) => `The ${name}`).join(' and ')} ${back.length > 1 ? 'come' : 'comes'} up out of the sand again.` : null;
   },
   plan: (stage, unit) => {

@@ -1,14 +1,15 @@
-import type { BattleEvent, BossPhase, BossView, Depth, IntentView, OmenView, SleeperId, TwistId } from '@hollowtide/contracts';
+import type { BattleEvent, BossPhase, BossView, Depth, IntentView, OmenView, SleeperId, SleeperStage, TwistId } from '@hollowtide/contracts';
 import type { Skill } from '../../content/effects.js';
 import { getSleeper, getTwist } from '../../content/sleepers.js';
 import { applyCondition } from '../ailments.js';
 import { addResolve } from '../resolve.js';
-import { willAct } from '../rules.js';
+import { nextRound } from '../order.js';
+import { alive, willAct } from '../rules.js';
 import type { BattleState, Intent, Scene, ScriptAction, SleeperState, TurnAction, Unit } from '../types.js';
 import { addMomentum, MOMENTUM, restoreGuard, stand } from '../vitals.js';
 import { setWeather } from '../weather.js';
 import { leastHealth } from '../drills/plans.js';
-import { dealtBy, LEAD, moveOf, nextMove, partsOf, raise, redirect, shakeOff, stageIn, stageOf, stepOn, tried } from './common.js';
+import { dealtBy, LEAD, moveOf, nextMove, partsOf, raise, redirect, shakeOff, stageIn, stageOf, stepOn, tried, untilBack } from './common.js';
 import { axolullaby } from './axolullaby.js';
 import { fugurnace } from './fugurnace.js';
 import { harrowhull } from './harrowhull.js';
@@ -50,7 +51,7 @@ export function sleeperView(state: BattleState): BossView | null {
   const rule = ruleOf(stage);
   return {
     name: def.species, rule: text, phase, notice: awake ? rule.notice(stage) : def.endText, gauge: (awake && rule.gauge?.(stage)) || null, omen: awake ? omenOf(stage) ?? rule.omen?.(stage) ?? null : null,
-    sleeper: { id, depth, restless: Boolean(twist), gates: def.gates, phaseName: name, marks: awake ? rule.marks?.(stage) ?? [] : [], ghost: (awake && rule.ghost?.(stage)) || null },
+    sleeper: { id, depth, restless: Boolean(twist), gates: def.gates, phaseName: name, marks: awake ? rule.marks?.(stage) ?? [] : [], ghost: (awake && rule.ghost?.(stage)) || null, row: (awake && rule.row?.(stage)) || null, next: awake ? nextOf(stage) : null },
   };
 }
 export function watch(scene: Scene): BossView | null {
@@ -82,6 +83,7 @@ export function sleeperOrder(scene: Scene) {
   const stage = stageOf(scene);
   if (!stage || stage.lead.hp <= 0) return;
   const text = ruleOf(stage).ordered?.(stage);
+  if (rises(stage, stage.lead)) stage.lead.intent = scriptIntent(scene.state, stage.lead);
   if (text) announce(stage, text);
 }
 export const isScripted = (unit: Unit) => unit.part !== undefined;
@@ -91,16 +93,27 @@ export function scriptFor(state: BattleState, unit: Unit): ScriptAction {
 }
 // What was announced holds, whatever happened since
 export const keepsTo = (state: BattleState, unit: Unit, action: ScriptAction): ScriptAction => redirect(stageIn(state)!, unit, action);
+// Only a blow that was raised before may fell somebody at full health
+const UNANNOUNCED = 0.6;
+const softened = (skill: Skill): Skill => ({ ...skill, effects: skill.effects.map((effect) => (effect.kind === 'hit' ? { ...effect, most: UNANNOUNCED } : effect)) });
 // What a move does this time, for the blow itself and for its sign
 export function playedBy(stage: Stage, unit: Unit, move: string, target: Unit | null): { skill: Skill; target: Unit | null; borrowed: boolean; boost: number } {
   const other = ruleOf(stage).plays?.(stage, unit, move, target);
-  return { ...(other ?? { skill: moveOf(stage, move).skill, target }), borrowed: Boolean(other), boost: ruleOf(stage).power?.(stage, unit, move) ?? 1 };
+  const { skill, target: aimed } = other ?? { skill: moveOf(stage, move).skill, target };
+  return { skill: moveOf(stage, move).tell ? skill : softened(skill), target: aimed, borrowed: Boolean(other), boost: ruleOf(stage).power?.(stage, unit, move) ?? 1 };
 }
 export const scriptNow = (state: BattleState, unit: Unit): ScriptAction =>
   (unit.intent?.action.type === 'script' ? keepsTo(state, unit, unit.intent.action) : scriptFor(state, unit));
 export function scriptIntent(state: BattleState, unit: Unit): Intent {
   const action = scriptFor(state, unit);
   return { action, danger: getSleeper(state.sleeper!.id).moves[action.move]!.danger };
+}
+function nextOf(stage: Stage): SleeperStage['next'] {
+  const { scene: { state }, lead } = stage;
+  if (lead.tell || (lead.broken && !rises(stage, lead))) return null;
+  const { move, winds } = scriptNow(state, lead);
+  const { skill, danger } = moveOf(stage, move);
+  return { name: skill.name, danger, winds: Boolean(winds) };
 }
 export function describeScript(state: BattleState, { move, target, winds }: ScriptAction, danger: Intent['danger']): IntentView {
   const { skill, answer } = getSleeper(state.sleeper!.id).moves[move]!;
@@ -133,6 +146,13 @@ export function floorOf(state: BattleState, unit: Unit): number {
   if (sleeper?.lead !== unit.id || sleeper.phase === 3) return 0;
   return Math.round(unit.maxHp * getSleeper(sleeper.id).gates[sleeper.phase - 1]!);
 }
+const restsOf = (stage: Stage) => ruleOf(stage).rests?.(stage);
+export function returnsIn(state: BattleState, unit: Unit): number | null {
+  const stage = stageIn(state);
+  const rests = stage && restsOf(stage);
+  const left = rests ? untilBack(stage, unit, rests) : null;
+  return left === null ? null : Math.max(1, left);
+}
 export function sleeperPhase(scene: Scene) {
   const stage = stageOf(scene);
   if (!stage || stage.lead.hp <= 0 || stage.sleeper.phase === 3 || stage.lead.hp > floorOf(scene.state, stage.lead)) return;
@@ -148,19 +168,43 @@ export function sleeperPhase(scene: Scene) {
       continue;
     }
     shakeOff(scene, unit);
-    if (unit.broken) stand(scene, unit);
-    restoreGuard(scene, unit, unit.maxGuard);
+    // What the team broke stays broken
+    if (!unit.broken) restoreGuard(scene, unit, unit.maxGuard);
   }
-  for (const unit of [lead, ...partsOf(stage)]) unit.intent = willAct(scene.state, unit) ? scriptIntent(scene.state, unit) : null;
+  for (const unit of [lead, ...partsOf(stage)]) unit.intent = willAct(scene.state, unit) || rises(stage, unit) ? scriptIntent(scene.state, unit) : null;
   scene.events.push({ t: 'phase', unit: lead.id, phase: sleeper.phase, name, text: says, boss: watch(scene)! });
   if (weather) setWeather(scene, weather);
   addResolve(scene, 0, RELIEF.resolve);
   addMomentum(scene, 0, RELIEF.momentum);
 }
 
-function comesWith({ def, sleeper }: Stage, { part }: Unit) {
-  const { from = 1, called } = def.parts.find(({ key }) => key === part)!;
-  return !called && from <= sleeper.phase;
+// Felled a moment ago, a part takes its usual time
+function comesWith(stage: Stage, unit: Unit) {
+  const { def, sleeper } = stage;
+  const { from = 1, called } = def.parts.find(({ key }) => key === unit.part)!;
+  return !called && from <= sleeper.phase && !(restsOf(stage) && untilBack(stage, unit, restsOf(stage)!));
+}
+
+// Turns it lies on the ground, the last of them the one it gets up in
+const DOWN = { through: 2, rises: 1 };
+const FEW = 2;
+const isDue = (stage: Stage) => stage.scene.state.order[stage.scene.state.turn] === stage.lead.id;
+export const rises = ({ sleeper: { memo }, lead }: Stage, unit: Unit) => unit === lead && unit.broken && memo.down === DOWN.rises && unit.status?.kind !== 'sleep';
+// How many of the team can still strike before its next turn
+function strikersLeft({ scene: { state }, lead }: Stage) {
+  const team = new Set(alive(state, 0).map(({ id }) => id));
+  const later = state.order.slice(state.turn + 1);
+  const until = (ids: string[]) => ids.slice(0, ids.includes(lead.id) ? ids.indexOf(lead.id) : undefined).filter((id) => team.has(id)).length;
+  return until(later) + (later.includes(lead.id) ? 0 : until(nextRound(state).map(({ id }) => id)));
+}
+// True as long as it cannot get up
+function staysDown(stage: Stage, unit: Unit): boolean {
+  const { memo } = stage.sleeper;
+  if (unit !== stage.lead || !memo.down) return false;
+  memo.down -= 1;
+  if (memo.down) return unit.broken;
+  if (unit.broken) { stand(stage.scene, unit); restoreGuard(stage.scene, unit, unit.maxGuard); }
+  return false;
 }
 
 const OPEN_TURNS = 2;
@@ -172,6 +216,7 @@ export function answer(stage: Stage, unit: Unit, { move, text = moveOf(stage, mo
   unit.tell = null;
   const opens = !unit.broken && unit.hp > 0;
   if (opens) Object.assign(unit, { guard: 0, broken: true, intent: null });
+  if (opens && unit === stage.lead) stage.sleeper.memo.down = isDue(stage) ? DOWN.rises : strikersLeft(stage) < FEW ? DOWN.through : 0;
   scene.events.push({ t: 'answered', unit: unit.id, id: move, text, ...(by && { by }) });
   keepShown(scene);
   if (!opens) return;
@@ -208,10 +253,11 @@ export function sleeperFalls(scene: Scene, unit: Unit) {
 export function sleeperTurn(scene: Scene, unit: Unit): boolean {
   const stage = stageOf(scene);
   if (!stage || stage.lead.hp <= 0) return false;
+  const lies = staysDown(stage, unit);
   const answered = ruleOf(stage).turn?.(stage, unit);
   if (answered) answer(stage, stage.lead, answered);
   keepShown(scene);
-  return Boolean(answered);
+  return lies || Boolean(answered);
 }
 export function sleeperHurt(scene: Scene, unit: Unit, amount: number, by?: Unit) {
   if (!scene.state.sleeper || !isScripted(unit)) return;
@@ -221,6 +267,12 @@ export function sleeperHurt(scene: Scene, unit: Unit, amount: number, by?: Unit)
   const answered = ruleOf(stage).hurt?.(stage, unit, amount);
   if (answered) answer(stage, unit, { by: by?.id, ...answered });
   keepShown(scene);
+}
+
+// What decided a lost fight, if it was not the worst move
+export function lessonOf(state: BattleState): { move: string; text: string } | null {
+  const stage = stageIn(state)!;
+  return ruleOf(stage).lesson?.(stage) ?? null;
 }
 
 // Health the team lost since then, kept for the word after a defeat

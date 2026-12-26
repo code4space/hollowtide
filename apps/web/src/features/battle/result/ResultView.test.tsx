@@ -67,7 +67,7 @@ describe('result screen', () => {
   })
 
   describe('down with a Sleeper', () => {
-    const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, restless: true, gates: [], phaseName: '', marks: [], ghost: null }
+    const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, restless: true, gates: [], phaseName: '', marks: [], ghost: null, row: null, next: null }
     const lost = { mode: 'deep', winner: 1, rewards: rewards(), boss: { ...makeBattle().boss, name: 'Harrowhull', rule: '', phase: 1, notice: '', gauge: null, omen: null, sleeper } } as Partial<BattleView>
     const again = async () => fireEvent.click(await screen.findByTestId('result-rematch'))
 

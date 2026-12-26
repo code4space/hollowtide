@@ -1,4 +1,5 @@
 import type { BattleAction } from '@hollowtide/contracts';
+import type { Skill, SkillEffect } from '../../content/effects.js';
 import { LULLABY } from '../../content/sleepers/axolullaby.js';
 import { skillDef, unitOf } from '../rules.js';
 import type { Unit } from '../types.js';
@@ -21,11 +22,17 @@ function setLamps(stage: Stage, lamps: number, text: string) {
   announce(stage, `${text} ${lampWord(stage)}.`);
 }
 // What it has heard last, and from whom
-function heardOf({ scene, sleeper: { kept } }: Stage) {
+function heardOf(stage: Stage): Skill | null {
+  const { scene, sleeper: { kept } } = stage;
   const [by, id] = (kept.heard ?? '').split(' ');
   const unit = unitOf(scene.state, by);
-  return unit && id ? skillDef(unit, id) ?? null : null;
+  const skill = unit && id ? skillDef(unit, id) : undefined;
+  return skill ? { ...skill, effects: skill.effects.map((effect) => inTheirSize(stage, unit!, effect)) } : null;
 }
+// It is much bigger than whoever it copies, but heals no more
+const inTheirSize = ({ lead }: Stage, model: Unit, effect: SkillEffect): SkillEffect =>
+  (effect.kind === 'heal' ? { ...effect, share: effect.share * Math.min(1, model.maxHp / lead.maxHp) } : effect);
+const healsBy = ({ lead }: Stage, { effects }: Skill) => Math.round(lead.maxHp * LULLABY.repeats * effects.reduce((sum, effect) => sum + (effect.kind === 'heal' ? effect.share : 0), 0));
 // The dream wears whoever has hurt it most
 function dress(stage: Stage) {
   const dream = partOf(stage, 'dream');
@@ -81,9 +88,12 @@ export const axolullaby: SleeperRule = {
     const { last } = stage.sleeper.kept;
     if (!last) return `${lampWord(stage)}. Do not repeat yourself`;
     const tune = tuneOf(stage);
+    if (lampsOf(stage) >= enough(stage) && !stage.lead.tell) return 'All lamps are lit, and Good Night comes next. Three different moves in a row put a pair out';
+    if (!tune.length) return `A new row begins. ${NAMES[last as Kind]} again would still light two lamps`.replace(/^(.*\. )a/, '$1A');
     if (tune.length > 1) return `${NAMES[tune[0]!]}, then ${NAMES[tune[1]!]}. A third kind ${lampsOf(stage) && !stage.lead.tell ? 'puts a pair of lamps out' : 'makes it lose the tune'}`.replace(/^a/, 'A');
     return `The last move was ${NAMES[last as Kind]}. The same again lights two lamps`;
   },
+  row: (stage) => ({ value: tuneOf(stage).length, max: LULLABY.kinds, label: 'Different moves in a row' }),
   gauge: (stage) => ({ value: lampsOf(stage), max: enough(stage), label: 'Pairs lit' }),
   progress: (stage) => ({ value: tuneOf(stage).length, max: LULLABY.kinds, label: 'Different moves in a row' }),
   marks: (stage) => {
@@ -91,7 +101,7 @@ export const axolullaby: SleeperRule = {
     const heard = heardOf(stage);
     return [
       { icon: 'lamp', unit: stage.lead.id, text: lampWord(stage) },
-      ...(dream.hp > 0 ? [{ icon: 'bubble' as const, unit: dream.id, text: heard ? `Will say back: ${heard.name}` : 'Has not heard a skill yet' }] : []),
+      ...(dream.hp > 0 ? [{ icon: 'bubble' as const, unit: dream.id, text: heard ? `Will say back: ${heard.name}${healsBy(stage, heard) ? `, and heal it by ${healsBy(stage, heard)}` : ''}` : 'Has not heard a skill yet' }] : []),
     ];
   },
 };

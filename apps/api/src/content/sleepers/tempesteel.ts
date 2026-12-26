@@ -11,7 +11,7 @@ export const TEMPEST = {
   aloft: 0.6,
   // Rounds without lightning once it was struck itself, and how much harder it hits then
   rest: 2,
-  fury: 1.8,
+  fury: 1.35,
   bolts: { 1: 1, 2: 1, 3: 2 },
 };
 

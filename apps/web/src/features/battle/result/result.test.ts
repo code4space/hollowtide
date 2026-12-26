@@ -14,7 +14,7 @@ const rewards = (patch: Partial<BattleRewards> = {}): BattleRewards => ({
 })
 
 describe('nextStep below the islands', () => {
-  const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, restless: false, gates: [], phaseName: '', marks: [], ghost: null }
+  const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, restless: false, gates: [], phaseName: '', marks: [], ghost: null, row: null, next: null }
   const { boss } = makeBattle({ boss: { name: 'Harrowhull', sleeper } as BattleView['boss'] })
   const fight = { mode: 'deep', boss } as const
   it('leads back to where it sleeps', () => {

@@ -7,13 +7,17 @@ import { titleName } from '../../content/titles.js';
 import type { Tx } from '../../db/client.js';
 import { players, type Dive, type PlayerRow } from '../../db/schema.js';
 import { combined, grantReward, type Amounts } from '../../economy/ledger.js';
-import type { BattleState, SleeperState } from '../../engine/types.js';
+import { lessonOf } from '../../engine/sleepers/index.js';
+import type { BattleState } from '../../engine/types.js';
 import { count, onceToday } from '../journal/counters.js';
 import { addCreature, viewOf } from '../roster/service.js';
 import { findProgress, flagOf, isLearned, RESTLESS_KEY, RESTLESS_REWARD, saveProgress, type Progress } from './progress.js';
 
 // What cost the team most, and what helps against it
-function adviceOn({ moves }: SleeperDef, { toll }: SleeperState): DeepRewards['advice'] {
+function adviceOn({ moves }: SleeperDef, state: BattleState): DeepRewards['advice'] {
+  const { toll } = state.sleeper!;
+  const lesson = lessonOf(state);
+  if (lesson) return { name: moves[lesson.move]!.skill.name, share: null, text: lesson.text };
   const [worst] = Object.entries(toll).sort(([, a], [, b]) => b - a);
   if (!worst) return null;
   const all = Object.values(toll).reduce((sum, amount) => sum + amount, 0);
@@ -40,7 +44,7 @@ export async function settleSleeper(tx: Tx, player: PlayerRow, dive: Dive, battl
   await saveProgress(tx, player.id, now);
   const learned = def.notes.filter((note) => isLearned(note, now) && !isLearned(note, before)).map(({ text }) => text);
   const nothing: DeepRewards = { sleeperId: dive.id, depth: dive.depth, first: false, familiar: null, title: null, flag: null, feats: [], learned, advice: null };
-  if (state.winner !== 0) return { balances: {}, deep: { ...nothing, advice: adviceOn(def, state.sleeper!) } };
+  if (state.winner !== 0) return { balances: {}, deep: { ...nothing, advice: adviceOn(def, state) } };
 
   await count(tx, player.id, { sleepersBeaten: 1 });
   const first = now.depth > before.depth;

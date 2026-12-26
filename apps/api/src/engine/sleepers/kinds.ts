@@ -43,4 +43,9 @@ export interface SleeperRule {
   progress?: (stage: Stage, unit: Unit) => BossGauge | null;
   marks?: Told<BossMark[]>;
   ghost?: Told<number | null>;
+  row?: Told<BossGauge | null>;
+  // Rounds until a fallen part is back
+  rests?: Told<number>;
+  // Why the team lost, where the worst move alone does not tell
+  lesson?: Told<{ move: string; text: string } | null>;
 }

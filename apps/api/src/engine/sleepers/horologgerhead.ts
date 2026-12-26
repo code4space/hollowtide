@@ -7,6 +7,7 @@ import { moveOf, tried } from './common.js';
 import type { SleeperRule, Stage } from './kinds.js';
 
 const thenKey = ({ id }: Unit) => `then:${id}`;
+const backKey = ({ id }: Unit) => `back:${id}`;
 const hasStopped = ({ sleeper: { memo } }: Stage) => Boolean(memo.stopped);
 const counts = ({ sleeper: { phase } }: Stage) => phase === 3;
 const roundsOf = ({ sleeper: { phase } }: Stage) => CLOCK.rounds[phase === 1 ? 1 : 2];
@@ -24,11 +25,13 @@ function setClock(stage: Stage) {
 }
 function turnBack(stage: Stage) {
   const { scene, sleeper: { memo } } = stage;
-  // Whoever had fallen back then may stay if they are up now
-  const units = scene.state.units.filter((unit) => memo[thenKey(unit)]! > 0 && unit.hp !== memo[thenKey(unit)]);
+  // Whoever had fallen back then may stay if they are up now, and nobody is brought back twice
+  const units = scene.state.units.filter((unit) => memo[thenKey(unit)]! > 0 && unit.hp !== memo[thenKey(unit)] && !(unit.hp <= 0 && memo[backKey(unit)]));
   tried(stage, 'turnedBack');
   if (units.some((unit) => unit.side === 0 && unit.hp <= 0)) tried(stage, 'broughtBack');
+  memo.given = (memo.given ?? 0) + Math.max(0, memo[thenKey(stage.lead)]! - stage.lead.hp);
   for (const unit of units) {
+    if (unit.hp <= 0) memo[backKey(unit)] = 1;
     if (unit.hp <= 0) Object.assign(unit, { fainted: false, broken: false, status: null, guard: unit.maxGuard, place: null, hurtBy: null });
     unit.hp = memo[thenKey(unit)]!;
   }
@@ -90,6 +93,9 @@ export const horologgerhead: SleeperRule = {
     const next = phase === 2 ? skyOf(stage, state.round + 1) : null;
     return next ? `${left}. Next sky: ${WEATHERS[next].name}` : left;
   },
+  lesson: ({ sleeper: { memo, done }, lead }) => ((memo.given ?? 0) < lead.maxHp * CLOCK.toldFrom ? null : {
+    move: 'turnBack', text: `It gave itself back ${memo.given!.toLocaleString('en')} health in ${done.turnedBack} strike${done.turnedBack === 1 ? '' : 's'}. Break its Guard in the round before it strikes, and the clock stops.`,
+  }),
   gauge: (stage) => (counts(stage) ? { value: strokesOf(stage), max: CLOCK.strokes, label: 'Strokes' }
     : hasStopped(stage) ? null : { value: roundsOf(stage) - leftOf(stage), max: roundsOf(stage), label: 'Until it turns back' }),
   progress: ({ lead }) => ({ value: lead.maxGuard - lead.guard, max: lead.maxGuard, label: 'Guard broken off' }),

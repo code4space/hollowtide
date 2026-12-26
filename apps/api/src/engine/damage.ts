@@ -62,6 +62,8 @@ export const crushOn = (target: Unit, share: number) => target.maxHp * share * (
 // Hard to get away in water
 const isWading = (state: BattleState, unit: Unit) => underWeather(state, 'springTide') && (unit.status?.kind === 'chill' || conditionOf(unit, 'spdDown') !== undefined);
 
+const mostOf = (state: BattleState, target: Unit, share: number) =>
+  target.maxHp * share * (1 - amountOf(target, 'braced')) * (1 - amountOf(target, 'guarded')) * (1 + pressureOf(state));
 // One hit before luck, the same for battle, AI and forecast
 export function expectedDamage(state: BattleState, attacker: Unit, target: Unit, blow: Blow): number {
   const attack = blow.uses === 'def' ? defenceOf(attacker) : attackOf(state, attacker);
@@ -84,6 +86,7 @@ export function expectedDamage(state: BattleState, attacker: Unit, target: Unit,
   if (isWading(state, target)) damage *= 1 + RAINS.wading;
   for (const { factor } of hitChanges(state, attacker, target)) damage *= factor;
   if (blow.spendsBarrier) damage += attacker.barrier;
+  if (blow.most) damage = Math.min(damage, mostOf(state, target, blow.most));
   if (!blow.inside) damage *= screensOf(state, target).lands;
   return damage * (forgeOf(state, attacker)?.deals ?? 1) * (forgeOf(state, target)?.takes ?? 1) * takesOf(state, attacker, target);
 }

@@ -8,7 +8,9 @@ export const CLOCK = {
   // Rounds between two strokes, as long as it only turns back
   rounds: { 1: 4, 2: 3 },
   // Moves of yours until the last stroke, and when it lifts its hand
-  strokes: 9, warns: 6,
+  strokes: 8, warns: 5,
+  // Share of its health it got back, from which a defeat was the clock's
+  toldFrom: 0.4,
   // Guard that every hit takes off on top, while its hand is up
   opens: 1,
   twelfth: 0.8,

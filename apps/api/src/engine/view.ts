@@ -15,7 +15,7 @@ import { forecastFor, intentHits, scriptHits } from './forecast.js';
 import { nextRound } from './order.js';
 import { quirkView } from './quirks/read.js';
 import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
-import { describeScript, isScripted, keepsTo, movesOf, raisedIntent, sleeperView } from './sleepers/index.js';
+import { describeScript, isScripted, keepsTo, movesOf, raisedIntent, returnsIn, sleeperView } from './sleepers/index.js';
 import { summonView } from './summons.js';
 import { covererOf } from './targets.js';
 import type { BattleState, NextHit, Side, Unit } from './types.js';
@@ -51,10 +51,14 @@ function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
   if (!action) return { label: 'Thinking again', targetId: null, danger: 'low', unsure: true };
   return withHits({ label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: action.type === 'flee' ? 'low' : unit.intent.danger }, intentHits(state, unit, action));
 }
+function backIn(state: BattleState, unit: Unit): Pick<UnitView, 'backIn'> {
+  const rounds = returnsIn(state, unit);
+  return rounds === null ? {} : { backIn: rounds };
+}
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);
   return {
-    id: unit.id, side: relative(unit.side, viewer), boss: leads(state, unit), part: isScripted(unit) && !leads(state, unit), ...(unit.away && { away: true }), name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
+    id: unit.id, side: relative(unit.side, viewer), boss: leads(state, unit), part: isScripted(unit) && !leads(state, unit), ...(unit.away && { away: true }), ...backIn(state, unit), name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
     sprite: spriteOf(getSpecies(unit.speciesId)), nature: natureOf(getSpecies(unit.speciesId)), look: unit.look ?? null, rank: unit.rank ?? 0, hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
     broken: unit.broken, stats: { atk: unit.atk, def: unit.def, spd: unit.spd }, ...defenceProfile(unit.elements),
     status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },

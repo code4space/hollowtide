@@ -18,6 +18,8 @@ export interface HitEffect {
   ignoresIfDrawn?: number;
   sureIfMarked?: boolean;
   uses?: 'def'; hitsIfFaster?: number; spendsBarrier?: boolean;
+  // The most it takes, as a share of the target's full health
+  most?: number;
 }
 export interface ConditionEffect {
   kind: 'condition'; id: ConditionId; to: Receiver;
