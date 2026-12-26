@@ -49,15 +49,23 @@ export function Feats({ sleeper }: { sleeper: SleeperView }) {
   )
 }
 
+// Known once it was settled, joined whenever one of its kind is with you
+function dreamOf({ name, familiar: { name: who, joined } }: SleeperView) {
+  if (who) return { title: who, text: joined ? `${who} came up with you, and has no plans to go back.` : `${who} came up with you once. It has gone its own way since.` }
+  const wish = joined ? `Somebody just like it is with you already. Settle ${name} once and they will get on at once.` : `Settle ${name} once and it will want to come with you.`
+  return { title: 'Something stayed awake', text: `${name} has dreamt the same dream for so long that it got up. ${wish}` }
+}
+
 // Something in there has stayed awake
-export function Dream({ sleeper: { name, familiar } }: { sleeper: SleeperView }) {
-  const { name: who, sprite, joined } = familiar
+export function Dream({ sleeper }: { sleeper: SleeperView }) {
+  const { sprite, joined } = sleeper.familiar
+  const { title, text } = dreamOf(sleeper)
   return (
     <section className="pixel night panel dreamer" data-joined={joined} data-testid="dream">
       <img src={sprite ? portraitOf(sprite) : '/deep/dream.png'} alt="" width={sprite ? 144 : 128} height={sprite ? 144 : 128} />
       <div>
-        <h2>{joined ? who : 'Something stayed awake'}</h2>
-        <p>{joined ? `${who} came up with you, and has no plans to go back.` : `${name} has dreamt the same dream for so long that it got up. Settle ${name} once and it will want to come with you.`}</p>
+        <h2>{title}</h2>
+        <p>{text}</p>
       </div>
     </section>
   )

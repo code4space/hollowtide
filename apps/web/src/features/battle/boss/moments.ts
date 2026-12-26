@@ -12,6 +12,10 @@ const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
 const posesOf = (battle: BattleView, { poses }: Step) =>
   Object.fromEntries(foesOf(battle).flatMap(({ id }, i) => (poses[i] ? [[id, poses[i]!]] : [])))
 
+// Whoever is down or Broken lies as it lay
+const andTheFallenRest = (battle: BattleView, step: Step): Step =>
+  ({ ...step, poses: foesOf(battle).map(({ hp, broken }, i) => (hp > 0 && !broken && step.poses[i]) || '') })
+
 // One step of a moment as a frame
 export function stepFrame(battle: BattleView, step: Step, cue: BossCue, message = ''): Frame {
   const lead = foesOf(battle)[0]!
@@ -39,8 +43,8 @@ export function phaseFrames(show: SleeperShow, { phase, name, text }: Extract<Ba
   const [gathers, turns] = show.moments.phases[phase] ?? []
   if (!gathers || !turns) return []
   return [
-    { ...stepFrame(before, gathers, { moment: 'gathers' }), cinema: 0.35 },
-    stepFrame(after, turns, { moment: 'turns', card: { over: ROMAN[phase], title: name, text } }, `${name}. ${text}`),
+    { ...stepFrame(before, andTheFallenRest(before, gathers), { moment: 'gathers' }), cinema: 0.35 },
+    stepFrame(after, andTheFallenRest(after, turns), { moment: 'turns', card: { over: ROMAN[phase], title: name, text } }, `${name}. ${text}`),
   ]
 }
 

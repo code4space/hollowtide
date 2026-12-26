@@ -55,6 +55,14 @@ function atGate(state: Fight, phase: number): Fight {
   lead.hp = Math.min(lead.hp, Math.ceil(lead.maxHp * getSleeper(next.sleeper!.id).gates[phase - 2]!) + 1)
   return next
 }
+// The turn of a phase finds it on the ground, and an arm that has just gone down
+export function lyingAtGate(state: Fight): Fight {
+  const next = atGate(state, state.sleeper!.phase + 1)
+  const [lead, arm] = next.units.filter(({ side }) => side === 1)
+  Object.assign(lead!, { guard: 0, broken: true, tell: null, intent: null })
+  if (arm && !arm.away && arm.hp > 0) Object.assign(arm, { hp: 0, fainted: true, fellIn: next.round, tell: null, intent: null })
+  return next
+}
 export function toPhase(state: Fight, phase: number): Fight {
   let now = state
   for (let next = now.sleeper!.phase + 1; next <= phase; next++) now = skipTo(atGate(now, next), ({ sleeper }) => sleeper!.phase >= next)

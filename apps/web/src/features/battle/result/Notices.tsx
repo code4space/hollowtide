@@ -38,6 +38,12 @@ export function LessonNote({ lesson: { text, elements, practice } }: { lesson: L
   )
 }
 
+// Only where Slack Water is open
+export function PractiseWay() {
+  const open = useGetPlayerQuery().data?.journey.open ?? []
+  return isOpen(doorOf('/practice'), open) ? <Link className="btn btn-dark btn-big" to="/practice" data-testid="result-practice">Practise</Link> : null
+}
+
 // It leaves alone, out of the light
 export function Farewell({ exiled, unit }: { exiled: { name: string }; unit?: UnitView }) {
   return (

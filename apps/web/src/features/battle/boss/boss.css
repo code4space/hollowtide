@@ -30,4 +30,8 @@
 .part-plate { bottom: 12px; }
 .part-plate .plate-name { align-items: center; }
 .part-plate .guard { flex: none; }
+.unit[data-fainted='true'] .part-plate.felled-plate { opacity: 0.85; }
+.felled-plate { width: max-content; translate: -50% 0; }
+.felled-plate .plate-body { display: flex; gap: 8px; }
+.felled-plate b { color: #ffe98c; }
 .part-word { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffcf73; }

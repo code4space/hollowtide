@@ -38,6 +38,13 @@ test('a Sleeper is found, settled at two depths and leaves its dream and its fla
   await page.reload()
   await expect(page.getByTestId('boss-bar')).toContainText('Harrowhull')
   await playToTheEnd(page, attackWell)
+  // Its dream has the page to itself, before any number
+  await expect(page.getByTestId('companion').getByRole('heading', { level: 1 })).toHaveText('Inkeeper joins you')
+  await expect(page.getByTestId('result-deep')).toHaveCount(0)
+  const onward = page.getByTestId('companion-next')
+  await expect(onward).toBeInViewport()
+  await expect(onward).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(page.getByTestId('dream-joined')).toBeVisible()
   // Back to its cave, and down again
   await page.getByTestId('result-deep').click()
@@ -57,12 +64,14 @@ test('a Sleeper is found, settled at two depths and leaves its dream and its fla
 })
 
 test('a lost dive says what cost most and what would have helped', async ({ page }) => {
-  await arrive(page, 6, 1)
+  await arrive(page, 4, 1)
   await page.goto('/deep/harrowhull')
   await dive(page, 1)
   await playToTheEnd(page, attack)
-  await expect(page.getByTestId('dream-joined')).toHaveCount(0)
-  await expect(page.getByTestId('deep-advice')).toBeVisible()
+  await expect(page.getByTestId('companion')).toHaveCount(0)
+  // Reason, levels and lesson need no scrolling
+  for (const part of ['deep-advice', 'deep-levels', 'deep-learned']) await expect(page.getByTestId(part)).toBeInViewport()
+  await expect(page.getByTestId('result-practice')).toBeVisible()
   await expect(page.getByTestId('result-rematch')).toBeVisible()
   await page.goto('/deep/harrowhull')
   await expect(page.getByTestId('notes').getByRole('listitem').first()).toBeVisible()

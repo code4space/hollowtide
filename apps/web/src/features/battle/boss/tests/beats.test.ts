@@ -95,3 +95,29 @@ it('plays every round of a whole fight without a stray frame', () => {
     state = after
   }
 })
+
+describe('a phase that turns while something is Broken', () => {
+  const [lead, anchor] = foesOf(viewOf(at(HARROW)))
+  const posesIn = (frames: ReturnType<typeof buildFrames>, moment: string) => frames.find(({ boss }) => boss?.moment === moment)!.boss!.poses!
+  const turning = (patch: (state: Fight) => void) => {
+    const state = structuredClone(at(HARROW))
+    patch(state)
+    const from = viewOf(state)
+    const boss = { ...from.boss!, phase: 2 as const }
+    return buildFrames(from, [{ t: 'phase', unit: lead!.id, phase: 2, name: 'All Hands', text: 'It lets go.', boss }], { ...from, boss })
+  }
+  const unitIn = (state: Fight, id: string) => state.units.find((unit) => unit.id === id)!
+
+  it('leaves the great one on the ground', () => {
+    const frames = turning((state) => Object.assign(unitIn(state, lead!.id), { broken: true, guard: 0 }))
+    for (const moment of ['gathers', 'turns']) expect(posesIn(frames, moment)[lead!.id]).toBeUndefined()
+    expect(posesIn(frames, 'turns')[anchor!.id]).toBe('raised')
+    expect(foesOf(frames.at(-1)!.battle)[0]!.broken).toBe(true)
+  })
+
+  it('does not raise an arm that is down', () => {
+    const frames = turning((state) => Object.assign(unitIn(state, anchor!.id), { hp: 0, fainted: true }))
+    expect(posesIn(frames, 'turns')[anchor!.id]).toBeUndefined()
+    expect(posesIn(frames, 'turns')[lead!.id]).toBe('roar')
+  })
+})

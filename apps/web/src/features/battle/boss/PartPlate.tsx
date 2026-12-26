@@ -15,6 +15,13 @@ interface Props {
   onClick: () => void
 }
 
+// A felled arm says when it returns
+export const FelledPlate = ({ unit: { name, backIn }, place: { plate } }: Pick<Props, 'unit' | 'place'>) => (
+  <div className="plate part-plate felled-plate" data-side={1} style={{ left: plate.x + plate.w / 2 }}>
+    <p className="plate-body"><span>{name}</span><span>back in <b>{backIn}</b></span></p>
+  </div>
+)
+
 // Smaller than others, so eyes stay on the boss
 export function PartPlate({ battle, unit, place: { plate }, preview, aimed, looked, onClick }: Props) {
   return (
