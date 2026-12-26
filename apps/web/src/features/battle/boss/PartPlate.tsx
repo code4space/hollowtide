@@ -1,6 +1,7 @@
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
 import { GuardPips } from '../stage/GuardPips'
 import { HpBar } from '../stage/HpBar'
+import { marksOn } from './marks'
 import { Intent } from '../stage/Intent'
 import type { Placement } from '../stage/layout'
 
@@ -22,6 +23,7 @@ export function PartPlate({ battle, unit, place: { plate }, preview, aimed, look
       <div className="plate-body">
         <p className="plate-name"><span className="plate-title">{unit.name}</span><GuardPips unit={unit} breaks={Boolean(preview?.breaks)} /></p>
         <HpBar unit={unit} preview={preview} />
+        {marksOn(battle, unit.id).map(({ icon, text }) => <p key={icon} className="part-word">{text}</p>)}
       </div>
     </div>
   )

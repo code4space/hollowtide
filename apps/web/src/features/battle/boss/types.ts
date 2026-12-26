@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import type { BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
+import type { SoundName } from '../../../audio/AudioManager'
 import type { SleeperSign } from '../../../lib/art'
 import type { Frame } from '../frame'
 import type { Places } from '../stage/layout'
@@ -26,7 +27,11 @@ export interface Look {
   unit: UnitView
   phase: BossPhase
   wide: boolean
+  // Back in its sleep, for good
+  asleep: boolean
 }
+// Stands where one of the team stands, and before them
+export interface Around { around: string }
 // Everything in creature pixels, seen from the feet of the lead
 export interface Giant {
   kind: 'giant'
@@ -36,7 +41,7 @@ export interface Giant {
   // Pose between two blows
   rest: (look: Look) => string
   // Feet, for the lead from its usual spot
-  at: (look: Look) => Point
+  at: (look: Look) => Point | Around
   // What a finger can press, from its own feet
   box: readonly [x: number, y: number, w: number, h: number]
   // Where it leaves the ground, beside its feet
@@ -90,8 +95,31 @@ export interface MoveStaging {
   heavy?: true
 }
 
+// One step of a moment
+export interface Step {
+  // By figure, the lead first. An empty one stays as it is
+  poses: readonly string[]
+  ms: number
+  sound?: SoundName
+  shake?: 'small' | 'big'
+  zoom?: number
+  // Its name comes up
+  card?: true
+}
+export interface Moments {
+  // The first step is how the team finds it
+  entrance: readonly Step[]
+  // For those who know it already
+  greeting: readonly Step[]
+  phases: Partial<Record<BossPhase, readonly [gathers: Step, turns: Step]>>
+  end: readonly [sinks: Step, sleeps: Step]
+  // The team is down
+  gloats: Step
+}
+
 export interface TellArt {
   picture: SleeperSign
+  sound?: SoundName
   // Beside "Guard" in the deck
   guards?: true
 }
@@ -119,7 +147,9 @@ export interface SleeperShow {
   scene: SceneArt
   moves: Record<string, MoveStaging>
   tells: Record<string, TellArt>
+  moments: Moments
   holds?: (battle: BattleView) => Hold | null
   Props?: ComponentType<PropsOnStage>
-  markArt?: Partial<Record<BossMark['icon'], string>>
+  // Marks its props draw themselves, so no sign hangs there
+  draws?: readonly BossMark['icon'][]
 }

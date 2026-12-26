@@ -56,11 +56,12 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
   useBattleKeys({ deck, onMenu: () => setSheet('menu'), onSight: setSightId })
   const sighted = battle.units.find((unit) => unit.id === sightId)
   const close = () => setSheet(null)
-  const sleeper = showOf(battle)
+  // Also before it has any pictures
+  const sleeper = battle.boss?.sleeper
 
   return (
     <>
-      <main className="battle" data-speed={speed} data-boss={Boolean(battle.boss)} data-sleeper={sleeper?.id} data-own-arrows="" data-guide-wait={busy || undefined} data-guard-now={(sleeper && deck.live && guardsNow(battle)) || undefined} data-testid="screen-battle" ref={root}>
+      <main className="battle" data-speed={speed} data-boss={Boolean(battle.boss)} data-sleeper={showOf(battle)?.id} data-own-arrows="" data-guide-wait={busy || undefined} data-guard-now={(sleeper && deck.live && guardsNow(battle)) || undefined} data-testid="screen-battle" ref={root}>
         <h1 className="sr-only">Battle</h1>
         <header className="hud" data-hud onClick={(event) => event.detail > 0 && deck.refocus()}>
           <Chips battle={battle} roundLimit={roundLimit} />

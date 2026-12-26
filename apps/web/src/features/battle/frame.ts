@@ -42,7 +42,7 @@ export interface Effect {
   skillId?: string
 }
 
-export type CalloutKind = 'plain' | 'signature' | 'reaction' | 'break' | 'weather' | 'tide' | 'boss' | 'shift' | 'fall' | 'command'
+export type CalloutKind = 'plain' | 'signature' | 'reaction' | 'break' | 'weather' | 'tide' | 'boss' | 'shift' | 'fall' | 'command' | 'answered'
 export interface Callout {
   kind: CalloutKind
   text: string
@@ -102,7 +102,7 @@ export interface Frame {
   // The fight is over, and the tide takes the stage
   ending?: 'won' | 'lost'
   // Both teams step in
-  entrance?: 'teams' | 'boss'
+  entrance?: 'teams' | 'boss' | 'sleeper'
   // What only a Sleeper does
   boss?: BossCue
 }

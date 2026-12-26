@@ -1,7 +1,7 @@
 // Pictures of a fight with a Sleeper, needs the web server to run
 // Usage: node tools/deep/shoot.ts <file.png> "<query>" [size] [steps]
 // Sizes: wide 1440x900, full 1920x1080, tablet, phone, flat, or 1000x700
-// Steps, one after another: smart, act:{"type":"defend"}, film:<ms>:<pictures>, wait:<ms>, press:<key>, click:<testid>, shot
+// Steps, one after another: smart, until:<move>, next:<event>, act:{"type":"defend"}, film:<ms>:<pictures>, wait:<ms>, press:<key>, click:<testid>, shot
 import { writeFileSync } from 'node:fs'
 import { chromium, type Page } from '@playwright/test'
 
@@ -20,7 +20,11 @@ await page.waitForSelector('.battle [data-loading="false"]', { timeout: 60_000 }
 
 const shots: { label: string; data: Buffer }[] = []
 const shoot = async (page: Page, label: string) => { shots.push({ label, data: await page.screenshot({ type: 'png' }) }) }
-const rests = () => page.waitForFunction(() => !window.deep.playing(), undefined, { timeout: 60_000 })
+// Playing starts a moment after the action
+const rests = async () => {
+  await page.waitForTimeout(150)
+  await page.waitForFunction(() => !window.deep.playing(), undefined, { timeout: 60_000 })
+}
 if (!query.includes('open')) await page.waitForTimeout(700)
 for (const step of steps) {
   const [what = '', ...rest] = step.split(':')
@@ -28,6 +32,7 @@ for (const step of steps) {
   if (what === 'smart') await page.evaluate(() => window.deep.smart())
   if (what === 'act') await page.evaluate((action) => window.deep.act(JSON.parse(action)), words)
   if (what === 'until') await page.evaluate((move) => window.deep.until(move), words)
+  if (what === 'next') await page.evaluate((kind) => window.deep.next(kind), words)
   if (what === 'wait') await page.waitForTimeout(Number(words))
   if (what === 'rest') await rests()
   if (what === 'press') await page.keyboard.press(words)

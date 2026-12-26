@@ -6,7 +6,8 @@ const PHASES = { ready: 0, strike: 1, impact: 2 } as const
 
 export const foesOf = ({ units }: Pick<BattleView, 'units'>) => units.filter(({ side }) => side === 1)
 export const figureOf = (show: SleeperShow, battle: BattleView, unit: UnitView): Figure | undefined => show.figures[foesOf(battle).indexOf(unit)]
-export const lookOf = (battle: BattleView, unit: UnitView, wide: boolean): Look => ({ battle, unit, wide, phase: battle.boss?.phase ?? 1 })
+export const lookOf = (battle: BattleView, unit: UnitView, wide: boolean, frame?: Frame): Look =>
+  ({ battle, unit, wide, phase: battle.boss?.phase ?? 1, asleep: unit.hp <= 0 && frame?.boss?.moment !== 'reels' })
 export const isRaised = ({ hp, intent }: UnitView) => hp > 0 && Boolean(intent?.raised)
 
 // Told poses first, then its own move, then how it is

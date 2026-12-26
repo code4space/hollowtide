@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useRef, type CSSProperties } from 'react'
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
 import { BossScene } from '../boss/BossScene'
+import { MarkSigns } from '../boss/MarkSigns'
+import { MomentCard } from '../boss/MomentCard'
 import { BossFighter } from '../boss/BossFighter'
 import { figureOf } from '../boss/figure'
 import { heldAt } from '../boss/hold'
@@ -183,6 +185,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
             </ul>
           ))}
           {show?.Props && <show.Props battle={battle} frame={frame} places={places} scale={scale} wide={wide} still={still} />}
+          <MarkSigns battle={battle} places={places} draws={show?.draws} />
           <Helpers battle={battle} frame={frame} places={places} width={size.width} />
           <IntentLine battle={battle} unitId={lookedAt ?? aiming.main} places={places} />
           <FxLayer frame={frame} width={size.width} height={size.height} scale={scale} wide={wide} places={places} centre={centre} signals={signals} />
@@ -197,6 +200,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
       {!still && (frame?.cutIn || frame?.finale) && <div className="bars" aria-hidden><i /><i /></div>}
       {caster && frame?.action && <CutIn key={caster.id} unit={caster} name={frame.action.name} />}
       {frame?.entrance === 'boss' && <TitleCard battle={battle} />}
+      {show && <MomentCard show={show} frame={frame} still={still} />}
       {frame?.ending && <Verdict ending={frame.ending} />}
     </>
   )

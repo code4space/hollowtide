@@ -58,7 +58,8 @@ function gazeAt(from: Placement, to: Placement | undefined): Point {
 export function BossFighter({ show, giant, battle, unit, frame, place, places, wide, hurtKey, preview, mark, lit, looked, onPress, onHold, onPoint, onLeave }: Props) {
   const jolt = useJolt(hurtKey)
   const pace = usePace()
-  const look = lookOf(battle, unit, wide)
+  const look = lookOf(battle, unit, wide, frame)
+  const before = 'around' in giant.at(look)
   const name = giant.sheet(look)
   const facts = show.sheets[name]!
   const key = poseOf(show, giant, look, frame)
@@ -66,7 +67,7 @@ export function BossFighter({ show, giant, battle, unit, frame, place, places, w
   const seen = watched(battle, frame)
   const box: CSSProperties = { width: facts.width * scale, height: facts.height * scale, left: -facts.centerX * scale, top: -facts.baseline * scale }
   // No transform here, so a coil can reach in front of the team
-  const at = { left: place.x, top: place.feet, '--z': DEPTH + battle.units.indexOf(unit), '--front': COIL, '--s': `${scale}px`, '--w': `${facts.width * scale}px`, '--h': `${facts.height * scale}px` } as CSSProperties
+  const at = { left: place.x, top: place.feet, '--z': before ? COIL : DEPTH + battle.units.indexOf(unit), '--front': COIL, '--s': `${scale}px`, '--w': `${facts.width * scale}px`, '--h': `${facts.height * scale}px` } as CSSProperties
   const active = unit.id === battle.activeUnit
   const front = facts.front.length > 0
   const art = {
@@ -83,7 +84,7 @@ export function BossFighter({ show, giant, battle, unit, frame, place, places, w
           <i className="giant-foot" style={{ left: giant.foot.at[0] * scale, top: giant.foot.at[1] * scale, width: giant.foot.w * scale, height: giant.foot.h * scale, backgroundImage: `url(${pictureOf(show.id, giant.foot.picture(look.phase))})` }} />
         )}
       </div>
-      {!unit.boss && wide && unit.hp > 0 && <PartPlate battle={battle} unit={unit} place={place} preview={preview} aimed={mark === 'main'} looked={looked} onClick={onPress} />}
+      {!unit.boss && place.plate.w > 0 && unit.hp > 0 && <PartPlate battle={battle} unit={unit} place={place} preview={preview} aimed={mark === 'main'} looked={looked} onClick={onPress} />}
       {unit.hp > 0 && <UnitButton unit={unit} place={place} mark={mark} looked={looked} friendly={false} outlook={outlookOf(preview)} onPress={onPress} onHold={onHold} onPoint={onPoint} onLeave={onLeave} />}
       {frame?.tag?.unit === unit.id && <p className="trait-tag" style={{ left: place.body.x + place.body.w / 2, top: place.body.y + place.body.h * 0.3 }} aria-hidden>{frame.tag.text}</p>}
     </li>

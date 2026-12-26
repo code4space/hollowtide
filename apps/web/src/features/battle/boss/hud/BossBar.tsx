@@ -1,8 +1,9 @@
-import type { BossMark, BossView, ForecastView, UnitView } from '@hollowtide/contracts'
+import type { BattleView, BossMark, BossView, ForecastView, UnitView } from '@hollowtide/contracts'
 import { elementIcon, sleeperIcon, uiIcon } from '../../../../lib/art'
 import { percentOf } from '../../../../lib/game'
 import { GuardPips } from '../../stage/GuardPips'
 import { Marks } from '../../stage/Marks'
+import { ownMarks } from '../marks'
 import { Gauge } from './Gauge'
 
 interface Props {
@@ -54,13 +55,11 @@ export function BossBar({ boss, lead, preview, onOpen }: Props) {
 }
 
 // The one thing to know now
-export function BossNotice({ boss, lead }: Pick<Props, 'boss' | 'lead'>) {
-  // Others hang over somebody on the stage, or over the rope
-  const own = (boss.sleeper?.marks ?? []).filter(({ unit, place }) => place === undefined && (!unit || unit === lead.id))
+export function BossNotice({ battle, boss, lead }: { battle: BattleView; boss: BossView; lead: UnitView }) {
   return (
     <div className="boss-foot" data-testid="boss-notice">
       <p className="boss-notice" key={boss.notice}>
-        {own.map((mark, i) => <MarkIcon key={i} mark={mark} />)}
+        {ownMarks(battle, lead.id).map((mark, i) => <MarkIcon key={i} mark={mark} />)}
         <span>{lead.broken ? OPEN : boss.notice}</span>
       </p>
       {boss.gauge && <Gauge gauge={boss.gauge} />}

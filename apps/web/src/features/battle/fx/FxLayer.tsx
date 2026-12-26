@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { borrow, type Sheets } from '../../../life/sheets'
 import { prefersReducedMotion } from '../../../lib/motion'
 import type { Frame, ShowCue } from '../frame'
+import { isGiant } from '../boss/sprites'
 import { usePace } from '../pace'
 import type { Places } from '../stage/layout'
 import { LOOKS, type Point } from './elements'
@@ -36,11 +37,11 @@ const keyOf = ({ sprite, look }: Dressed) => `${sprite} ${look?.skin ?? false} $
 
 function useSheetsOf(frame: Frame | undefined) {
   const shelf = useRef(new Map<string, { sheets: Sheets; giveBack: () => void }>())
-  const units = frame?.battle.units
+  const battle = frame?.battle
   useEffect(() => {
     const own = shelf.current
-    for (const unit of units ?? []) if (!own.has(keyOf(unit))) own.set(keyOf(unit), borrow(unit.sprite, { skin: unit.look?.skin, accessory: unit.look?.accessory }))
-  }, [units])
+    for (const unit of battle?.units ?? []) if (!own.has(keyOf(unit)) && !isGiant(battle!, unit)) own.set(keyOf(unit), borrow(unit.sprite, { skin: unit.look?.skin, accessory: unit.look?.accessory }))
+  }, [battle])
   useEffect(() => {
     const own = shelf.current
     void loadProps()

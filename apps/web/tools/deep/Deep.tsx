@@ -1,6 +1,7 @@
 // A whole fight with a Sleeper, by the rules of the server, without a server
 // ?id=harrowhull&depth=1&phase=2&team=Buccanotter,Cairnlet,Dewmote&seed=5&level=30&tell=anchorDrop
-// &open lets the entrance play. In the page: deep.act(action), deep.smart(), deep.until(move)
+// &open lets the entrance play. In the page: deep.act(action), deep.smart(), deep.until(move),
+// deep.next('phase') plays the next action with such an event or move. 'lost' lets the team go down, best with a low level
 import { useCallback, useEffect, useState } from 'react'
 import type { BattleAction, Depth, SleeperId, TwistId } from '@hollowtide/contracts'
 import { insightful } from '../../../api/scripts/insight.ts'
@@ -45,34 +46,51 @@ function opened() {
   const tell = query.get('tell')
   return mended(tell ? skipTo(there, ({ units }) => units.some((unit) => unit.tell?.move === tell)) : there)
 }
+type Way = (state: BattleState) => BattleAction
+const idle: Way = () => ({ type: 'defend' })
+// The state just before the first action that brings such an event
+function before(state: BattleState, kind: string, way: Way) {
+  let now = state
+  for (let i = 0; i < 400 && now.winner === null; i++) {
+    const ready = kind === 'lost' ? now : mended(now)
+    const { state: after, events } = applyAction(ready, 0, way(ready))
+    if (events.some((event) => event.t === kind || (event.t === 'move' && event.id === kind) || (kind === 'lost' && event.t === 'end'))) return { ready, action: way(ready) }
+    now = after
+  }
+  return null
+}
+// Some moves only come through if nobody stops them
+const momentOf = (state: BattleState, kind: string) => (kind === 'lost' ? null : before(state, kind, smart)) ?? before(state, kind, idle)
 const viewOf = (state: BattleState, version: number) => battleView(state, 0, { id: 'deep', mode: 'deep', version, rewards: null, islandId: null })
 
 const first = opened()
-const before = query.has('open') ? start() : null
+const opening = query.has('open') ? start() : null
 
-declare global { interface Window { deep: { act: (action: BattleAction) => void; smart: () => void; state: () => BattleState; playing: () => boolean; until: (move: string) => void } } }
+declare global { interface Window { deep: { act: (action: BattleAction) => void; smart: () => void; state: () => BattleState; playing: () => boolean; until: (move: string) => void; next: (kind: string) => void } } }
 
 export function Deep() {
-  const [state, setState] = useState(before?.state ?? first)
+  const [state, setState] = useState(opening?.state ?? first)
   const [version, setVersion] = useState(1)
   const { shown, frame, sheets, playing, log, play, reset, skipAhead } = usePlayback('1x')
   useBattleMusic(shown)
   useEffect(() => {
-    if (!before) return reset(viewOf(first, 1))
-    play(viewOf(before.opening, 0), { battle: viewOf(before.state, 1), events: before.events, opening: viewOf(before.opening, 0) })
+    if (!opening) return reset(viewOf(first, 1))
+    play(viewOf(opening.opening, 0), { battle: viewOf(opening.state, 1), events: opening.events, opening: viewOf(opening.opening, 0) })
   }, [play, reset])
-  const act = useCallback((action: BattleAction) => {
-    const { state: after, events } = applyAction(state, 0, action)
-    play(viewOf(state, version), { battle: viewOf(after, version + 1), events })
+  const run = useCallback((from: BattleState, action: BattleAction) => {
+    const { state: after, events } = applyAction(from, 0, action)
+    play(viewOf(from, version), { battle: viewOf(after, version + 1), events })
     setState(after)
     setVersion(version + 1)
-  }, [state, version, play])
+  }, [version, play])
+  const act = useCallback((action: BattleAction) => run(state, action), [run, state])
   useEffect(() => {
     window.deep = {
       act, smart: () => act(smart(state)), state: () => state, playing: () => playing,
+      next: (kind) => { const there = momentOf(state, kind); if (there) run(there.ready, there.action) },
       until: (move) => { const there = mended(skipTo(state, ({ units }) => units.some((unit) => unit.tell?.move === move))); setState(there); setVersion(version + 1); reset(viewOf(there, version + 1)) },
     }
-  }, [act, state, playing, version, reset])
+  }, [act, run, state, playing, version, reset])
   if (!shown) return null
   return <Arena battle={shown} frame={frame} sheets={sheets} log={log} busy={playing} playing={playing} act={act} forfeit={() => undefined} skipAhead={skipAhead} />
 }

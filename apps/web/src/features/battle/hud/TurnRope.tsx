@@ -1,6 +1,7 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
 import { iconOf, sleeperIcon } from '../../../lib/art'
 import { isRaised } from '../boss/figure'
+import { markAt } from '../boss/marks'
 
 const Bead = ({ unit, active, bolt }: { unit: UnitView; active: boolean; bolt?: string }) => (
   <li className="bead" data-side={unit.side} data-boss={unit.boss} data-resting={unit.broken || unit.status?.kind === 'sleep'} data-raised={isRaised(unit)} aria-current={active ? 'true' : undefined} title={bolt ? `${unit.name}. ${bolt}` : unit.name}>
@@ -17,7 +18,7 @@ export function TurnRope({ battle }: { battle: BattleView }) {
   // Always as many beads as there are fighters
   const next = standing(battle.nextOrder).slice(0, standing(battle.order).length - now.length)
   // Some marks hang over a turn, whoever has it
-  const boltOn = (unit: UnitView) => battle.boss?.sleeper?.marks.find(({ place }) => place === battle.order.indexOf(unit.id))?.text
+  const boltOn = (unit: UnitView) => markAt(battle, battle.order.indexOf(unit.id))?.text
   return (
     <ol className="turn-rope" aria-label="Turn order" data-guide="turn-order">
       {now.map((unit) => <Bead key={unit.id} unit={unit} active={unit.id === battle.activeUnit} bolt={boltOn(unit)} />)}

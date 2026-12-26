@@ -167,6 +167,45 @@ function surge() {
   return layer
 }
 
+// The wave that takes everybody under, with arms in it. Repeats sideways
+export const BREAKER = { w: 256, h: 192 }
+function breaker() {
+  const { w, h } = BREAKER
+  const layer = new Layer(w, h)
+  const wall = spread(9, '#071b36', '#0a2f52', '#0f5672', '#1c8790', '#58c6b4', '#c9fff0')
+  const round = (x: number) => (x / w) * Math.PI * 2
+  // Noise on a ring has no seam
+  const ring = (x: number, y: number, size: number, seed: number) => noise(Math.cos(round(x)) * size + 40, Math.sin(round(x)) * size + y + 40, seed)
+  const crestAt = (x: number) => 32 + Math.sin(round(x) * 2) * 9 + (ring(x, 0, 4, 8) - 0.5) * 16
+  layer.fill(0, 0, w - 1, h - 1, (x, y) => {
+    const crest = crestAt(x)
+    if (y < crest) return undefined
+    const down = (y - crest) / (h - crest)
+    const lip = y - crest < 5 + ring(x, 0, 14, 3) * 12
+    const foam = ring(x, y / 5, 11, 15) > 0.44 + down * 2.2
+    return pick(wall, lip ? 0.98 : foam ? 0.86 - down * 0.5 : 0.62 - down * 0.62 + (ring(x, y / 22, 13, 4) - 0.5) * 0.3)
+  })
+  const next = random('breaker')
+  for (let x = 0; x < w; x += 4) {
+    const [r, y] = [3 + next() * 6, crestAt(x) + 3 - next() * 6]
+    for (const side of [-w, 0, w]) {
+      layer.ellipse(x + side, y + 1.5, r, r * 0.8, wall[7]!)
+      layer.ellipse(x + side - 0.6, y, r * 0.86, r * 0.66, wall[8]!)
+    }
+  }
+  const flesh = spread(5, '#0a1c3c', '#1d2f68', '#40408e', '#6a5cb4')
+  const reach = (points: Point[], thick: number) => {
+    const path = curve(points, 22)
+    layer.line(path, flesh[1]!, (t) => thick * (1 - t * 0.72))
+    layer.line(path.map(([x, y]): Point => [x - thick * 0.2, y - thick * 0.1]), flesh[2]!, (t) => thick * 0.55 * (1 - t * 0.72))
+    path.forEach(([x, y], i) => { if (i % 5 === 2) layer.ellipse(x + thick * 0.2, y, 1.8, 1.8, flesh[4]!) })
+  }
+  reach([[40, 192], [46, 140], [28, 100], [44, 70], [66, 72], [62, 90]], 17)
+  reach([[142, 192], [128, 150], [140, 112], [168, 92], [178, 108], [164, 118]], 14)
+  reach([[222, 192], [230, 156], [214, 122], [196, 118], [194, 134]], 12)
+  return layer
+}
+
 const BEAM = spread(6, '#070718', '#10102b', '#1c1a3e', '#2f2b56', '#4d4776')
 const [NEAR_W, NEAR_H] = [150, 288]
 // Ribs of a larger wreck, close enough to touch
@@ -272,7 +311,7 @@ const above = (phase: 1 | 2 | 3) => {
 
 export const ARENA_PICTURES: Record<string, () => Layer> = {
   sky1: skies[1], sky2: skies[2], sky3: skies[3], far1: fars[1], far2: fars[2], far3: fars[3], moon,
-  ground1: () => drySeabed(CALM, above(1), false), ground2: () => drySeabed(WINDY, above(2), true), ground3: () => backOnTop(FLOODED, above(3)), surge,
+  ground1: () => drySeabed(CALM, above(1), false), ground2: () => drySeabed(WINDY, above(2), true), ground3: () => backOnTop(FLOODED, above(3)), surge, breaker,
   'near-left': () => nearSide(true, false), 'near-right': () => nearSide(false, false), 'near-left-wet': () => nearSide(true, true), 'near-right-wet': () => nearSide(false, true),
   burrow1: () => burrow(CALM.sand), burrow2: () => burrow(WINDY.sand), burrow3: ripple, bank1: () => bank(CALM.sand), bank2: () => bank(WINDY.sand), bank3: foam,
 }

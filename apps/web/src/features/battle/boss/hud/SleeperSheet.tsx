@@ -1,6 +1,6 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
 import { useGetDeepQuery } from '../../../../api/endpoints'
-import { iconOf } from '../../../../lib/art'
+import { iconOf, sleeperIcon } from '../../../../lib/art'
 import { Modal } from '../../../../ui/Modal'
 import { foesOf, isRaised } from '../figure'
 
@@ -24,7 +24,8 @@ export function SleeperSheet({ battle, onClose }: { battle: BattleView; onClose:
   const { boss } = battle
   const { data } = useGetDeepQuery()
   if (!boss?.sleeper) return null
-  const { id, phaseName } = boss.sleeper
+  const { id, phaseName, marks } = boss.sleeper
+  const nameOf = (unit?: string) => { const one = battle.units.find((other) => other.id === unit && !other.boss); return one ? ` (${one.name})` : '' }
   const notes = data?.sleepers.find((one) => one.id === id)?.notes ?? []
   const plans = foesOf(battle).filter(({ hp, intent }) => hp > 0 && intent)
   return (
@@ -34,6 +35,7 @@ export function SleeperSheet({ battle, onClose }: { battle: BattleView; onClose:
         <p>{boss.rule}</p>
         <p><strong>{boss.notice}</strong></p>
         {plans.length > 0 && <><h3>What it is up to</h3><ul>{plans.map((unit) => <Plan key={unit.id} unit={unit} />)}</ul></>}
+        {marks.length > 0 && <><h3>Signs</h3><ul>{marks.map(({ icon, text, unit }, i) => <li key={i}><img src={sleeperIcon(icon)} alt="" width={24} height={24} /><p>{text}{nameOf(unit)}</p></li>)}</ul></>}
         {notes.length > 0 && (
           <>
             <h3>What you know</h3>

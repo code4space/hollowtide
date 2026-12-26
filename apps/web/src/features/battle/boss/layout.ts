@@ -12,6 +12,8 @@ export const isBeside = (size: { width: number; height: number }) => shapeOf(siz
 // Its plates are a line shorter there
 const FLAT_PLATE = 22
 
+const HOME: Point = [0, 0]
+
 // The team moves closer together, so arms have room
 const HUDDLE = { wide: 0.8, flat: 0.72 }
 const HUDDLED_PLATE = 5
@@ -72,15 +74,19 @@ export function bossLayout(show: SleeperShow, battle: BattleView, width: number,
   for (const unit of foesOf(battle)) {
     const figure = figureOf(show, battle, unit)
     if (!figure) continue
-    const [dx, dy] = figure.at(lookOf(battle, unit, wide))
-    places[unit.id] = placed(figure, unit, [Math.round(spot[0] + dx * scale), Math.round(spot[1] + dy * scale)], scale, width, shape)
+    const at = figure.at(lookOf(battle, unit, wide))
+    const friend = 'around' in at ? places[at.around]?.body : undefined
+    const [dx, dy] = 'around' in at ? HOME : at
+    const feet: Point = friend ? [friend.x + friend.w / 2, friend.y + friend.h] : [spot[0] + dx * scale, spot[1] + dy * scale]
+    places[unit.id] = placed(figure, unit, [Math.round(feet[0]), Math.round(feet[1])], scale, width, shape)
   }
   return places
 }
 // Where the arena is anchored, whatever the lead does
 export const spotOf = (show: SleeperShow, places: Places, battle: BattleView, wide: boolean, scale: number): Point => {
   const [lead] = foesOf(battle)
-  const [dx, dy] = show.figures[0]!.at(lookOf(battle, lead!, wide))
+  const at = show.figures[0]!.at(lookOf(battle, lead!, wide))
+  const [dx, dy] = 'around' in at ? HOME : at
   const { x, feet } = places[lead!.id]!
   return [x - dx * scale, feet - dy * scale]
 }

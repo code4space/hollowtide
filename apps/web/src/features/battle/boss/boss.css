@@ -30,3 +30,4 @@
 .part-plate { bottom: 12px; }
 .part-plate .plate-name { align-items: center; }
 .part-plate .guard { flex: none; }
+.part-word { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffcf73; }

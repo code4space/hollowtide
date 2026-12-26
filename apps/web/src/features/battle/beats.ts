@@ -138,13 +138,16 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'tell':
       return { message: `${event.text} ${name} raises ${event.name}.`, callout: { kind: 'plain', text: event.name }, sound: 'roar', effects: at('rise'), duration: 720 }
     case 'answered':
-      return { message: event.text, callout: { kind: 'break', text: 'Answered!' }, sound: 'buff', duration: 420 }
+      return { message: event.text, callout: { kind: 'answered', text: 'Answered!', detail: event.text }, sound: 'buff', duration: 780 }
     case 'phase':
       return { message: `${event.name}. ${event.text}`, callout: { kind: 'plain', text: event.name }, sound: 'roar', shake: 'big', duration: 1400 }
     case 'arrive':
-      return { message: `${event.name} appears.`, sound: 'grow', effects: at('rise'), duration: 620 }
+      return { message: `${event.name} appears.`, callout: { kind: 'plain', text: event.name }, sound: 'grow', effects: at('rise'), duration: 620 }
     case 'rewind':
-      return { message: 'Everything goes back to how it was.', sound: 'revive', duration: 900 }
+      return {
+        message: 'Everybody has the health again that they had then.', callout: { kind: 'plain', text: 'Back to how it was' }, sound: 'revive',
+        effects: [{ kind: 'rise', to: event.units.map(({ unit }) => unit) }], duration: 900,
+      }
     case 'end':
       return endBeat(event.winner === 0, battle)
   }

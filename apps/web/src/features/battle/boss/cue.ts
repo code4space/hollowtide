@@ -4,5 +4,7 @@ export interface BossCue {
   poses?: Record<string, string>
   // The raised blow comes to nothing
   answered?: boolean
-  moment?: 'wakes' | 'gathers' | 'turns' | 'sinks' | 'sleeps'
+  // It reels while its last health is gone, and sleeps only after that
+  moment?: 'wakes' | 'gathers' | 'turns' | 'reels' | 'sinks' | 'sleeps' | 'gloats'
+  card?: { over: string; title: string; text?: string }
 }

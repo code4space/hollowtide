@@ -1,6 +1,7 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
 import type { Aiming } from '../../stage/Stage'
 import { foesOf } from '../figure'
+import { marksOn } from '../marks'
 import { BossBar, BossNotice } from './BossBar'
 import { PartChip } from './PartChip'
 import { TellSign } from './TellSign'
@@ -24,10 +25,10 @@ export function BossHud({ battle, aiming, onOpen, onPress }: Props) {
       <BossBar boss={battle.boss} lead={lead} preview={aiming.forecast.get(lead.id)} onOpen={onOpen} />
       {inSight.length > 0 && (
         <div className="part-chips">
-          {inSight.map((unit) => <PartChip key={unit.id} unit={unit} preview={aiming.forecast.get(unit.id)} aimed={aiming.main === unit.id} onPress={() => onPress(unit)} />)}
+          {inSight.map((unit) => <PartChip key={unit.id} unit={unit} marks={marksOn(battle, unit.id)} preview={aiming.forecast.get(unit.id)} aimed={aiming.main === unit.id} onPress={() => onPress(unit)} />)}
         </div>
       )}
-      <BossNotice boss={battle.boss} lead={lead} />
+      <BossNotice battle={battle} boss={battle.boss} lead={lead} />
       <TellSign battle={battle} onOpen={onOpen} />
     </div>
   )

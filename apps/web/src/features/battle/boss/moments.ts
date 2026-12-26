@@ -1,0 +1,51 @@
+import type { BattleEvent, BattleView, UnitView } from '@hollowtide/contracts'
+import type { Frame } from '../frame'
+import type { BossCue } from './cue'
+import { foesOf } from './figure'
+import { isNew } from './known'
+import { showOf } from './registry'
+import type { SleeperShow, Step } from './types'
+
+const TEAM_ARRIVES = 760
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
+
+const posesOf = (battle: BattleView, { poses }: Step) =>
+  Object.fromEntries(foesOf(battle).flatMap(({ id }, i) => (poses[i] ? [[id, poses[i]!]] : [])))
+
+// One step of a moment as a frame
+export function stepFrame(battle: BattleView, step: Step, cue: BossCue, message = ''): Frame {
+  const lead = foesOf(battle)[0]!
+  const { ms, sound, shake, zoom } = step
+  return { battle, message, duration: ms, sound, shake, camera: zoom ? { on: [lead.id], zoom, ms: Math.min(ms, 600) } : undefined, boss: { poses: posesOf(battle, step), ...cue } }
+}
+
+// It lies there as if it were nothing, then it wakes. Shorter for those who know it
+export function sleeperOpening(battle: BattleView): Frame[] | null {
+  const show = showOf(battle)
+  const lead = foesOf(battle)[0]
+  if (!show || !lead) return null
+  const { entrance, greeting } = show.moments
+  const steps = isNew(show.id) ? entrance : greeting
+  const card = { over: 'Sleeper', title: lead.name, text: battle.boss!.sleeper!.phaseName }
+  return [
+    { ...stepFrame(battle, { ...steps[0]!, ms: TEAM_ARRIVES }, { moment: 'wakes' }, `${lead.name} lies before you.`), entrance: 'teams' as const, sound: 'step' as const, shake: undefined, camera: undefined },
+    ...steps.map((step) => ({
+      ...stepFrame(battle, step, { moment: 'wakes', card: step.card ? card : undefined }, step.card ? `${lead.name} wakes.` : ''), entrance: 'sleeper' as const, cinema: step.card ? 0.3 : 0.6,
+    })),
+  ]
+}
+
+export function phaseFrames(show: SleeperShow, { phase, name, text }: Extract<BattleEvent, { t: 'phase' }>, before: BattleView, after: BattleView): Frame[] {
+  const [gathers, turns] = show.moments.phases[phase] ?? []
+  if (!gathers || !turns) return []
+  return [
+    { ...stepFrame(before, gathers, { moment: 'gathers' }), cinema: 0.35 },
+    stepFrame(after, turns, { moment: 'turns', card: { over: ROMAN[phase], title: name, text } }, `${name}. ${text}`),
+  ]
+}
+
+// Down it goes, arms and all
+export const sinkFrame = (show: SleeperShow, battle: BattleView, lead: UnitView): Frame =>
+  ({ ...stepFrame(battle, show.moments.end[0], { moment: 'sinks' }, `${lead.name} goes back to sleep.`), cinema: 0.25 })
+export const sleepFrame = (show: SleeperShow, battle: BattleView, lead: UnitView, text: string): Frame =>
+  ({ ...stepFrame(battle, show.moments.end[1], { moment: 'sleeps', card: { over: lead.name, title: 'Asleep again', text } }, text), cinema: 0.25 })

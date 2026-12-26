@@ -58,6 +58,9 @@
 .callout[data-kind='reaction'] img { width: calc(32 * var(--u) / 1.5); height: calc(32 * var(--u) / 1.5); margin-top: calc(-14 * var(--u)); }
 .callout:is([data-kind='reaction'], [data-kind='break']) strong { font-size: calc(var(--pixel-lg) * 1.3); color: #ffe98c; text-shadow: 0 var(--u) 0 #0f0c22, var(--u) 0 0 #0f0c22, calc(-1 * var(--u)) 0 0 #0f0c22, 0 calc(-1 * var(--u)) 0 #0f0c22; }
 .callout[data-kind='break'] strong { color: #ff9a84; }
+/* What it raised came to nothing */
+.callout[data-kind='answered'] { padding: calc(3 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)); background: #1f6b4a; box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 0 0 var(--u) #ffe98c, 0 calc(3 * var(--u)) 0 rgb(15 12 34 / 0.45); animation: callout-slam 220ms steps(5); }
+.callout[data-kind='answered'] strong { font-size: calc(var(--pixel-lg) * 1.3); color: #ffe98c; }
 @keyframes callout-slam { from { transform: scale(1.8); opacity: 0.2; } 60% { transform: scale(0.92); } }
 
 .callout:is([data-kind='weather'], [data-kind='tide'], [data-kind='boss'], [data-kind='shift']) { padding-block: calc(3 * var(--u)); text-align: left; }

@@ -72,6 +72,10 @@ function newRound(battle: BattleView, round: number): BattleView {
 const withResolve = (battle: BattleView, side: 0 | 1, value: number): BattleView =>
   side === 1 ? { ...battle, rivalResolve: value } : { ...battle, captain: battle.captain && { ...battle.captain, resolve: value } }
 
+// Nothing of a Sleeper stands without the rest
+const withoutParts = (battle: BattleView, fallen: string): BattleView =>
+  battle.boss?.sleeper && battle.units.some(({ id, boss }) => id === fallen && boss) ? patchUnits(battle, (unit) => (unit.side === 1 ? { ...unit, hp: 0, intent: null } : unit)) : battle
+
 // It has struck, nobody waits for it any more
 const withoutOmen = (battle: BattleView, move: string): BattleView =>
   battle.boss?.omen?.name === move ? { ...battle, boss: { ...battle.boss, omen: null } } : battle
@@ -124,7 +128,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'order':
       return { ...battle, order: event.order }
     case 'faint':
-      return patchUnit(battle, event.unit, () => ({ hp: 0, barrier: 0, status: null, conditions: [], intent: null }))
+      return withoutParts(patchUnit(battle, event.unit, () => ({ hp: 0, barrier: 0, status: null, conditions: [], intent: null })), event.unit)
     case 'revive':
       return patchUnit(battle, event.unit, () => ({ hp: event.hp }))
     case 'chain':
@@ -136,8 +140,10 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'command':
       return { ...battle, captain: event.side === 0 && battle.captain ? { ...battle.captain, spoken: true } : battle.captain }
     case 'boss':
-    case 'phase':
       return { ...battle, boss: event.boss }
+    // Whatever it had raised is forgotten
+    case 'phase':
+      return { ...patchUnits(battle, (unit) => (unit.side === 1 ? { ...unit, intent: null } : unit)), boss: event.boss }
     case 'rewind':
       return event.units.reduce((now, { unit, hp }) => patchUnit(now, unit, () => ({ hp })), battle)
     case 'arrive': {
