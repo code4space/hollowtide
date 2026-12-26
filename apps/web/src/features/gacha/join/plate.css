@@ -115,6 +115,8 @@
 
 /* The name on the plate is title enough where the page is small */
 .screen:has(.glade:is([data-size='low'], [data-size='tall']) .plate) .topbar .sign { opacity: 0; }
+.screen:has(.glade[data-size='low'] .plate) .topbar > :not(:first-child) { pointer-events: none; }
+.screen:has(.glade[data-size='low'] .plate) .topbar-group > * { pointer-events: auto; }
 
 /* The way on, one short strap below the page */
 .belt[data-kind='joined'] .belt-side {
@@ -161,5 +163,12 @@
 [data-size='low'] .plate-page.pixel { padding: calc(4 * var(--u)) var(--space-3) var(--space-1); gap: 2px; }
 [data-size='low'] .belt[data-kind='joined'] .belt-side { padding: calc(2 * var(--u)) calc(9 * var(--u)) calc(3 * var(--u)); }
 [data-size='low'] .tier-stars { --u: 1.5px; }
+/* The lowest phones do without links */
+@media (max-height: 365px) {
+  [data-size='low'] .belt[data-kind='joined'] { width: min(400px, 57vw); }
+  [data-size='low'] .plate-foot { display: none; }
+}
+/* Stars alone say how rare it is */
+@media (max-height: 335px) { [data-size='low'] .plate-rank { display: none; } }
 :is([data-size='low'], [data-size='tall']) .plate-traits { gap: 2px var(--space-2); font-size: var(--text-xs); }
 @media (pointer: coarse) { .plate-foot a { min-height: 44px; } }

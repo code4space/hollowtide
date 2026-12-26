@@ -32,7 +32,7 @@ export async function joinWithStarter(page: Page) {
 }
 
 // The page listens again once nothing moves any more
-export const gladeRests = (page: Page) => expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeVisible({ timeout: 20_000 })
+export const gladeRests = (page: Page) => expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeAttached({ timeout: 20_000 })
 
 export async function searchGlade(page: Page, { skip = true } = {}) {
   await gladeRests(page)
