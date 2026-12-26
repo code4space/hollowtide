@@ -20,7 +20,9 @@ const pick = <T>(list: readonly T[], i: number) => list[i % list.length]!
 
 // The moment of contact, the same for all: larger with weight
 export function contact(pool: Particle[], { at, power }: Struck, color = '#ffffff') {
-  spawn(pool, { glyph: 'star', color: '#ffffff', x: at.x, y: at.y, size: power + 1, life: 0.07 + power * 0.02 })
+  const glyph = power < 2 ? 'flare' : power < 4 ? 'flareWide' : 'flareGrand'
+  spawn(pool, { glyph, color, x: at.x, y: at.y, life: 0.1 + power * 0.02 })
+  spawn(pool, { glyph: power < 3 ? 'flare' : 'flareWide', color: '#ffffff', x: at.x, y: at.y, life: 0.07 + power * 0.015 })
   if (power < 2) return
   const rays = 5 + power * 2
   scatter(pool, rays * 3, (i) => {
@@ -49,7 +51,7 @@ export const IMPACTS: Record<Element, Impact> = {
   },
   // Licks upwards, and embers stay in the air
   ember: (pool, { at, floor, power }, [main, light, dark]) => {
-    scatter(pool, 6 + power * 4, (i) => ({ glyph: 'flame', color: pick([main, light, dark], i), x: at.x + jitter(26), y: at.y + some(0, 20), vx: jitter(30), vy: -some(50, 90 + power * 12), ay: -40, size: i % 3 ? 1 : 2, life: some(0.24, 0.46), delay: (i % 4) * 0.02 }))
+    scatter(pool, 6 + power * 4, (i) => ({ glyph: i % 3 ? 'flame' : 'blaze', color: pick([dark, main, main, light], i), x: at.x + jitter(34), y: at.y + some(0, 22), vx: jitter(40), vy: -some(50, 90 + power * 12), ay: -40, size: 1, life: some(0.24, 0.46), delay: (i % 4) * 0.02 }))
     scatter(pool, 5 + power * 5, (i) => ({ color: pick([light, main], i), x: at.x + jitter(12), y: at.y, vx: jitter(190), vy: -some(40, 150), ay: 330, size: i % 3 ? 1 : 2, life: some(0.4, 0.8), floor: floor + jitter(8), lands: 'bounce', bounce: 0.3 }))
     scatter(pool, power * 2, (i) => ({ color: pick([main, light], i), x: at.x + jitter(40), y: at.y + jitter(20), vy: -some(16, 34), sway: 26, size: 1, life: some(0.6, 1), delay: 0.08 }))
   },
@@ -69,7 +71,7 @@ export const IMPACTS: Record<Element, Impact> = {
   // Chips off the block: heavy, and they jump once or twice
   stone: (pool, struck, [main, light, dark]) => {
     const { at, floor, power, away } = struck
-    scatter(pool, 5 + power * 4, (i) => ({ glyph: i % 3 ? 'chip' : 'rock', color: pick([main, dark, light], i), x: at.x + jitter(18), y: at.y + jitter(16), vx: jitter(120) + away * 34, vy: -some(50, 120 + power * 20), ay: 640, size: i % 5 ? 1 : 2, life: some(0.65, 0.95), floor: floor + jitter(9), lands: 'bounce', bounce: 0.45 }))
+    scatter(pool, 7 + power * 5, (i) => ({ glyph: i % 7 === 0 && power > 2 ? 'boulder' : i % 3 ? 'chip' : 'rock', color: pick([dark, '#4a3420', main, dark], i), x: at.x + jitter(18), y: at.y + jitter(16), vx: jitter(120) + away * 34, vy: -some(50, 120 + power * 20), ay: 640, size: i % 7 && i % 5 === 0 ? 2 : 1, life: some(0.65, 0.95), floor: floor + jitter(9), lands: 'bounce', bounce: 0.45 }))
     dust(pool, struck, light)
   },
   // Does not fall, it hops about
@@ -77,9 +79,13 @@ export const IMPACTS: Record<Element, Impact> = {
     scatter(pool, 8 + power * 6, (i) => {
       const angle = some(0, TURN)
       const speed = some(120, 220 + power * 26)
-      return { glyph: i % 5 ? 'dash' : 'star', color: pick([light, main], i), x: at.x, y: at.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, ay: 420, jumpy: 0.05, size: 1, life: some(0.2, 0.5), floor: floor + jitter(8), lands: 'bounce', bounce: 0.8 }
+      return { glyph: i % 5 ? 'dash' : 'star', color: pick([light, main, '#5fb8f0'], i), x: at.x, y: at.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, ay: 420, jumpy: 0.05, size: 1, life: some(0.2, 0.5), floor: floor + jitter(8), lands: 'bounce', bounce: 0.8 }
     })
-    scatter(pool, 1 + power, (i) => ({ glyph: 'bolt', color: i % 2 ? main : light, x: at.x + jitter(44), y: at.y + jitter(40), size: 1, life: 0.09, delay: 0.03 + i * 0.045 }))
+    // Each with a dark edge, or sand swallows it
+    for (let i = 0; i <= power; i++) {
+      const [x, y, delay] = [at.x + jitter(52), at.y + jitter(40), i * 0.04]
+      scatter(pool, 3, (layer) => ({ glyph: 'bolt', color: ['#1f4f8a', '#1f4f8a', i % 2 ? light : main][layer]!, x: x + [1, -1, 0][layer]!, y: y + (layer < 2 ? 1 : 0), life: 0.13, delay }))
+    }
   },
   // Splinters, then glitter that sinks
   frost: (pool, { at, floor, power, away }, [main, light, dark]) => {
@@ -91,7 +97,7 @@ export const IMPACTS: Record<Element, Impact> = {
   },
   // Bubbles climb, drops stick
   venom: (pool, { at, floor, power, away }, [main, acid, dark]) => {
-    scatter(pool, 4 + power * 3, (i) => ({ glyph: 'bubble', color: pick([main, acid], i), x: at.x + jitter(34), y: at.y + some(0, 22), vy: -some(24, 58), sway: 22, size: i % 4 ? 1 : 2, life: some(0.4, 0.8), delay: (i % 5) * 0.04 }))
+    scatter(pool, 4 + power * 3, (i) => ({ glyph: i % 4 ? 'bubble' : 'ringlet', color: pick([main, acid], i), x: at.x + jitter(34), y: at.y + some(0, 22), vy: -some(24, 58), sway: 22, size: 1, life: some(0.4, 0.8), delay: (i % 5) * 0.04 }))
     scatter(pool, 5 + power * 4, (i) => ({ glyph: i % 3 ? 'drop' : 'orb', color: pick([dark, main, acid], i), x: at.x + jitter(12), y: at.y, vx: jitter(110) + away * 26, vy: -some(40, 110), ay: 420, size: 1, life: 0.95, floor: floor + jitter(9), lands: 'splash' }))
   },
   // Light is drawn in, and what comes back is smoke
@@ -102,12 +108,12 @@ export const IMPACTS: Record<Element, Impact> = {
       const far = 30 + power * 5
       return { glyph: i % 3 ? 'dot' : 'orb', color: pick([dark, main, light], i), x: at.x + Math.cos(angle) * far, y: at.y + Math.sin(angle) * far, vx: -Math.cos(angle) * far * 4.6 - Math.sin(angle) * 70, vy: -Math.sin(angle) * far * 4.6 + Math.cos(angle) * 70, size: i % 3 ? 2 : 1, life: 0.2 }
     })
-    spawn(pool, { glyph: 'orb', color: dark, x: at.x, y: at.y, size: 2 + power, life: 0.13, delay: 0.15 })
-    scatter(pool, 5 + power * 3, (i) => ({ glyph: i % 3 ? 'orb' : 'dot', color: pick([dark, main, dark, light], i), x: at.x + jitter(22), y: at.y + jitter(22), vx: jitter(30), vy: -some(14, 44), sway: 30, size: i % 3 ? 1 : 2, life: some(0.45, 0.8), delay: 0.2 }))
+    scatter(pool, 1 + power, (i) => ({ glyph: 'ball', color: i % 3 === 2 ? main : dark, x: at.x + (i ? jitter(16) : 0), y: at.y + (i ? jitter(16) : 0), life: 0.16, delay: 0.14 + i * 0.01 }))
+    scatter(pool, 5 + power * 3, (i) => ({ glyph: i % 4 === 0 ? 'ball' : i % 3 ? 'orb' : 'dot', color: pick([dark, main, dark, light], i), x: at.x + jitter(26), y: at.y + jitter(22), vx: jitter(30), vy: -some(14, 44), sway: 30, size: 1, life: some(0.45, 0.8), delay: 0.2 }))
   },
   // A cross of light, and gold dust that hangs there
   lumen: (pool, { at, power }, [main, light, dark]) => {
-    scatter(pool, 4, (i) => ({ glyph: i % 2 ? 'bar' : 'beam', color: i > 1 ? '#ffffff' : main, x: at.x, y: at.y, size: i > 1 ? 1 : Math.min(3, power), life: 0.1 + power * 0.025 }))
+    scatter(pool, 3, (i) => ({ glyph: i || power < 3 ? 'flareWide' : 'flareGrand', color: i < 2 ? main : '#ffffff', x: at.x, y: at.y - (i === 1 ? 18 : 0), life: 0.14 + power * 0.03, delay: i * 0.02 }))
     scatter(pool, 7 + power * 5, (i) => {
       const angle = some(0, TURN)
       return { glyph: i % 4 ? 'plus' : 'star', color: pick([main, light, dark], i), x: at.x, y: at.y, vx: Math.cos(angle) * some(60, 170), vy: Math.sin(angle) * some(60, 150), drag: 4.6, ay: 24, size: 1, life: some(0.4, 0.8) }
@@ -125,6 +131,10 @@ export const PLAIN: Impact = (pool, struck) => {
 // Bits of brass off its guard, one handful for every point lost
 export function chips(pool: Particle[], { at, floor, away }: Struck, lost: number) {
   scatter(pool, Math.min(5, lost) * 5, (i) => ({ glyph: i % 5 ? 'chip' : 'plate', color: pick(['#ffd35c', '#c98a1a', '#fff0b8'], i), x: at.x - away * 8 + jitter(10), y: at.y - 8 + jitter(14), vx: jitter(150) + away * 22, vy: -some(90, 190), ay: 620, size: 1, life: some(0.6, 0.9), floor: floor + jitter(8), lands: 'bounce', bounce: 0.5, delay: 0.02 }))
+}
+// Savings all over the floor
+export function coins(pool: Particle[], { at, floor }: Struck) {
+  scatter(pool, 22, (i) => ({ glyph: i % 4 ? 'coin' : 'star', color: pick(['#ffd35c', '#fff0b8', '#c98a1a'], i), x: at.x + jitter(16), y: at.y, vx: jitter(230), vy: -some(90, 230), ay: 560, size: 1, life: some(0.7, 1.1), floor: floor + jitter(12), lands: 'bounce', bounce: 0.55, delay: i * 0.012 }))
 }
 // The whole guard comes apart
 export function burstGuard(pool: Particle[], struck: Struck) {

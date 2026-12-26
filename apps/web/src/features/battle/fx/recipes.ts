@@ -1,6 +1,7 @@
 import type { Effect } from '../frame'
 import { LOOKS, ring, scatter, type Point } from './elements'
 import { FLIGHTS, PLAIN_LOOK, plainFlight, wave } from './flight'
+import { burstGuard, chips, coins, contact, IMPACTS, PLAIN, type Struck } from './impacts'
 import type { Particle } from './particles'
 import { playSignature } from './signatures'
 
@@ -44,8 +45,28 @@ function puff(pool: Particle[], at: Point) {
   }))
 }
 
+// Feet of a middling body, below its middle
+const TO_FLOOR = 30
+const struckAt = (at: Point, { power = 2 }: Effect, from?: Point): Struck => ({ at, floor: at.y + TO_FLOOR, power, away: from && from.x > at.x ? -1 : 1 })
+
 function strike(pool: Particle[], effect: Effect, target: Point, from?: Point) {
   switch (effect.kind) {
+    case 'impact': {
+      const struck = struckAt(target, effect, from)
+      contact(pool, struck, lookOf(effect).colors[1])
+      if (effect.element) IMPACTS[effect.element](pool, struck, LOOKS[effect.element].colors)
+      else PLAIN(pool, struck, PLAIN_LOOK.colors)
+      break
+    }
+    case 'chips':
+      chips(pool, struckAt(target, effect, from), effect.power ?? 1)
+      break
+    case 'coins':
+      coins(pool, struckAt(target, effect, from))
+      break
+    case 'unguard':
+      burstGuard(pool, struckAt(target, effect, from))
+      break
     case 'travel':
       if (from) (effect.element ? FLIGHTS[effect.element] : plainFlight)(pool, from, target, effect.strong ? 2 : 1, lookOf(effect))
       break

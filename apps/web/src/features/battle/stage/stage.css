@@ -61,6 +61,16 @@
 .unit-button[data-friendly='true'][data-mark] > i { filter: hue-rotate(165deg) brightness(1.25); }
 @keyframes bracket-breathe { 50% { transform: translate(calc(-1 * var(--u)), calc(-1 * var(--u))); } }
 
+.tension {
+  position: absolute;
+  inset: 0;
+  z-index: 1040;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgb(151 40 31 / 0.55) 100%);
+  animation: tension 1500ms steps(6) infinite;
+}
+@keyframes tension { 0%, 55%, 100% { opacity: 0.55; } 12%, 32% { opacity: 1; } 22% { opacity: 0.65; } }
+[data-motion='reduced'] .tension { animation: none; }
 .intent-line { position: absolute; inset: 0; z-index: 1045; pointer-events: none; }
 .intent-line i {
   position: absolute;
@@ -72,6 +82,8 @@
   animation: line-run 900ms steps(3) calc(var(--i) * 60ms) infinite;
 }
 .intent-line i[data-last='true'] { width: calc(4 * var(--u)); height: calc(4 * var(--u)); margin: calc(-2 * var(--u)); rotate: 45deg; animation: none; }
+.intent-line[data-faint='true'] { opacity: 0.5; }
+.intent-line[data-faint='true'] i:nth-child(odd):not([data-last='true']) { display: none; }
 .intent-line[data-danger='high'] { --line: var(--c-danger-high); }
 .intent-line[data-danger='low'] { --line: var(--c-danger-low); }
 @keyframes line-run { 40% { opacity: 0.35; } }

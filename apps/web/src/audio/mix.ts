@@ -2,9 +2,12 @@ import type { SoundName } from './names.ts'
 
 /** The loudness of a fight in steps. Each is heard over the one before. */
 export const LADDER = {
-  note: ['buff', 'debuff', 'status', 'barrier', 'heal', 'resist', 'miss', 'resolve', 'summonAct', 'summonOut', 'sortTurn'],
-  hit: ['hit', 'weak'],
-  crit: ['crit', 'shatter'],
+  note: [
+    'buff', 'debuff', 'status', 'barrier', 'heal', 'resist', 'miss', 'resolve', 'summonAct', 'summonOut', 'sortTurn', 'blowGraze', 'guardChip', 'ward', 'swingLight', 'swingHeavy',
+    'strikeTide', 'strikeEmber', 'strikeBloom', 'strikeGale', 'strikeStone', 'strikeSpark', 'strikeFrost', 'strikeVenom', 'strikeGloom', 'strikeLumen',
+  ],
+  hit: ['hit', 'weak', 'blowSolid'],
+  crit: ['crit', 'shatter', 'blowHeavy', 'blowCrush', 'guardBreak'],
   signature: [
     'castTide', 'castEmber', 'castBloom', 'castGale', 'castStone', 'castSpark', 'castFrost', 'castVenom', 'castGloom', 'castLumen',
   ],

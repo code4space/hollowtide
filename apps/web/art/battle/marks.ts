@@ -68,5 +68,18 @@ export const shell = () => frame({ width: 44, height: 44, cuts: [11, 11, 11, 11]
   return depth < 6 && (x + y) % 2 ? faded(hex('#a5dcff'), 0.4) : faded(hex('#a5dcff'), 0.12)
 })
 
+// Behind a critical number: long and short points by turns
+const POP = [56, 36] as const
+export const critical = () => tile(...POP, (x, y) => {
+  const [dx, dy] = [(x - POP[0] / 2 + 0.5) / (POP[0] / 2), (y - POP[1] / 2 + 0.5) / (POP[1] / 2)]
+  const turn = ((Math.atan2(dy, dx) / (Math.PI * 2) + 1) * 14) % 1
+  const long = Math.floor((Math.atan2(dy, dx) / (Math.PI * 2) + 1) * 14) % 2
+  const reach = Math.hypot(dx, dy) / (0.62 + (1 - Math.abs(turn * 2 - 1)) * (long ? 0.36 : 0.18))
+  if (reach > 1) return null
+  if (reach > 0.88) return DEEP
+  if (reach > 0.76) return hex('#ffd35c')
+  return dy < -0.12 ? hex('#d9472f') : hex('#a82a24')
+})
+
 // Points at whoever is up
 export const pointer = () => sprite(['ooooooooo', 'ohhhhhhho', 'obbbbbbbo', ' obbbbdo ', '  obbdo  ', '   odo   ', '    o    '], { o: DEEP, h: hex('#fff0b8'), b: hex('#f0ae3c'), d: hex('#ad701f') })

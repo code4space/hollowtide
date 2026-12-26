@@ -14,8 +14,16 @@ export const DEFEATS = [
   'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
 ] as const
 
+/** What a blow weighs, what it is made of, and what it does to a Guard. */
+export const BLOWS = [
+  'blowGraze', 'blowSolid', 'blowHeavy', 'blowCrush',
+  'strikeTide', 'strikeEmber', 'strikeBloom', 'strikeGale', 'strikeStone', 'strikeSpark', 'strikeFrost', 'strikeVenom', 'strikeGloom', 'strikeLumen',
+  'ward', 'guardChip', 'guardBreak', 'swingLight', 'swingHeavy', 'lowHealth',
+  'quirkShout', 'quirkGrow', 'quirkSpill', 'quirkRun', 'quirkCopy', 'quirkStep',
+] as const
+
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS, ...BLOWS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',

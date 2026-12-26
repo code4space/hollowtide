@@ -1,6 +1,16 @@
-import type { BattleView, ConditionId, Element, MoveStyle, StatusKind, SummonView, WeatherId } from '@hollowtide/contracts'
+import type { BattleView, ConditionId, Element, MoveStyle, QuirkDeed, QuirkId, StatusKind, SummonView, WeatherId } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
+import type { Blow } from './blow'
 import type { DefeatStyle } from './stage/defeat/styles'
+
+export interface SoundCue {
+  name: SoundName
+  pitch?: number
+  level?: number
+  delay?: number
+  // -1 is left, 1 is right
+  pan?: number
+}
 
 export type PopupTone = 'normal' | 'weak' | 'resist' | 'crit' | 'miss' | 'heal' | 'barrier' | 'status' | 'buff' | 'debuff'
 
@@ -15,6 +25,10 @@ export interface Popup {
   icon?: ConditionId | StatusKind
   // 0 to 1, share of the whole health
   weight?: number
+  // Links of a chain, from two on
+  chain?: number
+  // Not from the blow itself, so it speaks more softly
+  aside?: boolean
 }
 
 export interface Action {
@@ -29,7 +43,7 @@ export interface Action {
   phase: 'ready' | 'strike' | 'impact'
 }
 
-export type EffectKind = 'burst' | 'travel' | 'wave' | 'rise' | 'sink' | 'shield' | 'shatter' | 'heal' | 'glow' | 'faint' | 'signature' | 'reaction'
+export type EffectKind = 'burst' | 'impact' | 'chips' | 'unguard' | 'coins' | 'travel' | 'wave' | 'rise' | 'sink' | 'shield' | 'shatter' | 'heal' | 'glow' | 'faint' | 'signature' | 'reaction'
 
 export interface Effect {
   kind: EffectKind
@@ -37,6 +51,8 @@ export interface Effect {
   from?: string
   element?: Element
   strong?: boolean
+  // Of an impact, 1 to 4. Of chips, how many
+  power?: number
   // Which signature to stage
   skillId?: string
 }
@@ -71,8 +87,12 @@ export interface Frame {
   action?: Action
   callout?: Callout
   sound?: SoundName
+  // Layers below it, each in its own voice
+  sounds?: SoundCue[]
   effects?: Effect[]
   hurt?: string
+  // How hard the hurt one is hit
+  blow?: Blow
   // Hit stop in ms
   stop?: number
   shake?: 'small' | 'big'
@@ -80,6 +100,12 @@ export interface Frame {
   crack?: string
   // Trait at work
   tag?: { unit: string; text: string }
+  // A foe does what it always does
+  habit?: { unit: string; id: QuirkId; name: string; text: string; deed: QuirkDeed | 'shows' }
+  // Somebody stands in front of somebody else
+  guards?: { unit: string; for: string }
+  // The whole stage lights up for a moment
+  flash?: { color: string; strength: number }
   sweep?: WeatherId | 'clear'
   cutIn?: boolean
   show?: ShowCue

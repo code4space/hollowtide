@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
 import { FxLayer } from '../fx/FxLayer'
 import { prefersReducedMotion } from '../../../lib/motion'
@@ -9,17 +9,20 @@ import { CalloutView } from './CalloutView'
 import { CutIn } from './CutIn'
 import { Fighter } from './Fighter'
 import { Helpers } from './Helpers'
-import { IntentLine } from './IntentLine'
+import { HabitShouts } from './HabitShouts'
+import { IntentLines } from './IntentLine'
 import { sceneBox, stageLayout, WIDE_FROM } from './layout'
 import { Popups } from './Popups'
 import { sceneFor } from './sceneFor'
 import { SceneView } from './SceneView'
 import { stagingOf } from './staging'
 import { Tally } from './Tally'
+import { Tension } from './Tension'
 import { TitleCard } from './TitleCard'
 import type { Mark } from './UnitButton'
 import { useFlash } from './useFlash'
 import { usePopups } from './usePopups'
+import { useShouts } from './useShouts'
 import { shake, useShake } from './useShake'
 import type { useStageSize } from './useStageSize'
 import { Verdict } from './Verdict'
@@ -31,6 +34,7 @@ import './camera.css'
 import './plate.css'
 import './callout.css'
 import './popup.css'
+import './habit.css'
 
 export interface Aiming {
   // May be chosen right now
@@ -72,6 +76,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const jolt = useCallback((power: 'small' | 'big') => shake(world.current, power), [])
   const signals = useMemo(() => ({ shake: jolt, flash }), [jolt, flash])
   useShake(world, frame)
+  useEffect(() => { if (frame?.flash) flash(frame.flash.color, frame.flash.strength) }, [frame, flash])
 
   const wide = size.width >= WIDE_FROM
   const still = prefersReducedMotion()
@@ -87,8 +92,9 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const beat = `${battle.version}-${frame?.message}-${battle.units.map((unit) => unit.hp).join()}`
   const stagings = new Map(battle.units.map((unit) => [unit.id, stagingOf(unit, frame, places, beat, still ? 'stay' : wide ? 'beside' : 'before')]))
   // Whoever has arrived somewhere is hit there
-  const shiftOf = (id: string) => (frame?.action?.phase === 'impact' && stagings.get(id)) || HOME
+  const shiftOf = (id: string) => ((frame?.action?.phase === 'impact' || frame?.guards?.unit === id) && stagings.get(id)) || HOME
   const popups = usePopups(frame, shiftOf)
+  const shouts = useShouts(frame, shiftOf)
   const centre = (id: string) => {
     const place = places[id]
     const { dx, dy } = shiftOf(id)
@@ -168,15 +174,17 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
             </ul>
           ))}
           <Helpers battle={battle} frame={frame} places={places} width={size.width} />
-          <IntentLine battle={battle} unitId={lookedAt ?? aiming.main} places={places} />
+          <IntentLines battle={battle} unitId={lookedAt ?? aiming.main} playing={Boolean(frame)} places={places} />
           <FxLayer frame={frame} width={size.width} height={size.height} scale={scale} wide={wide} places={places} centre={centre} signals={signals} />
           <Popups popups={popups} places={places} width={size.width} />
+          <HabitShouts shouts={shouts} places={places} width={size.width} />
           {frame?.tally && <Tally tally={frame.tally} places={places} />}
         </div></div>
         {callout && <CalloutView key={callout.text} callout={callout} top={calloutTop} />}
       </div>
       <Weather layer="front" {...sky} />
       {frame?.sweep && <div className="sweep" data-weather={frame.sweep} aria-hidden />}
+      <Tension battle={battle} />
       <div className="flash" ref={light} aria-hidden />
       {!still && (frame?.cutIn || frame?.finale) && <div className="bars" aria-hidden><i /><i /></div>}
       {caster && frame?.action && <CutIn key={caster.id} unit={caster} name={frame.action.name} />}

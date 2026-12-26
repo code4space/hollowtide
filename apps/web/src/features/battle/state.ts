@@ -131,6 +131,8 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
       return withResolve(battle, event.side, event.value)
     case 'command':
       return { ...battle, captain: event.side === 0 && battle.captain ? { ...battle.captain, spoken: true } : battle.captain }
+    case 'quirk':
+      return patchUnit(battle, event.unit, () => ({ quirk: event.quirk }))
     case 'boss':
     case 'phase':
       return { ...battle, boss: event.boss }
