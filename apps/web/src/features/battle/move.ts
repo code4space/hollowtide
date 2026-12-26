@@ -1,5 +1,6 @@
 import type { BattleEvent, BattleView, Element, MoveStyle } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
+import { SKILLS } from '../../audio/names'
 import { elementIcon } from '../../lib/art'
 import { cueOf } from './cue'
 import type { Action, Beat, Effect } from './frame'
@@ -12,7 +13,9 @@ type Move = Extract<BattleEvent, { t: 'move' }>
 const ENDS_ACTION = ['move', 'turn', 'round', 'boss', 'end']
 const REACHES = ['damage', 'miss', 'heal', 'barrier', 'condition', 'status', 'cured']
 
-export const castSound = (element: Element) => `cast${element.charAt(0).toUpperCase()}${element.slice(1)}` as SoundName
+const capital = (word: string) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`
+export const castSound = (element: Element) => `cast${capital(element)}` as SoundName
+export const ownSound = ({ skillId }: Pick<Action, 'skillId'>): SoundName | undefined => SKILLS.find((name) => skillId && name === `skill${capital(skillId)}`)
 
 function reached(events: BattleEvent[]) {
   const end = events.findIndex((event) => ENDS_ACTION.includes(event.t))
@@ -53,8 +56,9 @@ function strikeEffects(action: Action): Effect[] {
 const STRIKE_TIME: Record<MoveStyle, number> = { melee: 170, ranged: 230, area: 280, support: 200, guard: 120, ultimate: 0 }
 const READY_TIME = { plain: 170, signature: 460 }
 
-function moveSound({ style, element }: Action): SoundName {
-  if (style === 'melee') return 'step'
+function moveSound(action: Action): SoundName {
+  const { style, element } = action
+  if (style === 'melee' || ownSound(action)) return 'step'
   if (style === 'guard') return 'barrier'
   return element ? castSound(element) : 'select'
 }
@@ -79,7 +83,7 @@ export function moveBeats(battle: BattleView, move: Move, action: Action): Beat[
     callout: action.signature ? ready.callout : undefined,
     effects: strikeEffects(action),
     show: isSketched(action) ? cueOf(action, 'sketch') : undefined,
-    sound: action.signature && element ? castSound(element) : undefined,
+    sound: ownSound(action) ?? (action.signature && element ? castSound(element) : undefined),
     duration: STRIKE_TIME[action.style] + (action.signature ? 160 : 0),
   }
   return [ready, strike]
