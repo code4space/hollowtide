@@ -9,8 +9,8 @@ const shapeOf = ({ width, height }: { width: number; height: number }): Shape =>
   (width >= WIDE_FROM ? 'wide' : width >= 640 && height < 300 ? 'flat' : 'narrow')
 export const isBeside = (size: { width: number; height: number }) => shapeOf(size) !== 'narrow'
 
-// Its plates are a line shorter there
-const FLAT_PLATE = 22
+// Its plates are a little shorter there
+const FLAT_PLATE = 10
 
 const HOME: Point = [0, 0]
 
@@ -35,6 +35,10 @@ function huddled(places: Places, share: number): Places {
 }
 
 const plateAt = (x: number, width: number, w: number) => ({ x: Math.round(Math.max(4, Math.min(width - w - 4, x - w / 2))), w })
+
+// Never under a plate of the team or of another arm
+const pastPlates = (others: Placement[], place: Placement): Placement =>
+  ({ ...place, plate: { ...place.plate, x: Math.max(place.plate.x, ...others.map(({ plate }) => plate.x + plate.w + HUDDLED_PLATE)) } })
 
 function placed(figure: Figure, unit: UnitView, [x, feet]: Point, scale: number, width: number, shape: Shape): Placement {
   const giant = figure.kind === 'giant' ? figure : null
@@ -105,6 +109,7 @@ export function bossLayout(show: SleeperShow, battle: BattleView, width: number,
   const mates = Object.values(places)
   const { stands } = show
   const spot: Point = wide ? [Math.round(width * stands.wide.share), height - stands.wide.lift * scale] : [Math.round(width * stands.narrow.share), feetBehind(show, eyes, team, scale)]
+  const arms: Placement[] = []
   for (const unit of foesOf(battle)) {
     const figure = figureOf(show, battle, unit)
     if (!figure) continue
@@ -113,7 +118,8 @@ export function bossLayout(show: SleeperShow, battle: BattleView, width: number,
     const [dx, dy] = 'around' in at ? at.by ?? HOME : at
     const feet: Point = friend ? [friend.x + friend.w / 2 + dx * scale, friend.y + friend.h + dy * scale + (shape === 'flat' ? FLAT_DROP : 0)] : [spot[0] + dx * scale, spot[1] + dy * scale]
     const place = placed(figure, unit, [Math.round(feet[0]), Math.round(feet[1])], scale, width, shape)
-    places[unit.id] = 'around' in at && friend ? { ...place, plate: besidePlate(mates, places[at.around]!, shape) } : place
+    places[unit.id] = 'around' in at && friend ? { ...place, plate: besidePlate(mates, places[at.around]!, shape) } : wide && !unit.boss ? pastPlates([...mates, ...arms], place) : place
+    if (!unit.boss) arms.push(places[unit.id]!)
   }
   return places
 }

@@ -58,6 +58,8 @@
   image-rendering: pixelated;
 }
 .harrow-wave i:first-child { filter: brightness(0.62); margin-left: calc(90 * var(--s)); }
+/* Below the plates while it only waits */
+.harrow-wave[data-way='waits'] { z-index: 1047; }
 .harrow-wave[data-way='waits'] i { transform: translateY(calc(-26 * var(--s))); animation: harrow-swell 1800ms steps(9) infinite alternate; }
 .harrow-wave[data-way='waits'] i:first-child { transform: translateY(calc(-36 * var(--s))); animation: harrow-swell-far 2300ms steps(9) infinite alternate; }
 @keyframes harrow-swell { from { transform: translate(0, calc(-22 * var(--s))); } to { transform: translate(calc(30 * var(--s)), calc(-34 * var(--s))); } }

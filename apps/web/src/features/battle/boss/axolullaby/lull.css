@@ -95,6 +95,8 @@
 .lull-lids { position: absolute; inset: 0; z-index: 1110; clip-path: inset(-100vh 0 0); container-type: size; }
 .lull-lids i { --wide: max(100cqw, calc(480 * var(--s))); left: calc(50% - var(--wide) / 2); width: var(--wide); height: 110vh; bottom: 100%; background: url('/sleepers/axolullaby/lid.png') 0 100% / 100% calc(var(--wide) * 0.15) no-repeat, linear-gradient(#07051a, #07051a) 0 0 / 100% calc(100% - var(--wide) * 0.15 + 1px) no-repeat; }
 .lull-lids i:last-child { bottom: auto; top: 100%; scale: 1 -1; }
+/* Below the plates while they are only heavy */
+.lull-lids[data-way='heavy'] { z-index: 1046; }
 .lull-lids[data-way='heavy'] i { transform: translateY(14cqh); animation: lull-heavy 3400ms steps(17) infinite alternate; }
 .lull-lids[data-way='heavy'] i:last-child { transform: translateY(3cqh); animation-name: lull-heavy-low; }
 @keyframes lull-heavy { 0% { transform: translateY(9cqh); } 70% { transform: translateY(14cqh); } 100% { transform: translateY(24cqh); } }

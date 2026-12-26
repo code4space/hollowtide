@@ -10,7 +10,7 @@ import { HARROW } from './fight'
 
 // The room between bar and deck. The two short ones are phones with the bars of a browser
 const UPRIGHT = [[768, 537], [375, 398], [390, 274], [360, 250]] as const
-const ROOMS = [[1440, 640], [1920, 780], [812, 210], ...UPRIGHT] as const
+const ROOMS = [[1440, 640], [1920, 780], [1000, 500], [812, 210], [667, 210], ...UPRIGHT] as const
 const FINGER = 44
 const STEP = 4
 const holds = ({ x, y, w, h }: Box, px: number, py: number) => px >= x && px < x + w && py >= y && py < y + h
@@ -43,6 +43,13 @@ describe.each(ROOMS)('on a stage of %i by %i', (width, height) => {
     expect(areaOf(lead!)).toBeGreaterThan(3 * Math.max(...ours.map(areaOf)))
   })
 
+  it('gives every plate its own place', () => {
+    if (!isBeside({ width, height })) return
+    const plates = [...ours, ...foesOf(battle).slice(1)].map(({ id }) => places[id]!.plate).sort((a, b) => a.x - b.x)
+    plates.slice(1).forEach(({ x }, i) => expect(x).toBeGreaterThanOrEqual(plates[i]!.x + plates[i]!.w))
+    expect(plates.at(-1)!.x + plates.at(-1)!.w).toBeLessThanOrEqual(width)
+  })
+
   it('stands beside the team where there is room, and above it where not', () => {
     const [lead] = foesOf(battle)
     const middle = (unit: UnitView) => { const { x, y, w, h } = bodyOf(unit); return { x: x + w / 2, y: y + h / 2 } }
@@ -51,6 +58,16 @@ describe.each(ROOMS)('on a stage of %i by %i', (width, height) => {
       else expect(middle(lead!).y).toBeLessThan(middle(mate).y)
     }
   })
+})
+
+// The sign is a strip of this height there, flat.css
+const STRIP = 58
+it.each([[812, 210], [844, 222], [667, 210]])('shows the faces of the team below the sign on %i by %i', (width, height) => {
+  const places = bossLayout(show, battle, width, height)
+  for (const { id, name } of ours) {
+    const { y, h } = places[id]!.body
+    expect((STRIP - y) / h, name).toBeLessThan(0.3)
+  }
 })
 
 // Where its open eyes are drawn on the stage
