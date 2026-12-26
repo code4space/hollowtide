@@ -44,13 +44,13 @@ function omenOf(stage: Stage): OmenView | null {
 export function sleeperView(state: BattleState): BossView | null {
   const stage = stageIn(state);
   if (!stage) return null;
-  const { sleeper: { id, depth, phase }, def, lead } = stage;
+  const { sleeper: { id, depth, phase, twist }, def, lead } = stage;
   const awake = lead.hp > 0;
   const { name, text } = def.phases[phase - 1]!;
   const rule = ruleOf(stage);
   return {
     name: def.species, rule: text, phase, notice: awake ? rule.notice(stage) : def.endText, gauge: (awake && rule.gauge?.(stage)) || null, omen: awake ? omenOf(stage) ?? rule.omen?.(stage) ?? null : null,
-    sleeper: { id, depth, gates: def.gates, phaseName: name, marks: awake ? rule.marks?.(stage) ?? [] : [], ghost: (awake && rule.ghost?.(stage)) || null },
+    sleeper: { id, depth, restless: Boolean(twist), gates: def.gates, phaseName: name, marks: awake ? rule.marks?.(stage) ?? [] : [], ghost: (awake && rule.ghost?.(stage)) || null },
   };
 }
 export function watch(scene: Scene): BossView | null {
@@ -109,10 +109,10 @@ export function describeScript(state: BattleState, { move, target, winds }: Scri
 export function raisedIntent(state: BattleState, unit: Unit, { move, target }: NonNullable<Unit['tell']>): IntentView {
   return { ...describeScript(state, keepsTo(state, unit, { type: 'script', move, target }), getSleeper(state.sleeper!.id).moves[move]!.danger), raised: true };
 }
-// All that a part ever does, for its page
+// What a part has shown so far, later phases stay a surprise
 export function movesOf(state: BattleState, unit: Unit): Skill[] {
   const { cycles, moves } = getSleeper(state.sleeper!.id);
-  return [...new Set(cycles[unit.part!]!.flat())].map((id) => moves[id]!.skill);
+  return [...new Set(cycles[unit.part!]!.slice(0, state.sleeper!.phase).flat())].map((id) => moves[id]!.skill);
 }
 export function takesOf(state: BattleState, attacker: Unit, target: Unit): number {
   if (!state.sleeper || !isScripted(target)) return 1;

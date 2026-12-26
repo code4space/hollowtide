@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { BattleRewards, BattleView, CommandId } from '@hollowtide/contracts'
+import type { BattleRewards, BattleView, CommandId, SleeperStage } from '@hollowtide/contracts'
 import { makeBattle, makeCaptainSheet, makeUnit, mockApi, signedInHandlers } from '../../../test/fixtures'
 import { renderApp } from '../../../test/renderApp'
 import { teamSent } from '../battleSlice'
@@ -11,13 +11,14 @@ const rewards = (patch: Partial<BattleRewards> = {}): BattleRewards => ({
 })
 
 // Any action ends the battle
-async function finish(patch: Partial<BattleView>, team?: string[]) {
+async function finish(patch: Partial<BattleView>, team?: string[], more: Parameters<typeof mockApi>[0] = {}) {
   const battle = makeBattle()
   const calls = mockApi({
     ...signedInHandlers,
     'GET battles/active': () => ({ body: { battle } }),
     'POST battles/b1/actions': () => ({ body: { battle: { ...battle, version: 2, ...patch }, events: [{ t: 'end', winner: patch.winner }] } }),
     'POST battles': () => ({ body: { battle: makeBattle({ id: 'b2' }), events: [] } }),
+    ...more,
     'PUT captain': (body) => ({ body: makeCaptainSheet((body as { commandIds: CommandId[] }).commandIds) }),
     'GET practice': () => ({ body: { lessons: [{ id: 'elements', title: 'The Soft Spot', text: '', feature: 'harbour', reward: {}, battle: true, open: true, done: false }] } }),
   })
@@ -63,6 +64,23 @@ describe('result screen', () => {
     fireEvent.click(document.activeElement!)
     await screen.findByTestId('command-attack')
     expect(calls.find(({ key }) => key === 'POST battles')?.body).toEqual({ mode: 'normal', creatureIds: ['c1'] })
+  })
+
+  describe('down with a Sleeper', () => {
+    const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, restless: true, gates: [], phaseName: '', marks: [], ghost: null }
+    const lost = { mode: 'deep', winner: 1, rewards: rewards(), boss: { ...makeBattle().boss, name: 'Harrowhull', rule: '', phase: 1, notice: '', gauge: null, omen: null, sleeper } } as Partial<BattleView>
+    const again = async () => fireEvent.click(await screen.findByTestId('result-rematch'))
+
+    it('goes for the restless one again, even after the page was loaded anew', async () => {
+      const { calls } = await finish(lost, undefined, { 'POST deep/fights': () => ({ body: { battle: makeBattle({ id: 'b2' }), events: [] } }) })
+      await again()
+      await waitFor(() => expect(calls.find(({ key }) => key === 'POST deep/fights')?.body).toMatchObject({ sleeperId: 'harrowhull', depth: 2, restless: true }))
+    })
+    it('leads to the team when another fight is open by now', async () => {
+      const { router } = await finish(lost, undefined, { 'POST deep/fights': () => ({ status: 409, body: { error: { code: 'battle_active', message: 'Another battle is open' } } }) })
+      await again()
+      await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/deep/harrowhull?team=restless'))
+    })
   })
 
   it('shows where to practise what went wrong', async () => {

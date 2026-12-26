@@ -34,6 +34,9 @@ export interface Restless { id: SleeperId; depth: Depth; twist: TwistDef; week: 
 export function restlessOf(of: (id: SleeperId) => Progress, week = weekOf()): Restless | null {
   const beaten = SLEEPERS.filter(({ id }) => of(id).depth > 0);
   if (!beaten.length) return null;
-  const { id } = beaten[week.index % beaten.length]!;
-  return { id, depth: of(id).depth as Depth, twist: TWISTS[week.index % TWISTS.length]!, week };
+  const place = week.index % beaten.length;
+  const { id } = beaten[place]!;
+  // One further each time around, or each would keep its own
+  const twist = TWISTS[(place + Math.floor(week.index / beaten.length)) % TWISTS.length]!;
+  return { id, depth: of(id).depth as Depth, twist, week };
 }

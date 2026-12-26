@@ -14,7 +14,7 @@ import './drill.css'
 // Everything a drill adds on top of the fight
 export function DrillLayer({ lesson }: { lesson: Drill }) {
   const { battle, drill, speech, asks, refusal, praise, forget, goOn } = lesson
-  useHush(true)
+  useHush(Boolean(drill))
   if (!battle || !drill) return null
   return (
     <>

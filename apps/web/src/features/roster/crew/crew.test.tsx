@@ -64,6 +64,7 @@ describe('reading about somebody', () => {
     await open({}, { width: 375 })
     tap('Dell')
     expect((await screen.findByTestId('dossier-sheet')).dataset.who).toBe('d')
+    expect(document.activeElement).toBe(screen.getByTestId('dossier-sheet'))
     expect(inTeam()).toEqual(TEAM)
     fireEvent.click(screen.getByTestId('sheet-next'))
     expect(screen.getByTestId('dossier-sheet').dataset.who).toBe('b2')

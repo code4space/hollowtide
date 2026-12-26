@@ -5,7 +5,7 @@ import { amountOf, placeOf } from '../rules.js';
 import type { Unit } from '../types.js';
 import { loseHealth, restoreGuard, stand } from '../vitals.js';
 import { aimAt, dueOf, moveOf, tried } from './common.js';
-import { announce, countToll } from './index.js';
+import { announce, countToll, scriptIntent } from './index.js';
 import type { SleeperRule, Stage } from './kinds.js';
 
 const WORDS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
@@ -51,8 +51,11 @@ export const tempesteel: SleeperRule = {
   ordered: (stage) => {
     comesLast(stage);
     if (isCalm(stage)) {
+      const { scene: { state }, sleeper: { memo }, lead } = stage;
       setBolts(stage, []);
-      return stage.lead.broken ? 'The clouds are empty for a moment.' : 'The clouds are empty, and it comes for you itself. That will hurt more.';
+      // Down now, but it will be up for its turn
+      if (memo.down && lead.status?.kind !== 'sleep') lead.intent = scriptIntent(state, lead);
+      return lead.broken ? 'It lies on the ground. At the end of the round it gets up, and it is angry.' : 'The clouds are empty, and it comes for you itself. That will hurt more.';
     }
     const places = placesFor(stage);
     setBolts(stage, places);
@@ -93,7 +96,7 @@ export const tempesteel: SleeperRule = {
   takes: (stage) => (isAloft(stage) ? TEMPEST.aloft : 1),
   notice: (stage) => {
     const bolts = boltsOf(stage);
-    if (stage.lead.broken) return 'It is down. Now!';
+    if (stage.lead.broken) return stage.sleeper.memo.down ? 'It is down. Now! It gets up on its own turn, and hits much harder' : 'It is down. Now!';
     const { state } = stage.scene;
     if (isCalm(stage)) return 'No lightning for now. It hits much harder itself, so hold on';
     if (!bolts.length) return isAloft(stage) ? 'It is up in the clouds, and no lightning to bring it down yet' : 'No lightning this round. Hit it while you can';

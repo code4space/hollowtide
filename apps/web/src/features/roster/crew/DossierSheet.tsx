@@ -29,8 +29,10 @@ export function DossierSheet({ creature, before, after, onTurn, onCompare, onClo
   const [way, setWay] = useState<'next' | 'before' | null>(null)
   const sheet = useRef<HTMLElement>(null)
   useBack(onClose)
+  // A thumb gets no ring, but a screen reader reads on in here
   useEffect(() => {
-    if (inputMode() === 'keys') sheet.current?.querySelector<HTMLElement>('[data-testid="dossier-pick"]')?.focus()
+    const pick = inputMode() === 'keys' ? sheet.current?.querySelector<HTMLElement>('[data-testid="dossier-pick"]') : null
+    ;(pick ?? sheet.current)?.focus({ preventScroll: true })
   }, [])
 
   function turn(to: CreatureView | null, going: 'next' | 'before') {
@@ -61,6 +63,7 @@ export function DossierSheet({ creature, before, after, onTurn, onCompare, onClo
   return (
     <aside
       ref={sheet}
+      tabIndex={-1}
       className="pixel night roost-sheet"
       data-reader
       style={drag ? { transform: `translateY(${drag}px)` } : undefined}

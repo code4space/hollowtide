@@ -5,7 +5,7 @@ import { averageOf, blowOf, chipOf, crushOn, effectOn, reactionFor, sharedBy } f
 import { runEffects } from './effects/index.js';
 import { conditionOf, elementOf, ULTIMATE_COST, foesOf, skillDef, unitOf } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
-import { playedBy } from './sleepers/index.js';
+import { floorOf, playedBy } from './sleepers/index.js';
 import { stageIn } from './sleepers/common.js';
 import type { BattleState, FleeAction, PlainAction, ScriptAction, Unit } from './types.js';
 import { canTip, PLAIN_ATTACK } from './traits.js';
@@ -38,7 +38,7 @@ function look({ state, unit, target: aimed }: Aim, action: string, element: Elem
   const effect = effectOn(unit, target, { element });
   const reaction = reactionFor(target, element);
   const enough = damage >= target.hp + (hit.piercing ? 0 : target.barrier);
-  const holds = target.anchored || canTip(target);
+  const holds = target.anchored || canTip(target) || floorOf(state, target) > 0;
   return {
     action, target: aimed.id, damage, effect: effect > 1.05 ? 'weak' : effect < 0.95 ? 'resist' : 'normal', reaction: reaction && { id: reaction.id, name: reaction.name },
     breaks: !target.broken && chipOf(state, unit, target, blow) >= target.guard, fells: enough && !holds, ...(enough && holds && { holds }),

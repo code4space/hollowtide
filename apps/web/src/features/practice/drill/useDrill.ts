@@ -43,6 +43,7 @@ export function useDrill({ battle, busy, act }: Options) {
 
   async function perform(action: BattleAction) {
     setRefusal(null)
+    setPraise(null)
     const at = battle && spotOf(battle, action)
     const { isTaken, refusal: reason } = await act(action)
     if (!asks || !at || !drill) return

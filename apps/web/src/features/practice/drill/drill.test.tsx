@@ -1,11 +1,14 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PracticeId } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
 import { serveDrill, serveLessons } from '../../../test/lessons'
 import { loadFights } from '../../../test/realFights'
 import { renderApp } from '../../../test/renderApp'
+import { useHushed } from '../../guide/hush'
+import { DrillLayer } from './DrillLayer'
 import { askedPlaces } from './places'
+import type { Drill } from './useDrill'
 
 // Longer than a page needs before it can be turned
 const SETTLED = 300
@@ -39,6 +42,18 @@ async function hearOut() {
     press('drill-next')
   }
 }
+
+describe('the guide beside a fight', () => {
+  function Guide({ lesson }: { lesson: Partial<Drill> }) {
+    return <><DrillLayer lesson={{ battle: null, speech: null, asks: null, refusal: null, praise: null, ...lesson } as Drill} /><output>{useHushed() ? 'quiet' : 'speaks'}</output></>
+  }
+  it('keeps quiet in a drill only', () => {
+    const { rerender } = render(<Guide lesson={{ drill: null }} />)
+    expect(screen.getByRole('status').textContent).toBe('speaks')
+    rerender(<Guide lesson={{ drill: { at: 1 } as Drill['drill'] }} />)
+    expect(screen.getByRole('status').textContent).toBe('quiet')
+  })
+})
 
 describe('a drill', () => {
   it('speaks first, one short page after another, with the cards at rest', async () => {
@@ -125,6 +140,20 @@ describe('a drill', () => {
     expect(screen.getByTestId('drill-card').dataset.kind).toBe('result')
     expect(step()).toContain('Step 2 of')
     expect(battle().drill!.at).toBe(2)
+  })
+
+  it('praises the move that was asked for, and no later one', async () => {
+    const { calls } = await enter('turns')
+    await hearOut()
+    press('command-attack')
+    target('b0')
+    await waitFor(() => expect(moves(calls)).toBe(1))
+    await hearOut()
+    // Something else than the second step asks for
+    const wrong = document.querySelector<HTMLElement>('.deck [data-card="attack"]')!
+    fireEvent.click(wrong)
+    if (document.querySelector('[data-unit-button="b1"]')) target('b1')
+    expect(screen.queryByTestId('drill-praise')).toBeNull()
   })
 
   it('repeats its pages when asked, but not the last result', async () => {

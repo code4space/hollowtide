@@ -12,8 +12,10 @@ function useSecondDive({ mode, winner, boss }: BattleView) {
   const dive = useDive()
   const sleeper = boss?.sleeper
   if (mode !== 'deep' || winner !== 1 || !sleeper) return null
-  const sameOne = last?.sleeperId === sleeper.id && last.depth === sleeper.depth
-  const body = sameOne ? last : loadout?.length ? { sleeperId: sleeper.id, depth: sleeper.depth, creatureIds: loadout } : null
+  const { id: sleeperId, depth, restless } = sleeper
+  const sameOne = last?.sleeperId === sleeperId && last.depth === depth
+  const creatureIds = sameOne ? last.creatureIds : loadout
+  const body = creatureIds?.length ? { sleeperId, depth, creatureIds, ...(restless && { restless }) } : null
   return body && { isLoading: dive.isLoading, error: dive.error, run: () => dive.run(body) }
 }
 

@@ -475,6 +475,8 @@ export interface BossView {
 }
 export interface SleeperStage {
   id: SleeperId; depth: Depth;
+  // The one that cannot sleep this week
+  restless: boolean;
   // Shares of its health where the next phases begin
   gates: number[]; phaseName: string; marks: BossMark[];
   // Health it will go back to, if nobody stops it

@@ -14,7 +14,7 @@ const rewards = (patch: Partial<BattleRewards> = {}): BattleRewards => ({
 })
 
 describe('nextStep below the islands', () => {
-  const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, gates: [], phaseName: '', marks: [], ghost: null }
+  const sleeper: SleeperStage = { id: 'harrowhull', depth: 2, restless: false, gates: [], phaseName: '', marks: [], ghost: null }
   const { boss } = makeBattle({ boss: { name: 'Harrowhull', sleeper } as BattleView['boss'] })
   const fight = { mode: 'deep', boss } as const
   it('leads back to where it sleeps', () => {
@@ -22,7 +22,8 @@ describe('nextStep below the islands', () => {
   })
   it('leads whoever lost straight to the team, at the same depth', () => {
     expect(nextStep(fight, false)).toMatchObject({ to: '/deep/harrowhull?team=2', label: 'Change team' })
-    expect(nextStep(fight, false, true).to).toBe('/deep/harrowhull?team=restless')
+    const turning = { mode: 'deep', boss: { ...boss!, sleeper: { ...sleeper, restless: true } } } as const
+    expect(nextStep(turning, false).to).toBe('/deep/harrowhull?team=restless')
   })
 })
 

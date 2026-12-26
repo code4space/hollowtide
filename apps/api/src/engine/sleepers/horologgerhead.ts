@@ -1,4 +1,5 @@
 import { CLOCK } from '../../content/sleepers/horologgerhead.js';
+import { getTwist } from '../../content/sleepers.js';
 import { WEATHERS } from '../../content/weather.js';
 import type { Unit } from '../types.js';
 import { setWeather } from '../weather.js';
@@ -33,13 +34,15 @@ function turnBack(stage: Stage) {
   }
   scene.events.push({ t: 'rewind', units: units.map(({ id, hp }) => ({ unit: id, hp })) });
 }
-const skyOf = (round: number) => CLOCK.skies[round % CLOCK.skies.length]!;
+// A sky that never moves stays, even here
+const skyOf = ({ sleeper }: Stage, round: number) => (getTwist(sleeper.twist)?.weather ? null : CLOCK.skies[round % CLOCK.skies.length]!);
 const WORDS = ['no', 'one', 'two', 'three', 'four'];
 
 export const horologgerhead: SleeperRule = {
   round: (stage) => {
     const { scene: { state }, sleeper: { memo, phase }, lead } = stage;
-    if (phase === 2) setWeather(stage.scene, skyOf(state.round));
+    const sky = skyOf(stage, state.round);
+    if (phase === 2 && sky) setWeather(stage.scene, sky);
     if (counts(stage)) return null;
     if (memo.left === undefined) { setClock(stage); return null; }
     if (hasStopped(stage)) {
@@ -56,7 +59,7 @@ export const horologgerhead: SleeperRule = {
   phase: (stage) => {
     stage.sleeper.memo.strokes = 0;
     setClock(stage);
-    if (counts(stage)) setWeather(stage.scene, null);
+    if (counts(stage) && skyOf(stage, 0)) setWeather(stage.scene, null);
   },
   plan: (stage, unit) => (counts(stage) && !unit.tell && strokesOf(stage) >= CLOCK.warns ? { type: 'script', move: 'twelfthStroke', target: null, winds: true } : null),
   acted: (stage, unit, action) => {
@@ -84,7 +87,8 @@ export const horologgerhead: SleeperRule = {
     if (counts(stage)) return isStriking(stage) ? 'Its hand is up. Every hit takes 1 more Guard off' : `${strokesOf(stage)} of ${CLOCK.strokes} strokes. Every move is one`;
     if (hasStopped(stage) || lead.broken) return 'The clock has stopped. Whatever you do now stays done';
     const left = isStriking(stage) ? 'It strikes after this round. Every hit takes 1 more Guard off' : `It strikes in ${WORDS[leftOf(stage)]} rounds`;
-    return phase === 2 ? `${left}. Next sky: ${WEATHERS[skyOf(state.round + 1)].name}` : left;
+    const next = phase === 2 ? skyOf(stage, state.round + 1) : null;
+    return next ? `${left}. Next sky: ${WEATHERS[next].name}` : left;
   },
   gauge: (stage) => (counts(stage) ? { value: strokesOf(stage), max: CLOCK.strokes, label: 'Strokes' }
     : hasStopped(stage) ? null : { value: roundsOf(stage) - leftOf(stage), max: roundsOf(stage), label: 'Until it turns back' }),

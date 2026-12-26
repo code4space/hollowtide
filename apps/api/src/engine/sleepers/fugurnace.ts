@@ -5,6 +5,7 @@ import { alive, conditionOf } from '../rules.js';
 import type { Unit } from '../types.js';
 import { loseHealth } from '../vitals.js';
 import { dueOf, partOf, raise, tried } from './common.js';
+import { announce } from './index.js';
 import type { SleeperRule, Stage } from './kinds.js';
 
 const isInhaling = ({ lead }: Stage) => !lead.broken && lead.tell?.move === 'glassStorm';
@@ -33,6 +34,10 @@ export const fugurnace: SleeperRule = {
   },
   lands: (stage, _unit, move, target) => {
     if (move !== 'blowBubble' || !target) return 'lands';
+    if (alive(stage.scene.state, 0).length < 2) {
+      announce(stage, 'It looks at the last of you, and swallows the bubble again.');
+      return 'spent';
+    }
     const bubble = bubbleOf(stage);
     raise(stage.scene, bubble, 1);
     applyCondition(stage.scene, target, { id: 'held', turns: 0 }, bubble);

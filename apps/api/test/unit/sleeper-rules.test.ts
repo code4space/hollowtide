@@ -159,6 +159,17 @@ describe('Fugurnace', () => {
     expect(partIn(state, 'bubble').hp).toBe(0);
     expect(insideOf(state)).toBeUndefined();
   });
+  it('swallows the bubble again when only one is left by the time it blows', () => {
+    const second = reach(descend('fugurnace').state, 2);
+    const planned = change(second, (next) => {
+      for (const each of mine(next).slice(1)) Object.assign(each, { hp: 0, fainted: true });
+      leadOf(next).intent = { action: { type: 'script', move: 'blowBubble', target: 'a0' }, danger: 'medium' };
+    });
+    const { state, events } = passRound(planned);
+    expect(only(events, 'boss').some(({ text }) => text.includes('swallows the bubble'))).toBe(true);
+    expect(insideOf(state)).toBeUndefined();
+    expect(partIn(state, 'bubble').hp).toBe(0);
+  });
   it('never puts the last of you in a bottle', () => {
     let state = change(reach(descend('fugurnace').state, 2), (next) => { for (const each of mine(next).slice(1)) Object.assign(each, { hp: 0, fainted: true }); });
     for (let i = 0; i < 12; i++) { state = act(change(state, (next) => { mine(next)[0]!.hp = mine(next)[0]!.maxHp; }), defend).state; expect(insideOf(state)).toBeUndefined(); }
@@ -226,6 +237,16 @@ describe('Tempesteel', () => {
     expect(snap(1)).toBeGreaterThan(snap(0) * 1.5);
     const third = change(calm(reach(start(), 3), 1), (next) => { next.sleeper!.memo.rest = 2; Object.assign(leadOf(next), { beat: 0, intent: null }); });
     expect(passRound(heal(third)).state.units.some(({ tell }) => tell?.move === 'wholeSky')).toBe(false);
+  });
+  it('shows what it will do on the turn it gets up again', () => {
+    const { state } = run(set(start(), 3), hit, hit, hit);
+    const down = state.round === 1 ? act(state, hit).state : state;
+    expect(leadOf(down)).toMatchObject({ broken: true });
+    const lead = see(down).units.find(({ id }) => id === 'b0')!;
+    expect(lead.intent).toMatchObject({ label: expect.any(String), text: expect.any(String) });
+    expect(see(down).boss!.notice).toContain('gets up on its own turn');
+    const { events } = run(down, hit, hit, hit);
+    expect(only(events, 'move').find(({ unit: id }) => id === 'b0')!.name).toBe(lead.intent!.label);
   });
   it('lets the lightning go out over the sea when it is led too far', () => {
     const state = change(set(start(), 3), (next) => { next.order = ['a0', 'b0', 'a1', 'a2']; next.turn = 0; });
@@ -296,6 +317,15 @@ describe('Horologgerhead', () => {
     expect(seen.size).toBe(3);
     expect(see(state).boss!.notice).toContain('Next sky:');
   });
+  it('leaves a sky alone that holds from the first round to the last', () => {
+    let state = reach(descend('horologgerhead', { twist: 'moonless' }).state, 2);
+    for (let i = 0; i < 3; i++) {
+      state = passRound(heal(state)).state;
+      expect(state.weather!.id).toBe('longDusk');
+      expect(see(state).boss!.notice).not.toContain('Next sky');
+    }
+    expect(reach(state, 3).weather!.id).toBe('longDusk');
+  });
   it('counts moves in the end, and strikes twelve', () => {
     const third = change(reach(descend('horologgerhead').state, 3), (next) => { Object.assign(leadOf(next), { guard: 90, maxGuard: 90 }); });
     let state = third;
@@ -308,6 +338,23 @@ describe('Horologgerhead', () => {
     expect(named(events, 'twelfthStroke')).toHaveLength(1);
     expect(only(events, 'rewind')).toEqual([]);
     expect(after.sleeper!.memo.strokes).toBeLessThan(CLOCK.warns);
+  });
+});
+
+describe('every one of them', () => {
+  it.each(SLEEPERS.map(({ id }) => id))('%s shows no move of a phase that is still to come', (id) => {
+    const { state } = descend(id);
+    const shown = see(state).units.find(({ id: unitId }) => unitId === 'b0')!.skills.map(({ name }) => name);
+    const { cycles, moves } = SLEEPERS.find((def) => def.id === id)!;
+    const later = cycles.lead!.slice(1).flat().filter((move) => !cycles.lead![0]!.includes(move)).map((move) => moves[move]!.skill.name);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.filter((name) => later.includes(name))).toEqual([]);
+  });
+  it('is not said to fall where the next phase will stop the blow', () => {
+    const state = change(descend('fugurnace').state, (next) => { for (const each of mine(next)) each.atk = 90_000; });
+    const [row] = see(state).forecast.filter(({ target, action }) => target === 'b0' && action === 'attack');
+    expect(row).toMatchObject({ fells: false, holds: true });
+    expect(leadOf(act(state, hit).state).hp).toBeGreaterThan(0);
   });
 });
 
