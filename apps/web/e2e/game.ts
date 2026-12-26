@@ -83,7 +83,15 @@ export async function playRings(page: Page, rings: readonly RingView[]) {
     const BREATH = 1260
     const stage = document.querySelector<HTMLElement>('[data-testid="approach-stage"]')!
     const beatsLeft = () => Number(document.querySelector('.approach-count')?.textContent ?? 0)
-    while (!beatsLeft()) await new Promise(requestAnimationFrame)
+    // Newcomers get a ring that waits for them first
+    const press = () => stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    const letGo = () => dispatchEvent(new PointerEvent('pointerup'))
+    const lesson = () => document.querySelector<HTMLElement>('[data-testid="approach-lesson"]')?.dataset.say
+    while (!beatsLeft()) {
+      if (lesson() === 'now') press()
+      if (lesson() === 'letGo') letGo()
+      await new Promise(requestAnimationFrame)
+    }
     // The beat that begins right now is the only one with a known age
     const seen = beatsLeft()
     while (beatsLeft() === seen) await new Promise(requestAnimationFrame)
@@ -91,9 +99,9 @@ export async function playRings(page: Page, rings: readonly RingView[]) {
     const until = (moment: number) => new Promise((go) => setTimeout(go, start + BREATH + moment - performance.now()))
     for (const { meets, hold } of notes) {
       await until(meets)
-      stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      press()
       if (hold) await until(meets + hold)
-      dispatchEvent(new PointerEvent('pointerup'))
+      letGo()
     }
   }, rings.filter(({ decoy }) => !decoy).map(({ meets, hold }) => ({ meets, hold })))
 }
