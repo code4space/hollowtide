@@ -136,9 +136,9 @@ export function describe(event: BattleEvent, battle: BattleView, action?: Action
     case 'boss':
       return bossBeat(event, battle)
     case 'tell':
-      return { message: `${event.text} ${name} raises ${event.name}.`, callout: { kind: 'plain', text: event.name }, sound: 'roar', effects: at('rise'), duration: 720 }
+      return { message: `${event.text} ${name} raises ${event.name}.`, callout: { kind: 'plain', text: event.name }, sound: 'sleeperTell', effects: at('rise'), duration: 720 }
     case 'answered':
-      return { message: event.text, callout: { kind: 'answered', text: 'Answered!', detail: event.text }, sound: 'buff', duration: 780 }
+      return { message: event.text, callout: { kind: 'answered', text: 'Answered!', detail: event.text }, sound: 'sleeperAnswered', duration: 780 }
     case 'phase':
       return { message: `${event.name}. ${event.text}`, callout: { kind: 'plain', text: event.name }, sound: 'roar', shake: 'big', duration: 1400 }
     case 'arrive':

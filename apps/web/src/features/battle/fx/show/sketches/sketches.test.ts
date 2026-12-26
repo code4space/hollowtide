@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ROSTER } from '../../../../../../../api/src/content/roster'
 import { skillsFor } from '../../../../../../../api/src/content/skills'
+import { SLEEPERS } from '../../../../../../../api/src/content/sleepers'
 import { castAt, paper } from '../../../../../test/stage'
 import { createPool } from '../../particles'
 import { STAGED } from '../../signatures'
@@ -8,7 +9,8 @@ import { Kit } from '../kit'
 import { SKETCHES } from '.'
 
 const LONGEST = 1.1
-const skills = new Set(ROSTER.flatMap((species) => skillsFor(species)).map(({ id }) => id))
+const moves = SLEEPERS.flatMap((sleeper) => Object.values(sleeper.moves).map(({ skill }) => skill)).filter(({ style }) => style !== 'ultimate')
+const skills = new Set([...ROSTER.flatMap((species) => skillsFor(species)), ...moves].map(({ id }) => id))
 
 describe('skills', () => {
   it('have a picture of their own, every one of them', () => {

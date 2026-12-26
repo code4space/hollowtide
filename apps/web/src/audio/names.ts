@@ -1,6 +1,7 @@
 export const TRACKS = [
   'title', 'harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater',
   'battle', 'rival', 'warden', 'finale', 'tower',
+  'harrowhull',
 ] as const
 
 export const INTERFACE = ['hover', 'press', 'open', 'shut', 'unlock', 'teamIn', 'teamOut', 'sortTurn'] as const
@@ -14,8 +15,15 @@ export const DEFEATS = [
   'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
 ] as const
 
+// Great beasts, each with sounds of its own
+export const SHARED_SLEEPER_SOUNDS = ['sleeperTell', 'sleeperAnswered'] as const
+export const HARROW_SOUNDS = [
+  'harrowStirs', 'harrowRoar', 'harrowBreaks', 'harrowAnchorUp', 'harrowAnchorFalls', 'harrowAnchorSticks', 'harrowGropes', 'harrowGrips', 'harrowPulls', 'harrowSeaReturns', 'harrowSleeps',
+] as const
+export const SLEEPER_SOUNDS = [...SHARED_SLEEPER_SOUNDS, ...HARROW_SOUNDS] as const
+
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...DEFEATS, ...SLEEPER_SOUNDS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',
@@ -31,7 +39,7 @@ export const SOUNDS = [
 
 export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient'] as const
 
-export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'] as const
+export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower', 'undertow'] as const
 
 export const TIDES = ['lanternNight', 'gullRaid', 'fogBell', 'marketDay', 'fallingStars'] as const
 
@@ -44,6 +52,9 @@ export const MOMENTS = [
 
 export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', 'hurt', 'faint', 'grow'] as const
 export const IDLES = 3
+
+/** Sleepers with a voice. They never fall, they only sleep. */
+export const SLEEPER_FORMS = ['harrowhull'] as const
 
 /** Every creature with a voice, by its art folder. */
 export const FORMS = [
@@ -58,6 +69,7 @@ export const FORMS = [
   'mopewing', 'dolemoth', 'requimoth', 'lullamoth', 'lurelet', 'anglurk', 'hollowulf',
   'lampinch', 'lampincer', 'pharoclaw', 'wreckluse', 'prismite', 'prismantis', 'halcyora',
   'tollgrim', 'murkmother', 'slagmaw', 'vanegloria', 'thalassar',
+  ...SLEEPER_FORMS,
 ] as const
 
 export type ScoreName = (typeof TRACKS)[number]

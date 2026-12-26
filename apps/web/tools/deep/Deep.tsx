@@ -5,68 +5,34 @@
 // deep.next('phase') plays the next action with such an event or move. 'lost' lets the team go down, best with a low level
 import { useCallback, useEffect, useState } from 'react'
 import type { BattleAction, BattleRewards, BattleView, CreatureView, Depth, SleeperId, TwistId } from '@hollowtide/contracts'
-import { insightful } from '../../../api/scripts/insight.ts'
-import { FIRST_COMMANDS } from '../../../api/src/content/captain.ts'
 import { getSleeper } from '../../../api/src/content/sleepers.ts'
 import { speciesNamed } from '../../../api/src/content/species.ts'
-import { applyAction, createBattle } from '../../../api/src/engine/battle.ts'
-import { buildSleeper } from '../../../api/src/engine/enemies.ts'
-import { unitSetup } from '../../../api/src/engine/setup.ts'
-import { creatureStats } from '../../../api/src/engine/stats.ts'
-import type { BattleState } from '../../../api/src/engine/types.ts'
-import { battleView } from '../../../api/src/engine/view.ts'
+import { applyAction } from '../../../api/src/engine/battle.ts'
 import { Arena } from '../../src/features/battle/Arena'
 import { ResultView } from '../../src/features/battle/result/ResultView'
 import { useBattleMusic } from '../../src/features/battle/useBattleMusic'
 import { usePlayback } from '../../src/features/battle/usePlayback'
+import { CREW, dive, mended, momentOf, smartFor, toPhase, toTell, viewOf, type Fight } from './fight'
 
 const query = new URLSearchParams(location.search)
 const id = (query.get('id') ?? 'harrowhull') as SleeperId
 const depth = Number(query.get('depth') ?? 1) as Depth
 const twist = query.get('twist') as TwistId | null
-const level = Number(query.get('level') ?? getSleeper(id).depths[depth].level)
-const names = (query.get('team') ?? 'Buccanotter,Cairnlet,Dewmote').split(',')
-const smart = insightful(id)
+const level = query.has('level') ? Number(query.get('level')) : undefined
 
-const start = () => createBattle({
-  seed: Number(query.get('seed') ?? 5), ai: [null, 'boss'], sleeper: { id, depth, twist }, commands: [FIRST_COMMANDS, null],
-  teams: [names.map((name) => { const species = speciesNamed(name); return unitSetup(species, level, creatureStats(species, level, 3, 'even'), 1) }), buildSleeper({ id, depth, twist })],
-})
-
-const mended = (state: BattleState) => { const next = structuredClone(state); for (const unit of next.units) if (unit.side === 0 && unit.hp > 0) unit.hp = unit.maxHp; return next }
-const next = (state: BattleState) => applyAction(mended(state), 0, smart(state)).state
-function skipTo(state: BattleState, met: (state: BattleState) => boolean) {
-  let now = state
-  for (let i = 0; i < 400 && now.winner === null && !met(now); i++) now = next(now)
-  return now
-}
+const start = () => dive({ id, depth, twist, level, team: query.get('team')?.split(',') ?? CREW, seed: Number(query.get('seed') ?? 5) })
 // Straight to a phase, or to the moment a blow is raised
 function opened() {
   const { state } = start()
   const phase = Number(query.get('phase') ?? 1)
-  const there = phase > 1 ? skipTo(state, ({ sleeper }) => sleeper!.phase >= phase) : state
+  const there = phase > 1 ? toPhase(state, phase) : state
   const tell = query.get('tell')
-  return mended(tell ? skipTo(there, ({ units }) => units.some((unit) => unit.tell?.move === tell)) : there)
+  return mended(tell ? toTell(there, tell) : there)
 }
-type Way = (state: BattleState) => BattleAction
-const idle: Way = () => ({ type: 'defend' })
-// The state just before the first action that brings such an event
-function before(state: BattleState, kind: string, way: Way) {
-  let now = state
-  for (let i = 0; i < 400 && now.winner === null; i++) {
-    const ready = kind === 'lost' ? now : mended(now)
-    const { state: after, events } = applyAction(ready, 0, way(ready))
-    if (events.some((event) => event.t === kind || (event.t === 'move' && event.id === kind) || (kind === 'lost' && event.t === 'end'))) return { ready, action: way(ready) }
-    now = after
-  }
-  return null
-}
-// Some moves only come through if nobody stops them
-const momentOf = (state: BattleState, kind: string) => (kind === 'lost' ? null : before(state, kind, smart)) ?? before(state, kind, idle)
-const viewOf = (state: BattleState, version: number) => battleView(state, 0, { id: 'deep', mode: 'deep', version, rewards: null, islandId: null })
+const smart = smartFor(start().state)
 
 // What a first win or a defeat may bring, only to look at
-function told({ winner, sleeper }: BattleState): BattleRewards {
+function told({ winner, sleeper }: Fight): BattleRewards {
   const def = getSleeper(id)
   const won = winner === 0
   const [worst] = Object.entries(sleeper!.toll).sort(([, a], [, b]) => b - a)
@@ -81,23 +47,23 @@ function told({ winner, sleeper }: BattleState): BattleRewards {
     },
   }
 }
-const over = (view: BattleView, state: BattleState): BattleView => ({ ...view, rewards: told(state) })
+const over = (view: BattleView, state: Fight): BattleView => ({ ...view, rewards: told(state) })
 
 const first = opened()
 const opening = query.has('open') ? start() : null
 
-declare global { interface Window { deep: { act: (action: BattleAction) => void; smart: () => void; state: () => BattleState; playing: () => boolean; until: (move: string) => void; next: (kind: string) => void } } }
+declare global { interface Window { deep: { act: (action: BattleAction) => void; smart: () => void; state: () => Fight; playing: () => boolean; until: (move: string) => void; next: (kind: string) => void } } }
 
 export function Deep() {
   const [state, setState] = useState(opening?.state ?? first)
   const [version, setVersion] = useState(1)
   const { shown, frame, sheets, playing, log, play, reset, skipAhead } = usePlayback('1x')
-  useBattleMusic(shown)
+  useBattleMusic(shown, frame)
   useEffect(() => {
     if (!opening) return reset(viewOf(first, 1))
     play(viewOf(opening.opening, 0), { battle: viewOf(opening.state, 1), events: opening.events, opening: viewOf(opening.opening, 0) })
   }, [play, reset])
-  const run = useCallback((from: BattleState, action: BattleAction) => {
+  const run = useCallback((from: Fight, action: BattleAction) => {
     const { state: after, events } = applyAction(from, 0, action)
     play(viewOf(from, version), { battle: viewOf(after, version + 1), events })
     setState(after)
@@ -108,7 +74,7 @@ export function Deep() {
     window.deep = {
       act, smart: () => act(smart(state)), state: () => state, playing: () => playing,
       next: (kind) => { const there = momentOf(state, kind); if (there) run(there.ready, there.action) },
-      until: (move) => { const there = mended(skipTo(state, ({ units }) => units.some((unit) => unit.tell?.move === move))); setState(there); setVersion(version + 1); reset(viewOf(there, version + 1)) },
+      until: (move) => { const there = toTell(state, move); setState(there); setVersion(version + 1); reset(viewOf(there, version + 1)) },
     }
   }, [act, run, state, playing, version, reset])
   if (!shown) return null

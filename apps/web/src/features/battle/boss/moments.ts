@@ -15,8 +15,8 @@ const posesOf = (battle: BattleView, { poses }: Step) =>
 // One step of a moment as a frame
 export function stepFrame(battle: BattleView, step: Step, cue: BossCue, message = ''): Frame {
   const lead = foesOf(battle)[0]!
-  const { ms, sound, shake, zoom } = step
-  return { battle, message, duration: ms, sound, shake, camera: zoom ? { on: [lead.id], zoom, ms: Math.min(ms, 600) } : undefined, boss: { poses: posesOf(battle, step), ...cue } }
+  const { ms, sound, cry, shake, zoom } = step
+  return { battle, message, duration: ms, sound, shake, camera: zoom ? { on: [lead.id], zoom, ms: Math.min(ms, 600) } : undefined, boss: { poses: posesOf(battle, step), cry, ...cue } }
 }
 
 // It lies there as if it were nothing, then it wakes. Shorter for those who know it

@@ -71,6 +71,8 @@ export interface Voice extends Calls {
   grit?: number
   /** Muffled above this many Hz. */
   dull?: number
+  /** Lets through what lies deeper than usual, down to this many Hz. */
+  bottom?: number
   breath?: number
   bits?: number
   hold?: number

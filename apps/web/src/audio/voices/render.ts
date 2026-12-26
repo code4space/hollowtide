@@ -162,10 +162,10 @@ function resound(dry: Float32Array, share: number) {
 }
 
 function finish(dry: Float32Array, voice: Voice, mood: Mood) {
-  const { grit = 0, dull = TOP, bits = 6, hold = 2, room = 0, loud = 0 } = voice
+  const { grit = 0, dull = TOP, bits = 6, hold = 2, room = 0, loud = 0, bottom = BOTTOM } = voice
   const top = Math.min(dull, TOP * mood.dull)
   if (top < TOP) filter(dry, 'low', top)
-  filter(dry, 'high', BOTTOM)
+  filter(dry, 'high', bottom)
   scale(dry, 1 / peakOf(dry))
   if (grit + mood.grit) drive(dry, 1 + (grit + mood.grit) * 1.5)
   crush(scale(dry, 1 / peakOf(dry)), bits, hold)

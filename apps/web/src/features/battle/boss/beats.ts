@@ -15,7 +15,12 @@ export function weighty(battle: BattleView, move: Extract<BattleEvent, { t: 'mov
   const staging = showOf(battle)?.moves[move.id]
   if (!staging) return beats
   const answered = untilNext(later).some((event) => event.t === 'answered')
-  return beats.map((beat, i) => ({ ...beat, duration: staging.ms[i] ?? beat.duration, boss: { ...beat.boss, answered } }))
+  const { ready, strike } = staging.sounds ?? {}
+  return beats.map((beat, i) => {
+    const own = i === 0 ? ready : answered ? undefined : strike
+    // Its own sounds take the place of a score
+    return { ...beat, show: answered ? undefined : beat.show, sound: own ?? beat.sound, score: staging.sounds ? undefined : beat.score, duration: staging.ms[i] ?? beat.duration, boss: { ...beat.boss, answered } }
+  })
 }
 
 const TELL = 1050
@@ -33,6 +38,8 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
   switch (event.t) {
     case 'tell':
       return [{ ...beat, battle: after, callout: undefined, duration: TELL, sound: show.tells[event.id]?.sound ?? beat.sound }]
+    case 'answered':
+      return [{ ...beat, battle: after, sound: show.tells[event.id]?.answered ?? beat.sound }]
     // Arms come back up on the way into a new phase
     case 'revive':
       return untilNext(later).length < later.length && later[untilNext(later).length]!.t === 'phase' && event.unit !== lead.id

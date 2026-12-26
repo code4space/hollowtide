@@ -1,7 +1,7 @@
 // Pictures of a fight with a Sleeper, needs the web server to run
 // Usage: node tools/deep/shoot.ts <file.png> "<query>" [size] [steps]
 // Sizes: wide 1440x900, full 1920x1080, tablet, phone, flat, or 1000x700
-// Steps, one after another: smart, until:<move>, next:<event>, act:{"type":"defend"}, film:<ms>:<pictures>, wait:<ms>, press:<key>, click:<testid>, shot
+// Steps, one after another: smart, until:<move>, next:<event>, act:{"type":"defend"}, film:<ms>:<pictures>, wait:<ms>, see:<words on screen>, press:<key>, click:<testid>, shot
 import { writeFileSync } from 'node:fs'
 import { chromium, type Page } from '@playwright/test'
 
@@ -35,6 +35,7 @@ for (const step of steps) {
   if (what === 'next') await page.evaluate((kind) => window.deep.next(kind), words)
   if (what === 'wait') await page.waitForTimeout(Number(words))
   if (what === 'rest') await rests()
+  if (what === 'see') await page.getByText(words).first().waitFor({ timeout: 20_000 })
   if (what === 'press') await page.keyboard.press(words)
   if (what === 'click') await page.getByTestId(words).click()
   if (what === 'shot') await shoot(page, words)

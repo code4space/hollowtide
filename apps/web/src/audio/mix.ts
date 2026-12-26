@@ -1,4 +1,4 @@
-import type { SoundName } from './names.ts'
+import { SLEEPER_SOUNDS, type SoundName } from './names.ts'
 
 /** The loudness of a fight in steps. Each is heard over the one before. */
 export const LADDER = {
@@ -18,7 +18,7 @@ const SMALL = ['hover', 'press', 'open', 'shut', 'tick', 'click', 'select', 'pag
 const BIG = [
   ...LADDER.crit, ...LADDER.signature, 'command', 'chain2', 'chain3', 'chain4', 'revive', 'waveFull', 'summonIn', 'ultCall', 'roar', 'faint',
 ]
-const MOMENTS = ['ultRise', 'ultStrike']
+const MOMENTS = ['ultRise', 'ultStrike', ...SLEEPER_SOUNDS]
 
 const ranks = new Map<string, Rank>([
   ...SMALL.map((name) => [name, RANK.small] as const),

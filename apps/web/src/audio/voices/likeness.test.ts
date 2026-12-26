@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { hash, random } from '../engine/dsp'
-import { FORMS } from '../names'
+import { FORMS, SLEEPER_FORMS } from '../names'
 import { distance, listen, type Impression } from '../testing/ear'
 import { gapBetween, hear, TELLING } from '../testing/voiceChecks'
 import { TAKES, VOICES } from './index'
@@ -15,10 +15,10 @@ describe('likeness of voices', () => {
     for (const form of FORMS) heard[form] = hear(form)
   }, 120_000)
 
-  it('gives every creature a voice, and all but the wardens a second one', () => {
+  it('gives every creature a voice, and all but the wardens and the Sleepers a second one', () => {
     expect(Object.keys(VOICES).sort()).toEqual([...FORMS].sort())
     const single = FORMS.filter((form) => !TAKES[form])
-    expect(single.sort()).toEqual(['murkmother', 'slagmaw', 'thalassar', 'tollgrim', 'vanegloria'])
+    expect(single.sort()).toEqual([...SLEEPER_FORMS, 'murkmother', 'slagmaw', 'thalassar', 'tollgrim', 'vanegloria'].sort())
   })
 
   it('never has two creatures that sound too alike', () => {

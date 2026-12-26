@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
-import type { SoundName } from '../../../audio/AudioManager'
+import type { SoundName, TrackName } from '../../../audio/AudioManager'
+import type { Call } from '../../../audio/names'
 import type { SleeperSign } from '../../../lib/art'
 import type { Frame } from '../frame'
 import type { Places } from '../stage/layout'
@@ -92,6 +93,8 @@ export interface MoveStaging {
   ms: readonly [ready: number, strike: number]
   // The lead looks on, or joins in
   lead?: readonly [ready: string, strike: string, impact: string]
+  // In place of the usual ones. The strike stays silent when it is answered
+  sounds?: { ready?: SoundName; strike?: SoundName }
   heavy?: true
 }
 
@@ -101,6 +104,8 @@ export interface Step {
   poses: readonly string[]
   ms: number
   sound?: SoundName
+  // The lead's own voice
+  cry?: Call
   shake?: 'small' | 'big'
   zoom?: number
   // Its name comes up
@@ -119,7 +124,9 @@ export interface Moments {
 
 export interface TellArt {
   picture: SleeperSign
+  // While it is raised, and when it comes to nothing
   sound?: SoundName
+  answered?: SoundName
   // Beside "Guard" in the deck
   guards?: true
 }
@@ -138,6 +145,8 @@ export interface PropsOnStage {
 
 export interface SleeperShow {
   id: SleeperId
+  // Three layers, one more with each phase
+  track: TrackName
   sheets: SheetBook
   // The lead first, then its parts in the order of the server
   figures: readonly Figure[]

@@ -1,9 +1,13 @@
+import type { Call } from '../../../audio/names'
+
 // What only a Sleeper does on the stage, one part of a frame
 export interface BossCue {
   // Poses by unit, ahead of everything else
   poses?: Record<string, string>
   // The raised blow comes to nothing
   answered?: boolean
+  // The lead calls out
+  cry?: Call
   // It reels while its last health is gone, and sleeps only after that
   moment?: 'wakes' | 'gathers' | 'turns' | 'reels' | 'sinks' | 'sleeps' | 'gloats'
   card?: { over: string; title: string; text?: string }
