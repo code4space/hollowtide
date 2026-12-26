@@ -73,6 +73,15 @@ describe('reading about somebody', () => {
     expect(inTeam()).toEqual(TEAM)
   })
 
+  it('keeps its page in a narrow window when the shelves slide under a resting mouse', async () => {
+    await open({}, { width: 375 })
+    fireEvent.pointerDown(tile('Dell'), { pointerType: 'mouse' })
+    fireEvent.click(tile('Dell'), { detail: 1 })
+    hover('Cob')
+    await act(() => new Promise((resolve) => { setTimeout(resolve, 200) }))
+    expect(screen.getByTestId('dossier-sheet').dataset.who).toBe('d')
+  })
+
   it('goes into the dossier with a key, and back to the same portrait', async () => {
     await open()
     act(() => tile('Dell').focus())

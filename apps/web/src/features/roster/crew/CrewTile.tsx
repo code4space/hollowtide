@@ -58,7 +58,7 @@ export function CrewTile({ creature, first }: { creature: CreatureView; first: b
       draggable={draggable && !obstacle}
       onDragStart={(event) => dragOut(event, { id, twin })}
       onPointerDown={({ pointerType }) => { hand.current = pointerType }}
-      onPointerEnter={(event) => { if (event.pointerType === 'mouse') gaze.arrive(creature, event) }}
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse' && fit !== 'narrow') gaze.arrive(creature, event) }}
       onPointerMove={gaze.pass}
       onPointerLeave={gaze.rest}
       onFocus={({ target }) => { if (target.matches(':focus-visible')) gaze.look(creature) }}
