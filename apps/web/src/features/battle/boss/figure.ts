@@ -19,7 +19,7 @@ export function poseOf(show: SleeperShow, giant: Giant, look: Look, frame?: Fram
   if (unit.hp <= 0) return rest
   const { action } = frame ?? {}
   const move = action?.skillId ? show.moves[action.skillId] : undefined
-  if (move && action) {
+  if (move && action && !unit.broken) {
     const poses = action.unit === unit.id ? move.poses : unit.boss ? move.lead : undefined
     if (poses) return poses[PHASES[action.phase]]
   }

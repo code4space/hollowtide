@@ -57,8 +57,8 @@ describe('its lamps', () => {
 
   it('sound different when one goes on and when one goes out', () => {
     const [two, three] = [2, 3].map((value) => withLamps(battles[1], value)) as [BattleView, BattleView]
-    expect(show.heard!(two, three)).toBe('lullLampOn')
-    expect(show.heard!(three, two)).toBe('lullLampOut')
+    expect(show.hears!(two, three)).toBe('lullLampOn')
+    expect(show.hears!(three, two)).toBe('lullLampOut')
   })
 
   it('are heard in a real fight', () => {

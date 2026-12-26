@@ -1,7 +1,7 @@
 import type { BattleEvent, BattleView } from '@hollowtide/contracts'
 import type { Beat, Frame } from '../frame'
 import { foesOf } from './figure'
-import { phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
+import { answeredFrames, phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
 import { showOf } from './registry'
 
 const ENDS_MOVE = ['move', 'turn', 'round', 'phase', 'end']
@@ -35,11 +35,17 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
   const lead = foesOf(after)[0]
   if (!show || !lead) return null
   const isOver = lead.hp <= 0
+  const heard = event.t === 'boss' ? show.hears?.(before, after) : undefined
   switch (event.t) {
     case 'tell':
       return [{ ...beat, battle: after, callout: undefined, duration: TELL, sound: show.tells[event.id]?.sound ?? beat.sound }]
-    case 'answered':
-      return [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
+    case 'answered': {
+      const scene = show.moments.answered?.[event.id]
+      return scene ? answeredFrames(after, scene, beat) : [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
+    }
+    // It stays down until the shell cracks
+    case 'guard':
+      return isOver || (show.moments.answered && event.unit === lead.id && later[0]?.t === 'break') ? [] : null
     // Arms come back up on the way into a new phase
     case 'revive':
       return untilNext(later).length < later.length && later[untilNext(later).length]!.t === 'phase' && event.unit !== lead.id
@@ -52,7 +58,7 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
       return isOver && foesOf(after).some(({ id }) => id === event.unit) ? [] : null
     case 'boss':
       if (isOver) return [sleepFrame(show, after, lead, event.text)]
-      return show.heard && beat.message ? [{ ...beat, battle: after, sound: show.heard(before, after) ?? beat.sound }] : null
+      return heard ? [{ ...beat, battle: after, sound: heard }] : null
     case 'end':
       return event.winner === 1 ? [stepFrame(after, show.moments.gloats, { moment: 'gloats' }), { ...beat, battle: after }] : null
     default:

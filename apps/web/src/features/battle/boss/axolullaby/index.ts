@@ -62,6 +62,9 @@ export const AXOLULLABY: SleeperShow = {
     gloats: { poses: ['sing'], ms: 1100, sound: 'lullHum' },
   },
   draws: ['bubble', 'lamp'],
-  heard: (before, after) => (pairsLit(after) < pairsLit(before) ? 'lullLampOut' : 'lullLampOn'),
+  hears: (before, after) => {
+    const lit = pairsLit(after) - pairsLit(before)
+    return lit ? (lit < 0 ? 'lullLampOut' : 'lullLampOn') : undefined
+  },
   Props: LullProps,
 }

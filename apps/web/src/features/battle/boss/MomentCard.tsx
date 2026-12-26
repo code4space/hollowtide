@@ -5,7 +5,7 @@ import type { SleeperShow } from './types'
 import './moment.css'
 
 // Moments nobody acts in
-const CLOSED = ['wakes', 'gathers', 'reels', 'sinks', 'sleeps', 'gloats']
+const CLOSED = ['wakes', 'gathers', 'falls', 'reels', 'sinks', 'sleeps', 'gloats']
 
 // Name and words of a great moment, and the light that comes with it
 export function MomentCard({ show, frame, still }: { show: SleeperShow; frame?: Frame; still: boolean }) {

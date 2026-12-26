@@ -107,7 +107,7 @@ Everything about the fight is one `SleeperShow` (`boss/types.ts`). All numbers a
 | `holds` | Who hangs where, or null. Only for a Sleeper that takes hold of somebody |
 | `Props` | A component for everything on the stage that is no figure |
 | `draws` | Marks your `Props` show themselves, so no sign hangs there as well |
-| `heard` | Which sound the change of its own rule makes, from the fight before and after. Axolullaby's lamps |
+| `hears` | A sound for when its own rule or its marks change, or none. Gets the fight before and after (optional) |
 
 ### Figures
 
@@ -176,6 +176,7 @@ A moment is a row of steps: `{ poses: ['roar', 'raised', 'grope'], ms: 1700, sou
 | `entrance` | 3 to 5, exactly one with `card` | 5.0 s | The team walks in before it. Only the first time in this browser |
 | `greeting` | 1 or 2, exactly one with `card` | 1.8 s | Every time after that |
 | `phases[2]`, `phases[3]` | `[gathers, turns]` | 2.8 s together | The sheet changes between the two, with a flash and the name of the phase |
+| `answered.<move>` | Any number | Your choice | For an answer worth a scene (optional). "Answered!" comes with the last step, and it stays down until its Guard breaks |
 | `end` | `[sinks, sleeps]` | about 4.5 s | It reels first. Then the last words of the server |
 | `gloats` | 1 | about 1 s | Before the verdict, when the team is down |
 
