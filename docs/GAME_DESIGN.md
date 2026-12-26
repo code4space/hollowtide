@@ -379,7 +379,7 @@ The strongest three win only 3 to 13% more than any three. A plan is worth more.
 | A wall, pack hunters | 49%, 50% | 0.7, none |
 | Two on a string: Cupidkodok and somebody worth healing | 48% | 0.6 |
 | Nothing gets through: glass, threads and somebody who will not fall | 48% | 1.4 |
-| A marching band | 45% | 0.9 |
+| A marching band | 47% | 0.8 |
 
 The last three are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would. Shield and glass was at 60% while bots kept hitting into the shield. They know now who stands in front of whom.
 
@@ -389,15 +389,15 @@ Habits, `npm run sim -- quirks`, sensible play at level 30 (High Stakes 35). "Fa
 
 | Habit | Wins | Wins, High Stakes | Falls first, known | Falls first, not known |
 |---|---|---|---|---|
-| None | 95% | 68% | | |
-| Hothead | 93% | 66% | 47% | 45% |
-| Ringleader | 91% | 62% | 53% | 37% |
-| Bodyguard | 88% | 55% | 51% | 45% |
-| Coward | 95% | 67% | 38% | 34% |
-| Hoarder | 93% | 64% | 24% | 15% |
-| Copycat | 91% | 58% | 38% | 38% |
+| None | 94% | 75% | | |
+| Hothead | 92% | 73% | 48% | 45% |
+| Ringleader | 91% | 68% | 62% | 40% |
+| Bodyguard | 90% | 63% | 51% | 44% |
+| Coward | 94% | 72% | 41% | 36% |
+| Hoarder | 92% | 72% | 22% | 13% |
+| Copycat | 91% | 65% | 43% | 41% |
 
-A habit costs 0 to 7% of normal fights and asks for another move in up to one turn of six. The one who always takes the biggest number loses 2 to 12% to it.
+A habit costs 0 to 4% of normal fights, up to 12% in High Stakes, and asks for another move in up to one turn of six. The one who always takes the biggest number loses up to 7% of normal fights to it.
 
 Islands, `npm run sim -- islands 200`, a team one level under the fight, grown as far as bots are by then:
 
@@ -419,7 +419,7 @@ Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play w
 | Any teams | 51% | 9.1 | 11% |
 | Tier 6 and up against tier 1 to 3 | 50% | 9.3 | 11% |
 
-Over 1200 duels each, 90 of 91 forms win 45 to 57% against other families (`npm run sim -- forms 1200`), and Finalizard 44%. Next lowest are Toadstork, Mangrave and Floemperor at 45%, highest Inkeeper at 57% and Requimoth, Parasquall and Coilossus at 56%. The shield line of Brinepup lost ten points when bots learned to see who stands in front of whom, and got a stronger oath for it. One ability carries Inkeeper: without Ink the Windows it wins 26%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 84% of duels and Stormanta beats Kitelet in 79%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
+Over 1200 duels each, all 95 forms win 44 to 58% against other families (`npm run sim -- forms 1200`). Lowest are Hedgerow, Mosshenge, Bogre and Nudibrute at 44 to 45%, highest Inkeeper, Kilnadillo, Cragnaw and Tortock at 57 to 58%. The shield line of Brinepup lost ten points when bots learned to see who stands in front of whom, and got a stronger oath for it. One ability carries Inkeeper: without Ink the Windows it wins 26%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 84% of duels and Stormanta beats Kitelet in 79%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
 
 Every ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show (up to 52%).
 
