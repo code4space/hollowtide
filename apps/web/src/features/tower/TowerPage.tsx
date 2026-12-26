@@ -83,6 +83,7 @@ function Gate({ tower, actions }: Omit<PartProps, 'fighting'>) {
         <StartSlip
           checkpoints={checkpoints}
           floor={floor}
+          door={tower.doors.find((door) => door.floor === floor)}
           team={team}
           busy={actions.busy}
           onFloor={setChosen}

@@ -1,0 +1,39 @@
+/* Over the lower part, the team stays in sight below it */
+.roost-sheet.roost-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 620px;
+  max-height: min(55dvh, 560px);
+  margin: 0 auto;
+  padding: 0;
+  touch-action: pan-y;
+  animation: roost-sheet-up var(--motion-panel) steps(5);
+}
+/* Solid all the way, or its words mix with those below */
+@keyframes roost-sheet-up { from { transform: translate(var(--aside, 0), var(--below, 60%)); } }
+.roost-sheet-grip { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1); touch-action: none; cursor: grab; }
+.roost-sheet-grip > i { flex: 1; height: 6px; max-width: 64px; margin-inline: auto; background: var(--c-night-muted); box-shadow: 0 2px 0 var(--c-ink); }
+.roost-sheet-turn { display: grid; place-items: center; width: 48px; height: 44px; border: 0; background: none; cursor: pointer; }
+.roost-sheet-turn[aria-disabled='true'] { opacity: 0.3; }
+.roost-sheet-turn:is(:hover, :focus-visible):not([aria-disabled='true']) { background: var(--c-night-soft); }
+.roost-sheet-page { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-3) var(--space-3); }
+.roost-sheet-page .roost-about-head { padding-inline: 0; }
+.roost-sheet-page[data-way='next'] { --slide: 24px; animation: roost-page-turn var(--motion-fast) steps(4); }
+.roost-sheet-page[data-way='before'] { --slide: -24px; animation: roost-page-turn var(--motion-fast) steps(4); }
+@keyframes roost-page-turn { from { transform: translateX(var(--slide)); opacity: 0.4; } }
+.roost-sheet > .roost-about-acts { padding-top: var(--space-2); box-shadow: inset 0 2px 0 var(--c-ink); }
+.roost-sheet > .roost-about-acts .btn { min-height: 48px; }
+/* No height to spare: beside the shelves instead of over them */
+@media (max-height: 480px) {
+  .roost-sheet.roost-sheet { left: auto; width: var(--sheet-wide); max-height: none; height: calc(100dvh - var(--dock-tall)); margin: 0; --aside: 100%; --below: 0; }
+  .roost-sheet-grip { cursor: auto; }
+  .roost-sheet-grip > i, .roost-sheet .roost-about-head .tile-art { display: none; }
+  .roost-sheet-grip { justify-content: flex-end; }
+  .roost-sheet-page { margin-top: -44px; }
+  .roost-sheet-page .roost-about-head h2 { padding-right: 144px; }
+  .roost-sheet-grip { position: relative; z-index: 1; align-self: flex-end; }
+}

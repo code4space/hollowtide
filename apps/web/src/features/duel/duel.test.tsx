@@ -116,9 +116,9 @@ describe('the ring', () => {
       'GET roster': () => ({ body: { creatures: [], total: 60, page: 2, pageCount: 3 } }),
     })
     fireEvent.click(await screen.findByTestId('choose-team'))
-    await waitFor(() => expect(screen.getAllByTestId('picked-out')).toHaveLength(3))
-    fireEvent.click(screen.getAllByTestId('picked-out')[1]!)
-    fireEvent.click(await screen.findByTestId('team-done'))
+    fireEvent.click(await screen.findByTestId('remove-c2'))
+    expect((await button('team-done')).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('modal-close'))
     expect((await screen.findByTestId('duelists-hint')).textContent).toContain('Pick 1 more')
     expect((await button('duel-search')).disabled).toBe(true)
   })
