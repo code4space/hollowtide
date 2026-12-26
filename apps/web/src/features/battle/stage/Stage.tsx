@@ -10,7 +10,7 @@ import { CutIn } from './CutIn'
 import { Fighter } from './Fighter'
 import { Helpers } from './Helpers'
 import { IntentLine } from './IntentLine'
-import { sceneBox, stageLayout, WIDE_FROM } from './layout'
+import { isWide, sceneBox, stageLayout } from './layout'
 import { Popups } from './Popups'
 import { sceneFor } from './sceneFor'
 import { SceneView } from './SceneView'
@@ -73,7 +73,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const signals = useMemo(() => ({ shake: jolt, flash }), [jolt, flash])
   useShake(world, frame)
 
-  const wide = size.width >= WIDE_FROM
+  const wide = isWide(size.width, size.height, battle.units)
   const still = prefersReducedMotion()
   const places = stageLayout(size.width, size.height, battle.units, window.devicePixelRatio)
   const team = (side: 0 | 1) => battle.units.filter((unit) => unit.side === side)
