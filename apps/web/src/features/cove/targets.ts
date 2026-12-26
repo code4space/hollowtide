@@ -23,12 +23,19 @@ export const PULL: Record<TargetKind, number> = { stranger: 26, tide: 24, landma
 const [KEEP, FACING, DONE] = [10, 7, 12]
 const far = ([ax, ay]: Point, x: number, y: number) => Math.hypot(ax - x, (ay - y) * 1.3)
 
+// Long things are met anywhere along them
+const ENDS = 20
+function beside({ boxes, x }: Target, at: number) {
+  const [left, right] = [Math.min(...boxes.map((box) => box.left)) + ENDS, Math.max(...boxes.map((box) => box.right)) - ENDS]
+  return left < right ? Math.max(left, Math.min(at, right)) : x
+}
+
 // The one thing Enter answers to
 export function pickTarget(targets: readonly Target[], at: Point, side: number, current: string | null = null): Target | null {
   let best: Target | null = null
   let least = Infinity
   for (const target of targets) {
-    const gap = Math.min(far(at, target.x, target.y), far(at, ...target.stand))
+    const gap = Math.min(far(at, target.x, target.y), far(at, ...target.stand), far(at, beside(target, at[0]), target.stand[1]))
     if (gap > target.reach + (target.id === current ? KEEP : 0)) continue
     const ahead = Math.sign(target.x - at[0]) === side
     const score = gap - PULL[target.kind] - (target.id === current ? KEEP : 0) - (ahead ? FACING : 0) + (target.done ? DONE : 0)

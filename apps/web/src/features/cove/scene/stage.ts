@@ -226,8 +226,7 @@ export class CoveStage {
     this.chosen = this.actor = chosen
     this.strangers.forEach((one, i) => {
       if (one.id === chosen) return one.react('loved')
-      one.visit(this.land, { id: `away ${i}`, x: 1690, y: 336 + i * 24, acts: ['look'], stays: true })
-      one.mode = 'run'
+      one.moveOn(this.land, [1690, 336 + i * 24])
     })
   }
 

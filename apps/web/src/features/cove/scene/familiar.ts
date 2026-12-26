@@ -1,6 +1,7 @@
 import type { CreatureView, NatureId, SpeciesView } from '@hollowtide/contracts'
 import type { ActName } from '../../../life/acts'
 import { speak } from '../../../life/calls'
+import type { Land } from '../../../life/ground'
 import { Living } from '../../../life/living'
 import { Follower, type Spot } from '../../../life/pack'
 import type { Walker } from '../../../life/walker'
@@ -43,6 +44,13 @@ export class CoveFamiliar extends Follower {
   be(who: Who) {
     this.who = who
     this.living.be(who)
+  }
+
+  // Leaves for good, whatever it was doing
+  moveOn(land: Land, [x, y]: Point) {
+    if (!this.visit(land, { id: `away ${this.id}`, x, y, acts: ['look'], stays: true })) return
+    this.living.perform()
+    this.mode = 'run'
   }
 
   override step(dt: number, others?: readonly Walker[]) {

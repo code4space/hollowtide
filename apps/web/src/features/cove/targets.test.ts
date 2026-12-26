@@ -35,6 +35,12 @@ describe('the prompt', () => {
     for (const side of [1, -1]) for (const current of ['left', 'right']) expect(pickTarget(pair, [100, 320], side, current)?.id).toBe(current)
   })
 
+  it('comes up all along the boat, for whoever walks there', () => {
+    const boat = lying('boat', LANDMARKS.boat!)
+    for (const x of [960, 1024, 1090]) expect(pickTarget([boat], [x, 350], 1)?.id).toBe('boat')
+    for (const x of [890, 1160]) expect(pickTarget([boat], [x, 350], 1)).toBeNull()
+  })
+
   it('prefers a place that still hides something', () => {
     expect(pickTarget([make('searched', 100, { done: true }), make('fresh', 118)], [105, 320], 1)?.id).toBe('fresh')
   })
