@@ -7,6 +7,7 @@ import { willAct } from '../rules.js';
 import type { BattleState, Intent, Scene, ScriptAction, SleeperState, TurnAction, Unit } from '../types.js';
 import { addMomentum, MOMENTUM, restoreGuard, stand } from '../vitals.js';
 import { setWeather } from '../weather.js';
+import { leastHealth } from '../drills/plans.js';
 import { dealtBy, LEAD, moveOf, nextMove, partsOf, raise, redirect, shakeOff, stageIn, stageOf, stepOn, tried } from './common.js';
 import { axolullaby } from './axolullaby.js';
 import { fugurnace } from './fugurnace.js';
@@ -116,6 +117,7 @@ export const healingLeft = ({ sleeper }: BattleState) => getTwist(sleeper?.twist
 // No blow, however big, skips a phase
 export function floorOf(state: BattleState, unit: Unit): number {
   const { sleeper } = state;
+  if (state.drill) return leastHealth(state, unit);
   if (sleeper?.lead !== unit.id || sleeper.phase === 3) return 0;
   return Math.round(unit.maxHp * getSleeper(sleeper.id).gates[sleeper.phase - 1]!);
 }

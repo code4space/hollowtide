@@ -3,10 +3,13 @@ import type { BattleAction, BattleStep } from '@hollowtide/contracts'
 import {
   api, useBattleActionMutation, useForfeitBattleMutation, useGetActiveBattleQuery,
 } from '../../api/endpoints'
-import { isConflict } from '../../api/errors'
+import { codeOf, errorMessage, isConflict } from '../../api/errors'
 import { useAppDispatch, useAppSelector } from '../../app/store'
 import { openingConsumed } from './battleSlice'
 import { usePlayback } from './usePlayback'
+
+export interface Answer { isTaken: boolean; refusal: string | null }
+const NO_ANSWER: Answer = { isTaken: false, refusal: null }
 
 export function useBattle() {
   const dispatch = useAppDispatch()
@@ -58,16 +61,21 @@ export function useBattle() {
     }
   }
 
-  async function run(request: () => Promise<{ data?: BattleStep; error?: unknown }>) {
-    if (!final || busy) return
+  // Answers with the reason when a drill wants something else
+  async function run(request: () => Promise<{ data?: BattleStep; error?: unknown }>): Promise<Answer> {
+    if (!final || busy) return NO_ANSWER
     setNotice('')
     const result = await request()
     if (result.data) {
       play(final, result.data)
       settle(result.data)
-    } else if (isConflict(result.error)) {
-      await resume()
+      return { isTaken: true, refusal: null }
     }
+    if (codeOf(result.error) === 'drill_step') {
+      return { isTaken: false, refusal: errorMessage(result.error) }
+    }
+    if (isConflict(result.error)) await resume()
+    return NO_ANSWER
   }
 
   const act = (action: BattleAction) =>

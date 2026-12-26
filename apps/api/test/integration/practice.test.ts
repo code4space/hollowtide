@@ -1,72 +1,106 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { BattleAction, BattleStep, BattleView, CreatureView, PracticeBoard, PracticeId, PracticeResult, Rehearsal } from '@hollowtide/contracts';
+import type { BattleStep, BattleView, CreatureView, PracticeBoard, PracticeId, PracticeResult, Rehearsal } from '@hollowtide/contracts';
+import { litMoves } from '../../scripts/asks.js';
+import { DRILLS } from '../../src/content/drills/index.js';
 import { JOURNEY } from '../../src/content/journey.js';
 import { getLesson, LESSONS } from '../../src/content/practice.js';
-import { counters, creatures, ledger, players } from '../../src/db/schema.js';
-import { FIRST_SWELL } from '../../src/engine/vitals.js';
+import { battles, counters, creatures, ledger, players } from '../../src/db/schema.js';
 import type { Player } from './adventure-kit.js';
-import { startGame, type Game } from './harness.js';
+import { attackWeakest, startGame, type Game } from './harness.js';
 
 let game: Game;
 beforeAll(async () => { game = await startGame(); });
 afterAll(() => game.close());
 
-const FIGHTS = LESSONS.filter(({ fight }) => fight).map(({ id }) => id), TALKS = LESSONS.filter(({ fight }) => !fight).map(({ id }) => id);
+const DRILL_IDS = LESSONS.filter(({ id }) => DRILLS[id]).map(({ id }) => id), TALKS = LESSONS.filter(({ id }) => !DRILLS[id]).map(({ id }) => id);
 const boardOf = async (p: Player): Promise<PracticeBoard> => (await p.call('get', '/practice')).body;
 const start = (p: Player, id: PracticeId) => p.call('post', `/practice/${id}/start`);
 const finish = (p: Player, id: PracticeId) => p.call('post', `/practice/${id}/finish`);
 const doneOn = ({ lessons }: PracticeBoard) => lessons.filter(({ done }) => done).map(({ id }) => id);
 const paid = async (p: Player) => (await game.db.select().from(ledger).where(eq(ledger.playerId, p.id))).filter(({ source }) => source === 'practice');
-async function play(p: Player, id: PracticeId, win = true): Promise<BattleStep> {
+const act = (p: Player, { id, version }: BattleView, action: object) => p.call('post', `/battles/${id}/actions`, { version, action });
+// Tries what is lit until it is right, then plays on
+async function play(p: Player, id: PracticeId, steps = Infinity): Promise<BattleStep> {
   const answer = await start(p, id);
   if (answer.status !== 201) throw new Error(JSON.stringify(answer.body));
-  const { battle } = answer.body as BattleStep;
-  await game.rig(battle.id, (unit) => {
-    if ((unit.side === 1) === win) Object.assign(unit, { hp: 1, maxHp: 1, barrier: 0, atk: 1, def: 1 });
-    else unit.atk = 9999;
-  });
-  return game.playOut(p, battle);
+  let step = answer.body as BattleStep;
+  for (let i = 0; i < steps && step.battle.winner === null; i++) {
+    const { battle } = step;
+    let next: BattleStep | null = null;
+    for (const action of battle.drill?.asks ? litMoves(battle) : [attackWeakest(battle)]) {
+      const { status, body } = await act(p, battle, action);
+      if (status === 200) { next = body; break; }
+      expect([status, body.error.code]).toEqual([409, 'drill_step']);
+    }
+    if (!next) throw new Error(`${id} takes nothing it lights at "${battle.drill?.title}"`);
+    step = next;
+  }
+  return step;
 }
 
 describe('the lessons', () => {
   it('are all on the board, and tell what a first time pays', async () => {
     const { lessons } = await boardOf(await game.join());
     expect(lessons.map(({ id }) => id)).toEqual(LESSONS.map(({ id }) => id));
-    for (const { id, battle, done, open, reward } of lessons) {
-      expect([battle, done, open], id).toEqual([Boolean(getLesson(id).fight), false, true]);
+    expect(lessons.filter(({ guided }) => guided).map(({ id }) => id)).toEqual(['turns', 'captain', 'together', 'weather']);
+    for (const { id, battle, done, open, reward, teaches } of lessons) {
+      expect([battle, done, open], id).toEqual([Boolean(DRILLS[id]), false, true]);
+      expect(teaches.length, id).toBeGreaterThan(0);
       expect(reward).toEqual(getLesson(id).reward);
     }
   });
-  it.each(FIGHTS)('%s starts with its own teams, and pays once', async (id) => {
+  it.each(DRILL_IDS)('%s starts with its own teams, can be played by what it lights, and pays once', async (id) => {
     const p = await game.join();
-    const { fight, reward } = getLesson(id);
+    const { reward } = getLesson(id);
     const { battle, opening } = (await start(p, id)).body as BattleStep;
-    expect(battle).toMatchObject({ mode: 'practice', lesson: id });
+    expect(battle).toMatchObject({ mode: 'practice', lesson: id, drill: { at: 1, result: null } });
+    expect(opening!.drill).toBeNull();
     const names = (side: number) => opening!.units.filter((unit) => unit.side === side).map(({ name }) => name);
-    expect([names(0), names(1)]).toEqual([fight!.team, fight!.foes]);
-    expect(battle.captain?.commands.map((command) => command.id) ?? null).toEqual(fight!.commands ?? null);
-    expect(opening!.momentum[0]).toBe(fight!.ahead?.momentum ?? FIRST_SWELL);
+    const { team, foes, commands } = DRILLS[id]!;
+    expect([names(0), names(1)]).toEqual([team.map(({ name }) => name), foes.map(({ name }) => name)]);
+    expect(battle.captain?.commands.map((command) => command.id) ?? null).toEqual(commands ?? null);
     await p.call('post', `/battles/${battle.id}/forfeit`);
     expect(await paid(p)).toEqual([]);
 
-    expect((await play(p, id)).battle.rewards).toMatchObject({ balances: reward, trainerExp: 0, creatures: [] });
+    expect((await play(p, id)).battle).toMatchObject({ winner: 0, rewards: { balances: reward, trainerExp: 0, creatures: [] } });
     expect(doneOn(await boardOf(p))).toEqual([id]);
-    const again = await play(p, id);
-    expect(again.battle).toMatchObject({ winner: 0, rewards: { balances: {} } });
+    expect((await play(p, id)).battle).toMatchObject({ winner: 0, rewards: { balances: {} } });
     expect(await paid(p)).toHaveLength(Object.keys(reward).length);
   });
-  it.each(FIGHTS)('%s can be won by somebody who follows the forecast', async (id) => {
+  it('answer anything else with a reason, and nothing in the fight moves', async () => {
     const p = await game.join();
-    const { battle } = (await start(p, id)).body as BattleStep;
-    const strongest = ({ forecast, units }: BattleView): BattleAction => {
-      const wall = units.find(({ side, hp, effects }) => side === 1 && hp > 0 && effects.taunting)?.id;
-      const [best] = forecast.filter(({ target }) => !wall || target === wall).sort((a, b) => b.damage - a.damage);
-      if (!best) return { type: 'defend' };
-      const { action, target } = best;
-      return action === 'attack' || action === 'ultimate' ? { type: action, target } : { type: 'skill', skillId: action, target };
-    };
-    expect((await game.playOut(p, battle, strongest)).battle.winner).toBe(0);
+    const { battle } = (await start(p, 'turns')).body as BattleStep;
+    const rowOf = async () => (await game.db.select().from(battles).where(eq(battles.id, battle.id)))[0]!;
+    const before = await rowOf();
+    for (const action of [{ type: 'defend' }, { type: 'attack', target: 'b1' }, { type: 'skill', skillId: 'loop', target: 'b0' }]) {
+      const { status, body } = await act(p, battle, action);
+      expect([status, body.error.code]).toEqual([409, 'drill_step']);
+      expect(body.error.message.length).toBeGreaterThan(20);
+    }
+    expect(await rowOf()).toEqual(before);
+    expect((await act(p, { ...battle, version: 9 }, { type: 'defend' })).body.error.code).toBe('stale_battle');
+  });
+  it('wait where they were left', async () => {
+    const p = await game.join();
+    const { battle } = await play(p, 'captain', 2);
+    expect(battle.drill!.at).toBe(3);
+    expect((await p.call('get', '/battles/active')).body.battle).toEqual(battle);
+  });
+  it('take a double press once', async () => {
+    const p = await game.join();
+    const { battle } = (await start(p, 'turns')).body as BattleStep;
+    const answers = await Promise.all([1, 2].map(() => act(p, battle, { type: 'attack', target: 'b0' })));
+    expect(answers.map(({ status }) => status).sort()).toEqual([200, 409]);
+    expect((await p.call('get', '/battles/active')).body.battle.drill.at).toBe(2);
+  });
+  it('from before there were drills are played on as they were', async () => {
+    const p = await game.join();
+    const { battle } = (await start(p, 'turns')).body as BattleStep;
+    await game.rigState(battle.id, (state) => { delete state.drill; delete state.luck; });
+    const { body } = await act(p, battle, { type: 'defend' });
+    expect((body as BattleStep).battle.drill).toBeNull();
+    expect((await game.playOut(p, body.battle)).battle.winner).not.toBeNull();
   });
   it.each(TALKS)('%s has nobody to fight, and pays once at its end', async (id) => {
     const p = await game.join();
@@ -86,9 +120,10 @@ describe('the lessons', () => {
     expect((await p.call('post', '/practice/juggling/start')).status).toBe(400);
     expect(await paid(p)).toEqual([]);
   });
-  it('pay nothing for a loss, and can be tried again', async () => {
+  it('pay nothing to somebody who leaves, and can be tried again', async () => {
     const p = await game.join();
-    expect((await play(p, 'turns', false)).battle).toMatchObject({ winner: 1, rewards: { balances: {} } });
+    const { battle } = await play(p, 'turns', 3);
+    expect((await p.call('post', `/battles/${battle.id}/forfeit`)).body.battle).toMatchObject({ winner: 1, rewards: { balances: {} } });
     expect(doneOn(await boardOf(p))).toEqual([]);
     expect((await play(p, 'turns')).battle.rewards!.balances).toEqual(getLesson('turns').reward);
   });
@@ -100,8 +135,7 @@ describe('the lessons', () => {
       crew: await game.db.select().from(creatures).where(eq(creatures.playerId, p.id)), loadout: (await game.db.select().from(players).where(eq(players.id, p.id)))[0]!.loadout,
     });
     const before = await look();
-    for (const id of FIGHTS) await play(p, id);
-    await play(p, 'turns', false);
+    for (const id of DRILL_IDS) await play(p, id);
     expect(await look()).toEqual(before);
   });
   it('take the place of any other battle while they last', async () => {

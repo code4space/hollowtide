@@ -12,5 +12,7 @@
 .lesson-end-pay > img { image-rendering: pixelated; }
 .lesson-end-pay strong { color: var(--c-tide); }
 .lesson-end-pay .rewards { grid-column: 1 / -1; justify-content: center; }
+.lesson-end-step { text-align: center; font-weight: 700; }
+.lesson-end-step strong { display: block; color: var(--c-coral); font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; line-height: 1.2; }
 .lesson-end-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-3); }
-@media (max-width: 599px) { .lesson-end-answers .btn { flex: 1 1 130px; padding-inline: var(--space-2); } .lesson-end-answers .btn[data-testid='lesson-next'] { flex-basis: 100%; order: -1; } }
+@media (max-width: 599px) { .lesson-end-answers .btn { flex: 1 1 130px; padding-inline: var(--space-2); } .lesson-end-answers .btn:is([data-testid='lesson-next'], [data-testid='lesson-onward']) { flex-basis: 100%; order: -1; } }

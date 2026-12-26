@@ -20,4 +20,5 @@ export function errorMessage(error: unknown): string {
 
 export const fieldErrors = (error: unknown): Record<string, string> => apiErrorOf(error)?.fields ?? {}
 
+export const codeOf = (error: unknown) => apiErrorOf(error)?.code
 export const isConflict = (error: unknown) => (error as MaybeFetchError | undefined)?.status === 409

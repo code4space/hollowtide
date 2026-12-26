@@ -14,7 +14,7 @@ import './card.css'
 interface Props { offer: Offer; floats: boolean; onAnswered: () => void }
 
 // Asked once, and no is a good answer
-export function OfferCard({ offer: { lesson, battle, at, tip, task }, floats, onAnswered }: Props) {
+export function OfferCard({ offer: { lesson, at, tip, task }, floats, onAnswered }: Props) {
   const card = useRoom<HTMLElement>()
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
@@ -40,7 +40,7 @@ export function OfferCard({ offer: { lesson, battle, at, tip, task }, floats, on
           disabled={starting !== null}
           onClick={async () => {
             dispatch(practiseFirst({ lesson, to: at }))
-            await begin({ id: lesson, battle })
+            await begin({ id: lesson, battle: false })
             onAnswered()
           }}
           data-testid="offer-yes"

@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type {
   AdventureStep, AdventureView, ApiError, AuthResponse, BattleAction, BattleStep, BattleView, CareAct, CareResult, Charm, CreatureView, GachaState, GuideView,
-  IslandView, JournalView, PlayerView, OfferResult, RosterPage, StarterResponse, Treat,
+  IslandView, JournalView, PlayerView, OfferResult, PracticeId, RosterPage, StarterResponse, Treat,
 } from '@hollowtide/contracts';
+import { litMoves } from './asks.js';
 import { touchesFor } from './touches.js';
 
 // A new player walks the whole guide over HTTP
@@ -58,6 +59,22 @@ async function fight(opening: BattleStep): Promise<boolean> {
   tally[battle.winner === 0 ? 'won' : 'lost'] += 1;
   tally.rounds += battle.round;
   return battle.winner === 0;
+}
+// Tries what is lit until it is right, then plays on
+async function drill(id: PracticeId) {
+  let { battle } = await call<BattleStep>('POST', `/practice/${id}/start`);
+  while (battle.winner === null) {
+    const moves = battle.drill?.asks ? litMoves(battle) : [choose(battle)];
+    let next: BattleView | null = null;
+    for (const action of moves) {
+      const { status, payload } = await send('POST', `/battles/${battle.id}/actions`, { version: battle.version, action });
+      if (status === 200) { next = (payload as BattleStep).battle; break; }
+      if ((payload as ApiError).error.code !== 'drill_step') throw new Error(`${id}: ${status} ${JSON.stringify(payload)}`);
+    }
+    if (!next) throw new Error(`${id}: nothing that is lit was taken at "${battle.drill?.title}"`);
+    battle = next;
+  }
+  if (battle.winner !== 0) throw new Error(`${id}: lost a drill`);
 }
 const practise = async () => fight(await call<BattleStep>('POST', '/battles', { mode: 'normal', creatureIds: await teamIds() }));
 
@@ -160,13 +177,17 @@ const DEEDS: Record<string, () => Promise<unknown>> = {
   ashore: lookAround,
   partner: chooseStarter,
   trust: makeFriends,
+  ropes: () => drill('turns'),
   landing: () => sail('drybell', ({ nodes }) => nodes.some(({ cleared }) => cleared)),
   company: befriend,
+  word: () => drill('captain'),
   pages: claimAll,
   wishes: spendTheDay,
   crew: befriend,
+  together: () => drill('together'),
   practice: practise,
   tollgrim: () => conquer('drybell', ({ completed }) => completed),
+  weather: () => drill('weather'),
   lamps: () => conquer('lanternmire', ({ camps }) => camps.length > 0),
 };
 

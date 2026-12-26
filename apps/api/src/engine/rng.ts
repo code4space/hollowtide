@@ -1,7 +1,9 @@
-export interface RngHolder { rng: number }
+// Luck fixes every roll, for guided fights
+export interface RngHolder { rng: number; luck?: number }
 
 // Seedable mulberry32 generator
 export function roll(holder: RngHolder): number {
+  if (holder.luck !== undefined) return holder.luck;
   holder.rng = (holder.rng + 0x6d2b79f5) | 0;
   let t = Math.imul(holder.rng ^ (holder.rng >>> 15), 1 | holder.rng);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;

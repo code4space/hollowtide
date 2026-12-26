@@ -18,6 +18,10 @@
 .habit-gauge { display: inline-flex; flex-direction: column-reverse; gap: 2px; }
 .habit-gauge i { width: 8px; height: 6px; background: #cbbfa0; }
 .habit-gauge i[data-on='true'] { background: #d8402f; }
+/* The last plate stands at the edge */
+@media (max-width: 999px) {
+  .habit-badge { right: 0; }
+}
 @media (max-width: 699px) {
   .habit-badge img { width: 24px; height: 24px; }
   .habit-gauge i { width: 6px; height: 4px; }

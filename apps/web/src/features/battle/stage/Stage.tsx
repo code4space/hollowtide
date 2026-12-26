@@ -20,7 +20,7 @@ import { Fighter } from './Fighter'
 import { Helpers } from './Helpers'
 import { HabitShouts } from './HabitShouts'
 import { IntentLines } from './IntentLine'
-import { sceneBox, stageLayout, WIDE_FROM } from './layout'
+import { isWide, sceneBox, stageLayout } from './layout'
 import { Popups } from './Popups'
 import { sceneFor } from './sceneFor'
 import { SceneView } from './SceneView'
@@ -88,7 +88,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   useEffect(() => { if (frame?.flash) flash(frame.flash.color, frame.flash.strength) }, [frame, flash])
 
   const show = showOf(battle)
-  const wide = show ? isBeside(size) : size.width >= WIDE_FROM
+  const wide = show ? isBeside(size) : isWide(size.width, size.height, battle.units)
   const still = prefersReducedMotion()
   const places = show ? bossLayout(show, battle, size.width, size.height, window.devicePixelRatio) : stageLayout(size.width, size.height, battle.units, window.devicePixelRatio)
   const team = (side: 0 | 1) => battle.units.filter((unit) => unit.side === side && !unit.away)

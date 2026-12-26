@@ -9,6 +9,8 @@ export interface CardProps {
   live: boolean
   on: boolean
   armed: boolean
+  // Why a drill wants none of it now
+  rest: string | null
   onPress: (event: { detail: number }) => void
   onPoint: () => void
   onPointerDown: (event: PointerEvent) => void
@@ -25,7 +27,7 @@ function Foot({ card: { wait, call }, captain }: { card: Card; captain: CaptainV
 }
 
 // A signal cloth, never a card
-export function CallTile({ card, captain, live, on, armed, onPress, onPoint, onPointerDown }: CardProps & { captain: CaptainView }) {
+export function CallTile({ card, captain, live, on, armed, rest, onPress, onPoint, onPointerDown }: CardProps & { captain: CaptainView }) {
   const { id, name, state, key, call } = card
   const { cost, reason } = call!
   return (
@@ -37,7 +39,9 @@ export function CallTile({ card, captain, live, on, armed, onPress, onPoint, onP
       data-on={on}
       data-armed={armed}
       aria-label={`${name}, ${reason ?? `costs ${cost} Resolve`}`}
-      aria-disabled={!live || !isReady(card) || undefined}
+      data-rest={rest !== null || undefined}
+      aria-description={rest ?? undefined}
+      aria-disabled={!live || !isReady(card) || rest !== null || undefined}
       aria-keyshortcuts={key}
       data-testid={live ? `command-${id}` : undefined}
       onClick={onPress}

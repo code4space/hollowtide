@@ -1,0 +1,107 @@
+/* The task, part of the console and never on top of anybody */
+.drill-strip {
+  position: relative;
+  z-index: 1210;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: calc(60px + 4 * var(--u));
+  padding: 0 10px calc(4 * var(--u));
+  background: linear-gradient(#0f0c22 0 var(--u), transparent 0), #2f2a57;
+  color: #fff;
+  image-rendering: pixelated;
+}
+.drill-strip p { margin: 0; }
+.drill-again,
+.drill-mark { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: #17142e; box-shadow: inset 0 0 0 var(--u) #4c4a80; cursor: pointer; }
+.drill-mark { cursor: default; }
+.drill-again img { width: 48px; height: 48px; transition: transform var(--motion-press); }
+.drill-again:active img { transform: translateY(var(--u)); }
+.drill-task { flex: 1; min-width: 0; }
+.drill-steps { display: flex; align-items: center; gap: 8px; color: #ffcf73; font-family: var(--font-pixel); font-size: var(--pixel-xs); line-height: 1; }
+.drill-ask { font-size: var(--text-sm); font-weight: 800; line-height: 1.25; }
+.drill-strip[data-state='rests'] .drill-ask { color: var(--c-night-muted); }
+.drill-strip[data-state='right'] { background: linear-gradient(#0f0c22 0 var(--u), transparent 0), #2c7033; }
+.drill-strip[data-state='right'] .drill-mark { background: #17142e; box-shadow: inset 0 0 0 var(--u) #9ed68c; animation: drill-pop var(--motion-panel) var(--ease-pop); }
+.drill-dots { display: inline-flex; gap: 4px; }
+.drill-dots i { width: 8px; height: 8px; background: #4c4a80; }
+.drill-dots [data-on='true'] { background: #ffcf73; }
+.drill-dots [data-now='true'] { background: #fff; }
+
+
+.drill-veil { position: fixed; z-index: calc(var(--z-tip) - 2); inset: 0; width: 100vw; height: 100vh; opacity: 0; pointer-events: none; transition: opacity var(--motion-panel); }
+.drill-veil[data-on='true'] { opacity: 1; }
+.drill-dark { fill: rgb(15 12 34 / 0.62); }
+/* What helps to decide stays readable */
+.drill-veil[data-soft='true'] .drill-dark { fill-opacity: 0.45; }
+.drill-ring { fill: none; stroke: var(--c-brass); stroke-width: var(--u); shape-rendering: crispEdges; animation: drill-glow 1.2s steps(4) infinite alternate; }
+@keyframes drill-glow { from { opacity: 1; } to { opacity: 0.45; } }
+
+.drill-shelf { position: fixed; z-index: var(--z-tip); top: 0; right: 0; left: 0; display: grid; justify-items: center; pointer-events: none; }
+.drill-card {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  width: min(760px, calc(100vw - 8 * var(--u)));
+  max-width: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  animation: drill-in var(--motion-panel) var(--ease-out);
+}
+.drill-card[data-kind='result'] { grid-template-columns: minmax(0, 1fr) auto; padding-left: var(--space-4); }
+/* Never see-through: the first frame already says it */
+@keyframes drill-in { from { transform: translateY(calc(4 * var(--u))); } }
+.drill-face { align-self: end; margin-bottom: calc(-1 * var(--space-2)); image-rendering: pixelated; }
+.drill-words { display: grid; gap: var(--space-1); min-width: 0; }
+.drill-words p { margin: 0; font-weight: 700; line-height: 1.4; }
+.drill-title { display: flex; align-items: center; gap: var(--space-2); color: var(--c-tide); font-family: var(--font-pixel); font-size: var(--pixel-sm); font-weight: 400; line-height: 1; }
+[data-kind='result'] > .drill-words > .drill-title { font-size: var(--pixel-md); }
+.drill-title img { image-rendering: pixelated; animation: drill-pop var(--motion-med) var(--ease-pop) backwards; }
+.drill-foot { display: grid; justify-items: center; gap: var(--space-2); }
+.drill-card .drill-dots i { background: var(--c-paper-line); }
+.drill-card .drill-dots [data-on='true'] { background: var(--c-tide); }
+@keyframes drill-pop { from { opacity: 0; transform: scale(0.4); } }
+
+.drill-compare { display: grid; gap: 4px; margin: var(--space-1) 0 0; }
+.drill-compare > div { display: grid; grid-template-columns: minmax(0, 11em) 1fr; align-items: center; gap: var(--space-2); }
+.drill-compare dt { font-size: var(--text-sm); font-weight: 700; line-height: 1.15; }
+.drill-compare dd { display: grid; grid-template-columns: 1fr 3ch; align-items: center; gap: var(--space-2); margin: 0; }
+.drill-compare i { height: 14px; background: var(--c-paper-line); transform: scaleX(var(--share)); transform-origin: left; animation: drill-grow var(--motion-long) steps(12) calc(var(--i) * var(--motion-fast) + var(--motion-fast)) backwards; }
+.drill-compare b { font-family: var(--font-pixel); font-size: var(--pixel-md); font-weight: 400; line-height: 1; }
+[data-kind='result'] .drill-compare > :first-child i { background: var(--c-tide); }
+[data-kind='result'] .drill-compare > :first-child :is(dt, b) { color: var(--c-tide); }
+@keyframes drill-grow { from { transform: scaleX(0); } }
+
+/* A yes at the very control */
+.drill-praise { position: fixed; z-index: var(--z-tip); display: none; pointer-events: none; }
+.drill-praise[data-on='true'] { display: block; }
+.drill-praise i { position: absolute; inset: 0; box-shadow: 0 0 0 calc(2 * var(--u)) #9ed68c; opacity: 0; animation: drill-yes var(--motion-long) steps(7) backwards; }
+.drill-praise i + i { animation-delay: var(--motion-fast); }
+@keyframes drill-yes { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.18); } }
+
+@media (max-width: 699px) {
+  .drill-card { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-2); }
+  .drill-card[data-kind='result'] { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-3); }
+  .drill-face { align-self: start; width: 72px; height: 72px; margin: 0; }
+  .drill-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+  .drill-foot .btn { min-width: 128px; }
+  .drill-words p { font-size: 0.9375rem; line-height: 1.35; }
+  .drill-compare > div { grid-template-columns: minmax(0, 8.5em) 1fr; }
+}
+@media (min-width: 1000px) {
+  .drill-strip { justify-content: center; height: calc(52px + 4 * var(--u)); padding-inline: 16px; }
+  .drill-task { flex: 0 1 auto; }
+  .drill-ask { font-size: var(--text-md); }
+}
+/* A small phone on its side: the page scrolls, the task stays */
+@media (max-width: 699px) and (max-height: 559px) {
+  .drill-strip { position: fixed; z-index: 1230; right: 0; bottom: 0; left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drill-ring, .drill-card, .drill-compare i, .drill-title img { animation: none; }
+  .drill-praise i { animation-name: drill-yes-still; }
+  @keyframes drill-yes-still { from { opacity: 1; } to { opacity: 0; } }
+}

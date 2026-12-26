@@ -9,7 +9,7 @@ interface Notes {
 export const NOTES: Record<PracticeId, Notes> = {
   turns: {
     form: 'thimbloom',
-    learned: ['One Familiar, one move, then the next. The rope shows who.', 'The sign over a foe is what it does next. Guard if it means you.', 'Abilities do more than Attack. Then they have to rest.'],
+    learned: ['The rope shows who is next, the sign shows what it will do.', 'Hit a weak spot and a shield falls. No shields left means Broken: it loses a turn.', 'When a sign means you, one Guard is cheaper than one wound.'],
   },
   elements: {
     form: 'buccanotter',
@@ -17,7 +17,7 @@ export const NOTES: Record<PracticeId, Notes> = {
   },
   together: {
     form: 'cinderkid',
-    learned: ['Everybody\'s ability on one foe in one round is a chain.', 'A burn is an invitation. The right element sets it off.', 'The forecast names the reaction before you choose.'],
+    learned: ['Every ability on the same foe in the same round hits harder: a chain.', 'Set Up: one leaves a burn, the next element sets it off.', 'Momentum is shared. Give it to whoever fells something with it.'],
   },
   ultimates: {
     form: 'lullamoth',
@@ -25,11 +25,11 @@ export const NOTES: Record<PracticeId, Notes> = {
   },
   captain: {
     form: 'brinepup',
-    learned: ['A word costs Resolve, never the turn.', 'Hold the Line is for the blow you can already see coming.', 'Press the Attack goes before the hit, not after it.'],
+    learned: ['Heal when the next blow would be the last one. Otherwise, hit.', 'A command costs Resolve, never the turn. One each round.', 'Hold the Line before their blow, Press the Attack before yours.'],
   },
   weather: {
     form: 'kettlewren',
-    learned: ['Weather is for everybody. Whoever planned for it gets the most.', 'It lifts two elements and holds two down.', 'If you do not like the sky, bring another one.'],
+    learned: ['A sky lifts two elements for both sides, and has a rule of its own.', 'If it helps them more than you, bring another one.', 'Change it first, then hit with what it lifts.'],
   },
   evolution: {
     form: 'cairnlet',

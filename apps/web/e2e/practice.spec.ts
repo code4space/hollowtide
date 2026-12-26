@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { enroll } from './accounts'
+import { hearOut, lessonEnd as end, playDrill } from './drill'
 import { hammerSpace, joinWithStarter } from './game'
 
 let problems: string[]
@@ -10,8 +11,6 @@ test.beforeEach(({ page }) => {
 })
 test.afterEach(() => expect(problems).toEqual([]))
 
-const coach = (page: Page) => page.getByTestId('coach')
-const end = (page: Page) => page.getByTestId('lesson-end')
 const countOf = (page: Page) => expect(page.getByTestId('practice-count'))
 
 async function expectToFit(page: Page) {
@@ -19,76 +18,82 @@ async function expectToFit(page: Page) {
   expect.soft(overflow, `${page.url()} scrolls sideways`).toBeLessThanOrEqual(0)
 }
 
-const buttonInTheRing = (page: Page) => page.evaluate(() => {
-  const ring = document.querySelector('.coach-ring')?.getBoundingClientRect()
-  const under = ring ? document.elementsFromPoint(ring.x + ring.width / 2, ring.y + ring.height / 2) : []
-  return under.map((one) => one.closest<HTMLElement>('button[data-testid]')).find((one) => one && !one.closest('.coach-mark'))?.dataset.testid ?? null
-})
-
-// Wrong moves are allowed, so every card stays within reach
-const coveredCards = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.deck [data-card]')].filter((card) => {
-  const { x, y, width, height } = card.getBoundingClientRect()
-  return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.coach-mark')
-}).map((card) => card.dataset.card))
-
-// Does what the coach points at, and hits something when nobody speaks
-async function followTheCoach(page: Page) {
-  await page.getByTestId('speed-skip').click()
-  const command = page.getByTestId('command-attack')
-  const next = page.getByTestId('coach-next')
-  const target = page.locator('[data-testid^="command-target-"]').first()
-  for (let turn = 0; turn < 120; turn++) {
-    await expect(end(page).or(next).or(command).first()).toBeVisible()
-    if (await end(page).isVisible()) return
-    if (await next.isVisible()) {
-      await next.click()
-      continue
-    }
-    await expect.poll(() => coveredCards(page)).toEqual([])
-    const wanted = await buttonInTheRing(page)
-    const answered = page.waitForResponse((response) => response.url().includes('/actions'))
-    await (wanted ? page.getByTestId(wanted) : command).click()
-    if (await target.isVisible()) await target.click()
-    await answered
-  }
-  throw new Error('The lesson did not end')
-}
-
-test('a first lesson, played to the end and paid once', async ({ page }) => {
+test('a first drill, played to the end and paid once', async ({ page }) => {
   await joinWithStarter(page)
   await page.goto('/practice')
   await expect(page.getByTestId('screen-practice')).toBeVisible()
-  await countOf(page).toHaveText('0 of 7 learned')
+  await countOf(page).toHaveText('0 of 8 learned')
   await expectToFit(page)
 
   await page.getByTestId('practice-start-turns').click()
-  await expect(coach(page)).toContainText('nobody gets hurt')
+  await expect(page.getByTestId('drill-card')).toBeVisible()
   await expectToFit(page)
-  // A reload finds the same fight, and the same teacher
-  await page.getByTestId('coach-next').click()
-  await expect(coach(page)).toContainText('Choose Attack')
+  await hearOut(page)
+  await expect(page.getByTestId('drill-step')).toContainText('Step 1 of')
+  // A reload finds the same step
   await page.reload()
-  await expect(coach(page)).toBeVisible()
-  await followTheCoach(page)
+  await hearOut(page)
+  await expect(page.getByTestId('drill-step')).toContainText('Step 1 of')
+  await expectToFit(page)
+  await playDrill(page)
 
   await expect(end(page)).toHaveAttribute('data-won', 'true')
   await expect(end(page)).toContainText('the first time only')
   await expectToFit(page)
   await page.getByTestId('lesson-board').click()
-  await countOf(page).toHaveText('1 of 7 learned')
+  await countOf(page).toHaveText('1 of 8 learned')
   await expect(page.getByTestId('practice-turns')).toHaveAttribute('data-state', 'done')
 })
 
-test('the coach can be sent away, and the fight goes on', async ({ page }) => {
+test('a wrong move is explained where it was made, the right one is praised', async ({ page }) => {
   await joinWithStarter(page)
-  await page.goto('/practice')
-  await page.getByTestId('practice-start-elements').click()
-  await expect(coach(page)).toBeVisible()
-  await page.getByTestId('coach-enough').click()
-  await expect(coach(page)).toHaveCount(0)
-  await page.reload()
-  await expect(page.getByTestId('command-attack')).toBeVisible()
-  await expect(coach(page)).toHaveCount(0)
+  await page.goto('/practice/turns')
+  await hearOut(page)
+  const [step, task, refusal] = ['drill-step', 'drill-task', 'drill-refusal'].map((id) => page.getByTestId(id))
+  await expect(task!).toContainText('Attack')
+
+  const [attack, guard] = ['command-attack', 'command-defend'].map((id) => page.getByTestId(id)) as [Locator, Locator]
+  await expect(guard).toHaveAttribute('aria-disabled', 'true')
+  await guard.click({ force: true })
+  await expect(refusal!).toBeVisible()
+  // Near what was pressed, and never over what should be
+  await expect.poll(async () => {
+    const [said, pressed, lit] = await Promise.all([refusal!, guard, attack].map((one) => one.boundingBox()))
+    const isOver = said!.x < lit!.x + lit!.width && lit!.x < said!.x + said!.width && said!.y < lit!.y + lit!.height && lit!.y < said!.y + said!.height
+    return !isOver && Math.abs(pressed!.y - (said!.y + said!.height)) < pressed!.height * 1.5
+  }).toBe(true)
+  await expect(step!).toContainText('Step 1 of')
+
+  await attack.click()
+  await page.locator('[data-unit-button="b1"]').click()
+  await expect(refusal!).toContainText('third on the rope')
+  await expect(step!).toContainText('Step 1 of')
+
+  await page.locator('[data-unit-button="b0"]').click()
+  await expect(page.getByTestId('drill-praise')).toBeVisible()
+  await expect(task!).toHaveText('Right. Watch what it does.')
+  await expect(page.getByTestId('drill-text')).toContainText('damage', { timeout: 20_000 })
+  await expect(step!).toContainText('Step 2 of')
+  // The next page talks about these marks, on every screen
+  await expect(page.locator('[data-testid="unit-b0"] .plate-weak')).toBeVisible()
+})
+
+test('a drill needs no mouse', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no keys')
+  await joinWithStarter(page)
+  await page.goto('/practice/turns')
+  const next = page.getByTestId('drill-next')
+  for (let turned = 0; turned < 2; turned++) {
+    await expect(next).toBeFocused()
+    await page.waitForTimeout(300)
+    await page.keyboard.press('Enter')
+  }
+  // The hand lands on what is asked for
+  await expect(page.getByTestId('command-attack')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('drill-refusal').or(page.getByTestId('drill-praise')).first()).toBeVisible()
 })
 
 test('the wheel of elements, and five questions about it', async ({ page }) => {
@@ -166,7 +171,7 @@ test.describe('with motion turned down', () => {
     await page.getByTestId('nav-back').click()
     await expect(page.getByTestId('swell')).toHaveCount(0)
     await page.getByTestId('practice-start-turns').click()
-    await followTheCoach(page)
+    await playDrill(page)
     await expect(end(page)).toBeVisible()
   })
 })
@@ -174,9 +179,14 @@ test.describe('with motion turned down', () => {
 test('the lessons that are not open yet say what comes first', async ({ page }) => {
   await enroll(page, 'landing')
   await page.goto('/practice')
-  await expect(page.getByTestId('practice-turns')).toHaveAttribute('data-state', 'open')
+  // The guide came through this one, and nobody was at the other
+  await expect(page.getByTestId('practice-turns')).toHaveAttribute('data-state', 'done')
+  await expect(page.getByTestId('practice-elements')).toHaveAttribute('data-state', 'open')
   await expect(page.getByTestId('practice-captain')).toHaveAttribute('data-state', 'locked')
-  await expect(page.getByTestId('practice-captain')).toContainText('win the first fight')
+  await expect(page.getByTestId('practice-captain')).toContainText('befriend another driftkin')
+  // An address typed too early asks for nothing
+  await page.goto('/practice/weather')
+  await expect(page.getByTestId('practice-weather')).toHaveAttribute('data-state', 'locked')
   await page.goto('/practice/evolution')
   await expect(page.getByTestId('screen-locked')).toBeVisible()
 })

@@ -27,9 +27,9 @@ export { ROUND_LIMIT } from './turns.js';
 export interface Outcome { state: BattleState; events: BattleEvent[] }
 // For the first side
 export interface HeadStart { resolve?: number; momentum?: number }
-export interface BattlePlan { seed: number; teams: [UnitSetup[], UnitSetup[]]; ai: [Grade | null, Grade | null]; boss?: BossRuleId | null; sleeper?: SleeperPlan | null; roundLimit?: number; weather?: WeatherId | null; commands?: [CommandId[] | null, CommandId[] | null]; ahead?: HeadStart }
+export interface BattlePlan { seed: number; teams: [UnitSetup[], UnitSetup[]]; ai: [Grade | null, Grade | null]; boss?: BossRuleId | null; sleeper?: SleeperPlan | null; roundLimit?: number; weather?: WeatherId | null; commands?: [CommandId[] | null, CommandId[] | null]; ahead?: HeadStart; prepare?: (state: BattleState) => void }
 
-export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weather, commands = [null, null], ahead = {} }: BattlePlan): Outcome & { opening: BattleState } {
+export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weather, commands = [null, null], ahead = {}, prepare }: BattlePlan): Outcome & { opening: BattleState } {
   const bonuses = [teamBonuses(teams[0]), sleeper ? NO_BONUS : teamBonuses(teams[1])] as const;
   const state: BattleState = {
     rng: seed | 0, round: 0, order: [], turn: 0, turnStarted: false,
@@ -45,6 +45,7 @@ export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weath
     const slowest = mates(state, early).reduce<Unit | null>((low, mate) => (!low || mate.spd < low.spd ? mate : low), null);
     if (slowest) slowest.spd = Math.round(slowest.spd * (1 + rulesOf(early).swift!));
   }
+  prepare?.(state);
   const opening = structuredClone(state);
   const scene: Scene = { state, events: [] };
   if (weather) setWeather(scene, weather);

@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import type { Balances, PracticeId } from '@hollowtide/contracts'
-import { useGetPracticeQuery } from '../../../api/endpoints'
+import { useGetPlayerQuery, useGetPracticeQuery } from '../../../api/endpoints'
 import { useAppSelector } from '../../../app/store'
 import { audio } from '../../../audio/AudioManager'
 import { personOf } from '../../../lib/art'
@@ -28,7 +28,7 @@ const LINE_MS = 260
 const LINES = {
   paid: 'That is in your head now. And this is for your trouble, the first time only.',
   won: 'Still in your head, I see. Good. That is the whole point.',
-  lost: 'So. That was the cheap way to find out. Nobody is hurt, nobody is cross. Once more?',
+  lost: 'Off already? Nobody is hurt, nobody is cross. The water stands still here whenever you like.',
 }
 
 export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: Props) {
@@ -38,6 +38,9 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
   const real = won && before?.lesson === lesson ? before.to : null
   const own = lessons.find(({ id }) => id === lesson)
   const next = lessons.find(({ id, open, done }) => open && !done && id !== lesson)
+  // The guide goes first, as long as there is one
+  const { data: player } = useGetPlayerQuery()
+  const step = won && !real && own?.guided ? player?.journey.step : null
   const paid = Object.values(balances).some(Boolean)
   const again = onAgain ?? (() => void begin({ id: lesson, battle: true }))
 
@@ -66,11 +69,13 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
           <p><strong>Perrin</strong> {!won ? LINES.lost : paid ? LINES.paid : LINES.won}</p>
           <RewardList balances={balances} />
         </div>
+        {step && <p className="lesson-end-step"><strong>Next step</strong> {step.task}</p>}
         <ErrorAlert error={error} />
         <nav className="lesson-end-answers" aria-label="Next">
           <Link className="btn btn-orange" to="/practice" onClick={pressed} data-testid="lesson-board">All lessons</Link>
-          <Button weight={real || (won && next) ? 'normal' : 'primary'} disabled={starting !== null} onClick={again} data-focus-first={!won || !next || undefined} data-testid="lesson-again">{won ? 'Once more' : 'Try again'}</Button>
-          {!real && won && next && <Button weight="primary" disabled={starting !== null} onClick={() => void begin(next)} data-focus-first data-testid="lesson-next">Next: {next.title}</Button>}
+          <Button weight={real || step || (won && next) ? 'normal' : 'primary'} disabled={starting !== null} onClick={again} data-focus-first={(!real && !step && !(won && next)) || undefined} data-testid="lesson-again">{won ? 'Again' : 'Try again'}</Button>
+          {step && <Link className="btn btn-yellow" to={step.to} onClick={pressed} data-focus-first data-testid="lesson-onward">On we go</Link>}
+          {!real && !step && won && next && <Button weight="primary" disabled={starting !== null} onClick={() => void begin(next)} data-focus-first data-testid="lesson-next">Next: {next.title}</Button>}
           {real && <Link className="btn btn-yellow" to={real} onClick={pressed} data-focus-first data-testid="lesson-real">Now for real</Link>}
         </nav>
       </div>

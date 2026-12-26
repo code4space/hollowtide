@@ -26,7 +26,7 @@ function CardState({ card }: { card: Card }) {
   return <span className="move-aim">{STATE_WORDS[card.state] || AIM_NAMES[card.aim]}</span>
 }
 
-export function ActionCard({ card, live, on, armed, onPress, onPoint, onPointerDown }: CardProps) {
+export function ActionCard({ card, live, on, armed, rest, onPress, onPoint, onPointerDown }: CardProps) {
   const { id, name, text, facts, element, state, key } = card
   const ability = id === 'knack' || id === 'element' || id === 'signature'
   const testId = TEST_IDS[id] ?? `command-${id}`
@@ -40,7 +40,9 @@ export function ActionCard({ card, live, on, armed, onPress, onPoint, onPointerD
       data-state={state}
       data-on={on}
       data-armed={armed}
-      aria-disabled={!live || !isReady(card) || undefined}
+      data-rest={rest !== null || undefined}
+      aria-description={rest ?? undefined}
+      aria-disabled={!live || !isReady(card) || rest !== null || undefined}
       aria-keyshortcuts={key.toUpperCase()}
       data-testid={live ? testId : undefined}
       onClick={onPress}

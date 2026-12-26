@@ -190,17 +190,15 @@ The table of all sources before and after is at the end of this file.
 
 ## 4. Practice
 
-`/practice` holds lessons that are played, not read. Each is one minute, highlights one thing at a time and waits for the player to do it. All can be repeated. The guide offers them at the moment they matter and never forces one.
+`/practice` holds lessons that are played, not read. All can be repeated, and the first time pays a little.
 
 | Lesson | The player does |
 |---|---|
-| Turns | Attacks, guards against an announced blow, uses a skill |
-| Elements | Finds the weakness, breaks a Guard, sees a resisted hit |
-| Skills together | Sets up a status, triggers a reaction, builds a Chain |
-| Ultimates | Fills the bar and lets one go |
-| Captain | Reads an intent and answers it with a command |
-| Evolution | Raises a sample line, picks a branch, compares before and after |
-| Catching | Plays the approach without bait |
+| Taking Turns, Your Word, One After Another, Under a Changing Sky | The four drills of the guide, see `DEEP_WATER.md` |
+| The Soft Spot | Finds the weakness, sees a resisted hit, sends the right one to take a blow. The wheel of elements hangs beside it |
+| The Big Moment | Fills the bar, and stops their ultimate with one of their own |
+| Growing Up | Raises a sample line, picks a branch, compares before and after |
+| Gently Does It | Plays the approach without bait |
 
 Battle lessons are real battles on the server with fixed teams (`mode: 'practice'`), so they can never teach something the game does not do.
 

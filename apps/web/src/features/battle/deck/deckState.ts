@@ -14,7 +14,7 @@ export interface DeckState {
 }
 
 export type DeckEvent =
-  | { type: 'turn'; unit: string; usable: CardId[]; queued: CardId | null }
+  | { type: 'turn'; unit: string; usable: CardId[]; queued: CardId | null; first?: CardId }
   | { type: 'point'; card: CardId; unit: string }
   | { type: 'arm'; card: CardId; unit: string }
   | { type: 'aim'; card: CardId; unit: string; target: string | null }
@@ -32,7 +32,7 @@ export function deckReducer(state: DeckState, event: DeckEvent): DeckState {
   switch (event.type) {
     case 'turn': {
       const wanted = event.queued ?? state.cardOf[event.unit]
-      return { ...state, ...RESTING, card: wanted && event.usable.includes(wanted) ? wanted : 'attack' }
+      return { ...state, ...RESTING, card: wanted && event.usable.includes(wanted) ? wanted : (event.first ?? 'attack') }
     }
     case 'point':
       if (state.card === event.card && state.step === 'cards') return state

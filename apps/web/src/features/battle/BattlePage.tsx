@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorAlert, ErrorState, Skeleton } from '../../ui/states'
-import { CoachLayer } from '../practice/coach/CoachLayer'
+import { DrillLayer } from '../practice/drill/DrillLayer'
+import { DrillStrip } from '../practice/drill/DrillStrip'
+import { useDrill } from '../practice/drill/useDrill'
 import { LessonResult } from '../practice/end/LessonResult'
 import { Arena } from './Arena'
 import { ResultView } from './result/ResultView'
@@ -9,6 +11,7 @@ import { useBattleMusic } from './useBattleMusic'
 
 export default function BattlePage() {
   const { shown, final, frame, sheets, playing, log, busy, notice, error, active, loading, act, forfeit, skipAhead } = useBattle()
+  const lesson = useDrill({ battle: final, busy, act })
   useBattleMusic(shown, frame)
 
   if (!shown || !final) {
@@ -30,7 +33,8 @@ export default function BattlePage() {
     )
   }
 
-  if (!playing && final.winner !== null) return final.lesson ? <LessonResult battle={final} /> : <ResultView battle={final} />
+  // The last word comes before the result
+  if (!playing && final.winner !== null && !lesson.speech) return final.lesson ? <LessonResult battle={final} /> : <ResultView battle={final} />
 
   return (
     <>
@@ -41,7 +45,9 @@ export default function BattlePage() {
         log={log}
         busy={busy}
         playing={playing}
-        act={act}
+        waiting={lesson.speech ? '' : undefined}
+        lead={lesson.drill && { gate: lesson.gate, speaks: lesson.speech !== null, strip: <DrillStrip lesson={lesson} /> }}
+        act={lesson.act}
         forfeit={forfeit}
         skipAhead={skipAhead}
         status={
@@ -51,7 +57,7 @@ export default function BattlePage() {
           </>
         }
       />
-      {final.lesson && <CoachLayer battle={final} busy={busy} />}
+      <DrillLayer lesson={lesson} />
     </>
   )
 }

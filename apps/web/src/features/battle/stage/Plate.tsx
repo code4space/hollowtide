@@ -26,7 +26,7 @@ interface Props {
 
 const EFFECT_WORDS = { weak: 'Weak', resist: 'Resists', normal: null } as const
 
-// Narrow plates hold two words
+// Narrow plates hold two words, and no weak spots
 const NARROW = 150
 
 function Outlook({ unit, preview, width }: { unit: UnitView; preview: ForecastView; width: number }) {
@@ -77,7 +77,7 @@ export function Plate({ battle, unit, place, fieldHeight, preview, aimed, looked
               {unit.elements.map((element) => <img key={element} src={elementIcon(element)} alt={element} title={element} width={16} height={16} />)}
             </span>
             {fallen ? <span className="fainted-note">fainted</span> : <Marks unit={unit} limit={marksIn(plate.w, unit)} />}
-            {enemy && !fallen && unit.weakTo.length > 0 && (
+            {enemy && !fallen && plate.w >= NARROW && unit.weakTo.length > 0 && (
               <span className="plate-weak" title={`Weak to ${unit.weakTo.join(', ')}`}>
                 <small>Weak</small>
                 {unit.weakTo.map((element) => <img key={element} src={elementIcon(element)} alt={element} width={16} height={16} />)}

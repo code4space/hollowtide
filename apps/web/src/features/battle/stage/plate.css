@@ -132,7 +132,6 @@
 
 @media (max-width: 699px) {
   .plate-level i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .plate-weak { display: none; }
   .plate-max { display: none; }
   .plate-body { padding: 2px 5px 0; }
   .intent { gap: 4px; height: 26px; align-self: stretch; }

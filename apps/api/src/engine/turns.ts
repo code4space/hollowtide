@@ -4,6 +4,7 @@ import { bossRound, poisonTicked, slowestFirst } from './bosses.js';
 import { gatherResolve } from './captain.js';
 import { averageDamage } from './damage.js';
 import { planFor } from './ai.js';
+import { plannedIntent } from './drills/plans.js';
 import { setOrder } from './order.js';
 import { blockerOf, quirksRound } from './quirks/habits.js';
 import { chance } from './rng.js';
@@ -52,7 +53,7 @@ export function startRound(scene: Scene): boolean {
     if (unit.sleepWard > 0) unit.sleepWard -= 1;
     const grade = state.ai[unit.side];
     const willAct = unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep';
-    unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : planFor(state, unit, grade);
+    unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : plannedIntent(state, unit) ?? planFor(state, unit, grade);
   }
   sleeperOrder(scene);
   return true;
