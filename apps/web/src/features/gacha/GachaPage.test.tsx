@@ -542,12 +542,23 @@ describe('the first friend', () => {
   const GUIDE = ['guide-card', 'guide-token', 'news-card', 'coach-mark', 'lesson-offer']
   const guideParts = () => GUIDE.filter((part) => screen.queryByTestId(part))
 
-  function throwBait(result: OfferResult) {
+  // Everything the guide says or shows from now on
+  function listen() {
+    const said = new Set<string>()
+    const watch = new MutationObserver(() => said.add([...guideParts(), screen.queryByTestId('guide-voice')?.textContent].join(' ').trim()))
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true })
+    return () => {
+      watch.disconnect()
+      return [...said].filter(Boolean)
+    }
+  }
+
+  function throwBait(result: OfferResult, before = asked) {
     const guest = makeGuest(3)
     met()
     markSeen(guest)
     current = makeGlade(guest, { standing: alone })
-    let who = asked
+    let who = before
     const calls = mockApi({
       ...signedInHandlers,
       'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: who } }),
@@ -567,10 +578,8 @@ describe('the first friend', () => {
     renderApp('/encounter')
     expect((await screen.findByTestId('guide-token')).textContent).toContain('Befriend another driftkin')
     await rested()
-    const told = new Set<string>()
-    const watch = new MutationObserver(() => told.add([...guideParts(), screen.queryByTestId('guide-voice')?.textContent].join(' ').trim()))
     press('bait-reed')
-    watch.observe(document.body, { subtree: true, childList: true, characterData: true })
+    const told = listen()
     await waitFor(() => expect(isOffered()).toBe(true), LONG)
     await screen.findByText('Testkin 3 is thinking about it')
     // Whoever walks away now learns nothing at the harbour
@@ -578,14 +587,25 @@ describe('the first friend', () => {
     await screen.findByTestId('throw-result', undefined, LONG)
     await waitFor(() => expect(afterOffer()).toContain('GET player'))
     await rested()
-    watch.disconnect()
-    expect([...told].filter(Boolean)).toEqual([])
+    expect(told()).toEqual([])
     expect(guideParts()).toEqual([])
 
     drawn = makeGlade(makeGuest(2), { standing: { ...alone, kinds: 2 } })
     press('draw-next')
     expect((await screen.findByTestId('guide-token')).dataset.new).toBe('true')
     expect(screen.queryByTestId('news-card')).toBeNull()
+  })
+
+  it('stays a surprise after a reload', async () => {
+    const guest = makeGuest(3)
+    markOffer({ guest: baited(guest), charm: 'reed', touches: [] })
+    throwBait(makeAnswer(true, makeGlade(null, { standing: { ...alone, kinds: 2 } }), { creature }), joined)
+    current = makeGlade(baited(guest), { standing: alone })
+    const told = listen()
+    renderApp('/encounter')
+    await screen.findByTestId('throw-result', undefined, LONG)
+    await rested()
+    expect(told()).toEqual([])
   })
 
   it('has its news told once the player walks away', async () => {

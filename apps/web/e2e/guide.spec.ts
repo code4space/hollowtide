@@ -18,13 +18,21 @@ const offer = (page: Page) => page.getByTestId('lesson-offer')
 const expectTask = (page: Page, task: string | RegExp) => expect(guideOf(page)).toContainText(task)
 const expectHint = (page: Page, hint: string) => expect(page.getByTestId('coach-mark')).toHaveAttribute('data-hint', hint)
 
-// Cards come one after another, in this order
-// News waits until the last words have been read
+const news = (page: Page) => page.getByTestId('news-card')
+// One card for all of it, once the last words have been read
 async function hear(page: Page, ...names: string[]) {
-  for (const name of names) {
-    await expect(page.getByTestId('news-card')).toContainText(name, { timeout: 15_000 })
-    await page.getByTestId('news-later').click()
-  }
+  for (const name of names) await expect(news(page)).toContainText(name, { timeout: 15_000 })
+  await page.getByTestId('news-later').click()
+}
+// Perrin leads there himself, so nothing pops up
+async function expectOnlyTask(page: Page, task: string | RegExp) {
+  await expectTask(page, task)
+  await expect(news(page)).toHaveCount(0)
+}
+// Nobody comments on an answer while it is looked at
+async function expectSilence(page: Page) {
+  for (const part of ['news-card', 'guide-card', 'guide-token', 'coach-mark', 'lesson-offer']) await expect(page.getByTestId(part)).toHaveCount(0)
+  await expect(page.getByTestId('guide-voice')).toHaveText('')
 }
 
 async function expectToFit(page: Page) {
@@ -56,13 +64,9 @@ async function playTheFirstSteps(page: Page) {
   await expectTask(page, /2 ?\/ ?3/)
   await lookAt(page, 'prints')
   // The three arrive in their own time, with a story
-  await expect(async () => {
-    await readOn(page)
-    await expect(page.getByTestId('news-card')).toBeVisible({ timeout: 1000 })
-  }).toPass({ timeout: 30_000 })
-
-  await hear(page, 'Your first partner')
-  await expectTask(page, 'choose it')
+  await expect(page.getByTestId('cove-story')).toContainText('Somebody sneezes', { timeout: 30_000 })
+  await readOn(page)
+  await expectOnlyTask(page, 'choose it')
   await page.reload()
   await goTo(page, 'stranger:')
   await expect(page.getByTestId('cove-stranger')).toBeVisible()
@@ -74,7 +78,7 @@ async function playTheFirstSteps(page: Page) {
   await expect(page.getByTestId('cove-story')).toContainText('that is that')
   await readOn(page)
 
-  await hear(page, 'Looking after a Familiar')
+  await expectOnlyTask(page, 'Pet your Familiar')
   await expect(page).toHaveURL(/\/cove$/)
   await kneelBy(page)
   await expectHint(page, 'cove-pet')
@@ -86,13 +90,12 @@ async function playTheFirstSteps(page: Page) {
   await expectHint(page, 'cove-feed')
   await careFor(page, 'feed')
 
-  await hear(page, 'The harbour')
+  await expectOnlyTask(page, 'Taking Turns')
   await page.goto('/')
   await expect(page.getByTestId('hub-tower')).toHaveAttribute('data-state', 'locked')
   await expectToFit(page)
   await finishDrill(page, 'Taking Turns')
-  await hear(page, 'Adventure')
-  await expectTask(page, 'Sail to Drybell Cay')
+  await expectOnlyTask(page, 'Sail to Drybell Cay')
   await expectToFit(page)
   await winTheLanding(page, async () => {
     // The drill said it already
@@ -101,10 +104,9 @@ async function playTheFirstSteps(page: Page) {
     await page.reload()
   })
 
-  await hear(page, 'Encounter', 'Collection')
-  await expectTask(page, 'befriend another driftkin')
+  await expectOnlyTask(page, 'befriend another driftkin')
 
-  // Asked once where it matters, and no is an answer
+  // Asked once, before the first search, and no is an answer
   await page.goto('/encounter')
   await expect(offer(page)).toHaveAttribute('data-lesson', 'catching')
   await expectToFit(page)
@@ -137,19 +139,19 @@ test('a second friend, a word from the captain, the first reward and the first w
   await expectHint(page, 'charm')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('screen-encounter')).toBeVisible()
-  await befriendUntil(page, page.getByTestId('news-card').filter({ hasText: 'Your commands' }))
-  await hear(page, 'Your commands')
+  await befriendUntil(page, guideOf(page).filter({ hasText: 'Your Word' }))
+  await expect(news(page)).toHaveCount(0)
   await finishDrill(page, 'Your Word')
   await expect(page).toHaveURL(/\/journal/)
-  await hear(page, 'The Journal', 'The Almanac')
+  await hear(page, 'The Almanac')
   await page.reload()
   await expectHint(page, 'claim')
   await page.locator('[data-guide="claim"]').first().click()
   await page.getByTestId('claim-close').click()
 
-  await expect(page.getByTestId('news-card')).toContainText('Wishes and presents')
-  await page.getByTestId('news-go').click()
-  await expectTask(page, 'Become Curious')
+  await expectOnlyTask(page, 'Become Curious')
+  await page.getByTestId('guide-go').click()
+  await expect(page.getByTestId('screen-cove')).toBeVisible()
   for (const act of ['pet', 'play', 'talk']) await careFor(page, act)
   await page.reload()
   for (const act of ['rest', 'practise', 'feed']) await careFor(page, act)
@@ -164,8 +166,7 @@ test('a third friend, three who fit together, and a win in the Arena', async ({ 
   await befriendUntil(page, guideOf(page).filter({ hasText: 'One After Another' }))
   await finishDrill(page, 'One After Another')
   await expect(page.getByTestId('screen-prepare')).toBeVisible()
-  await hear(page, 'The Arena')
-  await expectTask(page, 'Win a practice fight')
+  await expectOnlyTask(page, 'Win a practice fight')
   await page.reload()
   await winInTheArena(page)
   await expectTask(page, 'beat Tollgrim')
@@ -238,7 +239,7 @@ test('locked addresses say what opens them, however they are reached', async ({ 
   await expect(locked).toContainText('The Spire')
   await page.goBack()
   await expect(page.getByTestId('screen-hub')).toBeVisible()
-  await page.keyboard.press('4')
+  await page.keyboard.press('5')
   await expect(locked).toContainText('Duels and friends')
   await page.reload()
   await expect(page.getByTestId('locked-first')).toBeVisible()
@@ -250,7 +251,7 @@ test('locked addresses say what opens them, however they are reached', async ({ 
   await expect(locked).toBeVisible()
 })
 
-test('what opened on another device is told here, and only once', async ({ page, browser }) => {
+test('what was done on another device is known here, without a window', async ({ page, browser }) => {
   await enroll(page, 'pages')
   await page.goto('/settings')
   await expectTask(page, 'Collect a reward in the Journal')
@@ -261,10 +262,7 @@ test('what opened on another device is told here, and only once', async ({ page,
   await other.context().close()
 
   await page.reload()
-  await hear(page, 'Wishes and presents')
-  await page.reload()
-  await expectTask(page, 'Become Curious')
-  await expect(page.getByTestId('news-card')).toHaveCount(0)
+  await expectOnlyTask(page, 'Become Curious')
 })
 
 test('the folded card stays folded, and works from the keyboard', async ({ page }) => {
@@ -287,8 +285,9 @@ async function befriendUntil(page: Page, reached: Locator) {
     await gladeRests(page)
     if (!(await page.getByTestId('encounter-card').isVisible())) await searchGlade(page)
     await throwUntilCaught(page)
+    await expectSilence(page)
     await page.goto('/encounter')
-    await expect(guideOf(page).or(page.getByTestId('news-card')).first()).toBeVisible()
+    await expect(guideOf(page)).toBeVisible()
     if (await reached.isVisible()) return
   }
   throw new Error('Never found another kind')

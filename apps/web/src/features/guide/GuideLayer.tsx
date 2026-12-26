@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { Feature, JourneyStepView, PlayerView } from '@hollowtide/contracts'
 import { useGetPracticeQuery } from '../../api/endpoints'
+import { openOffer } from '../gacha/show/memory'
 import { offerAt, type Offer } from '../practice/offers'
 import { CoachMark } from './CoachMark'
 import { doorOf, isOpen } from './doors'
@@ -22,6 +23,9 @@ const HARBOUR = '/'
 const MAPS = ['/adventure', '/cove']
 // The Cove has stories and cards of its own
 const STORIES = ['/cove']
+
+// After a reload the page still has to tell what the creature said
+const hidesAnswer = (pathname: string) => pathname === '/encounter' && (openOffer()?.touches ?? null) !== null
 
 // These show the task themselves
 const showsTask = (pathname: string, search: string) => pathname === HARBOUR || (pathname === '/journal' && new URLSearchParams(search).get('tab') === 'lessons')
@@ -46,7 +50,8 @@ export function GuideLayer({ player }: { player: PlayerView }) {
   const { step, open } = journey
   const { pathname, search } = useLocation()
   const [memory, remember] = useGuideMemory(player)
-  const [hushed, isAside, isGone] = [useHushed(), useIsAside(), useIsGone()]
+  const isGone = useIsGone() || hidesAnswer(pathname)
+  const [hushed, isAside] = [useHushed() || isGone, useIsAside()]
   const door = doorOf(pathname)
   const isInside = isOpen(door, open)
   const inScene = SCENES.includes(pathname)
