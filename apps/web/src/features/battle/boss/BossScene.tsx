@@ -28,7 +28,7 @@ function leftOf({ from, x = 0, w }: Layer, screen: number, lead: number, s: numb
 // Its own seabed, a few sheets deep
 export function BossScene({ show, phase, spot: [leadX, feet], scale, pan, dim, view, top, screen, lens, still }: Props) {
   const { scene } = show
-  const line = feet - scene.feet * scale
+  const line = feet + (scene.level ? top : 0) - scene.feet * scale
   const layer = (one: Layer) => {
     // Small pictures reach across wide screens
     const size = one.from === 'middle' ? Math.max(scale, Math.ceil(screen.width / one.w)) : scale

@@ -18,7 +18,7 @@ interface Props {
 // Smaller than others, so eyes stay on the boss
 export function PartPlate({ battle, unit, place: { plate }, preview, aimed, looked, onClick }: Props) {
   return (
-    <div className="plate part-plate" data-side={1} data-aimed={aimed} data-looked={looked} style={{ left: plate.x, width: plate.w}} onClick={onClick}>
+    <div className="plate part-plate" data-side={1} data-aimed={aimed} data-looked={looked} style={{ left: plate.x, width: plate.w, ...(plate.above !== undefined && { top: plate.above, bottom: 'auto', translate: '0 -100%' }) }} onClick={onClick}>
       <Intent battle={battle} unit={unit} />
       <div className="plate-body">
         <p className="plate-name"><span className="plate-title">{unit.name}</span><GuardPips unit={unit} breaks={Boolean(preview?.breaks)} /></p>

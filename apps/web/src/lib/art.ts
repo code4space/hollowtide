@@ -28,7 +28,7 @@ export const factIcon = (icon: FactIcon) => file(`icons/fact/${icon}`)
 export const nodeIcon = (kind: NodeKind) => file(`icons/node/${kind}`)
 export const statIcon = (stat: 'hp' | 'atk' | 'def' | 'spd' | 'power' | 'star') => file(`icons/stat/${stat}`)
 type EffectName = Exclude<keyof UnitView['effects'], 'coveredBy' | 'nextHit' | 'chain'>
-export type SleeperSign = BossMark['icon'] | 'wave' | 'clock'
+export type SleeperSign = BossMark['icon'] | 'wave' | 'clock' | 'breath'
 export const sleeperIcon = (sign: SleeperSign) => file(`icons/sleeper/${sign}`)
 export const conditionIcon = (id: ConditionId | StatusKind | EffectName | 'covered') => file(`icons/condition/${id}`)
 export const menuIcon = (name: string) => file(`icons/menu/${name}`)

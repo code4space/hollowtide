@@ -1,8 +1,10 @@
 import type { BattleEvent, BattleView } from '@hollowtide/contracts'
 import type { Beat, Frame } from '../frame'
-import { foesOf } from './figure'
+import { unitName } from '../state'
+import { figureOf, foesOf } from './figure'
 import { phaseFrames, sinkFrame, sleepFrame, stepFrame } from './moments'
 import { showOf } from './registry'
+import type { SleeperShow, Step } from './types'
 
 const ENDS_MOVE = ['move', 'turn', 'round', 'phase', 'end']
 const untilNext = (later: BattleEvent[]) => {
@@ -23,11 +25,28 @@ export function weighty(battle: BattleView, move: Extract<BattleEvent, { t: 'mov
   })
 }
 
+export const followed = (battle: BattleView, event: BattleEvent): BattleView => showOf(battle)?.follows?.(battle, event) ?? battle
+
 const TELL = 1050
 const RISES = 240
 const NOTHING = ['momentum', 'resolve', 'guard', 'recover']
 
 interface Moment { beat: Beat; event: BattleEvent; later: BattleEvent[]; before: BattleView; after: BattleView }
+
+// A blow that comes to nothing in more than one step
+const burstFrames = (battle: BattleView, beat: Beat, steps: readonly Step[]): Frame[] => steps.map((step, i) => {
+  const isLast = i === steps.length - 1
+  return { ...stepFrame(battle, step, { answered: true, burst: i }, isLast ? beat.message : ''), callout: isLast ? beat.callout : undefined }
+})
+
+function visitFrame(show: SleeperShow, battle: BattleView, id: string, way: 'comes' | 'falls', message: string): Frame | null {
+  const unit = battle.units.find((one) => one.id === id)
+  const figure = unit && figureOf(show, battle, unit)
+  const step = figure?.kind === 'giant' ? figure.visits?.[way] : undefined
+  if (!step) return null
+  const { poses: [own = 'idle', leads], ms, sound, shake } = step
+  return { battle, message, duration: ms, sound, shake, boss: { poses: { [id]: own, ...(leads && { [foesOf(battle)[0]!.id]: leads }) } } }
+}
 
 // Its own beats in place of the plain ones, null where the plain ones do
 export function bossBeats({ beat, event, later, before, after }: Moment): Frame[] | null {
@@ -38,18 +57,32 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
   switch (event.t) {
     case 'tell':
       return [{ ...beat, battle: after, callout: undefined, duration: TELL, sound: show.tells[event.id]?.sound ?? beat.sound }]
-    case 'answered':
+    case 'answered': {
+      const { bursts } = show.tells[event.id] ?? {}
+      if (bursts) return burstFrames(after, beat, bursts)
       return [{ ...beat, battle: after, shake: 'small', sound: show.tells[event.id]?.answered ?? beat.sound }]
+    }
+    case 'arrive': {
+      const comes = visitFrame(show, after, event.unit, 'comes', beat.message)
+      return comes && [comes]
+    }
     // Arms come back up on the way into a new phase
-    case 'revive':
+    case 'revive': {
+      const comes = visitFrame(show, after, event.unit, 'comes', `${unitName(after, event.unit)} is back.`)
+      if (comes) return [comes]
       return untilNext(later).length < later.length && later[untilNext(later).length]!.t === 'phase' && event.unit !== lead.id
         ? [{ battle: after, message: '', duration: RISES, boss: { poses: { [event.unit]: 'rise' } } }]
         : null
+    }
     case 'phase':
       return phaseFrames(show, event, before, after)
-    case 'faint':
+    case 'faint': {
       if (event.unit === lead.id) return [sinkFrame(show, after, lead)]
-      return isOver && foesOf(after).some(({ id }) => id === event.unit) ? [] : null
+      if (isOver && foesOf(after).some(({ id }) => id === event.unit)) return []
+      const falls = visitFrame(show, after, event.unit, 'falls', beat.message)
+      // Nobody broke it, it was done
+      return falls && (event.by ? [falls] : [])
+    }
     case 'boss':
       return isOver ? [sleepFrame(show, after, lead, event.text)] : null
     case 'end':

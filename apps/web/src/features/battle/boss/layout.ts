@@ -17,6 +17,8 @@ const HOME: Point = [0, 0]
 // The team moves closer together, so arms have room
 const HUDDLE = { wide: 0.8, flat: 0.72 }
 const HUDDLED_PLATE = 5
+// Out from under the hint
+const FLAT_DROP = 18
 const PART_PLATE = { wide: 176, flat: 124, narrow: 0 }
 
 function huddled(places: Places, share: number): Places {
@@ -49,6 +51,12 @@ function placed(figure: Figure, unit: UnitView, [x, feet]: Point, scale: number,
   }
 }
 
+// On the plate of whoever is held, or next to the team where there is no room
+function besidePlate(team: Placement[], { plate, body }: Placement, shape: Shape): Placement['plate'] {
+  if (shape === 'wide') return { ...plate, above: Math.round(body.y + body.h) }
+  return { x: Math.max(...team.map((mate) => mate.plate.x + mate.plate.w)) + HUDDLED_PLATE, w: PART_PLATE[shape] }
+}
+
 const headsOf = (places: Places) => Math.min(...Object.values(places).map(({ body }) => body.y))
 // Largest size at which its face is still in sight
 function teamOn({ stands: { narrow } }: SleeperShow, units: UnitView[], width: number, height: number, density: number): Places {
@@ -69,6 +77,7 @@ export function bossLayout(show: SleeperShow, battle: BattleView, width: number,
   const team = teamOn(show, battle.units.filter(({ side }) => side === 0), shape === 'flat' ? WIDE_FROM : width, shape === 'flat' ? height + FLAT_PLATE : height, density)
   const { scale } = Object.values(team)[0]!
   const places = shape === 'narrow' ? team : huddled(team, HUDDLE[shape])
+  const mates = Object.values(places)
   const { stands } = show
   const spot: Point = wide ? [Math.round(width * stands.wide.share), height - stands.wide.lift * scale] : [Math.round(width * stands.narrow.share), Math.round(headsOf(team) + stands.narrow.sink * scale)]
   for (const unit of foesOf(battle)) {
@@ -76,9 +85,10 @@ export function bossLayout(show: SleeperShow, battle: BattleView, width: number,
     if (!figure) continue
     const at = figure.at(lookOf(battle, unit, wide))
     const friend = 'around' in at ? places[at.around]?.body : undefined
-    const [dx, dy] = 'around' in at ? HOME : at
-    const feet: Point = friend ? [friend.x + friend.w / 2, friend.y + friend.h] : [spot[0] + dx * scale, spot[1] + dy * scale]
-    places[unit.id] = placed(figure, unit, [Math.round(feet[0]), Math.round(feet[1])], scale, width, shape)
+    const [dx, dy] = 'around' in at ? at.by ?? HOME : at
+    const feet: Point = friend ? [friend.x + friend.w / 2 + dx * scale, friend.y + friend.h + dy * scale + (shape === 'flat' ? FLAT_DROP : 0)] : [spot[0] + dx * scale, spot[1] + dy * scale]
+    const place = placed(figure, unit, [Math.round(feet[0]), Math.round(feet[1])], scale, width, shape)
+    places[unit.id] = 'around' in at && friend ? { ...place, plate: besidePlate(mates, places[at.around]!, shape) } : place
   }
   return places
 }

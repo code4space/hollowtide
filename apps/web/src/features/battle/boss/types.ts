@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
+import type { BattleEvent, BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
 import type { SoundName, TrackName } from '../../../audio/AudioManager'
 import type { Call } from '../../../audio/names'
 import type { SleeperSign } from '../../../lib/art'
@@ -31,8 +31,8 @@ export interface Look {
   // Back in its sleep, for good
   asleep: boolean
 }
-// Stands where one of the team stands, and before them
-export interface Around { around: string }
+// Stands where one of the team stands, and before them, or a little beside
+export interface Around { around: string; by?: Point }
 // Everything in creature pixels, seen from the feet of the lead
 export interface Giant {
   kind: 'giant'
@@ -50,6 +50,8 @@ export interface Giant {
   // Hides where it leaves the ground
   foot?: Prop
   eyes?: Eyes
+  // Called and broken in the middle of a fight. Its own pose first, then one for the lead
+  visits?: { comes: Step; falls: Step }
 }
 // Somebody in the ordinary size, drawn from the ordinary sheets
 export interface StandIn { kind: 'standin'; at: Giant['at'] }
@@ -82,6 +84,8 @@ export interface Layer {
 export interface SceneArt {
   // Line in the picture the lead stands on
   feet: number
+  // Its ground is level with those feet, however much stands above the stage
+  level?: true
   layers: (phase: BossPhase) => Layer[]
   // Fills whatever is below
   floor: (phase: BossPhase) => string
@@ -126,6 +130,8 @@ export interface TellArt {
   // While it is raised, and when it comes to nothing
   sound?: SoundName
   answered?: SoundName
+  // Answered step by step, in place of one beat
+  bursts?: readonly Step[]
   // Beside "Guard" in the deck
   guards?: true
 }
@@ -157,6 +163,8 @@ export interface SleeperShow {
   tells: Record<string, TellArt>
   moments: Moments
   holds?: (battle: BattleView) => Hold | null
+  // What the stage may show before the server has counted it up
+  follows?: (battle: BattleView, event: BattleEvent) => BattleView
   Props?: ComponentType<PropsOnStage>
   // Marks its props draw themselves, so no sign hangs there
   draws?: readonly BossMark['icon'][]
