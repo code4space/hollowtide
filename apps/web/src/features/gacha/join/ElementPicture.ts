@@ -7,7 +7,7 @@ import { materialOf } from '../approach/materials'
 import { drawRays } from '../scene/Rays'
 import { css, dimmed, lifted } from '../scene/tierLight'
 import type { Booth } from './booth'
-import { airOf, mix, paintFlash, paintGuest, paintReflection, paintShape, type Instant, type Picture } from './picture'
+import { airOf, mix, paintFlash, paintGuest, paintReflection, type Instant, type Picture } from './picture'
 
 const BANDS = 7
 const NIGHT: RGB = [6, 6, 18]
@@ -29,6 +29,8 @@ function backdropOf(width: number, height: number, { x, y }: Booth, element: Ele
   return sheet
 }
 
+// From a shape against the light to a body made of it
+const STEPS = 4
 const RINGS: Record<number, readonly number[]> = { 3: [], 4: [60], 5: [58, 82] }
 
 // Tiers 3 to 5: a stage made of its own element. The rings it answered come back as a halo
@@ -37,6 +39,7 @@ export function elementPicture({ guest, view, booth }: Pick<Instant, 'guest' | '
   const look = LOOKS[first]
   const back = backdropOf(view.width, view.height, booth, first)
   const rings = (RINGS[guest.tier] ?? []).map((reach, i) => ({ reach, material: materialOf(i ? second : first), side: i ? -1 : 1 }))
+  const inkAt = (light: number) => css(mix(mix(NIGHT, look.dusk, 0.3), lifted(look.halo, 0.75), Math.ceil(light * STEPS) / STEPS))
   const plenty = guest.tier === 3 ? 0.6 : guest.tier === 4 ? 0.85 : 1
 
   const halo = ({ ctx, x, y, time, after }: Instant) => {
@@ -69,7 +72,7 @@ export function elementPicture({ guest, view, booth }: Pick<Instant, 'guest' | '
       shockwave(air, look.waves.inks, look.waves.reach, 'back')
       // A shape first, then a body of light, then itself
       if (landed) paintGuest(at, { lift: Math.sin(clamp(after / 0.32) * Math.PI) * 10, lit: { ink: css(lifted(look.halo, 0.7)), share: 1 - during(after, 0, 0.3) } })
-      else paintShape(at, { lit: { ink: css(lifted(look.halo, 0.75)), share: during(told, 0.72, 1) }, tall: 1 - Math.sin(during(told, 0.78, 1) * Math.PI) * 0.06 })
+      else at.body.draw(ctx, x, y, { lit: { ink: inkAt(during(told, 0.72, 1)), share: 1 }, tall: 1 - Math.sin(during(told, 0.78, 1) * Math.PI) * 0.06 })
       shockwave(air, look.waves.inks, look.waves.reach, 'front')
       look.before({ ...air, bare: !landed })
       if (second !== first && landed && guest.tier === 5) LOOKS[second].before({ ...air, bare: true, plenty: plenty * 0.6, moment: { ...air.moment, after: after - 0.16 } })

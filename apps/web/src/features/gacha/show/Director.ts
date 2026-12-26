@@ -48,6 +48,8 @@ const NOTHING: readonly Touch[] = []
 // Long enough for the last guest to leave
 const SHORTEST_CALL = 0.44
 const LATE = 3
+// The server had all the time of its thoughts already
+const LATE_ANSWER = 1.2
 // A hasty tap must not hit what comes next
 const ARMED = 0.4
 const REPOSE = 0.4
@@ -263,7 +265,7 @@ export class Director {
       beat: act.kind === 'decide' ? beatAt(act.plan, t) : 0,
       skippable: lived >= ARMED && (((act.kind === 'reveal' || act.kind === 'answer') && playing) || (act.kind === 'decide' && t < act.plan.end)),
       ready: !playing && this.reposed >= REPOSE,
-      late: ['call', 'bait', 'decide'].includes(act.kind) && lived >= LATE,
+      late: act.kind === 'decide' ? t >= act.plan.end + LATE_ANSWER : ['call', 'bait'].includes(act.kind) && lived >= LATE,
       told: act.kind === 'answer' && !playing,
     }
     if (same(snapshot, this.snapshot)) return

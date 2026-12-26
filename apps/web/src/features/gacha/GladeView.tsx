@@ -60,6 +60,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
 
   const settled = act.kind === 'answer' && (act.result.caught || act.result.escaped) ? act : null
   const answer = told ? settled : null
+  const joined = answer?.result.caught === true
   const refused = act.kind === 'answer' && !settled ? act : null
   // Whoever comes next waits until the answer has been read
   const guest = answer ? null : state.encounter
@@ -82,7 +83,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   return (
     <>
       <div className="glade-sky">
-        <div className="glade-top" data-away={alone} inert={!rests}>
+        <div className="glade-top" data-away={alone || thinking || joined} inert={!rests}>
           <PityRow state={state} low={size === 'low'} onOpen={setChapter} />
         </div>
         {guest && !unfolding && !thinking && <NameBoard key={guest.id} guest={guest} size={size}>{size === 'tall' && refusal}</NameBoard>}

@@ -28,6 +28,7 @@ Server berjalan di `http://localhost:3101`. Data lokal tersimpan di folder `.dat
 | `npm run sim -- growth` | Arena untuk tim yang bintang dan skill-nya sudah naik |
 | `npm run sim -- newcomers` | Battle pertama untuk pemain baru |
 | `npm run sim:tower` | Simulasi menara |
+| `npm run sim:catching` | Peluang menangkap per tier untuk pemula, tangan yang baik, terlatih, dan sempurna, sebelum dan sesudah semua percobaan |
 | `npm run sim -- teams` | Bandingkan susunan tim |
 | `npm run sim -- species` | Bandingkan semua makhluk |
 | `npm run sim -- islands` | Simulasi keseimbangan pulau di mode Adventure |

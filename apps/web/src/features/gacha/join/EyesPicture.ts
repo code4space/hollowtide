@@ -4,13 +4,16 @@ import { LOOKS } from '../../../stage/looks'
 import { dot, hoop, shockwave, TURN } from '../../../stage/strokes'
 import { drawAurora, drawMirror, drawNight } from '../scene/Night'
 import { css, dimmed, lifted, tierLight } from '../scene/tierLight'
-import { EYES, PULLS } from './joinScript'
+import { BEATS, EYES, PULLS } from './joinScript'
 import { airOf, fill, paintGuest, type Instant, type Picture } from './picture'
 import { gazeOf } from './shape'
 
 // How close you are, one cut for every beat of the heart
 const SIZES = [7, 5, 3, 2, 1] as const
 const LID = 0.05
+// Dots of its face that can be seen around the eyes
+const [BROW, TEMPLE] = [3, 8]
+const BUBBLES = 40
 // Seconds in which the water runs off again
 const EBBS = 1.1
 const CARVING = 190
@@ -31,29 +34,32 @@ export function eyesPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'vie
   const dark = (at: Instant) => {
     const { ctx, told, body, time } = at
     fill(at, '#020308')
+    // The dark itself has a heart
+    for (const beat of BEATS) {
+      const since = (told - beat) * 30
+      if (since > 0 && since < 3) drawGlow(ctx, x, middle, Math.round(34 + since * 14), dimmed(halo, 0.4), Math.exp(-since * 1.4))
+    }
     if (told < EYES.open) return
-    const { x: ex, y: ey, high } = gaze!
+    const { x: ex, y: ey, wide, high } = gaze!
     const size = sizeAt(told)
     const [far, near] = [y, middle - ey * size]
     // The closer you are, the more its eyes are the whole world
     const foot = far + (near - far) * ((size - 1) / (SIZES[0] - 1)) ** 0.5
+    const left = Math.round(x - ex * size * ((size - 1) / (SIZES[0] - 1)))
     ctx.save()
-    ctx.translate(Math.round(x - ex * size * ((size - 1) / SIZES[0])), Math.round(foot))
+    ctx.translate(left, Math.round(foot))
     ctx.scale(size, size)
-    if (size < SIZES[0]) {
-      ctx.globalAlpha = clamp(1.15 - size * 0.12)
-      body.draw(ctx, 0, 0, { dark: 1 })
-      ctx.globalAlpha = 1
-    }
-    // Lids: first a slit, then the look, once a blink
-    const blink = Math.min(1, Math.abs(told - EYES.blink) / 0.022)
-    const open = Math.min(glide(during(told, EYES.open, EYES.open + LID)), size === SIZES[0] ? blink : 1)
-    ctx.beginPath()
-    ctx.rect(-60, ey - (high / 2 + 1) * open, 120, (high + 2) * open)
-    ctx.clip()
-    body.drawEyes(ctx, 0, 0)
+    // Lids: first a slit, then the look, once a blink. After that it is a shape with eyes
+    const isNear = size === SIZES[0]
+    const open = isNear ? Math.min(glide(during(told, EYES.open, EYES.open + LID)), Math.min(1, Math.abs(told - EYES.blink) / 0.022)) : 1
+    if (isNear) {
+      ctx.beginPath()
+      ctx.ellipse(ex, ey, wide / 2 + TEMPLE, Math.max(0.01, (high / 2 + BROW) * open), 0, 0, TURN)
+      ctx.clip()
+      body.draw(ctx, 0, 0)
+    } else body.draw(ctx, 0, 0, { dark: 1 })
     ctx.restore()
-    drawGlow(ctx, x, Math.round(foot + ey * size), Math.round(26 + size * 9), dimmed(halo, 0.5), open * (0.5 + Math.sin(time * 2.4) * 0.12))
+    drawGlow(ctx, Math.round(left + ex * size), Math.round(foot + ey * size), Math.round(26 + size * 9), dimmed(halo, 0.5), open * (0.5 + Math.sin(time * 2.4) * 0.12))
   }
 
   // The oldest drawing there is, unrolled over the whole sky
@@ -104,6 +110,11 @@ export function eyesPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'vie
         ctx.fillRect(px, crest + down, 2, rows)
       }
       if (chance(px, Math.floor(time * 14)) > 0.72) dot(ctx, px, crest - 3 - chance(px, 9) * 12, 2, '#ffffff')
+    }
+    for (let i = 0; i < BUBBLES; i++) {
+      const high = (time * (0.5 + chance(i, 31) * 0.6) + chance(i, 32)) % 1
+      const [bx, by] = [chance(i, 33) * width + Math.sin(time * 5 + i) * 3, top + 30 + (1 - high) * height]
+      if (by < height) dot(ctx, bx, by, 1 + (i % 3), i % 2 ? '#8fd8f2' : '#dffcff')
     }
   }
 

@@ -6,7 +6,7 @@ import { drawMirror } from '../scene/Night'
 import { css, dimmed, lifted } from '../scene/tierLight'
 import { STAR_COUNT, starAt, STARS } from './joinScript'
 import { airOf, fill, mix, paintFlash, paintGuest, type Instant, type Picture } from './picture'
-import { outlineOf } from './shape'
+import { gazeOf, outlineOf } from './shape'
 
 const [HIGH, LOW, MIST] = ['#080a24', '#2a2f6e', '#5a3f8c'].map(rgbOf) as [ReturnType<typeof rgbOf>, ReturnType<typeof rgbOf>, ReturnType<typeof rgbOf>]
 const COUNT = 150
@@ -14,9 +14,14 @@ const FALLS = 0.05
 // Where the picture hangs before it comes down, and how large it stays behind
 const HANGS = 26
 const GROWS = 1.75
+const LARGEST = 1.7
+// It looks at you before it comes
+const LOOKS_AT = [0.77, 0.9] as const
+const DUST = 110
 
 // Tier 6: stars come down one after the other and draw somebody into the night. Then it steps out
-export function starPicture({ guest, view, booth: { x, y } }: Pick<Instant, 'guest' | 'view' | 'booth'>): Picture {
+export function starPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'view' | 'booth'>): Picture {
+  const { x, y } = booth
   const { width, height } = view
   const horizon = y + 7
   const sky = makeSheet(width, height)
@@ -30,11 +35,19 @@ export function starPicture({ guest, view, booth: { x, y } }: Pick<Instant, 'gue
   const { halo, waves: { inks, reach } } = LOOKS[guest.elements[0]!]
   const line = css(lifted(halo, 0.45))
   let drawing: ReturnType<typeof outlineOf> | null = null
+  let eyes: ReturnType<typeof gazeOf> | null = null
+
+  // As large as the sky allows, small enough for a body when it comes, and large again behind it
+  const sizeOf = ({ told, after, body }: Instant) => {
+    const { width: across, height: high } = booth
+    const large = clamp(Math.min((across * 0.92) / (body.half * 2), (high * 0.78 - HANGS - 8) / body.tall), 1, LARGEST)
+    return after < 0 ? large + (1 - large) * glide(during(told, STARS.filled, 1)) : 1 + (GROWS - 1) * glide(clamp(after / 1.4))
+  }
 
   // From the feet of the picture in the sky
   const place = (at: Instant, [px, py]: Spot): Spot => {
     const share = glide(clamp(at.after / 1.4))
-    const size = 1 + (GROWS - 1) * share
+    const size = sizeOf(at)
     return [at.x + px * size, at.y - HANGS + py * size + 12 * share]
   }
 
@@ -77,6 +90,22 @@ export function starPicture({ guest, view, booth: { x, y } }: Pick<Instant, 'gue
     })
   }
 
+  // Somebody is in there
+  const gaze = (at: Instant) => {
+    const { ctx, told } = at
+    const open = during(told, LOOKS_AT[0], LOOKS_AT[0] + 0.03) * (1 - during(told, LOOKS_AT[1], LOOKS_AT[1] + 0.03))
+    const blink = Math.min(1, Math.abs(told - 0.84) / 0.012)
+    if (open <= 0) return
+    const { x: ex, y: ey, wide } = eyes!
+    for (const side of [-1, 1]) {
+      const [px, py] = place(at, [ex + side * Math.max(4, wide * 0.32), ey])
+      drawGlow(ctx, px, py, 16, dimmed(halo, 0.9), open * blink)
+      const [across, high] = [2, Math.round(4 * open * blink)]
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(px - across, py - high, across * 2 + 1, high * 2 + 1)
+    }
+  }
+
   // On their way down, always from the upper right
   const falling = (at: Instant) => {
     const { ctx, told } = at
@@ -110,7 +139,8 @@ export function starPicture({ guest, view, booth: { x, y } }: Pick<Instant, 'gue
   return {
     draw(at) {
       const { ctx, time, after, told, body, motes } = at
-      drawing ??= outlineOf(body, STAR_COUNT, 46, motes.random)
+      drawing ??= outlineOf(body, STAR_COUNT, DUST, motes.random)
+      eyes ??= gazeOf(body)
       const landed = after >= 0
       ctx.drawImage(sky.canvas, 0, 0)
       for (let i = 0; i < COUNT; i++) {
@@ -121,11 +151,12 @@ export function starPicture({ guest, view, booth: { x, y } }: Pick<Instant, 'gue
       ctx.globalAlpha = 1
       comet(at)
       figure(at)
+      gaze(at)
       falling(at)
       if (!landed) {
         // The picture draws a deep breath
         const swell = during(told, STARS.filled, 1)
-        body.draw(ctx, at.x, at.y - HANGS, { lit: { ink: css(lifted(halo, 0.8)), share: 1 }, sink: body.tall + 20 - swell * (body.tall + 20) })
+        if (swell > 0) body.draw(ctx, at.x, at.y - HANGS, { dark: 1, lit: { ink: css(lifted(halo, 0.8)), share: swell } })
         drawGlow(ctx, at.x, at.y - HANGS - body.tall / 2, 72, dimmed(halo, 0.8), swell)
       }
       const air = airOf(at, 0, 0, 0.8)

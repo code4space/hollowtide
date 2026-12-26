@@ -37,7 +37,7 @@ export function outlineOf(body: CreatureArt, count: number, inner: number, rando
 }
 
 // Where its eyes are, and how large a window they need
-export function gazeOf(body: CreatureArt): { x: number; y: number; high: number } {
+export function gazeOf(body: CreatureArt): { x: number; y: number; wide: number; high: number } {
   const { ctx } = makeSheet(FRAME, FRAME)
   body.drawEyes(ctx, FRAME / 2, FLOOR)
   const { data } = ctx.getImageData(0, 0, FRAME, FRAME)
@@ -46,6 +46,6 @@ export function gazeOf(body: CreatureArt): { x: number; y: number; high: number 
     if (data[(y * FRAME + x) * 4 + 3]! <= SOLID) continue
     Object.assign(box, { left: Math.min(box.left, x), right: Math.max(box.right, x), top: Math.min(box.top, y), low: Math.max(box.low, y) })
   }
-  if (box.right < box.left) return { x: 0, y: -body.tall * 0.7, high: 6 }
-  return { x: (box.left + box.right + 1) / 2 - FRAME / 2, y: (box.top + box.low + 1) / 2 - FLOOR, high: box.low - box.top + 1 }
+  if (box.right < box.left) return { x: 0, y: -body.tall * 0.7, wide: 16, high: 6 }
+  return { x: (box.left + box.right + 1) / 2 - FRAME / 2, y: (box.top + box.low + 1) / 2 - FLOOR, wide: box.right - box.left + 1, high: box.low - box.top + 1 }
 }

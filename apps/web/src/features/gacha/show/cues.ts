@@ -1,7 +1,7 @@
 import type { Charm, EncounterView, OfferResult, Role, Tier } from '@hollowtide/contracts'
 import type { JingleName, SoundName } from '../../../audio/AudioManager'
 import { LOOKS } from '../../../stage/looks'
-import { CRACKS, EYES, momentOf, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
+import { BEATS, CRACKS, EYES, momentOf, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
 import { PART } from '../join/partScript'
 import { soloOf } from '../scene/solos'
 import type { Act } from './Director'
@@ -135,7 +135,7 @@ const STORIES: Record<JoinScript['idea'], (join: JoinScript) => Cue[]> = {
     ...steps(join, CRACKS, (i) => ({ sound: 'starSet', pitch: 0.7 + i * 0.12 })), { at: join.reveal, sound: 'moonBreak' },
   ],
   eyes: (join) => [
-    ...steps(join, [0.04, 0.12], () => ({ sound: 'heart', pitch: 0.8 })), ...steps(join, [EYES.open], () => ({ sound: 'eyesOpen' })),
+    ...steps(join, BEATS, () => ({ sound: 'heart', pitch: 0.8 })), ...steps(join, [EYES.open], () => ({ sound: 'eyesOpen' })),
     ...steps(join, PULLS, (i) => ({ sound: 'heart', pitch: 0.9 + i * 0.06 })), { at: join.reveal - CRESTS, sound: 'tideReturn', long: true },
   ],
 }

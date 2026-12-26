@@ -46,7 +46,6 @@ export function paintGuest({ ctx, x, y, performer, body }: Instant, look: Limeli
   drawShadow(ctx, x + performer.living.shown.dx + 2, y - 1, Math.max(12, body.half * 0.9 - (look.lift ?? 0) * 0.2), 4, '#05060f', 0.5)
   performer.draw(ctx, x, y, look)
 }
-export const paintShape = ({ ctx, x, y, body }: Instant, look: Parameters<CreatureArt['draw']>[3] = {}) => body.draw(ctx, x, y, { dark: 1, ...look })
 
 // Upside down below its feet, as far as the floor shines
 export function paintReflection({ ctx, x, y, performer, body, after }: Instant, power: number) {

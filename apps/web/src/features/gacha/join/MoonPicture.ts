@@ -1,7 +1,7 @@
 import { bayer, chance, clamp, during, glide, makeSheet, pack, paintPixels, rgbOf, type RGB, type Sheet, type Spot } from '../../../stage/canvas'
 import { drawGlow } from '../../../stage/glow'
 import { LOOKS } from '../../../stage/looks'
-import { bar, dot, shockwave, TURN } from '../../../stage/strokes'
+import { dot, shockwave, TURN } from '../../../stage/strokes'
 import { drawMirror } from '../scene/Night'
 import { css, lifted } from '../scene/tierLight'
 import { CRACKS, MOON } from './joinScript'
@@ -10,9 +10,10 @@ import { airOf, fill, mix, paintFlash, paintGuest, type Instant, type Picture } 
 const [HIGH, LOW]: [RGB, RGB] = [rgbOf('#0a0820'), rgbOf('#4a2f66')]
 const [PALE, GREY, WARM]: [RGB, RGB, RGB] = [rgbOf('#fff6dc'), rgbOf('#c9b8c8'), rgbOf('#ffd9a0')]
 const CRATERS = [[-0.35, -0.3, 0.2], [0.28, -0.42, 0.13], [0.42, 0.18, 0.24], [-0.12, 0.3, 0.16], [-0.55, 0.22, 0.11], [0.06, -0.06, 0.09], [0.1, 0.62, 0.12]] as const
-// Dots of one shard
-const PIECE = 11
+const SHARDS = 46
 const GLITTER = 60
+// How far each blow opens the moon, as a share of its radius
+const OPENS = [0.42, 0.74, 1.05] as const
 
 function moonOf(radius: number): Sheet {
   const sheet = makeSheet(radius * 2, radius * 2)
@@ -28,15 +29,44 @@ function moonOf(radius: number): Sheet {
   return sheet
 }
 
-const branches = (radius: number) => Array.from({ length: 9 }, (_, i): Spot[] => {
-  const angle = (i / 9) * TURN + chance(i, 3) * 0.5
-  let [bx, by] = [0, 0]
-  return [[0, 0], ...Array.from({ length: 6 }, (_step, k): Spot => {
-    const turn = angle + (chance(i * 7 + k, 4) - 0.5) * 1.1
-    ;[bx, by] = [bx + Math.cos(turn) * (radius / 5.4), by + Math.sin(turn) * (radius / 5.4)]
-    return [bx, by]
-  })]
-})
+// A shard and where its middle lies, from the middle of the moon
+interface Shard { sheet: Sheet; x: number; y: number; i: number }
+
+// Small ones in the middle, large ones at the rim, and the lines between them
+function broken(moon: Sheet, radius: number): { shards: Shard[]; cracks: Sheet } {
+  const size = radius * 2
+  const seeds = Array.from({ length: SHARDS }, (_, i): Spot => {
+    const [reach, angle] = [radius * ((i + 0.6) / SHARDS) ** 0.62, i * 2.399 + chance(i, 21) * 0.9]
+    return [radius + Math.cos(angle) * reach, radius + Math.sin(angle) * reach]
+  })
+  const cracks = makeSheet(size, size)
+  const boxes = seeds.map(() => ({ left: size, top: size, right: 0, low: 0 }))
+  const owners = new Int16Array(size * size).fill(-1)
+  paintPixels(cracks, (px, py) => {
+    if (Math.hypot(px + 0.5 - radius, py + 0.5 - radius) > radius) return 0
+    let [first, second, owner] = [Infinity, Infinity, 0]
+    seeds.forEach(([sx, sy], i) => {
+      const far = Math.hypot(px - sx, py - sy)
+      if (far < first) [first, second, owner] = [far, first, i]
+      else if (far < second) second = far
+    })
+    owners[py * size + px] = owner
+    const box = boxes[owner]!
+    Object.assign(box, { left: Math.min(box.left, px), top: Math.min(box.top, py), right: Math.max(box.right, px), low: Math.max(box.low, py) })
+    return second - first < 1.3 ? pack([255, 255, 255]) : 0
+  })
+  const { data } = moon.ctx.getImageData(0, 0, size, size)
+  const shards = boxes.flatMap(({ left, top, right, low }, i): Shard[] => {
+    if (right < left) return []
+    const sheet = makeSheet(right - left + 1, low - top + 1)
+    paintPixels(sheet, (px, py) => {
+      const at = (py + top) * size + px + left
+      return owners[at] === i ? pack([data[at * 4]!, data[at * 4 + 1]!, data[at * 4 + 2]!]) : 0
+    })
+    return [{ sheet, x: (left + right) / 2 - radius, y: (top + low) / 2 - radius, i }]
+  })
+  return { shards, cracks }
+}
 
 // Tier 7: a shadow play before the largest moon there is. Then the moon breaks, and there is colour
 export function moonPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'view' | 'booth'>): Picture {
@@ -46,48 +76,47 @@ export function moonPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'vie
   const radius = Math.round(Math.min(booth.width * 0.46, booth.height * 0.36, 66))
   const [cx, cy] = [x, y - Math.max(34, radius * 0.72)]
   const moon = moonOf(radius)
-  const cracks = branches(radius)
+  const { shards, cracks } = broken(moon, radius)
   const sky = makeSheet(width, height)
   paintPixels(sky, (px, py) => pack(mix(HIGH, LOW, Math.min(1, Math.floor(clamp(py / horizon) ** 2 * 7 + bayer(px, py) * 0.9) / 7)).map(Math.round) as unknown as RGB))
   const { halo, waves: { inks, reach } } = LOOKS[guest.elements[0]!]
-
-  const pieces = [...Array((Math.ceil((radius * 2) / PIECE)) ** 2).keys()].flatMap((i) => {
-    const across = Math.ceil((radius * 2) / PIECE)
-    const [px, py] = [(i % across) * PIECE, Math.floor(i / across) * PIECE]
-    const [dx, dy] = [px + PIECE / 2 - radius, py + PIECE / 2 - radius]
-    return Math.hypot(dx, dy) < radius ? [{ px, py, dx, dy, i }] : []
-  })
 
   const drawMoon = ({ ctx, told, time }: Instant) => {
     const rise = glide(during(told, 0, MOON.risen))
     const top = cy + (1 - rise) * (radius * 2 + 10)
     drawGlow(ctx, cx, top, radius + 46, [92, 70, 78], 0.35 + rise * 0.65)
     ctx.drawImage(moon.canvas, cx - radius, Math.round(top) - radius)
-    CRACKS.forEach((from, wave) => {
-      if (told < from) return
-      const open = during(told, from, from + 0.05)
-      cracks.filter((_, i) => i % CRACKS.length <= wave).forEach((path) => path.slice(1).forEach((spot, k) => {
-        if ((k + 1) / path.length > open * (0.4 + wave * 0.3)) return
-        const start = path[k]!
-        bar(ctx, [cx + start[0], top + start[1]], [cx + spot[0], top + spot[1]], '#ffffff', wave === 2 ? 2 : 1)
-      }))
-      drawGlow(ctx, cx, top, 40 + wave * 22, [120, 110, 90], (0.4 + Math.sin(time * 30) * 0.1) * open)
-    })
+    const blows = CRACKS.filter((from) => told >= from).length
+    if (!blows) return
+    // Every blow lets out more light than the one before
+    const open = OPENS[blows - 1]! * glide(during(told, CRACKS[blows - 1]!, CRACKS[blows - 1]! + 0.04))
+    const since = (OPENS[blows - 2] ?? 0) + Math.max(0, open - (OPENS[blows - 2] ?? 0))
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(cx, top, radius * since, 0, TURN)
+    ctx.clip()
+    ctx.drawImage(cracks.canvas, cx - radius, Math.round(top) - radius)
+    ctx.restore()
+    drawGlow(ctx, cx, top, Math.round(radius * since) + 14, [120, 110, 90], 0.35 + blows * 0.15 + Math.sin(time * 30) * 0.08)
   }
 
-  // The pieces find a new way around whoever broke it
-  const drawPieces = ({ ctx, after, time }: Instant, front: boolean) => {
-    for (const { px, py, dx, dy, i } of pieces) {
+  // They find a new way around whoever broke it
+  const drawShards = ({ ctx, after, time }: Instant, front: boolean) => {
+    for (const { sheet: { canvas }, x: dx, y: dy, i } of shards) {
       const out = 1 - Math.exp(-after * 3.2)
       const settle = glide(during(after, 0.35, 1.9))
-      const angle = (i / pieces.length) * TURN * 3 + time * 0.22
+      const angle = (i / shards.length) * TURN * 3 + time * 0.22
       if (settle > 0.5 && Math.sin(angle) >= 0 !== front) continue
       if (settle <= 0.5 && front) continue
       const orbit: Spot = [Math.cos(angle) * (radius + 16 + (i % 4) * 7), Math.sin(angle) * (13 + (i % 4) * 3) + 6]
-      const flung: Spot = [dx * (1 + out * 1.7), dy * (1 + out * 1.7) + after * after * 14]
+      const force = 1.3 + chance(i, 22) * 1.5
+      const flung: Spot = [dx * (1 + out * force), dy * (1 + out * force) + after * after * 14]
       const [sx, sy] = [cx + flung[0] + (orbit[0] - flung[0]) * settle, cy + flung[1] + (orbit[1] - flung[1]) * settle]
-      const size = Math.max(2, Math.round(PIECE * (1 - settle * (0.45 + chance(i, 8) * 0.4))))
-      ctx.drawImage(moon.canvas, px, py, PIECE, PIECE, Math.round(sx - size / 2), Math.round(sy - size / 2), size, size)
+      // Thrown ones turn over and over
+      const share = 1 - settle * (0.5 + chance(i, 8) * 0.3)
+      const turns = Math.cos(after * (5 + chance(i, 23) * 6) * (1 - settle * 0.8) + i * Number(after > 0.1))
+      const [wide, high] = [Math.max(2, Math.round(canvas.width * share * Math.max(0.25, Math.abs(turns)))), Math.max(2, Math.round(canvas.height * share))]
+      ctx.drawImage(canvas, Math.round(sx - wide / 2), Math.round(sy - high / 2), wide, high)
     }
   }
 
@@ -128,7 +157,7 @@ export function moonPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'vie
       ctx.globalAlpha = 1
       if (landed) {
         drawGlow(ctx, cx, cy, radius + 50, [96, 84, 92], 0.9)
-        drawPieces(at, false)
+        drawShards(at, false)
       } else drawMoon(at)
       shore(at)
       const air = airOf(at, 0, 0, 0.9)
@@ -138,7 +167,7 @@ export function moonPicture({ guest, view, booth }: Pick<Instant, 'guest' | 'vie
       shockwave(air, inks, reach * 1.5, 'front')
       if (landed) {
         LOOKS[guest.elements[0]!].before({ ...air, bare: true, plenty: 0.6 })
-        drawPieces(at, true)
+        drawShards(at, true)
       }
       drawMirror(ctx, at.glass, view, horizon + 1, 1, time)
       // A road of light over the water

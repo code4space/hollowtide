@@ -58,7 +58,7 @@ const LETS_GO = 2.2
 const [LEANS, LEANS_MOST, BEATS] = [0.07, 1.35, 0.03]
 // From far outside to right around its light
 const [WIDE_OPEN, OPENED] = [150, 260]
-const SNUG = 18
+const SNUG = -8
 const ARRIVED = 0.012
 const FAR_RING = 118
 const WARMTH: RGB = [96, 70, 30]
@@ -370,7 +370,7 @@ export class Glade implements Play, RingStage {
     const { act, t } = this
     const { glow } = this.company.middle
     if (act.kind === 'decide' && act.plan.thoughts.length) {
-      return { radius: WIDE_OPEN + (glow + SNUG - WIDE_OPEN) * glide(during(t, 0, act.plan.end * 0.8)), power: 0.35 + gradeOf(act.guest.species.tier) * 0.09 }
+      return { radius: WIDE_OPEN + (glow + SNUG - WIDE_OPEN) * glide(during(t, 0, act.plan.end * 0.8)), power: Math.min(0.9, 0.42 + gradeOf(act.guest.species.tier) * 0.11) }
     }
     if (act.kind === 'answer' && act.result.escaped && t < PART.words) return { radius: 120, power: 0.4 }
     return { radius: OPENED, power: 0 }

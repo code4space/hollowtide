@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { GachaState, OfferResult } from '@hollowtide/contracts'
-import { catchWithMoonCharm, gladeRests, hammerSpace, joinWithStarter, playRings, searchGlade, throwUntilCaught } from './game'
+import { catchWithMoonCharm, gladeRests, hammerSpace, hearAnswer, joinWithStarter, playRings, searchGlade, throwUntilCaught } from './game'
 
 let problems: string[]
 test.beforeEach(async ({ page }) => {
@@ -66,6 +66,7 @@ test('a steady hand is worth more than none, and page and server agree', async (
   expect(touches).not.toContain('missed')
   expect(quality).toBeGreaterThanOrEqual(50)
   expect(chance).toBeGreaterThan(guest.chances.reed.least - 0.1)
+  await hearAnswer(page)
   await expect(page.getByTestId('throw-result')).toHaveAttribute('data-caught', String(caught))
   await expect(page.getByTestId('throw-result')).toContainText(`${chance}%`)
 })
@@ -82,7 +83,25 @@ test('an approach that was left keeps its bait and starts from the first ring', 
   await page.getByTestId('go-on').click()
   await playRings(page, approach!.rings)
   expect(((await (await answered).json()) as OfferResult).touches).not.toContain('missed')
-  await expect(page.getByTestId('throw-result')).toBeVisible()
+  await hearAnswer(page)
+})
+
+test('the first ring of all explains itself, waits, and counts for nothing', async ({ page }) => {
+  await searchGlade(page)
+  await page.evaluate(() => localStorage.removeItem('glade.learnt'))
+  const { approach } = await layBait(page, 'reed')
+  const lesson = page.getByTestId('approach-lesson')
+  await expect(lesson).toHaveAttribute('data-say', 'watch')
+  // Too early is no harm
+  await page.getByTestId('approach-stage').click()
+  await expect(lesson).toHaveAttribute('data-say', 'early')
+  await expect(lesson).toHaveAttribute('data-say', 'now')
+  await page.getByTestId('approach-stage').click()
+  await expect(lesson).toHaveAttribute('data-say', 'well')
+  const answered = reply(page, 'offer')
+  await playRings(page, approach!.rings)
+  expect(((await (await answered).json()) as OfferResult).touches).not.toContain('missed')
+  expect(await page.evaluate(() => localStorage.getItem('glade.learnt'))).toContain('touch')
 })
 
 test('an approach can be played with one key', async ({ page }, info) => {
@@ -97,7 +116,7 @@ test('an approach can be played with one key', async ({ page }, info) => {
   await page.keyboard.press('Space')
   await hammerSpace(page)
   expect(((await (await answered).json()) as OfferResult).touches).not.toContain('perfect')
-  await expect(page.getByTestId('throw-result')).toBeVisible()
+  await hearAnswer(page)
 })
 
 test('scattered bait calls somebody without a search', async ({ page }) => {
