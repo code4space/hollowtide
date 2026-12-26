@@ -9,6 +9,7 @@ import { defeats } from './defeats.ts'
 import { encounter } from './encounter.ts'
 import { shore } from './shore.ts'
 import { skills } from './skills.ts'
+import { sleepers } from './sleepers/index.ts'
 import { grow } from './foley.ts'
 import { bubbles, harp, hiss, layers, path, reversed, run, scatter, sweep, thud } from './kit.ts'
 
@@ -63,6 +64,7 @@ export const bank: Record<SoundName, Recipe> = {
   ...shore,
   ...defeats,
   ...skills,
+  ...sleepers,
   click: { gain: -11, make: (next) => run(next, wood(), 'e6', 0, 0, 0.09) },
   tick: { gain: -19, make: (next) => run(next, wood(), 'b5', 0, 0, 0.05) },
   select: { gain: -9, make: (next) => run(next, marimba(0.5), 'a5 d6', 0.045, 0.1, 0.28) },

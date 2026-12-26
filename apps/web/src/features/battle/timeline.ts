@@ -1,5 +1,7 @@
 import type { BattleEvent, BattleView, SummonView } from '@hollowtide/contracts'
 import { describe } from './beats'
+import { bossBeats, fallsAsleep, reeling, weighty } from './boss/beats'
+import { sleeperOpening } from './boss/moments'
 import type { Action, Beat, Frame } from './frame'
 import { actionOf, moveBeats } from './move'
 import { applyEvent } from './state'
@@ -32,6 +34,7 @@ const fells = (event: BattleEvent, later: BattleEvent[]) => {
 // Unless it decides the fight
 const FINALE = { stop: 180, duration: 1100, zoom: 1.5, dark: 0.45 }
 function decides(event: BattleEvent, later: BattleEvent[], battle: BattleView) {
+  if (fallsAsleep(event, later, battle)) return true
   if (!fells(event, later) || !('unit' in event)) return false
   const side = battle.units.find(({ id }) => id === event.unit)?.side
   return battle.units.every((unit) => unit.side !== side || unit.id === event.unit || unit.hp <= 0)
@@ -69,7 +72,7 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
       action = { ...started, phase: 'impact' }
       blows = 0
       tallies = new Map()
-      const beats = moveBeats(battle, event, started)
+      const beats = weighty(battle, event, later, moveBeats(battle, event, started))
       battle = applyEvent(battle, event)
       return beats.map((beat) => ({ ...beat, battle }))
     }
@@ -78,7 +81,10 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
     const beat = describe(event, battle, action)
     if (helping && HELPED.includes(event.t) && 'unit' in event) beat.helper = { summon: helping, how: 'acts', to: event.unit }
     if (event.t === 'end' && events.length === 1) beat.duration = RETREAT
+    const before = battle
     battle = applyEvent(battle, event, action?.unit ?? null)
+    const own = bossBeats({ beat, event, later, before, after: battle })
+    if (own) return own
     if (event.t === 'round') battle = { ...battle, order: orderOf(later, battle, final) }
     if (isBlow(event) && event.t === 'damage') {
       const { hits, total } = tallies.get(event.unit) ?? { hits: 0, total: 0 }
@@ -96,12 +102,14 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
   // hand control back at once
   const last = frames.at(-1)
   if (last && events.at(-1)?.t === 'turn') last.duration = 0
-  return frames
+  return reeling(frames)
 }
 
 const ENTRANCE = { teams: 760, boss: 1250 }
 // Both teams step in before anything happens
 export function openingFrames(battle: BattleView): Frame[] {
+  const own = sleeperOpening(battle)
+  if (own) return own
   const boss = battle.units.find((unit) => unit.boss)
   const names = battle.units.filter(({ side }) => side === 1).map(({ name }) => name).join(', ')
   return [

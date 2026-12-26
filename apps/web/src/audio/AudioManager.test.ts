@@ -91,6 +91,18 @@ describe('AudioManager', () => {
     expect(loops()).toHaveLength(2)
   })
 
+  it('adds the layers of a Sleeper one after another', async () => {
+    const audio = await playing('harrowhull')
+    const levels = () => loops().slice(1).map(({ targets }) => (targets[0] as FakeGain).gain.last?.[1] ?? 0)
+    expect(levels()).toEqual([0, 0])
+    audio.setIntensity(1)
+    expect(levels()).toEqual([1, 0])
+    audio.setIntensity(2)
+    expect(levels()).toEqual([1, 1])
+    audio.setIntensity(0)
+    expect(levels()).toEqual([0, 0])
+  })
+
   it('plays effects with pitch and delay, never when muted', async () => {
     const audio = await playing(null)
     audio.play('bell', { pitch: 1.5, delay: 250 })

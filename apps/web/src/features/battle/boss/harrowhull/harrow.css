@@ -1,0 +1,77 @@
+.harrow-props { position: absolute; inset: 0; pointer-events: none; }
+.harrow-anchor { position: absolute; left: 0; top: 0; z-index: 760; transition: transform calc(260ms * var(--tempo)) steps(7); }
+.harrow-anchors[data-way='falls'] .harrow-anchor, .harrow-anchors[data-way='stuck'] .harrow-anchor { transition: transform calc(210ms * var(--tempo)) cubic-bezier(0.6, 0, 1, 0.7); }
+.harrow-iron { position: absolute; background: url('/sleepers/harrowhull/anchor.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+/* It hangs from somewhere far above */
+.harrow-chain {
+  position: absolute;
+  left: calc(-4 * var(--s));
+  bottom: 0;
+  width: calc(9 * var(--s));
+  height: 1600px;
+  background: url('/sleepers/harrowhull/chain.png') 0 100% / 100% calc(16 * var(--s)) repeat-y;
+  image-rendering: pixelated;
+}
+.harrow-held { z-index: 99; translate: 0 -100%; bottom: auto; margin-left: calc(-4 * var(--s)); }
+.harrow-anchors[data-way='stuck'] .harrow-chain, .harrow-anchors[data-way='lies'] .harrow-chain { display: none; }
+.harrow-anchors[data-way='hangs']:not([data-still]) .harrow-anchor > .harrow-iron { transform-origin: 50% calc(14 * var(--s)); animation: harrow-swing 1500ms steps(6) infinite alternate; }
+@keyframes harrow-swing { from { transform: translateX(calc(-1 * var(--s))) rotate(-2deg); } to { transform: translateX(var(--s)) rotate(2deg); } }
+.harrow-shadow {
+  position: absolute;
+  z-index: 420;
+  width: calc(76 * var(--s));
+  height: calc(20 * var(--s));
+  translate: -50% -50%;
+  background: url('/battle/shadow-large.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  transition: scale 260ms steps(5);
+  animation: harrow-dread 900ms steps(3) infinite alternate;
+}
+@keyframes harrow-dread { from { opacity: 0.65; } to { opacity: 1; } }
+
+.harrow-planks { position: absolute; z-index: 1060; }
+.harrow-planks i {
+  position: absolute;
+  width: calc(24 * var(--s));
+  height: calc(10 * var(--s));
+  margin: calc(-5 * var(--s)) 0 0 calc(-12 * var(--s));
+  background: url('/sleepers/harrowhull/planks.png') 0 0 / calc(72 * var(--s)) 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: harrow-flies calc(1300ms * var(--tempo)) steps(20) calc(var(--late) * var(--tempo));
+}
+@keyframes harrow-flies {
+  0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.1, 0.8, 0.4, 1); }
+  45% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--turn) * 0.6)); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+  100% { opacity: 1; transform: translate(calc(var(--x) * 1.5), 70vh) rotate(var(--turn)); }
+}
+
+/* Waits below the edge, then stands over the whole stage */
+.harrow-wave { position: absolute; inset: 0; z-index: 1110; overflow: hidden; container-type: size; }
+.harrow-wave i {
+  position: absolute;
+  left: calc(-256 * var(--s));
+  right: 0;
+  top: 100%;
+  height: calc(192 * var(--s) + 60vh);
+  background: url('/sleepers/harrowhull/breaker.png') 0 0 / calc(256 * var(--s)) calc(192 * var(--s)) repeat-x, linear-gradient(transparent calc(191 * var(--s)), #071b36 0);
+  image-rendering: pixelated;
+}
+.harrow-wave i:first-child { filter: brightness(0.62); margin-left: calc(90 * var(--s)); }
+.harrow-wave[data-way='waits'] i { transform: translateY(calc(-26 * var(--s))); animation: harrow-swell 1800ms steps(9) infinite alternate; }
+.harrow-wave[data-way='waits'] i:first-child { transform: translateY(calc(-36 * var(--s))); animation: harrow-swell-far 2300ms steps(9) infinite alternate; }
+@keyframes harrow-swell { from { transform: translate(0, calc(-22 * var(--s))); } to { transform: translate(calc(30 * var(--s)), calc(-34 * var(--s))); } }
+@keyframes harrow-swell-far { from { transform: translate(calc(40 * var(--s)), calc(-34 * var(--s))); } to { transform: translate(0, calc(-50 * var(--s))); } }
+.harrow-wave[data-way='breaks'] i { animation: harrow-breaks calc(700ms * var(--tempo)) steps(16) forwards; }
+.harrow-wave[data-way='breaks'] i:first-child { animation-delay: calc(-120ms * var(--tempo)); }
+@keyframes harrow-breaks {
+  0% { transform: translate(0, calc(-34 * var(--s))); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  100% { transform: translate(calc(150 * var(--s)), -96cqh); }
+}
+.harrow-wave[data-way='over'] i { transform: translate(calc(150 * var(--s)), -96cqh); animation: harrow-drains calc(1100ms * var(--tempo)) steps(18) forwards; }
+@keyframes harrow-drains { to { transform: translate(calc(256 * var(--s)), 0); } }
+.harrow-wave[data-way='fails'] i { animation: harrow-fails calc(900ms * var(--tempo)) steps(14) forwards; }
+@keyframes harrow-fails { 0% { transform: translateY(calc(-34 * var(--s))); } 45% { transform: translate(calc(40 * var(--s)), calc(-92 * var(--s))); } 100% { transform: translate(calc(60 * var(--s)), 0); } }
+.harrow-wave[data-way='returns'] i { animation: harrow-returns calc(1700ms * var(--tempo)) steps(26) forwards; }
+@keyframes harrow-returns { 0% { transform: translateY(0); } 40% { transform: translate(calc(90 * var(--s)), calc(-130 * var(--s))); } 100% { transform: translate(calc(200 * var(--s)), 0); } }
+.harrow-wave[data-still] i { animation: none; }

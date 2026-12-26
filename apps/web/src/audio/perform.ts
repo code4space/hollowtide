@@ -25,12 +25,13 @@ export interface Rendering {
   /** Mono or stereo samples. */
   channels: Float32Array[]
   danger: Float32Array | null
+  storm: Float32Array | null
   /** Seconds per beat, zero for effects. */
   beat: number
   meter: number
 }
 
-const effect = (channels: Float32Array[], rate = RATE): Rendering => ({ rate, channels, danger: null, beat: 0, meter: 0 })
+const effect = (channels: Float32Array[], rate = RATE): Rendering => ({ rate, channels, danger: null, storm: null, beat: 0, meter: 0 })
 
 export function perform(job: Job): Rendering {
   switch (job.kind) {
@@ -41,8 +42,8 @@ export function perform(job: Job): Rendering {
     case 'moment': return effect([renderMoment(job.name)])
     default: {
       const song = job.kind === 'track' ? songs[job.name] : jingles[job.name]
-      const { rate, base, danger, beat, meter } = renderSong(song, { loop: job.kind === 'track' })
-      return { rate, channels: base, danger, beat, meter }
+      const { rate, base, danger, storm, beat, meter } = renderSong(song, { loop: job.kind === 'track' })
+      return { rate, channels: base, danger, storm, beat, meter }
     }
   }
 }

@@ -1,5 +1,14 @@
 import { useCallback, useMemo, useRef, type CSSProperties } from 'react'
 import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
+import { BossScene } from '../boss/BossScene'
+import { MarkSigns } from '../boss/MarkSigns'
+import { MomentCard } from '../boss/MomentCard'
+import { BossFighter } from '../boss/BossFighter'
+import { figureOf } from '../boss/figure'
+import { heldAt } from '../boss/hold'
+import { bossLayout, isBeside, spotOf } from '../boss/layout'
+import { showOf } from '../boss/registry'
+import '../boss/boss.css'
 import { FxLayer } from '../fx/FxLayer'
 import { prefersReducedMotion } from '../../../lib/motion'
 import { cssOf, STILL, viewOf } from '../camera'
@@ -73,10 +82,11 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const signals = useMemo(() => ({ shake: jolt, flash }), [jolt, flash])
   useShake(world, frame)
 
-  const wide = size.width >= WIDE_FROM
+  const show = showOf(battle)
+  const wide = show ? isBeside(size) : size.width >= WIDE_FROM
   const still = prefersReducedMotion()
-  const places = stageLayout(size.width, size.height, battle.units, window.devicePixelRatio)
-  const team = (side: 0 | 1) => battle.units.filter((unit) => unit.side === side)
+  const places = show ? bossLayout(show, battle, size.width, size.height, window.devicePixelRatio) : stageLayout(size.width, size.height, battle.units, window.devicePixelRatio)
+  const team = (side: 0 | 1) => battle.units.filter((unit) => unit.side === side && !unit.away)
   const footOf = (side: 0 | 1) => team(side).map(({ id }) => places[id]!.body.y + places[id]!.body.h)
   const [farFeet, nearFeet] = [Math.min(...footOf(1)), Math.max(...footOf(0))]
   const scale = Math.min(...battle.units.map(({ id }) => places[id]!.scale))
@@ -86,8 +96,10 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   const calloutTop = wide ? Math.max(70, Math.min(size.height * 0.3, heads(0) - 50)) : (farFeet + heads(0)) / 2 + 10
   const beat = `${battle.version}-${frame?.message}-${battle.units.map((unit) => unit.hp).join()}`
   const stagings = new Map(battle.units.map((unit) => [unit.id, stagingOf(unit, frame, places, beat, still ? 'stay' : wide ? 'beside' : 'before')]))
+  const held = show && heldAt(show, battle, frame, places)
+  if (held) stagings.set(held.unit, { ...stagings.get(held.unit)!, ...held.staging })
   // Whoever has arrived somewhere is hit there
-  const shiftOf = (id: string) => (frame?.action?.phase === 'impact' && stagings.get(id)) || HOME
+  const shiftOf = (id: string) => ((frame?.action?.phase === 'impact' || id === held?.unit) && stagings.get(id)) || HOME
   const popups = usePopups(frame, shiftOf)
   const centre = (id: string) => {
     const place = places[id]
@@ -113,19 +125,15 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
     return aiming.reached.includes(id) ? 'area' : null
   }
 
+  const pan = still ? 0 : panOf(frame, battle)
+  const dim = Boolean(cinema || frame?.crack || (frame?.action?.signature && frame.action.phase !== 'impact') || frame?.entrance === 'boss')
+  const lens3d = { view, top: size.top, screen: { width: size.screenWidth, height: size.screenHeight }, lens }
+
   return (
     <>
-      <SceneView
-        name={sceneFor(battle)}
-        box={scene}
-        pan={still ? 0 : panOf(frame, battle)}
-        dim={Boolean(cinema || frame?.crack || (frame?.action?.signature && frame.action.phase !== 'impact') || frame?.entrance === 'boss')}
-        view={view}
-        top={size.top}
-        screen={{ width: size.screenWidth, height: size.screenHeight }}
-        lens={lens}
-        heat={weather === 'kilnHeat'}
-      />
+      {show
+        ? <BossScene show={show} phase={battle.boss!.phase} spot={spotOf(show, places, battle, wide, scale)} scale={scale} pan={pan} dim={dim} still={still} {...lens3d} />
+        : <SceneView name={sceneFor(battle)} box={scene} pan={pan} dim={dim} heat={weather === 'kilnHeat'} {...lens3d} />}
       <Weather layer="back" {...sky} />
       <div
         className="field"
@@ -138,14 +146,23 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
         data-sky={weather ?? undefined}
         data-cinema={cinema || undefined}
         data-cut={frame?.cutIn || undefined}
+        data-sleeper={show?.id}
         style={lens}
         data-testid="battle-field"
       >
         <div className="camera" style={{ transform: cssOf(view) }}><div className="world" ref={world}>
           {([1, 0] as const).map((side) => (
             <ul key={side} className="side" aria-label={side === 1 ? 'Enemies' : 'Your team'}>
-              {team(side).map((unit) => (
-                <Fighter
+              {team(side).map((unit) => {
+                const figure = side === 1 && show ? figureOf(show, battle, unit) : undefined
+                if (figure?.kind === 'giant') return (
+                  <BossFighter
+                    key={unit.id} show={show!} giant={figure} battle={battle} unit={unit} frame={frame} place={places[unit.id]!} places={places} wide={wide}
+                    hurtKey={stagings.get(unit.id)!.hurtKey} preview={aiming.forecast.get(unit.id)} mark={markOf(unit)} lit={lit.includes(unit.id)} looked={unit.id === lookedAt}
+                    onPress={() => onPress(unit)} onHold={() => onHold(unit)} onPoint={(by) => onPoint(unit, by)} onLeave={onLeave}
+                  />
+                )
+                return <Fighter
                   key={unit.id}
                   battle={battle}
                   unit={unit}
@@ -164,9 +181,11 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
                   onPoint={(by) => onPoint(unit, by)}
                   onLeave={onLeave}
                 />
-              ))}
+              })}
             </ul>
           ))}
+          {show?.Props && <show.Props battle={battle} frame={frame} places={places} scale={scale} wide={wide} still={still} />}
+          <MarkSigns battle={battle} places={places} draws={show?.draws} />
           <Helpers battle={battle} frame={frame} places={places} width={size.width} />
           <IntentLine battle={battle} unitId={lookedAt ?? aiming.main} places={places} />
           <FxLayer frame={frame} width={size.width} height={size.height} scale={scale} wide={wide} places={places} centre={centre} signals={signals} />
@@ -181,6 +200,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
       {!still && (frame?.cutIn || frame?.finale) && <div className="bars" aria-hidden><i /><i /></div>}
       {caster && frame?.action && <CutIn key={caster.id} unit={caster} name={frame.action.name} />}
       {frame?.entrance === 'boss' && <TitleCard battle={battle} />}
+      {show && <MomentCard show={show} frame={frame} still={still} />}
       {frame?.ending && <Verdict ending={frame.ending} />}
     </>
   )

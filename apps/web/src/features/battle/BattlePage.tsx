@@ -9,7 +9,7 @@ import { useBattleMusic } from './useBattleMusic'
 
 export default function BattlePage() {
   const { shown, final, frame, sheets, playing, log, busy, notice, error, active, loading, act, forfeit, skipAhead } = useBattle()
-  useBattleMusic(shown)
+  useBattleMusic(shown, frame)
 
   if (!shown || !final) {
     return (

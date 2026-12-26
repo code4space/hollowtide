@@ -1,5 +1,6 @@
 import type { BattleView, ConditionId, Element, MoveStyle, StatusKind, SummonView, WeatherId } from '@hollowtide/contracts'
 import type { SoundName } from '../../audio/AudioManager'
+import type { BossCue } from './boss/cue'
 import type { DefeatStyle } from './stage/defeat/styles'
 
 export type PopupTone = 'normal' | 'weak' | 'resist' | 'crit' | 'miss' | 'heal' | 'barrier' | 'status' | 'buff' | 'debuff'
@@ -41,7 +42,7 @@ export interface Effect {
   skillId?: string
 }
 
-export type CalloutKind = 'plain' | 'signature' | 'reaction' | 'break' | 'weather' | 'tide' | 'boss' | 'shift' | 'fall' | 'command'
+export type CalloutKind = 'plain' | 'signature' | 'reaction' | 'break' | 'weather' | 'tide' | 'boss' | 'shift' | 'fall' | 'command' | 'answered'
 export interface Callout {
   kind: CalloutKind
   text: string
@@ -101,6 +102,8 @@ export interface Frame {
   // The fight is over, and the tide takes the stage
   ending?: 'won' | 'lost'
   // Both teams step in
-  entrance?: 'teams' | 'boss'
+  entrance?: 'teams' | 'boss' | 'sleeper'
+  // What only a Sleeper does
+  boss?: BossCue
 }
 export type Beat = Omit<Frame, 'battle'>

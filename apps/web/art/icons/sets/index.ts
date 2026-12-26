@@ -20,6 +20,7 @@ import { rank } from './rank.ts'
 import { resource } from './resource.ts'
 import { picture } from './picture.ts'
 import { reaction } from './reaction.ts'
+import { sleeper } from './sleeper.ts'
 import { summon } from './summon.ts'
 import { tideEvent } from './tideEvent.ts'
 import { treat } from './treat.ts'
@@ -28,7 +29,7 @@ import { weather } from './weather.ts'
 
 export const SETS: Record<string, Record<string, () => Sketch | Canvas>> = {
   charm, resource, treat, keepsake, element, role, stat, command, captain, summon, fact, condition, weather, reaction, node, menu, emblem, ui, picture, brand,
-  care, nature, mood, rank, feature, tide: tideEvent, bond: bondGift,
+  care, nature, mood, rank, feature, sleeper, tide: tideEvent, bond: bondGift,
 }
 
 export function render(draw: () => Sketch | Canvas): Canvas {

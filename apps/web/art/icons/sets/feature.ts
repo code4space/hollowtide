@@ -75,4 +75,13 @@ const tides = () => page()
   .fill(arc(16, 14, 13.4, 60, 150, 0.7), 'frost', { flat: 4, seam: false })
   .fill(curve([[16, 28, 0.7], [21, 27, 0.8], [26, 28.2, 0.7]]), 'frost', { flat: 3, seam: false })
 
-export const feature = { cove, starter, care, harbour, bonds, evolution, tides }
+// One eye, a long way down
+const deep = () => page()
+  .fill(join(curve([[1.4, 4.4, 1.6], [6, 3, 2], [11, 4.6, 1.8], [16, 3, 2], [21, 4.6, 1.8], [26, 3, 2], [30.6, 4.4, 1.6]]), box(1.4, 4.4, 30.6, 30.4, 1)), 'tide', { bevel: 3, lift: (_x, y) => 0.2 - y / 34 })
+  .fill(join(curve([[4, 30, 2.6], [5.4, 22, 2.2], [10, 20, 1.6]]), curve([[28, 30, 2.6], [26.6, 22, 2.2], [22, 20, 1.6]]), poly([[3, 30.6], [10, 22], [22, 22], [29, 30.6]], 0.6)), 'gloom', { bevel: 3, lift: -0.02 })
+  .fill(poly([[6, 17], [16, 10.6], [26, 17], [16, 23]], 1.2), 'night', { flat: 0 })
+  .fill(oval(16, 16.8, 8, 4.6), 'ember', { bevel: 3, lift: 0.16 })
+  .fill(oval(16, 16.8, 4.4, 1.2), 'night', { flat: 0, seam: false })
+  .fill(join(disc(24.6, 9.4, 1.3), disc(27, 6.8, 0.9)), 'frost', { flat: 4 })
+
+export const feature = { deep, cove, starter, care, harbour, bonds, evolution, tides }

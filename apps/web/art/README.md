@@ -4,6 +4,7 @@ Every creature is a small sculpture in code. The kit renders it as shaded pixel 
 
 - `npm run art` builds every picture of the game into `public`. With ids it builds only those creatures or people. `--life` builds only the life sheets, `--lanes=3` limits the threads: `npm run art -- brinepup --life`.
 - Each other folder has its own `build.ts`, for example `node art/scenes/build.ts battle/kiln`.
+- A Sleeper is far larger and has sheets of its own: `docs/SLEEPERS.md`.
 - `node art/preview.ts out.png creatures/tide brinepup` draws a review sheet from one file: card art, icon, then front idle, wind-up, strike, hurt, back idle, back strike. `--life` draws the life sheet, `--skin` and `--wear` dress it.
 
 ## Space

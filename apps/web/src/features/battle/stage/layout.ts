@@ -75,9 +75,8 @@ function columns(team: Fighter[]) {
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
 
-export function stageLayout(width: number, height: number, units: Fighter[], density = 1): Places {
+export function stageLayout(width: number, height: number, units: Fighter[], density = 1, scale = scaleFor(width, height, density)): Places {
   const wide = width >= WIDE_FROM
-  const scale = scaleFor(width, height, density)
   const metrics = metricsOf(width)
   const placed: Places = {}
 

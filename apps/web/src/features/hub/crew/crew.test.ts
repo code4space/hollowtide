@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { frame } from '../scene/camera'
 import { FLOOR } from '../scene/layouts'
@@ -45,7 +45,9 @@ function play(crew: Crew, ground: Ground, seconds: number, seed: number, watch: 
 describe('habits', () => {
   it('knows every driftkin that has a sheet', () => {
     const bosses = new Set(['murkmother', 'slagmaw', 'thalassar', 'tollgrim', 'vanegloria'])
-    expect(readdirSync('public/creatures').filter((sprite) => !HABITS[sprite] && !bosses.has(sprite))).toEqual([])
+    // A Sleeper only has a face there
+    const walks = (sprite: string) => existsSync(`public/creatures/${sprite}/life.png`)
+    expect(readdirSync('public/creatures').filter((sprite) => walks(sprite) && !HABITS[sprite] && !bosses.has(sprite))).toEqual([])
   })
 
   it('gives everyone a quirk and an answer to petting, in few words', () => {

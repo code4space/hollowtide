@@ -72,6 +72,14 @@ function newRound(battle: BattleView, round: number): BattleView {
 const withResolve = (battle: BattleView, side: 0 | 1, value: number): BattleView =>
   side === 1 ? { ...battle, rivalResolve: value } : { ...battle, captain: battle.captain && { ...battle.captain, resolve: value } }
 
+// Nothing of a Sleeper stands without the rest
+const withoutParts = (battle: BattleView, fallen: string): BattleView =>
+  battle.boss?.sleeper && battle.units.some(({ id, boss }) => id === fallen && boss) ? patchUnits(battle, (unit) => (unit.side === 1 ? { ...unit, hp: 0, intent: null } : unit)) : battle
+
+// It has struck, nobody waits for it any more
+const withoutOmen = (battle: BattleView, move: string): BattleView =>
+  battle.boss?.omen?.name === move ? { ...battle, boss: { ...battle.boss, omen: null } } : battle
+
 // By is the unit whose move is playing
 export function applyEvent(battle: BattleView, event: BattleEvent, by: string | null = null): BattleView {
   switch (event.t) {
@@ -120,7 +128,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'order':
       return { ...battle, order: event.order }
     case 'faint':
-      return patchUnit(battle, event.unit, () => ({ hp: 0, barrier: 0, status: null, conditions: [], intent: null }))
+      return withoutParts(patchUnit(battle, event.unit, () => ({ hp: 0, barrier: 0, status: null, conditions: [], intent: null })), event.unit)
     case 'revive':
       return patchUnit(battle, event.unit, () => ({ hp: event.hp }))
     case 'chain':
@@ -132,20 +140,23 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
     case 'command':
       return { ...battle, captain: event.side === 0 && battle.captain ? { ...battle.captain, spoken: true } : battle.captain }
     case 'boss':
-    case 'phase':
       return { ...battle, boss: event.boss }
+    // Whatever it had raised is forgotten
+    case 'phase':
+      return { ...patchUnits(battle, (unit) => (unit.side === 1 ? { ...unit, intent: null } : unit)), boss: event.boss }
     case 'rewind':
       return event.units.reduce((now, { unit, hp }) => patchUnit(now, unit, () => ({ hp })), battle)
     case 'arrive': {
-      const { unit: id, name, sprite, elements, hp, maxHp, guard } = event
-      return patchUnit(battle, id, () => ({ name, sprite, elements, hp, maxHp, guard, maxGuard: guard, away: undefined, broken: false }))
+      const { name, sprite, elements, hp, maxHp, guard } = event
+      return patchUnit(battle, event.unit, () => ({ name, sprite, elements, hp, maxHp, guard, maxGuard: guard, away: undefined, broken: false }))
     }
     case 'tell':
-      return patchUnit(battle, event.unit, () => ({ intent: null }))
+      // What helps was announced a turn ago
+      return patchUnit(battle, event.unit, ({ intent }) => ({ intent: { ...(intent?.label === event.name && { answer: intent.answer }), label: event.name, targetId: event.target, danger: 'high', text: event.text, raised: true } }))
     case 'end':
       return { ...battle, winner: event.winner, activeUnit: null }
     case 'move':
-      return patchUnit(battle, event.unit, ({ skills }) => ({ intent: null, skills: skills.map((skill) => (skill.id === event.id ? { ...skill, cooldownLeft: skill.cooldown + 1 } : skill)) }))
+      return patchUnit(withoutOmen(battle, event.name), event.unit, ({ skills }) => ({ intent: null, skills: skills.map((skill) => (skill.id === event.id ? { ...skill, cooldownLeft: skill.cooldown + 1 } : skill)) }))
     case 'miss':
     case 'caught':
     case 'skip':
