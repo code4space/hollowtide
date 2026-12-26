@@ -23,11 +23,12 @@ function setClock(stage: Stage) {
 }
 function turnBack(stage: Stage) {
   const { scene, sleeper: { memo } } = stage;
-  const units = scene.state.units.filter((unit) => unit.hp !== memo[thenKey(unit)]);
+  // Whoever had fallen back then may stay if they are up now
+  const units = scene.state.units.filter((unit) => memo[thenKey(unit)]! > 0 && unit.hp !== memo[thenKey(unit)]);
   tried(stage, 'turnedBack');
   if (units.some((unit) => unit.side === 0 && unit.hp <= 0)) tried(stage, 'broughtBack');
   for (const unit of units) {
-    if (unit.hp <= 0) Object.assign(unit, { fainted: false, broken: false, status: null });
+    if (unit.hp <= 0) Object.assign(unit, { fainted: false, broken: false, status: null, guard: unit.maxGuard, place: null, hurtBy: null });
     unit.hp = memo[thenKey(unit)]!;
   }
   scene.events.push({ t: 'rewind', units: units.map(({ id, hp }) => ({ unit: id, hp })) });
