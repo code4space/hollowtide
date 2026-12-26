@@ -75,6 +75,7 @@
 .ultimate-name { display: flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; }
 .ultimate-name img { flex: none; image-rendering: pixelated; }
 .ultimate-text strong { min-width: 0; font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-sm); line-height: 1; }
+.ultimate-name[data-long] strong { font-size: var(--pixel-xs); }
 .ultimate-share { font-family: var(--font-pixel); font-size: var(--pixel-sm); line-height: 1; color: #ffe98c; }
 .ultimate-share small { font-size: 0.75em; color: #fff; }
 .ultimate-card .move-key { position: absolute; right: 6px; bottom: 2px; }
@@ -141,6 +142,7 @@
 }
 /* Too narrow for more than its name */
 @media (min-width: 1000px) and (max-width: 1199px) {
+  .ultimate-name img { display: none; }
   .ultimate-card .move-facts { display: none; }
   .ultimate-share { font-size: var(--pixel-md); }
   .move-card:not([data-kind='ability'], .ultimate-card) .move-head strong { font-size: var(--pixel-xs); }

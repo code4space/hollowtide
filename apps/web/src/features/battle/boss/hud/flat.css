@@ -40,11 +40,12 @@
     .deck { --hand-h: 62px; padding: 6px 8px; }
     .deck-line { height: 26px; margin-bottom: 4px; }
     .deck-detail { flex-wrap: nowrap; white-space: nowrap; }
-    .hand { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .hand { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.5fr) minmax(0, 1fr); }
     .move-card { grid-column: auto; height: 62px; }
     .move-head { flex: 1; flex-direction: column; justify-content: center; min-height: 0; padding: 3px 3px 0; text-align: center; }
     .move-card :is(.move-facts, .move-text, .move-aim, .move-key) { display: none; }
     .move-card:not(.ultimate-card) .move-facts { display: none; }
+    .ultimate-name img { display: none; }
     .move-card:not([data-state='cooling']) .move-foot { display: none; }
     .captain-button .captain-horn { width: 24px; height: 24px; }
     .captain { flex-direction: row; }

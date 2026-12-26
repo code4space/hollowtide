@@ -7,6 +7,9 @@ import { KeyCap } from '../../../ui/KeyCap'
 import { ULTIMATE_COST } from '../commands'
 import type { CardProps } from './CallTile'
 
+// Letters that fit two lines at full size
+const LONG_NAME = 16
+
 // The wave of the team, in the hands of whoever is up
 export function UltimateCard({ card, momentum, live, on, armed, rest, onPress, onPoint, onPointerDown }: CardProps & { momentum: number }) {
   const share = percentOf(momentum, ULTIMATE_COST)
@@ -42,7 +45,7 @@ export function UltimateCard({ card, momentum, live, on, armed, rest, onPress, o
         <span className="tank-water" style={{ '--share': share / 100 } as CSSProperties} />
       </span>
       <span className="ultimate-text">
-        <span className="ultimate-name">
+        <span className="ultimate-name" data-long={card.name.length > LONG_NAME || undefined}>
           <img src={card.element ? elementIcon(card.element) : factIcon('momentum')} alt="" width={24} height={24} />
           <strong>{card.name}</strong>
         </span>
