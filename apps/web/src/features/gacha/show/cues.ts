@@ -1,12 +1,12 @@
 import type { Charm, EncounterView, OfferResult, Role, Tier } from '@hollowtide/contracts'
 import type { JingleName, SoundName } from '../../../audio/AudioManager'
 import { LOOKS } from '../../../stage/looks'
-import { CRACKS, EYES, momentOf, MOON, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
+import { CRACKS, EYES, momentOf, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
 import { PART } from '../join/partScript'
 import { soloOf } from '../scene/solos'
 import type { Act } from './Director'
 import { HOLDS_FROM, LAID, type Doubt, type Plan } from './deciding'
-import { BREATH, closeUpOf, gradeOf, themeAt, type Grade, type Script } from './script'
+import { BREATH, closeUpOf, themeAt, type Grade, type Script } from './script'
 
 export type Cue = { at: number } & (
   // A long sound ends when the show is cut short

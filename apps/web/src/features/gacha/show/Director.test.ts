@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Tier } from '@hollowtide/contracts'
 import { baited, makeAnswer, makeGlade, makeGuest } from '../../../test/guests'
-import { cheerFor, LAID, SCATTERED } from './deciding'
+import { joinScriptFor } from '../join/joinScript'
+import { PART } from '../join/partScript'
+import { LAID, SCATTERED } from './deciding'
 import { Director, type Act } from './Director'
 
 let calm: boolean
@@ -163,21 +165,69 @@ describe('an approach', () => {
 
   it('takes about a second when the lead does it', () => {
     director.bait(makeGuest(3), 'reed')
-    director.decide(makeGuest(3), 'reed', true)
+    director.decide(makeGuest(3), 'reed', { steady: true })
     director.answer(makeGuest(3), 'reed', makeAnswer(true, makeGlade(null)))
     pass(1.05)
     expect(now().act.kind).toBe('answer')
   })
 
-  it('holds the new friend until it has been glad', () => {
-    director.decide(makeGuest(8), 'moon')
-    director.answer(makeGuest(8), 'moon', makeAnswer(true, makeGlade(null)))
-    pass(0.7)
-    expect(now()).toMatchObject({ act: { kind: 'answer' }, cheering: true })
-    pass(cheerFor(8))
-    expect(now().cheering).toBe(false)
+})
+
+describe('a joining', () => {
+  const join = (tier: Tier) => {
+    const guest = makeGuest(tier)
+    director.answer(guest, 'reed', makeAnswer(true, makeGlade(null)))
+    return joinScriptFor(tier, guest.meeting !== 'crew')
+  }
+
+  it('is shown before it can be read', () => {
+    const { plate } = join(8)
+    pass(plate - 0.05)
+    expect(now()).toMatchObject({ act: { kind: 'answer' }, told: false, ready: false, skippable: true })
+    pass(0.1)
+    expect(now()).toMatchObject({ told: true, skippable: false })
     director.dismiss()
     expect(now().act.kind).toBe('rest')
+  })
+
+  it('can be skipped with one press, and is greeted all the same', () => {
+    for (const [tier, theme] of [[6, 'joinStars'], [7, 'joinMoon'], [8, 'joinTide']] as const) {
+      director.leave()
+      log = []
+      join(tier)
+      pass(0.45)
+      expect(log).not.toContain(`theme ${theme}`)
+      director.skip()
+      expect(now().told).toBe(true)
+      expect(log.filter((name) => name === `theme ${theme}`)).toHaveLength(1)
+    }
+  })
+
+  it('goes straight to the plate for those who want less motion', () => {
+    calm = true
+    join(7)
+    expect(now().told).toBe(true)
+    expect(log).toContain('theme joinMoon')
+  })
+
+  it('marks the answer as heard at its beginning, for a reload must not show it twice', () => {
+    join(6)
+    expect(told).toHaveLength(1)
+  })
+})
+
+describe('somebody who leaves', () => {
+  it('has a moment to go before the words come', () => {
+    director.answer(makeGuest(4), 'reed', { ...makeAnswer(false, makeGlade(null)), escaped: true })
+    pass(PART.words - 0.05)
+    expect(now()).toMatchObject({ told: false, skippable: true })
+    director.skip()
+    expect(now().told).toBe(true)
+  })
+
+  it('is no scene when it only shakes its head', () => {
+    director.answer(makeGuest(4), 'reed', makeAnswer(false, makeGlade(null)))
+    expect(now().told).toBe(true)
   })
 })
 

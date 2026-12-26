@@ -30,22 +30,25 @@ import { MEETING_NOTES } from './words'
 
 interface Props { state: GachaState; visit: Visit; show: Snapshot; trouble: Trouble; glade: Glade | null; view: View }
 
-function newsOf({ act, arrived }: Snapshot): string {
+function newsOf({ act, arrived, told }: Snapshot): string {
   if (act.kind === 'call') return act.lure ? 'You scatter bait. Something moves in the reeds' : 'Something moves in the reeds'
   if (act.kind === 'bait') return `${act.guest.species.name} looks at the bait`
   if (act.kind === 'decide') return `${act.guest.species.name} is thinking about it`
+  if (act.kind === 'answer' && act.join) return told ? `${act.guest.species.name} is coming with you` : ''
   if (!arrived) return ''
   const { species: { name, tier, elements }, meeting, trail, favoured } = arrived
   return [`${name}, ${RARITY_NAMES[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
 }
 
 export function GladeView({ state: fresh, visit, show, trouble, glade, view }: Props) {
-  const { act, stage, skippable, ready, late, cheering, verdicts } = show
+  const { act, stage, skippable, ready, late, told, verdicts } = show
   const unfolding = act.kind === 'call' || (act.kind === 'reveal' && stage !== 'named')
-  const thinking = act.kind === 'bait' || act.kind === 'approach' || act.kind === 'decide'
+  // The answer is shown first, and read after
+  const performing = act.kind === 'answer' && !told
+  const thinking = act.kind === 'bait' || act.kind === 'approach' || act.kind === 'decide' || performing
   // After the greatest only the name comes down at first
-  const alone = unfolding || act.kind === 'approach' || (act.kind === 'reveal' && isGreatest(act.script.grade))
-  const state = useHeld(fresh, unfolding || act.kind === 'bait' || act.kind === 'decide' || trouble.checking, visit.known)
+  const alone = unfolding || performing || act.kind === 'approach' || (act.kind === 'reveal' && isGreatest(act.script.grade))
+  const state = useHeld(fresh, unfolding || act.kind === 'bait' || act.kind === 'decide' || performing || trouble.checking, visit.known)
   const { data: odds } = useGetOddsQuery()
   const lead = useLead()
   const [chapter, setChapter] = useState<Chapter | null>(null)
@@ -55,11 +58,12 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const seen = act.kind === 'approach' ? glade?.seen() : null
   const drill = act.kind === 'approach' && act.guest.approach ? drillFor(act.guest.approach, fresh.standing) : null
 
-  const answer = act.kind === 'answer' && (act.result.caught || act.result.escaped) ? act : null
-  const refused = act.kind === 'answer' && !answer ? act : null
+  const settled = act.kind === 'answer' && (act.result.caught || act.result.escaped) ? act : null
+  const answer = told ? settled : null
+  const refused = act.kind === 'answer' && !settled ? act : null
   // Whoever comes next waits until the answer has been read
   const guest = answer ? null : state.encounter
-  const standing = answer ? (cheering ? answer.guest : null) : guest
+  const standing = settled ? (settled.result.caught ? settled.guest : null) : guest
   const rests = ready && !trouble.checking
   const refusal = guest && refused?.guest.id === guest.id ? <Refusal before={refused.guest} now={guest} charm={refused.charm} result={refused.result} /> : null
 

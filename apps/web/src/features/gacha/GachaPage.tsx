@@ -18,7 +18,10 @@ import './belt.css'
 const TWILIGHT = ['#0c2030', '#8fae8c', '#1f4a4b'] as const
 
 // For the rare even the frame of the page keeps quiet
-const isHushed = ({ act, stage }: Snapshot) => act.kind === 'reveal' && act.script.grade >= 4 && stage !== 'climbing' && (stage !== 'named' || isGreatest(act.script.grade))
+function isHushed({ act, stage, told }: Snapshot) {
+  if (act.kind === 'answer') return !told && act.join !== null && act.join.idea !== 'hop'
+  return act.kind === 'reveal' && act.script.grade >= 4 && stage !== 'climbing' && (stage !== 'named' || isGreatest(act.script.grade))
+}
 
 export default function GachaPage() {
   const gacha = useGetGachaQuery()

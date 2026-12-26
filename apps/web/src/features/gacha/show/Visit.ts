@@ -224,7 +224,7 @@ export class Visit {
   }
 
   private async ask(offered: Offered, steady = false) {
-    const { guest, charm, touches } = offered
+    const { guest, touches } = offered
     const earlier = openOffer()
     const again = earlier !== null && isSame(earlier.guest, guest)
     this.admit(FINE)

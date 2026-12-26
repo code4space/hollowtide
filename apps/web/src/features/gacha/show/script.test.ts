@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Tier } from '@hollowtide/contracts'
-import { closeUpOf, freeAt, momentAt, scriptFor, skipFrom, stageAt, themeAt } from './script'
+import { closeUpOf, freeAt, momentAt, scriptFor, skipFrom, stageAt, themeAt, type Script } from './script'
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8]
 const revealOf = (tier: Tier, fresh = true, lowest: Tier = 1) => scriptFor({ tier, fresh }, lowest)
@@ -34,9 +34,10 @@ describe('the script of a reveal', () => {
   })
 
   it('shows no lower colour when the rare guest was promised', () => {
-    expect(momentAt(revealOf(6, true, 6), 0).reached).toBe(6)
-    expect(momentAt(revealOf(8, true, 6), 0).reached).toBe(6)
-    expect(momentAt(revealOf(8), 0).reached).toBe(1)
+    const first = (script: Script) => momentAt(script, script.climb[0]!).reached
+    expect(first(revealOf(6, true, 6))).toBe(6)
+    expect(first(revealOf(8, true, 6))).toBe(6)
+    expect(first(revealOf(8))).toBe(1)
   })
 
   it('leans forward for the rare, while there still is something to guess', () => {
