@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
-import type { BattleView, ForecastView, UnitView } from '@hollowtide/contracts'
+import type { BattleView, ForecastView, ThreatView, UnitView } from '@hollowtide/contracts'
 import { BossScene } from '../boss/BossScene'
 import { MarkSigns } from '../boss/MarkSigns'
 import { MomentCard } from '../boss/MomentCard'
@@ -53,6 +53,8 @@ export interface Aiming {
   main: string | null
   friendly: string[]
   forecast: Map<string, ForecastView>
+  // Threats as they would be with the chosen card
+  shelter?: ThreatView[]
 }
 
 interface Props {
@@ -177,6 +179,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
                   staging={stagings.get(unit.id)!}
                   fieldHeight={size.height}
                   preview={aiming.forecast.get(unit.id)}
+                  shelter={aiming.shelter?.find(({ id }) => id === unit.id)}
                   mark={markOf(unit)}
                   friendly={aiming.friendly.includes(unit.id)}
                   lit={lit.includes(unit.id)}

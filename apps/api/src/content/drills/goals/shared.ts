@@ -34,5 +34,5 @@ export function sameMove(told: Told, isFit: (blow: Blow) => boolean, way: Battle
 export const tollOf = (told: Told, action: BattleAction) => toll(told.had({ action }));
 export function sideBySide(told: Told, way: BattleAction): [string, number][] {
   const { name, target } = chosen(told, way)!;
-  return [[`${name} on ${nameOf(told, target)}`, tollOf(told, way)], ['What you did', toll(told)]];
+  return [['What you did', toll(told)], [`${name} on ${nameOf(told, target)}`, tollOf(told, way)]];
 }

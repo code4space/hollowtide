@@ -1,15 +1,18 @@
-import type { UnitView } from '@hollowtide/contracts'
-import { iconOf } from '../../../lib/art'
+import type { ThreatView, UnitView } from '@hollowtide/contracts'
+import { conditionIcon, iconOf } from '../../../lib/art'
 import type { Threat } from './intentTargets'
 
 // Who aims at one of yours, and what is left of it
-export function AimedBy({ unit, threat }: { unit: UnitView; threat: Threat }) {
-  const { foes, damage, falls, danger } = threat
+export function AimedBy({ unit, threat, shelter }: { unit: UnitView; threat: Threat; shelter?: ThreatView }) {
+  const { foes, danger } = threat
+  const { damage, falls } = shelter ?? threat
   const names = foes.map(({ name }) => name).join(', ')
+  const words = [`Targeted by ${names}`, shelter && 'with this move', (damage > 0 || shelter) && `about ${damage} damage`, falls && `${unit.name} would fall`]
   return (
-    <span className="aimed-by" data-danger={danger} data-falls={falls || undefined} role="img" aria-label={`Targeted by ${names}${damage ? `, about ${damage} damage` : ''}${falls ? `, ${unit.name} would fall` : ''}`}>
+    <span className="aimed-by" data-danger={danger} data-falls={falls || undefined} data-sheltered={Boolean(shelter) || undefined} role="img" aria-label={words.filter(Boolean).join(', ')}>
       {foes.map(({ id, sprite }) => <img key={id} src={iconOf(sprite)} alt="" width={24} height={24} />)}
-      {damage > 0 && <b>{falls ? 'Falls' : `-${damage}`}</b>}
+      {shelter && <img className="aimed-shield" src={conditionIcon('guarded')} alt="" width={16} height={16} />}
+      {(damage > 0 || shelter) && <b>{falls ? 'Falls' : `-${damage}`}</b>}
     </span>
   )
 }

@@ -129,8 +129,8 @@ export function playDrill(previous: BattleState, action: BattleAction): Outcome 
   const drill = state.drill!;
   const told = tell(previous, scene, action);
   const beat = beatOf(previous);
-  if (beat && !askNow(previous)) Object.assign(drill, { beat: beats.length, result: null });
-  else if (beat) Object.assign(drill, { beat: drill.beat + 1, result: beat.result(told) });
+  if (beat && !askNow(previous)) Object.assign(drill, { beat: beats.length, result: null, right: false });
+  else if (beat) Object.assign(drill, { beat: drill.beat + 1, result: beat.result(told), right: true });
   else {
     Object.assign(drill, reaction(previous, free, told));
     if (action.type !== 'command') drill.free += 1;
@@ -149,11 +149,11 @@ const isEnough = ({ free, done }: DrillState, { turns }: Drill['free']) => free 
 // What somebody watching would say, and what it means for the goal
 function reaction(previous: BattleState, { notices }: Drill['free'], told: Told): Partial<DrillState> {
   const goal = openGoal(previous);
-  if (goal?.met.when(told)) return { result: goal.met.says(told), done: true, nudged: false };
+  if (goal?.met.when(told)) return { result: goal.met.says(told), right: true, done: true, nudged: false };
   const way = wayTo(previous, goal);
   const isNear = Boolean(way && goal?.nears?.when(told));
   const misses = missesOf(previous) + (way && !isNear ? 1 : 0);
-  const count = { misses, nudged: misses === HINT_AT && misses > missesOf(previous) };
+  const count = { misses, right: false, nudged: misses === HINT_AT && misses > missesOf(previous) };
   if (isNear) return { ...count, result: goal!.nears!.says(told) };
   const notice = notices.find(({ when }) => when(told));
   if (way && !notice?.first) return { ...count, result: goal!.missed(told, answerFor(previous, way)) };
@@ -166,13 +166,13 @@ export function drillView(state: BattleState): DrillView | null {
   const def = drillOf(state);
   // Before the first turn there is nothing to say
   if (!def || !state.round) return null;
-  const { beat, free, result } = state.drill!;
+  const { beat, free, result, right = false } = state.drill!;
   const of = def.beats.length + 1;
   const now = askNow(state);
-  if (now && beatOf(state)) return { at: beat + 1, of, title: def.beats[beat]!.title, result, pages: given(def.beats[beat]!.pages, state), asks: asked(now.ask), free: null, goal: null };
+  if (now && beatOf(state)) return { at: beat + 1, of, title: def.beats[beat]!.title, result, right, pages: given(def.beats[beat]!.pages, state), asks: asked(now.ask), free: null, goal: null };
   const isOver = state.winner !== null;
   return {
-    at: of, of, title: def.free.title, result, pages: isOver ? [] : freePages(state, def.free), asks: now && asked(now.ask),
+    at: of, of, title: def.free.title, result, right, pages: isOver ? [] : freePages(state, def.free), asks: now && asked(now.ask),
     free: now ? null : isOver ? 0 : Math.max(0, def.free.turns - free), goal: { task: goalTask(state, def.free.goal), done: Boolean(state.drill!.done) },
   };
 }

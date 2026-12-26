@@ -503,7 +503,7 @@ export interface BattleView {
   id: string; mode: BattleMode; version: number; round: number; activeUnit: string | null; order: string[];
   // As far as anyone can tell now
   nextOrder: string[];
-  units: UnitView[]; momentum: [number, number]; teamBonuses: string[]; winner: 0 | 1 | null; rewards: BattleRewards | null;
+  units: UnitView[]; momentum: [number, number]; teamBonuses: string[]; setUp?: SetUpView; winner: 0 | 1 | null; rewards: BattleRewards | null;
   boss: BossView | null; islandId: string | null;
   // Set in practice fights
   lesson: PracticeId | null; drill: DrillView | null;
@@ -518,6 +518,8 @@ export interface BattleView {
   // Moves that would soften what foes have announced
   shelter?: ShelterView[];
 }
+// What any hit of the own team may leave
+export interface SetUpView { percent: number; leaves: (StatusKind | 'marked')[] }
 export interface StartBattleBody { mode: ArenaMode; creatureIds: string[]; wagerId?: string }
 export interface BattleActionBody { version: number; action: BattleAction }
 // Opening is the board before any event
@@ -529,6 +531,8 @@ export interface DrillView {
   at: number; of: number; title: string;
   // What the last step did, and why it worked
   result: DrillResult | null;
+  // Whether it was what was asked for
+  right: boolean;
   // Read one after another, before anything is asked
   pages: DrillPage[];
   // Null lets the player do as they like

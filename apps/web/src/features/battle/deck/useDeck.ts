@@ -6,7 +6,7 @@ import { inputMode } from '../../../input/mode'
 import { useMediaQuery } from '../../../lib/useMediaQuery'
 import type { Aiming } from '../stage/Stage'
 import { callsOf, CAPTAIN_CARD, isCall } from './calls'
-import { cardsOf, firstTarget, forecastOf, isAimed, isReady, targetsOf, toAction, type Card, type CardId } from './cards'
+import { cardsOf, firstTarget, forecastOf, isAimed, isReady, shelterOf, targetsOf, toAction, type Card, type CardId } from './cards'
 import { askedOf, isAsked, type Gate, type Spot } from './gate'
 import { deckReducer, FRESH, neighbour } from './deckState'
 import { boxOf, inOrder } from './reach'
@@ -205,7 +205,7 @@ export function useDeck({ root, battle, busy, playing, gate = null, act, skipAhe
   const looking = look?.by === 'focus'
   const area = live && !looking && (card.aim === 'foes' || card.aim === 'team' || (card.aim === 'self' && (state.armed || calling)))
   const aiming: Aiming = live
-    ? { legal, reached: area ? targets.map(({ id }) => id) : [], main: state.step === 'target' && !looking ? state.target : null, friendly: targets.filter(({ side }) => side === actor.side).map(({ id }) => id), forecast: looking ? new Map() : forecast }
+    ? { legal, reached: area ? targets.map(({ id }) => id) : [], main: state.step === 'target' && !looking ? state.target : null, friendly: targets.filter(({ side }) => side === actor.side).map(({ id }) => id), forecast: looking ? new Map() : forecast, shelter: looking ? [] : shelterOf(battle, card) }
     : NO_AIM
 
   useEffect(() => {

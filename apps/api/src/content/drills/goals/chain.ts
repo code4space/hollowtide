@@ -55,6 +55,6 @@ export const oneChain = ({ hint }: Hinted): Goal => ({
     if (followUp(before)) return came('Nobody followed up', `${before.actor().name} had a skill ready for the second link.`, sideBySide(told, way));
     const { first, then, by } = opening(before)!;
     const linked = before.after(doing(first))!.forecast(then.card, then.target, by);
-    return came('No first link', `${first.name} would have begun a Chain, and then ${then.name} from ${nameOf(told, by)} hits harder.`, [[`${then.name}, linked`, linked], ['On its own', then.damage]]);
+    return came('No first link', `${first.name} would have begun a Chain, and then ${then.name} from ${nameOf(told, by)} hits harder.`, [['On its own', then.damage], [`${then.name}, linked`, linked]]);
   },
 });

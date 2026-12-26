@@ -272,7 +272,7 @@ describe('the goal of the free turns', () => {
     }
     const [, missed] = plain('together');
     expect(missed!.next.drill!.result).toMatchObject({ title: 'No first link' });
-    expect(most(missed!.next.drill!.result!.compare)).toBe(true);
+    expect(least(missed!.next.drill!.result!.compare)).toBe(true);
   });
   it('says so when a sign was ignored that would have felled somebody', () => {
     const { free } = WALKS.get('turns')!;

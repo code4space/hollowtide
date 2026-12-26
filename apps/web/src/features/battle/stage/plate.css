@@ -41,6 +41,7 @@
 .plate[data-low] .hp { box-shadow: 0 0 0 calc(var(--u) / 2) #0f0c22, 0 0 0 var(--u) var(--c-coral-light); }
 .plate[data-low] .plate-numbers { color: #ffb8a6; }
 .hp-threat { background: repeating-linear-gradient(135deg, #f2795c 0 4px, #97281f 4px 8px); }
+.hp-kept { background: repeating-linear-gradient(135deg, #cfe3ff 0 4px, #3f74b8 4px 8px); }
 @keyframes loss-blink { 50% { background: var(--c-coral-light); } }
 .hp > .hp-barrier { bottom: 55%; background: var(--c-dmg-barrier); transition: transform 160ms steps(4); }
 
@@ -96,8 +97,12 @@
 .aimed-by[data-danger='low'] { --danger: #4c4a80; }
 .aimed-by[data-falls] { animation: threat 640ms steps(2) infinite; }
 @keyframes threat { 50% { transform: translateY(calc(-1.5 * var(--u))); } }
+/* Not so yet: only while the card is chosen */
+.aimed-by[data-sheltered] { --danger: #24497a; outline: var(--u) dashed #cfe3ff; }
+.aimed-by[data-sheltered][data-falls] { --danger: #97281f; }
 .aimed-by img { width: 24px; height: 24px; }
 .aimed-by img + img { margin-left: -8px; }
+.aimed-by .aimed-shield { width: 16px; height: 16px; margin-left: 0; }
 .aimed-by b { font: 400 var(--pixel-sm) / 1 var(--font-pixel); white-space: nowrap; }
 
 .intent {

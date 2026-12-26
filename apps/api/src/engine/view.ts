@@ -72,6 +72,10 @@ function publicState(state: BattleState, viewer: Side): BattleState {
   if (!state.units.some((unit) => isVeiled(state, unit, viewer) && !unit.traitShown)) return state;
   return { ...state, units: state.units.map((unit) => (isVeiled(state, unit, viewer) && !unit.traitShown ? { ...unit, masked: true } : unit)) };
 }
+function setUpView({ setUps }: BattleState, viewer: Side): Pick<BattleView, 'setUp'> {
+  const setUp = setUps?.[viewer];
+  return setUp ? { setUp: { percent: Math.round(setUp.chance * 100), leaves: setUp.cues } } : {};
+}
 function foresee(state: BattleState, viewer: Side): Pick<BattleView, 'forecast' | 'shelter'> {
   const known = publicState(state, viewer);
   const unit = known.winner === null ? activeUnit(known) : null;
@@ -86,7 +90,7 @@ export function battleView(state: BattleState, viewer: Side, { id, mode, version
     nextOrder: state.winner === null ? nextRound(state).map((unit) => unit.id) : [],
     units: state.units.map((unit) => unitView(state, unit, viewer)),
     momentum: viewer === 0 ? state.momentum : [state.momentum[1], state.momentum[0]],
-    teamBonuses: state.bonuses[viewer], winner: state.winner === null ? null : relative(state.winner, viewer),
+    teamBonuses: state.bonuses[viewer], ...setUpView(state, viewer), winner: state.winner === null ? null : relative(state.winner, viewer),
     boss: state.boss ? bossView(state.boss, standing(state, state.boss.lead)) : sleeperView(state), drill: drillView(state),
     captain: captainView(state, viewer), rivalResolve: captainOf(state, viewer === 0 ? 1 : 0)?.resolve ?? null, summons: (state.summons ?? []).map((each) => summonView(each, viewer)),
     weather: weatherView(state), pressure: Math.round(pressureOf(state) * 100), ...foresee(state, viewer),

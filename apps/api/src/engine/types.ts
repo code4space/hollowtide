@@ -103,6 +103,8 @@ export interface Summon { id: string; kind: SummonId; side: Side; by: string; ro
 // Where a guided fight stands
 export interface DrillState {
   id: PracticeId; beat: number; free: number; result: DrillResult | null; memo: Record<string, number>;
+  // Whether the last move was what was asked for
+  right?: boolean;
   // The goal of the free turns: reached, how often it was let go, and whether to help now
   done?: boolean; misses?: number; nudged?: boolean;
 }

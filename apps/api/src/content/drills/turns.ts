@@ -94,7 +94,7 @@ export const turns: Drill = {
     pages: [page('perrin', 'That was all of it. Three turns are yours. Once, I want to see you ready when a sign points at you.')],
     goal: readyForSign({
       task: 'Be ready once when a sign points at you',
-      hint: page('perrin', 'See the face and the number over Kitelet? Somebody is about to hit it. Guard first, then hit back.', ['unit', KITELET]),
+      hint: page('perrin', 'When a face and a number hang over Kitelet, somebody is about to hit it. Guard then, and hit back afterwards.', ['unit', KITELET]),
       then: { [CINDERKID]: { does: 'attack', at: KITELET, danger: 'medium' }, [QUARRAT]: { does: 'attack', at: KITELET, danger: 'medium' } },
     }),
     notices: [SAVED, FELLED, BROKE, HELD, HURT, GUARDED, WEAK, COMPARED],
