@@ -58,7 +58,7 @@ describe('the burst', () => {
   })
 
   it('takes the warning down with the first bang', () => {
-    for (const { battle } of bursts) expect(battle.boss).toMatchObject({ gauge: null, omen: null })
+    for (const { battle } of bursts) expect(battle.boss).toMatchObject({ gauge: null, omen: null, notice: '' })
   })
 })
 
@@ -71,6 +71,13 @@ describe('the glass bubble', () => {
     const closes = blown.frames.find(({ sound }) => sound === 'furnaceCloses')!
     expect(closes.boss!.poses).toMatchObject({ b1: 'rise' })
     expect(bubbled(closes.battle)).toBe(target.target)
+  })
+
+  it('asks nobody to break it once it is broken', () => {
+    const [lead, bubble] = foesOf(blown.to)
+    const after = (unit: string) => follows(blown.to, { t: 'faint', unit }).boss!.notice
+    expect(after(bubble!.id)).toBe('')
+    expect(after(lead!.id)).toBe(blown.to.boss!.notice)
   })
 
   it.each([[1440, 640], [812, 300], [375, 560]])('has its plate clear of all others at %i wide', (width, height) => {

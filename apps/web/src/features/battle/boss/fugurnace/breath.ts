@@ -35,6 +35,9 @@ function marked(battle: BattleView, unit: string | null): BattleView {
   return withBoss(battle, { sleeper: { ...sleeper, marks: unit ? [...others, { icon: ICON, unit, text: 'Under glass until the bubble breaks' }] : others } })
 }
 
+// Old advice goes with the breath
+const OUT: Partial<Boss> = { gauge: null, notice: '' }
+
 // Every blow shows on its cheeks at once, and a bubble knows where it is going
 export function follows(battle: BattleView, event: BattleEvent): BattleView {
   const gauge = battle.boss?.gauge
@@ -43,10 +46,12 @@ export function follows(battle: BattleView, event: BattleEvent): BattleView {
       return gauge && event.unit === foesOf(battle)[0]?.id ? withBoss(battle, { gauge: { ...gauge, value: Math.min(gauge.max, gauge.value + event.amount) } }) : battle
     case 'answered':
       // Out with it, so nobody waits for it any more
-      return event.id === STORM ? { ...withBoss(battle, { gauge: null, omen: null }), units: battle.units.map((unit) => (unit.id === event.unit ? { ...unit, intent: null } : unit)) } : battle
+      return event.id === STORM ? { ...withBoss(battle, { ...OUT, omen: null }), units: battle.units.map((unit) => (unit.id === event.unit ? { ...unit, intent: null } : unit)) } : battle
     case 'move':
-      if (event.id === STORM) return withBoss(battle, { gauge: null })
+      if (event.id === STORM) return withBoss(battle, OUT)
       return event.id === BLOWS ? marked(battle, event.target) : battle
+    case 'faint':
+      return event.unit === foesOf(battle)[1]?.id ? withBoss(battle, { notice: '' }) : battle
     case 'turn':
       return heldFriend(battle) || !bubbled(battle) ? battle : marked(battle, null)
     default:
