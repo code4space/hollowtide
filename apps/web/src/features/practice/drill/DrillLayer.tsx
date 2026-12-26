@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { BattleView, DrillView } from '@hollowtide/contracts'
 import { useBack } from '../../../input'
 import { Pointer } from '../../guide/Pointer'
@@ -67,16 +67,13 @@ function Refusal({ at, text, onDone }: { at: Spot; text: string; onDone: () => v
 
 function Praise({ at }: { at: Spot }) {
   const mark = useRef<HTMLSpanElement>(null)
-  usePlaced(mark, at)
-  return <span ref={mark} className="drill-praise" aria-hidden data-testid="drill-praise"><i /><i /></span>
-}
-
-function usePlaced(mark: RefObject<HTMLElement | null>, at: Spot) {
+  // Stays where it was earned, whoever moves
   const spot = useRef(at)
   useEffect(() => {
     const box = placeOf(spot.current)?.getBoundingClientRect()
     if (!box || !mark.current) return
     Object.assign(mark.current.style, { left: `${Math.round(box.left)}px`, top: `${Math.round(box.top)}px`, width: `${Math.round(box.width)}px`, height: `${Math.round(box.height)}px` })
     mark.current.dataset.on = 'true'
-  }, [mark])
+  }, [])
+  return <span ref={mark} className="drill-praise" aria-hidden data-testid="drill-praise"><i /><i /></span>
 }
