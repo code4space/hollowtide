@@ -141,7 +141,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
       return patchUnit(battle, id, () => ({ ...looks, guard, maxGuard: guard, away: undefined, broken: false }))
     }
     case 'tell':
-      return patchUnit(battle, event.unit, () => ({ intent: null }))
+      return patchUnit(battle, event.unit, () => ({ intent: { label: event.name, targetId: event.target, danger: 'high', text: event.text, raised: true } }))
     case 'end':
       return { ...battle, winner: event.winner, activeUnit: null }
     case 'move':

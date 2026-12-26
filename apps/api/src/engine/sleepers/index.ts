@@ -88,6 +88,9 @@ export function describeScript(state: BattleState, { move, target, winds }: Scri
   const { skill, answer } = getSleeper(state.sleeper!.id).moves[move]!;
   return { label: skill.name, targetId: target, danger, text: skill.description, answer, ...(winds && { winding: true }) };
 }
+export function raisedIntent(state: BattleState, unit: Unit, { move, target }: NonNullable<Unit['tell']>): IntentView {
+  return { ...describeScript(state, keepsTo(state, unit, { type: 'script', move, target }), getSleeper(state.sleeper!.id).moves[move]!.danger), raised: true };
+}
 // All that a part ever does, for its page
 export function movesOf(state: BattleState, unit: Unit): Skill[] {
   const { cycles, moves } = getSleeper(state.sleeper!.id);

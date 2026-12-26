@@ -26,7 +26,7 @@ export function actionOf(battle: BattleView, move: Move, rest: BattleEvent[]): A
   return {
     unit: move.unit,
     name: move.name,
-    skillId: skill?.id ?? (move.style === 'ultimate' ? move.id : null),
+    skillId: skill?.id ?? (move.style === 'ultimate' || battle.boss?.sleeper ? move.id : null),
     style: move.style,
     element: move.element,
     targets: targets.length ? targets : [move.unit],

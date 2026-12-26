@@ -296,6 +296,8 @@ export interface IntentView {
   text?: string; answer?: string;
   // It is still gathering strength, and strikes on the turn after
   winding?: true;
+  // It is up already, and comes down on its next turn
+  raised?: true;
 }
 
 export type CommandTarget = 'team' | 'ally' | 'fallen' | 'enemy' | 'self';

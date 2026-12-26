@@ -7,8 +7,8 @@ import { curve, Layer, type Point } from '../../scenes/kit/layer.ts'
 import { glints, glow, haze, mirror } from '../../scenes/kit/light.ts'
 import { cloud, ground, lumps, pebbles, ridge, rock, shadow, sky, stars, streak, tuft } from '../../scenes/kit/nature.ts'
 
-// A little wider than the screen, so the layers can slide
-export const ARENA = { w: 512, h: 288, ground: 150 }
+// A little wider than the screen, so the layers can slide, and deep enough for phones
+export const ARENA = { w: 512, h: 400, ground: 150 }
 const { w: W, h: H, ground: HORIZON } = ARENA
 
 interface Mood { sky: string[]; clouds: string[]; sand: string[]; mist: string; stars: number; shine: string }

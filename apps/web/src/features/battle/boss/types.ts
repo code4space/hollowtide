@@ -1,0 +1,124 @@
+import type { ComponentType } from 'react'
+import type { BattleView, BossMark, BossPhase, SleeperId, UnitView } from '@hollowtide/contracts'
+import type { Frame } from '../frame'
+import type { Places } from '../stage/layout'
+
+export type Point = [x: number, y: number]
+export interface SheetFacts {
+  width: number
+  height: number
+  centerX: number
+  baseline: number
+  columns: number
+  // Named spots of every frame
+  frames: Record<string, Record<string, Point>>
+  // Frames with a layer before whoever is held
+  front: string[]
+}
+export type SheetBook = Record<string, SheetFacts>
+
+// Frames one after another, the last one stays if it plays once
+export interface Pose { steps: readonly string[]; ms: number; once?: true }
+
+export interface Look {
+  battle: BattleView
+  unit: UnitView
+  phase: BossPhase
+  wide: boolean
+}
+// Everything in creature pixels, seen from the feet of the lead
+export interface Giant {
+  kind: 'giant'
+  // Name in sheets.json
+  sheet: (look: Look) => string
+  poses: Record<string, Pose>
+  // Pose between two blows
+  rest: (look: Look) => string
+  // Feet, for the lead from its usual spot
+  at: (look: Look) => Point
+  // What a finger can press, from its own feet
+  box: readonly [x: number, y: number, w: number, h: number]
+  // Where it leaves the ground, beside its feet
+  root?: number
+  // Hides where it leaves the ground
+  foot?: Prop
+  eyes?: Eyes
+}
+// Somebody in the ordinary size, drawn from the ordinary sheets
+export interface StandIn { kind: 'standin'; at: Giant['at'] }
+export type Figure = Giant | StandIn
+
+// Pupils are drawn while it runs, so it can look at somebody
+export interface Eyes {
+  // Half of the slit, in pixels
+  slit: (look: Look) => Point
+  // How far they wander
+  roam: number
+  isLit: (r: number, g: number, b: number) => boolean
+  color: string
+}
+
+export interface Prop { picture: (phase: BossPhase) => string; at: Point; w: number; h: number }
+export interface Layer {
+  picture: string
+  // Left edge from the left or right of the screen, or from the lead
+  from: 'left' | 'right' | 'middle' | 'lead'
+  x?: number
+  y: number
+  w: number
+  h: number
+  // 0 stays, 1 moves with the ground
+  drift: number
+  before?: true
+  className?: string
+}
+export interface SceneArt {
+  // Line in the picture the lead stands on
+  feet: number
+  layers: (phase: BossPhase) => Layer[]
+  // Fills whatever is below
+  floor: (phase: BossPhase) => string
+}
+
+// Poses while it winds up, strikes and holds, and how long the first two take
+export interface MoveStaging {
+  poses: readonly [ready: string, strike: string, impact: string]
+  ms: readonly [ready: number, strike: number]
+  // The lead looks on, or joins in
+  lead?: readonly [ready: string, strike: string, impact: string]
+  heavy?: true
+}
+
+export interface TellArt {
+  picture: string
+  // Beside "Guard" in the deck
+  guards?: true
+}
+
+// What the stage knows of a held friend
+export interface Hold { unit: string; by: string; spot: string }
+
+export interface PropsOnStage {
+  battle: BattleView
+  frame?: Frame
+  places: Places
+  scale: number
+  wide: boolean
+  still: boolean
+}
+
+export interface SleeperShow {
+  id: SleeperId
+  sheets: SheetBook
+  // The lead first, then its parts in the order of the server
+  figures: readonly Figure[]
+  // Of the lead: share of the width, then pixels above the lower edge on wide stages,
+  // or below the heads of the team on narrow ones, where its face needs so much room above its feet
+  stands: { wide: { share: number; lift: number }; narrow: { share: number; sink: number; face: number } }
+  scene: SceneArt
+  moves: Record<string, MoveStaging>
+  tells: Record<string, TellArt>
+  holds?: (battle: BattleView) => Hold | null
+  Props?: ComponentType<PropsOnStage>
+  markArt?: Partial<Record<BossMark['icon'], string>>
+}

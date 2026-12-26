@@ -53,6 +53,13 @@ describe.each(SLEEPERS)('$species on paper', (def) => {
 });
 
 describe('the shape of the fight', () => {
+  it('keeps a raised blow in sight on whoever raised it, until it falls', () => {
+    const raised = untilTell(descend('harrowhull').state, 'anchorDrop');
+    const arm = partIn(raised, 'anchor');
+    const shown = (state: typeof raised) => see(state).units.find(({ id }) => id === arm.id)!.intent;
+    expect(shown(raised)).toMatchObject({ label: 'Anchor Drop', targetId: arm.tell!.target, danger: 'high', raised: true, answer: expect.stringContaining('Guards') });
+    expect(shown(onceMoved(raised, 'anchorDrop', defend).state)?.raised).toBeUndefined();
+  });
   it('shows the first words of a Sleeper before anything else', () => {
     const { events } = descend('harrowhull');
     expect(only(events, 'boss')[0]!.text).toContain('opens one eye');

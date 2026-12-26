@@ -26,7 +26,7 @@ interface Props {
   onLeave: () => void
 }
 
-const outlookOf = (row: ForecastView | undefined) =>
+export const outlookOf = (row: ForecastView | undefined) =>
   row ? `, ${row.damage} damage${row.effect === 'weak' ? ', weak' : row.effect === 'resist' ? ', resists' : ''}${row.breaks ? ', breaks guard' : ''}${row.fells ? ', fells' : ''}${row.holds ? ', cannot fall yet' : ''}` : ''
 
 // One creature with its plate and its button

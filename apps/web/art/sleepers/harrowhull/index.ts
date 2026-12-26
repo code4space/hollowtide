@@ -4,6 +4,7 @@ import type { Rig } from '../../kit/rig.ts'
 import { count } from '../kit.ts'
 import { MOON, type Giant, type Pose, type SleeperArt } from '../giant.ts'
 import { ARENA_PICTURES } from './arena.ts'
+import { PROP_PICTURES } from './props.ts'
 import { anchorArm, hatchArm, showAnchor } from './arms.ts'
 import { AWAKE, eyesIn, harrowhull, type Stance } from './body.ts'
 
@@ -53,7 +54,7 @@ const posing = (build: Sculpture, lit: number, looping: Record<string, number>, 
 
 export const HARROWHULL: SleeperArt = {
   id: 'harrowhull',
-  pictures: ARENA_PICTURES,
+  pictures: { ...ARENA_PICTURES, ...PROP_PICTURES },
   giants: [
     { name: 'deck', ...FRAME, lamps: [MOON, lantern], frames: moods({}) },
     { name: 'bare', ...FRAME, frames: moods({ bare: true }) },

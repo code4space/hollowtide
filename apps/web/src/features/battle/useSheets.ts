@@ -23,7 +23,7 @@ export function useSheets(sprites: string[]): Sheets {
     const timer = setTimeout(done, PATIENCE)
     const loads = key.split(',').map((sprite) => {
       const image = new Image()
-      image.src = sheetOf(sprite)
+      image.src = sprite.startsWith('/') ? sprite : sheetOf(sprite)
       return image.decode?.().catch(() => failed.push(sprite))
     })
     void Promise.all(loads).then(done)

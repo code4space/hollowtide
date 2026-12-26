@@ -1,0 +1,30 @@
+.harrow-props { position: absolute; inset: 0; pointer-events: none; }
+.harrow-anchor { position: absolute; left: 0; top: 0; z-index: 760; transition: transform calc(260ms * var(--tempo)) steps(7); }
+.harrow-props[data-way='falls'] .harrow-anchor, .harrow-props[data-way='stuck'] .harrow-anchor { transition: transform calc(210ms * var(--tempo)) cubic-bezier(0.6, 0, 1, 0.7); }
+.harrow-iron { position: absolute; background: url('/sleepers/harrowhull/anchor.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+/* It hangs from somewhere far above */
+.harrow-chain {
+  position: absolute;
+  left: calc(-4 * var(--s));
+  bottom: 0;
+  width: calc(9 * var(--s));
+  height: 1600px;
+  background: url('/sleepers/harrowhull/chain.png') 0 100% / 100% calc(16 * var(--s)) repeat-y;
+  image-rendering: pixelated;
+}
+.harrow-held { z-index: 99; translate: 0 -100%; bottom: auto; margin-left: calc(-4 * var(--s)); }
+.harrow-props[data-way='stuck'] .harrow-chain, .harrow-props[data-way='lies'] .harrow-chain { display: none; }
+.harrow-props[data-way='hangs']:not([data-still]) .harrow-anchor > .harrow-iron { transform-origin: 50% calc(14 * var(--s)); animation: harrow-swing 1500ms steps(6) infinite alternate; }
+@keyframes harrow-swing { from { transform: translateX(calc(-1 * var(--s))) rotate(-2deg); } to { transform: translateX(var(--s)) rotate(2deg); } }
+.harrow-shadow {
+  position: absolute;
+  z-index: 420;
+  width: calc(76 * var(--s));
+  height: calc(20 * var(--s));
+  translate: -50% -50%;
+  background: url('/battle/shadow-large.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  transition: scale 260ms steps(5);
+  animation: harrow-dread 900ms steps(3) infinite alternate;
+}
+@keyframes harrow-dread { from { opacity: 0.65; } to { opacity: 1; } }

@@ -1,5 +1,6 @@
 import type { BattleEvent, BattleView, SummonView } from '@hollowtide/contracts'
 import { describe } from './beats'
+import { bossBeats, weighty } from './boss/beats'
 import type { Action, Beat, Frame } from './frame'
 import { actionOf, moveBeats } from './move'
 import { applyEvent } from './state'
@@ -69,7 +70,7 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
       action = { ...started, phase: 'impact' }
       blows = 0
       tallies = new Map()
-      const beats = moveBeats(battle, event, started)
+      const beats = weighty(battle, event, later, moveBeats(battle, event, started))
       battle = applyEvent(battle, event)
       return beats.map((beat) => ({ ...beat, battle }))
     }
@@ -78,7 +79,10 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
     const beat = describe(event, battle, action)
     if (helping && HELPED.includes(event.t) && 'unit' in event) beat.helper = { summon: helping, how: 'acts', to: event.unit }
     if (event.t === 'end' && events.length === 1) beat.duration = RETREAT
+    const before = battle
     battle = applyEvent(battle, event, action?.unit ?? null)
+    const own = bossBeats(beat, event, before, battle)
+    if (own) return own
     if (event.t === 'round') battle = { ...battle, order: orderOf(later, battle, final) }
     if (isBlow(event) && event.t === 'damage') {
       const { hits, total } = tallies.get(event.unit) ?? { hits: 0, total: 0 }

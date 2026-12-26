@@ -13,7 +13,7 @@ import { chainOn } from './chain.js';
 import { forecastFor } from './forecast.js';
 import { nextRound } from './order.js';
 import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
-import { describeScript, isScripted, keepsTo, movesOf, sleeperView } from './sleepers/index.js';
+import { describeScript, isScripted, keepsTo, movesOf, raisedIntent, sleeperView } from './sleepers/index.js';
 import { summonView } from './summons.js';
 import { covererOf } from './targets.js';
 import type { BattleState, NextHit, Side, Unit } from './types.js';
@@ -37,6 +37,8 @@ export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[]
   return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(skills) - 1) * 100) };
 }
 function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
+  // Whatever is up stays in sight until it falls
+  if (unit.tell && unit.hp > 0) return raisedIntent(state, unit, unit.tell);
   if (!unit.intent) return null;
   if (unit.intent.action.type === 'script') return describeScript(state, keepsTo(state, unit, unit.intent.action), unit.intent.danger);
   const action = planNow(state, unit, unit.intent.action);
