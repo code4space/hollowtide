@@ -5,7 +5,7 @@ import type { Deck } from './useDeck'
 // Nobody lying down has a body to press
 export function FallenPicker({ units, deck }: { units: UnitView[]; deck: Deck }) {
   return (
-    <div className="fallen" role="group" aria-label="Who stands up again?">
+    <div className="fallen-row" role="group" aria-label="Who stands up again?">
       {units.map((unit) => (
         <button
           key={unit.id}
