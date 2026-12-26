@@ -51,7 +51,7 @@ function Place({ index, member }: { index: number; member?: Member }) {
 }
 
 export const UndoButton = ({ undo, canUndo }: Pick<Lineup, 'undo' | 'canUndo'>) => (
-  <button type="button" className="btn btn-dark roost-undo" disabled={!canUndo} aria-label="Take back the last change" title="Take back the last change" aria-keyshortcuts="u" onClick={undo} data-testid="team-undo">
+  <button type="button" className="btn btn-dark roost-undo" aria-disabled={!canUndo} aria-label="Take back the last change" title="Take back the last change" aria-keyshortcuts="u" onClick={undo} data-testid="team-undo">
     <Icon src={uiIcon('refresh')} className="flip" />
   </button>
 )

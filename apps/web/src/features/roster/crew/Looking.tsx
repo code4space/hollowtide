@@ -6,10 +6,16 @@ import { Dossier } from './Dossier'
 import { DossierSheet } from './DossierSheet'
 import { lookedAt, useGaze } from './gaze'
 
-interface Props { page: readonly CreatureView[]; onCompare: () => void; ref: Ref<HTMLElement> }
+interface Props {
+  page: readonly CreatureView[]
+  onCompare: () => void
+  // Once the sheet is shut
+  onShut: () => void
+  ref: Ref<HTMLElement>
+}
 
 // The only part that follows the pointer
-export function Looking({ page, onCompare, ref }: Props) {
+export function Looking({ page, onCompare, onShut, ref }: Props) {
   const { gaze, members, fit, lineup: { roster } } = useCrew()
   const gazing = useGaze(gaze)
   const creature = lookedAt(gazing, members, page)
@@ -24,5 +30,9 @@ export function Looking({ page, onCompare, ref }: Props) {
   if (fit !== 'narrow') return <Dossier ref={ref} creature={creature} onCompare={onCompare} />
   if (!reading) return null
   const at = page.findIndex(({ id }) => id === creature.id)
-  return <DossierSheet creature={creature} before={page[at - 1] ?? null} after={page[at + 1] ?? null} onTurn={gaze.open} onCompare={onCompare} onClose={gaze.close} />
+  function shut() {
+    gaze.close()
+    onShut()
+  }
+  return <DossierSheet creature={creature} before={page[at - 1] ?? null} after={page[at + 1] ?? null} onTurn={gaze.open} onCompare={onCompare} onClose={shut} />
 }

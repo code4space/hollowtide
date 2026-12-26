@@ -62,16 +62,18 @@ export function useLineup(loadout: readonly string[]) {
     change({ state: { team: last, open: null, incoming: null }, past: past.slice(0, -1), note: null, ...movesBetween(state.team, last) })
   }
 
-  const choosing = state.open !== null || state.incoming !== null
-  useBack(choosing ? () => send({ type: 'cancel' }) : null)
-  const press = (index: number) => () => { if (index < state.team.length) send({ type: 'berth', index }) }
+  return { ...state, note, joined, left, send, undo, canUndo: past.length > 0, version: () => changes.current, stage, dock, roster }
+}
+export type Lineup = ReturnType<typeof useLineup>
+
+// Belongs inside the dialog, if there is one
+export function useLineupKeys({ team, open, incoming, send, undo }: Pick<Lineup, 'team' | 'open' | 'incoming' | 'send' | 'undo'>) {
+  useBack(open !== null || incoming !== null ? () => send({ type: 'cancel' }) : null)
+  const press = (index: number) => () => { if (index < team.length) send({ type: 'berth', index }) }
   useShortcuts({
     1: { label: 'Swap the first', run: press(0) },
     2: { label: 'Swap the second', run: press(1) },
     3: { label: 'Swap the third', run: press(2) },
     u: { label: 'Take back the last change', run: undo },
   }, { title: 'Your team' })
-
-  return { ...state, note, joined, left, send, undo, canUndo: past.length > 0, version: () => changes.current, stage, dock, roster }
 }
-export type Lineup = ReturnType<typeof useLineup>

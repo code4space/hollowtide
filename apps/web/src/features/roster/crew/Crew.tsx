@@ -7,7 +7,7 @@ import { TEAM_SIZE } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { CompareSheet } from '../compare/CompareSheet'
 import { Shelves } from '../Shelves'
-import type { Lineup } from '../team/useLineup'
+import { useLineupKeys, type Lineup } from '../team/useLineup'
 import { useSuggestion } from '../team/useSuggestion'
 import { useTeam } from '../team/useTeam'
 import { useShelf } from '../useShelf'
@@ -72,6 +72,7 @@ const blockedBy = (size: number, least: number, own: CrewStart['blocked']) => (s
 // Choosing a team with everything about everybody at hand. The one screen for every place that needs a team
 export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavailable = ALL_FREE, tools, children, sheet = false }: CrewProps) {
   const { team, open, roster, stage, undo, canUndo } = lineup
+  useLineupKeys(lineup)
   const [gaze] = useState(createGaze)
   const pinned = usePinned(gaze)
   const [beside, setBeside] = useState<string[] | null>(null)
@@ -107,10 +108,17 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
     if (one && fit === 'narrow') gaze.open(one)
     else dossier.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus()
   }
-  const toTile = () => roster.current?.querySelector<HTMLElement>('[data-seen="true"], [data-testid="pick-tile"]')?.focus()
+  // Back to whoever was read, wherever it stands
+  const toTile = () => {
+    const one = current()
+    const place = one ? team.indexOf(one.id) : -1
+    const seen = roster.current?.querySelector<HTMLElement>('[data-seen="true"]') ?? stage.current?.querySelectorAll<HTMLElement>('[data-berth]')[place]
+    ;(seen ?? roster.current?.querySelector<HTMLElement>('[data-testid="pick-tile"]'))?.focus({ preventScroll: true })
+  }
   useShortcuts({
     c: { label: 'Hold one, then compare', run: hold },
     i: { label: 'Read on about this one', run: read },
+    g: { label: start.label, run: () => { if (blocked === null && !start.busy) start.run() } },
   }, { title: 'Choosing a team' })
   useBack(() => (dossier.current?.contains(document.activeElement) ? toTile() : false))
   // Keys begin at the first portrait of a sheet
@@ -127,15 +135,17 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
       tone="red"
       weight={start.grave ? 'normal' : 'primary'}
       size={small ? undefined : 'big'}
-      disabled={blocked !== null || Boolean(start.busy)}
-      onClick={start.run}
+      hint="g"
+      disabled={blocked !== null}
+      aria-disabled={Boolean(start.busy)}
+      onClick={start.busy ? undefined : start.run}
       data-focus-first={(!small && !sheet) || undefined}
       data-testid={small && fit !== 'narrow' ? 'dock-start' : start.testId ?? 'crew-start'}
     >
       {start.busy || start.label}
     </Button>
   )
-  const looking = <Looking ref={dossier} page={page} onCompare={compare} />
+  const looking = <Looking ref={dossier} page={page} onCompare={compare} onShut={() => { if (inputMode() === 'keys') toTile() }} />
   const together = <Together size={team.length} report={scouting.report} failed={scouting.failed} onSeek={(element) => seek({ element })} />
   const staged = !(sheet && fit === 'narrow')
   const docked = fit === 'narrow' || (fit === 'middle' && offstage)
@@ -143,13 +153,13 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
   return (
     <CrewProvider value={model}>
       <div className="roost-crew" data-fit={fit} data-sheet={sheet}>
-        <div className="roost-crew-side">
+        <div className="roost-crew-side" data-reader={fit === 'wide' || undefined}>
           {staged && <Stage look={{ ...PLAIN, ...look }}>{tools}</Stage>}
           <div className="pixel night roost-crew-ready">
             <p className="roost-crew-hint"><b>{least === TEAM_SIZE ? `Exactly ${TEAM_SIZE}` : `Up to ${TEAM_SIZE}`}, no two of a kind.</b> {hint}</p>
             <Readiness onSeek={seek} />
             <div className="roost-crew-tools">
-              <Button tone="dark" size="small" disabled={suggestion.busy} onClick={() => void suggestion.suggest()} data-testid="suggest-team">{suggestion.busy ? 'Looking...' : 'Suggest a team'}</Button>
+              <Button tone="dark" size="small" aria-disabled={suggestion.busy} onClick={() => void suggestion.suggest()} data-testid="suggest-team">{suggestion.busy ? 'Looking...' : 'Suggest a team'}</Button>
               {!docked && <UndoButton undo={undo} canUndo={canUndo} />}
             </div>
             <Covers />

@@ -17,9 +17,8 @@
 .mode[data-danger='true'] strong { color: #ff9a84; }
 .mode[data-danger='true']:has(input:checked) { background: #5c0b12; }
 .at-stake { padding: var(--space-2) var(--space-3); background: #5c0b12; color: var(--c-white); font-size: var(--text-sm); }
-@media (max-width: 599px) {
+/* On a phone, and in the column beside the shelves */
+@media (max-width: 599px), (min-width: 900px) {
   .mode { flex-direction: column; align-items: flex-start; gap: 2px; }
   .mode .icon { width: 24px; height: 24px; }
 }
-/* A narrow column beside the shelves */
-@media (min-width: 900px) { .mode-boards { grid-template-columns: 1fr; gap: var(--space-2); } }

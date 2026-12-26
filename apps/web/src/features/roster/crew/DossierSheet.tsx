@@ -1,6 +1,7 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
 import { useBack } from '../../../input'
+import { inputMode } from '../../../input/mode'
 import { uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { DossierActs, DossierBody, DossierHead } from './Dossier'
@@ -18,7 +19,7 @@ interface Props {
 }
 
 const Turn = ({ to, name, icon, onTurn, testId }: { to: CreatureView | null; name: string; icon: string; onTurn: Props['onTurn']; testId: string }): ReactNode => (
-  <button type="button" className="roost-sheet-turn" disabled={!to} aria-label={to ? `${name}: ${to.species.name}` : name} onClick={() => to && onTurn(to)} data-testid={testId}><Icon src={uiIcon(icon)} /></button>
+  <button type="button" className="roost-sheet-turn" aria-disabled={!to} aria-label={to ? `${name}: ${to.species.name}` : name} onClick={() => to && onTurn(to)} data-testid={testId}><Icon src={uiIcon(icon)} /></button>
 )
 
 // For thumbs: read here, swipe to the next, and nobody is picked by accident
@@ -26,7 +27,11 @@ export function DossierSheet({ creature, before, after, onTurn, onCompare, onClo
   const from = useRef<{ x: number; y: number; grip: boolean } | null>(null)
   const [drag, setDrag] = useState(0)
   const [way, setWay] = useState<'next' | 'before' | null>(null)
+  const sheet = useRef<HTMLElement>(null)
   useBack(onClose)
+  useEffect(() => {
+    if (inputMode() === 'keys') sheet.current?.querySelector<HTMLElement>('[data-testid="dossier-pick"]')?.focus()
+  }, [])
 
   function turn(to: CreatureView | null, going: 'next' | 'before') {
     if (!to) return
@@ -55,7 +60,9 @@ export function DossierSheet({ creature, before, after, onTurn, onCompare, onClo
 
   return (
     <aside
+      ref={sheet}
       className="pixel night roost-sheet"
+      data-reader
       style={drag ? { transform: `translateY(${drag}px)` } : undefined}
       aria-label={`About ${creature.species.name}`}
       onPointerDown={press}

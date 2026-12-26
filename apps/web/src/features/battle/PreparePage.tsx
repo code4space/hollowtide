@@ -40,6 +40,7 @@ function Prepare({ loadout, activeBattle }: { loadout: string[]; activeBattle: B
   const [wager, setWager] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const highStakes = mode === 'highStakes'
+  const saved = team.length === 0 || saving.isLoading || sameTeam(team, loadout)
   const staked = members.find(({ id, data }) => id === wager && data?.species.source !== 'mission')
   const wagerId = staked?.id ?? null
 
@@ -68,7 +69,7 @@ function Prepare({ loadout, activeBattle }: { loadout: string[]; activeBattle: B
         tools={
           <>
             {saving.isSuccess && sameTeam(team, loadout) && <p className="pill" role="status">Team saved.</p>}
-            <Button size="small" disabled={team.length === 0 || saving.isLoading || sameTeam(team, loadout)} onClick={() => saveLoadout(team)} data-testid="save-team">Save team</Button>
+            <Button size="small" aria-disabled={saved} onClick={() => { if (!saved) void saveLoadout(team) }} data-testid="save-team">Save team</Button>
           </>
         }
       >

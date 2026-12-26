@@ -11,6 +11,7 @@ export function useSuggestion({ team, send, version }: Pick<Lineup, 'team' | 'se
   const [busy, setBusy] = useState(false)
 
   async function suggest() {
+    if (busy) return
     const asked = version()
     setBusy(true)
     try {

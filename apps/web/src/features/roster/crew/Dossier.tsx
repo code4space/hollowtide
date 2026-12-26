@@ -139,7 +139,7 @@ export function Dossier({ creature, onCompare, ref }: Props) {
   // Everybody is read from the top
   useLayoutEffect(() => { if (body.current) body.current.scrollTop = 0 }, [creature.id])
   return (
-    <aside ref={ref} className="pixel night roost-about" aria-label={`About ${creature.species.name}`} data-testid="dossier" data-who={creature.id}>
+    <aside ref={ref} className="pixel night roost-about" data-reader aria-label={`About ${creature.species.name}`} data-testid="dossier" data-who={creature.id}>
       <DossierHead creature={creature} />
       <DossierActs creature={creature} onCompare={onCompare} />
       <div ref={body} className="roost-about-body" tabIndex={-1}><DossierBody creature={creature} onCompare={onCompare} /></div>

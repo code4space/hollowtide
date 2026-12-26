@@ -93,6 +93,19 @@ describe('moving', () => {
     expect(at()).toBe('a')
   })
 
+  it('reads on in a long text, and leaves it sideways', () => {
+    show(<><div data-reader><Key id="a" place="0 0" /><div data-testid="text" style={{ overflowY: 'auto' }} /></div><Key id="z" place="0 100" /><Key id="b" place="100 0" /></>)
+    const text = screen.getByTestId('text')
+    Object.defineProperties(text, { scrollHeight: { value: 500 }, clientHeight: { value: 200 } })
+    text.scrollBy = (({ top }: ScrollToOptions) => { text.scrollTop = Math.min(300, text.scrollTop + top!) }) as typeof text.scrollBy
+    screen.getByTestId('a').focus()
+    press('ArrowDown')
+    press('ArrowDown')
+    expect([at(), text.scrollTop]).toEqual(['a', 300])
+    press('ArrowRight')
+    expect(at()).toBe('b')
+  })
+
   it('can be switched off by a screen', () => {
     const Still = () => { useOwnArrows(); return <><Key id="a" place="0 0" /><Key id="b" place="100 0" /></> }
     show(<Still />)
