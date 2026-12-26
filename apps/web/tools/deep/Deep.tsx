@@ -1,6 +1,6 @@
 // A whole fight with a Sleeper, by the rules of the server, without a server
 // ?id=harrowhull&depth=1&phase=2&team=Buccanotter,Cairnlet,Dewmote&seed=5&level=30&tell=anchorDrop
-// &open lets the entrance play. In the page: deep.act(action), deep.smart(), deep.until(move),
+// &lying finds it Broken, one hit before its next phase. &open lets the entrance play. In the page: deep.act(action), deep.smart(), deep.until(move),
 // After the end comes the result, with everything a first win brings. &dream=buccanotter stands in for a Familiar without pictures
 // deep.next('phase') plays the next action with such an event or move. 'lost' lets the team go down, best with a low level
 import { useCallback, useEffect, useState } from 'react'
@@ -12,7 +12,7 @@ import { Arena } from '../../src/features/battle/Arena'
 import { ResultView } from '../../src/features/battle/result/ResultView'
 import { useBattleMusic } from '../../src/features/battle/useBattleMusic'
 import { usePlayback } from '../../src/features/battle/usePlayback'
-import { CREW, dive, mended, momentOf, smartFor, toPhase, toTell, twoDown, viewOf, type Fight } from './fight'
+import { CREW, dive, lyingAtGate, mended, momentOf, smartFor, toPhase, toTell, twoDown, viewOf, type Fight } from './fight'
 
 const query = new URLSearchParams(location.search)
 const id = (query.get('id') ?? 'harrowhull') as SleeperId
@@ -28,7 +28,8 @@ function opened() {
   const there = phase > 1 ? toPhase(state, phase) : state
   const tell = query.get('tell')
   const ready = mended(tell ? toTell(there, tell) : there)
-  return query.has('fallen') ? twoDown(ready) : ready
+  const met = query.has('lying') ? lyingAtGate(ready) : ready
+  return query.has('fallen') ? twoDown(met) : met
 }
 const smart = smartFor(start().state)
 
