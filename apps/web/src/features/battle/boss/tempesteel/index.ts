@@ -1,6 +1,6 @@
 import { isRaised } from '../figure'
 import type { Giant, Pose, SheetBook, SleeperShow } from '../types'
-import { SCENE, UP } from './scene'
+import { isDown, SCENE, UP } from './scene'
 import SHEETS from './sheets.json'
 import { TempestProps } from './TempestProps'
 
@@ -22,8 +22,8 @@ const eel: Giant = {
     stare: { steps: ['idle0'], ms: 400 },
     settle: { steps: steps('settle', 5), ms: 420, once: true }, sleep: loop('sleep', 4, 680),
   },
-  rest: ({ unit, asleep }) => (asleep ? 'sleep' : unit.hp <= 0 ? 'hurt' : unit.broken || unit.status?.kind === 'sleep' ? 'daze' : isRaised(unit) ? 'pull' : 'idle'),
-  at: ({ phase, unit, asleep }) => [0, asleep || unit.broken ? 0 : UP[phase]],
+  rest: ({ unit, asleep }) => (asleep ? 'sleep' : unit.hp <= 0 ? 'hurt' : isDown(unit) ? 'daze' : isRaised(unit) ? 'pull' : 'idle'),
+  at: ({ phase, unit, asleep }) => [0, asleep || isDown(unit) ? 0 : UP[phase]],
   box: [-118, -128, 176, 126],
   foot: { picture: (phase) => `bank${phase}`, at: [-200, -30], w: 520, h: 84 },
   eyes: { slit: () => [3, 4], roam: 4, color: '#0c1230', isLit: (r, g, b) => b > 190 && g > 130 && b - r > 6 },

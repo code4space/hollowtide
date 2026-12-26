@@ -1,13 +1,15 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { BattleView } from '@hollowtide/contracts'
+import type { BattleView, BossPhase, UnitView } from '@hollowtide/contracts'
 import { dive, viewOf, type Dive } from '../../../../../tools/deep/fight'
 import type { Frame } from '../../frame'
 import { foesOf } from '../figure'
 import { bossLayout, isBeside } from '../layout'
 import { TEMPESTEEL } from '../tempesteel'
 import { boltsOf, NONE, spentAfter } from '../tempesteel/bolts'
+import { UP } from '../tempesteel/scene'
 import { Storms } from '../tempesteel/Storms'
+import type { Giant } from '../types'
 import { at, sceneWith } from './fight'
 
 const EEL: Dive = { id: 'tempesteel' }
@@ -69,6 +71,19 @@ describe('when its own lightning finds it', () => {
     expect(next.callout?.kind).toBe('break')
     expect(foesOf(next.battle)[0]!.broken).toBe(true)
   })
+})
+
+it('lies on the ground whenever it cannot hold itself up', () => {
+  const eel = TEMPESTEEL.figures[0] as Giant
+  const looks = (unit: Partial<UnitView>, phase: BossPhase) => {
+    const look = { battle: calm, unit: { ...lead, ...unit }, wide: true, phase, asleep: false }
+    return [eel.rest(look), eel.at?.(look)]
+  }
+  for (const phase of [2, 3] as const) {
+    expect(looks({}, phase)).toEqual(['idle', [0, UP[phase]]])
+    expect(looks({ broken: true }, phase)).toEqual(['daze', [0, 0]])
+    expect(looks({ status: { kind: 'sleep' } as UnitView['status'] }, phase)).toEqual(['daze', [0, 0]])
+  }
 })
 
 it('calls when lightning gathers, and hisses when somebody moves it on', () => {

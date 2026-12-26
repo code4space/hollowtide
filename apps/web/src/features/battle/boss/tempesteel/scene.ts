@@ -1,10 +1,12 @@
-import type { BossPhase } from '@hollowtide/contracts'
+import type { BossPhase, UnitView } from '@hollowtide/contracts'
 import type { Layer, Point, SceneArt } from '../types'
 
 const WHOLE = { w: 512, h: 400, y: 0, from: 'middle' } as const
 const NEAR = { w: 150, h: 288, y: -18, drift: 3, before: true, className: 'tempest-near' } as const
 // How far it hangs above its feet
 export const UP = { 1: 0, 2: -12, 3: -6 } as const
+// Only what keeps it awake keeps it up there
+export const isDown = ({ broken, status }: UnitView) => broken || status?.kind === 'sleep'
 const FLOOR = { 1: '#1b1c3c', 2: '#0d1630', 3: '#26345f' } as const
 
 // Numbers of the poster, see art/sleepers/tempesteel/arena.ts

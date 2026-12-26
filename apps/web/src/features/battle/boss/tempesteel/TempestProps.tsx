@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { foesOf } from '../figure'
 import type { PropsOnStage } from '../types'
-import { UP } from './scene'
+import { isDown, UP } from './scene'
 import { Storms } from './Storms'
 import { Strikes } from './Strikes'
 import { TempestMoments } from './TempestMoments'
@@ -11,7 +11,7 @@ import './tempest.css'
 function Air({ battle, places, scale }: PropsOnStage) {
   const [lead] = foesOf(battle)
   const phase = battle.boss?.phase ?? 1
-  const ground = places[lead!.id]!.feet - (lead!.broken || lead!.hp <= 0 ? 0 : UP[phase]) * scale
+  const ground = places[lead!.id]!.feet - (lead!.hp <= 0 || isDown(lead!) ? 0 : UP[phase]) * scale
   if (phase === 1) return null
   if (phase === 3) return <div className="tempest-room"><i className="tempest-drops" /><i className="tempest-drops" data-near /></div>
   return (
