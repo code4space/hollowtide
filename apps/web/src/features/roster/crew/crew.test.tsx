@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createStore } from '../../../app/store'
 import { Steering } from '../../../input/Steering'
 import { atWidth, mockCrew } from '../../../test/crew'
+import { makeLook, makeReport, scoutedIds } from '../../../test/fixtures'
 import { Crew, useLineup, type CrewProps } from '.'
 
 function Place({ team, ...crew }: Partial<CrewProps> & { team: string[] }) {
@@ -32,6 +33,19 @@ const reads = async (who: string) => {
   return within(screen.getByTestId('dossier'))
 }
 const TEAM = ['1 Ash', '2 Bay', '3 Cob']
+
+describe('the check of the team', () => {
+  it('asks with the level that waits, and warns even with free places', async () => {
+    const worry = { id: 'outmatched', kind: 'worry' as const, icon: null, name: 'Level 40 waits there', text: 'Your team is about level 12.', seek: null }
+    await open({ foes: { title: 'Somebody', kinds: [], level: 40 } }, {
+      team: ['a'],
+      server: { 'GET roster/scout': (_body, request) => ({ body: { team: makeReport({ worries: new URL(request.url).searchParams.get('level') === '40' ? [worry] : [] }), looks: scoutedIds(request, 'looks').map((id) => makeLook(id)) } }) },
+    })
+    const check = within(screen.getByTestId('team-preview'))
+    expect(await check.findByText('Level 40 waits there')).toBeTruthy()
+    expect(check.getByText('Room for two more.')).toBeTruthy()
+  })
+})
 
 describe('reading about somebody', () => {
   it('follows the mouse without a click, and leaves the team alone', async () => {

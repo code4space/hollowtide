@@ -27,7 +27,7 @@ function Goal({ deep, sleeper, dive }: Omit<Props, 'loadout'>) {
   return (
     <section className="pixel night panel dive-goal">
       <h2>How deep</h2>
-      <SegmentedControl label="How deep" hideLabel options={options} value={String(dive)} onChange={(team) => setParams({ team }, { replace: true })} />
+      <SegmentedControl label="How deep" hideLabel options={options} value={String(dive)} onChange={(wanted) => setParams((now) => new URLSearchParams([...now].filter(([name]) => name !== 'dive').concat([['dive', wanted]])), { replace: true })} />
       {chosen ? <p>Level {chosen.level}. {chosen.state === 'beaten' ? 'You have been here before.' : 'Nobody has settled it here yet.'}</p> : restless && <p><strong>{restless.twist.name}.</strong> {restless.twist.text}</p>}
       <Loot balances={reward} />
     </section>

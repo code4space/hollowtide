@@ -13,7 +13,7 @@ export default function SleeperPage() {
   const query = useGetDeepQuery(undefined, { refetchOnMountOrArgChange: true })
   const loadout = useGetPlayerQuery().data?.loadout ?? []
   const deep = query.data
-  useFromTop(`${id} ${params.has('team')}`)
+  useFromTop(`${id} ${params.has('dive')}`)
   const sleeper = deep?.sleepers.find((one) => one.id === id)
 
   if (!deep || !sleeper) return (
@@ -21,7 +21,7 @@ export default function SleeperPage() {
       <QueryState query={query}>{() => <EmptyState title="Nothing by that name sleeps here"><Link className="btn btn-orange" to="/deep">Back up</Link></EmptyState>}</QueryState>
     </Screen>
   )
-  const dive = diveFrom(params.get('team'), sleeper, restlessHere(deep, sleeper.id))
+  const dive = diveFrom(params.get('dive'), sleeper, restlessHere(deep, sleeper.id))
   if (dive) return (
     <Screen title={sleeper.name} testId="screen-divers" back={placeOf(sleeper.id)} scene="battle/undertow" track="undertow">
       <Divers deep={deep} sleeper={sleeper} dive={dive} loadout={loadout} />

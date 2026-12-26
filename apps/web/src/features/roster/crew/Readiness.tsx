@@ -46,6 +46,12 @@ export function Readiness({ onSeek, brief = false, blocked }: Props) {
   const leaving = open === null ? undefined : members[open]
   const worries = report?.worries ?? []
   const shown = brief ? worries.slice(0, 1) : worries
+  const list = (
+    <ul className="roost-ready-list" data-testid="team-warnings">
+      {shown.map((worry) => <Worry key={worry.id} worry={worry} onSeek={onSeek} />)}
+      {shown.length < worries.length && <li className="roost-ready-more" aria-label={`and ${worries.length - shown.length} more`}>+{worries.length - shown.length}</li>}
+    </ul>
+  )
   const line = () => {
     if (incoming) return <p className="roost-ready-line"><span>Who makes room for <b>{newcomer?.species.name ?? 'it'}</b>?</span></p>
     if (leaving) {
@@ -58,16 +64,15 @@ export function Readiness({ onSeek, brief = false, blocked }: Props) {
     }
     if (note) return <p className="roost-ready-line" data-testid="team-note"><Icon src={uiIcon('info')} /><span>{note}</span></p>
     if (blocked) return <p className="roost-ready-line">{blocked}</p>
-    if (team.length < TEAM_SIZE) return <p className="roost-ready-line">{FREE[team.length]}</p>
+    if (team.length < TEAM_SIZE) {
+      const free = <p className="roost-ready-line">{FREE[team.length]}</p>
+      if (!worries.length) return free
+      return brief ? list : <>{free}{list}</>
+    }
     if (failed) return <p className="roost-ready-line">Could not check how they fit together. You can still go.</p>
     if (!report) return <p className="roost-ready-line">Looking them over...</p>
     if (!worries.length) return <Sound covers={report.covers} />
-    return (
-      <ul className="roost-ready-list" data-testid="team-warnings">
-        {shown.map((worry) => <Worry key={worry.id} worry={worry} onSeek={onSeek} />)}
-        {shown.length < worries.length && <li className="roost-ready-more" aria-label={`and ${worries.length - shown.length} more`}>+{worries.length - shown.length}</li>}
-      </ul>
-    )
+    return list
   }
   return <div className="roost-ready" data-brief={brief} aria-live={brief ? undefined : 'polite'} aria-busy={stale} data-testid={brief ? 'dock-news' : 'team-preview'}>{line()}</div>
 }

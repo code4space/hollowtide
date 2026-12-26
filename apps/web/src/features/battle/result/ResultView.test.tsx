@@ -79,7 +79,7 @@ describe('result screen', () => {
     it('leads to the team when another fight is open by now', async () => {
       const { router } = await finish(lost, undefined, { 'POST deep/fights': () => ({ status: 409, body: { error: { code: 'battle_active', message: 'Another battle is open' } } }) })
       await again()
-      await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/deep/harrowhull?team=restless'))
+      await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/deep/harrowhull?dive=restless'))
     })
   })
 

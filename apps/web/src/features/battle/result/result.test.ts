@@ -21,9 +21,9 @@ describe('nextStep below the islands', () => {
     expect(nextStep(fight, true).to).toBe('/deep#harrowhull')
   })
   it('leads whoever lost straight to the team, at the same depth', () => {
-    expect(nextStep(fight, false)).toMatchObject({ to: '/deep/harrowhull?team=2', label: 'Change team' })
+    expect(nextStep(fight, false)).toMatchObject({ to: '/deep/harrowhull?dive=2', label: 'Change team' })
     const turning = { mode: 'deep', boss: { ...boss!, sleeper: { ...sleeper, restless: true } } } as const
-    expect(nextStep(turning, false).to).toBe('/deep/harrowhull?team=restless')
+    expect(nextStep(turning, false).to).toBe('/deep/harrowhull?dive=restless')
   })
 })
 

@@ -44,7 +44,7 @@ describe('the way down', () => {
     open('/deep', makeDeep({ sleepers: [settled], restless }))
     const notice = await screen.findByTestId('deep-notice')
     expect(notice.textContent).toContain('Thin Ice')
-    expect(within(notice).getByTestId('restless-dive').getAttribute('href')).toBe('/deep/harrowhull?team=restless')
+    expect(within(notice).getByTestId('restless-dive').getAttribute('href')).toBe('/deep/harrowhull?dive=restless')
   })
 
   it('says so once it is settled', async () => {
@@ -77,7 +77,7 @@ describe('the way down', () => {
 describe('face to face', () => {
   it('shows what is known, and leaves the rest open', async () => {
     open('/deep/harrowhull', makeDeep())
-    expect((await screen.findByTestId('choose-1')).getAttribute('href')).toBe('/deep/harrowhull?team=1')
+    expect((await screen.findByTestId('choose-1')).getAttribute('href')).toBe('/deep/harrowhull?dive=1')
     expect(screen.queryByTestId('choose-2')).toBeNull()
     expect(screen.getByTestId('depth-2').textContent).toContain('Something else first')
     const lines = within(screen.getByTestId('notes')).getAllByRole('listitem')
@@ -89,7 +89,7 @@ describe('face to face', () => {
   it('keeps a settled one open for more, with the best rounds', async () => {
     open('/deep/harrowhull', makeDeep({ sleepers: [settled], restless }))
     expect((await screen.findByTestId('depth-1')).textContent).toContain('settled in 10 rounds')
-    expect(screen.getByTestId('choose-restless').getAttribute('href')).toBe('/deep/harrowhull?team=restless')
+    expect(screen.getByTestId('choose-restless').getAttribute('href')).toBe('/deep/harrowhull?dive=restless')
     expect(screen.getByTestId('dream').textContent).toContain('Inkeeper')
   })
 
@@ -101,12 +101,12 @@ describe('face to face', () => {
     const before = scroll.mock.calls.length
     expect(before).toBeGreaterThanOrEqual(2)
     fireEvent.click(await screen.findByTestId('dive-2'))
-    await waitFor(() => expect(router.state.location.search).toBe('?team=2'))
+    await waitFor(() => expect(router.state.location.search).toBe('?dive=2'))
     expect(scroll).toHaveBeenCalledTimes(before)
     scroll.mockRestore()
   })
   it('offers no dive to one out of reach, however the address reads', async () => {
-    open('/deep/tempesteel?team=1', makeDeep())
+    open('/deep/tempesteel?dive=1', makeDeep())
     expect(await screen.findByText('Finish The Vane Stacks')).toBeTruthy()
     expect(screen.queryByTestId('dive')).toBeNull()
   })
@@ -125,19 +125,28 @@ describe('the divers', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/battle'))
     return sent
   }
+  it('are chosen from everybody, and looking around keeps the dive', async () => {
+    const { router } = open('/deep/harrowhull', makeDeep())
+    fireEvent.click(await screen.findByTestId('choose-1'))
+    const only = await screen.findByTestId('quick-team')
+    expect(only.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(only)
+    await waitFor(() => expect(router.state.location.search).toBe('?dive=1&team=1'))
+    expect(screen.getByTestId('screen-divers')).toBeTruthy()
+  })
   it('go down with the team of last time', async () => {
-    expect(await dive('/deep/harrowhull?team=1', makeDeep())).toEqual([{ sleeperId: 'harrowhull', depth: 1, creatureIds: ['a', 'b', 'c'] }])
+    expect(await dive('/deep/harrowhull?dive=1', makeDeep())).toEqual([{ sleeperId: 'harrowhull', depth: 1, creatureIds: ['a', 'b', 'c'] }])
   })
   it('say when they go for the restless one', async () => {
-    expect(await dive('/deep/harrowhull?team=restless', makeDeep({ sleepers: [settled], restless }))).toEqual([{ sleeperId: 'harrowhull', depth: 2, creatureIds: ['a', 'b', 'c'], restless: true }])
+    expect(await dive('/deep/harrowhull?dive=restless', makeDeep({ sleepers: [settled], restless }))).toEqual([{ sleeperId: 'harrowhull', depth: 2, creatureIds: ['a', 'b', 'c'], restless: true }])
   })
   it('change their mind about the depth', async () => {
-    const { router } = open('/deep/harrowhull?team=1', makeDeep({ sleepers: [settled] }))
+    const { router } = open('/deep/harrowhull?dive=1', makeDeep({ sleepers: [settled] }))
     fireEvent.click(await screen.findByTestId('dive-3'))
-    await waitFor(() => expect(router.state.location.search).toBe('?team=3'))
+    await waitFor(() => expect(router.state.location.search).toBe('?dive=3'))
   })
   it('wait while another battle is open', async () => {
-    open('/deep/harrowhull?team=1', makeDeep(), { 'GET battles/active': () => ({ body: { battle: makeBattle() } }) })
+    open('/deep/harrowhull?dive=1', makeDeep(), { 'GET battles/active': () => ({ body: { battle: makeBattle() } }) })
     expect(await screen.findByTestId('resume-battle')).toBeTruthy()
     expect(await screen.findByTestId<HTMLButtonElement>('dive')).toHaveProperty('disabled', true)
   })

@@ -24,7 +24,7 @@ export const known = ({ notes }: SleeperView) => notes.filter(({ text }) => text
 export const daring = ({ feats }: SleeperView) => feats.filter(({ done }) => done).length
 
 export const placeOf = (id: SleeperId) => `/deep/${id}`
-export const diveTo = (id: SleeperId, dive: Dive) => `${placeOf(id)}?team=${dive}`
+export const diveTo = (id: SleeperId, dive: Dive) => `${placeOf(id)}?dive=${dive}`
 export const backTo = (id: SleeperId) => `/deep#${id}`
 
 // Only what may be dived to right now
