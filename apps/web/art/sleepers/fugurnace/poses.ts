@@ -9,8 +9,8 @@ type Frames = Giant['frames']
 export type Look = Partial<Stance>
 const LAST = { crust: 0, hat: false, bare: true, ember: 0.12 }
 export const beast = (stance: Look) => (k: Rig): Pose => {
-  fugurnace(k, { ...SHUT, ...stance })
-  return { spots: Object.fromEntries(eyesIn(k).map((spot, i) => [`eye${i}`, spot])) }
+  const spots = fugurnace(k, { ...SHUT, ...stance })
+  return { spots: { ...Object.fromEntries(eyesIn(k).map((spot, i) => [`eye${i}`, spot])), ...spots } }
 }
 
 const loop = (name: string, frames: number, look: (t: number, swing: number) => Look): [string, Look][] =>

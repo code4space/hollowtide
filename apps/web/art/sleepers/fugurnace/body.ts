@@ -1,4 +1,4 @@
-import { add, dot, scale, unit, type V2, type V3 } from '../../kit/math.ts'
+import { add, apply, dot, rotate, scale, unit, type V2, type V3 } from '../../kit/math.ts'
 import { paint, type Material, type Rig } from '../../kit/rig.ts'
 import { count, curve, mix, TAU } from '../kit.ts'
 import { at, BARE_PIPE, blendWay, facing, glassBall, hot, outOf, PIPE, type Bulb, type Heat, type Skin } from './glass.ts'
@@ -223,7 +223,8 @@ export function bulbOf(s: Stance): Bulb {
   return { center: [0, radius[1] * mix(0.84, 0.98, s.full) - s.rest * 0.12, 0], radius }
 }
 
-export function fugurnace(k: Rig, s: Stance) {
+// Gives back where its breath and its smoke come from
+export function fugurnace(k: Rig, s: Stance): Record<'mouth' | 'stack', V3> {
   const body = bulbOf(s)
   const round = mix(0.88, 1.44, s.full) * (1 - s.limp * 0.24)
   const cheeks = [1, -1].map((side): Bulb => ({ center: at(body, facing(side * mix(46, 47, s.full), mix(-24, -15, s.full)), mix(0.76, 0.74, s.full)), radius: [round * 1.05, round * 0.96, round] }))
@@ -247,4 +248,6 @@ export function fugurnace(k: Rig, s: Stance) {
     if (s.hat) kilnHat(k, at(body, HAT_AT, 0.9), blendWay(outOf(body, HAT_AT), [0.1, 1, 0.1], 0.52 - s.limp * 0.3), s)
   })
   if (s.rest < 0.3) threads(k, body, s)
+  const turned = rotate([lean, 0, list])
+  return { mouth: apply(turned, at(body, skin.mouth, 1.04 + s.pout * 0.2)), stack: apply(turned, add(at(body, HAT_AT), [0, s.hat ? 1.7 : 0.6, 0])) }
 }
