@@ -105,7 +105,9 @@ Two more work the same way, but nobody has to play them: `elements` The Soft Spo
 - **In Tune:** three Perfects in a row make up for one miss of the same approach, once. It then counts as Good.
 - Rarer guests ask for more, never for faster fingers. **Long rings** from tier 5: press at the glow, let go where the ring is used up. Letting go early is forgiven by half again the usual window, and holding on too long costs hardly anything. A press that was right but let go far too soon still counts as Good. **Two verses** from tier 6, with a breath of 2.2 seconds between them.
 - The answer is played, not shown. How long a guest thinks depends on its rarity and on how close it was, never on the answer. Its looks and steps are drawn from the encounter, so nothing gives the answer away.
-- Then the joining. Tiers 1 and 2 are glad on the spot. Tiers 3 to 5 stand on a stage of their element. Tier 6 is drawn into the sky by falling stars, tier 7 breaks the moon, tier 8 opens its eyes in the dark. After that comes the plate: one cut star for each tier, name, role, elements, nature, ultimate, and what it is worth to your crew.
+- Then the joining. Tiers 1 and 2 are glad on the spot. Tiers 3 to 5 stand on a stage of their element. Tier 6 is drawn into the sky by falling stars, tier 7 breaks the moon, tier 8 opens its eyes in the dark. After that comes the plate: one cut gem for each tier, name, role, elements, nature, ultimate, and what it is worth to your crew.
+- From the bait until the guest has answered and left the screen, the guide says nothing, because anything it said could give the answer away.
+- Rarity is a row of cut gems and a word. Stars mean growth, everywhere.
 - Any press ends a scene, and a known kind has a shorter one. With reduced motion there is only the plate.
 - The first ring of all is a lesson that waits for the player and counts for nothing. So is the first long one.
 

@@ -222,7 +222,7 @@ The meeting may be as grand as it likes, but it never lies:
 - The spiral over the hollow climbs one colour for each tier and stops at the true one. It never hints at more than came, and a guaranteed guest skips the colours that were never possible.
 - Only the tier is told early. Element and name stay hidden until the guest steps out.
 - The beats before an answer follow the tier and the published chance, never the answer. Bait with 100% has none.
-- Whoever joins gets a scene as great as its tier, and then a plate with its stars, name, ultimate and worth. [DEEP_WATER.md](DEEP_WATER.md) has the rings, the seconds and the chances.
+- Whoever joins gets a scene as great as its tier, and then a plate with its gems, name, ultimate and worth. [DEEP_WATER.md](DEEP_WATER.md) has the rings, the seconds and the chances.
 - A refusal has no sad theme, no "almost" and no countdown. It shows the old chance and the better one. Whoever leaves for good looks back once and leaves its trail lit.
 - Length follows rarity. Tier 1 takes about one second, tier 4 two, tier 6 five, tier 7 eight and tier 8 thirteen. Somebody met before takes about two thirds of that. Every arrival can be skipped, the rare ones in two taps.
 - A duplicate says exactly what it brought: a star up to the third, shards after that, and dust each time.

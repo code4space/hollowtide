@@ -68,14 +68,17 @@ async function pressLit(page: Page, attempt: number) {
   return (await answered).ok()
 }
 
+// A chosen card rises by this much
+const LIFT = 6
+
 // Why it was wrong never hides what may be right, nor what it speaks of
-export const expectOpen = (page: Page) => expect.poll(() => page.evaluate(() => {
+export const expectOpen = (page: Page) => expect.poll(() => page.evaluate((lift) => {
   const said = document.querySelector('[data-testid="drill-refusal"]')?.getBoundingClientRect()
   if (!said) return []
-  const isUnder = ({ left, right, top, bottom }: DOMRect) => said.left < right && left < said.right && said.top < bottom && top < said.bottom
+  const isUnder = ({ left, right, top, bottom }: DOMRect) => said.left < right && left < said.right && said.top < bottom && top + lift < said.bottom
   const shown = document.querySelectorAll('.deck [data-card]:not([aria-disabled="true"]), [data-unit-button], .plate, .drill-ask')
   return [...shown].filter((one) => isUnder(one.getBoundingClientRect())).map((one) => one.outerHTML.slice(0, 80))
-})).toEqual([])
+}, LIFT)).toEqual([])
 
 async function answer(page: Page) {
   await expectLight(page)

@@ -20,7 +20,7 @@ const starters = new WeakMap<Page, string>()
 // An old hand, who has the guide behind them
 export async function joinWithStarter(page: Page) {
   const username = await enroll(page)
-  await page.addInitScript(() => localStorage.setItem('glade.learnt', '["touch","hold"]'))
+  await page.addInitScript(() => { if (origin !== 'null') localStorage.setItem('glade.learnt', '["touch","hold"]') })
   await page.goto('/')
   await expect(page.getByTestId('screen-starter')).toBeVisible()
   const pick = page.getByTestId('starter-pick-combat')

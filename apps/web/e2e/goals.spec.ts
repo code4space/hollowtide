@@ -20,7 +20,7 @@ test('befriending fills the almanac, and the journal pays once', async ({ page }
   }
 
   await page.goto('/almanac')
-  await expect(page.getByTestId('almanac-count')).toContainText(/^[1-9]\d* of 90 befriended/)
+  await expect(page.getByTestId('almanac-count')).toContainText(/^[1-9]\d* of 95 befriended/)
 
   await page.goto('/journal')
   await page.getByTestId('tab-achievement').click()
@@ -38,7 +38,7 @@ test('the almanac is read by keyboard, page by page', async ({ page }) => {
   await joinWithStarter(page)
   await page.getByTestId('hub-almanac').focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByTestId('almanac-count')).toContainText('1 of 90 befriended')
+  await expect(page.getByTestId('almanac-count')).toContainText('1 of 95 befriended')
 
   await page.getByTestId('almanac-contents').focus()
   await page.keyboard.press('ArrowRight')
