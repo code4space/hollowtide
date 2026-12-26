@@ -1,5 +1,7 @@
 .tempest-props { position: absolute; inset: 0; pointer-events: none; --hud: 300px; }
 .tempest-props i { position: absolute; image-rendering: pixelated; }
+/* Up behind the status bars, and never below the stage, or the page would scroll */
+.tempest-room { position: absolute; inset: calc(-1 * var(--hud)) 0 0; overflow: hidden; }
 
 /* Far away it goes past, all day long */
 .tempest-coils { animation: tempest-coils 90s steps(512) infinite; }
@@ -31,12 +33,13 @@
 .tempest-rain[data-near] { z-index: 1046; opacity: 0.75; animation-duration: 1050ms; background-position: calc(70 * var(--s)) calc(40 * var(--s)); }
 @keyframes tempest-rain { to { transform: translate(calc(-192 * var(--s)), calc(576 * var(--s))); } }
 /* It has stopped raining. The rain is still there */
-.tempest-drops { inset: calc(-1 * var(--hud)) 0 calc(-192 * var(--s)); background-image: url('/sleepers/tempesteel/drops.png'); opacity: 0.75; animation: tempest-drops 26s steps(192) infinite; }
+.tempest-drops { inset: 0 0 calc(-192 * var(--s)); background-image: url('/sleepers/tempesteel/drops.png'); opacity: 0.75; animation: tempest-drops 26s steps(192) infinite; }
 .tempest-drops[data-near] { z-index: 1046; opacity: 0.9; animation-duration: 15s; background-position: calc(90 * var(--s)) calc(50 * var(--s)); }
 @keyframes tempest-drops { to { transform: translateY(calc(-192 * var(--s))); } }
 
 /* A cloud for one person only */
-.tempest-storms { transition: opacity 160ms steps(4); }
+.tempest-storms { transition: opacity 160ms steps(4); animation: tempest-gathers 320ms steps(4) 260ms backwards; }
+@keyframes tempest-gathers { from { opacity: 0; } }
 .tempest-storms[data-quiet] { opacity: 0; }
 .tempest-cloud {
   left: 0;
@@ -113,7 +116,7 @@
   animation: tempest-tight 1100ms steps(9) infinite;
 }
 @keyframes tempest-tight { from { opacity: 0; transform: scale(1.24) rotate(-10deg); } 35% { opacity: 0.9; } to { opacity: 0; transform: scale(0.7) rotate(12deg); } }
-.tempest-sky { position: absolute; inset: calc(-1 * var(--hud)) 0 0; z-index: 1090; overflow: hidden; }
+.tempest-sky { z-index: 1090; }
 .tempest-sky i {
   left: 0;
   right: 0;
@@ -154,10 +157,10 @@
 }
 .tempest-passing[data-first] { left: 70%; animation-duration: calc(1000ms * var(--tempo)); }
 .tempest-passing[data-far] { left: 14%; z-index: 98; scale: 0.8; animation-duration: calc(1900ms * var(--tempo)); }
-@keyframes tempest-passes { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 110vh)); } }
+@keyframes tempest-passes { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 100vh - var(--hud))); } }
 
 /* And then it is quiet */
-.tempest-halves { position: absolute; inset: calc(-1 * var(--hud)) 0 0; z-index: 1115; overflow: hidden; }
+.tempest-halves { z-index: 1115; }
 .tempest-halves i { top: 0; left: auto; right: 44%; width: 160%; height: 100%; background: url('/sleepers/tempesteel/half.png') 100% 50% / calc(600 * var(--s)) calc(400 * var(--s)) repeat-y; animation: tempest-parts calc(1500ms * var(--tempo)) steps(26) both; }
 .tempest-halves i:last-child { right: auto; left: 44%; scale: -1 1; }
 @keyframes tempest-parts { 0%, 16% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); } 100% { transform: translateX(-70%); } }

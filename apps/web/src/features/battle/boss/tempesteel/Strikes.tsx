@@ -37,7 +37,7 @@ export function Strikes(props: PropsOnStage) {
       <Tail {...props} />
       {action?.phase === 'strike' && struck.map((id, i) => { const { x, y, w, h } = places[id]!.body; return <Bolt key={id} x={Math.round(x + w / 2)} y={Math.round(y + h)} look={i} late={action.skillId === SKY ? 380 + i * 90 : 0} /> })}
       {pulls && battle.winner === null && <i className="tempest-tight" style={{ left: home.x, top: home.feet }} />}
-      {sky && <div className="tempest-sky" data-way={sky}><i /></div>}
+      {sky && <div className="tempest-room tempest-sky" data-way={sky}><i /></div>}
     </>
   )
 }

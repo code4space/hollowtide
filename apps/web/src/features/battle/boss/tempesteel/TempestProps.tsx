@@ -13,12 +13,11 @@ function Air({ battle, places, scale }: PropsOnStage) {
   const phase = battle.boss?.phase ?? 1
   const ground = places[lead!.id]!.feet - (lead!.broken || lead!.hp <= 0 ? 0 : UP[phase]) * scale
   if (phase === 1) return null
-  if (phase === 3) return <><i className="tempest-drops" /><i className="tempest-drops" data-near /></>
+  if (phase === 3) return <div className="tempest-room"><i className="tempest-drops" /><i className="tempest-drops" data-near /></div>
   return (
     <>
       <div className="tempest-lid" style={{ top: ground }}><i /></div>
-      <i className="tempest-rain" />
-      <i className="tempest-rain" data-near />
+      <div className="tempest-room"><i className="tempest-rain" /><i className="tempest-rain" data-near /></div>
     </>
   )
 }

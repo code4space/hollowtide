@@ -21,9 +21,9 @@ export function TempestMoments({ battle, frame, places, scale, still }: PropsOnS
   return (
     <>
       {cue?.moment === 'wakes' && frame?.entrance === 'sleeper' && pose === 'cloud' && <i className="tempest-within" style={{ left: x + browOf(1)[0] * scale, top: feet - 52 * scale }} />}
-      {cue?.moment === 'gathers' && battle.boss?.phase === 1 && !still && <i className="tempest-passing" data-first />}
-      {turns === 2 && <><i className="tempest-passing" /><i className="tempest-passing" data-far /></>}
-      {turns === 3 && <div className="tempest-halves"><i /><i /></div>}
+      {cue?.moment === 'gathers' && battle.boss?.phase === 1 && !still && <div className="tempest-room"><i className="tempest-passing" data-first /></div>}
+      {turns === 2 && <div className="tempest-room"><i className="tempest-passing" /><i className="tempest-passing" data-far /></div>}
+      {turns === 3 && <div className="tempest-room tempest-halves"><i /><i /></div>}
       {cue?.moment === 'falls' && pose === 'struck' && HITS.map(([dx, dy, look, late]) => <Bolt key={dx} x={x + dx * scale} y={feet + dy * scale} look={look} late={late} />)}
       {cue?.moment === 'falls' && pose === 'daze' && (
         <div className="tempest-crash" style={{ left: x + 20 * scale, top: feet + 14 * scale }}>
