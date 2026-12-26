@@ -209,4 +209,56 @@ export const EMBER: Record<string, Companion> = {
       text: 'Nobody ever thanks it. You want five more minutes, and there it is, and it is dark. I threw a boot at mine. Then came a winter when I could not stop. I worked until the window went grey, every night, and there was no one left in the house to tell me to go to bed. Snuffox did not tell me either. Click, it said.',
     },
   },
+  pufferglass: {
+    nature: 'shy', food: 'kelp', gift: 'marble', loves: 'pet', dislikes: 'play', home: 'kiln',
+    acts: {
+      pet: 'It is warm, and hums a note when you go round the rim with one finger. It leans in, so that you do not stop.',
+      feed: 'You can see where it goes. It follows your eyes down, and turns round, blushing.',
+      play: 'You throw the ball. It has closed its eyes and is four times its size. The ball rolls to a stop beside it.',
+      talk: 'It mists up while it listens. You find that you have been lowering your voice as well.',
+      rest: 'You fold a cloth and set it down in the middle. It lets out a breath that it had been keeping since noon.',
+      gift: 'It holds it up against the light, then itself beside it, and compares. They have the same green in them.',
+      practise: 'It breathes in and stands. You knock, carefully, with one knuckle. It nods: harder. It wants to be sure.',
+    },
+    refuses: 'It has gone round, tight and slightly orange. It is not angry. It would just like to be put back on the shelf.',
+    talk: [
+      'It says "mind the step". There is no step. It has said it at that spot every day, and it feels better for it.',
+      'It has worked out the safest way through your house, and shows it to you. It goes round the cat with a wide berth.',
+      'It admits that it is not afraid of falling. It is afraid of what your face would do.',
+      'It asks you to tap it, just once, and listen. It is a clear note, and goes on for a long time. "No crack," it says. "I thought that there might be. I have been so happy."',
+    ],
+    emote: { name: 'All Puffed Up', text: 'Swells to twice its size, holds it with great dignity, and lets it go in one long squeak.' },
+    idle: { name: 'Checking for Draughts', text: 'Floats a little to the left, tests the shelf, and floats back.' },
+    greeting: { name: 'Hands First', text: 'Looks to see what you are carrying, waits until you have put it down, and then comes at full speed.' },
+    accessory: { name: 'Net and Cork', text: 'The rope net that good floats wear, with a cork on top. It has never felt so safe.' },
+    skin: { name: 'Sea Glass', text: 'Frosted pale green, soft at every edge, as if the sea had been turning it over for a hundred years.' },
+    voice: { name: 'Finger on the Rim', text: 'One clear ringing note that bends, with a small breath before it.' },
+    errand: {
+      title: 'Handle Without Care', need: { care: 'pet', target: 6 },
+      text: 'Everybody is so careful with it. It would like to see how one touches a thing that cannot break, and whether that looks any different. Pet somebody, six times, and do not hold back.',
+      done: 'It watched all six times from behind a cushion. That evening it came and pushed itself under your hand, hard, with a clink. It did not break. It is still telling people.',
+    },
+    scenes: [
+      {
+        title: 'The Good Shelf', lines: [
+          tell('It has been standing beside your door since it got light. There is something wrong with the shelf. It is too far away.'),
+          say('tobin', 'It has been on every sill in the house. I measured them for it. They are all level.'),
+          tell('You take the shelf down, and put it up again next to the bed. It goes along it once from end to end.'),
+          tell('Then it settles, and gives a small tick, the way glass does when it has finally cooled.'),
+        ],
+      },
+      {
+        title: 'Butterfingers', lines: [
+          tell('Your foot catches on the mat, and it goes out of your arms. It is a long way to the floor.'),
+          tell('It has all the time that it needs to breathe in. It does not breathe in. It looks at you, the whole way down.'),
+          tell('It lands, bounces twice, and rolls under the table. Then it is very quiet.'),
+          tell('When you crawl in after it, it is sitting there, small and thin and quite clear. You were holding your breath, it says. It thought that one of you ought to let go.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'This page is wrapped in tissue paper.',
+      text: 'People ask me how I can work with glass, with hands like mine. I used to say: carefully. Now I have a Pufferglass, and I say something else. It rides on my shoulder where the hammers are. It has seen everything I ever dropped. The careful ones never made anything, they only held on. You have to hold a thing as though it could break and love it as though it could not.',
+    },
+  },
 };

@@ -22,11 +22,14 @@ interface Props {
   creature: CreatureView
   // Its place in the team, counted from 1
   place?: number | null
+  // Differ from its own where all fight at one level
+  level?: number
+  power?: number
 }
 
 // The parts of a portrait, the holder is `.tile[data-tier]`
-export const TileFace = memo(function TileFace({ creature, place = null }: Props) {
-  const { species, level, star, power, bond } = creature
+export const TileFace = memo(function TileFace({ creature, place = null, level = creature.level, power = creature.power }: Props) {
+  const { species, star, bond } = creature
   const caring = useFeature('care')
   const stirring = stirringOf(creature)
   return (

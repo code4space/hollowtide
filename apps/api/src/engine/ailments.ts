@@ -46,7 +46,8 @@ export function applyCondition(scene: Scene, unit: Unit, { id, turns, amount = C
   if (guard) return traitWorks(scene, guard);
   const old = conditionOf(unit, id);
   // Without turns it ends when the giver acts again
-  const timing = CONDITIONS[id].lasts ? { turns: 0 } : turns ? { turns: Math.max(turns, old?.until ? 0 : old?.turns ?? 0) } : old && !old.until ? { turns: old.turns } : { turns: 1, until: by.id };
+  const lasts = turns && id === 'marked' && underWeather(state, 'longDusk') ? turns + RAINS.longer : turns;
+  const timing = CONDITIONS[id].lasts ? { turns: 0 } : lasts ? { turns: Math.max(lasts, old?.until ? 0 : old?.turns ?? 0) } : old && !old.until ? { turns: old.turns } : { turns: 1, until: by.id };
   const next: Condition = {
     id, ...timing, amount: Math.max(amount * boost, old?.amount ?? 0), since: CONDITIONS[id].prompt ? BEFORE : stampOf(state), by: by.id,
     ...(slows && { slows }), ...(readies && { readies }), ...(keen && { keen }), ...(tied && { tied }),

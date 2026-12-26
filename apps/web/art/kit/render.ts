@@ -3,6 +3,7 @@ import { enliven, mannerOf, posture, studyLegs, type Build } from './living.ts'
 import { add, apply, clamp, dot, invert, mix, move, multiply, rotate, scale, stretch, turn, unit, type M34, type V3 } from './math.ts'
 import type { Layer, Outfit } from './outfit.ts'
 import { Canvas } from './png.ts'
+import { swiftSearch, type Search } from './swift.ts'
 import { Rig, STILL, type Creature, type Eye, type Gait, type Material, type Pose, type Prim } from './rig.ts'
 
 const LIGHT = unit([-0.55, 0.8, 0.62])
@@ -13,9 +14,17 @@ const TONE_STEPS = [0.2, 0.36, 0.53, 0.8, 0.94]
 const INK = hex('#140d2a')
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
-interface Ready { prim: Prim; inverse: M34; factor: number; box: [number, number, number, number, number, number] }
-interface Hit { depth: number; tone: number; material: Material; prim: number }
-export interface Shot { view: M34; zoom: number; centerX: number; baseline: number; width: number; height: number }
+export interface Ready { prim: Prim; inverse: M34; factor: number; box: [number, number, number, number, number, number] }
+interface Hit { depth: number; tone: number; material: Material; prim: number; casts: Cast[] }
+interface Cast { color: RGB; share: number }
+// Light from one side or from one spot, in the space of the picture. Strongest of all when amount is 1
+export interface Lamp { color: RGB; amount: number; from?: V3; at?: V3; reach?: number; above?: number }
+export interface Shot {
+  view: M34; zoom: number; centerX: number; baseline: number; width: number; height: number
+  // For sculptures of hundreds of parts. A pixel here and there may differ
+  swift?: boolean
+  lamps?: Lamp[]
+}
 
 // Leans and squashes the whole body, so every creature reacts
 function bodyMotion(pose: Pose, gait?: Gait): M34 {
@@ -26,23 +35,24 @@ function bodyMotion(pose: Pose, gait?: Gait): M34 {
 }
 export const viewOf = (pose: Pose, yaw = YAW[pose.view], gait?: Gait) => multiply(multiply(rotate([PITCH, 0, 0]), rotate([0, yaw, 0])), bodyMotion(pose, gait))
 
-function distance({ shape }: Prim, [x, y, z]: V3): number {
+type Span = (x: number, y: number, z?: number) => number
+const measured = (span: Span) => ({ shape }: Prim, [x, y, z]: V3): number => {
   switch (shape.kind) {
     case 'ball': {
       const [a, b, c] = shape.r
-      const k0 = Math.hypot(x / a, y / b, z / c)
-      const k1 = Math.hypot(x / (a * a), y / (b * b), z / (c * c))
+      const k0 = span(x / a, y / b, z / c)
+      const k1 = span(x / (a * a), y / (b * b), z / (c * c))
       return k1 < 1e-6 ? -Math.min(a, b, c) : (k0 * (k0 - 1)) / k1
     }
     case 'limb': {
       const t = clamp(y / (shape.length || 1))
-      return Math.hypot(x, y - t * shape.length, z) - mix(shape.ra, shape.rb, t)
+      return span(x, y - t * shape.length, z) - mix(shape.ra, shape.rb, t)
     }
     case 'box': {
       const [qx, qy, qz] = [Math.abs(x) - shape.half[0] + shape.round, Math.abs(y) - shape.half[1] + shape.round, Math.abs(z) - shape.half[2] + shape.round]
-      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - shape.round
+      return span(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - shape.round
     }
-    case 'ring': return Math.hypot(Math.hypot(x, z) - shape.radius, y) - shape.tube
+    case 'ring': return span(span(x, z) - shape.radius, y) - shape.tube
     case 'plate': {
       const { points } = shape
       let best = Infinity
@@ -57,10 +67,14 @@ function distance({ shape }: Prim, [x, y, z]: V3): number {
       }
       const flat = sign * Math.sqrt(best)
       const thick = Math.abs(z) - shape.half
-      return Math.min(Math.max(flat, thick), 0) + Math.hypot(Math.max(flat, 0), Math.max(thick, 0)) - shape.round
+      return Math.min(Math.max(flat, thick), 0) + span(Math.max(flat, 0), Math.max(thick, 0)) - shape.round
     }
   }
 }
+
+// Ten times slower than a root, but every finished picture was made with it
+const distance = measured((x, y, z = 0) => Math.hypot(x, y, z))
+export const swiftDistance = measured((x, y, z = 0) => Math.sqrt(x * x + y * y + z * z))
 
 function extents({ shape, blend }: Prim, m: M34): Ready['box'] {
   const corners = (points: V3[], pad: number): Ready['box'] => {
@@ -92,15 +106,8 @@ export function bounds(rig: Rig, view: M34) {
   return { left: edge(0, Math.min), right: edge(1, Math.max), bottom: edge(2, Math.min), top: edge(3, Math.max) }
 }
 
-// The worn layer is drawn alone, but still hides behind the body
-export function render(rig: Rig, shot: Shot, blink = false, layer: Layer = 'body'): Canvas {
-  const shows = ({ worn }: { worn: boolean }) => layer === 'body' || worn
-  const { view, zoom, width, height, centerX, baseline } = shot
-  const ready: Ready[] = rig.prims.map((prim) => {
-    const matrix = multiply(view, prim.matrix)
-    return { prim, inverse: invert(matrix), factor: Math.cbrt(Math.abs(det(matrix))), box: extents(prim, matrix) }
-  })
-  const near = (list: Ready[], p: V3): { d: number; index: number } => {
+const plainSearch = (ready: Ready[]): Search => {
+  const near: Search['near'] = (list, p) => {
     let best = Infinity
     let index = -1
     let closest = Infinity
@@ -119,13 +126,27 @@ export function render(rig: Rig, shot: Shot, blink = false, layer: Layer = 'body
     for (const d of groups.values()) best = Math.min(best, d)
     return { d: best, index }
   }
+  return { near, around: (p) => near(ready, p).d }
+}
+
+// The worn layer is drawn alone, but still hides behind the body
+export function render(rig: Rig, shot: Shot, blink = false, layer: Layer = 'body'): Canvas {
+  const shows = ({ worn }: { worn: boolean }) => layer === 'body' || worn
+  const { view, zoom, width, height, centerX, baseline } = shot
+  const ready: Ready[] = rig.prims.map((prim) => {
+    const matrix = multiply(view, prim.matrix)
+    return { prim, inverse: invert(matrix), factor: Math.cbrt(Math.abs(det(matrix))), box: extents(prim, matrix) }
+  })
+  const { near, around: nearest } = shot.swift ? swiftSearch(ready) : plainSearch(ready)
 
   const hits: (Hit | null)[] = Array.from({ length: width * height }, () => null)
   const far = Math.min(...ready.map(({ box }) => box[4]))
+  let row: Ready[] = []
   for (let py = 0; py < height; py++) for (let px = 0; px < width; px++) {
     const x = (px + 0.5 - centerX) / zoom
     const y = (baseline - py - 0.5) / zoom
-    const list = ready.filter(({ box }) => x >= box[0] && x <= box[1] && y >= box[2] && y <= box[3])
+    if (!px) row = ready.filter(({ box }) => y >= box[2] && y <= box[3])
+    const list = row.filter(({ box }) => x >= box[0] && x <= box[1])
     if (!list.length) continue
     let z = Math.max(...list.map(({ box }) => box[5])) + 0.01
     let found = -1
@@ -141,16 +162,16 @@ export function render(rig: Rig, shot: Shot, blink = false, layer: Layer = 'body
     const normal = unit([at(e, 0, 0) - at(-e, 0, 0), at(0, e, 0) - at(0, -e, 0), at(0, 0, e) - at(0, 0, -e)])
     const { prim, inverse } = ready[found]!
     const material = prim.material.mark?.(localMark(prim, apply(inverse, point))) ?? prim.material
-    hits[py * width + px] = { depth: z, tone: material.glow ? glowTone(normal) : toneAt(point, normal, material, px, py), material, prim: found }
+    hits[py * width + px] = { depth: z, tone: material.glow ? glowTone(normal) : toneAt(point, normal, material, px, py), material, prim: found, casts: material.glow ? [] : castOn(point, normal) }
   }
 
   function toneAt(point: V3, normal: V3, material: Material, px: number, py: number): number {
     const reach = 0.16
     const probe = add(point, scale(normal, reach))
-    const open = clamp(near(ready, probe).d / reach)
+    const open = clamp(nearest(probe) / reach)
     let lit = 1
     for (let t = 0.08, step = 0; step < 14 && t < 1.1; step++) {
-      const { d } = near(ready, add(add(point, scale(normal, 0.03)), scale(LIGHT, t)))
+      const d = nearest(add(add(point, scale(normal, 0.03)), scale(LIGHT, t)))
       if (d < 0.006) { lit = 0; break }
       t += Math.max(d, 0.05)
     }
@@ -159,6 +180,15 @@ export function render(rig: Rig, shot: Shot, blink = false, layer: Layer = 'body
     const grain = material.grain * (BAYER[(py % 4) * 4 + (px % 4)]! / 15 - 0.5)
     const value = (dot(normal, LIGHT) * 0.5 + 0.5) * mix(0.62, 1, open) * (lit ? 1 : 0.7) + grain
     return TONE_STEPS.filter((step) => value > step).length
+  }
+
+  function castOn(point: V3, normal: V3): Cast[] {
+    return (shot.lamps ?? []).flatMap(({ color, amount, from, at, reach = 1, above = 0.5 }) => {
+      const way = at ? add(at, scale(point, -1)) : from!
+      const [far, facing] = [at ? Math.hypot(...way) / reach : 0, dot(normal, unit(way))]
+      if (far > 1 || facing < above || nearest(add(point, scale(unit(way), 0.3))) < 0.12) return []
+      return [{ color, share: amount * (at ? Math.ceil((1 - far) * (0.4 + facing * 0.6) * 3) / 3 : facing > (above + 1) / 2 ? 1 : 0.6) }]
+    })
   }
 
   const canvas = new Canvas(width, height)
@@ -172,7 +202,8 @@ export function render(rig: Rig, shot: Shot, blink = false, layer: Layer = 'body
         const other = cell(x + dx, y + dy)
         return other && other.prim !== hit.prim && (other.depth - hit.depth) * zoom > 4.5
       })
-      canvas.set(x, y, hit.material.tones[covered && !hit.material.glow ? 0 : hit.tone]!)
+      const tone = hit.material.tones[covered && !hit.material.glow ? 0 : hit.tone]!
+      canvas.set(x, y, covered ? tone : hit.casts.reduce<RGB>((under, { color, share }) => under.map((c, i) => Math.round(mix(c, color[i]!, share))) as RGB, tone))
       continue
     }
     const edges = around.map(([dx, dy]) => cell(x + dx, y + dy)).filter((other) => other !== null && shows(rig.prims[other.prim]!)) as Hit[]

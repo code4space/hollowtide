@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import type { UnitView } from '@hollowtide/contracts'
 import { Familiar } from '../../../life/Familiar'
 import { whoFights } from '../../../life/who'
@@ -8,7 +8,9 @@ import { Fallen } from './defeat/Fallen'
 import { defeatOf, fallTime } from './defeat/styles'
 import { useFall } from './defeat/useFall'
 import type { Placement } from './layout'
+import { buildOf } from './mass'
 import type { Staging } from './staging'
+import { useRecoil } from './useRecoil'
 
 interface Props {
   unit: UnitView
@@ -25,23 +27,8 @@ interface Props {
 const ALLIES_IN_FRONT = 500
 const STEPPED_OUT = 1040
 
-// Thrown back again by every blow
-function useRecoil(hurtKey: string | undefined) {
-  const body = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const box = body.current
-    if (!box) return
-    box.classList.remove('hit')
-    if (!hurtKey) return
-    // Restarts the animation
-    void box.offsetWidth
-    box.classList.add('hit')
-  }, [hurtKey])
-  return body
-}
-
 export function Actor({ unit, place, staging, index, active, lit, missing, cracked, condition: { scene, hold, react, fallen } }: Props) {
-  const recoil = useRecoil(staging.hurtKey)
+  const recoil = useRecoil(staging.hurtKey, staging.blow, { sprite: unit.sprite, scale: place.scale, away: unit.side === 0 ? -1 : 1 })
   // Falls after the blow has landed
   const down = unit.hp <= 0 && !staging.hurtKey
   const { lying, seconds } = useFall(down)
@@ -70,6 +57,7 @@ export function Actor({ unit, place, staging, index, active, lit, missing, crack
       style={style}
       data-side={unit.side}
       data-act={staging.act}
+      data-build={buildOf(unit.sprite)}
       data-lit={lit || undefined}
       data-fainted={down}
       data-broken={unit.broken}

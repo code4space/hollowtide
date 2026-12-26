@@ -210,4 +210,56 @@ export const SPARK: Record<string, Companion> = {
       text: 'I had a cupboard of good things that I was keeping for best: a cloth, six glasses, a bottle. Best never came, and the moths got the cloth. I told Fizzard about it, and it went quite pale. That night it let off something small and pink in my kitchen, on a Wednesday, for no reason. We drank the bottle, out of the good glasses.',
     },
   },
+  reelectric: {
+    nature: 'mischievous', food: 'mint', gift: 'ribbon', loves: 'play', dislikes: 'pet', home: 'vane',
+    acts: {
+      pet: 'You get a shock, a small one. It is as startled as you are, and then it looks to see if you will do that again.',
+      feed: 'It takes it out of your hand before you have held it out, and sends back the wrapping, wound up neatly.',
+      play: 'You hold one end. It takes the other, and goes. You are both on the roof now. Nobody has let go.',
+      talk: 'It finishes your sentences. It gets them wrong, and it likes its own ones better.',
+      rest: 'It winds itself up on your coat, tighter and tighter, until only one eye is looking out of the middle.',
+      gift: 'It has it undone, measured, and tied round your ankle before you have said who it is from.',
+      practise: 'Throw out, wind in, throw out, wind in. The third time it brings back a hat. Nobody here had a hat.',
+    },
+    refuses: 'It is already somewhere else. A lace is missing from your left shoe, and that is where it went.',
+    talk: [
+      'It says that you are late. You were not expected anywhere. You start to hurry all the same.',
+      'It wants to know what comes at the end of the line. You ask which line. It looks at you as if you were being difficult.',
+      'It tells you about the bucket. In this version it landed in it on purpose, from twice as high, and there was applause.',
+      'It says that it always looks back once it is in front. It thought you knew. There would be no point in being first otherwise.',
+    ],
+    emote: { name: 'Got One', text: 'Throws itself out as far as it goes, twangs, and comes back with something that belongs to somebody.' },
+    idle: { name: 'Round and Round', text: 'Finds its own tail, follows it round twice, and is pleased to have met it.' },
+    greeting: { name: 'Beat You to It', text: 'Is at the door before you, then behind you, then at the door again, and waits to be told that it won.' },
+    accessory: { name: 'Lucky Float', text: 'Red and white, on a loop of line. It bobs when somebody is about to say something interesting.' },
+    skin: { name: 'Overhead Wire', text: 'Copper from nose to tail, green in the folds, with blue light running along it whenever it is proud.' },
+    voice: { name: 'Fast Reel', text: 'A ratchet, clicking up and up, and a zip at the end when it lets go.' },
+    errand: {
+      title: 'Who Can Keep Up', need: { care: 'play', target: 6 },
+      text: 'Everybody stops playing before it does. It has a feeling that this is not how it is meant to go. Play with somebody, six times, right to the end, and let it count.',
+      done: 'It has counted to six, and lost count, and started again. In the end it was the one who had to sit down. It has not stopped talking about it. It had never been tired with somebody before.',
+    },
+    scenes: [
+      {
+        title: 'Lost Property', lines: [
+          tell('There are eleven laces, two bell ropes and a tape measure on your bed. They are in order of length.'),
+          say('orla', 'I should like the tape measure back. I shall not ask how it got through the keyhole.'),
+          tell('It looks from Orla to you, and back. It pushes the longest one across to you. That one is the best.'),
+          tell('Orla says nothing. She takes a ball of string from her coat pocket, lays it at the end of the row, and leaves.'),
+        ],
+      },
+      {
+        title: 'Three Short, One Long', lines: [
+          tell('There is thunder, a long way out. It is up on the roof already, wound round the rod, and flickering.'),
+          tell('Three short ones, then a long one. Out at sea the cloud answers. It does not know what it is saying, only that it is right.'),
+          tell('Then it comes down, for the first time ever, in the middle of a game. It winds itself round your wrist, once, not tightly.'),
+          tell('Three short, one long. It is so faint that it only tickles. It looks at you, and waits.'),
+        ],
+      },
+    ],
+    page: {
+      hint: 'The corners of this page have been tied together.',
+      text: 'Item one: it is a nuisance. Item two: I have been first at everything all my life, and it has not been good company up there. This animal pushes past me on the stairs every morning. On the top step it turns round, and it waits, and it is delighted, every time, that it is me. I have taken to leaving a little earlier. I should not like a Reelectric to think that I was not coming.',
+    },
+  },
 };

@@ -2,7 +2,7 @@ import type { BossRuleId } from '../content/bosses.js';
 import type { SkillEffect } from '../content/effects.js';
 import type { KitId } from '../content/roster.js';
 import type { SetUp } from '../content/set-up.js';
-import type { AffinityRank, BattleAction, BattleEvent, BossPhase, CommandId, ConditionId, Depth, Element, Look, MoveStyle, Role, SleeperId, StatusKind, Stats, SummonId, Tier, TwistId, WeatherId } from '@hollowtide/contracts';
+import type { AffinityRank, BattleAction, BattleEvent, BossPhase, CommandId, ConditionId, Depth, Element, Look, MoveStyle, QuirkId, Role, SleeperId, StatusKind, Stats, SummonId, Tier, TwistId, WeatherId } from '@hollowtide/contracts';
 
 export type Side = 0 | 1;
 export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
@@ -16,12 +16,15 @@ export interface UnitSetup {
   even?: boolean;
   // Which part of a Sleeper it is, or the whole of it
   part?: string;
+  quirk?: QuirkId;
 }
 // What a Sleeper does. Winding only raises it
 export interface ScriptAction { type: 'script'; move: string; target: string | null; winds?: true }
 // A command never ends a turn, so nobody plans one
 export type PlainAction = Exclude<BattleAction, { type: 'command' }>;
-export type TurnAction = PlainAction | ScriptAction;
+// Only cowards do
+export interface FleeAction { type: 'flee' }
+export type TurnAction = PlainAction | ScriptAction | FleeAction;
 // Raised, and falls on the next turn. Taken is what an answer has done so far
 export interface Tell { move: string; target: string | null; since: number; taken: number }
 export interface Intent { action: TurnAction; danger: 'low' | 'medium' | 'high' }
@@ -39,6 +42,8 @@ export interface LateMove { id?: string; name: string; style: MoveStyle; element
 // Stored for one hit. Power is what it adds
 // Seeks finds a weakness whatever the element
 export interface NextHit { power: number; crit: boolean; guard: number; hits: number; burns?: boolean; seeks?: boolean }
+// Count and round mean what the habit needs, heard is the last skill of the other side
+export interface Quirk { id: QuirkId; count: number; round: number; heard?: { by: string; skill: string } | null }
 export interface Status { kind: StatusKind; turns: number; by?: string; stirred?: boolean }
 export interface Unit {
   id: string; side: Side; creatureId: string | null; speciesId: number; name: string; level: number; role: Role;
@@ -57,9 +62,12 @@ export interface Unit {
   guarding?: boolean;
   // Only for Sleepers: its part, its place in the pattern, and the round it fell
   part?: string; beat?: number; tell?: Tell | null; fellIn?: number;
+  // Has not come up yet
+  away?: true;
   // Skills of one side that hit it this round, one after another
   chain?: { round: number; side: Side; links: number; last: string };
   lastSkill?: string;
+  quirk?: Quirk;
   skills: { id: string; rank: number; cooldown: number; shown?: boolean }[]; intent: Intent | null;
 }
 export interface Omen { rounds: number }
@@ -69,6 +77,7 @@ export interface SleeperState {
   id: SleeperId; lead: string; depth: Depth; twist: TwistId | null; phase: BossPhase;
   // Counts that only its own rule understands
   memo: Record<string, number>;
+  kept: Record<string, string>;
   // Health the team lost to each move, and what it did right
   toll: Record<string, number>; done: Record<string, number>;
 }
@@ -77,7 +86,12 @@ export interface UnitFeats {
   poisoned: number; slept: number; chilled: number; reactions: number; falls: number;
 }
 // Units only holds the player's side
-export interface Feats { guardsBroken: number; weaknessHits: number; healed: number; shielded: number; finishers: number; units?: Record<string, UnitFeats> }
+export interface Feats {
+  guardsBroken: number; weaknessHits: number; healed: number; shielded: number; finishers: number; units?: Record<string, UnitFeats>;
+  chainRounds?: number; allBroken?: number; habitsAnswered?: number;
+  // Only to notice a chain
+  thisRound?: number;
+}
 export interface Captain {
   resolve: number;
   // Round from which each can be given again

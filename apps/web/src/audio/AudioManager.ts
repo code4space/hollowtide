@@ -20,9 +20,13 @@ export interface Mix {
   muted: boolean
 }
 
+/** How much of a song plays: its base, danger on top, and the storm of a Sleeper on top of both. */
+export type Intensity = 0 | 1 | 2
+
 interface Clip {
   buffer: AudioBuffer
-  danger: AudioBuffer | null
+  /** On top of it, each only with the ones before. */
+  layers: AudioBuffer[]
   beat: number
   meter: number
 }
@@ -32,7 +36,7 @@ interface Playback {
   clip: Clip
   sources: AudioBufferSourceNode[]
   fader: Fader
-  danger: GainNode | null
+  layers: GainNode[]
   /** Context time of the first sample of the loop. */
   origin: number
 }
@@ -77,9 +81,9 @@ function toBuffer(channels: Float32Array[], rate: number) {
   return buffer
 }
 
-const toClip = ({ channels, danger, rate, beat, meter }: Rendering): Clip => ({
+const toClip = ({ channels, danger, storm, rate, beat, meter }: Rendering): Clip => ({
   buffer: toBuffer(channels, rate),
-  danger: danger && toBuffer([danger], rate),
+  layers: [danger, storm].filter((layer) => layer !== null).map((layer) => toBuffer([layer], rate)),
   beat,
   meter,
 })
@@ -114,7 +118,7 @@ export class AudioManager {
   private loading = false
   private warm = false
   private catches = false
-  private intensity: 0 | 1 = 0
+  private intensity: Intensity = 0
   private ringing: Voice | null = null
   private rising: Voice | null = null
   private slowUntil = 0
@@ -180,16 +184,21 @@ export class AudioManager {
   }
 
   /** Stays set across tracks until changed. */
-  setIntensity(intensity: 0 | 1) {
+  setIntensity(intensity: Intensity) {
     if (intensity === this.intensity) return
     this.intensity = intensity
-    if (!this.context || !this.playing?.danger) return
-    const { danger, clip, origin } = this.playing
+    if (!this.context || !this.playing) return
+    const { layers, clip, origin } = this.playing
     const now = this.context.currentTime
     const beats = Math.max(0, Math.ceil((now + 0.02 - origin) / clip.beat))
-    danger.gain.cancelScheduledValues(now)
-    danger.gain.setTargetAtTime(intensity, Math.max(now, origin + beats * clip.beat), intensity ? 0.06 : 0.35)
+    layers.forEach(({ gain }, i) => {
+      const level = this.levelOf(i)
+      gain.cancelScheduledValues(now)
+      gain.setTargetAtTime(level, Math.max(now, origin + beats * clip.beat), level ? 0.06 : 0.35)
+    })
   }
+
+  private levelOf = (layer: number) => (this.intensity > layer ? 1 : 0)
 
   /** Holds the music at a share of its volume. */
   hush(level: number, seconds = 0.4) {
@@ -460,15 +469,15 @@ export class AudioManager {
       return source
     }
     const sources = [start(clip.buffer, fader.node)]
-    let danger: GainNode | null = null
-    if (clip.danger) {
-      danger = context.createGain()
-      danger.gain.value = this.intensity
-      danger.connect(fader.node)
-      sources.push(start(clip.danger, danger))
-    }
+    const layers = clip.layers.map((buffer, i) => {
+      const layer = context.createGain()
+      layer.gain.value = this.levelOf(i)
+      layer.connect(fader.node)
+      sources.push(start(buffer, layer))
+      return layer
+    })
     fader.fadeTo(1, CROSSFADE)
-    this.playing = { name, clip, sources, fader, danger, origin: at - offset }
+    this.playing = { name, clip, sources, fader, layers, origin: at - offset }
   }
 
   private stopMusic() {

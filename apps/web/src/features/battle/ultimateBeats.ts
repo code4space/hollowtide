@@ -53,7 +53,7 @@ export function ultimateHit(beat: Beat, event: BattleEvent, action: Action, coun
   const { shot } = sceneOf(action.skillId)
   const lights = (one: Beat) => underLights(one, action)
   // Between many blows the scene speaks alone
-  const effects = more ? beat.effects?.filter(({ kind }) => kind !== 'burst') : beat.effects
+  const effects = more ? beat.effects?.filter(({ kind }) => kind !== 'impact') : beat.effects
   const landing: Beat = { ...beat, effects, show: cueOf(action, 'hit', event.unit, count), duration: more ? untilNext(action.skillId, count, shot ?? 0) : HIT.last }
   return shot ? [lights({ message: '', action, show: cueOf(action, 'shot', event.unit, count), duration: shot }), lights(landing)] : [lights(landing)]
 }

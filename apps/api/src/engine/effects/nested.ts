@@ -1,4 +1,7 @@
 import { applyCondition, cure } from '../ailments.js';
+import { rulesOf, traitWorks } from '../traits.js';
+import { PER_MOMENTUM } from '../foresight.js';
+import { addMomentum, store } from '../vitals.js';
 import { judge, runEffects } from './index.js';
 import type { Rule } from './kinds.js';
 
@@ -16,15 +19,23 @@ export const laterRule: Rule<'later'> = {
 };
 export const snuffRule: Rule<'snuff'> = {
   apply: (cast, { status, gives }) => {
-    const { scene, target, dodged } = cast;
+    const { scene, user, target, dodged } = cast;
     if (dodged || target.status?.kind !== status) return;
     if (target.hp > 0) cure(scene, target);
+    const { stokes } = rulesOf(user);
+    if (stokes && user.hp > 0) {
+      traitWorks(scene, user);
+      store(scene, user, { power: stokes.by });
+      addMomentum(scene, user.side, stokes.momentum);
+    }
     runEffects(cast, gives);
   },
   worth: (plan, { status, gives }) => {
-    const { target, sight } = plan;
+    const { user, target, sight } = plan;
     if (target.status?.kind !== status) return 0;
+    const { stokes } = rulesOf(user);
+    const kindled = stokes ? sight.output(user) * stokes.by * 0.6 + stokes.momentum * PER_MOMENTUM : 0;
     // Judged as if the fire were out already
-    return judge({ ...plan, target: { ...target, status: null } }, gives).score - sight.statusWorth(target, status) * 0.4;
+    return judge({ ...plan, target: { ...target, status: null } }, gives).score + kindled - sight.statusWorth(target, status) * 0.4;
   },
 };

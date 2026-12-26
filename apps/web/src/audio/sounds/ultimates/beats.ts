@@ -69,6 +69,12 @@ export const BEATS = {
   sevenColours: { rise: 0.6, blows: [0, 0.14, 0.27, 0.39, 0.5, 0.6, 0.78] },
   secondSunrise: { rise: 0.85, blows: [0.5] },
 
+
+  stillUp: { rise: 0.85, blows: [0.5, 0.67, 0.84] },
+  thisWayUp: { rise: 0.85, blows: [0.42] },
+  wholeLine: { rise: 0.9, blows: [0.7, 0.88, 1.08] },
+  onceMoreFromTheTop: { rise: 0.9, blows: [0.84] },
+
   lastBell: { rise: 0.85, blows: [0] },
   lowWater: { rise: 0.8, blows: [0.1, 0.9] },
   meltdown: { rise: 0.85, blows: [0, 0.4, 0.8] },

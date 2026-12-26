@@ -17,8 +17,10 @@ const power = (samples: Float32Array) => samples.reduce((sum, value) => sum + va
 
 describe('rendered tracks', () => {
   it.each(TRACKS)('%s is clean, level and loops', (name) => {
-    const { base: [left, right], danger } = track(name)
-    const layers = danger ? [left, right, danger, left.map((value, i) => value + danger[i]!), right.map((value, i) => value + danger[i]!)] : [left, right]
+    const { base: [left, right], danger, storm } = track(name)
+    const adding = (side: Float32Array, more: Float32Array | null) => (more ? side.map((value, i) => value + more[i]!) : side)
+    const both = [left, right].map((side) => adding(side, danger))
+    const layers = [left, right, ...both, ...both.map((side) => adding(side, storm)), ...[danger, storm].filter((layer) => layer !== null)]
     for (const layer of layers) {
       expect(peak(layer)).toBeLessThanOrEqual(0.9)
       expect(Math.abs(mean(layer))).toBeLessThan(0.001)
@@ -80,7 +82,7 @@ describe('master', () => {
   it('limits the sum of both layers and keeps their balance', () => {
     const base = tone(0.7)
     const layer = tone(0.7)
-    limit([base], layer, true)
+    limit([base], [layer], true)
     expect(peak(base.map((value, i) => value + layer[i]!))).toBeLessThanOrEqual(0.861)
     expect(base).toEqual(layer)
   })

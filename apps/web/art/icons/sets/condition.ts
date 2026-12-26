@@ -308,9 +308,14 @@ const braced = () => small()
   .fill(poly([[3.6, 1.6], [12.4, 1.6], [12.4, 10], [8, 14.8], [3.6, 10]], 0.2), 'crimson', { bevel: 1.6, lift: 0.08 })
   .fill(box(4.4, 5.6, 11.6, 8), 'lumen', { flat: 5, seam: false })
 
+// Round the middle, and no way out
+const held = () => small()
+  .fill(join(disc(8, 5, 3), box(4.6, 7, 11.4, 14.6, 1.6)), 'cream', { bevel: 2, lift: 0.04 })
+  .fill(curve([[14.6, 15, 1.9], [13.4, 10.6, 1.8], [8, 11.8, 1.7], [2.6, 10, 1.5], [4.6, 7.4, 1.2], [9, 8, 1]]), 'gloom', { bevel: 1.8, lift: 0.12 })
+
 export const condition = {
   burn, poison, chill, shock, sleep, atkUp, atkDown, defUp, defDown, spdUp, spdDown, regen,
   thorns, cinders, static: staticIcon, cloak, toxin, glare, marked, charged, taunting, anchored, broken,
   evasion, guarded, mirror, counter, seeded, fuse, muffled, withered, linked, hidden, covered, extraTurn,
-  heartstring, smitten, threads, glass, rolling, echoes, lit, storm, tipped, pressed, braced,
+  heartstring, smitten, threads, glass, rolling, echoes, lit, storm, tipped, pressed, braced, held,
 }

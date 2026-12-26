@@ -22,6 +22,9 @@ export const biggestNumber: Policy = (state) => {
   return best.action === 'attack' ? { type: 'attack', target: best.target } : { type: 'skill', skillId: best.action, target: best.target };
 };
 
+// Wise, but never reads the plate
+export const blindToQuirks: Policy = (state) => sensible({ ...state, units: state.units.map(({ quirk: _, ...unit }) => unit) });
+
 // Looks again before every turn, and speaks up when it helps
 export const sensible: Policy = (state) => {
   const unit = activeUnit(state)!;

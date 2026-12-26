@@ -85,6 +85,7 @@ function factsFrom({ towerBest, practised, sleepers, islands, creatures }: Recor
     // Old saves have creatures without a counter
     kin: SPECIES.filter((species) => standingWith(species).befriended),
     owned: SPECIES.filter(({ id }) => ownedSpecies.has(id)),
+    winners: SPECIES.filter((species) => standingWith(species).wins > 0),
     met: new Set(ROSTER.filter((species) => standingWith(species).met).map(({ id }) => id)),
     knowledge: (species) => knowledgeOf(species, standingWith(species), lifetime(knowledgeKey(species.id))),
     topLevel: highest(owned.map(({ level }) => level)),

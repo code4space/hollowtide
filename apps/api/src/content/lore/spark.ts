@@ -199,4 +199,26 @@ export const SPARK: Record<string, Lore> = {
     ],
     note: { by: 'moth', text: 'It said the next one was the last. That was nine last ones ago. I am not going home.' },
   },
+  reelectric: {
+    epithet: 'On a Long Line',
+    size: '0.5 m wound up, 2.1 m let out, 6 kg',
+    diet: 'Sparks, tin, other people\'s turn',
+    habitat: 'Anything that turns: winches, reels, the drum of the ferry. If a rope has wound itself up neatly overnight, look inside the coil before you use it.',
+    rumour: 'The anglers behind the Vane Stacks have been pulling up empty lines. The lines come up tidier than they went down.',
+    origin: 'A storm dreams quickly, and mostly in circles. One of those circles got so tight that it came loose at the end, and dropped. It fell for a good four minutes. It has told everybody that it was flying, and that the bucket was where it had meant to land.',
+    nature: 'It cannot leave an end alone. It pulls on laces, bell ropes, and the last word of what you were saying. It pushes in, everywhere, and is so delighted to be first that people let it. Then it looks back to see where you have got to.',
+    gift: 'It throws itself out like a line, and whoever it catches is at the back of the queue. Then it winds in, and you find yourself next to it, a turn too early, with your hair on end. It has never lost anybody. It has mislaid the middle of a few afternoons.',
+    growth: 'It gets longer when it is told a good story, and shorter when it rains. Orla Quill measures it on Mondays. It holds its breath, to spoil the average.',
+    secrets: [
+      {
+        hint: 'It goes up to the roof when there is thunder.',
+        text: 'It winds itself round the lightning rod, right at the top, and answers: three short ones, then a long one. It has no idea what that means. It knows it the way you know your own front door. Every time, a hundred and forty metres of weather come a little lower to have a look.',
+      },
+      {
+        hint: 'What does it keep in the middle of the coil?',
+        text: 'You have to wait until it is asleep and has come undone. There is a school bell in there, a small brass one, without its clapper. Thirty-one children have looked for it everywhere. It has not stolen it. It took it up into the storm to show somebody what they sound like.',
+      },
+    ],
+    note: { by: 'orla', text: 'Item: it has unwound every clock in the building. Item: it wound them all up again. They have never been so accurate.' },
+  },
 };

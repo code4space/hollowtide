@@ -1,8 +1,12 @@
 import type { SleeperId, TwistId, WeatherId } from '@hollowtide/contracts';
+import { AXOLULLABY } from './sleepers/axolullaby.js';
+import { FUGURNACE } from './sleepers/fugurnace.js';
 import { HARROWHULL } from './sleepers/harrowhull.js';
+import { HOROLOGGERHEAD } from './sleepers/horologgerhead.js';
+import { TEMPESTEEL } from './sleepers/tempesteel.js';
 import type { SleeperDef } from './sleepers/types.js';
 
-export const SLEEPERS: SleeperDef[] = [HARROWHULL];
+export const SLEEPERS: SleeperDef[] = [HARROWHULL, AXOLULLABY, FUGURNACE, TEMPESTEEL, HOROLOGGERHEAD];
 const byId = new Map(SLEEPERS.map((sleeper) => [sleeper.id, sleeper]));
 export const findSleeper = (id: string) => byId.get(id as SleeperId);
 export function getSleeper(id: SleeperId): SleeperDef {

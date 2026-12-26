@@ -199,4 +199,26 @@ export const EMBER: Record<string, Lore> = {
     ],
     note: { by: 'juno', text: 'I had ONE line left to draw. I slept until noon. I have never been so angry, or so rested.' },
   },
+  pufferglass: {
+    epithet: 'Do Not Drop',
+    size: '0.4 m, 0.9 when offended, 3 kg',
+    diet: 'Sand, a little at a time, washed',
+    habitat: 'Shelves, window sills, any place with a rail. It likes to have a view, a wall behind it, and a folded cloth underneath.',
+    rumour: 'A very fine glass float has been going round the workshops on Kiln Atoll. Nobody made it. It winces when you pick it up.',
+    origin: 'The one in the lagoon had held its breath for so long that it had begun to dream of sneezing. When it sneezed at last, everybody lay flat on the ground. Nothing broke. Something about the size of a fist landed in a fruit bowl, still glowing, looked round, and said "tick", as glass does when it cools.',
+    nature: 'It knows that it is breakable, and it has decided that everybody else must be as well. It goes ahead on the stairs. It puts itself between you and the corner of the table. When it is touched by surprise it swells up to twice its size, and is embarrassed about that until supper.',
+    gift: 'It breathes in and is suddenly the only thing in the room worth hitting. What lands on it stays in it, warm, and it can keep that up all day. Then it breathes out, and it is a good idea to be behind it.',
+    growth: 'Glass never quite stops being a liquid, they say, and so it is still settling. In a thousand years it will be a little wider at the bottom. It has asked you not to mention this.',
+    secrets: [
+      {
+        hint: 'There is a mark on it, underneath.',
+        text: 'It is a maker\'s mark, a small fish with its cheeks full. No workshop on the Atoll uses it. Tobin looked at it for a long time through his good lens, and then he went out and stood by the lagoon. All his own glasses have a little fish on them now, underneath, where only the shelf can see it.',
+      },
+      {
+        hint: 'It has been dropped.',
+        text: 'Only once, on a stone floor, by an apprentice of eleven who then could not speak. It bounced. It was more surprised than anybody. It rolled back over to the boy, swelled up as large as it could, and stood between him and the door until he had stopped shaking.',
+      },
+    ],
+    note: { by: 'tobin', text: 'I have wrapped it in wool. It has wrapped me in wool. We have come to an arrangement.' },
+  },
 };

@@ -10,10 +10,11 @@ import { describeAction, planNow } from './ai.js';
 import { bossView } from './bosses.js';
 import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
-import { forecastFor } from './forecast.js';
+import { forecastFor, intentHits } from './forecast.js';
 import { nextRound } from './order.js';
+import { quirkView } from './quirks/read.js';
 import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
-import { describeScript, isScripted, keepsTo, movesOf, sleeperView } from './sleepers/index.js';
+import { describeScript, isScripted, keepsTo, movesOf, raisedIntent, sleeperView } from './sleepers/index.js';
 import { summonView } from './summons.js';
 import { covererOf } from './targets.js';
 import type { BattleState, NextHit, Side, Unit } from './types.js';
@@ -37,16 +38,19 @@ export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[]
   return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(skills) - 1) * 100) };
 }
 function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
+  // Whatever is up stays in sight until it falls
+  if (unit.tell && unit.hp > 0) return raisedIntent(state, unit, unit.tell);
   if (!unit.intent) return null;
   if (unit.intent.action.type === 'script') return describeScript(state, keepsTo(state, unit, unit.intent.action), unit.intent.danger);
   const action = planNow(state, unit, unit.intent.action);
   if (!action) return { label: 'Thinking again', targetId: null, danger: 'low', unsure: true };
-  return { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: unit.intent.danger };
+  const hits = intentHits(state, unit, action);
+  return { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: action.type === 'flee' ? 'low' : unit.intent.danger, ...(hits.length && { hits }) };
 }
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);
   return {
-    id: unit.id, side: relative(unit.side, viewer), boss: leads(state, unit), part: isScripted(unit) && !leads(state, unit), name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
+    id: unit.id, side: relative(unit.side, viewer), boss: leads(state, unit), part: isScripted(unit) && !leads(state, unit), ...(unit.away && { away: true }), name: unit.name, level: unit.level, elements: unit.elements, role: unit.role, tier: unit.tier,
     sprite: spriteOf(getSpecies(unit.speciesId)), nature: natureOf(getSpecies(unit.speciesId)), look: unit.look ?? null, rank: unit.rank ?? 0, hp: unit.hp, maxHp: unit.maxHp, barrier: unit.barrier, guard: unit.guard, maxGuard: unit.maxGuard,
     broken: unit.broken, stats: { atk: unit.atk, def: unit.def, spd: unit.spd }, ...defenceProfile(unit.elements),
     status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },
@@ -67,7 +71,7 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
       return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown, facts: explain(effects), ...(anyone && { anyone }) };
     }),
     ultimate: veiled ? null : ultimateView(unit, unit.skills),
-    intent: intentView(state, unit),
+    intent: intentView(state, unit), ...(unit.quirk && { quirk: quirkView(state, unit) }),
   };
 }
 

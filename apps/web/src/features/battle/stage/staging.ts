@@ -1,5 +1,6 @@
 import type { UnitView } from '@hollowtide/contracts'
 import type { SpritePose } from '../../../ui/CreatureSprite'
+import type { Blow } from '../blow'
 import type { Frame } from '../frame'
 import type { Placement, Places } from './layout'
 import { MOVES, type Spot } from './moves'
@@ -11,6 +12,8 @@ export interface Staging {
   dx: number
   dy: number
   hurtKey?: string
+  // What hit it
+  blow?: Blow
   shifting?: boolean
   // Animation of an ultimate
   act?: string
@@ -81,6 +84,23 @@ const middleOf = ({ body }: Placement) => body.x + body.w / 2
 const meet = (own: Placement, target: Placement, away: 1 | -1) =>
   Math.round(middleOf(target) + (away * (target.body.w + own.body.w) * CONTACT) / 2 - middleOf(own))
 
+// How it gathers itself, and how it lets go
+function plainAct(unit: UnitView, { action }: Frame, reach: Reach): Partial<Staging> | null {
+  if (!action || action.unit !== unit.id || action.style === 'ultimate' || action.style === 'guard' || unit.hp <= 0 || reach === 'stay') return null
+  if (action.phase === 'ready') return { act: action.style === 'melee' ? 'coil' : 'gather' }
+  return action.phase === 'strike' ? { act: action.style === 'melee' ? 'lunge' : 'kick' } : null
+}
+
+// Between the blow and whoever it was meant for
+function inFront(unit: UnitView, { guards }: Frame, places: Places, reach: Reach): Partial<Staging> | null {
+  const other = guards?.unit === unit.id && unit.hp > 0 && reach !== 'stay' ? places[guards.for] : undefined
+  if (!other) return null
+  const own = places[unit.id]!
+  const towards = unit.side === 0 ? 1 : -1
+  const gap = reach === 'before' ? 0 : towards * own.body.w * 0.4
+  return { dx: Math.round(middleOf(other) + gap - middleOf(own)), dy: Math.round(other.feet - own.feet + (reach === 'before' ? towards * -10 : 4) * own.scale), act: 'stepIn' }
+}
+
 function poseOf(unit: UnitView, frame: Frame | undefined): SpritePose {
   if (unit.hp <= 0 || frame?.hurt === unit.id || frame?.crack === unit.id) return 'hurt'
   const action = frame?.action
@@ -95,9 +115,12 @@ export function stagingOf(unit: UnitView, frame: Frame | undefined, places: Plac
   return {
     ...lunge(unit, frame, places, reach),
     pose: shifting ? 'cast' : poseOf(unit, frame),
+    ...(frame && plainAct(unit, frame, reach)),
+    ...(frame && inFront(unit, frame, places, reach)),
     ...(frame && inShow(unit, frame, places, reach)),
     ...(frame && inCrew(unit, frame, reach)),
     hurtKey: frame?.hurt === unit.id ? beat : undefined,
+    blow: frame?.hurt === unit.id ? frame.blow : undefined,
     shifting,
   }
 }

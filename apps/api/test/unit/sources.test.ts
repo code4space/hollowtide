@@ -61,10 +61,10 @@ describe('a form from a mission', () => {
 describe('what can be collected', () => {
   // Drawn, or grown from what was drawn
   const drawable = RIVAL_SPECIES.length;
-  const facts = (kin: typeof SPECIES) => ({ kin, knowledge: () => 4 }) as unknown as Facts;
+  const facts = (kin: typeof SPECIES) => ({ kin, winners: kin, knowledge: () => 4 }) as unknown as Facts;
   it('is enough for every goal that counts kinds, without a single mission', () => {
     const counting = GOALS.filter(({ text }) => /kinds of driftkin/.test(text));
-    expect(counting.map(({ target }) => target).sort((a, b) => a - b)).toEqual([2, 3, 5, 12, 15, 30, 30, 40, 60]);
+    expect(counting.map(({ target }) => target).sort((a, b) => a - b)).toEqual([2, 3, 5, 6, 12, 15, 18, 30, 30, 40, 40, 60]);
     for (const { id, target } of counting) expect(target, id).toBeLessThanOrEqual(drawable);
     for (const { id, target, measure } of counting) expect(typeof measure === 'function' && measure(facts(RIVAL_SPECIES)), id).toBeGreaterThanOrEqual(target);
   });

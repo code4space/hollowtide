@@ -13,6 +13,10 @@
   image-rendering: pixelated;
 }
 .tile-grid > * { padding-top: calc(3 * var(--u)); }
+/* Rests out of sight. The margin keeps outer marks and takes no calc() */
+@supports (overflow-clip-margin: 36px) {
+  .tile-grid > li { content-visibility: auto; overflow-clip-margin: 36px; }
+}
 .tile-grid[aria-busy='true'] > * { opacity: 0.6; }
 .roost-shelf-blank { display: block; margin: calc(3 * var(--u)) 0 calc(10 * var(--u)); background: rgb(15 12 34 / 0.35); }
 

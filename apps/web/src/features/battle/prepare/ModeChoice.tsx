@@ -7,7 +7,7 @@ interface Props {
   mode: ArenaMode
   onChange: (mode: ArenaMode) => void
   wagerName?: string
-  children: ReactNode
+  children?: ReactNode
 }
 
 const MODES = [
@@ -37,7 +37,7 @@ export function ModeChoice({ mode, onChange, wagerName, children }: Props) {
             At stake: <b>{wagerName}</b>. Lose, forfeit included, and it is gone for good.
           </p>
         ) : (
-          <p className="at-stake" role="status">Choose a creature to wager on the stage. It must be close to your strongest member's power.</p>
+          <p className="at-stake" role="status">Choose whom to wager, below its name on the stage. It must be close to your strongest member's power.</p>
         ))}
       {children}
     </fieldset>

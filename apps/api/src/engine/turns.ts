@@ -3,16 +3,16 @@ import { runEffects } from './effects/index.js';
 import { bossRound, poisonTicked, slowestFirst } from './bosses.js';
 import { gatherResolve } from './captain.js';
 import { averageDamage } from './damage.js';
-import { chooseIntent } from './ai.js';
+import { planFor } from './ai.js';
 import { setOrder } from './order.js';
+import { blockerOf, quirksRound } from './quirks/habits.js';
 import { chance } from './rng.js';
 import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
-import { floorOf, isScripted, scriptIntent, sleeperTurn } from './sleepers/index.js';
-import { covererOf } from './targets.js';
+import { floorOf, isScripted, scriptIntent, sleeperOrder, sleeperTurn } from './sleepers/index.js';
 import { summonsAct } from './summons.js';
 import { bearer, heldShare, rulesOf, traitWorks } from './traits.js';
-import type { BattleState, LateMove, Scene, Side, Unit } from './types.js';
+import type { LateMove, Scene, Side, Unit } from './types.js';
 import { addBarrier, heal, loseHealth, stand } from './vitals.js';
 import { ageWeather } from './weather.js';
 
@@ -42,6 +42,7 @@ export function startRound(scene: Scene): boolean {
   ageWeather(scene);
   bossRound(scene);
   gatherResolve(scene);
+  quirksRound(scene);
   summonsAct(scene);
   settle(scene);
   state.turn = 0;
@@ -51,8 +52,9 @@ export function startRound(scene: Scene): boolean {
     if (unit.sleepWard > 0) unit.sleepWard -= 1;
     const grade = state.ai[unit.side];
     const willAct = unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep';
-    unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : chooseIntent(state, unit, grade);
+    unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : planFor(state, unit, grade);
   }
+  sleeperOrder(scene);
   return true;
 }
 
@@ -74,10 +76,10 @@ function rightItself(scene: Scene, unit: Unit) {
   endConditions(scene, unit, ({ id }) => id === 'tipped');
 }
 // What it lit a turn ago goes off, asleep or not
-const aimedLate = (state: BattleState, unit: Unit, { target }: LateMove) => {
-  const foes = foesOf(state, unit);
+const aimedLate = (scene: Scene, unit: Unit, { target, style }: LateMove) => {
+  const foes = foesOf(scene.state, unit);
   const aimed = foes.find(({ id }) => id === target) ?? foes.reduce<Unit | undefined>((best, foe) => (!best || foe.hp > best.hp ? foe : best), undefined);
-  return aimed && (covererOf(state, aimed) ?? aimed);
+  return aimed && (style === 'area' ? aimed : blockerOf(scene, aimed));
 };
 function goOff(scene: Scene, unit: Unit) {
   const { late = [] } = unit;
@@ -85,7 +87,7 @@ function goOff(scene: Scene, unit: Unit) {
   unit.late = [];
   endConditions(scene, unit, ({ id }) => id === 'lit');
   for (const move of late) {
-    const target = aimedLate(scene.state, unit, move);
+    const target = aimedLate(scene, unit, move);
     if (!target || unit.hp <= 0) return;
     const { name, style, element, boost, effects } = move;
     scene.events.push({ t: 'move', unit: unit.id, id: move.id ?? name, name, target: style === 'area' ? null : target.id, style, element });
@@ -143,7 +145,7 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   events.push({ t: 'turn', unit: unit.id });
   Object.assign(unit, { taunting: false, hidden: false, covering: null });
   unit.guarding = false;
-  sleeperTurn(scene, unit);
+  const downed = sleeperTurn(scene, unit);
   endPromises(scene, unit);
   if (unit.barrierRound < state.round) unit.barrier = Math.min(unit.barrier, Math.round(unit.maxHp * (rulesOf(unit).keepsBarrier ?? 0)));
   rightItself(scene, unit);
@@ -154,8 +156,11 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   let blocked: 'broken' | 'sleep' | 'shock' | 'held' | null = conditionOf(unit, 'held') ? 'held' : null;
   if (unit.broken && unit.hp > 0) {
     blocked = 'broken';
-    unit.guard = unit.maxGuard;
-    stand(scene, unit);
+    // It stays down for the round if it fell just now
+    if (!downed) {
+      unit.guard = unit.maxGuard;
+      stand(scene, unit);
+    }
   }
   if (unit.status && unit.hp > 0) {
     const { kind } = unit.status;

@@ -38,6 +38,6 @@ export function cook({ gain, room, hall, make }: Recipe, name: string): Float32A
   polish(out, false)
   level(out, REFERENCE * 10 ** (gain / 20))
   fadeOut(out, Math.round(RATE * (hall ? hall * 0.8 : room ? 0.25 : 0.008)))
-  limit([out], null, false)
+  limit([out], [], false)
   return out
 }

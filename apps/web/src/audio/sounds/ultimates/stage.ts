@@ -66,7 +66,7 @@ export function perform({ length, gain = 0, room = 0.2, hall = HALL, dark = DARK
   for (let pass = 0; pass < 2; pass++) {
     const lift = decibels(LOUDNESS[part] + gain - shortLoudness(...out))
     for (const side of out) for (let i = 0; i < side.length; i++) side[i]! *= lift
-    limit(out, null, false)
+    limit(out, [], false)
   }
   return out
 }

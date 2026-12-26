@@ -11,7 +11,8 @@ import { sceneOf, STAGED_ULTIMATES } from './index'
 const asked = new Set<string>()
 vi.mock('../props', () => ({ pieceOf: (name: string) => { asked.add(name); return null }, loadProps: async () => {}, sizeOf: () => ({ w: 40, h: 40 }) }))
 
-const ULTIMATES = [...new Set(ROSTER.map(({ kit }) => ultimateOf({ kit }).id))].sort()
+// Sleepers stage theirs in the frame of the boss
+const ULTIMATES = [...new Set(ROSTER.filter(({ source }) => source !== 'sleeper' && source !== 'part').map(({ kit }) => ultimateOf({ kit }).id))].sort()
 describe('ultimates', () => {
   it('stages every ultimate the server knows, each in its own way', () => {
     expect([...STAGED_ULTIMATES].sort()).toEqual(ULTIMATES)

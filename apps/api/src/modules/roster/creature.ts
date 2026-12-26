@@ -4,6 +4,7 @@ import { rankOf } from '../../content/affinity.js';
 import { skillUpgradeCost, starUpCost } from '../../content/economy.js';
 import { MAX_SKILL_RANK, PASSIVES, RANK_BONUS, SIGNATURE_LEVEL, skillsFor } from '../../content/skills.js';
 import { getSpecies, speciesView, type Species } from '../../content/species.js';
+import { giftsOf } from '../../content/talents.js';
 import { TEMPERAMENTS } from '../../content/temperaments.js';
 import { traitOf } from '../../content/traits.js';
 import type { CreatureRow } from '../../db/schema.js';
@@ -33,8 +34,9 @@ export function creatureView(row: CreatureRow, deeds: Deeds): CreatureView {
       slot: skill.slot, rankBonus: Math.round(RANK_BONUS * 100), grows: skill.grows, facts: explain(skill.effects), signature, rank, maxRank: MAX_SKILL_RANK, upgradeCost: known && rank < MAX_SKILL_RANK ? skillUpgradeCost(rank) : null, unlocksAt: known ? null : SIGNATURE_LEVEL,
     };
   });
+  const { gist, talents } = giftsOf(species);
   return {
-    id: row.id, species: speciesView(species), level: row.level, exp: row.exp, levelCap: cap,
+    gist, talents, id: row.id, species: speciesView(species), level: row.level, exp: row.exp, levelCap: cap,
     expToNext: row.level < cap ? expToNext(row.level) : null,
     star: row.star, maxStar: MAX_STAR, starUpCost: row.star < MAX_STAR ? starUpCost(row.star) : null,
     temperament: { id: row.temperament, ...TEMPERAMENTS[row.temperament] },

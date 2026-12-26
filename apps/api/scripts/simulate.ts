@@ -11,10 +11,13 @@ import { activeUnit } from '../src/engine/rules.js';
 import { unitSetup } from '../src/engine/setup.js';
 import { creatureStats, powerRating } from '../src/engine/stats.js';
 import type { BattleState, UnitSetup } from '../src/engine/types.js';
-import { attackOnly, biggestNumber, sensible, type Policy } from './policies.js';
+import { QUIRK_IDS } from '../src/content/quirks.js';
+import { withQuirks } from '../src/engine/quirks/assign.js';
+import type { QuirkId } from '@hollowtide/contracts';
+import { attackOnly, biggestNumber, blindToQuirks, sensible, type Policy } from './policies.js';
 
-// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels] [runs] [island or mode] [place or level]
-// npm run sim -- [lines|forms|abilities|leanings|synergy|company] [runs] lives in simulate-kits.ts
+// npm run sim -- [arena|growth|teams|species|islands|newcomers|duels|quirks] [runs] [island or mode] [place or level]
+// npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [runs] lives in simulate-kits.ts
 const [scope = 'arena', runs = '600', only, place] = process.argv.slice(2);
 const RUNS = Number(runs);
 
@@ -188,6 +191,41 @@ function duels() {
   }
 }
 
-const scopes: Record<string, () => void> = { arena, growth, teams, species, islands, newcomers, duels };
-if (['lines', 'forms', 'abilities', 'leanings', 'synergy', 'company'].includes(scope)) await import('./simulate-kits.js');
+// What a habit costs, and whether knowing it changes the fight
+function quirks() {
+  const level = Number(place) || 30;
+  const play = (seed: number, id: QuirkId | null, policy: Policy) => {
+    const rng = { rng: seed * 7919 };
+    const team = FULL_CREW.map((role) => ({ ...member(pick(rng, strongest(role, 30)), level, 2, 2), star: 2 }));
+    const mode = only === 'highStakes' ? only : 'normal';
+    const plain = buildEnemies(rng, mode, team).map(({ quirk: _, ...foe }): UnitSetup => foe);
+    const foes = id ? withQuirks(rng, plain, [id]) : plain;
+    const holder = foes.findIndex(({ quirk }) => quirk);
+    let { state } = createBattle({ seed, teams: [team, foes], ai: [null, DIFFICULTY[mode].grade], commands: [FIRST_COMMANDS, mode === 'highStakes' ? RIVAL_COMMANDS : null] });
+    const fallen: string[] = [];
+    let [moves, changed] = [0, 0];
+    while (state.winner === null) {
+      const action = policy(structuredClone(state));
+      const other = blindToQuirks(structuredClone(state));
+      if (action.type !== 'command') { moves += 1; if (JSON.stringify(action) !== JSON.stringify(other)) changed += 1; }
+      const step = applyAction(state, 0, action);
+      state = step.state;
+      for (const event of step.events) if (event.t === 'faint' && event.unit.startsWith('b')) fallen.push(event.unit);
+    }
+    return { state, moves, changed, first: holder >= 0 && fallen[0] === `b${holder}`, fell: fallen.length > 0 };
+  };
+  for (const id of [null, ...QUIRK_IDS]) for (const [name, policy] of [['knows it', sensible], ['blind to it', blindToQuirks], ['biggest number', biggestNumber]] as const) {
+    const tally = new Tally();
+    let [moves, changed, first, fell] = [0, 0, 0, 0];
+    for (let seed = 1; seed <= RUNS; seed++) {
+      const end = play(seed, id, policy);
+      tally.add(end.state);
+      moves += end.moves; changed += end.changed; first += Number(end.first); fell += Number(end.fell);
+    }
+    console.log(String(id ?? 'nobody').padEnd(12), name.padEnd(15), String(tally).padEnd(12), `falls first ${((100 * first) / Math.max(1, fell)).toFixed(0)}%`.padEnd(18), name === 'knows it' ? `other choice ${((100 * changed) / moves).toFixed(0)}%` : '');
+  }
+}
+
+const scopes: Record<string, () => void> = { arena, growth, teams, species, islands, newcomers, duels, quirks };
+if (['lines', 'forms', 'abilities', 'leanings', 'synergy', 'company', 'weather'].includes(scope)) await import('./simulate-kits.js');
 else (scopes[scope] ?? arena)();

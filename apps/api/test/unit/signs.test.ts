@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { skillsFor } from '../../src/content/skills.js';
+import { SPECIES } from '../../src/content/species.js';
 import type { Intent, TurnAction } from '../../src/engine/types.js';
 import { battleView } from '../../src/engine/view.js';
-import { act, battle, cast, condition, defend, dummy, fighter, only, passRound, unit } from './combat-kit.js';
+import { act, attack, average, battle, cast, condition, defend, dummy, fighter, hitsOn, only, passRound, unit } from './combat-kit.js';
 
 const row = { id: 'x', mode: 'normal' as const, version: 1, rewards: null, islandId: null };
 const plan = (action: TurnAction): Intent => ({ action, danger: 'high' });
@@ -41,7 +43,34 @@ describe('the rope of the next round', () => {
 
 describe('the sign above a foe', () => {
   it('shows the plan while nothing stands in its way', () => {
-    expect(signOf(planned())).toEqual({ label: 'Attack', targetId: 'a1', danger: 'high' });
+    expect(signOf(planned())).toEqual({ label: 'Attack', targetId: 'a1', danger: 'high', hits: [{ id: 'a1', damage: expect.any(Number), fells: false }] });
+  });
+  it('says how much it will hurt, and takes it back once the foe is weakened', () => {
+    const [hit] = signOf(planned())!.hits!;
+    const weakened = planned();
+    unit(weakened, 'b0').conditions = [condition('atkDown', 0.3, 2, 'a0')];
+    expect(signOf(weakened)!.hits![0]!.damage).toBeLessThan(hit!.damage);
+    const doomed = planned();
+    unit(doomed, 'a1').hp = 1;
+    expect(signOf(doomed)!.hits).toMatchObject([{ id: 'a1', fells: true }]);
+  });
+  it('is right about the damage on average', () => {
+    const start = battle([dummy(900), dummy(800)], [dummy(1000)]);
+    Object.assign(unit(start, 'b0'), { intent: plan({ type: 'attack', target: 'a1' }) });
+    const [hit] = signOf(start)!.hits!;
+    const lost = average(Array.from({ length: 300 }, (_, i) => hitsOn(act({ ...start, rng: i * 7919 }, attack('a1')).events, 'a1').reduce((sum, { amount }) => sum + amount, 0)));
+    expect(Math.abs(hit!.damage - lost) / lost).toBeLessThan(0.08);
+  });
+  it('names everybody a wide move reaches, and nobody for a Guard', () => {
+    const wide = battle([dummy(900), dummy(800), dummy(700)], [fighter(SPECIES.find((species) => skillsFor(species).some(({ id }) => id === 'wildfireRun'))!, { spd: 1 })], { ai: 'elite' });
+    Object.assign(unit(wide, 'b0'), { intent: plan({ type: 'skill', skillId: 'wildfireRun', target: 'a1' }) });
+    expect(signOf(wide)!.hits!.map(({ id }) => id)).toEqual(['a0', 'a1', 'a2']);
+    expect(signOf(planned({ type: 'defend' }))!.hits).toBeUndefined();
+  });
+  it('names whoever covers the target', () => {
+    const covered = planned();
+    unit(covered, 'a0').covering = 'a1';
+    expect(signOf(covered)!.hits).toMatchObject([{ id: 'a0' }]);
   });
   it('turns to whoever lures or taunts it, and tells the truth', () => {
     const lured = planned();

@@ -1,9 +1,10 @@
 import { applyCondition, endConditions, inflict } from './ailments.js';
-import { screensOf } from './damage.js';
+import { expectedDamage, screensOf } from './damage.js';
 import { chance } from './rng.js';
-import { conditionOf, foesOf } from './rules.js';
+import { conditionOf, elementOf, foesOf } from './rules.js';
 import { rulesOf, traitWorks } from './traits.js';
 import type { Condition, Scene, Unit } from './types.js';
+import { loseHealth } from './vitals.js';
 
 const SNOW_TURNS = 2;
 
@@ -23,10 +24,11 @@ export function catchParts(scene: Scene, target: Unit, landed: number): Unit | n
 }
 export function breakGlass(scene: Scene, bearer: Unit) {
   endConditions(scene, bearer, ({ id }) => id === 'glass');
-  const { snow } = rulesOf(bearer);
+  const { snow, splinters = 0 } = rulesOf(bearer);
   if (!snow) return;
   traitWorks(scene, bearer);
   for (const foe of foesOf(scene.state, bearer)) {
+    if (splinters) loseHealth(scene, foe, expectedDamage(scene.state, bearer, foe, { element: elementOf(bearer), power: splinters, borrowed: true, inside: true }), { source: 'splinters', by: bearer });
     applyCondition(scene, foe, { id: 'spdDown', turns: SNOW_TURNS }, bearer);
     if (chance(scene.state, snow)) inflict(scene, foe, 'chill', bearer);
   }

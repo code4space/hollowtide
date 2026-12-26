@@ -56,13 +56,13 @@
 /* In the sheet every pick says its name */
 .roost-picks-sheet { display: grid; gap: var(--space-4); }
 .roost-picks-sheet .roost-picks { display: grid; gap: var(--space-4); }
-.roost-picks-sheet .roost-picks-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding: 0; box-shadow: none; }
-.roost-picks-sheet .roost-picks-row[aria-label='Element'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.roost-picks-sheet .roost-picks-row[aria-label='Only show'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.roost-picks-sheet .roost-pick { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); height: 48px; padding: 0 var(--space-2); background: var(--c-night); box-shadow: 0 0 0 var(--u) var(--c-ink); }
+.roost-picks-sheet .roost-picks-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-2); padding: 0; box-shadow: none; }
+.roost-picks-sheet .roost-picks-row::before { content: attr(aria-label) / ''; grid-column: 1 / -1; font: 400 var(--pixel-md) / 1.1 var(--font-pixel); }
+.roost-picks-sheet .roost-picks-row[data-testid='roster-role'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.roost-picks-sheet .roost-pick { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); height: 44px; padding: 0 var(--space-2); background: var(--c-night); box-shadow: 0 0 0 var(--u) var(--c-ink); }
 .roost-picks-sheet .roost-pick[aria-pressed='true'] { background: #4c4483; box-shadow: 0 0 0 var(--u) var(--c-brass), 0 0 0 calc(2 * var(--u)) var(--c-ink); }
 .roost-picks-sheet .roost-pick-word { position: static; width: auto; height: auto; clip-path: none; }
-.roost-picks-end { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-3); }
+.roost-picks-end { position: sticky; bottom: calc(-1 * var(--space-5)); display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-3); margin: 0 calc(-1 * var(--space-3)) calc(-1 * var(--space-5)); padding: var(--space-3) var(--space-3) var(--space-5); background: var(--c-paper); box-shadow: 0 calc(-1 * var(--u)) 0 var(--c-paper-line); }
 
 /* How many, and why */
 .roost-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--u); }
@@ -82,6 +82,7 @@
   cursor: pointer;
 }
 .roost-chip:is(:hover, :focus-visible) { background: var(--c-night-soft); }
+.roost-chip-switch[aria-pressed='true'] { background: var(--c-brass); box-shadow: inset 0 0 0 var(--u) var(--c-white), 0 0 0 var(--u) var(--c-ink); color: var(--c-ink); }
 .roost-chip-clear { min-height: 44px; padding: 0 var(--space-2); border: 0; background: none; color: #ffcf73; font: 400 var(--pixel-sm) / 1 var(--font-pixel); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .roost-comparing { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--space-3); padding: 0 var(--space-3); background: var(--c-brass); box-shadow: 0 0 0 var(--u) var(--c-ink); color: var(--c-ink); font: 400 var(--pixel-md) / 1.2 var(--font-pixel); }
 .roost-comparing .roost-chip-clear { color: var(--c-ink); }
@@ -98,12 +99,12 @@
 /* On a phone the strip lies at the thumb */
 @media (max-width: 767px) {
   .roost-sieve.roost-sieve { top: auto; bottom: calc(var(--dock-room, 0px) + 3 * var(--u) + env(safe-area-inset-bottom)); order: 9; flex-wrap: nowrap; gap: var(--u); }
-  .modal-body .roost-sieve.roost-sieve { top: auto; bottom: 0; }
+  .modal-body .roost-sieve.roost-sieve { top: auto; bottom: var(--dock-room, 0px); }
   .roost-sieve-search { flex: 1 1 60px; }
   .roost-sieve-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .roost-sieve :is(.roost-sieve-square, .roost-sieve-compare, .roost-sort-menu .btn) { width: 46px; padding-inline: 0; }
   .roost-sort-list { top: auto; right: -50px; bottom: calc(100% + 3 * var(--u)); }
 }
 @media (min-width: 768px) {
-  @container (max-width: 1239px) { .roost-sieve .roost-picks { order: 3; flex: 1 0 100%; justify-content: space-between; } }
+  @container (max-width: 1239px) { .roost-sieve > .roost-picks { order: 3; flex: 1 0 100%; justify-content: space-between; } }
 }

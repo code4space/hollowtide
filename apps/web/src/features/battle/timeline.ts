@@ -1,5 +1,8 @@
-import type { BattleEvent, BattleView, SummonView } from '@hollowtide/contracts'
-import { describe } from './beats'
+import type { BattleEvent, BattleView, SummonView, UnitView } from '@hollowtide/contracts'
+import { aroundBlow } from './around'
+import { describe, FELLED } from './beats'
+import { bossBeats, fallsAsleep, reeling, weighty } from './boss/beats'
+import { sleeperOpening } from './boss/moments'
 import type { Action, Beat, Frame } from './frame'
 import { actionOf, moveBeats } from './move'
 import { applyEvent } from './state'
@@ -32,12 +35,17 @@ const fells = (event: BattleEvent, later: BattleEvent[]) => {
 // Unless it decides the fight
 const FINALE = { stop: 180, duration: 1100, zoom: 1.5, dark: 0.45 }
 function decides(event: BattleEvent, later: BattleEvent[], battle: BattleView) {
+  if (fallsAsleep(event, later, battle)) return true
   if (!fells(event, later) || !('unit' in event)) return false
   const side = battle.units.find(({ id }) => id === event.unit)?.side
   return battle.units.every((unit) => unit.side !== side || unit.id === event.unit || unit.hp <= 0)
 }
 const asFinale = (beat: Beat, unit: string): Beat => ({
   ...beat, finale: true, stop: FINALE.stop, shake: 'big', cinema: FINALE.dark, camera: { on: [unit], zoom: FINALE.zoom, ms: 220 }, duration: FINALE.duration,
+})
+
+const asLast = (beat: Beat, unit: string): Beat => ({
+  ...beat, stop: Math.max(FELLED.stop, beat.stop ?? 0), camera: beat.camera ?? { on: [unit], zoom: FELLED.zoom, ms: FELLED.ms }, duration: Math.min(LAST_BLOW, beat.duration),
 })
 
 // How many blows one body took from the same move
@@ -62,50 +70,70 @@ export function buildFrames(start: BattleView, events: BattleEvent[], final?: Ba
   let blows = 0
   let tallies = new Map<string, Tally>()
   let helping: SummonView | undefined
+  let guards: Frame['guards']
+  const told = new Set<BattleEvent>()
   const frames = events.flatMap((event, index): Frame[] => {
     const later = events.slice(index + 1)
     if (event.t === 'move') {
       const started = actionOf(battle, event, later)
       action = { ...started, phase: 'impact' }
+      guards = undefined
       blows = 0
       tallies = new Map()
-      const beats = moveBeats(battle, event, started)
+      const beats = weighty(battle, event, later, moveBeats(battle, event, started))
       battle = applyEvent(battle, event)
       return beats.map((beat) => ({ ...beat, battle }))
     }
-    if (['turn', 'round', 'end', 'boss'].includes(event.t)) action = undefined
+    if (['turn', 'round', 'end', 'boss'].includes(event.t)) action = guards = undefined
+    // Already part of the number
+    if (told.has(event)) {
+      const { message } = describe(event, battle, action)
+      battle = applyEvent(battle, event)
+      return [{ message, action, guards, duration: 0, battle }]
+    }
     if (['turn', 'round', 'end', 'boss', 'summon'].includes(event.t)) helping = event.t === 'summon' && event.how === 'acts' ? event.summon : undefined
-    const beat = describe(event, battle, action)
+    const { chain, ...around } = aroundBlow(event, later, battle)
+    if (chain) told.add(chain)
+    const beat = describe(event, battle, action, { ...around, links: chain?.links, nth: 'unit' in event ? tallies.get(event.unit)?.hits : 0 })
+    guards = beat.guards ?? guards
     if (helping && HELPED.includes(event.t) && 'unit' in event) beat.helper = { summon: helping, how: 'acts', to: event.unit }
     if (event.t === 'end' && events.length === 1) beat.duration = RETREAT
+    const before = battle
     battle = applyEvent(battle, event, action?.unit ?? null)
+    const own = bossBeats({ beat, event, later, before, after: battle })
+    if (own) return own
     if (event.t === 'round') battle = { ...battle, order: orderOf(later, battle, final) }
     if (isBlow(event) && event.t === 'damage') {
       const { hits, total } = tallies.get(event.unit) ?? { hits: 0, total: 0 }
       tallies.set(event.unit, { hits: hits + 1, total: total + event.amount })
       if (hits > 0) beat.tally = { unit: event.unit, hits: hits + 1, total: total + event.amount }
     }
-    if (decides(event, later, battle) && 'unit' in event) return [{ ...asFinale(beat, event.unit), action, battle }]
+    if (decides(event, later, battle) && 'unit' in event) return [{ ...asFinale(beat, event.unit), action, guards, battle }]
     if (action?.style === 'ultimate' && (isBlow(event) || event.t === 'miss')) {
-      return ultimateHit(beat, event, action, ++blows, moreBlows(later)).map((item) => ({ ...item, action, battle }))
+      return ultimateHit(beat, event, action, ++blows, moreBlows(later)).map((item) => ({ ...item, action, guards, battle }))
     }
-    const limit = cascades(event, later) ? CASCADE : fells(event, later) ? LAST_BLOW : Infinity
-    const duration = Math.min(beat.duration, limit)
-    return [{ ...(action?.style === 'ultimate' ? underLights(beat, action) : beat), action, duration, battle }]
+    const paced = cascades(event, later) ? { ...beat, duration: Math.min(CASCADE, beat.duration) } : fells(event, later) && 'unit' in event ? asLast(beat, event.unit) : beat
+    return [{ ...(action?.style === 'ultimate' ? underLights(paced, action) : paced), action, guards, battle }]
   })
   // hand control back at once
   const last = frames.at(-1)
   if (last && events.at(-1)?.t === 'turn') last.duration = 0
-  return frames
+  return reeling(frames)
 }
 
-const ENTRANCE = { teams: 760, boss: 1250 }
+const ENTRANCE = { teams: 760, boss: 1250, habit: 1500 }
+const habitOf = (battle: BattleView, { id, side, name, quirk }: UnitView): Frame[] => (side === 1 && quirk
+  ? [{ battle, message: `${name} is a ${quirk.name}. ${quirk.text}.`, habit: { unit: id, id: quirk.id, name: quirk.name, text: quirk.answer, deed: 'shows' }, sounds: [{ name: 'quirkShout' }], duration: ENTRANCE.habit }]
+  : [])
 // Both teams step in before anything happens
 export function openingFrames(battle: BattleView): Frame[] {
+  const own = sleeperOpening(battle)
+  if (own) return own
   const boss = battle.units.find((unit) => unit.boss)
   const names = battle.units.filter(({ side }) => side === 1).map(({ name }) => name).join(', ')
   return [
     { battle, message: `${names} ${battle.units.filter(({ side }) => side === 1).length > 1 ? 'stand' : 'stands'} in your way.`, duration: ENTRANCE.teams, entrance: 'teams', sound: 'step' },
+    ...battle.units.flatMap((unit) => habitOf(battle, unit)),
     ...(boss ? [{ battle, message: boss.name, duration: ENTRANCE.boss, entrance: 'boss' as const, sound: 'roar' as const }] : []),
   ]
 }

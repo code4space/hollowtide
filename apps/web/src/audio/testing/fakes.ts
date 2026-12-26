@@ -110,6 +110,7 @@ export function fakeAudio(): FakeAudio {
         rate: RATE,
         channels: wide ? [samples, samples] : [samples],
         danger: job.kind === 'track' ? samples : null,
+        storm: job.kind === 'track' && job.name === 'harrowhull' ? samples : null,
         beat: music ? 0.5 : 0,
         meter: 4,
       }

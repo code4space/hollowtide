@@ -5,9 +5,10 @@ import { REACTIONS, type ReactionDef } from '../content/reactions.js';
 import { RAINS } from '../content/weather.js';
 import type { Element } from '@hollowtide/contracts';
 import { CHAIN, linksBefore } from './chain.js';
+import { quirkFactor, quirkTakes } from './quirks/read.js';
 import { attackFactor, critAgainst, critDamageOf, hitChanges, isCurled, isDrawnAway, rulesOf } from './traits.js';
 import { amountOf, conditionOf, DAMAGE_SCALE, foesOf, pressureOf, speedOf, stockOf, underWeather, weatherFactor, WOUNDED_AT } from './rules.js';
-import { takesOf } from './sleepers/index.js';
+import { extraChipOf, takesOf } from './sleepers/index.js';
 import type { BattleState, Unit } from './types.js';
 
 export type Blow = Omit<HitEffect, 'kind' | 'to' | 'drain' | 'splash' | 'splashInWeather' | 'hits' | 'hitsIfFaster'> & {
@@ -55,6 +56,9 @@ export function screensOf({ units }: BattleState, target: Unit) {
 }
 const defenceOf = (unit: Unit) => unit.def * (1 + amountOf(unit, 'defUp') - amountOf(unit, 'defDown'));
 
+// Hard to get away in water
+const isWading = (state: BattleState, unit: Unit) => underWeather(state, 'springTide') && (unit.status?.kind === 'chill' || conditionOf(unit, 'spdDown') !== undefined);
+
 // One hit before luck, the same for battle, AI and forecast
 export function expectedDamage(state: BattleState, attacker: Unit, target: Unit, blow: Blow): number {
   const attack = blow.uses === 'def' ? defenceOf(attacker) : attackOf(state, attacker);
@@ -62,7 +66,7 @@ export function expectedDamage(state: BattleState, attacker: Unit, target: Unit,
   const defence = defenceOf(target) * (1 - ignored);
   const effect = effectOn(attacker, target, blow);
   let damage = DAMAGE_SCALE * blow.power * attack * (attack / (attack + defence)) * effect * weatherFactor(state, blow.element);
-  damage *= (1 + amountOf(target, 'marked')) * (1 - amountOf(target, 'guarded')) * (1 + amountOf(attacker, 'pressed')) * (1 - amountOf(target, 'braced')) * (1 + pressureOf(state)) * pluckOf(attacker, target);
+  damage *= (1 + amountOf(target, 'marked')) * (1 - amountOf(target, 'guarded')) * (1 + amountOf(attacker, 'pressed')) * (1 - amountOf(target, 'braced')) * (1 + pressureOf(state)) * pluckOf(attacker, target) * quirkFactor(state, attacker) * quirkTakes(target);
   if (blow.bonus && bonusApplies(state, attacker, target, blow.bonus)) damage *= 1 + blow.bonus.by;
   if (blow.skilled) damage *= 1 + CHAIN.each * linksBefore(state, attacker, target);
   if (blow.perFoe) damage *= 1 + blow.perFoe.by * countWith(foesOf(state, attacker), blow.perFoe.status);
@@ -74,6 +78,7 @@ export function expectedDamage(state: BattleState, attacker: Unit, target: Unit,
   if (attacker.role === 'Combat' && effect > 1.05) damage *= 1.15;
   if (target.role === 'Tanker') damage *= 0.75;
   if (target.broken) damage *= 1.4;
+  if (isWading(state, target)) damage *= 1 + RAINS.wading;
   for (const { factor } of hitChanges(state, attacker, target)) damage *= factor;
   if (blow.spendsBarrier) damage += attacker.barrier;
   if (!blow.inside) damage *= screensOf(state, target).lands;
@@ -94,7 +99,7 @@ export function slipChance(attacker: Unit, target: Unit): number {
 }
 export const chipOf = (state: BattleState, attacker: Unit, target: Unit, blow: Blow) => isCurled(target) ? 0 : fullChipOf(state, attacker, target, blow);
 export const fullChipOf = (state: BattleState, attacker: Unit, target: Unit, blow: Blow) =>
-  (isWeak(attacker, target, blow) ? 1 : 0) + (blow.opens && linksBefore(state, attacker, target) >= CHAIN.cracksFrom ? 1 : 0) + (blow.guardDamage ?? 0) + (storedFor(attacker, blow)?.guard ?? 0) + (reactionFor(target, blow.element)?.id === 'shatter' ? 1 : 0);
+  (isWeak(attacker, target, blow) ? 1 : 0) + (blow.opens && linksBefore(state, attacker, target) >= CHAIN.cracksFrom ? 1 : 0) + (blow.guardDamage ?? 0) + (storedFor(attacker, blow)?.guard ?? 0) + (reactionFor(target, blow.element)?.id === 'shatter' ? 1 : 0) + extraChipOf(state, attacker, target);
 
 // Every strike of one action, extra ones from Focus included
 export function strikesOf(attacker: Unit, target: Unit, { hits = 1, hitsIfFaster = 0, power }: HitEffect): number[] {

@@ -9,6 +9,10 @@
 .sight-stats dd { margin: 0; font-family: var(--font-pixel); font-size: var(--pixel-md); line-height: 1; }
 .sight-what { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .sight-types { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.sight-habit { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: rgb(91 36 120 / 0.1); box-shadow: inset calc(2 * var(--u)) 0 0 #5b2478; }
+.sight-habit img { flex: none; width: 48px; height: 48px; padding: 5px; background: #5b2478; image-rendering: pixelated; }
+.sight-habit p { margin: 0; }
+.sight-answer { font-weight: 800; }
 .sight-list { display: grid; gap: var(--space-2); }
 .sight-list li { display: flex; align-items: flex-start; gap: var(--space-2); line-height: 1.35; }
 .sight-list img { flex: none; margin-top: 2px; image-rendering: pixelated; }

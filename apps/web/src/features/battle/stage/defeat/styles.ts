@@ -1,4 +1,4 @@
-import type { Form, SoundName } from '../../../../audio/names'
+import type { Form, SLEEPER_FORMS, SoundName } from '../../../../audio/names'
 
 export const DEFEAT_STYLES = [
   'dissolve', 'burnOut', 'wilt', 'blowAway', 'crumble', 'shortOut', 'shatter', 'melt', 'fade', 'lightOut', 'deflate', 'topple', 'curlUp', 'unravel',
@@ -6,7 +6,7 @@ export const DEFEAT_STYLES = [
 export type DefeatStyle = (typeof DEFEAT_STYLES)[number]
 
 // What a body is made of decides how it goes
-const BY_FORM: Record<Form, DefeatStyle> = {
+const BY_FORM: Record<Exclude<Form, (typeof SLEEPER_FORMS)[number]>, DefeatStyle> = {
   brinepup: 'curlUp', brinehelm: 'curlUp', maelshield: 'curlUp', buccanotter: 'topple', dewmote: 'dissolve', medusong: 'dissolve', strandelope: 'dissolve',
   cupidkodok: 'lightOut', tboy: 'topple', buoyant: 'topple',
   cinderkid: 'burnOut', slagbuck: 'burnOut', forgehorn: 'burnOut', blazehart: 'burnOut', kettlewren: 'deflate', samovulture: 'deflate', kilnadillo: 'curlUp',
@@ -23,10 +23,11 @@ const BY_FORM: Record<Form, DefeatStyle> = {
   nudibrat: 'melt', nudibrute: 'melt', nudibaron: 'melt', nudibastion: 'crumble', tonicat: 'melt', apothecat: 'melt', bogre: 'melt', threadle: 'unravel', loominous: 'unravel',
   mopewing: 'blowAway', dolemoth: 'blowAway', requimoth: 'blowAway', lullamoth: 'fade', lurelet: 'lightOut', anglurk: 'lightOut', hollowulf: 'fade',
   lampinch: 'lightOut', lampincer: 'lightOut', pharoclaw: 'lightOut', wreckluse: 'curlUp', prismite: 'shatter', prismantis: 'shatter', halcyora: 'burnOut',
+  insomnolotl: 'lightOut', pufferglass: 'deflate', reelectric: 'unravel', tortock: 'curlUp',
   tollgrim: 'crumble', murkmother: 'melt', slagmaw: 'burnOut', vanegloria: 'blowAway', thalassar: 'dissolve',
 }
 
-export const defeatOf = (form: string): DefeatStyle => BY_FORM[form as Form] ?? 'topple'
+export const defeatOf = (form: string): DefeatStyle => (BY_FORM as Partial<Record<string, DefeatStyle>>)[form] ?? 'topple'
 export const defeatSound = (style: DefeatStyle) => `defeat${style.charAt(0).toUpperCase()}${style.slice(1)}` as SoundName
 
 // Seconds until it lies still

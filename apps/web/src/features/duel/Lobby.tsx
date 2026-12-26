@@ -61,7 +61,7 @@ export function Lobby({ lobby, heardAt, onStale, ring, tall }: Props) {
   const word = <div key="word" className="quay-papers"><CommandChoice /><WordSlip {...props} /><HouseRules lobby={lobby} /></div>
   return (
     <>
-      <RedCorner team={team} members={members} onChange={setPicked} />
+      <RedCorner team={team} members={members} level={lobby.level} onChange={setPicked} />
       <button type="button" className="bell-press" tabIndex={-1} aria-hidden disabled={!ready || searching} onClick={callRival} />
       <RivalSign {...props} />
       <div className="quay">

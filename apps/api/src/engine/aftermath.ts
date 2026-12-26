@@ -2,6 +2,7 @@ import { applyCondition, endConditions, endPromises } from './ailments.js';
 import { bossFalls, bossPhase } from './bosses.js';
 import { addResolve } from './captain.js';
 import { expectedDamage } from './damage.js';
+import { quirkStops } from './quirks/habits.js';
 import { alive, conditionOf, elementOf, foeOf, foesOf, lastToAct, mates, stampOf } from './rules.js';
 import { dismiss } from './summons.js';
 import { bearer, rulesOf, tipsNow, traitWorks } from './traits.js';
@@ -39,6 +40,7 @@ function passWord({ state }: Scene, unit: Unit) {
 function faint(scene: Scene, unit: Unit) {
   const { state, events } = scene;
   const killer = state.units.find(({ id }) => id === unit.hurtBy);
+  if (!unit.broken) quirkStops(scene, unit);
   passFuse(scene, unit);
   endConditions(scene, unit, ({ tied }) => Boolean(tied));
   Object.assign(unit, { fainted: true, late: [], intent: null, status: null, conditions: [], taunting: false, hidden: false, covering: null, next: null, barrier: 0 });

@@ -76,6 +76,23 @@ describe('traits that change a hit', () => {
     expect(chance('stoatiletto', null)[1]).toBeCloseTo(1.08);
     expect(chance('borealynx', null)[1]).toBeCloseTo(1.04);
   });
+  it('a roll protects whoever rolls', () => {
+    const state = battle([fighter('Tumbleslate', { spd: 900 })], [dummy()]);
+    const still = damage(state, 'b0', 'a0');
+    unit(state, 'a0').conditions = [condition('rolling', 0.3)];
+    expect(damage(state, 'b0', 'a0') / still).toBeCloseTo(1 - TRAITS.tumbleslate.rules.curled!);
+  });
+  it('a live wire may shock with a critical hit, and only with one', () => {
+    const shocks = (crit: boolean) => Array.from({ length: 200 }, (_, seed) => {
+      const state = battle([fighter('Thunderjack', { spd: 900 })], [dummy()], { seed: seed * 31 + 1 });
+      if (crit) unit(state, 'a0').next = { power: 0, crit: true, guard: 0, hits: 0 };
+      const { events } = act(state, attack());
+      return only(events, 'damage').some((hit) => hit.crit) === crit && only(events, 'status').some(({ kind }) => kind === 'shock');
+    }).filter(Boolean).length / 200;
+    expect(shocks(true)).toBeCloseTo(TRAITS.hopfuse.rules.critShocks!, 0);
+    expect(Math.abs(shocks(true) - TRAITS.hopfuse.rules.critShocks!)).toBeLessThan(0.12);
+    expect(shocks(false)).toBe(0);
+  });
   it('a critical hit feeds the hunter', () => {
     const state = battle([fighter('Borealynx', { spd: 900 })], [dummy()]);
     Object.assign(unit(state, 'a0'), { hp: 1000, next: { power: 0, crit: true, guard: 0, hits: 0 } });
@@ -123,8 +140,9 @@ describe('traits for the team', () => {
   });
   it('hurry the slowest teammate, whoever that is', () => {
     const speeds = (...others: number[]) => battle([fighter('Halcyora', { spd: 100 }), ...others.map((spd) => dummy(spd))], [dummy()]).units.filter(({ side }) => side === 0).map(({ spd }) => spd);
-    expect(speeds(60, 200)).toEqual([100, 69, 200]);
-    expect(speeds(200, 300)).toEqual([100, 230, 300]);
+    const faster = 1 + TRAITS.halcyora.rules.swift!;
+    expect(speeds(60, 200)).toEqual([100, 60 * faster, 200]);
+    expect(speeds(200, 300)).toEqual([100, 200 * faster, 300]);
     expect(speeds()).toEqual([100]);
   });
   it('make poison last longer, whoever of the team causes it', () => {

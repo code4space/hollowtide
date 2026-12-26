@@ -1,5 +1,5 @@
 import type { Element, FactView, UnitView } from '@hollowtide/contracts'
-import { elementIcon, portraitOf } from '../../../lib/art'
+import { elementIcon, portraitOf, quirkIcon } from '../../../lib/art'
 import { turnsOf } from '../../../lib/game'
 import { Bar } from '../../../ui/Bar'
 import { Facts } from '../../../ui/Facts'
@@ -36,7 +36,7 @@ function Abilities({ skills, ultimate }: Pick<UnitView, 'skills' | 'ultimate'>) 
 
 // Everything known about one creature, in words
 export function SightSheet({ unit, onClose }: { unit: UnitView; onClose: () => void }) {
-  const { name, level, sprite, role, tier, hp, maxHp, barrier, stats, elements, weakTo, resists, intent, trait, passive, skills, ultimate } = unit
+  const { name, level, sprite, role, tier, hp, maxHp, barrier, stats, elements, weakTo, resists, intent, trait, passive, skills, ultimate, quirk } = unit
   const marks = marksOf(unit)
   return (
     <Modal title={`Lv.${level} ${name}`} onClose={onClose} testId="sight-sheet" width="wide">
@@ -59,6 +59,17 @@ export function SightSheet({ unit, onClose }: { unit: UnitView; onClose: () => v
             <TypeList elements={resists} label="Resists" />
           </div>
           {intent && <p>Next turn: <b>{intent.label}</b></p>}
+          {quirk && (
+            <section className="sight-habit" aria-label="Habit" data-testid="sight-habit">
+              <img src={quirkIcon(quirk.id)} alt="" width={16} height={16} />
+              <div>
+                <h3>{quirk.name}</h3>
+                <p>{quirk.text}.</p>
+                {quirk.now && <p>Now: <b>{quirk.now}</b></p>}
+                <p className="sight-answer">{quirk.answer}.</p>
+              </div>
+            </section>
+          )}
           <h3>Right now</h3>
           {marks.length ? (
             <ul className="sight-list" aria-label="Conditions">

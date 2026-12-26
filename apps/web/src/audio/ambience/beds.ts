@@ -72,6 +72,11 @@ export const beds: Record<Scene, readonly [Bed, Bed]> = {
     { seconds: 13, airs: [air([170, 360], 1, { q: 2.4, cycles: [1, 2], depth: 0.7 }), air([700, 1100], 0.12, { q: 4, cycles: [2, 3], depth: 0.9 })] },
     { seconds: 8.9, airs: [air([240, 420], 0.4, { q: 3, cycles: [1, 2] })], drones: [drone([147, 196], 0.05, { wave: 'triangle', depth: 0.7 })] },
   ],
+  // The floor of the sea, with nobody's lamp on it
+  undertow: [
+    { seconds: 14, airs: [air([70, 170], 1.2, { mode: 'low', cycles: [1, 2], depth: 0.5 })], drones: [drone([55, 82.4], 0.08, { wave: 'triangle', cycles: [1] })], grains: [grains(5, 0.12, water)] },
+    { seconds: 9.3, airs: [air([190, 420], 0.35, { q: 2.2, cycles: [1, 2], depth: 0.8 })], drones: [drone([110, 164.8], 0.03, { depth: 0.9 })] },
+  ],
 
   lanternNight: [
     { seconds: 12, drones: [drone([196, 293.7, 392], 0.045, { depth: 0.8, cycles: [1, 2] })], grains: [grains(20, 0.04, cricket)] },

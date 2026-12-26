@@ -7,12 +7,13 @@ import { RIVAL_SPECIES, speciesNamed, type Species } from '../../content/species
 import {
   BOSS_EVERY, ECHO_GUARD, ECHOES, ELITE_EVERY, forceOf, FOES_PER_FLOOR, levelOf, MIGHT, skillRankOf, THEMES, tiersOf, toughnessOf, type FloorKind, type Theme,
 } from '../../content/tower.js';
-import type { Role, Stats } from '@hollowtide/contracts';
+import type { QuirkId, Role, Stats } from '@hollowtide/contracts';
 import { buildFight } from '../../engine/enemies.js';
+import { drawQuirks, mostQuirks } from '../../engine/quirks/assign.js';
 import { pick, roll, type RngHolder } from '../../engine/rng.js';
 import type { Grade, UnitSetup } from '../../engine/types.js';
 
-export interface FloorPlan { floor: number; kind: FloorKind; level: number; theme: Theme | null; species: Species[]; rule: BossRuleId | null }
+export interface FloorPlan { floor: number; kind: FloorKind; level: number; theme: Theme | null; species: Species[]; rule: BossRuleId | null; quirks: QuirkId[] }
 
 const RULES = Object.keys(BOSS_RULES) as BossRuleId[];
 const ROLES: Role[] = ['Tanker', 'Combat', 'Support'];
@@ -64,6 +65,15 @@ function court(rng: RngHolder, floor: number, rule: BossRuleId): Species[] {
   return chosen;
 }
 
+const QUIRKS_FROM_FLOOR = 4;
+// Drawn apart, so the foes of a floor stay who they were
+function habits(season: string, floor: number, kind: FloorKind, species: Species[]): QuirkId[] {
+  if (floor < QUIRKS_FROM_FLOOR) return [];
+  const rng = seeded(season, 'habits', floor);
+  const level = levelOf(floor);
+  return drawQuirks(rng, level, species.map(({ role }) => role), kind === 'elite' ? mostQuirks(level) : 1);
+}
+
 export function floorPlan(season: string, floor: number): FloorPlan {
   const kind = kindOf(floor);
   const rng = seeded(season, 'floor', floor);
@@ -71,21 +81,22 @@ export function floorPlan(season: string, floor: number): FloorPlan {
   const shared = { floor, kind, level: levelOf(floor) };
   if (kind === 'boss') {
     const rule = rotation(season, 'rules', RULES, bossesBelow);
-    return { ...shared, theme: null, species: court(rng, floor, rule), rule };
+    return { ...shared, theme: null, species: court(rng, floor, rule), rule, quirks: [] };
   }
   const theme = rotation(season, 'themes', THEMES, floor - 1 - bossesBelow);
-  return { ...shared, theme, species: themed(rng, floor, theme), rule: null };
+  const species = themed(rng, floor, theme);
+  return { ...shared, theme, species, rule: null, quirks: habits(season, floor, kind, species) };
 }
 
 const scaled = (stats: Stats, by: Stats): Stats => ({
   hp: Math.round(stats.hp * by.hp), atk: Math.round(stats.atk * by.atk), def: Math.round(stats.def * by.def), spd: Math.round(stats.spd * by.spd),
 });
-export function floorFoes(season: string, { floor, kind, level, species, rule }: FloorPlan): UnitSetup[] {
+export function floorFoes(season: string, { floor, kind, level, species, rule, quirks }: FloorPlan): UnitSetup[] {
   const { hp, atk, def, guard } = MIGHT[kind];
   const [toughness, force] = [toughnessOf(floor), forceOf(floor)];
   const setups = buildFight(seeded(season, 'foes', floor), {
     grade: GRADES[kind], level, strength: 1, guard, skillRank: skillRankOf(floor), foes: species.map(({ name }) => ({ species: name })),
-    boss: rule ? { rule, bulk: ECHOES[rule].bulk, guard: ECHO_GUARD } : undefined,
+    boss: rule ? { rule, bulk: ECHOES[rule].bulk, guard: ECHO_GUARD } : undefined, quirks,
   }, FOES_PER_FLOOR);
   return setups.map((setup, i) => ({
     ...setup, name: rule && i === 0 ? `${setup.name} Echo` : setup.name,

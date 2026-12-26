@@ -4,6 +4,7 @@ import { personOf } from '../../lib/art'
 const STAMP_COLUMNS = [
   'wins', 'guards', 'finishers', 'clean', 'stakes', 'soup', 'places', 'secrets', 'rivals', 'reactions', 'wardens',
   'kin', 'stars', 'evolve', 'trusted', 'skills', 'climb', 'floors', 'combat', 'explore', 'collect', 'tower',
+  'winners', 'no', 'one', 'natures', 'chains', 'all', 'habits', 'wishes', 'close', 'soulbound', 'errands',
 ]
 export const STAMP_COUNT = STAMP_COLUMNS.length
 

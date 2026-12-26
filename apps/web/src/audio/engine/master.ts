@@ -112,32 +112,34 @@ const toLoudness = (power: number) => (power > 0 ? -0.691 + 10 * Math.log10(powe
 
 const GRAIN = 128
 
-function grainPeak(channel: Float32Array, layer: Float32Array | null, from: number, to: number) {
+function grainPeak(channel: Float32Array, layers: readonly Float32Array[], from: number, to: number) {
   let high = 0
   let low = 0
   for (let i = from; i < to; i++) {
-    const alone = channel[i]!
-    const both = layer ? alone + layer[i]! : alone
-    if (alone > high) high = alone
-    if (alone < low) low = alone
-    if (both > high) high = both
-    if (both < low) low = both
+    let sum = channel[i]!
+    if (sum > high) high = sum
+    if (sum < low) low = sum
+    for (const layer of layers) {
+      sum += layer[i]!
+      if (sum > high) high = sum
+      if (sum < low) low = sum
+    }
   }
   return Math.max(high, -low)
 }
 
 /**
  * Linked look-ahead limiter. Each channel stays under the ceiling alone and with
- * `layer` on top, and all share one gain so the stems keep their balance.
+ * one layer after another on top, and all share one gain so the stems keep their balance.
  */
-export function limit(channels: Float32Array[], layer: Float32Array | null, loop: boolean) {
-  const targets = layer ? [...channels, layer] : channels
+export function limit(channels: Float32Array[], layers: readonly Float32Array[], loop: boolean) {
+  const targets = [...channels, ...layers]
   const frames = targets[0]!.length
   const count = Math.ceil(frames / GRAIN)
   const needed = new Float32Array(count).fill(1)
   for (const channel of channels) {
     for (let grain = 0; grain < count; grain++) {
-      const peak = grainPeak(channel, layer, grain * GRAIN, Math.min(frames, (grain + 1) * GRAIN))
+      const peak = grainPeak(channel, layers, grain * GRAIN, Math.min(frames, (grain + 1) * GRAIN))
       if (peak * needed[grain]! > CEILING) needed[grain] = CEILING / peak
     }
   }
