@@ -48,7 +48,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const thinking = act.kind === 'bait' || act.kind === 'approach' || act.kind === 'decide' || performing
   // After the greatest only the name comes down at first
   const alone = unfolding || performing || act.kind === 'approach' || (act.kind === 'reveal' && isGreatest(act.script.grade))
-  const state = useHeld(fresh, unfolding || act.kind === 'bait' || act.kind === 'decide' || performing || trouble.checking, visit.known)
+  const state = useHeld(fresh, unfolding || thinking || trouble.checking, visit.known)
   const { data: odds } = useGetOddsQuery()
   const lead = useLead()
   const [chapter, setChapter] = useState<Chapter | null>(null)
@@ -69,7 +69,10 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const refusal = guest && refused?.guest.id === guest.id ? <Refusal before={refused.guest} now={guest} charm={refused.charm} result={refused.result} /> : null
 
   useEffect(() => glade?.host(standing), [glade, standing])
+  const isSecret = thinking || act.kind === 'answer' || trouble.checking
+  useHush(isSecret, 'gone')
   useHush(!rests)
+  useHush(act.kind !== 'rest' || guest !== null, 'aside')
   useVoices(fresh.encounter ? [{ form: fresh.encounter.species.sprite }] : [])
 
   // Whatever covered the page took the focus with it

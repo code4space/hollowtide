@@ -32,8 +32,12 @@
 @keyframes news-hop { from { transform: scale(0.4); } 60% { transform: translateY(calc(-5 * var(--u))) scale(1.12); } }
 .news-card .news-ribbon { font-size: var(--pixel-sm); margin-top: calc(-2 * var(--u)); }
 .news-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); }
-.news-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-3); width: 100%; overflow-y: auto; text-align: left; font-weight: 700; font-size: var(--text-sm); }
-.news-list li { display: flex; align-items: center; gap: var(--space-2); }
+.news-list { display: grid; gap: var(--space-1); width: 100%; overflow-y: auto; text-align: left; font-size: var(--text-sm); }
+.news-list[data-short='true'] { grid-template-columns: 1fr 1fr; column-gap: var(--space-3); }
+.news-list a { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: var(--space-1) var(--space-2); color: inherit; text-decoration: none; }
+.news-list a:is(:hover, :focus-visible) { background: var(--c-paper-line); }
+.news-list strong { display: block; text-decoration: underline; text-underline-offset: 3px; }
+.news-list small { display: block; font-size: var(--text-xs); line-height: 1.35; }
 .news-list .news-shine { flex: none; width: 32px; height: 32px; background: none; mask: none; }
 .news-list .news-shine[data-emblem] img { width: 32px; height: 32px; }
 .news-person { image-rendering: pixelated; }

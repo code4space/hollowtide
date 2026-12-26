@@ -10,6 +10,7 @@ import { Screen } from '../../ui/Screen'
 import { ErrorAlert, QueryState } from '../../ui/states'
 import { TabPanel, Tabs } from '../../ui/Tabs'
 import { ErrandsPage, RequestsPage } from './BoardPages'
+import { useHush } from '../guide/hush'
 import { Gained } from './Gained'
 import { firstReadyPage, goalsOn, pageNamed, PAGES, readyOnes, type PageId } from './goals'
 import { journalArt } from './journalArt'
@@ -37,6 +38,7 @@ function Log({ journal, onReset }: { journal: JournalView; onReset: () => void }
   const ready = readyOnes(journal.goals)
   const [newcomer] = claims.joined
   const goals = goalsOn(journal.goals, page)
+  useHush(claims.busy || claims.result !== null, 'aside')
   const open = (id: PageId) => setParams({ tab: id }, { replace: true })
 
   function turn(by: number) {

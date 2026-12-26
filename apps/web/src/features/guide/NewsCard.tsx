@@ -12,12 +12,16 @@ import type { News } from './unlocks'
 import { FAREWELL } from './words'
 import './news.css'
 
+// Longer lists are names only
+const MOST_LINES = 3
+
 interface Props { news: News; onSeen: (features: Feature[]) => void; onGoodbye: () => void }
 
 export function NewsCard({ news, onSeen, onGoodbye }: Props) {
   if (news.kind === 'goodbye') return <Goodbye onDone={onGoodbye} />
-  if (news.kind === 'many') return <ManyOpened features={news.features} onDone={() => onSeen(news.features)} />
-  return <Opened key={news.feature} feature={news.feature} more={news.more} onDone={() => onSeen([news.feature])} />
+  const { features } = news
+  const onDone = () => onSeen(features)
+  return features.length === 1 ? <Opened key={features[0]} feature={features[0]!} onDone={onDone} /> : <ManyOpened features={features} onDone={onDone} />
 }
 
 // Beside the game, never in its way
@@ -43,7 +47,7 @@ function Entrance({ feature }: { feature: Feature }) {
   return place ? <span className="news-shine"><Porthole place={place} lid="opens" /></span> : <Shine feature={feature} />
 }
 
-function Opened({ feature, more, onDone }: { feature: Feature; more: number; onDone: () => void }) {
+function Opened({ feature, onDone }: { feature: Feature; onDone: () => void }) {
   const { name, line, to } = FEATURE_NEWS[feature]
   const isHere = useLocation().pathname === to
   return (
@@ -58,17 +62,27 @@ function Opened({ feature, more, onDone }: { feature: Feature; more: number; onD
           <Link className="btn btn-yellow" to={to} onClick={() => { pressed(); onDone() }} data-testid="news-go">Have a look</Link>
         )}
       </div>
-      {more > 0 && <p className="muted">{more === 1 ? 'And there is one more' : `And there are ${more} more`}</p>}
     </Card>
   )
 }
 
+// Every line leads to what it names
 const ManyOpened = ({ features, onDone }: { features: Feature[]; onDone: () => void }) => (
   <Card label="Open now" onDone={onDone}>
     <p className="banner news-ribbon">Open now</p>
     <h2>You have been busy</h2>
-    <ul className="news-list">
-      {features.map((feature) => <li key={feature}><Shine feature={feature} />{FEATURE_NEWS[feature].name}</li>)}
+    <ul className="news-list" data-short={features.length > MOST_LINES}>
+      {features.map((feature) => {
+        const { name, line, to } = FEATURE_NEWS[feature]
+        return (
+          <li key={feature}>
+            <Link to={to} onClick={() => { pressed(); onDone() }}>
+              <Shine feature={feature} />
+              <span><strong>{name}</strong>{features.length <= MOST_LINES && <small>{line}</small>}</span>
+            </Link>
+          </li>
+        )
+      })}
     </ul>
     <Button weight="primary" onClick={onDone} data-testid="news-later">Good to know</Button>
   </Card>
