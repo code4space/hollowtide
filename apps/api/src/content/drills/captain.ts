@@ -51,7 +51,7 @@ export const captain: Drill = {
         },
         refusal: 'Speak first. Buccanotter still has its whole turn afterwards.',
       },
-      result: () => came('Everybody down', 'The whole team takes 35% less until Buccanotter acts again. And it is still your turn.'),
+      result: () => came('Heads down', 'The whole team takes 35% less until Buccanotter acts again. And it is still your turn.'),
     },
     {
       title: 'Still your turn',
