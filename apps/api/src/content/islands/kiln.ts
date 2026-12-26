@@ -78,7 +78,7 @@ export const KILN: Island = {
         say('juno', 'He wants to turn all six kilns on it and melt it. He showed me the drawings. He was so proud of them.'),
         say('juno', 'There is a building at the bottom of it. With a light on. I mean, I should think there is. I am guessing.'),
       ],
-      fight: { quirks: ['ringleader'], grade: 'trainer', level: 23, strength: 1.05, guard: 3, skillRank: 3, foes: [{ species: 'Gustray' }, { species: 'Halcyora' }, { species: 'Cairnox' }] },
+      fight: { quirks: ['ringleader'], grade: 'trainer', level: 23, strength: 0.97, guard: 3, skillRank: 3, foes: [{ species: 'Gustray' }, { species: 'Halcyora' }, { species: 'Cairnox' }] },
       first: { draw: 2, shell: 2, dust: 30, shard: 6 }, repeat: { dust: 12 },
     },
     {

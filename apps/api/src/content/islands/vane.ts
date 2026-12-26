@@ -40,7 +40,7 @@ export const VANE: Island = {
       id: 'kites', name: 'The Kite Field', kind: 'battle', x: 32, y: 7, exits: ['perch'],
       before: [tell('Forty kites on forty strings, each with a little cup and a dial. At least six of them are alive.')],
       after: [tell('You untangle the strings. One dial has read zero for a week, and somebody has drawn a small frown on it.')],
-      fight: { quirks: ['bodyguard'], weather: 'thunderhead', grade: 'wild', level: 31, strength: 1.12, guard: 3, skillRank: 3, foes: [{ elements: ['spark'], tiers: [3, 6] }, { elements: ['gale'], tiers: [4, 6] }, { elements: ['spark', 'lumen'], tiers: [3, 5] }] },
+      fight: { quirks: ['bodyguard'], weather: 'thunderhead', grade: 'wild', level: 31, strength: 1.06, guard: 3, skillRank: 3, foes: [{ elements: ['spark'], tiers: [3, 6] }, { elements: ['gale'], tiers: [4, 6] }, { elements: ['spark', 'lumen'], tiers: [3, 5] }] },
       first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 13 },
     },
     {
@@ -99,7 +99,7 @@ export const VANE: Island = {
       id: 'crown', name: 'The Aurora Roost', kind: 'elite', x: 73, y: 9, exits: ['spindle', 'letters'], bridges: { spindle: 'east' },
       before: [tell('Green light lies over the rock like a blanket. Then the blanket opens its eyes.')],
       after: [tell('The Borealynx stretches in every colour there is and walks off across the empty air. It was never in your way. You were in its bed.')],
-      fight: { quirks: ['copycat', 'hothead'], weather: 'longDusk', grade: 'elite', level: 35, strength: 0.99, guard: 3, skillRank: 3, foes: [{ species: 'Borealynx' }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['gale', 'spark'], tiers: [5, 6] }] },
+      fight: { quirks: ['copycat', 'hothead'], weather: 'longDusk', grade: 'elite', level: 35, strength: 0.96, guard: 3, skillRank: 3, foes: [{ species: 'Borealynx' }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['gale', 'spark'], tiers: [5, 6] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 45, shard: 9 }, repeat: { dust: 18 },
     },
     {
@@ -129,7 +129,7 @@ export const VANE: Island = {
         say('juno', 'I told you I would find out who did this. I knew who did this. I was hoping to find somebody else.'),
         tell('Juno takes the last letter down, folds it small, and puts it in the chart case. You both look at the view for a bit.'),
       ],
-      fight: { quirks: ['ringleader'], grade: 'trainer', level: 34, strength: 1.06, guard: 3, skillRank: 4, foes: [{ species: 'Stormanta' }, { species: 'Halcyora' }, { species: 'Dolmenace' }] },
+      fight: { quirks: ['ringleader'], grade: 'trainer', level: 34, strength: 0.93, guard: 3, skillRank: 4, foes: [{ species: 'Stormanta' }, { species: 'Halcyora' }, { species: 'Dolmenace' }] },
       first: { draw: 2, shell: 2, dust: 35, shard: 8 }, repeat: { dust: 14 },
     },
     {

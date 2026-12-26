@@ -9,7 +9,7 @@ import {
 } from '../../content/tower.js';
 import type { QuirkId, Role, Stats } from '@hollowtide/contracts';
 import { buildFight } from '../../engine/enemies.js';
-import { drawQuirks } from '../../engine/quirks/assign.js';
+import { drawQuirks, mostQuirks } from '../../engine/quirks/assign.js';
 import { pick, roll, type RngHolder } from '../../engine/rng.js';
 import type { Grade, UnitSetup } from '../../engine/types.js';
 
@@ -70,7 +70,8 @@ const QUIRKS_FROM_FLOOR = 4;
 function habits(season: string, floor: number, kind: FloorKind, species: Species[]): QuirkId[] {
   if (floor < QUIRKS_FROM_FLOOR) return [];
   const rng = seeded(season, 'habits', floor);
-  return drawQuirks(rng, levelOf(floor), species.map(({ role }) => role), kind === 'elite' ? 2 : 1);
+  const level = levelOf(floor);
+  return drawQuirks(rng, level, species.map(({ role }) => role), kind === 'elite' ? mostQuirks(level) : 1);
 }
 
 export function floorPlan(season: string, floor: number): FloorPlan {

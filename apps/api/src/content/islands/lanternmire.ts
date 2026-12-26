@@ -120,7 +120,7 @@ export const LANTERNMIRE: Island = {
       id: 'bryony', name: 'The Tree That Moved', kind: 'elite', x: 78, y: 8, exits: ['yarrow'],
       before: [tell('There was no tree here a moment ago. Now there is a very old one, with a hollow face and a lantern in its branches, exactly in the way.')],
       after: [tell('The Mangrave picks up its roots, one at a time, and lets you by. It hangs the lantern on a low branch, where you can reach.')],
-      fight: { quirks: ['bodyguard'], grade: 'elite', level: 16, strength: 0.92, guard: 3, skillRank: 1, foes: [{ species: 'Mangrave' }, { elements: ['gloom'], tiers: [3, 5] }, { elements: ['bloom', 'venom'], tiers: [3, 5] }] },
+      fight: { quirks: ['bodyguard'], grade: 'elite', level: 16, strength: 0.9, guard: 3, skillRank: 1, foes: [{ species: 'Mangrave' }, { elements: ['gloom'], tiers: [3, 5] }, { elements: ['bloom', 'venom'], tiers: [3, 5] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 30, shard: 7 }, repeat: { dust: 14 },
     },
     {

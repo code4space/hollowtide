@@ -7,6 +7,10 @@ const fits = (id: QuirkId, roles: Role[]) => (!QUIRKS[id].crowd || roles.length 
 // Some habits need the right one to carry them
 export const quirksFor = (level: number, roles: Role[]): QuirkId[] => QUIRK_IDS.filter((id) => QUIRKS[id].from <= level && fits(id, roles));
 
+// Newcomers meet them one at a time
+const TWO_FROM = 26;
+export const mostQuirks = (level: number) => (level >= TWO_FROM ? 2 : 1);
+
 export function drawQuirks(rng: RngHolder, level: number, roles: Role[], count: number): QuirkId[] {
   const drawn: QuirkId[] = [];
   while (drawn.length < count) {

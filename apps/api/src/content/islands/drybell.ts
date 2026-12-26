@@ -87,7 +87,7 @@ export const DRYBELL: Island = {
       id: 'belltower', name: 'Tower Gate', kind: 'elite', x: 75, y: 26, exits: ['bellfoot'],
       before: [tell('Storm birds circle the gate, driven half mad by the ringing. They will not let anything past.')],
       after: [tell('The flock scatters inland. For a moment there is no sound at all. Then the bell starts again.')],
-      fight: { quirks: ['ringleader'], grade: 'elite', level: 7, strength: 0.84, guard: 3, skillRank: 1, foes: [{ elements: ['gale'], tiers: [2, 4] }, { elements: ['spark'], tiers: [2, 3] }, { elements: ['gale'], tiers: [2, 3] }] },
+      fight: { quirks: ['ringleader'], grade: 'elite', level: 7, strength: 0.8, guard: 3, skillRank: 1, foes: [{ elements: ['gale'], tiers: [2, 4] }, { elements: ['spark'], tiers: [2, 3] }, { elements: ['gale'], tiers: [2, 3] }] },
       first: { draw: 2, shell: 2, pearl: 1, dust: 30, shard: 5 }, repeat: { dust: 12 },
     },
     {

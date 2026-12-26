@@ -4,7 +4,7 @@ import { IDEAS } from '../content/crews.js';
 import { RIVAL_SPECIES, speciesNamed, WILD_SPECIES, type Species } from '../content/species.js';
 import { TEMPERAMENT_IDS } from '../content/temperaments.js';
 import { getSleeper, getTwist } from '../content/sleepers.js';
-import { drawQuirks, withQuirks } from './quirks/assign.js';
+import { drawQuirks, mostQuirks, withQuirks } from './quirks/assign.js';
 import { pick, roll, type RngHolder } from './rng.js';
 import { unitSetup } from './setup.js';
 import { LEAD } from './sleepers/common.js';
@@ -15,12 +15,10 @@ import type { Grade, UnitSetup } from './types.js';
 interface Difficulty { grade: Grade; strongestCounts: number; levels: [number, number]; tierShift: number; strength: number; guard: number; skillRank: number; ideas: number; bulk: number; quirks: number }
 export const DIFFICULTY: Record<ArenaMode, Difficulty> = {
   normal: { grade: 'trainer', strongestCounts: 0.5, levels: [-1, 1], tierShift: 0, strength: 0.9, guard: 3, skillRank: 1, ideas: 0.35, bulk: 1.04, quirks: 0.65 },
-  highStakes: { grade: 'elite', strongestCounts: 1, levels: [0, 2], tierShift: 0.5, strength: 0.9, guard: 4, skillRank: 2, ideas: 0.7, bulk: 1.15, quirks: 1 },
+  highStakes: { grade: 'elite', strongestCounts: 1, levels: [0, 2], tierShift: 0.5, strength: 0.87, guard: 4, skillRank: 2, ideas: 0.7, bulk: 1.15, quirks: 1 },
 };
 // From here on the hidden forms show up
 const SECRETS_FROM_TIER = 5;
-// And from here on two of them may have a habit
-const TWO_QUIRKS_FROM = 26;
 const ARENA_QUIRKS_FROM = 6;
 
 export interface Rival { level: number; tier: Tier; star?: number; skillRanks?: Record<string, number> }
@@ -46,7 +44,7 @@ export function buildEnemies(rng: RngHolder, mode: ArenaMode, team: Rival[]): Un
     return foe(rng, species, { level, strength, guard, skillRank, bulk });
   });
   if (teamLevel < ARENA_QUIRKS_FROM || roll(rng) >= quirks) return foes;
-  const count = teamLevel >= TWO_QUIRKS_FROM && roll(rng) < quirks / 2 ? 2 : 1;
+  const count = roll(rng) < quirks / 2 ? mostQuirks(teamLevel) : 1;
   return withQuirks(rng, foes, drawQuirks(rng, teamLevel, foes.map(({ role }) => role), count));
 }
 

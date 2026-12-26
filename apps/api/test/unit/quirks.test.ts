@@ -216,6 +216,7 @@ describe('who gets a habit', () => {
     expect([...late].sort()).toEqual([...QUIRK_IDS].sort());
     for (const each of arena(60, 'highStakes')) expect(each.length).toBeGreaterThan(0);
     for (const each of arena(60)) expect(each.length).toBeLessThanOrEqual(2);
+    for (const each of arena(20, 'highStakes')) expect(each).toHaveLength(1);
   });
   it('none on the first steps of the islands, none beside a Warden', () => {
     const fights = ISLANDS.flatMap(({ nodes }) => nodes.filter(({ fight }) => fight));
@@ -231,7 +232,7 @@ describe('who gets a habit', () => {
       const sent = floorFoes('2026-w52', plan).flatMap(({ quirk }) => quirk ?? []);
       expect(sent.sort()).toEqual([...plan.quirks].sort());
       if (floor < 4 || plan.kind === 'boss') expect(plan.quirks).toHaveLength(0);
-      else expect(plan.quirks.length).toBeGreaterThan(0);
+      else expect(plan.quirks).toHaveLength(plan.kind === 'elite' && plan.level >= 26 ? 2 : 1);
     }
   });
   it('goes to the one it suits, and to nobody who stands alone', () => {

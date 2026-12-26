@@ -70,7 +70,7 @@ const HABITS: Record<QuirkId, Habit> = {
     round: (scene, unit, quirk) => {
       if (!isAwake(unit)) return;
       quirk.count += HOARDER.each;
-      if (quirk.count < HOARDER.bursts) return show(scene, unit, 'saves', `${quirk.count} put aside`);
+      if (quirk.count < HOARDER.bursts) return show(scene, unit, 'saves', `${quirk.count} Momentum put aside`);
       quirk.count = 0;
       show(scene, unit, 'spends', `Throws in ${HOARDER.bursts} Momentum`);
       addMomentum(scene, unit.side, HOARDER.bursts);
