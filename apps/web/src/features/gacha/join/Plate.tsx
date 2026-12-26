@@ -12,7 +12,8 @@ import { BOARDS } from '../boards'
 import { PLATE } from '../show/cues'
 import type { Heard } from '../show/Director'
 import { firstImpression } from '../words'
-import { CrewStars, TierStars } from './Stars'
+import { CrewStars } from './CrewStars'
+import { TierGems } from './TierGems'
 import './plate.css'
 
 const Watch = lazy(() => import('../../battle/theatre/Watch'))
@@ -61,11 +62,11 @@ export function Plate({ guest, result, more, onNext }: Props) {
   // Newer browsers answer with a promise
   useEffect(() => { void paper.current?.scrollIntoView?.({ block: 'nearest' }) }, [])
 
-  const timing = { '--stars': `${PLATE.stars}s`, '--apart': `${PLATE.apart}s`, '--news': `${PLATE.stars + tier * PLATE.apart + PLATE.news}s` } as CSSProperties
+  const timing = { '--gems': `${PLATE.gems}s`, '--apart': `${PLATE.apart}s`, '--news': `${PLATE.gems + tier * PLATE.apart + PLATE.news}s` } as CSSProperties
   return (
     <article ref={paper} className="joined-plate" style={timing} data-tier={tier} data-brief={isBrief || undefined} aria-labelledby="plate-name" data-testid="throw-result" data-caught>
       <header className={`plate-head ${BOARDS[tier]}`}>
-        <TierStars tier={tier} />
+        <TierGems tier={tier} />
         <h2 id="plate-name">{name} <small>is coming with you</small></h2>
         <p className="plate-rank">{RARITY_NAMES[tier]}. <span>{epithet}</span></p>
       </header>

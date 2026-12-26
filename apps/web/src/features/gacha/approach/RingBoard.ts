@@ -97,12 +97,12 @@ function veilOf(ctx: Ctx, ink: string) {
 }
 
 // Each verdict has a shape of its own
-const STAR = ['...a...', '...a...', '..aba..', 'aabbbaa', '..aba..', '..a.a..', '.a...a.']
+const HEART = ['.aa.aa.', 'aabaaaa', 'abbaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...']
 const HALF = ['..a..', '.aba.', 'ab.ba', '.aba.', '..a..']
 const BROKEN = ['c...c', '.c...', '.....', '...c.', 'c...c']
 const PRICK = ['..d..', '..d..', 'ddedd', '..d..', '..d..']
 const GEM_INKS = { a: CORE, b: NOW, c: DUST, d: THORN_NEAR, e: NOW }
-const GEMS: Partial<Record<Touch, readonly string[]>> = { perfect: STAR, good: HALF, missed: BROKEN, startled: PRICK }
+const GEMS: Partial<Record<Touch, readonly string[]>> = { perfect: HEART, good: HALF, missed: BROKEN, startled: PRICK }
 
 export interface Look {
   x: number
