@@ -47,6 +47,14 @@ export async function searchGlade(page: Page, { skip = true } = {}) {
   await gladeRests(page)
 }
 
+// From inside, so no key lands on the next button
+export const hammerSpace = (page: Page) => page.getByTestId('approach-stage').evaluate((stage) => {
+  const hammer = setInterval(() => {
+    if (!stage.isConnected) return clearInterval(hammer)
+    stage.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }))
+  }, 25)
+})
+
 export async function catchWithMoonCharm(page: Page) {
   await page.goto('/encounter')
   const name = page.getByTestId('encounter-card').getByRole('heading')

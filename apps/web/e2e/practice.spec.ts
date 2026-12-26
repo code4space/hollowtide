@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { enroll } from './accounts'
-import { joinWithStarter } from './game'
+import { hammerSpace, joinWithStarter } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -138,13 +138,10 @@ test('the approach, by hand and by keyboard', async ({ page }) => {
   await page.goto('/practice')
   await page.getByTestId('practice-start-catching').click()
   await page.getByTestId('bait-shell').click()
-  const pad = page.getByTestId('approach-stage')
-  await pad.focus()
-  // Any touch counts for something, even a poor one
-  await expect(async () => {
-    if (await pad.isVisible()) await page.keyboard.press('Space')
-    await expect(page.getByTestId('reckoning')).toBeVisible({ timeout: 100 })
-  }).toPass({ timeout: 20_000, intervals: [400] })
+  await page.getByTestId('approach-stage').focus()
+  await page.keyboard.press('Space')
+  await hammerSpace(page)
+  await expect(page.getByTestId('reckoning')).toBeVisible({ timeout: 20_000 })
   await expectToFit(page)
   await page.keyboard.press('Enter')
   await page.keyboard.press('Enter')

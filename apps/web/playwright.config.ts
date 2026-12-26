@@ -7,8 +7,10 @@ const BUILD = 'node_modules/.cache/e2e'
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  timeout: 90_000,
-  workers: 4,
+  timeout: 120_000,
+  // Every browser draws the stage without a graphics card
+  workers: 3,
+  expect: { timeout: 10_000 },
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   webServer: {
     command: `npm run build -- --outDir ${BUILD} && npm run preview -- --outDir ${BUILD} --port ${PORT} --strictPort`,

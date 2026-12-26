@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { GachaState, OfferResult } from '@hollowtide/contracts'
-import { catchWithMoonCharm, gladeRests, joinWithStarter, playRings, searchGlade, throwUntilCaught } from './game'
+import { catchWithMoonCharm, gladeRests, hammerSpace, joinWithStarter, playRings, searchGlade, throwUntilCaught } from './game'
 
 let problems: string[]
 test.beforeEach(async ({ page }) => {
@@ -94,8 +94,8 @@ test('an approach can be played with one key', async ({ page }, info) => {
   await page.keyboard.press('1')
   await expect(page.getByTestId('approach-stage')).toBeFocused()
   const answered = reply(page, 'offer')
-  // Far too often, which helps nobody
-  while (await page.getByTestId('approach-stage').isVisible()) await page.keyboard.press('Space')
+  await page.keyboard.press('Space')
+  await hammerSpace(page)
   expect(((await (await answered).json()) as OfferResult).touches).not.toContain('perfect')
   await expect(page.getByTestId('throw-result')).toBeVisible()
 })
