@@ -51,7 +51,8 @@ export function bossBeats({ beat, event, later, before, after }: Moment): Frame[
       if (event.unit === lead.id) return [sinkFrame(show, after, lead)]
       return isOver && foesOf(after).some(({ id }) => id === event.unit) ? [] : null
     case 'boss':
-      return isOver ? [sleepFrame(show, after, lead, event.text)] : null
+      if (isOver) return [sleepFrame(show, after, lead, event.text)]
+      return show.heard && beat.message ? [{ ...beat, battle: after, sound: show.heard(before, after) ?? beat.sound }] : null
     case 'end':
       return event.winner === 1 ? [stepFrame(after, show.moments.gloats, { moment: 'gloats' }), { ...beat, battle: after }] : null
     default:
