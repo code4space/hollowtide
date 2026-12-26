@@ -371,7 +371,7 @@ describe('the board', () => {
     expect(await board(p)).toMatchObject({ you: null });
     const { entries } = await board(p);
     expect(entries.slice(0, 4).map(({ username }) => username)).toEqual(names);
-    expect(entries[0]).toEqual({ rank: 1, username: names[0], title: 'Kind to Bells', floor: 900, rounds: 400, sprite: null, you: false });
+    expect(entries[0]).toEqual({ rank: 1, username: names[0], title: 'Kind to Bells', flag: null, floor: 900, rounds: 400, sprite: null, you: false });
     await game.db.insert(counters).values({ playerId: p.id, key: seenKey(speciesNamed('Hedgerow').id), period: '', value: 1 });
     expect((await board(p)).entries[0]).toMatchObject({ username: names[0], sprite: 'hedgerow' });
 
