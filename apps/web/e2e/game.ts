@@ -87,14 +87,17 @@ export async function playRings(page: Page, rings: readonly RingView[]) {
     const press = () => stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
     const letGo = () => dispatchEvent(new PointerEvent('pointerup'))
     const lesson = () => document.querySelector<HTMLElement>('[data-testid="approach-lesson"]')?.dataset.say
+    // A slow machine may miss the count, and with it these rings
+    const isOver = () => !stage.isConnected
     while (!beatsLeft()) {
+      if (isOver()) return
       if (lesson() === 'now') press()
       if (lesson() === 'letGo') letGo()
       await new Promise(requestAnimationFrame)
     }
     // The beat that begins right now is the only one with a known age
     const seen = beatsLeft()
-    while (beatsLeft() === seen) await new Promise(requestAnimationFrame)
+    while (beatsLeft() === seen && !isOver()) await new Promise(requestAnimationFrame)
     const start = performance.now() - (3 - beatsLeft()) * (BREATH / 3)
     const until = (moment: number) => new Promise((go) => setTimeout(go, start + BREATH + moment - performance.now()))
     for (const { meets, hold } of notes) {
