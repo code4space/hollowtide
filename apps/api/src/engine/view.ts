@@ -10,6 +10,7 @@ import { describeAction, planNow } from './ai.js';
 import { bossView } from './bosses.js';
 import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
+import { drillView } from './drills/index.js';
 import { forecastFor } from './forecast.js';
 import { nextRound } from './order.js';
 import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
@@ -90,7 +91,7 @@ export function battleView(state: BattleState, viewer: Side, { id, mode, version
     units: state.units.map((unit) => unitView(state, unit, viewer)),
     momentum: viewer === 0 ? state.momentum : [state.momentum[1], state.momentum[0]],
     teamBonuses: state.bonuses[viewer], winner: state.winner === null ? null : relative(state.winner, viewer),
-    boss: state.boss ? bossView(state.boss, standing(state, state.boss.lead)) : sleeperView(state), drill: null,
+    boss: state.boss ? bossView(state.boss, standing(state, state.boss.lead)) : sleeperView(state), drill: drillView(state),
     captain: captainView(state, viewer), rivalResolve: captainOf(state, viewer === 0 ? 1 : 0)?.resolve ?? null, summons: (state.summons ?? []).map((each) => summonView(each, viewer)),
     weather: weatherView(state), pressure: Math.round(pressureOf(state) * 100), forecast: forecast(state, viewer),
   };

@@ -79,7 +79,7 @@ describe('the way in', () => {
     expect((fed.body.companion as CompanionView).wishes).toEqual([]);
 
     // Nobody sails before the first drill is done
-    expect(await stepOf(p)).toBe('ropes');
+    expect((await guideOf(p)).journey.step).toMatchObject({ id: 'ropes', to: '/practice/turns' });
     expect(await locked('/adventure')).toBe(true);
     expect(await locked('/practice')).toBe(false);
     await drill(p, 'turns');

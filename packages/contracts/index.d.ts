@@ -234,7 +234,8 @@ export interface CommandsBody { commandIds: CommandId[] }
 
 // Lessons that are played
 export type PracticeId = 'turns' | 'elements' | 'together' | 'ultimates' | 'captain' | 'weather' | 'evolution' | 'catching';
-export interface PracticeView { id: PracticeId; title: string; text: string; battle: boolean; done: boolean; feature: Feature; open: boolean; reward: Partial<Balances> }
+// Guided ones belong to the guide, the others are extra
+export interface PracticeView { id: PracticeId; title: string; text: string; teaches: string[]; guided: boolean; battle: boolean; done: boolean; feature: Feature; open: boolean; reward: Partial<Balances> }
 export interface PracticeBoard { lessons: PracticeView[] }
 // Balances holds what a first time pays
 export interface PracticeResult { board: PracticeBoard; balances: Partial<Balances> }
@@ -437,17 +438,31 @@ export interface ActiveBattleResponse { battle: BattleView | null }
 // One step of a guided fight. Only what it asks for is allowed
 export interface DrillView {
   at: number; of: number; title: string;
-  // Read one after another, before anything is asked
-  pages: string[];
   // What the last step did, and why it worked
-  result: string | null;
+  result: DrillResult | null;
+  // Read one after another, before anything is asked
+  pages: DrillPage[];
   // Null lets the player do as they like
   asks: DrillAsk | null;
+  // Free turns to come, null while something is asked
+  free: number | null;
 }
+// Numbers side by side. The first is what happened
+export interface DrillNumber { label: string; value: number }
+export interface DrillResult { title: string; text: string; compare: DrillNumber[] }
+export interface DrillPage extends StoryLine { look: DrillLook | null; compare: DrillNumber[] }
+// What a page points at. Id is a unit, or a card
+export type DrillPlace = 'order' | 'weather' | 'momentum' | 'bonuses' | 'resolve' | 'unit' | 'plate' | 'sign' | 'guard' | 'card';
+export interface DrillLook { at: DrillPlace; id?: string }
 export interface DrillAsk {
-  // The task in a few words, and what to say to anything else
-  task: string; refusal: string;
-  kind: BattleAction['type']; id?: string; targets?: string[];
+  task: string;
+  // Lit moves: 'attack', 'defend', 'ultimate', or the id of a skill or command
+  // More than one means that choosing is the task
+  cards: string[];
+  // Units they may be aimed at, empty when there is nothing to choose
+  targets: string[];
+  // Said to every other move, and to every other target
+  refusal: string;
 }
 
 // Great beasts under the islands, each with a rule of its own

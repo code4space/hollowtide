@@ -4,6 +4,7 @@ import { bossRound, poisonTicked, slowestFirst } from './bosses.js';
 import { gatherResolve } from './captain.js';
 import { averageDamage } from './damage.js';
 import { chooseIntent } from './ai.js';
+import { plannedIntent } from './drills/plans.js';
 import { setOrder } from './order.js';
 import { chance } from './rng.js';
 import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, mates, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
@@ -51,7 +52,7 @@ export function startRound(scene: Scene): boolean {
     if (unit.sleepWard > 0) unit.sleepWard -= 1;
     const grade = state.ai[unit.side];
     const willAct = unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep';
-    unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : chooseIntent(state, unit, grade);
+    unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : plannedIntent(state, unit) ?? chooseIntent(state, unit, grade);
   }
   return true;
 }

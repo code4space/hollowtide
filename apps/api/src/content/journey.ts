@@ -13,6 +13,7 @@ export interface JourneyStep {
   measure: (facts: Facts) => number;
 }
 const finished = (lesson: PracticeId) => ({ practised }: Facts) => Number(practised(lesson));
+const drillAt = (lesson: PracticeId) => `/practice/${lesson}`;
 const did = (facts: Facts, ...acts: CareAct[]) => acts.filter((act) => facts.cared(act) > 0).length;
 
 // One new thing at a time. Reaching a step opens what it needs, for good
@@ -36,7 +37,7 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['Every Familiar has its own nature. A shy one needs time, and a sleepy one needs a nap.', 'Watch how it answers. Food it loves, acts it loves and acts it cannot stand are all written down once you find out.', 'Its affinity never goes down. A day away costs nothing.'],
   },
   {
-    id: 'ropes', title: 'Learning the Ropes', task: 'Finish the drill "Taking Turns"', to: '/practice', opens: ['harbour'],
+    id: 'ropes', title: 'Learning the Ropes', task: 'Finish the drill "Taking Turns"', to: drillAt('turns'), opens: ['harbour'],
     target: 1, measure: finished('turns'),
     tip: 'Before anybody sails anywhere: a dry run on the quay. I shout, you do it. Nobody gets wet.',
     lesson: ['The row at the top shows who acts next.', 'Hit a weak spot and a shield comes off their Guard. With none left they break, and lose a turn.', 'When something big is coming, Guard.'],
@@ -54,7 +55,7 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['A search brings somebody out of the reeds. Put bait down, then touch each ring as it meets the glow.', 'Good hands more than double your chance, and even a no makes it trust you a little more.', 'Nothing here costs money, ever.'],
   },
   {
-    id: 'word', title: 'Say the Word', task: 'Finish the drill "Your Word"', to: '/practice', opens: ['captain'],
+    id: 'word', title: 'Say the Word', task: 'Finish the drill "Your Word"', to: drillAt('captain'), opens: ['captain'],
     target: 1, measure: finished('captain'),
     tip: 'They look at you when it gets loud. So you had better have something to say. Dry run, two minutes.',
     lesson: ['Heal before a big hit, not after it. A fallen friend cannot be healed.', 'A command costs Resolve and never a turn. You gain one Resolve each round.', 'Choose which commands you take along at your captain\'s desk.'],
@@ -78,7 +79,7 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['A team is up to three Familiars. One of each role makes a Full Crew, and that helps all of them.', 'What one leaves on a foe, another can set off. Look for the bonds under your team.'],
   },
   {
-    id: 'together', title: 'One After Another', task: 'Finish the drill "One After Another"', to: '/practice', opens: [],
+    id: 'together', title: 'One After Another', task: 'Finish the drill "One After Another"', to: drillAt('together'), opens: [],
     target: 1, measure: finished('together'),
     tip: 'Three on the hooks. Now they must learn to finish each other\'s sentences. One more dry run.',
     lesson: ['Leave a burn, a shock or a chill on a foe, and another element sets it off.', 'Different elements on the same foe, one after another, build a Chain. Each link hits harder.', 'A team of three roles is a Full Crew. Look under your team to see what fits together.'],
@@ -96,7 +97,7 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['A Warden follows a rule of its own, and it is always written down. Read it before you go in.', 'When it gathers itself for something big, break its Guard to stop it.', 'You can start again from any camp you have reached.'],
   },
   {
-    id: 'weather', title: 'Look Up', task: 'Finish the drill "Under a Changing Sky"', to: '/practice', opens: ['evolution'],
+    id: 'weather', title: 'Look Up', task: 'Finish the drill "Under a Changing Sky"', to: drillAt('weather'), opens: ['evolution'],
     target: 1, measure: finished('weather'),
     tip: 'You have rung in the weather now, so you had better learn to stand in it. Last dry run. This one is wet.',
     lesson: ['Weather makes two elements stronger or weaker for everybody, friend and foe.', 'Some abilities bring weather, and some wait for it. Bring your own sky.', 'Weather also changes statuses. A chip under its name says how.'],
@@ -108,6 +109,8 @@ export const JOURNEY: JourneyStep[] = [
     lesson: ['Some Familiars change when they have lived enough. Its page tells you what it is waiting for, first as a hint.', 'The Spire has no top that anybody has found. Each floor leaves you a little more tired, and you may pick a boon.', 'Something sleeps under every island. Now that Drybell is quiet, you can hear it snore. Read what is known about it before you go down.'],
   },
 ];
+// Drills the guide asks for, by the step that does
+export const DRILL_STEPS: Partial<Record<PracticeId, string>> = { turns: 'ropes', captain: 'word', together: 'together', weather: 'weather' };
 // Opens when the guide is behind you
 export const OPEN_WATER: Feature[] = ['duels', 'highStakes', 'tides'];
 

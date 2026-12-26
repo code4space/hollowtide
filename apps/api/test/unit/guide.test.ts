@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Feature } from '@hollowtide/contracts';
+import type { Feature, PracticeId } from '@hollowtide/contracts';
 import type { Facts } from '../../src/content/goals.js';
-import { FEATURE_NAMES, FEATURES, JOURNEY, lockText, OPEN_WATER, openAt } from '../../src/content/journey.js';
+import { getLesson } from '../../src/content/practice.js';
+import { DRILL_STEPS, FEATURE_NAMES, FEATURES, JOURNEY, lockText, OPEN_WATER, openAt } from '../../src/content/journey.js';
 import { SPECIES } from '../../src/content/species.js';
 import { LANDMARKS, LANDMARKS_NEEDED, SPOTS, CORNERS } from '../../src/content/cove.js';
 import { TIDES } from '../../src/content/tides.js';
@@ -26,7 +27,8 @@ describe('the guide', () => {
   });
   it('never asks for something behind a locked door', () => {
     const DOORS: Record<string, Feature> = { '/cove': 'cove', '/adventure': 'adventure', '/encounter': 'encounter', '/journal': 'journal', '/prepare': 'arena', '/practice': 'harbour' };
-    JOURNEY.forEach(({ id, to }, at) => expect(openAt(at), id).toContain(DOORS[to]));
+    JOURNEY.forEach(({ id, to }, at) => expect(openAt(at), id).toContain(DOORS[`/${to.split('/')[1]}`]));
+    for (const [lesson, step] of Object.entries(DRILL_STEPS)) expect(openAt(JOURNEY.findIndex(({ id }) => id === step)), lesson).toContain(getLesson(lesson as PracticeId).feature);
   });
   it('teaches a thing before it asks for it', () => {
     const at = (id: string) => JOURNEY.findIndex((step) => step.id === id);

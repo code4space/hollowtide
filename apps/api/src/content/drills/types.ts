@@ -1,0 +1,82 @@
+import type { BattleAction, BattleEvent, CommandId, ConditionId, DrillLook, DrillNumber, DrillPage, DrillPlace, DrillResult, WeatherId } from '@hollowtide/contracts';
+import type { BattleState, Intent, Unit } from '../../engine/types.js';
+import { say, type PersonId } from '../cast.js';
+
+export interface Fighter {
+  name: string; level: number;
+  // Share of its health at the start
+  health?: number; guard?: number; maxGuard?: number; speed?: number;
+  // Times its usual health
+  stout?: number;
+  // Acts before everybody in the first round
+  leads?: boolean;
+}
+// Does is 'attack', 'defend', 'ultimate' or the id of a skill
+export interface Plan { does: string; at?: string; danger?: Intent['danger'] }
+
+// The fight as it stands
+export interface Field {
+  state: BattleState;
+  unit(id: string): Unit;
+  // What a move would do on average, for whoever acts or for somebody else
+  forecast(card: string, target: string, by?: string): number;
+}
+// One step, from the move to the next choice
+export interface Told extends Field {
+  action: BattleAction; before: Field; events: BattleEvent[];
+  // By the move itself
+  dealt(id: string): number; healed(id: string): number;
+  // To whatever came after the move
+  lost(id: string): number; hit(id: string): number;
+  has(kind: BattleEvent['t'], unit?: string): boolean;
+  // The same step, had something been different
+  had(change: { action?: BattleAction; before?: (state: BattleState) => void }): Told;
+  // Kept from one step to the next
+  memo: Record<string, number>;
+}
+export interface Stage { momentum(value: number): void; resolve(value: number): void; refresh(): void }
+
+export interface Ask {
+  task: string;
+  // The right move, and whom it may be aimed at
+  does: string; to?: string[];
+  // Other lit moves and targets, and why they are not the answer
+  or?: Record<string, string>; not?: Record<string, string>;
+  refusal: string;
+}
+type Told_<T> = T | ((field: Field) => T);
+export interface Beat {
+  title: string; pages: Told_<DrillPage[]>; asks: Told_<Ask>;
+  result: (told: Told) => DrillResult;
+  sets?: (stage: Stage) => void;
+  // Where every roll of the step falls
+  luck?: number;
+  // Foes that may fall in this step
+  fells?: string[];
+}
+export interface Notice { when: (told: Told) => boolean; says: (told: Told) => DrillResult }
+export interface Drill {
+  // For the practice page
+  teaches: string[];
+  team: Fighter[]; foes: Fighter[]; commands?: CommandId[]; weather?: WeatherId;
+  momentum?: number; theirMomentum?: number;
+  // Moves of the foes by round
+  plans: Record<number, Record<string, Plan>>;
+  beats: Beat[];
+  free: { title: string; turns: number; pages: Told_<DrillPage[]>; sets?: (stage: Stage) => void; luck?: number; notices: Notice[] };
+}
+
+export const page = (who: PersonId, text: string, at?: DrillPlace | [DrillPlace, string], compare: DrillNumber[] = []): DrillPage => {
+  const look: DrillLook | null = !at ? null : typeof at === 'string' ? { at } : { at: at[0], id: at[1] };
+  return { ...say(who, text), look, compare };
+};
+export const came = (title: string, text: string, compare: [label: string, value: number][] = []): DrillResult =>
+  ({ title, text, compare: compare.map(([label, value]) => ({ label, value })) });
+export const use = (skillId: string, target: string): BattleAction => ({ type: 'skill', skillId, target });
+// For a look at the fight without one of its conditions
+export const without = (condition: ConditionId) => ({ units }: BattleState) => {
+  for (const unit of units) unit.conditions = unit.conditions.filter(({ id }) => id !== condition);
+};
+export const unmarked = ({ units }: BattleState) => { for (const unit of units) unit.status = null; };
+export const under = (weather: BattleState['weather']) => (state: BattleState) => { state.weather = weather; };
+export const attack = (target: string): BattleAction => ({ type: 'attack', target });

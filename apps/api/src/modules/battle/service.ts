@@ -2,12 +2,13 @@ import { randomInt } from 'node:crypto';
 import { and, count, eq, isNull } from 'drizzle-orm';
 import type { BossRuleId } from '../../content/bosses.js';
 import { RIVAL_COMMANDS } from '../../content/captain.js';
-import type { BattleAction, BattleEvent, BattleStep, BattleView, CommandId, PracticeId, SoloMode, StartBattleBody, WeatherId } from '@hollowtide/contracts';
+import type { BattleAction, BattleEvent, BattleStep, BattleView, PracticeId, SoloMode, StartBattleBody, WeatherId } from '@hollowtide/contracts';
 import { MIN_WAGER_POWER } from '../../content/economy.js';
 import { getSpecies } from '../../content/species.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { battles, creatures, players, type BattleRow, type Dive, type PlayerRow } from '../../db/schema.js';
 import { applyAction, createBattle, type HeadStart } from '../../engine/battle.js';
+import { playDrill, refusalTo } from '../../engine/drills/index.js';
 import { buildEnemies, DIFFICULTY } from '../../engine/enemies.js';
 import { powerRating } from '../../engine/stats.js';
 import type { BattleState, Grade, UnitSetup } from '../../engine/types.js';
@@ -53,19 +54,19 @@ export const startBattle = (db: Db, random: Random, playerId: string, { mode, cr
   return openBattle(tx, random, player, { mode, wagerId, team: setups, foes: buildEnemies({ rng: freshSeed() }, mode, rivals), grade: DIFFICULTY[mode].grade });
 });
 
-interface BattlePlan {
-  mode: SoloMode; team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; weather?: WeatherId; ahead?: HeadStart;
-  wagerId?: string; expeditionId?: string; towerRunId?: string; islandId?: string; lesson?: PracticeId; dive?: Dive;
-  // Lessons bring their own
-  commands?: CommandId[];
-}
+interface Ties { mode: SoloMode; wagerId?: string; expeditionId?: string; towerRunId?: string; islandId?: string; lesson?: PracticeId; dive?: Dive }
+interface BattlePlan extends Ties { team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; weather?: WeatherId; ahead?: HeadStart }
 
-export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { mode, team, foes, grade, boss, weather, ahead, commands, ...ties }: BattlePlan): Promise<BattleStep> {
+export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { team, foes, grade, boss, weather, ahead, ...ties }: BattlePlan): Promise<BattleStep> {
+  const mine = await hasFeature(tx, player.id, 'captain') ? await chosenCommands(tx, player.id) : null;
+  const battle = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather, ahead, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
+  await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
+  return layDown(tx, random, player, battle, ties);
+}
+// Puts a battle that has begun before its player
+export async function layDown(tx: Tx, random: Random, player: PlayerRow, { state, events, opening }: ReturnType<typeof createBattle>, ties: Ties): Promise<BattleStep> {
   if (await activeRow(tx, player.id)) throw battleActive();
-  const mine = commands ?? (mode !== 'practice' && await hasFeature(tx, player.id, 'captain') ? await chosenCommands(tx, player.id) : null);
-  const { state, events, opening } = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather, ahead, sleeper: ties.dive, commands: [mine, mode === 'highStakes' ? RIVAL_COMMANDS : null] });
-  if (mode !== 'practice') await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
-  const [row] = await tx.insert(battles).values({ playerId: player.id, mode, state, ...ties }).returning();
+  const [row] = await tx.insert(battles).values({ playerId: player.id, state, ...ties }).returning();
   return { ...(await persist(tx, random, player, row!, state, events, 0)), opening: view({ ...row!, state: opening }) };
 }
 
@@ -78,8 +79,10 @@ function requireFairWager(team: UnitSetup[], wagerId: string) {
 export const playAction = (db: Db, random: Random, playerId: string, battleId: string, version: number, action: BattleAction): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
   const row = await loadActive(tx, playerId, battleId);
   if (row.version !== version) throw conflict('stale_battle', 'The battle has moved on');
+  const refusal = refusalTo(row.state, action);
+  if (refusal) throw conflict('drill_step', refusal);
   // Fresh luck, so clients cannot predict it
-  const { state, events } = applyAction({ ...row.state, rng: freshSeed() }, 0, action);
+  const { state, events } = row.state.drill ? playDrill(row.state, action) : applyAction({ ...row.state, rng: freshSeed() }, 0, action);
   return persist(tx, random, player, row, state, events, row.version + 1);
 });
 
