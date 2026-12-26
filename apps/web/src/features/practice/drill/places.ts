@@ -54,5 +54,5 @@ export function spotOf(battle: BattleView, action: BattleAction): Spot {
 }
 export const placeOf = (spot: Spot) => ('unit' in spot ? seen(`[data-unit-button="${spot.unit}"]`) : cardPlaces(spot.card))[0] ?? null
 // A word about one card must not hide the others
-export const handTop = (card: Element) => card.closest('.hand')?.getBoundingClientRect().top ?? null
+export const handTop = (card: Element) => card.closest('.hand, .calls')?.getBoundingClientRect().top ?? null
 export const deckPlace = () => seen('.deck')[0] ?? null
