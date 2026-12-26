@@ -148,18 +148,27 @@ export async function fillDeck(page: Page) {
   }
 }
 
-const STRONGEST_FIRST = ['ultimate', 'signature', 'element']
+const STRONGEST_FIRST = ['ultimate', 'signature', 'element', 'knack']
+
+// Whom the plates promise the most, as the drills teach it
+async function aimWell(page: Page) {
+  const targets = page.locator('[data-testid^="command-target-"]')
+  const promised = (news: string) => page.getByTestId(/^unit-/).filter({ has: page.locator(`.outlook [data-kind="${news}"]`) }).locator(targets)
+  for (const choice of [promised('fells'), promised('weak'), targets]) {
+    if (await choice.first().isVisible()) return choice.first().click()
+  }
+}
 
 // Strong moves first, as a person would
 export async function attackWell(page: Page) {
   const ready = STRONGEST_FIRST.map((move) => page.locator(`[data-testid="command-${move}"]:not([aria-disabled])`))
   const open = await Promise.all(ready.map((move) => move.isVisible()))
   const ability = ready[open.indexOf(true)]
-  if (!ability) return attack(page)
-  await ability.click()
+  await (ability ?? page.getByTestId('command-attack')).click()
   // A mouse fires at once when there is nobody to choose, a finger is asked again
-  const next = page.locator('[data-testid^="command-target-"], .move-card[data-armed="true"]').first()
-  if (await next.isVisible()) await next.click()
+  const armed = page.locator('.move-card[data-armed="true"]')
+  if (await armed.isVisible()) await armed.click()
+  else await aimWell(page)
 }
 
 // Attacks with 1 and Enter until somebody wins
