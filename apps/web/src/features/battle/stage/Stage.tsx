@@ -138,7 +138,7 @@ export function Stage({ battle, frame, stage, sheets, aiming, lookedAt, onPress,
   return (
     <>
       {show
-        ? <BossScene show={show} phase={battle.boss!.phase} spot={spotOf(show, places, battle, wide, scale)} scale={scale} pan={pan} dim={dim} still={still} {...lens3d} />
+        ? <BossScene show={show} battle={battle} phase={battle.boss!.phase} spot={spotOf(show, places, battle, wide, scale)} scale={scale} pan={pan} dim={dim} still={still} {...lens3d} />
         : <SceneView name={sceneFor(battle)} box={scene} pan={pan} dim={dim} heat={weather === 'kilnHeat'} {...lens3d} />}
       <Weather layer="back" {...sky} />
       <div

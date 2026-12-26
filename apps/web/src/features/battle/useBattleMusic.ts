@@ -47,7 +47,7 @@ export function useBattleMusic(battle: BattleView | null, frame?: Frame) {
   const over = !battle || battle.winner !== null
   const track = over ? null : trackFor(battle, rival)
   const intensity = over ? 0 : intensityOf(battle)
-  const hushed = isHushed(frame)
+  const hushed = isHushed(frame) || Boolean(battle && showOf(battle)?.hushed?.(battle))
 
   useEffect(() => {
     if (!track) return

@@ -8,6 +8,7 @@ import { finale } from './finale.ts'
 import { fugurnace } from './fugurnace.ts'
 import { harbor } from './harbor.ts'
 import { harrowhull } from './harrowhull.ts'
+import { horologgerhead } from './horologgerhead.ts'
 import { kiln } from './kiln.ts'
 import { lanternmire } from './lanternmire.ts'
 import { rival } from './rival.ts'
@@ -24,4 +25,5 @@ export const songs: Record<ScoreName, Song> = {
   axolullaby,
   tempesteel,
   fugurnace,
+  horologgerhead,
 }

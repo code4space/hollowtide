@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../../../lib/motion'
 import { paintLights } from './lights'
 import { pictureFrom } from './pictures'
-import type { Eyes, Lights, Point, Pose, SheetFacts } from './types'
+import type { Eyes, Lights, Overlay, OverlayNow, Point, Pose, SheetFacts } from './types'
 
 interface Props {
   url: string
@@ -20,6 +20,8 @@ interface Props {
   lights?: Lights
   // Those that burn after so many ms of this pose
   burning?: (ms: number) => readonly string[]
+  overlay?: Overlay
+  overlayState?: string
   pace: number
 }
 
@@ -48,12 +50,14 @@ function drawPupils(context: CanvasRenderingContext2D, eyes: Eyes, spots: Point[
 }
 
 // One giant on a canvas of its own, a few pictures a second
-export function BossFigure({ url, frontUrl, facts, pose, poseKey, eyes, slit, gaze = [0, 0], blinks, lights, burning, pace }: Props) {
+export function BossFigure({ url, frontUrl, facts, pose, poseKey, eyes, slit, gaze = [0, 0], blinks, lights, burning, overlay, overlayState = '', pace }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const front = useRef<HTMLCanvasElement>(null)
-  const now = useRef({ gaze, eyes, slit, pace, lights, burning })
-  useEffect(() => { now.current = { gaze, eyes, slit, pace, lights, burning } })
+  const now = useRef({ gaze, eyes, slit, pace, lights, burning, overlay, overlayState })
+  useEffect(() => { now.current = { gaze, eyes, slit, pace, lights, burning, overlay, overlayState } })
   const seen = useRef<Point>(gaze)
+  // Outlives every pose
+  const mood = useRef<OverlayNow>({ state: overlayState, before: null, ms: Infinity })
 
   useEffect(() => {
     const context = typeof CanvasRenderingContext2D === 'undefined' ? null : canvas.current?.getContext('2d', { willReadFrequently: true })
@@ -75,7 +79,8 @@ export function BossFigure({ url, frontUrl, facts, pose, poseKey, eyes, slit, ga
       return still ? (pose.once ? pose.steps.at(-1)! : pose.steps[0]!) : pose.steps[pose.once ? Math.min(at, pose.steps.length - 1) : at % pose.steps.length]!
     }
     const draw = (image: HTMLImageElement, over: HTMLImageElement | null) => {
-      const { gaze: [gx, gy], eyes: own, slit: size, lights: lamps, burning: lit = () => [] } = now.current
+      const { gaze: [gx, gy], eyes: own, slit: size, lights: lamps, burning: lit = () => [], overlay: laid, overlayState: state } = now.current
+      if (state !== mood.current.state) mood.current = { state, before: mood.current.state, ms: still ? Infinity : 0 }
       const [sx, sy] = seen.current
       const near = (from: number, to: number) => (still || Math.abs(to - from) < 0.12 ? to : from + (to - from) * 0.34)
       seen.current = [near(sx, gx), near(sy, gy)]
@@ -83,10 +88,11 @@ export function BossFigure({ url, frontUrl, facts, pose, poseKey, eyes, slit, ga
       const name = closed ? 'blink' : stepNow()
       const burns = lamps ? lit(elapsed) : []
       const flicker = still || !burns.length ? 0 : Math.floor(elapsed / FLICKER)
-      const key = `${name} ${seen.current.map((way) => Math.round(way * (own?.roam ?? 0))).join()} ${burns.join()} ${flicker}`
+      const key = `${name} ${seen.current.map((way) => Math.round(way * (own?.roam ?? 0))).join()} ${burns.join()} ${flicker} ${laid?.step(mood.current) ?? ''}`
       if (key === drawn) return
       drawn = key
       cut(image, context, order.indexOf(name))
+      laid?.draw(context, facts.frames[name] ?? {}, mood.current)
       const spots = Object.entries(facts.frames[name] ?? {}).filter(([spot]) => spot.startsWith('eye')).map(([, at]) => at)
       if (own && size) drawPupils(context, own, spots, size, seen.current)
       if (lamps) paintLights(context, lamps, burns.flatMap((spot) => { const at = facts.frames[name]?.[spot]; return at ? [at] : [] }), flicker)
@@ -103,6 +109,7 @@ export function BossFigure({ url, frontUrl, facts, pose, poseKey, eyes, slit, ga
         const passed = TICK * now.current.pace
         elapsed += passed
         toBlink -= passed
+        mood.current.ms += passed
         if (toBlink < 0) toBlink = nextBlink()
         draw(image, over)
       }, TICK)
