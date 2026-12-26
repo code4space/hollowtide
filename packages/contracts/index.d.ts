@@ -169,11 +169,14 @@ export interface ChooseStarterBody { speciesId: number }
 export type Meeting = 'new' | 'known' | 'crew';
 // How a ring closes in: evenly, faster at the end, slower at the end, or swaying
 export type Pace = 'even' | 'rush' | 'linger' | 'sway';
-// Times are milliseconds from the start. Touch it when it meets the glow, and leave a decoy alone
-export interface RingView { opens: number; meets: number; perfect: number; good: number; pace: Pace; decoy: boolean }
+// Times are milliseconds from the start. Touch it when it meets the glow, and leave a decoy alone.
+// A long one is held for this many milliseconds, then let go
+export interface RingView { opens: number; meets: number; perfect: number; good: number; pace: Pace; decoy: boolean; hold: number | null }
 export type Touch = 'perfect' | 'good' | 'missed' | 'startled' | 'ignored';
-// The bait is spent, the guest is waiting
-export interface ApproachView { charm: Charm; rings: RingView[]; length: number }
+// The bait is spent, the guest is waiting. The rare take a breath between two verses
+export interface ApproachView { charm: Charm; rings: RingView[]; length: number; breath: { from: number; until: number } | null }
+// When a touch began, and for a long ring when it was let go
+export type Press = number | [began: number, ended: number];
 // What the chance is made of. Factor 1 changes nothing
 export interface ChancePart { id: 'base' | 'trust' | 'standing' | 'company' | 'newcomer'; name: string; factor: number }
 // Least with every ring missed, best with every ring perfect
@@ -204,19 +207,22 @@ export interface DrawBody { currentEncounterId: string | null; lure?: Charm }
 // An attempt that counts on fewer refusals than there were is turned down
 export interface ApproachBody { encounterId: string; charm: Charm; refusals: number }
 // Touches in milliseconds from the start. Null lets the lead Familiar do it
-export interface OfferBody { encounterId: string; refusals: number; touches: number[] | null }
+export interface OfferBody { encounterId: string; refusals: number; touches: Press[] | null }
 export interface OfferResult {
   caught: boolean;
   // It has gone, and left a trail
   escaped: boolean;
   chance: number; touches: Touch[]; quality: number; creature: CreatureView | null;
+  // The missed ring that a run of Perfects made up for
+  mended: number | null;
   duplicate: { starGained: boolean; shards: number; dust: number } | null; consolation: Partial<Balances>; state: GachaState;
 }
 export interface OddsResponse {
   encounter: { tier: Tier; chance: number; speciesCount: number; kindsNeeded: number }[];
   catch: { tier: Tier; base: number; attempts: number; chances: Record<Charm, ChanceView> }[];
   charms: Record<Charm, { factor: number; text: string }>;
-  approach: { least: number; best: number };
+  // Tune is the run of Perfects that makes up for one miss
+  approach: { least: number; best: number; tune: number };
   pity: { guaranteedAt: number; rareTier: Tier; growsFrom: number; growsBy: number };
   trust: number; standing: { perKind: number; upTo: number }; company: number; cap: number; trailChance: number; favouredFactor: number;
   // Refusals a guest from a trail starts with

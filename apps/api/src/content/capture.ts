@@ -66,7 +66,19 @@ export const MANNERS: Record<NatureId, Manner> = {
   protective: { gap: 1350, travel: 1150, pace: 'rush', sway: 0.05, decoys: 0, width: 0.95 },
   affectionate: { gap: 1100, travel: 1350, pace: 'even', sway: 0.1, decoys: 0, width: 1.15 },
 };
-export const ringsFor = (tier: Tier) => (tier <= 2 ? 3 : tier <= 5 ? 4 : 5);
+// Rings of each verse. The rare come closer in two
+export const VERSES: Record<Tier, readonly number[]> = { 1: [3], 2: [3], 3: [4], 4: [4], 5: [4], 6: [3, 3], 7: [3, 4], 8: [4, 4] };
+export const ringsFor = (tier: Tier) => VERSES[tier].reduce((sum, rings) => sum + rings, 0);
+// Long rings, the last of them in the last verse
+export const HOLDS: Record<Tier, readonly number[]> = { 1: [0], 2: [0], 3: [0], 4: [0], 5: [1], 6: [1, 1], 7: [1, 1], 8: [1, 2] };
+// Share of the gap a long ring lasts
+export const HOLD_LASTS = { least: 0.6, most: 0.85 };
+// From the last glow of a verse to the first ring of the next
+export const BREATH_LASTS = 2200;
+// Letting go a little early is still Perfect, and late is hardly ever wrong
+export const LET_GO_EARLY = 1.5;
+// Perfects in a row that make up for one miss
+export const TUNE = 3;
 export const glowFor = (tier: Tier) => ({ perfect: 105 - tier * 5, good: 270 - tier * 12 });
 // Rarer mischief has more to hide
 export const decoysFor = (manner: Manner, tier: Tier) => (manner.decoys && tier >= 5 ? manner.decoys + 1 : manner.decoys);

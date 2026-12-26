@@ -24,7 +24,9 @@ const refusals = z.int().min(0);
 export const drawSchema = z.strictObject({ currentEncounterId: id.nullable(), lure: charm.optional() }) satisfies z.ZodType<DrawBody>;
 export const approachSchema = z.strictObject({ encounterId: id, charm, refusals }) satisfies z.ZodType<ApproachBody>;
 // More touches than any approach asks for are no play
-export const offerSchema = z.strictObject({ encounterId: id, refusals, touches: z.array(z.number().min(0).max(60_000)).max(30).nullable() }) satisfies z.ZodType<OfferBody>;
+const instant = z.number().min(0).max(60_000);
+const press = z.union([instant, z.tuple([instant, instant]).refine(([began, ended]) => ended >= began)]);
+export const offerSchema = z.strictObject({ encounterId: id, refusals, touches: z.array(press).max(30).nullable() }) satisfies z.ZodType<OfferBody>;
 const commandId = z.enum(COMMAND_IDS);
 export const commandsSchema = z.strictObject({ commandIds: z.array(commandId).min(1).max(COMMAND_SLOTS) }) satisfies z.ZodType<CommandsBody>;
 export const practiceParam = z.object({ practiceId: z.enum(PRACTICE_IDS) });

@@ -1,6 +1,6 @@
 import { and, eq, like } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { GachaState, NatureId, VisitorsPage } from '@hollowtide/contracts';
+import type { ApproachView, GachaState, NatureId, OfferResult, VisitorsPage } from '@hollowtide/contracts';
 import { attemptsFor, BASE_CHANCE, CHANCE_CAP, ESCAPE_COMFORT, LURES, MANNERS, RARE_GUARANTEE, RARE_TIER, TRAIL_TRUST } from '../../src/content/capture.js';
 import { natureOf } from '../../src/content/companions.js';
 import { WELCOME } from '../../src/content/economy.js';
@@ -121,7 +121,7 @@ describe('an approach', () => {
   it('has no rings for a Moon Charm, which is never refused', async () => {
     const p = await game.join();
     const guest = await guestOf(game, p, 'Borealynx');
-    expect(((await bait(p, guest, 'moon')).body as GachaState).encounter!.approach).toEqual({ charm: 'moon', rings: [], length: 0 });
+    expect(((await bait(p, guest, 'moon')).body as GachaState).encounter!.approach).toEqual({ charm: 'moon', rings: [], length: 0, breath: null });
     game.dice.next = 0.999999;
     expect((await offer(p, guest, null)).body).toMatchObject({ caught: true, chance: 100, touches: [] });
   });
@@ -152,6 +152,27 @@ describe('an offer', () => {
     const good = await tryFor(game, p, 'no');
     expect(good).toMatchObject({ chance: next.chances.reed.best, quality: 100, caught: false });
     expect(new Set(good.touches.filter((touch) => touch !== 'ignored'))).toEqual(new Set(['perfect']));
+  });
+  it('is held through the long rings of the rare, and a run of Perfects makes up for a miss', async () => {
+    const p = await game.join();
+    const guest = await guestOf(game, p, 'Borealynx');
+    const { rings, breath } = ((await bait(p, guest)).body as GachaState).encounter!.approach!;
+    expect(rings.some(({ hold }) => hold !== null)).toBe(true);
+    expect(breath).not.toBeNull();
+    game.dice.next = 0.999999;
+    const [, ...rest] = perfect({ rings } as ApproachView);
+    const { touches, mended, quality }: OfferResult = (await offer(p, guest, rest)).body;
+    expect(touches.filter((touch) => touch !== 'ignored')).toEqual(['missed', ...rest.map(() => 'perfect')]);
+    expect(mended).toBe(0);
+    expect(quality).toBe(94);
+  });
+  it('still judges bait that was put out before there were long rings', async () => {
+    const p = await game.join();
+    const old = { opens: 800, meets: 2000, perfect: 90, good: 240, pace: 'even', decoy: false };
+    const guest = await guestOf(game, p, COMMON, { approach: { charm: 'reed', rings: [old, { ...old, opens: 1900, meets: 3100 }], length: 4000 } as unknown as ApproachView });
+    expect(guest.approach).toMatchObject({ breath: null, rings: [{ hold: null }, { hold: null }] });
+    game.dice.next = 0.999999;
+    expect((await offer(p, guest, [2000, 3100])).body).toMatchObject({ touches: ['perfect', 'perfect'], quality: 100, mended: null });
   });
   it('is judged once: a repeat or a stale count spends nothing', async () => {
     const p = await game.join();

@@ -1,7 +1,7 @@
 import type { ChancePart, ChanceView, Charm, Element, OddsResponse, Tier } from '@hollowtide/contracts';
 import {
   APPROACH_BONUS, attemptsFor, BAIT, BASE_CHANCE, CHANCE_CAP, CHARMS, COMPANY, ENCOUNTER_WEIGHTS, FAVOURED_FACTOR, KINDS_NEEDED, LURE_FACTOR, LURES, NEWCOMER, RARE_GROWS, RARE_GUARANTEE,
-  RARE_TIER, STANDING, TIERS, TOUCH_WORTH, TRAIL_CHANCE, TRAIL_TRUST, TRUST_PER_REFUSAL,
+  RARE_TIER, STANDING, TIERS, TOUCH_WORTH, TRAIL_CHANCE, TRAIL_TRUST, TRUST_PER_REFUSAL, TUNE,
 } from '../../content/capture.js';
 import { getSpecies, SPECIES_BY_TIER, type Species } from '../../content/species.js';
 
@@ -93,7 +93,7 @@ export const publishedOdds = (): OddsResponse => ({
   encounter: TIERS.map((tier) => ({ tier, chance: ENCOUNTER_WEIGHTS[tier], speciesCount: SPECIES_BY_TIER.get(tier)!.length, kindsNeeded: KINDS_NEEDED[tier] })),
   catch: TIERS.map((tier) => ({ tier, base: BASE_CHANCE[tier], attempts: attemptsFor(tier), chances: plainChances(tier) })),
   charms: Object.fromEntries(CHARMS.map((charm) => [charm, { factor: BAIT[charm].factor, text: BAIT[charm].text }])) as OddsResponse['charms'],
-  approach: { least: 1, best: 1 + APPROACH_BONUS },
+  approach: { least: 1, best: 1 + APPROACH_BONUS, tune: TUNE },
   pity: { guaranteedAt: RARE_GUARANTEE, rareTier: RARE_TIER, growsFrom: RARE_GROWS.from, growsBy: RARE_GROWS.by },
   trust: TRUST_PER_REFUSAL * 100, standing: { perKind: STANDING.perKind * 100, upTo: STANDING.upTo * 100 }, company: COMPANY * 100, cap: CHANCE_CAP, trailChance: TRAIL_CHANCE * 100, favouredFactor: FAVOURED_FACTOR,
   trailTrust: TRAIL_TRUST, newcomer: NEWCOMER,

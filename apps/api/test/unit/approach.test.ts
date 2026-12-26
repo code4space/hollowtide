@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { ApproachView, Charm, NatureId, RingView, Tier, Touch } from '@hollowtide/contracts';
-import { BAIT, CHARMS, decoysFor, glowFor, MANNERS, ringsFor, STARTLED, TIERS } from '../../src/content/capture.js';
+import type { ApproachView, Charm, NatureId, Press, RingView, Tier, Touch } from '@hollowtide/contracts';
+import { BAIT, CHARMS, decoysFor, glowFor, HOLDS, MANNERS, ringsFor, STARTLED, TIERS, VERSES } from '../../src/content/capture.js';
 import { NATURES } from '../../src/content/natures.js';
 import { roll } from '../../src/engine/rng.js';
-import { drawApproach, judgeTouches, qualityOf, steadyTouches } from '../../src/modules/gacha/approach.js';
+import { completed, drawApproach, judgeTouches, mendedOf, qualityOf, steadyTouches } from '../../src/modules/gacha/approach.js';
 import { chancesFor, offerChance } from '../../src/modules/gacha/odds.js';
 import { average } from './combat-kit.js';
 
-interface Case { name: string; rings: RingView[]; touches: number[]; charm: Charm; verdicts: Touch[]; quality: number }
+interface Case { name: string; rings: RingView[]; touches: Press[]; charm: Charm; verdicts: Touch[]; quality: number; mended: number | null }
 const CASES = JSON.parse(readFileSync(new URL('../../../../packages/contracts/fixtures/approach.json', import.meta.url), 'utf8')) as Case[];
 const NATURE_IDS = Object.keys(NATURES) as NatureId[];
 const WITH_RINGS = CHARMS.filter((charm) => !BAIT[charm].sure);
@@ -17,19 +17,22 @@ const SEEDS = Array.from({ length: 30 }, (_, i) => i * 7919 + 1);
 
 // What the browser is tested against as well
 describe('the shared cases', () => {
-  it.each(CASES)('$name', ({ rings, touches, charm, verdicts, quality }) => {
+  it.each(CASES)('$name', ({ rings, touches, charm, verdicts, quality, mended }) => {
     const judged = judgeTouches({ rings }, touches);
     expect(judged).toEqual(verdicts);
+    expect(mendedOf(judged, charm)).toBe(mended);
     expect(qualityOf(judged, charm)).toBeCloseTo(quality, 10);
   });
   it('cover every verdict and every charm', () => {
-    expect(CASES.length).toBeGreaterThanOrEqual(25);
+    expect(CASES.length).toBeGreaterThanOrEqual(40);
     expect(new Set(CASES.flatMap(({ verdicts }) => verdicts))).toEqual(new Set(['perfect', 'good', 'missed', 'startled', 'ignored']));
     expect(new Set(CASES.map(({ charm }) => charm))).toEqual(new Set(CHARMS));
     expect(new Set(CASES.map(({ name }) => name)).size).toBe(CASES.length);
   });
 });
 
+// Whoever meets every real ring, and lets go where a long one ends
+const flawless = ({ rings }: ApproachView): Press[] => rings.filter(({ decoy }) => !decoy).map(({ meets, hold }) => (hold === null ? meets : [meets, meets + hold]));
 const allRings = (check: (view: ApproachView, about: { nature: NatureId; tier: Tier; charm: Charm }, random: () => number) => void, natures = NATURE_IDS) => {
   for (const nature of natures) for (const tier of TIERS) for (const charm of WITH_RINGS) for (const seed of SEEDS) {
     const random = seeded(seed);
@@ -61,7 +64,7 @@ describe('the rings that are drawn', () => {
   });
   it('never share a moment, so a touch belongs to one ring', () => {
     allRings(({ rings }, { nature, tier, charm }) => {
-      for (const [i, ring] of rings.entries()) if (i) expect(ring.meets - ring.good, `${nature} ${tier} ${charm}`).toBeGreaterThan(rings[i - 1]!.meets + rings[i - 1]!.good);
+      for (const [i, ring] of rings.entries()) if (i) expect(ring.meets - ring.good, `${nature} ${tier} ${charm}`).toBeGreaterThan(rings[i - 1]!.meets + (rings[i - 1]!.hold ?? 0) + rings[i - 1]!.good);
     });
   });
   it('glow less the rarer the guest, and wider for better bait', () => {
@@ -76,12 +79,43 @@ describe('the rings that are drawn', () => {
   });
   it('are played perfectly by whoever meets every real one', () => {
     allRings((view, { charm }) => {
-      const verdicts = judgeTouches(view, view.rings.filter(({ decoy }) => !decoy).map(({ meets }) => meets));
-      expect(qualityOf(verdicts, charm)).toBe(1);
+      expect(qualityOf(judgeTouches(view, flawless(view)), charm)).toBe(1);
     });
   });
   it('are none at all for a Moon Charm', () => {
-    for (const nature of NATURE_IDS) for (const tier of TIERS) expect(drawApproach(seeded(1), 'moon', tier, nature)).toEqual({ charm: 'moon', rings: [], length: 0 });
+    for (const nature of NATURE_IDS) for (const tier of TIERS) expect(drawApproach(seeded(1), 'moon', tier, nature)).toEqual({ charm: 'moon', rings: [], length: 0, breath: null });
+  });
+  it('are long ones only for the rare, never the first of a verse, and never false', () => {
+    allRings(({ rings }, { tier }) => {
+      const long = rings.filter(({ hold }) => hold !== null);
+      expect(long).toHaveLength(HOLDS[tier].reduce((sum, holds) => sum + holds, 0));
+      expect(rings[0]!.hold).toBeNull();
+      for (const { hold, decoy, good } of long) {
+        expect(decoy).toBe(false);
+        // Long enough to feel, and longer than the glow around its beginning
+        expect(hold).toBeGreaterThan(good * 1.5);
+        expect(hold).toBeLessThan(1500);
+      }
+    });
+    for (const tier of TIERS) expect(HOLDS[tier]).toHaveLength(VERSES[tier].length);
+  });
+  it('come in two verses for the rare, with a breath nobody has to touch in', () => {
+    allRings(({ rings, breath }, { tier, nature }) => {
+      expect(breath !== null, nature).toBe(VERSES[tier].length > 1);
+      if (!breath) return;
+      expect(breath.until - breath.from).toBeGreaterThanOrEqual(1500);
+      for (const { opens, meets, good, hold } of rings) expect(meets + (hold ?? 0) + good <= breath.from || opens >= breath.until).toBe(true);
+      expect(rings.filter(({ decoy, meets }) => !decoy && meets < breath.from)).toHaveLength(VERSES[tier][0]!);
+    });
+  });
+  it('from before the long rings are still understood', () => {
+    const { breath: _breath, rings, ...rest } = drawApproach(seeded(3), 'reed', 6, 'shy');
+    const old = { ...rest, rings: rings.map(({ hold: _hold, ...ring }) => ring) } as unknown as ApproachView;
+    const { breath, rings: now } = completed(old)!;
+    expect(breath).toBeNull();
+    expect(now.every(({ hold }) => hold === null)).toBe(true);
+    expect(qualityOf(judgeTouches({ rings: now }, now.map(({ meets }) => meets)), 'reed')).toBe(1);
+    expect(completed(null)).toBeNull();
   });
   it('are the same for the same dice', () => {
     for (const nature of NATURE_IDS) expect(drawApproach(seeded(9), 'reed', 6, nature)).toEqual(drawApproach(seeded(9), 'reed', 6, nature));
@@ -119,6 +153,18 @@ describe('the touches', () => {
       const chance = offerChance(meet, charm, qualityOf(judgeTouches(view, clumsy(random, view)), charm));
       expect(chance, `${nature}, tier ${tier}`).toBeGreaterThanOrEqual(least);
       expect(chance).toBeLessThanOrEqual(best);
+    });
+  });
+  it('gain nothing from a hand that is simply held down', () => {
+    allRings((view, { charm }) => {
+      const good = judgeTouches(view, [[0, view.length]]).filter((verdict) => verdict === 'perfect' || verdict === 'good');
+      expect(good, charm).toEqual([]);
+    });
+  });
+  it('are forgiving at the end of a long ring: only a bad beginning is missed', () => {
+    allRings((view, _about, random) => {
+      const verdicts = judgeTouches(view, view.rings.filter(({ decoy }) => !decoy).map(({ meets, hold, good }) => (hold === null ? meets : [meets, meets + Math.round(random() * (hold + good))])));
+      expect(verdicts).not.toContain('missed');
     });
   });
   it('cost a quarter for each decoy, and never go below nothing', () => {

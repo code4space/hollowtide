@@ -1,5 +1,5 @@
-import type { ApproachView, Charm, NatureId, RingView, Tier, Touch } from '@hollowtide/contracts';
-import { BAIT, decoysFor, glowFor, MANNERS, ringsFor, STARTLED, TOUCH_WORTH } from '../../content/capture.js';
+import type { ApproachView, Charm, NatureId, Press, RingView, Tier, Touch } from '@hollowtide/contracts';
+import { BAIT, BREATH_LASTS, decoysFor, glowFor, HOLD_LASTS, HOLDS, LET_GO_EARLY, MANNERS, STARTLED, TOUCH_WORTH, TUNE, VERSES } from '../../content/capture.js';
 import type { Random } from './odds.js';
 
 const FIRST_RING = 700;
@@ -7,41 +7,80 @@ const AFTER_LAST = 600;
 // How far ahead of the glow a touch is still meant for a ring
 const EARLY = 2;
 
+type Kind = 'plain' | 'long' | 'decoy';
+// Never the first one, so everybody sees a real ring before a false or a long one
+function shuffleIn(random: Random, rings: Kind[], kind: Kind, count: number) {
+  for (let left = count; left > 0;) {
+    const at = 1 + Math.floor(random() * (rings.length - 1));
+    if (rings[at] !== 'plain') continue;
+    rings[at] = kind;
+    left -= 1;
+  }
+}
+function verseOf(random: Random, rings: number, decoys: number, holds: number): Kind[] {
+  const verse = Array.from({ length: rings + decoys }, (): Kind => 'plain');
+  shuffleIn(random, verse, 'decoy', decoys);
+  shuffleIn(random, verse, 'long', holds);
+  return verse;
+}
+// Any left over go to the last verse
+const shareOut = (count: number, verses: number, verse: number) => Math.floor(count / verses) + (verse === verses - 1 ? count % verses : 0);
+
 export function drawApproach(random: Random, charm: Charm, tier: Tier, nature: NatureId): ApproachView {
-  if (BAIT[charm].sure) return { charm, rings: [], length: 0 };
+  if (BAIT[charm].sure) return { charm, rings: [], length: 0, breath: null };
   const manner = MANNERS[nature];
-  const decoys = decoysFor(manner, tier);
-  const count = ringsFor(tier) + decoys;
-  // Never the first one, so everybody sees a real ring before a false one
-  const false_ = new Set<number>();
-  while (false_.size < decoys) false_.add(1 + Math.floor(random() * (count - 1)));
   const glow = glowFor(tier);
   const width = BAIT[charm].width * manner.width;
-  let meets = FIRST_RING + manner.travel;
-  const rings = Array.from({ length: count }, (_, i): RingView => {
-    if (i) meets += manner.gap * (1 + (random() * 2 - 1) * manner.sway);
-    return { opens: Math.round(meets - manner.travel), meets: Math.round(meets), perfect: Math.round(glow.perfect * width), good: Math.round(glow.good * width), pace: manner.pace, decoy: false_.has(i) };
+  const [perfect, good] = [Math.round(glow.perfect * width), Math.round(glow.good * width)];
+  const rings: RingView[] = [];
+  let breath: ApproachView['breath'] = null;
+  // Where the ring before has let go
+  let clear = FIRST_RING + manner.travel;
+  VERSES[tier].forEach((count, verse, { length }) => {
+    verseOf(random, count, shareOut(decoysFor(manner, tier), length, verse), HOLDS[tier][verse]!).forEach((kind, i) => {
+      const meets = clear + (i ? manner.gap * (1 + (random() * 2 - 1) * manner.sway) : verse ? good + BREATH_LASTS + manner.travel : 0);
+      if (verse && !i) breath = { from: Math.round(clear + good), until: Math.round(meets - manner.travel) };
+      const hold = kind === 'long' ? Math.round(manner.gap * (HOLD_LASTS.least + random() * (HOLD_LASTS.most - HOLD_LASTS.least))) : null;
+      rings.push({ opens: Math.round(meets - manner.travel), meets: Math.round(meets), perfect, good, pace: manner.pace, decoy: kind === 'decoy', hold });
+      clear = meets + (hold ?? 0);
+    });
   });
-  return { charm, rings, length: rings.at(-1)!.meets + rings.at(-1)!.good + AFTER_LAST };
+  return { charm, rings, length: Math.round(clear) + good + AFTER_LAST, breath };
+}
+
+// Approaches from before the long rings have none of this
+export const completed = (approach: ApproachView | null): ApproachView | null =>
+  approach && { ...approach, breath: approach.breath ?? null, rings: approach.rings.map((ring) => ({ ...ring, hold: ring.hold ?? null })) };
+
+const spanOf = (press: Press) => (typeof press === 'number' ? [press, press] as const : press);
+// Only the beginning can miss a long ring, a bad end costs no more than the Perfect
+function verdictOn({ meets, perfect, good, hold }: RingView, began: number, ended: number): Touch {
+  const off = Math.abs(began - meets);
+  if (off > good) return 'missed';
+  const late = hold ? ended - meets - hold : 0;
+  return off <= perfect && late >= -perfect * LET_GO_EARLY && late <= good ? 'perfect' : 'good';
 }
 
 // One touch for each ring, in order, so hammering away does not help. The browser judges the same way
-export function judgeTouches({ rings }: Pick<ApproachView, 'rings'>, touches: number[]): Touch[] {
+export function judgeTouches({ rings }: Pick<ApproachView, 'rings'>, touches: Press[]): Touch[] {
   const verdicts = rings.map(({ decoy }): Touch => (decoy ? 'ignored' : 'missed'));
   let at = 0;
   // Went by with no touch so far
   let passed: Pick<RingView, 'meets'> | null = null;
-  for (const touch of [...touches].sort((a, b) => a - b)) {
-    while (at < rings.length && touch > rings[at]!.meets + rings[at]!.good) { passed = rings[at]!; at += 1; }
+  // One hand cannot begin again before it has let go
+  let busy = -1;
+  for (const [began, ended] of touches.map(spanOf).sort(([a], [b]) => a - b)) {
+    if (began < busy) continue;
+    busy = ended;
+    while (at < rings.length && began > rings[at]!.meets + rings[at]!.good) { passed = rings[at]!; at += 1; }
     const ring = rings[at];
     if (!ring) break;
-    const off = Math.abs(touch - ring.meets);
-    const late = passed && touch - passed.meets < off;
+    const off = Math.abs(began - ring.meets);
+    const late = passed && began - passed.meets < off;
     passed = null;
     // Late for one ring is not early for the next
     if (late || off > ring.good * EARLY) continue;
-    if (ring.decoy) verdicts[at] = 'startled';
-    else if (off <= ring.good) verdicts[at] = off <= ring.perfect ? 'perfect' : 'good';
+    verdicts[at] = ring.decoy ? 'startled' : verdictOn(ring, began, ended);
     at += 1;
   }
   return verdicts;
@@ -49,8 +88,22 @@ export function judgeTouches({ rings }: Pick<ApproachView, 'rings'>, touches: nu
 // What the lead Familiar manages with a kind it knows
 export const steadyTouches = ({ rings }: Pick<ApproachView, 'rings'>): Touch[] => rings.map(({ decoy }) => (decoy ? 'ignored' : 'good'));
 
+// In tune: a run of Perfects makes up for the first miss, whichever came first. A decoy left alone breaks nothing
+export function mendedOf(touches: readonly Touch[], charm: Charm): number | null {
+  // Every miss is forgiven already
+  if (BAIT[charm].forgives) return null;
+  let [run, longest] = [0, 0];
+  for (const touch of touches) {
+    if (touch !== 'ignored') run = touch === 'perfect' ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  const missed = touches.indexOf('missed');
+  return longest >= TUNE && missed >= 0 ? missed : null;
+}
+
 export function qualityOf(touches: Touch[], charm: Charm): number {
-  const counted = touches.filter((touch) => touch !== 'startled' && touch !== 'ignored');
+  const mended = mendedOf(touches, charm);
+  const counted = touches.map((touch, i) => (i === mended ? 'good' : touch)).filter((touch) => touch !== 'startled' && touch !== 'ignored');
   if (!counted.length) return 1;
   const worth = { ...TOUCH_WORTH, ...(BAIT[charm].forgives && { missed: TOUCH_WORTH.good }) };
   const average = counted.reduce((sum, touch) => sum + worth[touch as keyof typeof TOUCH_WORTH], 0) / counted.length;
