@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../../../lib/motion'
 import { grown, merged, outline, type Box } from './boxes'
 
@@ -53,13 +53,15 @@ export function Spotlight({ find, spare, scene, soft, onMove }: Props) {
     onMove?.(lights)
   })
 
+  // Before the first picture, so nothing jumps
+  useLayoutEffect(() => draw(), [])
   useEffect(() => {
     let frame = 0
     const follow = () => {
       draw()
       frame = requestAnimationFrame(follow)
     }
-    follow()
+    frame = requestAnimationFrame(follow)
     return () => cancelAnimationFrame(frame)
   }, [])
 

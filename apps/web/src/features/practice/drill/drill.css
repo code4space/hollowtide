@@ -56,7 +56,8 @@
   animation: drill-in var(--motion-panel) var(--ease-out);
 }
 .drill-card[data-kind='result'] { grid-template-columns: minmax(0, 1fr) auto; padding-left: var(--space-4); }
-@keyframes drill-in { from { opacity: 0; transform: translateY(calc(4 * var(--u))); } }
+/* Never see-through: the first frame already says it */
+@keyframes drill-in { from { transform: translateY(calc(4 * var(--u))); } }
 .drill-face { align-self: end; margin-bottom: calc(-1 * var(--space-2)); image-rendering: pixelated; }
 .drill-words { display: grid; gap: var(--space-1); min-width: 0; }
 .drill-words p { margin: 0; font-weight: 700; line-height: 1.4; }
