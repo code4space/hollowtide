@@ -3,7 +3,7 @@ import { alive, elementOf, unitOf } from '../rules.js';
 import { covererOf } from '../targets.js';
 import type { Scene, ScriptAction, Unit } from '../types.js';
 import { moveOf, stageOf, stepOn, tried } from './common.js';
-import { answer, countToll, ruleOf } from './index.js';
+import { answer, countToll, playedBy, ruleOf } from './index.js';
 
 export function playScript(scene: Scene, unit: Unit, { move: id, target: targetId, winds }: ScriptAction) {
   const stage = stageOf(scene)!;
@@ -18,8 +18,7 @@ export function playScript(scene: Scene, unit: Unit, { move: id, target: targetI
   const marked = unitOf(scene.state, targetId);
   // Whoever was marked may be gone, and the blow finds nobody
   const target = marked && marked.hp > 0 ? covererOf(scene.state, marked) ?? marked : null;
-  const borrowed = ruleOf(stage).plays?.(stage, unit, id, target);
-  const { skill: shown, target: aimed } = borrowed ?? { skill, target };
+  const { skill: shown, target: aimed, borrowed } = playedBy(stage, unit, id, target);
   scene.events.push({ t: 'move', unit: unit.id, id: shown.id, name: borrowed ? `${skill.name}: ${shown.name}` : skill.name, target: aimed?.id ?? null, style: shown.style, element: shown.element });
   stepOn(stage, unit, id);
   const landing = ruleOf(stage).lands?.(stage, unit, id, target) ?? 'lands';
@@ -27,8 +26,7 @@ export function playScript(scene: Scene, unit: Unit, { move: id, target: targetI
   unit.tell = null;
   if (landing === 'spent' || (move.aim !== 'everyone' && move.aim !== 'self' && !target)) return;
   tried(stage, `landed:${id}`);
-  const boost = ruleOf(stage).power?.(stage, unit, id) ?? 1;
-  const played = borrowed ?? { skill, target: target ?? alive(scene.state, 0)[0] ?? unit };
-  runEffects({ scene, user: unit, target: played.target, element: played.skill.element ?? elementOf(unit), boost, id, name: skill.name, dodged: false, skilled: false }, played.skill.effects);
+  const { boost } = playedBy(stage, unit, id, target);
+  runEffects({ scene, user: unit, target: aimed ?? alive(scene.state, 0)[0] ?? unit, element: shown.element ?? elementOf(unit), boost, id, name: skill.name, dodged: false, skilled: false }, shown.effects);
   countToll(stage, id, from);
 }

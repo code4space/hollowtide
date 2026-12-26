@@ -1,11 +1,13 @@
 import type { HitEffect, SkillEffect } from '../content/effects.js';
 import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
 import type { Element, ForecastView, IntentHit } from '@hollowtide/contracts';
-import { averageOf, blowOf, chipOf, effectOn, reactionFor, sharedBy } from './damage.js';
+import { averageOf, blowOf, chipOf, crushOn, effectOn, reactionFor, sharedBy } from './damage.js';
 import { runEffects } from './effects/index.js';
 import { conditionOf, elementOf, ULTIMATE_COST, foesOf, skillDef, unitOf } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
-import type { BattleState, FleeAction, PlainAction, Unit } from './types.js';
+import { playedBy } from './sleepers/index.js';
+import { stageIn } from './sleepers/common.js';
+import type { BattleState, FleeAction, PlainAction, ScriptAction, Unit } from './types.js';
 import { canTip, plainAttack } from './traits.js';
 
 // A volley counts as what the target can expect of it
@@ -30,7 +32,7 @@ function prepared(aim: Aim, effects: SkillEffect[], element: Element, boost: num
 
 function look({ state, unit, target: aimed }: Aim, action: string, element: Element, hit: HitEffect, boost: number): ForecastView {
   const target = (hit.to !== 'foes' && covererOf(state, aimed)) || aimed;
-  const skilled = action !== 'attack';
+  const skilled = action !== 'attack' && action !== 'script';
   const blow = blowOf(hit, element, hit.power * boost, skilled);
   const damage = Math.max(1, Math.round(averageOf(state, unit, target, hit, element, boost, skilled) * sharedBy(state, target).share));
   const effect = effectOn(unit, target, { element });
@@ -57,6 +59,24 @@ export function intentHits(state: BattleState, unit: Unit, action: PlainAction |
     const met = (hit.to !== 'foes' && covererOf(state, target)) || target;
     return { id: met.id, damage, fells };
   });
+}
+// The same for a great beast. Whatever is only being raised hurts nobody yet
+export function scriptHits(state: BattleState, unit: Unit, { move, target: targetId, winds }: ScriptAction): IntentHit[] {
+  if (winds) return [];
+  const marked = unitOf(state, targetId);
+  const { skill, target: aimed, boost } = playedBy(stageIn(state)!, unit, move, marked && marked.hp > 0 ? covererOf(state, marked) ?? marked : null);
+  const crush = skill.effects.find((effect) => effect.kind === 'crush');
+  const foes = foesOf(state, unit);
+  const hit = hitIn(skill.effects, foes.length);
+  const reached = (to?: string) => foes.filter((foe) => to === 'foes' || foe === aimed);
+  if (crush) return reached(crush.to).map((target) => {
+    const damage = Math.max(1, Math.round(crushOn(target, crush.share * boost)));
+    return { id: target.id, damage, fells: damage >= target.hp + target.barrier && !target.anchored && !canTip(target) };
+  });
+  return hit ? reached(hit.to).map((target) => {
+    const { damage, fells } = look(prepared({ state, unit, target }, skill.effects, skill.element ?? elementOf(unit), boost), 'script', skill.element ?? elementOf(unit), hit, boost);
+    return { id: target.id, damage, fells };
+  }) : [];
 }
 // What the acting unit would do on average
 export function forecastFor(state: BattleState, unit: Unit): ForecastView[] {

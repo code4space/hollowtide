@@ -1,4 +1,4 @@
-import type { BattleEvent, BattleMode, BattleRewards, BattleView, PracticeId, UltimateView, UnitView } from '@hollowtide/contracts';
+import type { BattleEvent, BattleMode, BattleRewards, BattleView, IntentHit, IntentView, PracticeId, UltimateView, UnitView } from '@hollowtide/contracts';
 import { natureOf } from '../content/companions.js';
 import { CONDITIONS } from '../content/conditions.js';
 import { defenceProfile } from '../content/elements.js';
@@ -10,7 +10,7 @@ import { describeAction, planNow } from './ai.js';
 import { bossView } from './bosses.js';
 import { captainOf, captainView } from './captain.js';
 import { chainOn } from './chain.js';
-import { forecastFor, intentHits } from './forecast.js';
+import { forecastFor, intentHits, scriptHits } from './forecast.js';
 import { nextRound } from './order.js';
 import { quirkView } from './quirks/read.js';
 import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
@@ -37,15 +37,18 @@ export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[]
   const { id, name, description, target, element, effects } = ultimateOf(unit);
   return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(skills) - 1) * 100) };
 }
+const withHits = (intent: IntentView, hits: IntentHit[]): IntentView => ({ ...intent, ...(hits.length && { hits }) });
 function intentView(state: BattleState, unit: Unit): UnitView['intent'] {
   // Whatever is up stays in sight until it falls
-  if (unit.tell && unit.hp > 0) return raisedIntent(state, unit, unit.tell);
+  if (unit.tell && unit.hp > 0) return withHits(raisedIntent(state, unit, unit.tell), scriptHits(state, unit, keepsTo(state, unit, { type: 'script', ...unit.tell })));
   if (!unit.intent) return null;
-  if (unit.intent.action.type === 'script') return describeScript(state, keepsTo(state, unit, unit.intent.action), unit.intent.danger);
+  if (unit.intent.action.type === 'script') {
+    const script = keepsTo(state, unit, unit.intent.action);
+    return withHits(describeScript(state, script, unit.intent.danger), scriptHits(state, unit, script));
+  }
   const action = planNow(state, unit, unit.intent.action);
   if (!action) return { label: 'Thinking again', targetId: null, danger: 'low', unsure: true };
-  const hits = intentHits(state, unit, action);
-  return { label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: action.type === 'flee' ? 'low' : unit.intent.danger, ...(hits.length && { hits }) };
+  return withHits({ label: describeAction(unit, action), targetId: 'target' in action ? action.target : null, danger: action.type === 'flee' ? 'low' : unit.intent.danger }, intentHits(state, unit, action));
 }
 function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
   const veiled = isVeiled(state, unit, viewer);
