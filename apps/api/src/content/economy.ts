@@ -10,7 +10,7 @@ export const DUPLICATE_DUST = 10;
 // The last stars are earned with shards
 export const DUPLICATE_STAR_LIMIT = 3;
 export const duplicateShards = (tier: Tier) => tier * 3;
-export const starUpCost = (star: number) => [20, 50, 120, 240][star - 1]!;
+export const starUpCost = (star: number) => [20, 50, 160, 360][star - 1]!;
 
 // One for each island
 export const KEEPSAKES: Record<Keepsake, { name: string; many: string; island: string }> = {

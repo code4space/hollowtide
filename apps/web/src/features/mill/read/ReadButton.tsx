@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CreatureView } from '@hollowtide/contracts'
 import { resourceIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
@@ -15,7 +16,8 @@ export function ReadButton({ creature }: { creature: CreatureView }) {
       <Button tone="orange" size="small" icon={resourceIcon('log')} disabled={Boolean(creature.awayUntil)} onClick={() => setReading(true)} data-testid="read-to-it">
         Read to it <span className="num" aria-label={`${owned} on the shelf`}>({owned})</span>
       </Button>
-      {reading && <ReadDialog creature={creature} onClose={() => setReading(false)} />}
+      {/* Out of the dark panel, whose colours it would take */}
+      {reading && createPortal(<ReadDialog creature={creature} onClose={() => setReading(false)} />, document.body)}
     </>
   )
 }

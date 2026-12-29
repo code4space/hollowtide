@@ -471,20 +471,24 @@ Prizes: a win pays a Search, 2 Shell and 25 dust. A loss that was fought to the 
 
 ## Economy
 
-Two searches for an arena win, one or two at a place seen for the first time, the rest from missions and milestones. Bait comes at about 1.75 for each search. Measured with bots that play the whole game (`npm run bots -- 8 130`), before the three hollows, the mill and the thirteen new families, so these numbers have to be taken again:
+Two searches for an arena win, one or two at a place seen for the first time, the rest from missions and milestones. Bait comes at about 1.75 for each search. Measured with six bots that play the whole game (`npm run bots -- 3 130`, twice):
 
-| After fights | Team level | Kinds befriended |
-|---|---|---|
-| 0 to 9 | 1 | 8 of 90 |
-| 10 to 19 | 17 | 42 |
-| 30 to 39 | 30 | 56 |
-| 50 to 59 | 43 | 63 |
-| 100 to 109 | 60 | 69 |
-| 120 to 129 | 64 | 71 |
+| After fights | Team level | Kinds befriended | Searches used |
+|---|---|---|---|
+| 0 to 9 | 1 | 8 of 116 | 8 |
+| 10 to 19 | 21 | 36 | 114 |
+| 20 to 29 | 31 | 48 | 168 |
+| 30 to 39 | 36 | 52 | 197 |
+| 40 to 49 | 43 | 53 | 226 |
+| 60 to 69 | 49 | 56 | 276 |
+| 110 to 119 | 66 | 58 | 428 |
+| 120 to 129 | 70 | 57 | 449 |
 
-The main team has almost three stars in Lanternmire, four on the Vane Stacks and all five in the Spire. Twelve kinds come only from raising and three only from missions, and later forms hardly ever come to a hollow, so nobody fills the Almanac by searching.
+Searching alone ends at about 58 kinds. The bots evolve one or two Familiars and never go for a trial, so half of the Almanac stays open for them on purpose: it belongs to raising. Two to eight finds of a whole career came grown.
 
-Eight bots finished every island and then climbed the Spire up to floor 68. They won 92% of 1078 fights and 91% in the arena, and beat the Wardens in 62 to 89% of tries. At the end, after about 410 searches, a player who scatters spare bait has 14 left, one who never does 130. In the old game it was 261, with no way to use them.
+The main team has about three and a half stars in Lanternmire, four on the Kiln and the Vane Stacks, and the fifth at the end of Stillwater or in the Spire. The last two stars cost 160 and 360 shards. At 120 and 240 the team was finished on the Vane Stacks, and the bots ended with 2600 shards and nothing to spend them on.
+
+The bots finished every island and then climbed the Spire up to floor 59. They won 91% of 803 fights and 86% in the arena, and beat the Wardens in 75 to 100% of tries. At the end, after about 465 searches, a player who scatters spare bait has 15 left, one who never does 150. In the old game it was 261, with no way to use them.
 
 ## Balance
 
