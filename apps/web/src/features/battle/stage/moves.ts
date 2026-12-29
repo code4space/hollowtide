@@ -8,6 +8,8 @@ const half = (spot: Spot, act: string, pose: SpritePose): Half => ({ spot, act, 
 // What a body does in an ultimate. Each act is an animation in moves.css
 export const MOVES = {
   stand: [half('home', 'brace', 'windup'), half('home', 'proclaim', 'cast')],
+  still: [half('home', 'still', 'idle'), half('home', 'still', 'idle')],
+  shiver: [half('home', 'tremble', 'windup'), half('home', 'tremble', 'cast')],
   sing: [half('home', 'sway', 'cast'), half('home', 'sway', 'cast')],
   float: [half('home', 'lift', 'cast'), half('home', 'hover', 'cast')],
   charge: [half('back', 'tremble', 'windup'), half('target', 'dash', 'strike')],

@@ -16,7 +16,7 @@ const ink = paint('#1b1433')
 const brass = paint('#e8b04a', { gloss: 0.5 })
 const copper = paint('#c97a3e', { gloss: 0.4 })
 
-const ice = paint('#a6ddf2', { gloss: 0.7, light: '#ffffff', shade: '#2d5f94' }, ([x, y, z]) => (Math.sin(x * 5 + y * 3.3 + z * 2) > 0.86 ? paint('#e6faff', { gloss: 0.7 }) : null))
+const ice = paint('#74c0ec', { gloss: 0.7, light: '#f4fdff', shade: '#1f4f8c' }, ([x, y, z]) => (Math.sin(x * 5 + y * 3.3 + z * 2) > 0.86 ? paint('#e6faff', { gloss: 0.7 }) : null))
 const venom = paint('#a5e04a', { glow: true })
 const snow = paint('#ffffff', { shade: '#9cc0e4' })
 function letter(k: Rig, strokes: readonly V3[][], thick: number, caps: readonly V3[], drips: readonly V3[]) {

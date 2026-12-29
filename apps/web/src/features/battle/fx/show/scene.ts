@@ -17,6 +17,8 @@ export interface UltimateScene {
   // How dark it gets, 0 to 1
   dark?: number
   shots?: { rise?: Shot; strike?: Shot }
+  // Milliseconds for what is told before the first blow, which falls right after
+  lead?: number
   onRise?: (kit: Kit) => void
   onStrike?: (kit: Kit) => void
   // Many small blows: on its way to each, and how long that takes
