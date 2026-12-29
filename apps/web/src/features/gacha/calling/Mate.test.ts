@@ -81,7 +81,7 @@ describe('the limits of the player', () => {
 })
 
 describe('somebody for the player', () => {
-  it.each(['fresh', 'grown', 'species', 'tier'] as const)('stops it: %s', async (why) => {
+  it.each(['fresh', 'grown', 'species', 'tier', 'approach'] as const)('stops it: %s', async (why) => {
     const { mate, visit, sounds, over } = await ready(brings('passedBy'), brings('waits', { stop: { why, text: 'It is waiting for you' } }, () => makeGlade(makeGuest(6), { balances: purse })))
     mate.start(draft({}, { searches: 9 }))
     await over()
@@ -91,11 +91,11 @@ describe('somebody for the player', () => {
     expect(sounds.play).toHaveBeenLastCalledWith('bell')
   })
 
-  it('stops it when the server finds nothing to search with', async () => {
-    const { mate, over } = await ready(brings('none', { guest: null, spent: {}, stop: { why: 'noDraws', text: 'No searches left' } }))
+  it.each([['noDraws', 'No searches left'], ['noBait', 'None of that bait left']] as const)('stops it when the server finds nothing to go on with: %s', async (why, text) => {
+    const { mate, over } = await ready(brings('none', { guest: null, spent: {}, stop: { why, text } }))
     mate.start(draft())
     await over()
-    expect(mate.getRun()).toMatchObject({ entries: [], end: { why: 'noDraws', waiting: null } })
+    expect(mate.getRun()).toMatchObject({ entries: [], end: { why, waiting: null } })
   })
 })
 
