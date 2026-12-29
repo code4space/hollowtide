@@ -3,6 +3,7 @@ import type { Hue, Tone } from '../kit/palette.ts'
 import { box, curve, cut, disc, join, mirror, oval, poly, scale, shift, spin, star, stroke, within } from '../kit/shapes.ts'
 import type { Shape } from '../kit/shapes.ts'
 import { Sketch } from '../kit/sketch.ts'
+import { millWheel } from './program.ts'
 
 const [CX, CY] = [16, 17.4]
 const GLASS = disc(CX, CY, 12)
@@ -156,6 +157,30 @@ const journal: Emblem = (lit, pose = 0) => {
     .fill(shift(stroke([[16.6, 20.6, 0.5], [26, 6, 0.5]]), dx, dy), 'frost', { flat: 5, seam: false })
 }
 
+// Somebody small runs on the spot, and the wheel goes round under it
+const RUNNER = [
+  '          xx   xx ',
+  '         xaax xaax',
+  '         xaaaxaaax',
+  ' xx     xaaaaaaaabx',
+  'xaax xxxxaaaaoaaobx',
+  'xabxxaaaabaaaoaaobx',
+  ' xabaaaaabbaaaaaabx',
+  '  xbbaaabbbbbwwwwbx',
+  '   xbbbbbbcbbwoowx',
+  '   xccbbbcccxxxxx',
+]
+const LEGS = [
+  ['   xxccxxxccxx', '    xccx xccx'], ['  xccxxxxxxxccx', ' xccx       xccx'],
+  ['   xxxccxccxxx', '     xccxccx'], ['   xccxxxxxccx', '  xccx     xccx'],
+] as const
+const FUR = { a: 'gale4', b: 'gale3', c: 'gale2', x: 'gale-', w: 'cream5', o: 'night0' } as const
+const mill: Emblem = (lit, pose = 0) => millWheel(porthole(lit, 'coral', (_, y) => (y < 9 ? 3 : y < 15 ? 4 : 5)), 16, 21, 9.6, pose * -11.25)
+  .fill(disc(16, 21, 4.4), 'wood', { bevel: 2, lift: 0.16 })
+  .fill(disc(16, 21, 1.9), 'brass', { bevel: 1.8, lift: 0.16 })
+  .stamp(7, pose % 2 ? -1 : 0, [...RUNNER, ...LEGS[pose]], FUR)
+  .fill(inGlass(shift(waves(26), pose * 2.4, 0)), 'tide', { bevel: 2, lift: 0.12 })
+
 // An iron lid on a hinge, for places that are still shut
 const LID_OPEN = [1, 0.86, 0.5, 0.16] as const
 function lid(pose: Pose) {
@@ -184,7 +209,7 @@ const strip = (draw: (pose: Pose) => Sketch) => () => {
   return canvas
 }
 
-const places: Record<string, Emblem> = { adventure, arena, duels, tower, deep, encounter, collection, almanac, journal }
+const places: Record<string, Emblem> = { adventure, arena, duels, tower, deep, encounter, collection, almanac, journal, mill }
 export const emblem: Record<string, () => Sketch | Canvas> = {
   ...Object.fromEntries(Object.entries(places).flatMap(([name, draw]) => [
     [name, () => draw(false)], [`${name}-lit`, () => draw(true)],

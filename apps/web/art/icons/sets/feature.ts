@@ -1,6 +1,9 @@
 import { arc, box, curve, cut, disc, join, mirror, oval, poly, spin, star, stroke, within } from '../kit/shapes.ts'
 import { Sketch } from '../kit/sketch.ts'
 import { heartAt } from './care.ts'
+import { orrery, stair } from './place.ts'
+import { millWheel } from './program.ts'
+import { helm } from './stance.ts'
 
 const page = () => new Sketch(32)
 
@@ -84,4 +87,30 @@ const deep = () => page()
   .fill(oval(16, 16.8, 4.4, 1.2), 'night', { flat: 0, seam: false })
   .fill(join(disc(24.6, 9.4, 1.3), disc(27, 6.8, 0.9)), 'frost', { flat: 4 })
 
-export const feature = { deep, cove, starter, care, harbour, bonds, evolution, tides }
+// The tide stopped, and the wheel did not
+const mill = () => millWheel(page()
+  .fill(box(5, 3.4, 8.4, 9), 'slate', { bevel: 1.4, lift: 0.1 })
+  .fill(box(3, 11, 17, 28), 'cream', { bevel: 3, lift: 0.08 })
+  .fill(poly([[1.2, 13], [9.6, 4], [18.4, 13]], 0.5), 'coral', { bevel: 2.6, lift: 0.08 })
+  .fill(box(5, 16, 9, 20.4, 0.4), 'spark', { flat: 4 }), 20.4, 17.4, 10)
+  .fill(disc(20.4, 17.4, 4.6), 'wood', { bevel: 2, lift: 0.16 })
+  .fill(disc(20.4, 17.4, 2.2), 'brass', { bevel: 2, lift: 0.16 })
+  .fill(join(curve([[1.4, 26.4, 1.2], [6, 25, 1.6], [11, 26.8, 1.4], [16, 25, 1.6], [21, 26.8, 1.4], [26, 25, 1.6], [30.6, 26.4, 1.2]]), box(1.4, 26.8, 30.6, 30.6, 0.8)), 'tide', { bevel: 2, lift: 0.14 })
+
+// Rung softly, at the edge of the reeds
+const calling = () => {
+  const sketch = page()
+    .fill(join(arc(16, 13, 12.6, 160, 206, 0.9), arc(16, 13, 12.6, -26, 20, 0.9)), 'spark', { flat: 5 })
+    .fill(box(14, 0.8, 18, 8, 1.6), 'wood', { bevel: 1.8, lift: 0.12 })
+    .fill(disc(16, 22, 2.6), 'bronze', { bevel: 2, lift: 0.08 })
+    .fill(join(curve([[16, 10, 3.4], [16, 14, 5], [16, 18, 6.4]]), box(7.6, 18, 24.4, 21.4, 1.4)), 'brass', { bevel: 5, lift: 0.08 })
+    .fill(box(9, 16.4, 23, 17.6), 'brass', { flat: 5, seam: false, inside: true })
+    .stamp(12, 10, [' #', '# ', '# ', '# '], { '#': 'lumen5' })
+  for (const [foot, tip, top] of [[2.6, 1.6, 18], [7, 6, 22.6], [11.6, 11, 25], [16, 16.6, 25.6], [20.6, 21.6, 25], [25, 26.2, 22], [29.4, 30.4, 17]] as const) sketch.fill(curve([[foot, 31, 1.6], [foot + (tip - foot) * 0.4, (31 + top) / 2, 1.5], [tip, top, 0.4]]), 'bloom', { bevel: 1.8, lift: 0.12 })
+  return sketch
+}
+
+export const feature = {
+  deep, cove, starter, care, harbour, bonds, evolution, tides,
+  mill, mate: () => helm(32), stair: () => stair(32), orrery: () => orrery(32), calling,
+}

@@ -1,4 +1,4 @@
-// Usage: node art/icons/sheet.ts out.png [sets]
+// Usage: node art/icons/sheet.ts out.png [sets or set/name]
 import { writeFileSync } from 'node:fs'
 import { hex } from '../kit/color.ts'
 import { Canvas, encodePng } from '../kit/png.ts'
@@ -39,9 +39,10 @@ function paint(target: Canvas, shape: Shape, rgb: readonly number[]) {
   for (let y = 0; y < target.height; y++) for (let x = 0; x < target.width; x++) if (shape(x + 0.5, y + 0.5) < 0) target.set(x, y, rgb)
 }
 
-for (const [name, icons] of Object.entries(SETS)) {
-  if (wanted.length && !wanted.includes(name)) continue
-  const images = Object.values(icons).map(render)
+for (const [set, icons] of Object.entries(SETS)) {
+  const chosen = Object.keys(icons).filter((name) => !wanted.length || wanted.includes(set) || wanted.includes(`${set}/${name}`))
+  if (!chosen.length) continue
+  const images = chosen.map((name) => render(icons[name]!))
   const lines: Canvas[][] = [[]]
   let left = GAP
   for (const image of images) {
