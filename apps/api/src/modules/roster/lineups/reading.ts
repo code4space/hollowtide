@@ -18,7 +18,9 @@ import type { BattleState, Unit, UnitSetup } from '../../../engine/types.js';
 import { CUES, gainOf } from '../team.js';
 import { senseOf, SENSES, sensesOfTrait, type Sense, type Worths } from './senses.js';
 
-export interface Move { name: string; every: number; worth: Worths; effects: SkillEffect[]; element: Element }
+// Which effect of a move does most of each good
+export type Sources = Partial<Record<Sense, SkillEffect>>;
+export interface Move { name: string; every: number; worth: Worths; by: Sources; effects: SkillEffect[]; element: Element }
 export interface UsedMove extends Move { rate: number }
 // What is already there when it acts
 export type Situation = Cue | WeatherId | 'drawn';
@@ -121,26 +123,33 @@ function damageWorths(effect: SkillEffect, share: number, ownBar: number): Worth
 }
 
 // What a move does, told apart by what it is good for
-function weigh(seat: Seat, deed: Deed): Worths {
+function weigh(seat: Seat, deed: Deed): Pick<Move, 'worth' | 'by'> {
   const { state, unit, sight, bar } = seat;
-  const worths: Worths = {};
-  const add = (more: Worths) => { for (const sense of SENSES) if (more[sense]) worths[sense] = (worths[sense] ?? 0) + more[sense]; };
+  const [worth, by, most]: [Worths, Sources, Worths] = [{}, {}, {}];
+  const add = (effect: SkillEffect, more: Worths) => {
+    for (const sense of SENSES) {
+      const amount = more[sense];
+      if (!amount) continue;
+      worth[sense] = (worth[sense] ?? 0) + amount;
+      if (amount > (most[sense] ?? 0)) { most[sense] = amount; by[sense] = effect; }
+    }
+  };
   const target = aimOf(seat, deed.target);
   // Elements only count against real foes
   const plain = effectiveness(deed.element, [unit.elements[0]!]);
   const fair = plain * (plain > 1.05 && unit.role === 'Combat' ? 1.15 : 1);
   for (const effect of deed.effects) {
     const { score, damage } = judge({ state, user: unit, sight, ...deed, target }, [effect]);
-    if (effect.kind === 'summon') { add(helperWorths(seat, effect)); continue; }
-    if (damage) add(damageWorths(effect, damage / fair / bar, bar / unit.maxHp));
-    else add({ [senseOf(effect)]: effect.kind === 'recoil' ? score : Math.max(0, score) });
-    add({ crack: chipsOf(effect), sky: effect.kind === 'weather' && effect.id ? 1 : 0, heal: effect.kind === 'revive' ? effect.share / 2 : 0 });
+    if (effect.kind === 'summon') { add(effect, helperWorths(seat, effect)); continue; }
+    if (damage) add(effect, damageWorths(effect, damage / fair / bar, bar / unit.maxHp));
+    else add(effect, { [senseOf(effect)]: effect.kind === 'recoil' ? score : Math.max(0, score) });
+    add(effect, { crack: chipsOf(effect), sky: effect.kind === 'weather' && effect.id ? 1 : 0, heal: effect.kind === 'revive' ? effect.share / 2 : 0 });
   }
-  return worths;
+  return { worth, by };
 }
 function helperWorths(seat: Seat, { id, rounds }: Extract<SkillEffect, { kind: 'summon' }>): Worths {
   const { effects, element } = SUMMONS[id];
-  const { strike = 0, sweep = 0, lasting = 0, ...rest } = weigh(seat, { effects, element, target: 'enemy', boost: 1, skilled: false });
+  const { strike = 0, sweep = 0, lasting = 0, ...rest } = weigh(seat, { effects, element, target: 'enemy', boost: 1, skilled: false }).worth;
   return Object.fromEntries(Object.entries({ ...rest, lasting: lasting + strike + sweep }).map(([sense, amount]) => [sense, amount * rounds * HELPER_ROUNDS]));
 }
 
@@ -148,7 +157,7 @@ function knownOf(seat: Seat): { moves: Move[]; ultimate: Move } {
   const { unit } = seat;
   const own = unit.elements[0]!;
   const move = ({ name, effects, target, element, cooldown }: Pick<Move, 'name' | 'effects'> & { target: SkillTarget; element: Element | null; cooldown: number }, boost: number, skilled = true): Move =>
-    ({ name, effects, element: element ?? own, every: cooldown + 1, worth: weigh(seat, { effects, target, element: element ?? own, boost, skilled }) });
+    ({ name, effects, element: element ?? own, every: cooldown + 1, ...weigh(seat, { effects, target, element: element ?? own, boost, skilled }) });
   const rankOf = (id: string) => unit.skills.find((skill) => skill.id === id)?.rank ?? 1;
   return {
     moves: [
@@ -203,8 +212,15 @@ function bulkOf({ state, unit }: Seat): number {
 }
 
 export type Reader = (setup: UnitSetup) => Reading;
-// Reads a creature by the rules of battle, so new abilities need no line here
+const readers = new Map<number, Reader>();
 export function openReader(level: number): Reader {
+  const reader = readers.get(level) ?? readerAt(level);
+  readers.set(level, reader);
+  return reader;
+}
+
+// Reads a creature by the rules of battle, so new abilities need no line here
+function readerAt(level: number): Reader {
   const bench = openBench(level);
   return (setup) => {
     const seat = sitDown(bench, setup);

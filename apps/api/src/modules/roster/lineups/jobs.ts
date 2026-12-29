@@ -14,7 +14,7 @@ const MEASURES: Record<JobId, (candidate: Candidate) => number> = {
   front: ({ reading }) => reading.bulk * (0.08 + reading.each.draw + reading.each.shield / 2 + reading.each.armour / 2),
   healer: ({ reading }) => reading.each.heal + reading.each.shield / 3,
   hitter: ({ reading }) => damageIn(reading.each) + damageIn(reading.ultimate.worth) / 8,
-  opener: ({ reading, parts: [, , , speed, opening] }) => opening * speed,
+  opener: ({ parts: [, , , speed, opening] }) => opening * speed,
   helper: ({ reading: { each } }) => each.spur + each.tempo + each.open,
   grinder: ({ reading: { each } }) => each.lasting + each.armour / 2 + each.strike / 4,
   starter: ({ ties }) => best(ties.map(({ brings }, i) => (LINKS[i]!.kind === 'weather' ? 0 : brings))),

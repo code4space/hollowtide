@@ -6,11 +6,15 @@ import type { Foes, Scouted } from '../scout.js';
 import { LINKS, tiesOf, worthOf, type Tie } from './links.js';
 import { damageIn, totalOf, ULTIMATE_EVERY, type Reader, type Reading } from './reading.js';
 
+type Parts = [
+  force: number, bulk: number, toughness: number, speed: number, opening: number, sweep: number, lasting: number, care: number, armour: number, draw: number,
+  hold: number, weaken: number, open: number, spur: number, tempo: number, momentum: number,
+];
 // One creature with everything that many teams ask of it
 export interface Candidate {
   id: string; row: CreatureRow; scouted: Scouted; reading: Reading; ties: Tie[];
   // What simply adds up in a team, see partsOf
-  parts: number[]; ultimate: number;
+  parts: Parts; ultimate: number;
   // One bit for each element
   covers: number; fears: number;
   // Against the foes at hand, one means nothing special
@@ -42,7 +46,7 @@ function matchOf({ hits }: Reading, elements: Element[], foes: Foes): Match {
   };
 }
 const OPENING_MOVES = 2;
-function partsOf({ each, ultimate, bulk, speed, moves }: Reading, { hitting, suffering }: Match): number[] {
+function partsOf({ each, ultimate, bulk, speed, moves }: Reading, { hitting, suffering }: Match): Parts {
   const blows = moves.map(({ worth }) => damageIn(worth)).sort((a, b) => b - a).slice(0, OPENING_MOVES);
   const force = (each.strike + each.sweep / 2 + damageIn(ultimate.worth) / ULTIMATE_EVERY) * hitting;
   return [
@@ -70,8 +74,8 @@ const WORTH = {
 const USUAL = { might: 1.22, bulk: 17, speed: 0.75 };
 const LEAST_FORCE = 0.02;
 
-function addUp(team: Candidate[]): number[] {
-  const total = team[0]!.parts.slice();
+function addUp(team: Candidate[]): Parts {
+  const total = team[0]!.parts.slice() as Parts;
   for (let member = 1; member < team.length; member++) for (let i = 0; i < total.length; i++) total[i]! += team[member]!.parts[i]!;
   return total;
 }
@@ -81,28 +85,32 @@ export function linkAt(team: Candidate[], index: number): number {
   return worthOf(LINKS[index]!, total);
 }
 
+export function axesOf(team: Candidate[], [, bulk, , speeds, opening, sweep, , care, armour, draw, hold, weaken, open, spur, tempo, momentum] = addUp(team)): Record<AxisId, number> {
+  const speed = speeds / team.length;
+  const [first = 0, second = 0] = team.map(({ ultimate }) => ultimate).sort((a, b) => b - a);
+  return {
+    burst: (opening + spur + first / 2) * speed,
+    staying: (bulk / USUAL.bulk) * (1 + 1.4 * care + armour + draw),
+    control: hold * 2.5 + weaken + open / 4,
+    tempo: speed - USUAL.speed + tempo * 3,
+    reach: sweep * 2 + countOf(team.reduce((bits, { covers }) => bits | covers, 0)) / ELEMENTS.length,
+    momentum: (1 + momentum * 8) * (first + second / 2),
+  };
+}
+
 export function shapeOf(team: Candidate[]): Shape {
-  const [force, bulk, toughness, speeds, opening, sweep, lasting, care, armour, draw, hold, weaken, open, spur, tempo, momentum] = addUp(team) as [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number];
+  const parts = addUp(team);
+  const [force, , toughness, speeds, , , lasting, care, armour, draw, hold, , , , tempo, momentum] = parts;
   let [links, weather, covers, fears] = [0, 0, 0, ALL_BITS];
   for (let index = 0; index < LINKS.length; index++) {
     if (LINKS[index]!.kind === 'weather') weather += linkAt(team, index); else links += linkAt(team, index);
   }
   for (const member of team) { covers |= member.covers; fears &= member.fears; }
-  const [first = 0, second = 0] = team.map(({ ultimate }) => ultimate).sort((a, b) => b - a);
   const { all, atk } = teamBonuses(team.map(({ scouted }) => scouted.setup));
-  const speed = speeds / team.length;
   return {
-    team, links, weather,
+    team, links, weather, axes: axesOf(team, parts),
     might: WORTH.all * Math.log(all) + WORTH.atk * Math.log(atk) + WORTH.force * Math.log(Math.max(LEAST_FORCE, force)) + WORTH.toughness * Math.log(toughness / USUAL.bulk)
       + WORTH.lasting * lasting + WORTH.care * Math.sqrt(care) + WORTH.armour * armour + WORTH.draw * draw + WORTH.hold * hold + WORTH.tempo * tempo
       + WORTH.momentum * momentum + WORTH.speed * speeds + WORTH.links * (links + weather) + WORTH.covers * countOf(covers) - (team.length > 1 ? WORTH.sharedFear * countOf(fears) : 0) - USUAL.might,
-    axes: {
-      burst: (opening + spur + first / 2) * speed,
-      staying: (bulk / USUAL.bulk) * (1 + 1.4 * care + armour + draw),
-      control: hold * 2.5 + weaken + open / 4,
-      tempo: speed - USUAL.speed + tempo * 3,
-      reach: sweep * 2 + countOf(covers) / ELEMENTS.length,
-      momentum: (1 + momentum * 8) * (first + second / 2),
-    },
   };
 }
