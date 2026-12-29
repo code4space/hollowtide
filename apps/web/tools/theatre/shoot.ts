@@ -3,7 +3,7 @@
 // CALM=1 asks for reduced motion
 // OVERVIEW=<name> puts all plays on one sheet, a row each
 // Plays: Name, Name:1 (as a foe), Name:boss, Name:fall, Name@skillId, or all
-// Also Name:order=press, Name:helper=swarm, Name:blow=tide, Name:habit=hothead and Name:end=won, or with 1 as in Name:1:order=press
+// Also Name:order=press, Name:helper=swarm, Name:blow=tide, Name:habit=hothead, Name:later=ember and Name:end=won, or with 1 as in Name:1:order=press
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium, type Browser } from '@playwright/test'

@@ -71,6 +71,17 @@ const striking = (element: Element) => (rehearsal: Rehearsal): Rehearsal => {
   ]
   return { battle, after: { ...battle, version: 2 }, events }
 }
+// What the ultimate left for later, by the word of its kit
+const coming = (rehearsal: Rehearsal): Rehearsal => {
+  const move = rehearsal.events.find((event) => event.t === 'move')
+  const foes = rehearsal.battle.units.filter((one) => one.side !== side)
+  if (move?.t !== 'move') return rehearsal
+  const events: BattleEvent[] = [
+    { ...move, style: 'area', element: (query.get('later') ?? 'ember') as Element, target: null },
+    ...foes.map((foe): BattleEvent => ({ t: 'damage', unit: foe.id, amount: 60, absorbed: 0, crit: false, effect: 'normal', source: 'hit', hp: foe.hp - 60, barrier: 0 })),
+  ]
+  return { ...rehearsal, after: { ...rehearsal.battle, version: 2 }, events }
+}
 // A foe does what it always does
 const DEEDS: Record<QuirkId, [QuirkDeed, string]> = {
   hothead: ['grows', 'Temper rising: 70% harder'], ringleader: ['silenced', 'Nobody listens now'], bodyguard: ['steps', 'Steps in front'],
@@ -92,7 +103,7 @@ const [order, helper, end, blow, habit] = ['order', 'helper', 'end', 'blow', 'ha
 const played = rehearse(speciesNamed(query.get('name') ?? 'Whaleton'), { side, skillId: query.get('skill') ?? undefined })
 const rehearsal = [
   ...(boss ? [withBoss] : []), ...(query.has('fall') ? [falling] : []), ...(order ? [ordering(order as CommandId)] : []),
-  ...(helper ? [helping(helper as SummonId)] : []), ...(blow ? [striking(blow as Element)] : []), ...(habit ? [habitual(habit as QuirkId)] : []), ...(end ? [ending(end === 'won' ? 0 : 1)] : []),
+  ...(query.has('later') ? [coming] : []), ...(helper ? [helping(helper as SummonId)] : []), ...(blow ? [striking(blow as Element)] : []), ...(habit ? [habitual(habit as QuirkId)] : []), ...(end ? [ending(end === 'won' ? 0 : 1)] : []),
 ].reduce((one, change) => change(one), played)
 
 createRoot(document.getElementById('root')!).render(<Provider store={createStore()}><Theatre rehearsal={rehearsal} /></Provider>)

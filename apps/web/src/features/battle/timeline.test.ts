@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { makeBattle } from '../../test/fixtures'
+import { ultimateBeats as scoreOf } from '../../audio/AudioManager'
 import { ultimateReady, targetableEnemies } from './commands'
+import { sceneOf } from './fx/show/scenes'
 import { applyEvent, buildFrames } from './timeline'
 
 const unit = (battle: ReturnType<typeof makeBattle>, id: string) => battle.units.find((item) => item.id === id)!
@@ -141,6 +143,39 @@ describe('staging', () => {
     expect(landed.map(({ tally }) => tally)).toEqual([undefined, { unit: 'foe', hits: 2, total: 20 }, undefined, { unit: 'foe', hits: 3, total: 30 }, undefined])
     expect(landed.map(({ show }) => show?.count)).toEqual([1, 2, 3, 4, 1])
     expect(landed[0]!.duration).toBeLessThan(landed[3]!.duration)
+  })
+
+  const called = (id: string) => ({ t: 'move', unit: 'hero', id, name: id, target: 'foe', style: 'ultimate', element: 'frost' }) as const
+  const word = (id: string) => ({ t: 'status', unit: id, kind: 'chill', turns: 2 }) as const
+  const untilHit = (frames: ReturnType<typeof buildFrames>, count = 1) => frames.slice(0, frames.findIndex(({ show }) => show?.phase === 'hit' && show.count === count)).reduce((sum, { duration }) => sum + duration, 0)
+
+  it('lands the first blow of an ultimate on its beat, however much is told before', () => {
+    const { rise, strike, lead = 0 } = sceneOf('oneLongBrrr')
+    expect(lead).toBeGreaterThan(0)
+    for (const words of [[], [word('foe')], [word('foe'), word('tank'), { t: 'momentum', side: 0, value: 0 } as const]]) {
+      const frames = buildFrames(makeBattle(), [called('oneLongBrrr'), ...words, hit('foe', 90)])
+      expect(untilHit(frames)).toBeCloseTo(rise + strike + lead)
+      expect(frames[0]!.score!.blowAt).toBe(rise + strike + lead)
+    }
+  })
+
+  it('lets no word between two blows hold up the music', () => {
+    const [first, second] = scoreOf('throwItAgain').blows as [number, number]
+    const frames = buildFrames(makeBattle(), [called('throwItAgain'), hit('foe', 90), word('foe'), hit('tank', 90)])
+    expect(untilHit(frames, 2) - untilHit(frames)).toBeCloseTo((second - first) * 1000, -1)
+    // The last one has all the time it needs
+    expect(buildFrames(makeBattle(), [called('throwItAgain'), hit('foe', 90), word('foe')]).at(-1)!.duration).toBeGreaterThan(0)
+  })
+
+  it('calls a debt repaid, and a shared wound shared', () => {
+    const labels = ['asItShouldHaveGone', 'nova'].map((id) => buildFrames(makeBattle(), [called(id), { ...hit('foe', 90), source: 'link' }]).at(-1)!.popup?.label)
+    expect(labels).toEqual(['Repaid', 'Shared'])
+  })
+
+  it('shows what an ultimate left for later as a picture of its own', () => {
+    const frames = buildFrames(makeBattle(), [{ ...called('smokeBreak'), style: 'area', target: null }, hit('foe', 90), hit('tank', 90)])
+    expect(frames.flatMap(({ show }) => (show ? [show.phase] : []))).toEqual(['sketch'])
+    expect(frames.some(({ cutIn }) => cutIn)).toBe(false)
   })
 
   it('keeps the light low while an ultimate still works, and only then', () => {
