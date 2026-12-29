@@ -105,8 +105,9 @@ async function spendTheDay() {
 }
 async function befriend() {
   let gacha = await call<GachaState>('GET', '/gacha');
-  if (!gacha.encounter && !gacha.balances.draw) return claimAll();
-  if (!gacha.encounter) gacha = await call<GachaState>('POST', '/gacha/draw', { currentEncounterId: null });
+  if (!gacha.encounter && !gacha.shadows && !gacha.balances.draw) return claimAll();
+  if (!gacha.encounter && !gacha.shadows) gacha = await call<GachaState>('POST', '/gacha/draw', { currentEncounterId: null });
+  if (gacha.shadows) gacha = await call<GachaState>('POST', '/gacha/shadow', { index: 0 });
   while (gacha.encounter) {
     const { encounter, balances } = gacha;
     const charm = CHARMS.find((option) => balances[option] > 0);

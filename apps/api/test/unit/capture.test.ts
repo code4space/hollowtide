@@ -5,7 +5,7 @@ import {
   RARE_TIER, STANDING, TIERS, TRAIL_CHANCE, TRAIL_TRUST, TRUST_PER_REFUSAL,
 } from '../../src/content/capture.js';
 import { ELEMENTS } from '../../src/content/elements.js';
-import { placeNamed, PLACE_IDS, poolByTier } from '../../src/content/places.js';
+import { PATIENCE, placeNamed, PLACE_IDS, poolByTier } from '../../src/content/places.js';
 import { SPECIES, speciesNamed, type Species } from '../../src/content/species.js';
 import { roll } from '../../src/engine/rng.js';
 import { chancesFor, offerChance, openTiers, partsOf, publishedOdds, rareChance, rollEncounter, tierShares, type Found, type Meet, type Search } from '../../src/modules/gacha/odds.js';
@@ -217,8 +217,8 @@ describe('the chance that it stays', () => {
       for (const quality of QUALITIES) expect(offerChance({ ...alone, company: true, kin: 5 }, 'pearl', quality)).toBeLessThanOrEqual(CHANCE_CAP);
     }
     // Everything at once, with plain reeds, on its last attempt after a trail
-    const best: Meet = { tier: 8, trust: TRAIL_TRUST + attemptsFor(8) - 1, kinds: 90, company: true, kin: 5 };
-    expect(offerChance(best, 'reed', 1)).toBeLessThan(80);
+    const best: Meet = { tier: 8, trust: TRAIL_TRUST + attemptsFor(8) + PATIENCE - 1, kinds: 90, company: true, kin: 5 };
+    expect(offerChance(best, 'reed', 1)).toBeLessThan(90);
     expect(offerChance({ ...best, trust: 0 }, 'reed', 1)).toBeLessThan(40);
     expect(KIN.owned + 5 * KIN.perRank).toBeCloseTo(0.4);
   });

@@ -1,12 +1,12 @@
 import { eq } from 'drizzle-orm';
 import type { Balances, CallBody, CallOffer, CallPlan, CallResult, CallStop, Charm, DuplicateView, ShadowView } from '@hollowtide/contracts';
-import { placesOf } from '../../content/places.js';
-import { findSpecies, getSpecies, speciesView } from '../../content/species.js';
+import { grownOf, poolOf } from '../../content/places.js';
+import { getSpecies, speciesView } from '../../content/species.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { encounters, type EncounterRow, type PlayerRow } from '../../db/schema.js';
 import { combined, readBalances, type Amounts } from '../../economy/ledger.js';
 import { rejected } from '../../http/errors.js';
-import { loadSnapshot } from '../journal/snapshot.js';
+import { loadSnapshot, type Snapshot } from '../journal/snapshot.js';
 import { steadyTouches } from './approach.js';
 import { guestsOf, meetingOf, movedOn } from './guests.js';
 import { walkTo } from './hollows.js';
@@ -35,6 +35,8 @@ async function lacksFor(tx: Tx, playerId: string, plan: CallPlan): Promise<CallS
   return plan.offers && !nextBait(held, plan) ? 'noBait' : null;
 }
 
+// Says no more about strangers than the Almanac does
+const canHopeFor = ({ place }: CallPlan, speciesId: number, { met }: Snapshot['facts']) => met.has(speciesId) && [...poolOf(place), ...grownOf(place)].some(({ id }) => id === speciesId);
 // The one that was hoped for, then a new face, then the first
 function wantedShadow(shadows: number[], { species }: CallPlan, befriended: ReadonlySet<number>): ShadowView['index'] {
   const at = [shadows.findIndex((id) => id === species), shadows.findIndex((id) => !befriended.has(id)), 0].find((index) => index >= 0);
@@ -73,8 +75,8 @@ const isStale = (guest: EncounterRow | undefined, known: string | null) => (gues
 // One guest for each request
 export const callOnce = (db: Db, random: Random, playerId: string, { plan, currentEncounterId }: CallBody): Promise<CallResult> => withPlayer(db, playerId, async (tx, player) => {
   if (!player.starterTaken) throw rejected('starter_needed', 'Choose your first partner before searching');
-  const hoped = plan.species === null ? null : findSpecies(plan.species);
-  if (hoped === undefined || (hoped && !placesOf(hoped).includes(plan.place))) throw rejected('not_here', 'Nobody of that kind comes to this hollow');
+  const { facts } = await loadSnapshot(tx, playerId);
+  if (plan.species !== null && !canHopeFor(plan, plan.species, facts)) throw rejected('not_here', 'You have not met anybody of that kind who comes to this hollow');
   const [waiting] = await guestsOf(tx, playerId);
   if (isStale(waiting, currentEncounterId)) throw movedOn();
 
@@ -82,15 +84,14 @@ export const callOnce = (db: Db, random: Random, playerId: string, { plan, curre
   const lacks = waiting ? null : await lacksFor(tx, playerId, plan);
   if (lacks) return { guest: null, outcome: 'none', offers: [], duplicate: null, spent: {}, stop: { why: lacks, text: STOPS[lacks]('') }, state: await gachaState(tx, playerId, arrived) };
 
-  const { kin } = (await loadSnapshot(tx, playerId)).facts;
-  const befriended = new Set(kin.map(({ id }) => id));
+  const befriended = new Set(facts.kin.map(({ id }) => id));
   const risen = waiting ?? await search(tx, random, { ...player, place: plan.place });
   const guest = risen.shadows ? await callUp(tx, risen, wantedShadow(risen.shadows, plan, befriended)) : risen;
   const species = getSpecies(guest.speciesId);
   const met = { species: speciesView(species), meeting: await meetingOf(tx, guest, await guestsOf(tx, playerId)), grown: guest.grownLevel !== null, trail: guest.trail };
 
   const why = guest.approach ? 'approach' : reasonToWait(guest, plan, befriended);
-  const { outcome, why: stopped, offers = [], duplicate = null, spent = {} }: Turn = why ? { outcome: 'waits', why } : await offerTo(tx, random, player, guest, plan, kin.length);
+  const { outcome, why: stopped, offers = [], duplicate = null, spent = {} }: Turn = why ? { outcome: 'waits', why } : await offerTo(tx, random, player, guest, plan, facts.kin.length);
   return {
     guest: met, outcome, offers, duplicate, spent: waiting ? spent : combined({ draw: 1 }, spent),
     stop: stopped ? { why: stopped, text: STOPS[stopped](species.name) } : null, state: await gachaState(tx, playerId, arrived),

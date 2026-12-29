@@ -209,9 +209,10 @@ Befriending 10, 25, 40, 55, 70 and all 90 pays once each. Only the last one need
 
 ## Encounters
 
+- Three hollows, each with its own guests, rings and habit: [WILD_SHORES.md](WILD_SHORES.md) has the pools and the numbers. Later forms come rarely, and grown.
 - One guest at a time. A search costs one Search, or bait scattered on the sand, which also steers who comes.
 - Offer bait, then make the **approach**: rings close on the guest, and a touch in the glow brings it nearer. Each nature moves its rings in its own way. Rarer guests ask for more, never for faster fingers: long rings that are held from tier 5, a second verse from tier 6. Three Perfects in a row forgive one miss. Good hands are worth up to two and a half times the chance of idle ones.
-- A guest can say no four times up to tier 4, three times above. Each refusal makes it trust you 25% more. After the last one it leaves, and leaves dust and a **trail**: it may come back sooner, and then it knows you.
+- A guest can say no four times up to tier 4, three times above, and once more at the Reed Hollow. Each refusal makes it trust you 25% more. After the last one it leaves, and leaves dust and a **trail**: it may come back sooner, and then it knows you.
 - From the 15th search without a tier 6 or higher the chance of one climbs, and the 30th brings one for certain. Tiers 6, 7 and 8 first come to captains who have befriended 6, 14 and 24 kinds.
 - The odds screen reads the same table the server rolls, and before each offer the page shows the least and the best chance.
 - The shore remembers every visitor and what became of them.

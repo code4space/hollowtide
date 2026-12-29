@@ -26,7 +26,7 @@ for (const place of new Set(all.map((fight) => fight.place.split('/')[0]!))) {
   if (place !== 'arena' && place !== 'tower') for (const node of new Set(here.map((fight) => fight.place))) line(`   ${node.split('/')[1]}`, here.filter((fight) => fight.place === node));
 }
 for (const bot of bots) {
-  console.log(`\n${bot.name}`, JSON.stringify(bot.rolls));
+  console.log(`\n${bot.name}`, JSON.stringify(bot.rolls), 'searched', JSON.stringify(bot.searched));
   for (const { at, text, level } of bot.milestones) console.log(`  after ${String(at).padStart(3)} fights`, text, level ? `(level ${level.toFixed(0)})` : '');
 }
 

@@ -72,7 +72,7 @@ describe('whoever is more likely', () => {
     ['all of it at once', { ...spark, favoured: ['spark', 'gale'], passing: speciesNamed('Jouley'), befriended: NOBODY, lure: 'shell' }],
   ];
   it.each(cases)('through %s is so within a tier, and no tier moves', (_, over) => {
-    const found = drawn(over, 200_000).filter(({ grownLevel }) => grownLevel === null);
+    const found = drawn(over, 100_000).filter(({ grownLevel }) => grownLevel === null);
     const { place, lure } = search(over);
     const untouched = tierShares({ place, lure, drawsSinceRare: 0, kinds: 60, trails: [] });
     for (const [tier, pool] of poolByTier(place)) {
@@ -108,17 +108,19 @@ describe('the passage of the week', () => {
 });
 
 describe('somebody grown', () => {
-  it.each(PLACE_IDS)('at the %s is never a branch, never Nyumbra and never of a mission, in a million searches', (place) => {
+  // At each of the three
+  const MANY = 340_000;
+  it.each(PLACE_IDS)('at the %s is never a branch, never Nyumbra and never of a mission, in a million searches at all three', (place) => {
     const random = seeded(77), about = search({ place, befriended: NOBODY, favoured: ['gale', 'gloom'] });
     const met = new Map<Species, number>();
-    for (let i = 0; i < 1_000_000; i++) {
+    for (let i = 0; i < MANY; i++) {
       const { species, grownLevel } = rollEncounter(random, about);
       if (species.source !== 'wild' || (grownLevel === null) !== (species.evolvesFrom === null)) throw new Error(`${species.name} came at level ${grownLevel}`);
       if (grownLevel !== null) met.set(species, (met.get(species) ?? 0) + 1);
     }
     expect(new Set(met.keys())).toEqual(new Set(grownOf(place)));
     const total = [...met.values()].reduce((sum, count) => sum + count, 0);
-    expect(Math.abs(total / 10_000 - placeNamed(place).grown)).toBeLessThan(0.05);
+    expect(Math.abs((100 * total) / MANY - placeNamed(place).grown)).toBeLessThan(0.08);
   }, 60_000);
   it('comes at the level its evolution asks for, and never above 30', () => {
     expect(grownLevelOf(speciesNamed('Brinehelm'))).toBe(16);

@@ -192,8 +192,11 @@ describe('a request to call', () => {
   });
   it('makes sense, or is refused', async () => {
     const p = await captain();
-    expect(await codeOf(send(p, { species: speciesNamed('Borealynx').id }))).toEqual([422, 'not_here']);
-    expect(await codeOf(send(p, { species: 999_999 }))).toEqual([422, 'not_here']);
+    // Lives elsewhere, is only ever raised, has not been met, and does not exist
+    const stranger = await captain(allBut('Dewmote'));
+    for (const [who, species] of [[p, speciesNamed('Borealynx').id], [p, speciesNamed('Buccanotter').id], [stranger, speciesNamed('Dewmote').id], [p, 999_999]] as const) {
+      expect(await codeOf(send(who, { species }))).toEqual([422, 'not_here']);
+    }
     expect((await send(p, { offers: 6 as 5 })).status).toBe(400);
     expect((await send(p, { bait: ['coin' as 'reed'] })).status).toBe(400);
   });
