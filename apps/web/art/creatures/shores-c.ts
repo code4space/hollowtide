@@ -509,9 +509,10 @@ const PUFFS = 12
 const downPanel = paint('#fdf6ea', { shade: '#7a72b8' })
 // Every lozenge filled by hand
 function quiltedGown(k: Rig, p: Pose, sink: number, swell: number) {
+  const swish = (row: number) => wave(p, 0.02 + p.walk * 0.09, row * 0.14)
   k.limb([0, 0.86 * sink, 0], [0, 1.5 * sink, 0], 0.78, 0.3, petrolDeep)
   TIERS.forEach(([y, radius, tall], row) => {
-    const sway = wave(p, 0.02 + p.walk * 0.09, row * 0.14)
+    const sway = swish(row)
     const wide = radius * (1 + swell * 0.12 + (1 - sink) * 0.3)
     const half = (wide * Math.PI) / PUFFS
     k.at({ pos: [sway, y * sink, 0] }, () => {
@@ -522,6 +523,12 @@ function quiltedGown(k: Rig, p: Pose, sink: number, swell: number) {
       if (row < 3) roundButton(k, [0, tall * 0.62, wide + 0.26 - row * 0.02], 0.1, [-10, 0, 0])
     })
   })
+  if (k.skin) {
+    const out = 1 + swell * 0.12 + (1 - sink) * 0.3
+    patchOn(k, [swish(0), 0.46 * sink, 0], [62, 6, out * 0.9 + 0.24], flag, 8)
+    patchOn(k, [swish(1), 0.9 * sink, 0], [-40, 12, out * 0.78 + 0.24], curtain, -8)
+    patchOn(k, [swish(0), 0.52 * sink, 0], [168, 6, out * 0.9 + 0.24], curtain, 6)
+  }
   around(18, (angle) => k.at({ rot: [0, angle, 0] }, () => k.ball([wave(p, 0.02), 0.11, 1.05 * (1 + swell * 0.1)], [0.21, 0.13, 0.16], linen)))
 }
 
