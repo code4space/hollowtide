@@ -121,6 +121,8 @@ export const FORMS = [
   'mopewing', 'dolemoth', 'requimoth', 'lullamoth', 'lurelet', 'anglurk', 'hollowulf',
   'lampinch', 'lampincer', 'pharoclaw', 'wreckluse', 'prismite', 'prismantis', 'halcyora',
   'inkeeper', 'insomnolotl', 'pufferglass', 'reelectric', 'tortock',
+  'crumbino', 'rotinoo', 'chimlet', 'fumigator', 'capybarrow', 'aspicle', 'cobrrra', 'egretful', 'hibernaut', 'chinchillow', 'eiderdowager',
+  'stingalong', 'scorpylon', 'monocalf', 'telescopard', 'dragonflute', 'astrolabrador', 'waddlet', 'mallardroit', 'jouley', 'wombattery',
   'tollgrim', 'murkmother', 'slagmaw', 'vanegloria', 'thalassar',
   ...SLEEPER_FORMS,
 ] as const

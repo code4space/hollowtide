@@ -133,18 +133,21 @@ const nyaminyut: Voice = {
   hurt: "n+9;' b, b-4,",
 }
 const nyumbra = grown(nyaminyut, {
-  pitch: 166, throat: 800, under: ['sine', -12, 0.5], wave: ORGAN, pace: 0.78, room: 0.4, bits: 5,
+  pitch: 138, throat: 760, chord: [0, 7], under: ['sine', -12, 0.6], wave: ORGAN, breath: 0.1, pace: 0.72, room: 0.65, bits: 7, dull: 5200,
   sounds: {
-    n: toot({ length: 0.5, glide: [0, 5, -6], swell: [0.2, 1, 0.9, 0], mouth: [0.3, 1.8, 0.3] }), t: throb({ glide: [2, -3, -7], length: 0.3, step: 0.26 }),
-    s: ding({ length: 0.5, glide: [50], step: 0.12, loud: 0.35, wave: { ratio: 3.51, index: 0.6 } }), g: gurgle({ length: 0.6, glide: [12, -9], wobble: [9, 3, 'loose'] }),
+    n: toot({ length: 0.8, glide: [0, 3, 5, -7], swell: [0, 1, 0.9, 0], mouth: [0.3, 1.7, 1.2, 0.3], wobble: [3.5, 0.2] }), t: throb({ glide: [2, -3, -7], length: 0.3, step: 0.3 }),
+    c: whoosh({ length: 0.8, mouth: [0.5, 1.8, 0.7], loud: 0.45 }), s: ding({ length: 0.7, glide: [48], step: 0.19, loud: 0.3, wave: { ratio: 4, index: 0.35 } }),
+    w: ding({ length: 0.9, glide: [36], step: 0.26, loud: 0.34, wave: { ratio: 4, index: 0.3 } }), x: thump({ length: 0.3, glide: [19, 2, -4], step: 0.24 }),
   },
-  idle: ['n', 't t-2, - s', 'n-3; g,'],
-  happy: 'n+4; t+3 s s+5 s+9',
-  curious: 's, - n+2',
-  sleepy: 't-3,~ - s,',
-  attack: "n+5;' g'",
-  skill: "g~ - t' t+3' t+7' s+12 s+7",
-  hurt: "n+9;' s-5",
+  idle: ['c/n s,', 't t-2, - w s+7,', 's+4, - n-3;/w+2'],
+  happy: 'n+4;/w s+2 s+7 s+9 n+9;',
+  curious: 's, - n+2;/s+7',
+  sleepy: 'c,/n-4 w-5,',
+  attack: "c;' x'/n+5;' s-1",
+  skill: "c/t s, s+2 s+4 s+7 w+9 x'/n+5~'/s+12",
+  hurt: "x' n+9;' s-6,",
+  faint: 'n+2; c,/n-6~,',
+  grow: "t t+2 w s+2 s+7 c/n+7~'/s+12",
 })
 const nyamelody = grown(nyaminyut, {
   pitch: 660, throat: 1700, wave: SONG, under: ['sine', 12, 0.35], room: 0.25, pace: 0.95,
