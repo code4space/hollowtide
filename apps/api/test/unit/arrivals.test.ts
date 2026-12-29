@@ -491,6 +491,16 @@ describe('the battery', () => {
   });
 });
 
+describe('what somebody keeps', () => {
+  it('is told to the browser as a number', () => {
+    const state = field('jouley');
+    unit(state, 'a0').conditions = [counted('battery', 30), condition('atkUp', 0.3)];
+    const { conditions: told } = battleView(state, 0, { id: '', mode: 'normal', version: 1, rewards: null, islandId: null }).units[0]!;
+    expect(told[0]).toMatchObject({ id: 'battery', stock: 30, description: 'Holds 30 Momentum for later' });
+    expect(told[1]).not.toHaveProperty('stock');
+  });
+});
+
 describe('kept lamps', () => {
   const { by, stars } = rules('nyumbra').darkens!;
   const starry = (stock: number) => {

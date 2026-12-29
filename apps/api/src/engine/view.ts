@@ -52,7 +52,7 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
     status: unit.status && { kind: unit.status.kind, turns: unit.status.turns },
     conditions: unit.conditions.map(({ id, turns, amount, stock = 0 }) => {
       const { name, good, describe } = CONDITIONS[id];
-      return { id, name, good, turns, description: describe(Math.round(amount * 100), stock) };
+      return { id, name, good, turns, description: describe(Math.round(amount * 100), stock), ...(stock && { stock }) };
     }),
     effects: {
       taunting: unit.taunting, anchored: unit.anchored, extraTurn: unit.extraTurn,
