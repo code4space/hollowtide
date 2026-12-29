@@ -37,7 +37,7 @@ describe('pickCall', () => {
 
   it('fetches whoever is done at the mill, but never talks over the guide', () => {
     const done = makeMill({ workers: [makeWorker(pupil, { ago: 9 })] })
-    expect(pickCall({ player, adventure, mill: done })).toMatchObject({ to: '/mill', place: 'mill', title: 'Threadle is done', action: 'Bring home' })
+    expect(pickCall({ player, adventure, mill: done })).toMatchObject({ to: '/mill', place: 'mill', title: 'Threadle is done', action: 'Bring home', picture: 'mill/view' })
     expect(pickCall({ player, adventure, mill: makeMill({ workers: [makeWorker(pupil, { ago: 9 }), makeWorker(second, { ago: 9 })] }) }).title).toBe('2 are done')
     expect(pickCall({ player, adventure, mill: makeMill({ workers: [makeWorker(pupil)] }) }).to).toBe('/adventure')
     expect(pickCall({ player: learner([]), adventure, mill: done }).testId).toBe('hub-lesson')

@@ -89,7 +89,7 @@ function fetch({ workers }: MillView): Call | null {
   const [first, ...others] = workers.filter(({ ready }) => ready).map(({ creature }) => creature.species.name)
   if (!first) return null
   return {
-    to: '/mill', place: 'mill', picture: 'harbor', testId: 'hub-fetch',
+    to: '/mill', place: 'mill', picture: 'mill/view', testId: 'hub-fetch',
     kicker: 'The Tide Mill', title: others.length ? `${others.length + 1} are done` : `${first} is done`, text: 'Waiting on a stool, a little wiser', action: 'Bring home',
   }
 }

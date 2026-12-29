@@ -32,6 +32,8 @@ export interface Shot {
   hands: readonly Hand[]
   time: number
   turning: boolean
+  // Moth and Perrin step aside for a show
+  keepers: boolean
 }
 interface Item { y: number; draw: () => void }
 
@@ -140,8 +142,10 @@ export class Painter {
       { y: planks - 9, draw: () => { this.drawBelt(ctx, shot); lay(`trestle-${land.name}-back`, wheel.x + 17, wheel.y - 8) } },
       { y: planks - 8, draw: () => this.wheel.draw(ctx, camera.left, camera.top) },
       { y: planks - 6, draw: () => lay(`trestle-${land.name}-front`, wheel.x, wheel.y) },
-      { y: moth[1], draw: () => folk(mothAt(time, turning), moth) },
-      { y: keeper[1], draw: () => folk(keeperAt(time, turning), keeper, plan.keeperLooks < 0) },
+      ...(shot.keepers ? [
+        { y: moth[1], draw: () => folk(mothAt(time, turning), moth) },
+        { y: keeper[1], draw: () => folk(keeperAt(time, turning), keeper, plan.keeperLooks < 0) },
+      ] : []),
       ...plan.things.filter(standsAt(level)).map((thing) => ({ y: thing.y, draw: () => this.drawThing(ctx, shot, thing) })),
       ...(level > 3 ? plan.masts.map(([x, y], i) => ({ y, draw: () => this.drawMast(ctx, shot, x, y, i) })) : []),
       ...plan.stools.slice(0, shot.places).map(([x, y]) => ({ y: y - 1, draw: () => { drawShadow(ctx, x - camera.left, y - camera.top, 15, 3, css(this.light.ink.one[3]!), 0.34); lay('stool', x, y) } })),

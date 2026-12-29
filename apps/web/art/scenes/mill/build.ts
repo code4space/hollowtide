@@ -2,6 +2,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { toHex } from '../../kit/color.ts'
+import { encodePng } from '../../kit/png.ts'
+import { limitPalette } from '../kit/color.ts'
 import { Layer, type Point } from '../kit/layer.ts'
 import { FAR } from '../home/far.ts'
 import { encodeIndexed, join } from '../home/indexed.ts'
@@ -11,6 +13,7 @@ import { GROUND } from '../home/quay.ts'
 import { FLOOR } from './floor.ts'
 import { FOLK } from './folk.ts'
 import { HOUSE } from './house.ts'
+import { view } from './view.ts'
 import { SMALL, YARD } from './yard.ts'
 
 const OUT = path.join(import.meta.dirname, '../../../public/scenes/mill')
@@ -82,4 +85,7 @@ const inks = HOURS.map((hour) => {
   return Object.fromEntries(Object.entries(ramps).map(([name, ramp]) => [name, ramp.map(toHex)]))
 })
 write('scene.json', JSON.stringify({ hours: HOURS, air: HOURS.map((hour) => AIR[hour]), inks, sprites, palettes }))
+const still = view()
+limitPalette(still, 128)
+write('view.png', encodePng(still))
 console.log(`Total ${(total / 1024).toFixed(1)} KB`)

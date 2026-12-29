@@ -13,7 +13,7 @@ export interface View { width: number; height: number; inset: number }
 export interface OnPage { x: number; feet: number; head: number }
 
 const LONGEST = 0.1
-const PORCH = { width: 360, height: 104, left: 130 }
+const PORCH = { width: 360, height: 128, left: 130 }
 
 // Who works at the mill, and the picture of it
 export class MillStage {
@@ -79,7 +79,7 @@ export class MillStage {
 
   draw() {
     const { camera, plan, crew: { hands, turning }, time, state: { level, places } } = this
-    if (camera) this.painter.draw(this.ctx, { camera, plan, level, places, hands, time: this.calm ? 2 : time, turning })
+    if (camera) this.painter.draw(this.ctx, { camera, plan, level, places, hands, time: this.calm ? 2 : time, turning, keepers: true })
   }
 
   // The yard without anybody, for a show in front of it
@@ -87,7 +87,7 @@ export class MillStage {
     const { camera, plan, time, state: { level } } = this
     if (!camera) return null
     const [whole, part] = [makeSheet(camera.width, camera.height), makeSheet(Math.min(camera.width, PORCH.width), PORCH.height)]
-    this.painter.draw(whole.ctx, { camera, plan, level, places: 0, hands: [], time, turning: false })
+    this.painter.draw(whole.ctx, { camera, plan, level, places: 0, hands: [], time, turning: false, keepers: false })
     const left = Math.max(0, Math.min(camera.width - part.canvas.width, plan.house[0] - PORCH.left - camera.left))
     part.ctx.drawImage(whole.canvas, -left, -(plan.porch - PORCH.height - camera.top))
     return part.canvas.toDataURL()

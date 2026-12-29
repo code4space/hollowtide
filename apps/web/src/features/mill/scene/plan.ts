@@ -90,7 +90,7 @@ export function settingOf({ lamps, house, things }: Plan, level: number): Layout
 
 // Feet on the wheel: how far round, and which row
 const ROUND: Record<Land['name'], readonly (readonly number[])[]> = {
-  wide: [[0], [-27, 25], [-36, -2, 32], [-44, -15, 14, 42]], tall: [[-8], [-42, 12], [-52, -16, 18], [-56, -30, -4, 20]],
+  wide: [[0], [-27, 25], [-36, -2, 32], [-44, -15, 14, 42]], tall: [[-10], [-50, -2], [-58, -26, 4], [-62, -38, -15, 7]],
 }
 const ROWS = [0.72, 0.3] as const
 export function treadOf({ land }: Plan, index: number, count: number): { x: number; y: number; row: number } {
