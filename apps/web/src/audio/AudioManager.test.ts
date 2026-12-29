@@ -165,6 +165,18 @@ describe('AudioManager', () => {
     expect(rendered()).toHaveLength(1)
   })
 
+  it('lets an open screen go before everything that can wait', async () => {
+    const audio = new AudioManager()
+    audio.configure(LOUD)
+    audio.prepareFor('plans')
+    audio.unlock()
+    await settle()
+    const order = fake.jobs.flatMap((job) => (job.kind === 'sound' ? [job.name] : []))
+    expect(order.indexOf('waxSeal')).toBeLessThan(8)
+    expect(new Set(order).size).toBe(order.length)
+    expect(order.length).toBeGreaterThan(200)
+  })
+
   it('renders a sound that two parts share only once', async () => {
     const audio = await playing(null)
     audio.prepareFor('mill')

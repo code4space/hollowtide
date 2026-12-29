@@ -123,6 +123,7 @@ export class AudioManager {
   private loading = false
   private warm = false
   private readonly parts = new Set<GamePart>()
+  private readonly asked = new Set<SoundName>()
   private intensity: Intensity = 0
   private ringing: Voice | null = null
   private rising: Voice | null = null
@@ -424,7 +425,7 @@ export class AudioManager {
     if (this.loading) return
     this.loading = true
     try {
-      const clip = toClip(await this.renderer.render({ kind: 'track', name }))
+      const clip = toClip(await this.renderer.render({ kind: 'track', name }, { urgent: true }))
       for (const old of this.tracks.keys()) {
         if (this.tracks.size < CACHED_TRACKS) break
         if (old !== this.playing?.name && old !== this.wanted) this.tracks.delete(old)
@@ -449,25 +450,28 @@ export class AudioManager {
 
   private warmUpPart(part: GamePart) {
     const names = new Set<string>(PARTS[part])
-    this.renderSounds(SOUNDS.filter((name) => names.has(name)))
-    this.renderJingles(JINGLES.filter((name) => names.has(name)))
+    // Its screen is open already
+    this.renderSounds(SOUNDS.filter((name) => names.has(name)), true)
+    this.renderJingles(JINGLES.filter((name) => names.has(name)), true)
   }
 
-  private renderJingles(names: readonly JingleName[]) {
-    for (const name of names) this.loadJingle(name).catch(() => undefined)
+  private renderJingles(names: readonly JingleName[], urgent = false) {
+    for (const name of names) this.loadJingle(name, urgent).catch(() => undefined)
   }
 
-  private renderSounds(names: readonly SoundName[]) {
+  private renderSounds(names: readonly SoundName[], urgent = false) {
     for (const name of names) {
+      if (this.asked.has(name)) continue
+      this.asked.add(name)
       const job: Job = { kind: 'sound', name }
-      this.quickRenderer.render(job).then((rendering) => this.effects.add(name, toClip(rendering).buffer), () => undefined)
+      this.quickRenderer.render(job, { urgent }).then((rendering) => this.effects.add(name, toClip(rendering).buffer), () => undefined)
     }
   }
 
-  private loadJingle(name: JingleName) {
+  private loadJingle(name: JingleName, urgent = true) {
     let clip = this.jingles.get(name)
     if (!clip) {
-      clip = this.renderer.render({ kind: 'jingle', name }).then(toClip)
+      clip = this.renderer.render({ kind: 'jingle', name }, { urgent }).then(toClip)
       this.jingles.set(name, clip)
     }
     return clip
