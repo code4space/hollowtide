@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { enroll } from './accounts'
 import { expectOpen, hearOut, lessonEnd as end, playDrill } from './drill'
-import { hammerSpace, joinWithStarter } from './game'
+import { hammerSpace, joinWithStarter, playLesson } from './game'
 
 let problems: string[]
 test.beforeEach(({ page }) => {
@@ -174,22 +174,17 @@ test('the approach, by hand and by keyboard', async ({ page }) => {
   await joinWithStarter(page)
   await page.goto('/practice')
   await page.getByTestId('practice-start-catching').click()
-  await page.getByTestId('bait-shell').click()
-  await page.getByTestId('approach-stage').focus()
-  await page.keyboard.press('Space')
-  await hammerSpace(page)
-  await expect(page.getByTestId('reckoning')).toBeVisible({ timeout: 20_000 })
+  await playLesson(page)
   await expectToFit(page)
+  // Mashing is answered too, and nobody loses anything
+  await page.getByTestId('approach-stage').focus()
+  await hammerSpace(page)
+  await expect(page.getByTestId('catching-over')).toBeVisible({ timeout: 20_000 })
+  await expectToFit(page)
+  await page.getByTestId('catching-again').click()
+  await page.getByTestId('approach-steady').click()
+  await expect(page.getByRole('heading', { name: 'Mopewing stays' })).toBeVisible()
   await page.keyboard.press('Enter')
-  await page.keyboard.press('Enter')
-
-  for (const isLast of [false, true]) {
-    await page.getByTestId('bait-pearl').click()
-    await page.getByTestId('approach-steady').click()
-    await page.getByTestId('catching-ask').click()
-    if (isLast) await expect(page.getByRole('heading', { name: 'Mopewing stays' })).toBeVisible()
-    await page.getByTestId('catching-next').click()
-  }
   await expect(end(page)).toBeVisible()
 })
 

@@ -37,7 +37,7 @@ export const NOTES: Record<PracticeId, Notes> = {
   },
   catching: {
     form: 'mopewing',
-    learned: ['Better bait asks nicely before you even start.', 'Touch when the ring meets the glow. Leave the odd ones alone.', 'A no still counts: it trusts you a little more next time.'],
+    learned: ['Touch on the gold. On the green it still counts, only less.', 'Purple and thorns mean the same thing: hands off.', 'Hold a thick ring until its band is used up.'],
   },
 }
 

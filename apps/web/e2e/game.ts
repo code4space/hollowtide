@@ -75,24 +75,33 @@ export async function hearAnswer(page: Page) {
   while (!(await result.isVisible())) await page.getByTestId('skip-answer').click({ timeout: 500 }).catch(() => undefined)
 }
 
+// Does what the lesson asks, until its rings are over
+export const playLesson = (page: Page) => page.evaluate(async () => {
+  const stage = document.querySelector<HTMLElement>('[data-testid="approach-stage"]')!
+  const said = () => document.querySelector<HTMLElement>('[data-testid="approach-lesson"]')?.dataset.say
+  while (stage.isConnected && said()) {
+    if (said() === 'now') stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    if (said() === 'letGo') dispatchEvent(new PointerEvent('pointerup'))
+    await new Promise(requestAnimationFrame)
+  }
+})
+
 // Touches every honest ring at its moment and holds the long ones, on the clock of the page
 export async function playRings(page: Page, rings: readonly RingView[]) {
   await expect(page.getByTestId('approach-stage')).toBeVisible()
+  // Newcomers are shown how first
+  await playLesson(page)
   await page.evaluate(async (notes) => {
     // The first ring opens after a breath of three beats
     const BREATH = 1260
     const stage = document.querySelector<HTMLElement>('[data-testid="approach-stage"]')!
     const beatsLeft = () => Number(document.querySelector('.approach-count')?.textContent ?? 0)
-    // Newcomers get a ring that waits for them first
     const press = () => stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
     const letGo = () => dispatchEvent(new PointerEvent('pointerup'))
-    const lesson = () => document.querySelector<HTMLElement>('[data-testid="approach-lesson"]')?.dataset.say
     // A slow machine may miss the count, and with it these rings
     const isOver = () => !stage.isConnected
     while (!beatsLeft()) {
       if (isOver()) return
-      if (lesson() === 'now') press()
-      if (lesson() === 'letGo') letGo()
       await new Promise(requestAnimationFrame)
     }
     // The beat that begins right now is the only one with a known age

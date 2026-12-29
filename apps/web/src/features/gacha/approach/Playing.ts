@@ -3,7 +3,7 @@ import { audio } from '../../../audio/AudioManager'
 import type { PlayOptions, SoundName, Voice } from '../../../audio/AudioManager'
 import { clamp, type Ctx } from '../../../stage/canvas'
 import type { Reach } from './closing'
-import { Drill, type DrillKind, type Say } from './Drill'
+import { Drill, type DrillKind, type Say, type Task } from './Drill'
 import { Feel } from './Feel'
 import { mendedOf } from './judge'
 import type { Adorn } from './materials'
@@ -20,6 +20,8 @@ const LEAD = 280
 // Sounds are handed over this early, to be heard on the moment
 const AHEAD = 140
 const FADES = 1.6
+// A second tap right after the first is no touch of its own
+const BOUNCES = 380
 
 export interface Handlers {
   onStep?: (step: Step, verdicts: Touch[]) => void
@@ -27,9 +29,10 @@ export interface Handlers {
   // The last ring is over, leaving changes nothing any more
   onSealed?: (touches: Press[]) => void
   onDone: (touches: Press[], verdicts: Touch[]) => void
-  // The demonstration was understood
+  // The lesson was played through, or not needed
   onDrilled?: (kind: DrillKind) => void
 }
+export interface Lesson { kind: DrillKind; task: Task; done: number; say: Say; answer: Step | null; ring: RingView }
 export interface Snapshot {
   // 3, 2, 1, then null
   beat: number | null
@@ -44,7 +47,9 @@ export interface Snapshot {
   mended: number | null
   // It did so just now
   tuned: boolean
-  drill: { kind: DrillKind; say: Say } | null
+  // Touches far from any ring. They cost nothing, but they are heard
+  strays: number
+  drill: Lesson | null
 }
 export interface Options {
   rings: readonly RingView[]
@@ -59,11 +64,13 @@ export interface Options {
 export interface Place extends Reach { x: number; y: number }
 interface Cue { at: number; name: SoundName; options: PlayOptions }
 
+const lessonOf = ({ kind, task, done, say, answer, ring }: Drill): Lesson => ({ kind, task, done, say, answer, ring })
 const ticksFor = ({ meets }: Pick<RingView, 'meets'>): Cue[] => [2, 1].map((beats) => ({ at: meets - beats * LEAD, name: 'tick', options: { pitch: beats === 2 ? 1 : 1.26, level: 0.6 } }))
+const cuesOf = (ring: RingView): Cue[] => (ring.decoy ? [{ at: ring.opens + 120, name: 'charmShake', options: { pitch: 0.6, level: 0.7 } }] : ticksFor(ring))
 const cuesFor = (rings: readonly RingView[], breath: ApproachView['breath']): Cue[] => [
   ...Array.from({ length: BEATS }, (_, i): Cue => ({ at: i * BEAT - BREATH, name: 'tick', options: { pitch: 0.75, level: 0.8 } })),
   ...(breath ? [{ at: breath.from + 150, name: 'versePause', options: {} } satisfies Cue] : []),
-  ...rings.flatMap((ring): Cue[] => (ring.decoy ? [{ at: ring.opens + 120, name: 'charmShake', options: { pitch: 0.6, level: 0.7 } }] : ticksFor(ring))),
+  ...rings.flatMap(cuesOf),
 ].sort((a, b) => a.at - b.at)
 
 const BUZZES: Record<Touch, number[]> = { perfect: [24], good: [10], missed: [], startled: [18, 40, 30], ignored: [] }
@@ -77,18 +84,20 @@ export class Playing {
   private readonly cues: Cue[]
   private readonly honest: number
   private drill: Drill | null
-  private readonly drillBoard: RingBoard | null
+  private drillBoard: RingBoard | null
+  private taught: RingView | null = null
   private look: Look = { x: 0, y: 0, reach: { glow: 44, far: 110 }, calm: false, time: 0 }
   private handle = 0
   private last = 0
   private heard = 0
-  private snapshot: Snapshot = { beat: BEATS, told: [], again: false, held: false, breathing: false, mended: null, tuned: false, drill: null }
+  private snapshot: Snapshot = { beat: BEATS, told: [], again: false, held: false, breathing: false, mended: null, tuned: false, strays: 0, drill: null }
   private handlers: Handlers | null = null
   private readonly listeners = new Set<() => void>()
   private scheduled: Voice[] = []
   private humming: Voice | null = null
   private streak = 0
   private overAt = 0
+  private answeredAt = 0
   private done = false
   private running = false
 
@@ -99,8 +108,10 @@ export class Playing {
     this.cues = cuesFor(rings, breath)
     this.honest = rings.filter(({ decoy }) => !decoy).length
     this.drill = drill && new Drill(drill)
-    this.drillBoard = this.drill && new RingBoard([this.drill.ring], elements)
-    if (this.drill) this.snapshot = { ...this.snapshot, beat: null, drill: { kind: this.drill.kind, say: 'watch' } }
+    this.drillBoard = null
+    if (!this.drill) return
+    this.bring(this.drill.ring)
+    this.snapshot = { ...this.snapshot, beat: null, drill: lessonOf(this.drill) }
   }
 
   subscribe = (listener: () => void) => {
@@ -120,6 +131,11 @@ export class Playing {
   wear(finish: Adorn) {
     this.board.finish = finish
     if (this.drillBoard) this.drillBoard.finish = finish
+  }
+  private bring(ring: RingView) {
+    this.taught = ring
+    this.drillBoard = new RingBoard([ring], this.options.elements)
+    this.drillBoard.finish = this.board.finish
   }
 
   start() {
@@ -149,7 +165,7 @@ export class Playing {
     this.board.clear()
     this.feel.clear()
     Object.assign(this, { last: now, heard: 0, streak: 0, overAt: 0, done: false })
-    this.publish({ beat: BEATS, told: [], again, held: false, breathing: false, mended: null, tuned: false, drill: null })
+    this.publish({ beat: BEATS, told: [], again, held: false, breathing: false, mended: null, tuned: false, strays: 0, drill: null })
   }
   // Nobody can touch what nobody sees
   private again() {
@@ -161,30 +177,51 @@ export class Playing {
 
   // Helped is whoever can only click, and never hold
   touch(moment: number, helped = false) {
-    if (this.drill) return this.tryOut(this.drill.press(helped))
-    if (!this.done) this.round.touch(moment, helped)
+    if (this.drill) return this.tryOut((drill) => drill.press(this.drillTime(moment), helped))
+    if (!this.done && !this.round.touch(moment, helped)) this.stray(moment)
   }
   release(moment: number) {
-    if (this.drill) return this.tryOut(this.drill.release())
-    this.round.release(moment)
+    if (this.drill?.held) return this.tryOut((drill) => drill.release(this.drillTime(moment)))
+    if (!this.drill) this.round.release(moment)
+  }
+  // Whoever knows all this goes straight to the rings that count
+  skip() {
+    if (!this.drill) return
+    this.handlers?.onDrilled?.(this.drill.kind)
+    this.drill = null
+    this.begin()
   }
 
-  private tryOut(met: boolean) {
-    const { drill } = this
-    if (!drill) return
-    if (drill.held && met) this.hum(1)
-    else this.unhum()
-    if (drill.say === 'well' && this.snapshot.drill?.say !== 'well') {
-      this.drillBoard!.end({ ring: 0, verdict: 'perfect', off: 0 }, this.time, this.look)
-      this.feel.hit('perfect')
-      audio.play('ringPerfect', { pitch: noteOf(1, 1) })
-      this.handlers?.onDrilled?.(drill.kind)
-    }
-    this.sayDrill()
+  private stray(moment: number) {
+    const { round } = this
+    if (round.timeAt(moment) < 0 || round.held || round.over || moment - this.answeredAt < BOUNCES) return
+    audio.play('tick', { pitch: 0.6, level: 0.5 })
+    this.publish({ strays: this.snapshot.strays + 1 })
   }
-  private sayDrill() {
-    const { drill, snapshot } = this
-    if (drill && snapshot.drill?.say !== drill.say) this.publish({ drill: { kind: drill.kind, say: drill.say } })
+
+  // The clock of the lesson stands between two frames
+  private drillTime(moment: number) {
+    return this.drill!.t + clamp(moment - this.last, -60, 60)
+  }
+  private tryOut(act: (drill: Drill) => void) {
+    const drill = this.drill!
+    const before = drill.answer
+    act(drill)
+    if (drill.held) this.hum(1)
+    this.follow(drill, before)
+  }
+  // Whatever the lesson has just decided is seen and heard
+  private follow(drill: Drill, before: Step | null) {
+    const { answer } = drill
+    if (answer && answer !== before) {
+      const { calm } = this.options
+      this.unhum()
+      this.drillBoard!.end(answer, drill.t, { ...this.look, calm: calm() })
+      this.sing(answer.verdict)
+      if (!calm()) this.feel.hit(answer.verdict)
+    }
+    const { drill: shown } = this.snapshot
+    if (shown?.say !== drill.say || shown.answer !== answer || shown.done !== drill.done) this.publish({ drill: lessonOf(drill), held: drill.held })
   }
 
   private hum(pitch: number, level = 1) {
@@ -206,6 +243,7 @@ export class Playing {
   private tell(step: Step) {
     const { verdict } = step
     const { calm, charm = 'reed' } = this.options
+    this.answeredAt = performance.now()
     this.unhum()
     this.board.end(step, this.round.timeAt(performance.now()), { ...this.look, calm: calm() })
     this.streak = verdict === 'perfect' ? this.streak + 1 : verdict === 'ignored' ? this.streak : 0
@@ -222,9 +260,9 @@ export class Playing {
     const name = SOUNDS[verdict]
     if (!name) return
     // Good sounds the same step of the tune, only plainer
-    const steps = verdict === 'perfect' ? this.streak : 1
+    const steps = Math.max(1, this.streak)
     audio.play(name, verdict === 'perfect' ? { pitch: noteOf(steps, this.honest) } : {})
-    if (verdict === 'perfect' && isWhole(this.streak, this.honest)) audio.play('ringWhole', { delay: 130 })
+    if (!this.drill && verdict === 'perfect' && isWhole(this.streak, this.honest)) audio.play('ringWhole', { delay: 130 })
   }
   private get verdicts() { return this.round.told.map(({ verdict }) => verdict) }
 
@@ -244,14 +282,12 @@ export class Playing {
   }
 
   private practise(drill: Drill, passed: number) {
-    const before = drill.t
+    const { t: before, answer } = drill
     drill.step(Math.min(passed, 100))
-    if (drill.over) {
-      this.drill = null
-      return this.begin()
-    }
-    for (const { at, name, options } of ticksFor(drill.ring)) if (before < at && drill.t >= at) audio.play(name, options)
-    this.sayDrill()
+    if (drill.over) return this.skip()
+    if (drill.ring !== this.taught) this.bring(drill.ring)
+    if (!drill.answer) for (const { at, name, options } of cuesOf(drill.ring)) if (before < at && drill.t >= at) audio.play(name, options)
+    this.follow(drill, answer)
   }
 
   private cue(t: number) {
@@ -312,6 +348,6 @@ export class Playing {
     const { drill } = this
     if (!drill) return this.board.over(ctx, this.time, this.round.told.length, this.round.held, this.look)
     const held: Held | null = drill.held ? { ring: 0, began: drill.ring.meets, beginning: 'perfect', helped: false } : null
-    this.drillBoard!.over(ctx, this.time, drill.say === 'well' ? 1 : 0, held, this.look)
+    this.drillBoard!.over(ctx, this.time, drill.answer ? 1 : 0, held, this.look)
   }
 }

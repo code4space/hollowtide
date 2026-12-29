@@ -86,18 +86,17 @@ test('an approach that was left keeps its bait and starts from the first ring', 
   await hearAnswer(page)
 })
 
-test('the first ring of all explains itself, waits, and counts for nothing', async ({ page }) => {
+test('the first ring of all comes after a lesson, which counts for nothing', async ({ page }) => {
   await searchGlade(page)
   await page.evaluate(() => localStorage.removeItem('glade.learnt'))
   const { approach } = await layBait(page, 'reed')
   const lesson = page.getByTestId('approach-lesson')
   await expect(lesson).toHaveAttribute('data-say', 'watch')
-  // Too early is no harm
+  // Too early is no harm, and is told at once
+  await page.waitForTimeout(600)
   await page.getByTestId('approach-stage').click()
-  await expect(lesson).toHaveAttribute('data-say', 'early')
-  await expect(lesson).toHaveAttribute('data-say', 'now')
-  await page.getByTestId('approach-stage').click()
-  await expect(lesson).toHaveAttribute('data-say', 'well')
+  await expect(lesson).toHaveAttribute('data-say', 'again')
+  await expect(lesson).toHaveAttribute('data-say', 'watch')
   const answered = reply(page, 'offer')
   await playRings(page, approach!.rings)
   expect(((await (await answered).json()) as OfferResult).touches).not.toContain('missed')
