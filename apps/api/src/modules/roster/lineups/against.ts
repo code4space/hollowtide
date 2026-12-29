@@ -38,11 +38,13 @@ export function againstOf(chosen: Chosen, asked: Asked): LineupView['against'] {
 
 const BEST = 2;
 const LONE_FOE = 0.15;
+// Never the first choice then
+const MANY_FOES = -2;
 const FOR_ONE: StrategyId = 'slayer';
 // Only one kind means one big thing
 function fitting(chosen: Chosen, asked: Asked): number {
   const { foes } = asked;
-  return oddsOf(chosen, asked) + (chosen.strategy.id !== FOR_ONE || !foes.length ? 0 : foes.length === 1 ? LONE_FOE : -LONE_FOE);
+  return oddsOf(chosen, asked) + (chosen.strategy.id !== FOR_ONE || !foes.length ? 0 : foes.length === 1 ? LONE_FOE : MANY_FOES);
 }
 export function picksOf(all: Chosen[], asked: Asked, views: LineupView[]): LineupsView['picks'] {
   const [able, viewOf] = [all.filter(({ isLacking }) => !isLacking), (id: StrategyId) => views.find(({ strategy }) => strategy === id)!];

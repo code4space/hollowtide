@@ -71,10 +71,10 @@ export function candidate(scouted: Scouted, read: Reader, foes: Foes): Candidate
 
 // From many fights of the simulator, in shares of all health left at the end
 const WORTH = {
-  all: 2.7, atk: 1.1, force: 0.28, toughness: 0.3, lasting: 0.25, care: 0.35, armour: 0.44, draw: 0.29, hold: 0.7, tempo: 0.84, momentum: 0.87, speed: 0.28, links: 0.27,
+  all: 2.7, atk: 1.25, force: 0.27, toughness: 0.28, lasting: 0.34, care: 0.34, armour: 0.25, draw: 0.05, hold: 0.08, tempo: 1.3, momentum: 1.12, speed: 0.32, links: 0.37, weather: 0.35,
   covers: 0.004, sharedFear: 0.04,
 };
-const USUAL = { might: 1.22, bulk: 17, speed: 0.75 };
+const USUAL = { might: 1.33, bulk: 17, speed: 0.75 };
 const LEAST_FORCE = 0.02;
 
 function addUp(team: Candidate[]): Parts {
@@ -114,6 +114,6 @@ export function shapeOf(team: Candidate[]): Shape {
     team, links, weather, axes: axesOf(team, parts),
     might: WORTH.all * Math.log(all) + WORTH.atk * Math.log(atk) + WORTH.force * Math.log(Math.max(LEAST_FORCE, force)) + WORTH.toughness * Math.log(toughness / USUAL.bulk)
       + WORTH.lasting * lasting + WORTH.care * Math.sqrt(care) + WORTH.armour * armour + WORTH.draw * draw + WORTH.hold * hold + WORTH.tempo * tempo
-      + WORTH.momentum * momentum + WORTH.speed * speeds + WORTH.links * (links + weather) + WORTH.covers * countOf(covered) - (team.length > 1 ? WORTH.sharedFear * countOf(feared) : 0) - USUAL.might,
+      + WORTH.momentum * momentum + WORTH.speed * speeds + WORTH.links * links + WORTH.weather * weather + WORTH.covers * countOf(covered) - (team.length > 1 ? WORTH.sharedFear * countOf(feared) : 0) - USUAL.might,
   };
 }

@@ -14,16 +14,15 @@ import type { BattleState, Grade, UnitSetup } from '../../src/engine/types.js';
 import type { Policy } from '../policies.js';
 
 export interface Company { foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; weather?: WeatherId; sleeper?: { id: SleeperId; depth: Depth }; commands?: CommandId[] }
-export interface Ground { name: string; build: (rng: RngHolder, team: UnitSetup[]) => Company }
+// The same foes for every team of a crew, or bringing somebody weak would pay
+export interface Ground { name: string; build: (rng: RngHolder, team: UnitSetup[], level: number) => Company }
 
-const levelOf = (team: UnitSetup[]) => Math.round(team.reduce((sum, { level }) => sum + level, 0) / team.length);
 const tiersAt = (level: number): [Tier, Tier] => (level < 14 ? [2, 4] : level < 40 ? [3, 6] : [4, 7]);
 const rankAt = (level: number) => (level < 14 ? 1 : level < 40 ? 2 : 4);
 
 const mix = (...elements: Element[]): Ground => ({
   name: elements.join(' and '),
-  build: (rng, team) => {
-    const level = levelOf(team);
+  build: (rng, team, level) => {
     const slot = { elements, tiers: tiersAt(level) };
     return { grade: 'elite', foes: buildFight(rng, { grade: 'elite', level, strength: 1, guard: 3, skillRank: rankAt(level), foes: [slot, slot, slot] }, team) };
   },
@@ -31,8 +30,7 @@ const mix = (...elements: Element[]): Ground => ({
 // All of one trade, with as much more health as it says
 const trade = (name: string, roles: Role[], { bulk = 1, attack = 1 } = {}): Ground => ({
   name,
-  build: (rng, team) => {
-    const level = levelOf(team);
+  build: (rng, _, level) => {
     const [low, high] = tiersAt(level);
     const chosen = new Set<(typeof WILD_SPECIES)[number]>();
     for (const role of roles) chosen.add(pick(rng, WILD_SPECIES.filter((species) => species.role === role && species.tier >= low && species.tier <= high && !chosen.has(species))));
@@ -47,13 +45,13 @@ const trade = (name: string, roles: Role[], { bulk = 1, attack = 1 } = {}): Grou
 });
 const warden = (islandId: string): Ground => {
   const { fight, name } = ISLANDS.find(({ id }) => id === islandId)!.nodes.find((node) => node.fight?.boss)!;
-  return { name: `Warden, ${name}`, build: (rng, team) => ({ grade: 'boss', boss: fight!.boss!.rule, weather: fight!.weather, foes: buildFight(rng, { ...fight!, level: levelOf(team) }, team) }) };
+  return { name: `Warden, ${name}`, build: (rng, team, level) => ({ grade: 'boss', boss: fight!.boss!.rule, weather: fight!.weather, foes: buildFight(rng, { ...fight!, level }, team) }) };
 };
 const sleeper = (id: SleeperId): Ground => ({
   name: `Sleeper, ${getSleeper(id).species}`,
-  build: (_, team) => {
+  build: (_, __, level) => {
     const depth = ([1, 2, 3] as Depth[]).reduce((best, each) => {
-      const off = (one: Depth) => Math.abs(getSleeper(id).depths[one].level - levelOf(team));
+      const off = (one: Depth) => Math.abs(getSleeper(id).depths[one].level - level);
       return off(each) < off(best) ? each : best;
     });
     return { grade: 'elite', sleeper: { id, depth }, foes: buildSleeper({ id, depth }) };
@@ -62,6 +60,7 @@ const sleeper = (id: SleeperId): Ground => ({
 
 export const GROUNDS: Ground[] = [
   mix('tide', 'frost'), mix('ember', 'stone'), mix('gale', 'spark'), mix('bloom', 'venom'), mix('gloom', 'lumen'),
+  // Here the foes really follow the team
   { name: 'High Stakes', build: (rng, team) => ({ grade: 'elite', foes: buildEnemies(rng, 'highStakes', team), commands: RIVAL_COMMANDS }) },
   trade('three who strike', ['Combat', 'Combat', 'Combat']),
   trade('three in the way', ['Tanker', 'Tanker', 'Tanker']),
@@ -76,8 +75,8 @@ const LONGEST = 600;
 
 export interface Bout { won: boolean; rounds: number; left: number }
 // What is left says more than who won
-export function fight(ground: Ground, team: UnitSetup[], seed: number, { ease, policy, commands = FIRST_COMMANDS }: { ease: number; policy: Policy; commands?: CommandId[] }): Bout {
-  const { foes, grade, boss, weather, sleeper: great, commands: words } = ground.build({ rng: seed * 104_729 }, team);
+export function fight(ground: Ground, team: UnitSetup[], seed: number, { level, ease, policy, commands = FIRST_COMMANDS }: { level: number; ease: number; policy: Policy; commands?: CommandId[] }): Bout {
+  const { foes, grade, boss, weather, sleeper: great, commands: words } = ground.build({ rng: seed * 104_729 }, team, level);
   let { state } = createBattle({ seed, teams: [team, eased(foes, ease)], ai: [null, grade], boss, weather, sleeper: great, commands: [commands, words ?? null] });
   for (let i = 0; state.winner === null; i++) {
     if (i > LONGEST) throw new Error(`${ground.name} never ended`);
@@ -91,11 +90,11 @@ const healthOf = (state: BattleState, side: 0 | 1) => {
 };
 
 // Foes that these teams beat about half the time
-export function fairEase(ground: Ground, teams: UnitSetup[][], policy: Policy, tries = 2): number {
+export function fairEase(ground: Ground, teams: UnitSetup[][], { level, policy, tries = 2 }: { level: number; policy: Policy; tries?: number }): number {
   let [low, high] = [0.3, 2.4];
   for (let step = 0; step < 6; step++) {
     const ease = Math.sqrt(low * high);
-    const bouts = teams.flatMap((team) => Array.from({ length: tries }, (_, i) => fight(ground, team, 1000 + i, { ease, policy })));
+    const bouts = teams.flatMap((team) => Array.from({ length: tries }, (_, i) => fight(ground, team, 1000 + i, { level, ease, policy })));
     if (bouts.filter(({ won }) => won).length > bouts.length / 2) low = ease; else high = ease;
   }
   return Math.sqrt(low * high);

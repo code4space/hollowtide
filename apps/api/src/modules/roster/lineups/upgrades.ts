@@ -91,7 +91,9 @@ export function upgradesOf(chosen: Chosen, crew: Crew, judge: Judge, growths: Gr
   const later = (growths ?? []).filter(({ from }) => !inTeam.has(from.id)).flatMap((growth) => swapsWith(chosen, growth.grown, judged).map((swap) => ({ swap, growth })));
   const own = growths ? ownGrowth(chosen, crew, growths) : [];
   const ready = best(now, SHOWN.now);
-  const others = later.filter(({ swap }) => !ready.some((each) => each.swap.joins.id === swap.joins.id));
+  // Nobody grows into somebody who is already here
+  const isHere = ({ from, grown }: Growth) => from.setup.speciesId !== grown.reading.setup.speciesId && crew.pool.some(({ reading }) => reading.setup.speciesId === grown.reading.setup.speciesId);
+  const others = later.filter(({ swap, growth }) => !isHere(growth) && !ready.some((each) => each.swap.joins.id === swap.joins.id));
   return [
     ...ready.map(({ swap }) => viewOf(chosen, swap, null)),
     ...best(others, SHOWN.grow - own.length).map(({ swap, growth }) => viewOf(chosen, swap, growth)), ...own,

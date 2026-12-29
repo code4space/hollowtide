@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LineupsView, LineupView, StrategyId } from '@hollowtide/contracts';
 import { crewOf, STAGES } from '../../scripts/strategies/crews.js';
+import { GROUNDS } from '../../scripts/strategies/grounds.js';
 import { FIRST_COMMANDS } from '../../src/content/captain.js';
 import { SPECIES, speciesNamed } from '../../src/content/species.js';
 import { giftsOf } from '../../src/content/talents.js';
@@ -221,5 +222,12 @@ describe('a dry run', () => {
     await rehearse(run(['Brinehelm', 'Thunderjack', 'Thimbloom']), patient);
     clearInterval(timer);
     expect(breaths).toBeGreaterThan(5);
+  });
+});
+
+describe('the proof', () => {
+  it('sends the same foes to every team, however weak its members are', () => {
+    const [strong, weak] = [20, 3].map((level) => ['Brinehelm', 'Thunderjack', 'Thimbloom'].map((name) => battleSetup(row(name, { level }))));
+    for (const { name, build } of GROUNDS.filter((ground) => ground.name !== 'High Stakes')) expect(build({ rng: 7 }, weak!, 20).foes, name).toEqual(build({ rng: 7 }, strong!, 20).foes);
   });
 });

@@ -220,13 +220,14 @@ export function openReader(level: number): Reader {
   return reader;
 }
 
+// For all players together
 const REMEMBERED = 3000;
-const keyOf = ({ speciesId, level, stats, skillRanks }: UnitSetup) => `${speciesId}.${level}.${Object.values(stats).join('.')}.${Object.values(skillRanks).join('')}`;
+const known = new Map<string, Reading>();
+const keyOf = (bench: number, { speciesId, level, stats, skillRanks }: UnitSetup) => `${bench}.${speciesId}.${level}.${Object.values(stats).join('.')}.${Object.values(skillRanks).join('')}`;
 // The same creature reads the same, however often somebody asks
-function remembering(read: Reader): Reader {
-  const known = new Map<string, Reading>();
+function remembering(level: number, read: Reader): Reader {
   return (setup) => {
-    const key = keyOf(setup);
+    const key = keyOf(level, setup);
     const before = known.get(key);
     if (before) return { ...before, setup };
     if (known.size >= REMEMBERED) known.clear();
@@ -238,25 +239,25 @@ function remembering(read: Reader): Reader {
 // Reads a creature by the rules of battle, so new abilities need no line here
 function readerAt(level: number): Reader {
   const bench = openBench(level);
-  return remembering((setup) => {
+  return remembering(level, (setup) => {
     const seat = sitDown(bench, setup);
     const { moves, ultimate } = knownOf(seat);
     const rates = ratesOf(moves);
-    const known: Known = { moves: moves.map((move, i) => ({ ...move, rate: rates[i]! })), ultimate };
+    const used: Known = { moves: moves.map((move, i) => ({ ...move, rate: rates[i]! })), ultimate };
     const { rules } = TRAITS[setup.kit];
     const trait = sensesOfTrait(rules);
     const each = none();
-    for (const sense of SENSES) each[sense] = (trait[sense] ?? 0) + known.moves.reduce((sum, { worth, rate }) => sum + (worth[sense] ?? 0) * rate, 0);
+    for (const sense of SENSES) each[sense] = (trait[sense] ?? 0) + used.moves.reduce((sum, { worth, rate }) => sum + (worth[sense] ?? 0) * rate, 0);
     const hits: Reading['hits'] = {};
-    for (const { worth, element, rate } of known.moves) {
+    for (const { worth, element, rate } of used.moves) {
       const damage = damageIn(worth) * rate;
       if (damage) hits[element] = { rate: (hits[element]?.rate ?? 0) + rate, damage: (hits[element]?.damage ?? 0) + damage };
     }
-    const left = CUES.map((cue) => [cue, known.moves.reduce((sum, move) => sum + leftBy(cue, move), rules.brands?.status === cue ? rules.brands.chance : 0)] as const);
+    const left = CUES.map((cue) => [cue, used.moves.reduce((sum, move) => sum + leftBy(cue, move), rules.brands?.status === cue ? rules.brands.chance : 0)] as const);
     let gains: Gains | undefined;
     return {
-      setup, each, ...known, trait, hits, leaves: Object.fromEntries(left.filter(([, count]) => count > 0)),
-      bulk: bulkOf(seat), speed: setup.stats.spd / seat.state.units[1]!.spd, gains: () => (gains ??= gainsOf(bench, setup, known)),
+      setup, each, ...used, trait, hits, leaves: Object.fromEntries(left.filter(([, count]) => count > 0)),
+      bulk: bulkOf(seat), speed: setup.stats.spd / seat.state.units[1]!.spd, gains: () => (gains ??= gainsOf(bench, setup, used)),
     };
   });
 }

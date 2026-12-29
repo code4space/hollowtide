@@ -95,9 +95,9 @@ const bonusesFor = (team: Candidate[]): SynergyView[] => teamBonuses(team.map(({
 });
 
 const SHOWN = { links: 4, traits: 2 };
+// Relatives share a trait, and links an ability
+const toldOnce = (all: SynergyView[], before: SynergyView[] = []) => all.filter(({ name }, i) => all.findIndex((other) => other.name === name) === i && !before.some((other) => other.name === name));
 export function synergiesOf(team: Candidate[], found: Found[]): SynergyView[] {
-  const links = found.map(synergyOf);
-  // The same ability is told once
-  const once = links.filter(({ name }, i) => links.findIndex((other) => other.name === name) === i).slice(0, SHOWN.links);
-  return [...once, ...traitsFor(team).filter(({ name }) => !once.some((other) => other.name === name)).slice(0, SHOWN.traits), ...bonusesFor(team)];
+  const links = toldOnce(found.map(synergyOf)).slice(0, SHOWN.links);
+  return [...links, ...toldOnce(traitsFor(team), links).slice(0, SHOWN.traits), ...bonusesFor(team)];
 }

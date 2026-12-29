@@ -26,7 +26,7 @@ export interface StrategyDef {
 
 export const STRATEGIES: StrategyDef[] = [
   {
-    id: 'balanced', name: 'Even Keel', idea: 'One of each role, few holes', jobs: ['front', 'hitter', 'healer'], titles: ['Stands in front', 'Does the hitting', 'Keeps them up'], leans: { evenness: 0.6 }, stance: 'balanced',
+    id: 'balanced', name: 'Even Keel', idea: 'One of each role, few holes', jobs: ['front', 'hitter', 'healer'], titles: ['Stands in front', 'Does the hitting', 'Keeps them up'], leans: { evenness: 0.8 }, stance: 'balanced',
     plan: [
       { of: 0, say: (front) => `${front.name} goes in front with ${front.move}, so the others can work.` },
       { of: 1, say: (_, hitter) => `${hitter.name} stays on one foe until it falls. ${hitter.move} first, whenever it is ready.` },
@@ -42,7 +42,7 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'burst', name: 'First Light', idea: 'Win before round three', jobs: ['opener', 'opener', 'helper'], titles: ['Strikes first', 'Strikes right after', 'Sharpens the others'], leans: { burst: 0.65 }, stance: 'aggressive',
+    id: 'burst', name: 'First Light', idea: 'Win before round three', jobs: ['opener', 'opener', 'helper'], titles: ['Strikes first', 'Strikes right after', 'Sharpens the others'], leans: { burst: 0.85 }, stance: 'aggressive',
     plan: [
       { of: 2, say: (_, __, helper) => `The first round belongs to ${helper.name}: ${helper.move}, and then out of the way.` },
       { of: 0, say: (first, second) => `${first.name} opens with ${first.move}, ${second.name} follows with ${second.move}. Same foe, the softest one.` },
@@ -58,7 +58,7 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'sustain', name: 'Long Haul', idea: 'Never fall, never hurry', jobs: ['healer', 'front', 'grinder'], titles: ['Keeps them up', 'Stands in front', 'Wears them down'], leans: { staying: 0.65 }, stance: 'defensive',
+    id: 'sustain', name: 'Long Haul', idea: 'Never fall, never hurry', jobs: ['healer', 'front', 'grinder'], titles: ['Keeps them up', 'Stands in front', 'Wears them down'], leans: { staying: 0.85 }, stance: 'defensive',
     plan: [
       { of: 1, say: (_, front) => `${front.name} takes what comes, with ${front.move} in between.` },
       { of: 0, say: (healer) => `${healer.name} uses ${healer.move} early rather than late.` },
@@ -73,7 +73,7 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'combo', name: 'Chain Work', idea: 'One leaves it, another sets it off', jobs: ['starter', 'closer', 'hitter'], titles: ['Leaves something', 'Sets it off', 'Finishes the rest'], leans: { links: 0.6 }, stance: 'aggressive',
+    id: 'combo', name: 'Chain Work', idea: 'One leaves it, another sets it off', jobs: ['starter', 'closer', 'hitter'], titles: ['Leaves something', 'Sets it off', 'Finishes the rest'], leans: { links: 0.8 }, stance: 'aggressive',
     plan: [
       { of: 0, say: (starter) => `${starter.name} begins with ${starter.move}, and leaves something behind.` },
       { of: 1, say: (_, closer) => `${closer.name} goes for the same foe with ${closer.move}. That is where it pays.` },
@@ -89,7 +89,7 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'weather', name: 'Own Weather', idea: 'Bring the sky you like', jobs: ['caller', 'lover', 'lover'], titles: ['Brings the sky', 'At home in it', 'Waits for the same sky'], leans: { weather: 0.6 }, stance: 'balanced',
+    id: 'weather', name: 'Own Weather', idea: 'Bring the sky you like', jobs: ['caller', 'lover', 'lover'], titles: ['Brings the sky', 'At home in it', 'Waits for the same sky'], leans: { weather: 0.8 }, stance: 'balanced',
     plan: [
       { of: 0, say: (caller) => `${caller.name} turns the sky first, with ${caller.move}.` },
       { of: 0, say: (_, first, second) => (first.suits && second.suits ? `Then ${first.move} and ${second.move} belong to it. Four rounds, use every one.`
@@ -105,7 +105,7 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'control', name: 'Not Your Turn', idea: 'They never get to play', jobs: ['jailer', 'weakener', 'hitter'], titles: ['Takes their turns', 'Takes their strength', 'Works in peace'], leans: { control: 0.6 }, stance: 'balanced',
+    id: 'control', name: 'Not Your Turn', idea: 'They never get to play', jobs: ['jailer', 'weakener', 'hitter'], titles: ['Takes their turns', 'Takes their strength', 'Works in peace'], leans: { control: 0.8 }, stance: 'balanced',
     plan: [
       { of: 0, say: (jailer) => `${jailer.name} aims ${jailer.move} at whoever hits hardest.` },
       { of: 1, say: (_, weakener) => `${weakener.name} looks after the next one with ${weakener.move}.` },
@@ -120,7 +120,7 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'ultimate', name: 'Full Bar', idea: 'Everything for the next ultimate', jobs: ['drummer', 'soloist', 'keeper'], titles: ['Fills the bar', 'Spends the bar', 'Buys the time'], leans: { momentum: 0.6 }, stance: 'balanced',
+    id: 'ultimate', name: 'Full Bar', idea: 'Everything for the next ultimate', jobs: ['drummer', 'soloist', 'keeper'], titles: ['Fills the bar', 'Spends the bar', 'Buys the time'], leans: { momentum: 0.8 }, stance: 'balanced',
     plan: [
       { of: 0, say: (drummer) => `${drummer.name} fills the bar with ${drummer.move}. That comes before everything else.` },
       { of: 2, say: (_, __, keeper) => `${keeper.name} buys the time, with ${keeper.move}.` },
@@ -135,7 +135,7 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'slayer', name: 'Sleeper Watch', idea: 'One big thing, read well', jobs: ['breaker', 'keeper', 'front'], titles: ['Breaks the Guard', 'Puts them back together', 'Takes the heavy blow'], leans: { staying: 0.3, momentum: 0.15, control: 0.1 }, stance: 'boss',
+    id: 'slayer', name: 'Sleeper Watch', idea: 'One big thing, read well', jobs: ['breaker', 'keeper', 'front'], titles: ['Breaks the Guard', 'Puts them back together', 'Takes the heavy blow'], leans: { staying: 0.4, momentum: 0.2, control: 0.13 }, stance: 'boss',
     plan: [
       { of: 2, say: (_, __, front) => `Look at what it raises before anybody moves. The heavy blow is for ${front.name} and ${front.move}.` },
       { of: 1, say: (_, keeper) => `${keeper.name} puts back what got through, with ${keeper.move}.` },
