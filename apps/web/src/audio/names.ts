@@ -22,6 +22,10 @@ export const CATCHING = [
   'joinRise', 'joinSmall', 'joinFine', 'joinBright', 'joinRare', 'joinBurst', 'starFall', 'moonRise', 'moonBreak', 'eyesOpen', 'tideReturn',
   'plateDown', 'starSet', 'stampNew', 'partSoft',
 ] as const
+/** The Tide Mill. The wheel is a loop that follows its pace. */
+export const MILL = [
+  'millWheel', 'millRest', 'millOff', 'millHome', 'millCount', 'millMended', 'pageDamp', 'murmur', 'beamHum', 'oilCan', 'grumble', 'echoIn',
+] as const
 export const DEFEATS = [
   'defeatDissolve', 'defeatBurnOut', 'defeatWilt', 'defeatBlowAway', 'defeatCrumble', 'defeatShortOut', 'defeatShatter',
   'defeatMelt', 'defeatFade', 'defeatLightOut', 'defeatDeflate', 'defeatTopple', 'defeatCurlUp', 'defeatUnravel',
@@ -64,7 +68,7 @@ export const BLOWS = [
 ] as const
 
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...CATCHING, ...DEFEATS, ...SKILLS, ...BLOWS, ...SLEEPER_SOUNDS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...CATCHING, ...MILL, ...DEFEATS, ...SKILLS, ...BLOWS, ...SLEEPER_SOUNDS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',
@@ -80,7 +84,13 @@ export const SOUNDS = [
 
 export const JINGLES = ['victory', 'defeat', 'caught', 'evolved', 'rankUp', 'unlocked', 'rare', 'epic', 'legend', 'ancient', 'joinStars', 'joinMoon', 'joinTide'] as const
 
-export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower', 'undertow'] as const
+/** Heard in one part of the game only, and only prepared there. */
+export const PARTS = {
+  catching: [...CATCHING, ...CATCHING_JINGLES],
+  mill: MILL,
+} as const
+
+export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower', 'undertow', 'mill'] as const
 
 export const TIDES = ['lanternNight', 'gullRaid', 'fogBell', 'marketDay', 'fallingStars'] as const
 
@@ -89,6 +99,7 @@ export const MOMENTS = [
   'gull', 'hull', 'rope', 'farBell', 'buoyBell', 'drip', 'bird', 'windChime', 'sand', 'frog', 'owl', 'flutter', 'bubbles',
   'glassPing', 'ember', 'steam', 'hammer', 'vaneSqueak', 'cable', 'gust', 'groan', 'glassTone', 'pebbles', 'chain', 'whale',
   'lampChime', 'hummed', 'squawk', 'crate', 'fogBell', 'foghorn', 'coins', 'handbell', 'chatter', 'star',
+  'shutter',
 ] as const
 
 export const CALLS = ['idle', 'happy', 'curious', 'sleepy', 'attack', 'skill', 'hurt', 'faint', 'grow'] as const
@@ -117,6 +128,7 @@ export const FORMS = [
 export type ScoreName = (typeof TRACKS)[number]
 export type SoundName = (typeof SOUNDS)[number]
 export type JingleName = (typeof JINGLES)[number]
+export type GamePart = keyof typeof PARTS
 export type Place = (typeof PLACES)[number]
 export type Tide = (typeof TIDES)[number]
 export type Scene = Place | Tide

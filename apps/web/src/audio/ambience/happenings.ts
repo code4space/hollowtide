@@ -19,6 +19,7 @@ export const HAPPENINGS: Record<Scene, Happening[]> = {
   stillwater: [now('groan', 24), now('drip', 15, 0.7), now('glassTone', 29, 0.8), now('whale', 55, 0.7)],
   tower: [now('pebbles', 16, 0.8), now('chain', 24, 0.7), now('farBell', 60, 0.4), now('drip', 21, 0.6), now('gust', 27, 0.5)],
   undertow: [now('hull', 9, 0.9), now('whale', 41, 0.8), now('groan', 22, 0.9), now('chain', 27, 0.5), now('drip', 14, 0.6), now('farBell', 66, 0.4)],
+  mill: [now('drip', 8, 0.7), now('rope', 21, 0.7), now('shutter', 33, 0.6), now('hull', 27, 0.4)],
   lanternNight: [now('lampChime', 10, 0.8), now('hummed', 23, 0.7), now('flutter', 17, 0.6)],
   gullRaid: [now('gull', 5), now('squawk', 6), now('flutter', 10), now('crate', 19)],
   fogBell: [now('fogBell', 13), now('foghorn', 37, 0.8)],

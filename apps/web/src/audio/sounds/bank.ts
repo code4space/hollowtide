@@ -9,6 +9,7 @@ import { controls } from './controls.ts'
 import { cook, type Recipe } from './cook.ts'
 import { defeats } from './defeats.ts'
 import { encounter } from './encounter.ts'
+import { mill } from './mill.ts'
 import { shore } from './shore.ts'
 import { skills } from './skills.ts'
 import { sleepers } from './sleepers/index.ts'
@@ -62,6 +63,7 @@ function purr(next: Random) {
 export const bank: Record<SoundName, Recipe> = {
   ...encounter,
   ...catching,
+  ...mill,
   ...controls,
   ...captain,
   ...shore,

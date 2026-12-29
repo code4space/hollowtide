@@ -131,6 +131,47 @@ describe('AudioManager', () => {
     expect(loops()).toHaveLength(1)
   })
 
+  it('lets a loop follow the pace of a wheel', async () => {
+    const audio = await playing(null)
+    audio.prepareFor('mill')
+    await settle()
+    const wheel = audio.loop('millWheel')
+    const [source] = loops()
+    const level = fadeOf(source!)
+    wheel.pace(1.2)
+    expect(source!.playbackRate.last![1]).toBeGreaterThan(1)
+    expect(level.last![1]).toBe(1)
+    wheel.pace(0)
+    expect(source!.playbackRate.last![1]).toBeLessThan(0.7)
+    expect(level.last![1]).toBe(0)
+    wheel.stop()
+    wheel.stop()
+    expect(source!.stopped).not.toBeNull()
+    wheel.pace(1)
+    expect(level.last![1]).toBe(0)
+  })
+
+  it('prepares the sounds of a part when they are first asked for, and only once', async () => {
+    const audio = await playing(null)
+    const rendered = () => fake.jobs.filter((job) => job.kind === 'sound' && job.name === 'millWheel')
+    expect(rendered()).toHaveLength(0)
+    const wheel = audio.loop('millWheel')
+    expect(loops()).toHaveLength(0)
+    await settle()
+    expect(loops()).toHaveLength(1)
+    wheel.stop()
+    audio.prepareFor('mill')
+    await settle()
+    expect(rendered()).toHaveLength(1)
+  })
+
+  it('never starts a loop that was stopped before it was ready', async () => {
+    const audio = await playing(null)
+    audio.loop('millWheel').stop()
+    await settle()
+    expect(loops()).toHaveLength(0)
+  })
+
   it('ducks the music for a jingle and restores it', async () => {
     const audio = await playing('harbor')
     const fader = loops()[0]!.targets[0]!

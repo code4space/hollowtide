@@ -1,16 +1,16 @@
 import { AmbiencePlayer } from './AmbiencePlayer.ts'
 import { Curtain } from './Curtain.ts'
 import { Fader } from './Fader.ts'
-import { CATCHING, CATCHING_JINGLES, JINGLES, SOUNDS, type Call, type JingleName, type Place, type ScoreName, type SoundName, type Tide } from './names.ts'
+import { JINGLES, PARTS, SOUNDS, type Call, type GamePart, type JingleName, type Place, type ScoreName, type SoundName, type Tide } from './names.ts'
 import { RANK } from './mix.ts'
 import type { Job, Rendering } from './perform.ts'
 import { Renderer } from './Renderer.ts'
-import { SHORTEST_FADE, SILENT, SoundPlayer, type PlayOptions, type Voice } from './SoundPlayer.ts'
+import { SHORTEST_FADE, SILENT, SoundPlayer, type Loop, type PlayOptions, type Voice } from './SoundPlayer.ts'
 import { beatsOf, type Part } from './sounds/ultimates/beats.ts'
 import { UltimatePlayer } from './UltimatePlayer.ts'
 import { VoicePlayer, type Speaker, type VoiceOptions } from './VoicePlayer.ts'
 
-export type { ScoreName as TrackName, Call, JingleName, Part, Place, PlayOptions, SoundName, Speaker, Tide, Voice, VoiceOptions }
+export type { ScoreName as TrackName, Call, GamePart, JingleName, Loop, Part, Place, PlayOptions, SoundName, Speaker, Tide, Voice, VoiceOptions }
 
 export interface Mix {
   /** Percent. */
@@ -72,6 +72,9 @@ const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const
 // places pick up where they stopped
 const PLACES = new Set<ScoreName>(['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'])
 
+const STILL: Loop = { pace: () => undefined, stop: () => undefined }
+const partOf = new Map<SoundName | JingleName, GamePart>((Object.keys(PARTS) as GamePart[]).flatMap((part) => PARTS[part].map((name) => [name, part] as const)))
+
 const taper = (percent: number) => Math.min(1, Math.max(0, percent / 100)) ** 1.5
 const supported = () => typeof window !== 'undefined' && typeof window.AudioContext === 'function' && typeof AudioBuffer === 'function'
 
@@ -117,7 +120,7 @@ export class AudioManager {
   private upNext: ScoreName | null = null
   private loading = false
   private warm = false
-  private catches = false
+  private readonly parts = new Set<GamePart>()
   private intensity: Intensity = 0
   private ringing: Voice | null = null
   private rising: Voice | null = null
@@ -240,14 +243,21 @@ export class AudioManager {
   play(name: SoundName, options: PlayOptions = {}): Voice {
     const { context, sfxBus } = this
     if (!context || !sfxBus || !this.hasSfx() || document.hidden) return SILENT
+    this.prepareFor(partOf.get(name))
     return this.effects.play(context, sfxBus, name, options)
   }
 
   /** Loops an effect until the returned function is called. */
   hold(name: SoundName): () => void {
+    return this.loop(name).stop
+  }
+
+  /** Loops an effect that can go faster and slower, like a wheel. */
+  loop(name: SoundName): Loop {
     const { context, sfxBus } = this
-    if (!context || !sfxBus || !this.hasSfx() || document.hidden) return () => undefined
-    return this.effects.hold(context, sfxBus, name)
+    if (!context || !sfxBus || !this.hasSfx() || document.hidden) return STILL
+    this.prepareFor(partOf.get(name))
+    return this.effects.loop(context, sfxBus, name)
   }
 
   /** Renders the ultimates of a battle ahead of time, six at most. */
@@ -295,9 +305,14 @@ export class AudioManager {
 
   /** Renders everything that belongs to catching. Call where somebody can be caught. */
   prepareCatching() {
-    if (this.catches) return
-    this.catches = true
-    if (this.warm) this.warmUpCatching()
+    this.prepareFor('catching')
+  }
+
+  /** Renders what is only heard in one part of the game. Call when its screen opens. */
+  prepareFor(part: GamePart | undefined) {
+    if (!part || this.parts.has(part)) return
+    this.parts.add(part)
+    if (this.warm) this.warmUpPart(part)
   }
 
   /** Renders the calls of everyone on screen ahead of time. */
@@ -418,16 +433,16 @@ export class AudioManager {
   private warmUp() {
     if (this.warm || this.muted) return
     this.warm = true
-    const later = new Set<SoundName | JingleName>([...CATCHING, ...CATCHING_JINGLES])
-    this.renderSounds(SOUNDS.filter((name) => !later.has(name)))
+    this.renderSounds(SOUNDS.filter((name) => !partOf.has(name)))
     if (this.wanted && this.hasMusic()) void this.load(this.wanted)
-    this.renderJingles(JINGLES.filter((name) => !later.has(name)))
-    if (this.catches) this.warmUpCatching()
+    this.renderJingles(JINGLES.filter((name) => !partOf.has(name)))
+    for (const part of this.parts) this.warmUpPart(part)
   }
 
-  private warmUpCatching() {
-    this.renderSounds(CATCHING)
-    this.renderJingles(CATCHING_JINGLES)
+  private warmUpPart(part: GamePart) {
+    const names = new Set<string>(PARTS[part])
+    this.renderSounds(SOUNDS.filter((name) => names.has(name)))
+    this.renderJingles(JINGLES.filter((name) => names.has(name)))
   }
 
   private renderJingles(names: readonly JingleName[]) {
