@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { AlmanacPage } from '@hollowtide/contracts'
 import { mockApi, signedInHandlers, species } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
+import { familyAt } from '../roster/testing'
 import { branch, known, makePage, makeView } from './testing'
 
 const view = makeView()
@@ -138,6 +139,26 @@ describe('a page of the book', () => {
     fireEvent.click(screen.getByTestId('almanac-previous'))
     await waitFor(() => expect(router.state.location.pathname).toBe('/almanac/2203'))
     expect(screen.getByTestId('nav-back').getAttribute('href')).toBe('/almanac?page=ember')
+  })
+})
+
+describe('where to find it, and how well its family is known', () => {
+  it('names the hollows and shows the ladder', async () => {
+    open('/almanac/2201', [makePage(cinderkid!, { found: { places: [{ id: 'glade', name: 'Lantern Glade' }], text: 'It comes to the lanterns when nobody hurries.' }, mastery: familyAt(7, 2, 'Cinderkid') })])
+    const found = within(await screen.findByTestId('almanac-found'))
+    expect(found.getByText('Lantern Glade')).toBeTruthy()
+    const family = within(screen.getByTestId('almanac-mastery'))
+    expect(family.getByTestId('family-echoes').textContent).toBe('2')
+    expect(family.getByText('Second Nature')).toBeTruthy()
+  })
+
+  it('says so when it is never drawn, without a list', async () => {
+    open('/almanac/2201', [makePage(cinderkid!, { found: { places: [], text: 'Nobody has ever met it in a hollow. It has to be raised.' } })])
+    const found = within(await screen.findByTestId('almanac-found'))
+    expect(found.getByText(/has to be raised/)).toBeTruthy()
+    expect(found.queryByRole('list')).toBeNull()
+    expect(found.queryByRole('link')).toBeNull()
+    expect(screen.queryByTestId('almanac-mastery')).toBeNull()
   })
 })
 
