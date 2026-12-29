@@ -4,6 +4,7 @@ import { describe, FELLED } from './beats'
 import { bossBeats, fallsAsleep, followed, heard, reeling, weighty } from './boss/beats'
 import { sleeperOpening } from './boss/moments'
 import type { Action, Beat, Frame } from './frame'
+import { withLandings } from './landings'
 import { actionOf, moveBeats } from './move'
 import { applyEvent } from './state'
 import { ultimateHit, underLights } from './ultimateBeats'
@@ -142,7 +143,7 @@ export function buildFrames(start: BattleView, all: BattleEvent[], final?: Battl
   // hand control back at once
   const last = frames.at(-1)
   if (last && events.at(-1)?.t === 'turn') last.duration = 0
-  return reeling(frames)
+  return withLandings(reeling(frames))
 }
 
 const ENTRANCE = { teams: 760, boss: 1250, habit: 1500 }

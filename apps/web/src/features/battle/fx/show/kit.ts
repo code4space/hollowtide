@@ -48,7 +48,7 @@ export const luck = (seed: number) => {
   return value - Math.floor(value)
 }
 
-export interface EchoLook { frame?: number; of?: Body; view?: 'front' | 'back'; layer?: Layer; stays?: Stays; tint?: string }
+export interface EchoLook { frame?: number; of?: Body; view?: 'front' | 'back'; layer?: Layer; stays?: Stays; tint?: string; lens?: (share: number, seconds: number) => Point & { radius: number } }
 
 const FADES = 0.28
 
@@ -74,6 +74,8 @@ export class Kit {
   get wide() { return this.cast.wide }
   get width() { return this.cast.width }
   get height() { return this.cast.height }
+  get blows() { return this.cast.blows ?? [] }
+  get held() { return this.cast.held ?? 0 }
 
   begin(phase: (kit: Kit) => void) {
     this.phases++
@@ -102,13 +104,16 @@ export class Kit {
   }
 
   // The caster once more, or somebody else, wherever you like
-  echo(from: number, lasts: number, path: Path, { frame = F.strike, of = this.me, view = of.side === 0 ? 'back' : 'front', layer = 'front', stays = false, tint }: EchoLook = {}) {
+  echo(from: number, lasts: number, path: Path, { frame = F.strike, of = this.me, view = of.side === 0 ? 'back' : 'front', layer = 'front', stays = false, tint, lens }: EchoLook = {}) {
     const sheets = this.cast.sheetOf(of)
     if (!sheets) return
     let picture: HTMLCanvasElement | null = null
     this.paint(from, lasts, (brush, share, seconds) => {
       picture ??= stamp(sheets, frame, view === 'back', tint)
-      if (picture) brush.picture(picture, [0, 0, 96, 96], sheets.feet, { foot: true, ...path(share, seconds) })
+      const show = () => { if (picture) brush.picture(picture, [0, 0, 96, 96], sheets.feet, { foot: true, ...path(share, seconds) }) }
+      if (!lens) return show()
+      const glass = lens(share, seconds)
+      brush.within(glass, glass.radius, show)
     }, layer, stays)
   }
 

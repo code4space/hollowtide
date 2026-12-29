@@ -130,6 +130,16 @@ export class Brush {
     this.place(look, () => this.ctx.drawImage(image, x + frame * w, y, w, h, -Math.round(w / 2), look.foot ? -h : -Math.round(h / 2), w, h))
   }
 
+  // Only what lies behind a round glass
+  within({ x, y }: Point, radius: number, draw: () => void) {
+    this.ctx.save()
+    this.ctx.beginPath()
+    this.ctx.arc(x, y, Math.max(0, radius), 0, TURN)
+    this.ctx.clip()
+    draw()
+    this.ctx.restore()
+  }
+
   // Any picture, its middle or its feet on the spot
   picture(source: CanvasImageSource, [x, y, w, h]: readonly [number, number, number, number], feet: number, look: Look) {
     this.place(look, () => this.ctx.drawImage(source, x, y, w, h, -Math.round(w / 2), look.foot ? -feet : -Math.round(feet / 2), w, h))

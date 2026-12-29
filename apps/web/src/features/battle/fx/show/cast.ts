@@ -1,4 +1,5 @@
 import type { BattleView, UnitView } from '@hollowtide/contracts'
+import type { Landing } from '../../landings'
 import type { Dress, Sheets } from '../../../../life/sheets'
 import type { Places } from '../../stage/layout'
 import type { Point } from '../elements'
@@ -15,6 +16,7 @@ export interface Body extends Point {
   look: Dress | null
 }
 
+export interface Blow { at: number; body: Body }
 export interface Cast {
   me: Body
   // Whoever it is aimed at, or the caster
@@ -33,6 +35,10 @@ export interface Cast {
   width: number
   height: number
   sheetOf: (body: Pick<Body, 'sprite' | 'look'>) => Sheets | undefined
+  // Whom the numbers will show as struck, and when
+  blows?: Blow[]
+  // Stars, clover, notes or Momentum the caster holds
+  held?: number
 }
 
 export function bodyOn(unit: UnitView, places: Places, scale: number): Body {
@@ -50,9 +56,9 @@ function middleOf(bodies: Body[]): Body {
   return { ...first!, id: 'middle', x: (left + right) / 2, y: mean(bodies.map(({ y }) => y)), top, feet, w: right - left, h: feet - top }
 }
 
-interface Room { places: Places; scale: number; width: number; height: number; wide: boolean; sheetOf: Cast['sheetOf'] }
+interface Room { places: Places; scale: number; width: number; height: number; wide: boolean; sheetOf: Cast['sheetOf']; landings?: Landing[] }
 
-export function castOf({ units }: Pick<BattleView, 'units'>, caster: string, target: string | undefined, { places, scale, width, height, wide, sheetOf }: Room): Cast | null {
+export function castOf({ units }: Pick<BattleView, 'units'>, caster: string, target: string | undefined, { places, scale, width, height, wide, sheetOf, landings = [] }: Room): Cast | null {
   const actor = units.find(({ id }) => id === caster)
   if (!actor) return null
   const standing = (side: number) => {
@@ -64,8 +70,10 @@ export function castOf({ units }: Pick<BattleView, 'units'>, caster: string, tar
   const fallen = units.filter(({ side, hp }) => side === actor.side && hp <= 0).map((unit) => bodyOn(unit, places, scale))
   const me = bodyOn(actor, places, scale)
   const aimed = units.find(({ id }) => id === target)
+  const blows = landings.flatMap(({ unit, at }) => units.filter(({ id }) => id === unit).map((struck) => ({ at, body: bodyOn(struck, places, scale) })))
   return {
     me, team, foes, fallen, target: aimed ? bodyOn(aimed, places, scale) : me, teamMid: middleOf(team), foeMid: middleOf(foes),
     ahead: actor.side === 0 ? 1 : -1, wide, width: width / scale, height: height / scale, sheetOf,
+    blows, held: Math.max(0, ...actor.conditions.map(({ stock = 0 }) => stock)),
   }
 }
