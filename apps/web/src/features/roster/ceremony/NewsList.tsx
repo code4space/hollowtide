@@ -20,10 +20,10 @@ export function NewsList({ gains, news, shown }: Props) {
   return (
     <ul ref={list} className="evo-rite-news" aria-label="What changed">
       <li className="pixel night evo-rite-gains">
-        {gains.map(({ stat, after, gain }) => (
+        {gains.map(({ stat, before, after, gain }) => (
           <span key={stat}>
             <Icon src={statIcon(stat)} label={STAT_NAMES[stat]} />
-            <b className="num">{after}</b>
+            <span className="num"><i>{before}</i><i aria-hidden>&#8594;</i><span className="sr-only"> to </span><b>{after}</b></span>
             <small className="num" data-gain={gain < 0 ? 'less' : 'more'}>{gain < 0 ? `\u2212${-gain}` : `+${gain}`}</small>
           </span>
         ))}

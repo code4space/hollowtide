@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Balances, CreatureView } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
-import { resourceIcon } from '../../../lib/art'
+import { resourceIcon, treasureIcon } from '../../../lib/art'
 import { RESOURCE_NAMES } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
@@ -65,7 +65,7 @@ export function Choice({ creature, balances, first, onConfirm, onClose }: Props)
             {prices.length === 0 && 'nothing from your bag'}
             {prices.map(({ resource, amount, left }) => (
               <span key={resource}>
-                {resource !== 'echoes' && <Icon src={resourceIcon(resource)} />} {amount} {resource === 'echoes' ? 'echoes' : RESOURCE_NAMES[resource]}
+                <Icon src={resource === 'echoes' ? treasureIcon('echoes') : resourceIcon(resource)} /> {amount} {resource === 'echoes' ? 'echoes' : RESOURCE_NAMES[resource]}
                 {left !== null && ready && <small> ({left} left)</small>}
               </span>
             ))}

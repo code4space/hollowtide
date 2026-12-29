@@ -6,7 +6,9 @@ import { TypeList } from '../../../ui/TypeBadge'
 import { Paws } from '../chapter/Paws'
 import { isBeast, STEPS } from '../chapters'
 import { Abilities } from './Abilities'
+import { FamilyEchoes } from './FamilyEchoes'
 import { FamilyTree } from './FamilyTree'
+import { Found } from './Found'
 import { Knowledge } from './Knowledge'
 import { LastPage } from './LastPage'
 import { Note } from './Note'
@@ -52,7 +54,7 @@ interface Props {
 
 export function Words({ entry, page, family }: Props) {
   if (!page) return <><Heading entry={entry} /><div className="creature-waiting" aria-busy="true" aria-label="Unfolding the page">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></>
-  const { origin, nature, habitat, diet, gift, growth, note, skills, ultimate, trait, passive, secrets, knowledge } = page
+  const { origin, nature, habitat, diet, gift, growth, note, skills, ultimate, trait, passive, secrets, knowledge, found, mastery } = page
   const closed = !origin && !nature && !growth && !skills
   return (
     <article className="creature-words">
@@ -66,6 +68,7 @@ export function Words({ entry, page, family }: Props) {
           {diet && <div><h3>Diet</h3><p>{diet}</p></div>}
         </section>
       )}
+      {found && <Found {...found} />}
       {closed && <StuckPages title={entry.species ? 'Its origin, nature and abilities' : 'Everything else about it'} next={knowledge.next} />}
       <Passage title="What makes it special" text={gift} />
       {!closed && !gift && <StuckPages title="What makes it special" next={knowledge.next} small />}
@@ -73,6 +76,7 @@ export function Words({ entry, page, family }: Props) {
       <Abilities skills={skills} ultimate={ultimate} trait={trait} passive={passive} />
       {secrets.length > 0 && <Secrets id={entry.id} secrets={secrets} />}
       {family.length > 1 && <FamilyTree family={family} />}
+      {mastery && <FamilyEchoes mastery={mastery} />}
       <Knowledge {...knowledge} />
       {page.bondPage && <LastPage {...page.bondPage} />}
     </article>

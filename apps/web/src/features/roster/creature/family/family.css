@@ -1,0 +1,21 @@
+.roost-family { display: grid; gap: var(--space-3); }
+.roost-family-head { display: flex; align-items: center; gap: var(--space-4); }
+.roost-family-head > div { flex: 1; display: grid; gap: var(--space-2); }
+.roost-family-line { line-height: 1.4; }
+.roost-family-counts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+.roost-family-counts > div { display: flex; align-items: center; gap: var(--space-2); }
+.roost-family-counts dt { color: var(--c-muted); font-size: var(--text-sm); font-weight: 800; }
+.roost-family-counts dd { display: inline-flex; align-items: center; gap: 4px; font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.roost-family-next { display: grid; gap: var(--space-1); }
+.roost-family-sources { padding: var(--space-2) var(--space-3) var(--space-3); background: #f3e6c6; }
+.roost-family-sources h3 { font-size: var(--pixel-md); }
+.roost-family-sources ul { display: grid; gap: var(--space-1); margin-top: var(--space-1); }
+.roost-family-sources li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 700; line-height: 1.4; }
+
+/* Two small plates below its nature: where it comes from, and its house */
+.roost-marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2) var(--space-3); }
+.roost-mark { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-2); min-height: 44px; padding: 2px var(--space-2); border: 0; background: rgb(255 255 255 / 0.07); color: inherit; text-align: left; line-height: 1.2; }
+.roost-mark b { display: block; font: 400 var(--pixel-sm) / 1.05 var(--font-pixel); color: #ffe9a8; }
+.roost-mark small { display: block; color: var(--c-night-muted); font-size: var(--text-xs); font-weight: 700; }
+button.roost-mark { cursor: pointer; }
+button.roost-mark:is(:hover, :focus-visible) { background: rgb(255 255 255 / 0.14); }

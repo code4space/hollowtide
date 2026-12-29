@@ -3,6 +3,7 @@ import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import type { CreatureView, EvolveResult } from '@hollowtide/contracts'
 import { useEvolveMutation, useGetCreatureQuery, useGetPlayerQuery } from '../../api/endpoints'
 import type { Prompt } from '../../life/Familiar'
+import type { Reactions } from '../../life/reactions'
 import { Screen } from '../../ui/Screen'
 import { ErrorAlert, QueryState, Skeleton } from '../../ui/states'
 import { TabPanel, Tabs, type TabItem } from '../../ui/Tabs'
@@ -35,6 +36,7 @@ function Kin({ creature }: { creature: CreatureView }) {
   const bonding = useFeature('care')
   const [page, open] = usePage(bonding)
   const [react, setReact] = useState<Prompt | null>(null)
+  const reactTo = (kind: Reactions) => setReact((last) => ({ kind, key: Number(last?.key ?? 0) + 1 }))
   const [choosing, setChoosing] = useState<number | null>(null)
   const [comparing, setComparing] = useState(false)
   useShortcuts({ c: { label: 'Compare with another', run: () => setComparing(true) } }, { active: page === 'nature' })
@@ -62,13 +64,13 @@ function Kin({ creature }: { creature: CreatureView }) {
   return (
     <div className="roost-kin">
       <div className="roost-wall" aria-hidden />
-      <Hero creature={creature} react={react} shards={balances?.shard} onStir={page === 'evolution' ? null : () => open('evolution')} />
+      <Hero creature={creature} react={react} shards={balances?.shard} onReact={reactTo} onStir={page === 'evolution' ? null : () => open('evolution')} />
       <div className="roost-kin-sheet">
         <Tabs name="kin" label={`About ${creature.species.name}`} items={items} open={page} onOpen={open} />
         <TabPanel name="kin" open={page} className="pixel">
-          {page === 'bond' && <BondPanel creature={creature} onReact={(kind) => setReact((last) => ({ kind, key: Number(last?.key ?? 0) + 1 }))} />}
+          {page === 'bond' && <BondPanel creature={creature} onReact={reactTo} />}
           {page === 'nature' && <NaturePanel creature={creature} onCompare={() => setComparing(true)} />}
-          {page === 'abilities' && <AbilitiesPanel creature={creature} balances={balances} />}
+          {page === 'abilities' && <AbilitiesPanel creature={creature} balances={balances} onReact={reactTo} />}
           {page === 'evolution' && <Paths creature={creature} balances={balances} onOpen={({ speciesId }) => setChoosing(speciesId)} />}
           <ErrorAlert error={evolution.error} />
         </TabPanel>

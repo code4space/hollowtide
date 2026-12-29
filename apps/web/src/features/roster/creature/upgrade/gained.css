@@ -1,0 +1,17 @@
+.roost-gained.watch-bar { flex-wrap: nowrap; }
+.roost-gained > div { flex: 1; }
+.roost-gained h3 { color: #ffcf73; font: 400 var(--pixel-lg) / 1 var(--font-pixel); }
+.roost-gained.watch-bar p { flex: none; }
+.roost-gained.watch-bar .btn { margin-left: 0; }
+.roost-gained-seal { position: relative; flex: none; display: grid; animation: roost-gained-stamp var(--motion-long) var(--ease-pop) backwards; animation-delay: var(--motion-med); }
+.roost-gained-seal::before { content: ''; position: absolute; inset: -22px; background: url('/ui/halo.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+.roost-gained-seal .icon { position: relative; }
+@keyframes roost-gained-stamp { from { transform: scale(2.6); opacity: 0; } 60% { transform: scale(0.9); opacity: 1; } }
+dialog.modal[data-testid='gained'] > .pixel { max-height: none; }
+@media (max-width: 640px) {
+  /* The foes stand there, and the plate says it again */
+  dialog.modal[data-testid='gained'] .modal-head h2 { opacity: 0; }
+  .roost-gained.watch-bar { flex-wrap: wrap; }
+  .roost-gained > div { flex: 1 1 55%; }
+  .roost-gained.watch-bar .btn { flex: 1; }
+}

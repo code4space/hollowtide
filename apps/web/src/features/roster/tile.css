@@ -58,6 +58,18 @@
 /* What it is: role first, elements below */
 .tile-kinds { top: calc(8 * var(--u)); left: calc(4 * var(--u)); display: grid; gap: 1px; padding: 1px var(--u) var(--u) 1px; background: var(--c-ink); }
 .tile-kinds .icon, .tile-bond .icon { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+/* Where it comes from, and a family known by heart */
+.tile-seals { bottom: calc(32 * var(--u)); left: calc(4 * var(--u)); display: grid; }
+.tile-seals .icon { width: calc(8 * var(--u)); height: calc(8 * var(--u)); filter: drop-shadow(1px 0 0 var(--c-ink)) drop-shadow(-1px 0 0 var(--c-ink)) drop-shadow(0 -1px 0 var(--c-ink)); }
+/* Five stars: one glint wanders over the frame now and then */
+.tile-radiant { inset: calc(2 * var(--u)); overflow: hidden; box-shadow: inset 0 0 0 var(--u) rgb(255 233 168 / 0.7); pointer-events: none; }
+.tile-radiant::before { content: ''; position: absolute; inset: 0 -60%; background: linear-gradient(115deg, transparent 47%, rgb(255 250 220 / 0.42) 47% 50%, transparent 50% 52%, rgb(255 250 220 / 0.24) 52% 53%, transparent 53%); transform: translateX(-60%); animation: tile-glint calc(var(--motion-slow) * 8) steps(80) infinite; }
+@keyframes tile-glint { 0%, 78% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .tile-radiant::before { animation: none; transform: none; } }
+/* It works, and will be back */
+.tile-away { right: calc(4 * var(--u)); bottom: calc(41 * var(--u)); left: calc(4 * var(--u)); display: flex; align-items: center; justify-content: center; gap: 3px; height: calc(9 * var(--u)); background: var(--c-brass); box-shadow: 0 calc(-1 * var(--u)) 0 var(--c-ink), 0 var(--u) 0 var(--c-ink); color: var(--c-ink); font: 400 var(--pixel-xs) / 1 var(--font-pixel); white-space: nowrap; }
+.tile-away .icon { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+.tile:has(> .tile-away) .tile-art { filter: brightness(0.72) saturate(0.7); }
 /* How strong it is */
 .tile-line {
   right: calc(4 * var(--u));
