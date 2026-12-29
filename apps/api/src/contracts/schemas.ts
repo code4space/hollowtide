@@ -7,7 +7,7 @@ import { PLACE_IDS, placeNamed } from '../content/places.js';
 import { PRACTICE_IDS } from '../content/practice.js';
 import { TALENT_IDS } from '../content/talents.js';
 import type {
-  AddFriendBody, ApproachBody, BattleActionBody, CallBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, Element, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LensBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, PlaceBody, SceneBody, ShadowBody, StartBattleBody,
+  AddFriendBody, ApproachBody, BattleActionBody, CallBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DryRunBody, DuelTeamBody, Element, EvolveBody, FlagBody, ForecastQuery, InviteToDuelBody, JoinDuelBody, LandmarkBody, LensBody, LoadoutBody, LookBody, MateBody, MoveExpeditionBody, OfferBody, PlaceBody, ReadBody, SaveLineupBody, SceneBody, ShadowBody, StartBattleBody, StartShiftBody, TrialBody,
   JoinExpeditionBody, StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TalentId, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
@@ -42,6 +42,11 @@ const commandId = z.enum(COMMAND_IDS);
 export const commandsSchema = z.strictObject({ commandIds: z.array(commandId).min(1).max(COMMAND_SLOTS) }) satisfies z.ZodType<CommandsBody>;
 export const practiceParam = z.object({ practiceId: z.enum(PRACTICE_IDS) });
 export const evolveSchema = z.strictObject({ targetSpeciesId: z.int().positive() }) satisfies z.ZodType<EvolveBody>;
+export const trialSchema = z.strictObject({ targetSpeciesId: z.int().positive().max(2 ** 31 - 1), creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<TrialBody>;
+export const readSchema = z.strictObject({ book: z.enum(['notes', 'log', 'memoir']), count: z.int().min(1).max(999) }) satisfies z.ZodType<ReadBody>;
+const program = z.enum(['wheel', 'errands', 'songs']);
+export const startShiftSchema = z.strictObject({ creatureId: id, program, hours: z.int().positive().max(24) }) satisfies z.ZodType<StartShiftBody>;
+export const forecastSchema = z.object({ creatureId: id, program }) satisfies z.ZodType<ForecastQuery>;
 export const upgradeSkillSchema = z.strictObject({ skillId: z.string().max(40) }) satisfies z.ZodType<UpgradeSkillBody>;
 export const loadoutSchema = z.strictObject({ creatureIds: z.array(id).min(1).max(TEAM_SIZE) }) satisfies z.ZodType<LoadoutBody>;
 export const startBattleSchema = z.strictObject({ mode: z.enum(['normal', 'highStakes']), creatureIds: z.array(id).min(1).max(TEAM_SIZE), wagerId: id.optional() }) satisfies z.ZodType<StartBattleBody>;
@@ -71,6 +76,7 @@ export const battleActionSchema = z.strictObject({
     z.strictObject({ type: z.literal('ultimate'), target: unitId }),
   ]),
 }) satisfies z.ZodType<BattleActionBody>;
+export const mateSchema = z.strictObject({ version: z.int().nonnegative(), stance: z.enum(['balanced', 'aggressive', 'defensive', 'boss']) }) satisfies z.ZodType<MateBody>;
 const duelTeam = z.array(id).length(DUEL_TEAM, `Choose ${DUEL_TEAM} driftkin`);
 export const duelTeamSchema = z.strictObject({ creatureIds: duelTeam }) satisfies z.ZodType<DuelTeamBody>;
 export const inviteToDuelSchema = z.strictObject({ creatureIds: duelTeam, friendshipId: id.nullable() }) satisfies z.ZodType<InviteToDuelBody>;
@@ -85,6 +91,15 @@ const foes = z.string().max(400).transform((text) => text.split(',').map((foe) =
 const outlook = { foes: foes.default([]), rule: z.literal('even').optional(), level: z.coerce.number().int().min(1).max(200).optional() };
 export const scoutQuerySchema = z.object({ team: teamIds.default([]), looks: manyIds.default([]), ...outlook });
 export const suggestQuerySchema = z.object({ without: manyIds.default([]), ...outlook });
+export const lineupsQuerySchema = z.object(outlook);
+export const dryRunSchema = z.strictObject({
+  creatureIds: z.array(id).min(1).max(TEAM_SIZE), foes: z.array(z.array(element).min(1).max(3)).max(30).optional(), level: z.int().min(1).max(200).optional(),
+}) satisfies z.ZodType<DryRunBody>;
+export const saveLineupSchema = z.strictObject({
+  name: z.string().trim().min(1, 'Give it a name').max(24, 'Keep the name within 24 letters'),
+  creatureIds: z.array(id).length(TEAM_SIZE).refine((ids) => new Set(ids).size === ids.length, 'Choose three different Familiars'),
+}) satisfies z.ZodType<SaveLineupBody>;
+export const slotParam = z.object({ slot: z.coerce.number().int().min(1).max(6) });
 export const rosterQuerySchema = z.object({
   ids: teamIds.optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),

@@ -167,6 +167,18 @@ export const catching: Record<(typeof CATCHING)[number], Recipe> = {
     make: (next) => layers(2.9, [surge(next, 2.9, 1.4), 1], [boom(next, 1.2, { from: 110, to: 34, grit: 1.8, dirt: 0.4 }), 0.7, 1.45], [scatter(next, 30, 1.2, 2200, 5600, 0.05), 0.14, 1.5]),
   },
 
+  // four small notes, and the same four from somebody who has grown into them
+  grownUp: {
+    gain: -4.5, room: 0.4,
+    make: (next) => layers(2.7,
+      [tune(next, musicBox(), 'd6 g6 a6 e6', [0, 0.13, 0.26, 0.4], 0.1, 0.9), 0.4],
+      [tune(next, brass(1500), 'd4 g4 a4', [0.6, 0.8, 1], 0.17, 1.3), 0.75],
+      [ease(run(next, brass(1700), 'a3+e4+a4', 0, 0.8, 1.4), 0.02, 0.4), 0.7, 1.22],
+      [tune(next, towerBell(0.8), 'd4 g4 a4 e4', [0.6, 0.8, 1, 1.22], 0.1, 2.7), 0.5],
+      [ease(run(next, choir('ah', 0.05), 'a4+e5', 0, 0.8, 1.4), 0.02, 0.5), 0.5, 1.22],
+      [boom(next, 0.8, { from: 120, to: 46, grit: 1.4, dirt: 0.2 }), 0.6, 1.22]),
+  },
+
   plateDown: { gain: -8, room: 0.1, make: (next) => layers(0.4, [thud(170, 84, 0.18), 1], [run(next, wood(), 'd4 a3', 0.06, 0, 0.3), 0.6], [hiss(next, 'band', 1300, 0.06), 0.5]) },
   // cut from stone, one after the other
   starSet: {

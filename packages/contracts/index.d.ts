@@ -21,7 +21,8 @@ export type ConditionId =
   | 'atkUp' | 'atkDown' | 'defUp' | 'defDown' | 'spdUp' | 'spdDown'
   | 'regen' | 'thorns' | 'cinders' | 'static' | 'cloak' | 'toxin' | 'glare' | 'marked'
   | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked'
-  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped' | 'pressed' | 'braced' | 'held';
+  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped' | 'pressed' | 'braced' | 'held'
+  | 'rise' | 'clover' | 'tucked' | 'tune' | 'battery' | 'closed';
 export type WeatherId = 'springTide' | 'kilnHeat' | 'thunderhead' | 'overgrowth' | 'longDusk';
 export type ReactionId = 'wildfire' | 'shatter' | 'conduct' | 'flashpoint' | 'rudeAwakening';
 // What the player calls out as captain
@@ -130,6 +131,8 @@ export type MasteryRank = 0 | 1 | 2 | 3 | 4 | 5;
 export interface MasteryBrief { family: number; rank: MasteryRank; echoes: number }
 export interface MasteryGift { rank: MasteryRank; name: string; text: string; at: number; reached: boolean }
 export interface MasteryView extends MasteryBrief { name: string; earned: number; next: number | null; gifts: MasteryGift[]; sources: string[] }
+// Named after its first form, once that one was met
+export interface FamilyView { root: string | null; mastery: MasteryView }
 // Raised was evolved by the player, grown was found like that
 export type Origin = 'raised' | 'grown';
 
@@ -392,7 +395,8 @@ export interface UnitView {
   hp: number; maxHp: number; barrier: number; guard: number; maxGuard: number;
   broken: boolean; stats: Omit<Stats, 'hp'>; weakTo: Element[]; resists: Element[];
   status: { kind: StatusKind; turns: number } | null;
-  conditions: { id: ConditionId; name: string; description: string; turns: number; good: boolean }[];
+  // Stock: how many stars, clovers, notes or Momentum it holds
+  conditions: { id: ConditionId; name: string; description: string; turns: number; good: boolean; stock?: number }[];
   effects: {
     taunting: boolean; anchored: boolean; extraTurn: boolean; hidden: boolean;
     // Id of the teammate who takes its hits
@@ -476,6 +480,8 @@ export interface TeamReport extends TeamView {
   talents: { id: TalentId; names: string[] }[];
   // Of all together, and on average
   power: number; speed: number;
+  // Its shape on the scale of a lineup, missing without a team
+  axes?: Record<AxisId, number>;
 }
 // What comes of it when somebody joins, or of a member who leaves. Place counts from 0
 export interface SwapView {

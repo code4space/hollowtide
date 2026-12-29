@@ -11,7 +11,9 @@ import { harrowhull } from './harrowhull.ts'
 import { horologgerhead } from './horologgerhead.ts'
 import { kiln } from './kiln.ts'
 import { lanternmire } from './lanternmire.ts'
+import { orrery } from './orrery.ts'
 import { rival } from './rival.ts'
+import { stair } from './stair.ts'
 import { stillwater } from './stillwater.ts'
 import { tempesteel } from './tempesteel.ts'
 import { title } from './title.ts'
@@ -28,4 +30,6 @@ export const songs: Record<ScoreName, Song> = {
   tempesteel,
   fugurnace,
   horologgerhead,
+  stair,
+  orrery,
 }

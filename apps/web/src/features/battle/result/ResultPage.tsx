@@ -12,6 +12,8 @@ import { lessonOf } from './lesson'
 import { nextStep } from './nextStep'
 import { Farewell, LessonNote, PractiseWay, Stirring } from './Notices'
 import { Spoils } from './Spoils'
+import { trialTitle } from './trialTitle'
+import { TrialVerdict } from './TrialVerdict'
 import { useRematch } from './useRematch'
 import { VictorCard } from './VictorCard'
 import { outcomeOf, victorsOf } from './victors'
@@ -27,6 +29,7 @@ export function ResultPage({ battle, settled, children }: { battle: BattleView; 
   const next = nextStep(battle, won)
   const rematch = useRematch(battle)
   const deep = rewards?.deep
+  const trial = rewards?.trial
   const actions = useRef<HTMLElement>(null)
 
   // From here on Enter leads onward
@@ -36,17 +39,18 @@ export function ResultPage({ battle, settled, children }: { battle: BattleView; 
 
   return (
     <>
-      {won ? <Confetti elements={victors.map(({ unit }) => unit.elements[0]!)} /> : <div className="deep-water" aria-hidden />}
+      {(trial?.passed ?? won) ? <Confetti elements={victors.map(({ unit }) => unit.elements[0]!)} /> : <div className="deep-water" aria-hidden />}
       <i className="tide" aria-hidden />
       <header className="result-head">
-        <h1 className="sign">{undecided ? 'NO RESULT' : won ? 'YOU WIN' : 'YOU LOSE'}</h1>
+        <h1 className="sign">{undecided ? 'NO RESULT' : trial ? trialTitle(trial) : won ? 'YOU WIN' : 'YOU LOSE'}</h1>
         {!undecided && <p className="pill">{outcomeOf(battle)}</p>}
       </header>
       {deep && !won && <SleeperDefeat battle={battle} deep={deep} />}
+      {trial && <TrialVerdict battle={battle} trial={trial} />}
       {/* Next to an exile nobody else matters */}
       {rewards?.exiled ? (
         <Farewell exiled={rewards.exiled} unit={lost?.unit} />
-      ) : (
+      ) : !trial?.passed && (
         <ul className="victors" aria-label="Your team">
           {victors.map((victor, index) => (
             <VictorCard key={victor.unit.id} victor={victor} index={index} won={won} settled={settled} />

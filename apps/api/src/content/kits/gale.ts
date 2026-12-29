@@ -36,8 +36,8 @@ export const GALE_KITS = {
   nyaminyut: {
     knack: forAnyone(skill('nyam', 'Nyam', 'Swallow one effect from anyone on the field: the bad first from friends, the good first from foes. Raise a barrier', ['ally', 'support', 1], 'gloom',
       { kind: 'swallow' }, { kind: 'barrier', scale: 1.6, to: 'self' })),
-    signature: grows(skill('nyut', 'Nyut', 'Hit every foe for 45%, 45% harder for each effect you hold. Lets them all out', ['foes', 'area', 3], 'gale',
-      { kind: 'hit', power: 0.45, to: 'foes', perHeld: 0.45 }, { kind: 'release' }), 'Also brings Long Dusk', { kind: 'weather', id: 'longDusk' }),
+    signature: skill('nyut', 'Nyut', 'Hit every foe for 45%, 45% harder for each effect you hold. Lets them all out', ['foes', 'area', 3], 'gale',
+      { kind: 'hit', power: 0.45, to: 'foes', perHeld: 0.45 }, { kind: 'release' }),
     ultimate: ultimate('bottomless', 'Bottomless', 'Swallow a buff of every foe and all that is bad on the team. Then let it out on every foe: 80%, and 15% more for each thing swallowed', 'foes', 'gloom',
       { kind: 'feast' }, { kind: 'hit', power: 0.8, to: 'foes', perHeld: 0.15 }, { kind: 'release' }),
   },

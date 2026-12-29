@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Feature } from '@hollowtide/contracts'
 import { guideFor, learner, player } from '../../test/fixtures'
 import { makeDeep, makeSleeper, restless, settled } from '../deep/tests/deepView'
+import { makeMill, makeWorker, pupil, second } from '../mill/tests/millView'
 import { destinationsFor } from './destinations'
 
 const OPEN: Feature[] = ['cove', 'harbour', 'adventure', 'encounter']
@@ -36,6 +37,13 @@ describe('places at the harbour', () => {
     expect(note(makeDeep())).toMatchObject({ note: 'Somebody woke up', badge: { count: 1 } })
     expect(note(makeDeep({ sleepers: [settled], restless }))).toMatchObject({ note: 'One cannot sleep', badge: { count: 0 } })
     expect(note(makeDeep({ sleepers: [makeSleeper({ tries: 1 })] }))).toMatchObject({ note: 'Bosses below', badge: { count: 0 } })
+  })
+
+  it('count whoever is done at the mill', () => {
+    const mill = (...workers: ReturnType<typeof makeWorker>[]) => sights(player, { mill: makeMill({ workers }) }).mill!
+    expect(mill()).toMatchObject({ note: 'Nobody at work', badge: { count: 0 } })
+    expect(mill(makeWorker(pupil))).toMatchObject({ note: '1 at work', badge: { count: 0 } })
+    expect(mill(makeWorker(pupil), makeWorker(second, { ago: 9 }))).toMatchObject({ note: 'Work is done', badge: { count: 1 } })
   })
 
   it('light up until the first visit', () => {

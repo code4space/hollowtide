@@ -1,0 +1,32 @@
+.trial { --stand: 2; --sprite-size: calc(96px * var(--stand)); display: grid; justify-items: center; gap: var(--space-3); width: min(620px, 100%); }
+.trial-water { position: relative; display: grid; justify-items: center; }
+.trial-itself { position: relative; z-index: 1; margin-bottom: calc(-10px * var(--stand)); }
+.trial-line { width: min(420px, 80vw); height: calc(2 * var(--u)); background: repeating-linear-gradient(90deg, #cdeefb 0 calc(12 * var(--u)), transparent 0 calc(16 * var(--u))); animation: trial-drift 6s steps(16) infinite; }
+@keyframes trial-drift { to { background-position-x: calc(16 * var(--u)); } }
+.trial-reflection { height: calc(58px * var(--stand)); margin-top: calc(-6px * var(--stand)); overflow: hidden; opacity: 0.55; filter: saturate(0.7) brightness(0.9); animation: trial-waver 4s steps(6) infinite alternate; }
+.trial-reflection > * { transform: scaleY(-1); }
+@keyframes trial-waver { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+.trial[data-passed='true'] .trial-reflection { opacity: 0.85; animation: trial-rise calc(2.6 * var(--motion-slow)) steps(18) backwards, trial-waver 4s steps(6) calc(2.6 * var(--motion-slow)) infinite alternate; }
+@keyframes trial-rise { from { opacity: 0; transform: translateY(40px); } }
+.trial[data-kept='false'] .trial-line { opacity: 0.5; }
+.trial-word.trial-word { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.trial-seal { display: flex; align-items: center; gap: var(--space-3); }
+.trial-seal > span:first-child { position: relative; flex: none; display: grid; }
+.trial-seal b { display: block; font: 400 var(--pixel-md) / 1.1 var(--font-pixel); color: #ffcf73; }
+.trial-seal small { font-size: var(--text-sm); font-weight: 700; color: var(--c-night-muted); }
+.trial-stamp { position: absolute; right: -8px; bottom: -6px; background: #0f0c22; box-shadow: 0 0 0 2px #0f0c22; animation: trial-stamp var(--motion-med) var(--ease-pop) var(--motion-long) backwards; }
+@keyframes trial-stamp { from { opacity: 0; transform: scale(2.4); } }
+.trial[data-kept='false'] .trial-seal b { color: #ffb3a4; }
+.trial-next { color: #a5dcff; font-weight: 800; }
+@media (max-width: 600px), (max-height: 700px) { .trial { --stand: 1; } }
+@media (max-width: 600px) and (min-height: 740px) { .trial[data-passed='true'] { --stand: 2; } }
+@media (min-width: 1000px) and (min-height: 860px) { .trial[data-passed='true'] { --stand: 3; } }
+/* Its friends stand back a little */
+.result:has(.trial) .victors { --stand: 1; }
+@media (max-height: 480px) {
+  .trial { grid-template-columns: auto minmax(0, 1fr); align-items: center; width: min(760px, 100%); }
+  .trial-line { width: 180px; }
+  .trial-word.trial-word { gap: var(--space-1); }
+  /* The buttons need the room */
+  .result:has(.trial) .result-head { flex-direction: row; justify-content: center; gap: var(--space-4); }
+}

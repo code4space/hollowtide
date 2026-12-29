@@ -25,9 +25,16 @@ describe('defeats', () => {
     for (const style of DEFEAT_STYLES) expect(SOUNDS).toContain(defeatSound(style))
   })
 
+  it('lets a loaf crumble, dough sink and a sleeper curl up', () => {
+    expect(['rotinoo', 'crumbino', 'hibernaut', 'astrolabrador', 'dragonflute'].map(defeatOf)).toEqual(['crumble', 'deflate', 'curlUp', 'lightOut', 'blowAway'])
+  })
   it('lets a body from the shore go its own way', () => {
     expect(['chimlet', 'fumigator', 'stingalong', 'scorpylon', 'egretful', 'monocalf', 'telescopard'].map(defeatOf)).toEqual(['curlUp', 'burnOut', 'curlUp', 'shortOut', 'dissolve', 'topple', 'lightOut'])
   })
+  it.each([
+    ['aspicle', 'unravel'], ['cobrrra', 'shatter'], ['chinchillow', 'deflate'], ['eiderdowager', 'lightOut'],
+    ['waddlet', 'topple'], ['mallardroit', 'blowAway'], ['jouley', 'shortOut'], ['wombattery', 'crumble'],
+  ])('lets %s fall as what it is made of', (form, style) => expect(defeatOf(form)).toBe(style))
 
   it.each(DEFEAT_STYLES)('starts %s from the whole body', (style) => {
     const body = someBody()

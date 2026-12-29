@@ -21,8 +21,9 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
 
   ['POST', /^\/roster\/[^/]+\/errand$/, 'bonds'],
   ['*', /^\/roster\/[^/]+\/(bond|care|look|scenes)$/, 'care'],
-  ['POST', /^\/roster\/[^/]+\/evolve$/, 'evolution'],
-  ['POST', /^\/roster\/[^/]+\/(star|skill)$/, 'collection'],
+  ['POST', /^\/roster\/[^/]+\/(evolve|trial)$/, 'evolution'],
+  ['POST', /^\/roster\/[^/]+\/(star|skill|read)$/, 'collection'],
+  ['*', /^\/roster\/(dry-run|saved-lineups\/[^/]+)$/, 'care'],
   // Teams are chosen before the collection opens
   ['GET', /^\/roster(\/|$)/, 'care'],
 
@@ -32,6 +33,7 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['*', /^\/adventure(\/|$)/, 'adventure'],
   ['*', /^\/journal(\/|$)/, 'journal'],
   ['*', /^\/almanac(\/|$)/, 'almanac'],
+  ['*', /^\/mill(\/|$)/, 'mill'],
   ['*', /^\/tower(\/|$)/, 'tower'],
   ['*', /^\/deep(\/|$)/, 'deep'],
   ['*', /^\/duels(\/|$)/, 'duels'],

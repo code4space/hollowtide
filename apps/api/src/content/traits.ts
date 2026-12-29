@@ -1,14 +1,15 @@
 import type { ConditionId, PassiveView, StatusKind } from '@hollowtide/contracts';
+import type { SkillEffect } from './effects.js';
 import type { KitId } from './roster.js';
 import { ARRIVAL_TRAITS } from './traits/arrivals.js';
 
-export type HitMoment = 'behind' | 'acted' | 'cracked' | 'poisoned' | 'fastest' | 'nearlyDown' | 'seeded' | 'last' | 'drained' | 'struck' | 'drawn' | 'weather';
+export type HitMoment = 'behind' | 'acted' | 'cracked' | 'poisoned' | 'fastest' | 'nearlyDown' | 'seeded' | 'last' | 'drained' | 'struck' | 'drawn' | 'weather' | 'slowed';
 // Each rule has one hook in the engine
 export interface TraitRules {
   dealsMore?: { when: HitMoment; by: number }; ripens?: { by: number; upTo: number }; leadsIn?: number; unerring?: boolean;
   tipsOver?: number; curled?: number; stokes?: { by: number; momentum: number }; brands?: { status: StatusKind; chance: number };
-  // For each effect it has swallowed
-  padded?: { by: number; upTo: number }; sings?: { by: number; upTo: number };
+  // For each effect it has swallowed, or whatever else it counts
+  padded?: { by: number; upTo: number; of?: ConditionId }; sings?: { by: number; upTo: number };
   keepsBarrier?: number; sticky?: boolean; snow?: number; splinters?: number;
   rage?: number; mourning?: number; streak?: { by: number; upTo: number };
   critAgainst?: { when: StatusKind | 'marked'; by: number }; critDamage?: number; critHeals?: number;
@@ -21,6 +22,25 @@ export interface TraitRules {
   // For a teammate that Guards
   hosts?: { heals: number; momentum: number };
   statusShorter?: number; poisonLonger?: number; deepSleep?: boolean;
+  // How often hits can make it rise
+  rises?: number;
+  // On foes, one status takes the place of another
+  overlays?: { from: StatusKind; to: StatusKind };
+  // Turns of poison that go off in a fire
+  lights?: number; coldBlood?: boolean;
+  // The first trouble of each round
+  buries?: boolean;
+  undoes?: number;
+  soundSleep?: { less: number; heals: number; keeps: number };
+  // Share of a hit that runs on into a foe
+  wire?: number;
+  watches?: number; lateStart?: boolean;
+  tune?: { by: number; upTo: number };
+  foresees?: number;
+  clumsy?: SkillEffect[];
+  // Each turn, and whatever would go to waste
+  hoards?: { each: number; upTo: number };
+  darkens?: { by: number; stars: number };
   barrierLonger?: number; opensWith?: number; hums?: number; steadfast?: boolean; swift?: number; bottle?: number;
 }
 export interface TraitDef extends PassiveView { rules: TraitRules }

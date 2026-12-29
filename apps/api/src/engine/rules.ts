@@ -1,4 +1,6 @@
-import { skillsFor } from '../content/skills.js';
+import type { Skill } from '../content/effects.js';
+import { strengthenedSkill, trained } from '../content/ranks.js';
+import { skillsFor, trainingOf, ultimateOf, type SkillDef } from '../content/skills.js';
 import { RAINS, WEATHER_POWER, WEATHERS } from '../content/weather.js';
 import type { ConditionId, Element, WeatherId } from '@hollowtide/contracts';
 import type { BattleState, Condition, Side, Unit } from './types.js';
@@ -8,7 +10,14 @@ export const DAMAGE_SCALE = 0.76;
 export const WOUNDED_AT = 0.5;
 export const PRESSURE = { from: 8, step: 0.12 };
 
-export const skillDef = (unit: Unit, id: string) => skillsFor(unit).find((skill) => skill.id === id);
+// Before any training
+export const plainSkill = (unit: Unit, id: string): SkillDef | undefined => skillsFor(unit).find((skill) => skill.id === id);
+// An ability as this unit has it, at its own rank
+export function skillDef(unit: Unit, id: string): SkillDef | undefined {
+  const skill = plainSkill(unit, id);
+  return skill && trained(skill, unit.skills.find((slot) => slot.id === id)?.rank ?? 1);
+}
+export const ultimateDef = (unit: Pick<Unit, 'kit' | 'perks'> & { skills: { rank: number }[] }): Skill => strengthenedSkill(ultimateOf(unit), trainingOf(unit.skills) * (1 + (unit.perks?.ultimate ?? 0)));
 export const elementOf = (unit: Unit): Element => unit.elements[0]!;
 export const alive = (state: BattleState, side: Side) => state.units.filter((u) => u.side === side && u.hp > 0);
 export const unitOf = (state: BattleState, id: string | null | undefined) => state.units.find((u) => u.id === id);

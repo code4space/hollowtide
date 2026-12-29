@@ -2,10 +2,11 @@ import { eq } from 'drizzle-orm';
 import { BOSS_RULES } from '../../content/bosses.js';
 import { quirkKind } from '../../content/quirks.js';
 import { getSpecies, spriteOf } from '../../content/species.js';
-import { BOSS_EVERY, CHECKPOINT_EVERY, ELITE_EVERY, firstClear, MILESTONES, startKit, startPicks } from '../../content/tower.js';
+import { BOSS_EVERY, CHECKPOINT_EVERY, ELITE_EVERY, firstClear, foundFirst, MILESTONES, startKit, startPicks } from '../../content/tower.js';
 import type { ExpeditionMemberView, TowerFloorView, TowerRunView, TowerView } from '@hollowtide/contracts';
 import type { Db, Tx } from '../../db/client.js';
 import { players } from '../../db/schema.js';
+import { combined } from '../../economy/ledger.js';
 import { companions, type Companion } from '../journey/team.js';
 import { seasonBest } from './board.js';
 import { heldViews, offerViews } from './boons.js';
@@ -19,7 +20,7 @@ function floorView(season: string, floor: number, best: number): TowerFloorView 
   return {
     floor, kind, level, theme: theme && { name: theme.name, text: theme.text }, foes: { count: species.length, elements: [...new Set(species.flatMap(({ elements }) => elements))], ...(quirks.length && { quirks: quirks.map(quirkKind) }) },
     bossRule: rule && { name: BOSS_RULES[rule].name, text: BOSS_RULES[rule].describe(1) },
-    firstReward: floor > best ? firstClear(floor, kind) : null,
+    firstReward: floor > best ? combined(firstClear(floor, kind), foundFirst(kind)) : null,
   };
 }
 function memberView({ member, row }: Companion): ExpeditionMemberView {

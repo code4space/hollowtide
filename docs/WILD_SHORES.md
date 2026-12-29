@@ -251,7 +251,23 @@ What a card says is what happens: the engine uses the numbers of the rank, and t
 | 2 | 60 | 4% stronger |
 | 3 | 90 | 4%, **Steady**: its role passive is a tenth stronger |
 | 4 | 120 | 4%, **Practised**: its ultimate is 6% stronger |
-| 5 | 150 | 4%, **Radiant**: its signature is ready one round sooner at the start, and it shines |
+| 5 | 150 | 4%, **Radiant**: the first wait for its signature is one round shorter, and it shines |
+
+Signatures are ready from the first turn, so Radiant counts for the wait after their first use. Stars, touches and masteries act only outside duels.
+
+What rank 3 opens. The first line that fits is taken:
+
+| Ability | Touch |
+|---|---|
+| Waits 4 rounds or more | *Short Breath*: ready one round sooner |
+| Strikes and leaves something lasting on a foe | *It Sticks*: that lasts one turn longer |
+| Strikes several, or many times | *A Good Eye*: a critical hit is 12% more likely |
+| Any other blow | *Follow Through*: 5 Momentum |
+| Heals | *A Little Extra*: a thin barrier on whoever it heals |
+| Covers a teammate | *Soft Inside*: restores a little HP as well |
+| Gives a teammate something lasting | *It Lasts*: one turn longer |
+| Guards itself | *Sure Footing*: mends 1 Guard |
+| Anything else | *Second Wind*: 5 Momentum |
 
 ## 6. Teams
 
@@ -276,7 +292,7 @@ No strategy is the best. The simulator (`npm run sim -- strategies`) has to show
 
 ## 7. The first mate
 
-**In fights** (`mate`): opens after 30 won fights, once the guide is done. The first mate plays one turn after another, reads what everybody can read, and says why. Four orders: *Keep steady*, *Press on*, *Hold the line* and, after three Wardens, *Mind the beast*. Touching any card takes the helm back.
+**In fights** (`mate`): opens after 30 won fights, once the guide is done. The first mate makes one decision at a time, reads what everybody can read, and says why. Four orders: *Keep steady*, *Press on*, *Hold the line* and, after three Wardens, *Mind the beast*. Touching any card takes the helm back.
 
 > The first mate only fights what you have beaten.
 

@@ -1,12 +1,13 @@
 import type { SummonId, SummonView } from '@hollowtide/contracts';
+import { retold, strengthened } from '../content/strength.js';
 import { SUMMONS } from '../content/summons.js';
 import { runEffects } from './effects/index.js';
 import { unitOf } from './rules.js';
 import type { Scene, Side, Summon, Unit } from './types.js';
 
-export function summonView({ id, kind, side, by, rounds }: Summon, viewer: Side = 0): SummonView {
-  const { name, description } = SUMMONS[kind];
-  return { id, kind, name, description, side: side === viewer ? 0 : 1, owner: by, rounds };
+export function summonView({ id, kind, side, by, rounds, boost }: Summon, viewer: Side = 0): SummonView {
+  const { name, description, effects } = SUMMONS[kind];
+  return { id, kind, name, description: retold(description, effects, strengthened(effects, boost)), side: side === viewer ? 0 : 1, owner: by, rounds };
 }
 const tell = ({ events }: Scene, how: 'comes' | 'acts' | 'leaves', summon: Summon) => events.push({ t: 'summon', how, summon: summonView(summon) });
 

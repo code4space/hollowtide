@@ -16,7 +16,7 @@ import { discover } from '../cove/finds.js';
 import type { Random } from '../gacha/odds.js';
 import { companions, rested, type Companion } from '../journey/team.js';
 import { battleSetup } from '../roster/creature.js';
-import { ownedTeam } from '../roster/service.js';
+import { teamAtHome } from '../roster/service.js';
 import { knackLine, leadOf, offGuard, playsAgain, pocketed, quietHeal, seenAhead, sneaksUp, softened, spent } from './knacks.js';
 import { allProgress, clearNode, progressOn, updateExpedition } from './progress.js';
 import { afterOutcome, arriveAt, hasWalked, lockedBy, pathsFrom, tripOf } from './travel.js';
@@ -61,7 +61,7 @@ export const startExpedition = (db: Db, playerId: string, { islandId, campId, cr
   const lock = lockedBy(island, (id) => progress(id).completed);
   if (lock) throw rejected('island_locked', `Finish ${lock.name} first`);
   if (campId !== null && (!progress(islandId).cleared.includes(campId) || getNode(islandId, campId).kind !== 'camp')) throw rejected('camp_not_reached', 'You have not reached that camp yet');
-  const team = await ownedTeam(tx, playerId, creatureIds);
+  const team = await teamAtHome(tx, playerId, creatureIds);
   for (const row of team) await keepBond(tx, row, afterLanding(row, island.id));
   await tx.insert(expeditions).values({ playerId, islandId, nodeId: campId, team: creatureIds.map(rested) });
   return stepOf(tx, playerId);
@@ -161,7 +161,7 @@ export const joinExpedition = (db: Db, playerId: string, id: string, creatureId:
   refuseInBattle(expedition);
   const present = (await companions(tx, expedition.team)).map(({ member }) => member);
   if (present.length >= TEAM_SIZE) throw conflict('trip_full', 'There is no room for anybody else on this trip');
-  const newcomer = (await ownedTeam(tx, playerId, [...present.map((member) => member.creatureId), creatureId])).at(-1)!;
+  const newcomer = (await teamAtHome(tx, playerId, [...present.map((member) => member.creatureId), creatureId])).at(-1)!;
   await keepBond(tx, newcomer, afterLanding(newcomer, findIsland(expedition.islandId)!.id));
   await updateExpedition(tx, id, { team: [...present, rested(creatureId)] });
   return stepOf(tx, playerId);

@@ -15,8 +15,8 @@ const HOPS = 16
 // Out of the water, and back into it
 export const WATER: Door = {
   place: 'stair',
-  // Whoever is shy still looks over the edge of the stone
-  at: [-92, 22],
+  // Whoever is shy still looks over the far edge of the stone
+  at: [-60, 24],
   covered: false,
   slips: (share) => ({ ...STILL, x: SEAT[0], y: SEAT[1], sink: glide(clamp(share)) * UNDER, show: share < 0.96 }),
   leaves(way, { parting: { to, hops = 0 }, from, away }) {

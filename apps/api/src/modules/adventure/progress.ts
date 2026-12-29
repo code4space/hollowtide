@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import type { BattleRewards, StoryLine } from '@hollowtide/contracts';
+import { AMBER_FINDS } from '../../content/amber.js';
 import { commandTaughtBy } from '../../content/captain.js';
 import { getNode, type IslandNode } from '../../content/islands.js';
 import type { Db, Tx } from '../../db/client.js';
@@ -46,6 +47,7 @@ export async function clearNode(tx: Tx, expedition: ExpeditionRow, node: IslandN
   if (earned) await count(tx, playerId, {
     placesCleared: 1, campsReached: node.kind === 'camp' ? 1 : 0, choicesMade: node.choices ? 1 : 0,
     rivalsBeaten: node.fight?.grade === 'trainer' ? 1 : 0, secretsFound: first && (node.hidden || node.epilogue) ? 1 : 0,
+    [AMBER_FINDS.warden]: first && node.kind === 'warden' ? 1 : 0,
   });
   const amounts = (first ? node.first : node.repeat) ?? {};
   const key = first ? `adventure:${islandId}:${node.id}:first` : `expedition:${id}:${node.id}`;

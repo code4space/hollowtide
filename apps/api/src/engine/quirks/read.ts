@@ -1,7 +1,6 @@
 import type { QuirkId, QuirkView } from '@hollowtide/contracts';
 import { BODYGUARD, COPYCAT, COWARD, HOARDER, HOTHEAD, quirkKind, RINGLEADER } from '../../content/quirks.js';
-import { skillsFor } from '../../content/skills.js';
-import { conditionOf, mates, unitOf } from '../rules.js';
+import { conditionOf, mates, skillDef, unitOf } from '../rules.js';
 import type { BattleState, Quirk, Unit } from '../types.js';
 
 export const quirkOf = (unit: Unit, id: QuirkId): Quirk | undefined => (unit.quirk?.id === id ? unit.quirk : undefined);
@@ -27,8 +26,8 @@ export const runsAway = (state: BattleState, unit: Unit) =>
 
 export function overheard(state: BattleState, { heard }: Quirk) {
   const by = unitOf(state, heard?.by);
-  const skill = by && skillsFor(by).find(({ id }) => id === heard!.skill);
-  return skill ? { by, skill, rank: by.skills.find(({ id }) => id === skill.id)?.rank ?? 1 } : null;
+  const skill = by && skillDef(by, heard!.skill);
+  return skill ? { by, skill } : null;
 }
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;

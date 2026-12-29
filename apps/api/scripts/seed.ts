@@ -12,17 +12,23 @@ import { creatures, islandProgress, players } from '../src/db/schema.js';
 import { grantReward } from '../src/economy/ledger.js';
 import { register } from '../src/modules/auth/service.js';
 import { count, kinKey } from '../src/modules/journal/counters.js';
+import { ACCOUNTS } from './seed/accounts.js';
+import type { Scene } from './seed/parts.js';
 import { SCENES } from './seed/scenes.js';
 
 // npm run seed -- [username] [password] [level] [islands finished]
 // npm run seed -- scenes [password] [only this one]
+// npm run seed -- accounts [password] [only this one]
 const [username = 'demo', password = 'long-enough-1', level, finished = '0'] = process.argv.slice(2);
 // Only the throwaway database of npm run dev
 const { db, close } = connect(`postgres://postgres:local@127.0.0.1:${localPortOf(process.env)}/postgres`);
 const signUp = async (name: string) => (await register(db, loadConfig({ NODE_ENV: 'development' }), { username: name, password })).response.player;
 
-if (username === 'scenes') {
-  for (const { username: name, shows, build } of SCENES.filter(({ username: name }) => !level || name === level)) {
+const SETS: Record<string, Scene[]> = { scenes: SCENES, accounts: ACCOUNTS };
+if (SETS[username]) {
+  for (const { username: name, shows, build } of SETS[username].filter(({ username: name }) => !level || name === level)) {
+    const [taken] = await db.select({ id: players.id }).from(players).where(eq(players.username, name));
+    if (taken) { console.log(`${name}: already there, left as it is`); continue; }
     const { id } = await signUp(name);
     await db.transaction((tx) => build(tx, id));
     console.log(`${name}: ${shows}`);

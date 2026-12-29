@@ -26,9 +26,9 @@ async function viewFor(db: Db | Tx, row: CreatureRow): Promise<CompanionView> {
 }
 export const readCompanion = async (db: Db, playerId: string, id: string): Promise<CompanionView> => viewFor(db, await ownedCreature(db, playerId, id));
 
-export async function keepBond(tx: Tx, row: CreatureRow, { values }: Pick<Growth, 'values'>, more: Partial<CreatureRow> = {}): Promise<CreatureRow> {
-  const [saved] = await tx.update(creatures).set({ ...values, ...more }).where(eq(creatures.id, row.id)).returning();
-  await countRank(tx, row.playerId, row.affinity, values.affinity);
+export async function keepBond(tx: Tx, row: CreatureRow, growth: Pick<Growth, 'values' | 'echoes'>, more: Partial<CreatureRow> = {}): Promise<CreatureRow> {
+  const [saved] = await tx.update(creatures).set({ ...growth.values, ...more }).where(eq(creatures.id, row.id)).returning();
+  await countRank(tx, row, growth);
   return saved!;
 }
 

@@ -158,7 +158,7 @@ export const VANE: Island = {
         grade: 'boss', level: 38, strength: 0.84, guard: 3, skillRank: 3, foes: [{ species: 'Vanegloria' }, { species: 'Erminence' }, { species: 'Shiveryak' }],
         boss: { rule: 'turningWind', bulk: 6, guard: 5 },
       },
-      first: { draw: 5, moon: 1, shell: 4, pearl: 3, dust: 85, shard: 27 }, repeat: { dust: 36, shard: 3 },
+      first: { draw: 5, moon: 1, amber: 1, log: 1, shell: 4, pearl: 3, dust: 85, shard: 27 }, repeat: { dust: 36, shard: 3, notes: 1 },
     },
   ],
 };

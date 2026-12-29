@@ -1,10 +1,11 @@
 import { applyCondition, cleanse, endConditions, isBurden } from '../ailments.js';
 import { countWith } from '../damage.js';
 import { barrierFor, conditionOf, foesOf, lostSince, mates, stockOf, weakestOf, willAct } from '../rules.js';
-import { addBarrier, dropBarrier, heal, healAmount, raiseBarrier, restoreGuard, stand } from '../vitals.js';
+import { addBarrier, dropBarrier, heal, healAmount, isClosed, raiseBarrier, restoreGuard, stand } from '../vitals.js';
 import type { PerFoe } from '../../content/effects.js';
 import type { BattleState, Unit } from '../types.js';
 import { missing, reached, receivers, sum, type EffectOf, type Plan, type Rule } from './kinds.js';
+import { perStackOf } from './stocks.js';
 
 const perFoeOf = (state: BattleState, user: Unit, perFoe?: PerFoe) => (perFoe ? perFoe.by * countWith(foesOf(state, user), perFoe.status) : 0);
 // Saving someone who is low counts for more
@@ -14,12 +15,14 @@ const relief = ({ state, user, sight }: Plan, unit: Unit, amount: number) => {
   return restored * danger;
 };
 export const shieldWorth = ({ sight }: Pick<Plan, 'sight'>, unit: Unit, amount: number) => {
+  if (isClosed(unit)) return 0;
   const share = amount / unit.maxHp;
   const useful = Math.min(share, Math.max(0, sight.threat(unit) * 1.4 - unit.barrier / unit.maxHp));
   return useful * 0.85 + share * 0.08;
 };
 
-const healShare = (state: BattleState, user: Unit, { share, perFoe, perHeld = 0 }: EffectOf<'heal'>) => share + perFoeOf(state, user, perFoe) + perHeld * stockOf(user, 'echoes');
+const healShare = (state: BattleState, user: Unit, { share, perFoe, perHeld = 0, perStack }: EffectOf<'heal'>) =>
+  share + perFoeOf(state, user, perFoe) + perHeld * stockOf(user, 'echoes') + perStackOf(user, perStack);
 export const healRule: Rule<'heal'> = {
   apply: (cast, effect) => {
     const { to, spills } = effect;
@@ -42,10 +45,11 @@ export const restoreRule: Rule<'restore'> = {
   apply: (cast, { share, to }) => { for (const unit of reached(cast, to)) heal(cast.scene, unit, lostSince(unit, cast.user.actedAt) * share * cast.boost, cast.user); },
   worth: (plan, { share, to }) => sum(receivers(plan.state, plan, to), (unit) => relief(plan, unit, lostSince(unit, plan.user.actedAt) * share * plan.boost)),
 };
+const barrierScale = (state: BattleState, user: Unit, { scale, perFoe, perStack }: EffectOf<'barrier'>) => scale * (1 + perFoeOf(state, user, perFoe) + perStackOf(user, perStack));
 export const barrierRule: Rule<'barrier'> = {
-  apply: (cast, { scale, to, perFoe }) => { for (const unit of reached(cast, to)) addBarrier(cast.scene, unit, scale * cast.boost * (1 + perFoeOf(cast.scene.state, cast.user, perFoe)), cast.user); },
-  worth: (plan, { scale, to, perFoe }) =>
-    sum(receivers(plan.state, plan, to), (unit) => shieldWorth(plan, unit, barrierFor(plan.state, unit) * scale * plan.boost * (1 + perFoeOf(plan.state, plan.user, perFoe)))),
+  apply: (cast, effect) => { for (const unit of reached(cast, effect.to)) addBarrier(cast.scene, unit, barrierScale(cast.scene.state, cast.user, effect) * cast.boost, cast.user); },
+  worth: (plan, effect) =>
+    sum(receivers(plan.state, plan, effect.to), (unit) => shieldWorth(plan, unit, barrierFor(plan.state, unit) * barrierScale(plan.state, plan.user, effect) * plan.boost)),
 };
 export const mendRule: Rule<'mend'> = {
   apply: (cast, { guard, to }) => {

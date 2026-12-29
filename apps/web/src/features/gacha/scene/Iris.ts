@@ -1,10 +1,32 @@
-import { bayer, clamp, makeSheet, pack, paintPixels, type Ctx, type Sheet } from '../../../stage/canvas'
+import { bayer, makeSheet, pack, type Ctx, type Sheet } from '../../../stage/canvas'
 import type { View } from '../../../stage/view'
 
 const SOFT = 30
 // Dots between two sizes that are kept
 const STEP = 6
 const DARK = [9, 7, 24] as const
+
+// Light inside, dark outside. Only the band between them is counted dot by dot
+function paintRing({ ctx }: Sheet, radius: number) {
+  const reach = radius + SOFT
+  const image = ctx.createImageData(reach * 2, reach * 2)
+  const pixels = new Uint32Array(image.data.buffer).fill(pack(DARK))
+  for (let y = 0; y < reach * 2; y++) {
+    const down = (y - reach + 0.5) ** 2
+    const [outer, inner] = [reach, radius].map((r) => Math.floor(Math.sqrt(Math.max(0, r * r - down))))
+    const row = y * reach * 2
+    for (let x = reach - outer! - 1; x <= reach + outer!; x++) {
+      if (x === reach - inner!) {
+        pixels.fill(0, row + x, row + reach + inner!)
+        x = reach + inner!
+      }
+      if (x < 0 || x >= reach * 2) continue
+      const far = Math.sqrt((x - reach + 0.5) ** 2 + down)
+      if ((far - radius) / SOFT <= bayer(x, y)) pixels[row + x] = 0
+    }
+  }
+  ctx.putImageData(image, 0, 0)
+}
 
 // The dark closes in around one place
 export class Iris {
@@ -15,7 +37,7 @@ export class Iris {
     if (known) return known
     const reach = radius + SOFT
     const sheet = makeSheet(reach * 2, reach * 2)
-    paintPixels(sheet, (x, y) => (clamp((Math.hypot(x - reach + 0.5, y - reach + 0.5) - radius) / SOFT) > bayer(x, y) ? pack(DARK) : 0))
+    paintRing(sheet, radius)
     this.sheets.set(radius, sheet)
     return sheet
   }

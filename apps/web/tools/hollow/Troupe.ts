@@ -20,7 +20,10 @@ const { max } = Math
 
 // Plays every part of a visit, without a server
 export class Troupe {
-  readonly director = new Director(MUTE, prefersReducedMotion)
+  // Whoever leaves is gone as soon as that has been told
+  readonly director = new Director(MUTE, prefersReducedMotion, (act) => {
+    if (act.kind === 'answer' && act.result.escaped) this.scene!.host(null)
+  })
 
   constructor(private readonly place: PlaceId) {}
   scene: HollowScene | null = null
@@ -88,18 +91,16 @@ export class Troupe {
   answer(who: Who, charm: Charm, result: 'joins' | 'refuses' | 'leaves') {
     const guest = this.guest(who)
     this.director.answer(guest, charm, makeAnswer(result === 'joins', nobody, { escaped: result === 'leaves' }))
-    if (result === 'leaves') this.scene!.host(null)
   }
 
-  // Milliseconds of a frame, on the clock of the wall
-  cost(frames: number) {
+  // Milliseconds of a frame, on the clock of the wall. Whole: until everything is painted, not only asked for
+  cost(frames: number, whole: boolean) {
     const canvas = document.querySelector('canvas')!
     const ctx = canvas.getContext('2d')!
     const times = Array.from({ length: frames }, () => {
       const from = window.realNow()
       window.advance(1 / 60)
-      // Waits until everything is painted
-      ctx.getImageData(0, 0, 1, 1)
+      if (whole) ctx.getImageData(0, 0, 1, 1)
       return window.realNow() - from
     }).sort((a, b) => a - b)
     return { middle: times[frames >> 1]!, slow: times[max(0, Math.floor(frames * 0.95) - 1)]! }

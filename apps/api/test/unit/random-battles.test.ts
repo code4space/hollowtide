@@ -45,7 +45,7 @@ const lineup = (seed: number) => [0, 1, 2, 3, 4, 5].map((place) => seed + place 
 
 describe('battles of random moves', () => {
   it('has every kit there is', () => {
-    expect(KITS).toHaveLength(52 + SLEEPERS.length);
+    expect(KITS).toHaveLength(66 + SLEEPERS.length);
   });
   it.each(Array.from({ length: 13 }, (_, i) => i))('always end, and no number goes below zero, part %i', (part) => {
     const skies = [undefined, ...(Object.keys(WEATHERS) as WeatherId[])];

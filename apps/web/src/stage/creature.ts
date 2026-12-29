@@ -1,6 +1,6 @@
 import { SHEET_COLUMNS } from '../life/frames'
 import { borrow, type Dress } from '../life/sheets'
-import { makeSheet, pack, rgbOf, type Ctx, type Sheet } from './canvas'
+import { makeSheet, type Ctx, type Sheet } from './canvas'
 import { eyePixels } from './eyes'
 
 export const FRAME = 96
@@ -24,6 +24,8 @@ export interface Look {
   sink?: number
 }
 
+interface Faces { rests: ImageData; breathes: ImageData; blinks: ImageData }
+
 const NIGHT = '#0b1830'
 const EDGE = '#3f6484'
 
@@ -37,36 +39,40 @@ function filled(image: HTMLCanvasElement, ink: string): Sheet {
   return sheet
 }
 
+// Late light catches the upper left of the shape. Reading its pixels would stop the show
 function shapeOf(image: HTMLCanvasElement): Sheet {
-  const sheet = filled(image, NIGHT)
-  rim(sheet)
-  return sheet
+  const night = filled(image, NIGHT)
+  night.ctx.globalCompositeOperation = 'destination-in'
+  for (const right of [0, 1]) night.ctx.drawImage(image, right, 1)
+  const shape = filled(image, EDGE)
+  shape.ctx.drawImage(night.canvas, 0, 0)
+  return shape
 }
 
-// Late light catches the upper left of the shape
-function rim({ canvas, ctx }: Sheet) {
-  const image = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  const pixels = new Uint32Array(image.data.buffer)
-  const [night, edge] = [pack(rgbOf(NIGHT)), pack(rgbOf(EDGE))]
-  const solid = pixels.map((pixel) => (pixel >>> 24 > 100 ? 1 : 0))
-  for (let i = canvas.width + 1; i < pixels.length; i++) if (solid[i]) pixels[i] = solid[i - canvas.width] && solid[i - canvas.width - 1] ? night : edge
-  ctx.putImageData(image, 0, 0)
-}
-
-function frameOf(image: HTMLCanvasElement, frame: number) {
-  const { ctx } = makeSheet(FRAME, FRAME)
-  ctx.drawImage(image, frame * FRAME, 0, FRAME, FRAME, 0, 0, FRAME, FRAME)
-  return ctx.getImageData(0, 0, FRAME, FRAME)
+// All that is ever read, in one go
+function facesOf(image: HTMLCanvasElement): Faces {
+  const { ctx } = makeSheet((BLINK + 1) * FRAME, FRAME)
+  ctx.drawImage(image, 0, 0)
+  const all = ctx.getImageData(0, 0, (BLINK + 1) * FRAME, FRAME)
+  const faceOf = (frame: number) => {
+    const face = new ImageData(FRAME, FRAME)
+    for (let y = 0; y < FRAME; y++) {
+      const from = (y * all.width + frame * FRAME) * 4
+      face.data.set(all.data.subarray(from, from + FRAME * 4), y * FRAME * 4)
+    }
+    return face
+  }
+  return { rests: faceOf(0), breathes: faceOf(1), blinks: faceOf(BLINK) }
 }
 
 // Eyes a blink does not give away: left, top, right and low
 const LAMPS: Record<string, readonly [number, number, number, number]> = { mangrave: [36, 42, 45, 46], stormanta: [32, 31, 58, 36] }
 const BRIGHT = 200
 
-function eyesOf(image: HTMLCanvasElement, sprite: string): Sheet {
-  const face = frameOf(image, 0)
+function eyesOf({ rests, breathes, blinks }: Faces, sprite: string): Sheet {
+  const face = new ImageData(new Uint8ClampedArray(rests.data), FRAME, FRAME)
   const lamps = LAMPS[sprite]
-  const eyes = lamps ? null : eyePixels(face, frameOf(image, 1), frameOf(image, BLINK))
+  const eyes = lamps ? null : eyePixels(face, breathes, blinks)
   const isEye = (i: number) => {
     if (!lamps) return eyes!.has(i)
     const [x, y] = [i % FRAME, Math.floor(i / FRAME)]
@@ -93,6 +99,7 @@ function boundsOf(image: ImageData) {
 export class CreatureArt {
   private dark: { shape: Sheet; eyes: Sheet } | null = null
   private readonly lights = new Map<string, Sheet>()
+  private readonly faces: Faces
   // Row of the sheet that touches the ground
   private readonly feet: number
   // Half the width and the height of the body
@@ -100,7 +107,8 @@ export class CreatureArt {
   readonly tall: number
 
   private constructor(private readonly sprite: string, private readonly image: HTMLCanvasElement, readonly height: number) {
-    const { left, right, top, low } = boundsOf(frameOf(image, 0))
+    this.faces = facesOf(image)
+    const { left, right, top, low } = boundsOf(this.faces.rests)
     this.feet = low + 1 + Math.max(0, STANDS - low)
     this.half = Math.min(44, Math.max(20, (right - left) / 2))
     this.tall = Math.max(38, low - top)
@@ -122,7 +130,7 @@ export class CreatureArt {
 
   // Only made for those who hide
   private get shadow() {
-    this.dark ??= { shape: shapeOf(this.image), eyes: eyesOf(this.image, this.sprite) }
+    this.dark ??= { shape: shapeOf(this.image), eyes: eyesOf(this.faces, this.sprite) }
     return this.dark
   }
 

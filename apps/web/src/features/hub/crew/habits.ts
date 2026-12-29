@@ -116,7 +116,7 @@ export const HABITS: Record<string, Habit> = {
   elephanfare: habit('open fire plank', 3, 'crowd', 'heavy', ['open', 'sing', 'Leading a parade of one, so far'], ['You are in the parade now', 'note']),
   glasshush: habit('shade stone log', 1, 'none', 'glide', ['any', 'still', 'Crossing the yard since Monday'], ['A warm patch stays on the glass', 'snow']),
   nyaminyut: habit('kettle fire net', 3, 'crowd', 'hop', ['kettle', 'nibble', 'Eating the whistle off the kettle'], ['Nyut, and it looks up at you', 'heart']),
-  nyumbra: habit('shade edge top', 1, 'few', 'glide', ['shade', 'still', 'Making its corner a little darker'], ['Something in there twinkles', 'gleam'], nightly),
+  nyumbra: habit('shade edge top', 1, 'few', 'glide', ['shade', 'bow', 'Bowing to look into a lantern'], ['Loosens the string, just for you', 'gleam'], { ...warm, ...nightly }),
   nyamelody: habit('kettle fire log', 3, 'crowd', 'glide', ['fire', 'sing', 'Taking requests, and crumbs'], ['Plays the one you like', 'note']),
   parasquall: habit('net open edge', 4, 'few', 'glide', ['net', 'nibble', 'In the nets, up to every elbow'], ['Blew inside out, with a pop', 'drop']),
   krakenopy: habit('open pool edge', 2, 'crowd', 'glide', ['any', 'glow', 'Keeping the rain off the others'], ['Dripped on you, fondly', 'drop'], warm),
@@ -127,6 +127,13 @@ export const HABITS: Record<string, Habit> = {
   floemperor: habit('pool edge open', 1, 'crowd', 'heavy', ['any', 'still', 'Making room for one more'], ['Put its cloak round you', 'snow']),
   threadle: habit('shade log net', 2, 'none', 'trot', ['shade', 'glow', 'Hiding under something that shines'], ['Shook hands with your finger', 'gleam'], warm),
   loominous: habit('top shade log', 2, 'few', 'trot', ['top', 'glow', 'One more row before the sun is up'], ['Has mended your cuff', 'gleam'], warm),
+
+  crumbino: habit('fire kettle shade', 3, 'crowd', 'trot', ['any', 'still', 'Trying out another shape'], ['Your hand left a dent. It is fine.', 'heart']),
+  rotinoo: habit('fire kettle stone', 2, 'crowd', 'heavy', ['fire', 'doze', 'Rising a little in its sleep'], ['Broke you off the warm piece', 'steam'], warm),
+  capybarrow: habit('pool open stone', 1, 'crowd', 'heavy', ['pool', 'doze', 'Being sat on. It does not mind.'], ['A light went on in the mound', 'leaf']),
+  hibernaut: habit('pool plank shade', 1, 'few', 'heavy', ['any', 'doze', 'Snoring, one bubble at a time'], ['Patted you back without waking', 'sleep']),
+  astrolabrador: habit('open edge fire', 5, 'crowd', 'trot', ['open', 'dash', 'Bringing back a star it found'], ['Would like you to throw it again', 'gleam'], { ...cold, ...nightly }),
+  dragonflute: habit('pool net top', 5, 'few', 'glide', ['any', 'sing', 'Trying the tune one hole higher'], ['Left you the last note', 'note']),
 
   inkeeper: habit('fire kettle plank', 3, 'crowd', 'glide', ['fire', 'polish', 'Laying a place for somebody late'], ['Your usual place is still warm', 'steam'], warm),
   insomnolotl: habit('log fire shade', 3, 'crowd', 'trot', ['any', 'watch', 'Turning a page that is not there'], ['One more chapter, then. Just one.', 'spark'], { ...warm, ...nightly }),
@@ -141,6 +148,14 @@ export const HABITS: Record<string, Habit> = {
   egretful: habit('pool edge shade', 2, 'none', 'heavy', ['pool', 'bow', 'Practising. The pool is ahead.'], ['Hid its beak. The pool did not.', 'drop']),
   monocalf: habit('log plank open', 4, 'crowd', 'trot', ['any', 'watch', 'An hour with one crumb, so far'], ['Finds your nose enormous', 'heart']),
   telescopard: habit('open edge stone', 2, 'few', 'heavy', ['open', 'watch', 'Looking for a star it lost'], ['Let you look. It was still there.', 'gleam'], { ...warm, ...nightly }),
+  aspicle: habit('fire kettle log', 2, 'few', 'glide', ['fire', 'shake', 'Not cold. Just b-b-busy.'], ['Wound a bit of scarf round you', 'heart']),
+  cobrrra: habit('fire kettle stone', 1, 'none', 'glide', ['fire', 'shake', 'Shivering, and calling it a warning'], ['Let you warm your hands inside', 'steam']),
+  chinchillow: habit('log fire shade', 3, 'crowd', 'hop', ['any', 'doze', 'Fell asleep in the middle of a hop'], ['Plumped itself up for you', 'puff']),
+  eiderdowager: habit('shade log fire', 1, 'crowd', 'heavy', ['any', 'still', 'Counting who is still awake'], ['Late already. You are tucked in.', 'sleep'], nightly),
+  waddlet: habit('pool edge plank', 4, 'crowd', 'trot', ['pool', 'splash', 'Emptying a boot. There was a fish.'], ['Stood on your foot, in both boots', 'drop']),
+  mallardroit: habit('pool plank open', 3, 'crowd', 'trot', ['plank', 'bow', 'Bowing, and treading on the sash'], ['Let you straighten the feather', 'gleam']),
+  jouley: habit('fire open log', 5, 'crowd', 'trot', ['any', 'shake', 'Rubbing its belly until it crackles'], ['A small snap, then a big smile', 'spark'], warm),
+  wombattery: habit('stone open edge', 1, 'few', 'heavy', ['stone', 'polish', 'Squaring a stone that was not square'], ['Warm on top, square all round', 'spark'], warm),
 }
 
 const STRANGER = habit('open fire stone', 3, 'few', 'hop', ['any', 'watch', 'Getting used to the place'], ['Not sure about you yet', 'heart'])

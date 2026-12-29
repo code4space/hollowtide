@@ -7,5 +7,7 @@ export function celebrate(battle: BattleView) {
   if (done.has(battle)) return
   done.add(battle)
   audio.setTrack(null)
-  if (battle.winner !== null) audio.jingle(battle.winner === 0 ? 'victory' : 'defeat')
+  // Winning alone does not pass a trial
+  const isGood = battle.rewards?.trial?.passed ?? battle.winner === 0
+  if (battle.winner !== null) audio.jingle(isGood ? 'victory' : 'defeat')
 }

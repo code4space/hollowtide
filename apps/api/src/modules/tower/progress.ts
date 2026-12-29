@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
-import { firstClear, MILESTONES, mothOn, seasonClear, type FloorKind } from '../../content/tower.js';
+import { AMBER_FINDS } from '../../content/amber.js';
+import { firstClear, foundFirst, foundWeekly, MILESTONES, mothOn, seasonClear, type FloorKind } from '../../content/tower.js';
 import type { StoryLine } from '@hollowtide/contracts';
 import type { Tx } from '../../db/client.js';
 import { players, towerRuns, type TowerRunRow } from '../../db/schema.js';
@@ -43,8 +44,12 @@ async function payFloor(tx: Tx, playerId: string, season: string, floor: number,
     if (paid) for (const [resource, amount] of Object.entries(amounts) as [keyof Amounts, number][]) balances[resource] = (balances[resource] ?? 0) + amount;
     return paid;
   };
-  await pay(`first:${floor}`, firstClear(floor, kind));
-  await pay(`${season}:${floor}`, seasonClear(kind));
+  // Own keys, older saves never had these
+  if (await pay(`first:${floor}`, firstClear(floor, kind))) {
+    await pay(`found:${floor}`, foundFirst(kind));
+    await count(tx, playerId, { [AMBER_FINDS.spire]: Number(kind === 'boss') });
+  }
+  if (await pay(`${season}:${floor}`, seasonClear(kind))) await pay(`found:${season}:${floor}`, foundWeekly(kind));
   const milestone = MILESTONES.find((each) => each.floor === floor);
   const reached = milestone && (await pay(`milestone:${floor}`, milestone.reward));
   return { balances, story: [...(reached ? [milestone.story] : []), ...(boss ? [mothOn(boss.rule, floor)] : [])] };

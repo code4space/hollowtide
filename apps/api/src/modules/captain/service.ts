@@ -7,7 +7,7 @@ import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { islandProgress, players } from '../../db/schema.js';
 import { rejected } from '../../http/errors.js';
 
-async function knownCommands(db: Db | Tx, playerId: string): Promise<CommandId[]> {
+export async function knownCommands(db: Db | Tx, playerId: string): Promise<CommandId[]> {
   const done = await db.select({ id: islandProgress.islandId }).from(islandProgress).where(and(eq(islandProgress.playerId, playerId), eq(islandProgress.completed, true)));
   return COMMAND_IDS.filter((id) => {
     const { taughtBy } = COMMANDS[id];

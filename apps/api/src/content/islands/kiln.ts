@@ -157,7 +157,7 @@ export const KILN: Island = {
         grade: 'boss', level: 28, strength: 0.785, guard: 3, skillRank: 3, foes: [{ species: 'Slagmaw' }, { species: 'Kettlewren' }, { species: 'Kilnadillo' }],
         boss: { rule: 'forgeCycle', bulk: 4.6, guard: 5 },
       },
-      first: { draw: 5, moon: 1, shell: 4, pearl: 2, dust: 70, shard: 23 }, repeat: { dust: 32, shard: 2 },
+      first: { draw: 5, moon: 1, amber: 1, log: 1, shell: 4, pearl: 2, dust: 70, shard: 23 }, repeat: { dust: 32, shard: 2, notes: 1 },
     },
   ],
 };

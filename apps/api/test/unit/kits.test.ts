@@ -37,8 +37,8 @@ describe('every line', () => {
     const traits = Object.values(TRAITS);
     for (const values of [traits.map(({ name }) => name), traits.map(({ rules }) => JSON.stringify(rules))]) expect(new Set(values).size).toBe(values.length);
   });
-  it('covers 52 lines, five Wardens, and each Sleeper with its dream', () => {
-    expect(new Set(SPECIES.map(({ kit }) => kit)).size).toBe(52 + SLEEPERS.length);
+  it('covers 66 lines, five Wardens, and each Sleeper with its dream', () => {
+    expect(new Set(SPECIES.map(({ kit }) => kit)).size).toBe(66 + SLEEPERS.length);
     expect(new Set(SLEEPER_BEASTS.map(({ kit }) => kit)).size).toBe(SLEEPERS.length);
     expect(new Set(WARDEN_BEASTS.map(({ kit }) => kit)).size).toBe(5);
     for (const { kit } of ROSTER) expect(KIT_IDS).toContain(kit);

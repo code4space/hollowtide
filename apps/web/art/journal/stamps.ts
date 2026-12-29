@@ -24,6 +24,7 @@ export const MOTIFS: readonly (readonly [name: string, picture: string, ground: 
   ['winners', 'menu/team', 'rays'], ['no', 'role/combat', 'rays'], ['one', 'element/ember', 'rays'], ['natures', 'mood/proud', 'rays'],
   ['chains', 'reaction/wildfire', 'rays'], ['all', 'condition/broken', 'rays'], ['habits', 'quirk/hothead', 'rays'],
   ['wishes', 'care/talk', 'waves'], ['close', 'care/pet', 'waves'], ['soulbound', 'feature/bonds', 'waves'], ['errands', 'bond/errand', 'waves'],
+  ['raised', 'origin/raised', 'lattice'], ['mastery', 'mastery/5', 'lattice'], ['trials', 'vow/eyesOnIt', 'waves'], ['mill', 'program/wheel', 'bricks'], ['raise', 'resource/amber', 'lattice'],
 ]
 
 interface Inks { deep: RGB; mid: RGB; soft: RGB; pale: RGB; rim: RGB }

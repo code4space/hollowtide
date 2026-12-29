@@ -22,6 +22,7 @@ function useRivalFight(battle: BattleView | null) {
 }
 
 export function trackFor(battle: BattleView, rival: boolean): TrackName {
+  if (battle.mode === 'trial') return 'rival'
   if (battle.boss?.sleeper) return showOf(battle)?.track ?? 'warden'
   if (battle.boss) return battle.islandId === 'stillwater' ? 'finale' : 'warden'
   if (battle.mode === 'tower') return 'tower'

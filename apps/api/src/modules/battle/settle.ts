@@ -2,6 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { BattleRewards, SoloMode } from '@hollowtide/contracts';
 import { enemyExp, GROWING_EXP_BONUS, LOSS_EXP_SHARE, LOSS_MIN_ROUNDS, LOSS_REWARDS, MOON_CHARM_CHANCE, WIN_REWARDS } from '../../content/economy.js';
 import { canGrow } from '../../content/evolutions.js';
+import { learningOf } from '../../content/mastery.js';
 import { natureOf } from '../../content/companions.js';
 import { getSpecies, isGreatBeast, type Species } from '../../content/species.js';
 import type { Tx } from '../../db/client.js';
@@ -19,7 +20,9 @@ import { count, winsKey, type Tally } from '../journal/counters.js';
 import { settleSleeper } from '../deep/settle.js';
 import { companions } from '../journey/team.js';
 import { gainTrainerExp } from '../player/service.js';
-import { canEvolve, loadDeeds } from '../roster/evolution.js';
+import { canEvolve, familyOf, loadDeeds } from '../roster/evolution.js';
+import { loadMarks } from '../roster/mastery.js';
+import { settleTrial } from '../roster/trial-settle.js';
 import { finishLesson } from '../practice/progress.js';
 import { settleTowerBattle } from '../tower/progress.js';
 import { featsOf } from './feats.js';
@@ -67,6 +70,7 @@ async function readyIn(tx: Tx, playerId: string): Promise<CreatureRow[]> {
 
 export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, row: BattleRow, state: BattleState, forfeited: boolean): Promise<BattleRewards> {
   if (row.mode === 'practice') return settlePractice(tx, player, row, state);
+  if (row.trial) return { ...nothingFrom(state), ...await settleTrial(tx, player.id, row.trial, state, forfeited) };
   const readyBefore = new Set((await readyIn(tx, player.id)).map(({ id }) => id));
   const won = state.winner === 0;
   const consoled = !won && !forfeited && state.round >= LOSS_MIN_ROUNDS;
@@ -95,10 +99,11 @@ export async function settleBattle(tx: Tx, random: Random, player: PlayerRow, ro
   return { balances: combined(combined(amounts, balances), below?.balances ?? {}), ...found, ...(below && { deep: below.deep }), trainerExp, ...team, summary: summaryOf(state), stirring };
 }
 
+const nothingFrom = (state: BattleState): BattleRewards => ({ balances: {}, story: [], trainerExp: 0, creatures: [], exiled: null, summary: summaryOf(state), stirring: [] });
 // Nobody grows, and nothing is counted
 async function settlePractice(tx: Tx, player: PlayerRow, row: BattleRow, state: BattleState): Promise<BattleRewards> {
   const balances = state.winner === 0 && row.lesson ? await finishLesson(tx, player, row.lesson) : {};
-  return { balances, story: [], trainerExp: 0, creatures: [], exiled: null, summary: summaryOf(state), stirring: [] };
+  return { ...nothingFrom(state), balances };
 }
 
 interface Outcome { expGained: number; forfeited: boolean; boost: number }
@@ -110,6 +115,7 @@ async function boostOf(tx: Tx, { expeditionId }: BattleRow): Promise<number> {
 }
 async function growTeam(tx: Tx, playerId: string, row: BattleRow, state: BattleState, { expGained, forfeited, boost }: Outcome): Promise<Pick<BattleRewards, 'creatures' | 'exiled'>> {
   const owned = await roster(tx, playerId);
+  const marks = await loadMarks(tx, playerId);
   const weather = state.weather?.id ?? null;
   const result: Pick<BattleRewards, 'creatures' | 'exiled'> = { creatures: [], exiled: null };
   for (const unit of state.units) {
@@ -118,10 +124,10 @@ async function growTeam(tx: Tx, playerId: string, row: BattleRow, state: BattleS
     const memories = forfeited ? creature.memories : remember(creature.memories, memoriesOf(state, unit.id, weather));
     const isLost = state.winner !== 0 && creature.id === row.wagerId;
     // Whoever can still grow learns faster
-    const gained = isLost ? 0 : Math.round(expGained * (canGrow(creature.speciesId) ? 1 + GROWING_EXP_BONUS : 1));
+    const gained = isLost ? 0 : Math.round(expGained * (canGrow(creature.speciesId) ? 1 + GROWING_EXP_BONUS : 1) * learningOf(marks(familyOf(creature))));
     const next = gainExp(creature.level, creature.exp, creature.star, gained);
     const bond = afterFight({ ...creature, memories }, state.winner === 0, boost);
-    await countRank(tx, playerId, creature.affinity, bond.values.affinity);
+    await countRank(tx, creature, bond);
     await tx.update(creatures).set({ memories, ...bond.values, ...(gained ? next : {}), ...(isLost ? { exiledAt: new Date() } : {}) }).where(eq(creatures.id, creature.id));
     if (isLost) result.exiled = { id: creature.id, name: unit.name };
     else result.creatures.push({ id: creature.id, name: unit.name, expGained: gained, levelBefore: creature.level, levelAfter: next.level, affinity: bond.gained, rankUp: rankName(bond.reached) });

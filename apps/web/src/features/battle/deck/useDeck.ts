@@ -4,6 +4,8 @@ import { audio } from '../../../audio/AudioManager'
 import { nearest } from '../../../input/geometry'
 import { inputMode } from '../../../input/mode'
 import { useMediaQuery } from '../../../lib/useMediaQuery'
+import type { Helm } from '../mate/useHelm'
+import { cardOfOrder } from '../mate/order'
 import type { Aiming } from '../stage/Stage'
 import { callsOf, CAPTAIN_CARD, isCall } from './calls'
 import { cardsOf, firstTarget, forecastOf, isAimed, isReady, shelterOf, targetsOf, toAction, type Card, type CardId } from './cards'
@@ -21,6 +23,7 @@ interface Options {
   busy: boolean
   playing: boolean
   gate?: Gate | null
+  helm?: Helm | null
   act: (action: BattleAction) => void
   skipAhead?: () => void
   onSight: (unitId: string) => void
@@ -33,13 +36,14 @@ const NO_AIM: Aiming = { legal: [], reached: [], main: null, friendly: [], forec
 // Room for the captain beside the cards, as in captain.css
 const SPREAD = '(min-width: 1340px)'
 
-export function useDeck({ root, battle, busy, playing, gate = null, act, skipAhead, onSight }: Options) {
+export function useDeck({ root, battle, busy, playing, gate = null, helm = null, act, skipAhead, onSight }: Options) {
   const [state, dispatch] = useReducer(deckReducer, FRESH)
   const [look, setLook] = useState<Look | null>(null)
   const [queued, setQueued] = useState<CardId | null>(null)
   const spread = useMediaQuery(SPREAD)
   const { own, actor } = useActor(battle)
-  const live = own !== null && !busy
+  const steered = helm?.on ?? false
+  const live = own !== null && !busy && !steered
   const cards = cardsOf(battle, actor)
   const calls = callsOf(battle)
   const all = [...cards, ...calls, ...(calls.length && !spread ? [CAPTAIN_CARD] : [])]
@@ -50,7 +54,7 @@ export function useDeck({ root, battle, busy, playing, gate = null, act, skipAhe
 
   const open = (one: Card) => gate === null || isAsked(gate, one)
 
-  const turn = live ? `${battle.id} ${battle.version}` : null
+  const turn = live ? `${battle.id} ${battle.version} ${helm?.grip ?? 0}` : null
   const [seen, setSeen] = useState<string | null>(null)
   if (turn && turn !== seen) {
     setSeen(turn)
@@ -106,6 +110,10 @@ export function useDeck({ root, battle, busy, playing, gate = null, act, skipAhe
   }
 
   function choose(id: CardId, press: Press) {
+    if (steered) {
+      setQueued(id)
+      return helm?.release()
+    }
     if (id === 'captain') return toggleCalls()
     if (playing) {
       setQueued(id)
@@ -175,6 +183,7 @@ export function useDeck({ root, battle, busy, playing, gate = null, act, skipAhe
 
   // False lets the battle menu open
   function back(): boolean {
+    if (steered) return (helm?.release(), true)
     if (look?.by === 'focus') return (setLook(null), true)
     if (!live) return false
     if (state.step === 'cards' && !state.armed) return calling && (leaveCalls(), true)
@@ -213,7 +222,9 @@ export function useDeck({ root, battle, busy, playing, gate = null, act, skipAhe
   }, [live, state.armed])
 
   return {
-    live, looking, actor, cards, calls, card, state, aiming, look, spread, calling,
+    live, looking, steered, actor,
+    // What the first mate is playing right now
+    led: helm?.order && playing && helm.order.unit === actor.id ? cardOfOrder(helm.order.action, all) : null, cards, calls, card, state, aiming, look, spread, calling,
     // Lying down, so no body to press
     lying: state.step === 'target' && card.aim === 'fallen' ? targets : [],
     restOf: (one: Card) => (live && gate && !open(one) ? gate.reason : null),

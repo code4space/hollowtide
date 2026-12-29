@@ -1,4 +1,4 @@
-import { gainCurve, osc, seconds, TAU } from '../engine/dsp.ts'
+import { filter, gainCurve, osc, seconds, TAU } from '../engine/dsp.ts'
 import { shaker, wood } from '../engine/drums.ts'
 import { celesta, glass, handBell, marimba, musicBox } from '../engine/instruments.ts'
 import type { SHORE } from '../names.ts'
@@ -28,6 +28,12 @@ export const shore: Record<(typeof SHORE)[number], Recipe> = {
   ringGood: { gain: -4.5, room: 0.1, make: (next) => layers(0.35, [run(next, marimba(0.6), 'a4+d5', 0, 0.05, 0.35), 1], [run(next, wood(), 'a5', 0, 0, 0.05), 0.25]) },
   // a pillow. Try again
   ringMiss: { gain: -7, make: (next) => layers(0.26, [thud(150, 88, 0.16), 1], [hiss(next, 'low', 520, 0.12, { attack: 0.01 }), 0.9], [tune(next, marimba(0.3), 'd4 c4', [0, 0.08], 0, 0.26), 0.5]) },
+  // before its time: dry, short, and it asks
+  ringEarly: { gain: -8.5, room: 0.06, make: (next) => layers(0.26, [tune(next, wood(), 'a4 b4', [0, 0.075], 0, 0.24), 1], [tune(next, marimba(0.25), 'a4 b4', [0, 0.075], 0, 0.24), 0.9], [thud(190, 120, 0.06), 0.5]) },
+  // it has gone by: soft, and it sinks
+  ringLate: { gain: -9.5, room: 0.16, make: (next) => layers(0.42, [filter(ease(tune(next, glass(0.03), 'e4 d4', [0, 0.1], 0.12, 0.42), 0.02, 0.15), 'low', 800), 1], [hiss(next, 'low', path([0, 700], [0.3, 260]), 0.32, { attack: 0.05 }), 0.8]) },
+  // well waited
+  ringPatient: { gain: -12.5, room: 0.4, make: (next) => layers(0.6, [swish(next, 0.32, 900, 1900, 0.4, 1.4), 0.6], [run(next, celesta(0.5), 'a5+e6', 0, 0.05, 0.5), 0.6, 0.09]) },
   // it saw you
   ringStartle: {
     gain: -4.5, room: 0.06,

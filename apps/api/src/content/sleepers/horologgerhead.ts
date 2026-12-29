@@ -56,9 +56,9 @@ export const HOROLOGGERHEAD: SleeperDef = {
   cycles: { lead: [['slowPaddle', 'gearTeeth', 'windUp'], ['gearTeeth', 'slowPaddle', 'windUp'], ['slowPaddle', 'gearTeeth']] },
   endText: 'It draws in its head. Somewhere inside, very quietly, it strikes good night.',
   depths: {
-    1: { name: 'Ankle Deep', level: 50, strength: 2.5, bulk: 3.8, guard: 6, reward: { draw: 5, pearl: 2, moon: 1, shard: 36, dust: 140 }, again: { dust: 52, shard: 2 }, title: 'a-minute-early' },
-    2: { name: 'Over Your Head', level: 55, strength: 2.55, bulk: 3.8, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 58, dust: 165 }, again: { dust: 60, shard: 3 }, title: 'the-twelfth-stroke' },
-    3: { name: 'No Bottom', level: 60, strength: 2.65, bulk: 3.8, guard: 7, reward: { draw: 8, pearl: 4, moon: 2, shard: 82, dust: 200 }, again: { dust: 72, shard: 4 }, title: 'keeper-of-hours' },
+    1: { name: 'Ankle Deep', level: 50, strength: 2.5, bulk: 3.8, guard: 6, reward: { draw: 5, amber: 1, log: 1, pearl: 2, moon: 1, shard: 36, dust: 140 }, again: { notes: 1, dust: 52, shard: 2 }, title: 'a-minute-early' },
+    2: { name: 'Over Your Head', level: 55, strength: 2.55, bulk: 3.8, guard: 7, reward: { draw: 6, amber: 1, log: 2, pearl: 3, moon: 1, shard: 58, dust: 165 }, again: { notes: 2, dust: 60, shard: 3 }, title: 'the-twelfth-stroke' },
+    3: { name: 'No Bottom', level: 60, strength: 2.65, bulk: 3.8, guard: 7, reward: { draw: 8, amber: 1, log: 2, memoir: 1, pearl: 4, moon: 2, shard: 82, dust: 200 }, again: { log: 1, dust: 72, shard: 4 }, title: 'keeper-of-hours' },
   },
   feats: [
     { id: 'horologgerhead-once', name: 'No Second Thoughts', text: 'Win without it ever turning the clock back', reward: { shard: 14, dust: 60 }, met: never('turnedBack') },

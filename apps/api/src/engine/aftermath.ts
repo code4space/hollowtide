@@ -5,7 +5,7 @@ import { expectedDamage } from './damage.js';
 import { quirkStops } from './quirks/habits.js';
 import { alive, conditionOf, elementOf, foeOf, foesOf, lastToAct, mates, stampOf } from './rules.js';
 import { dismiss } from './summons.js';
-import { bearer, rulesOf, tipsNow, traitWorks } from './traits.js';
+import { bearer, rulesOf, tipsNow, traitWorks, undoerOf } from './traits.js';
 import type { Scene, Side, Unit } from './types.js';
 import { addBarrier, addMomentum, byOf, heal, loseHealth, MOMENTUM } from './vitals.js';
 import { RESOLVE } from '../content/captain.js';
@@ -30,6 +30,17 @@ function tipOver(scene: Scene, unit: Unit) {
   traitWorks(scene, unit);
   scene.events.push({ t: 'tip', unit: unit.id, up: false, hp: unit.hp });
   applyCondition(scene, unit, { id: 'tipped', turns: 0 }, unit);
+}
+
+// Once, as if it had never happened
+function takeBack(scene: Scene, fallen: Unit): boolean {
+  const friend = undoerOf(scene.state, fallen);
+  if (!friend) return false;
+  friend.spent.push('undoes');
+  fallen.hp = Math.max(1, Math.round(fallen.maxHp * rulesOf(friend).undoes!));
+  traitWorks(scene, friend);
+  scene.events.push({ t: 'revive', unit: fallen.id, hp: fallen.hp, by: friend.id });
+  return true;
 }
 
 // The captain's word outlives whoever heard it first
@@ -96,6 +107,7 @@ export function settle(scene: Scene) {
   let last: Side | null = null;
   for (let fallen = next(); fallen; fallen = next()) {
     if (tipsNow(fallen)) { tipOver(scene, fallen); continue; }
+    if (takeBack(scene, fallen)) continue;
     last = fallen.side;
     faint(scene, fallen);
     lastWords(scene, fallen);

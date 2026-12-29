@@ -26,7 +26,7 @@ const PURSES: Record<GoalTopic, [Amounts, Amounts, Amounts, Amounts]> = {
 };
 
 interface Ladder {
-  id: string; topic: GoalTopic; title: string; text: (target: string) => string; measure: Measure; targets: number[]; titleReward?: TitleId; lastExtra?: Amounts;
+  id: string; topic: GoalTopic; title: string; text: (target: string) => string; measure: Measure; targets: number[]; titleReward?: TitleId; lastExtra?: Amounts; opensAfter?: string;
 }
 const LADDER_LIST: Ladder[] = [
   {
@@ -138,6 +138,22 @@ const LADDER_LIST: Ladder[] = [
     text: (n) => `Finish this many errands for your Familiars: ${n}.`,
   },
   {
+    id: 'raised', topic: 'raise', title: 'I Knew You When', measure: ({ raised }) => raised, targets: [1, 4, 10], lastExtra: { amber: 1 },
+    text: (n) => `Familiars to raise all the way to their last form: ${n}. Luck does not count. Luck never got up at night.`,
+  },
+  {
+    id: 'mastery', topic: 'raise', title: 'Runs in the Family', measure: ({ mastery }) => mastery, targets: [3, 12, 30, 60],
+    text: (n) => `Mastery ranks to reach, all families together: ${n}. Echoes do it, wherever they come from.`,
+  },
+  {
+    id: 'trials', topic: 'raise', title: 'Face to Face', measure: 'trialsPassed', targets: [1, 4, 10], lastExtra: { amber: 1 }, opensAfter: 'story-lanternmire-warden',
+    text: (n) => `Trials to pass with the vow kept: ${n}. The reflection has all the time in the world.`,
+  },
+  {
+    id: 'mill', topic: 'raise', title: 'Round and Round', measure: 'millShifts', targets: [3, 20, 75], opensAfter: 'story-lanternmire-camp',
+    text: (n) => `Whole shifts to finish at the Tide Mill: ${n}. The wheel does not count. You do.`,
+  },
+  {
     id: 'climb', topic: 'tower', title: 'How High Is That?', measure: ({ towerBest }) => towerBest, targets: [5, 15, 25, 40],
     text: (n) => `Beat floor ${n} of the Tower.`, titleReward: 'allergic-to-stairs',
   },
@@ -148,13 +164,13 @@ const LADDER_LIST: Ladder[] = [
 ];
 
 const stepId = (ladder: string, at: number) => `ladder-${ladder}-${at}`;
-const stepsOf = ({ id, topic, title, text, measure, targets, titleReward, lastExtra }: Ladder): Goal[] => targets.map((target, i) => {
+const stepsOf = ({ id, topic, title, text, measure, targets, titleReward, lastExtra, opensAfter }: Ladder): Goal[] => targets.map((target, i) => {
   const [at, of] = [i + 1, targets.length];
   const last = at === of;
   return {
     id: stepId(id, at), kind: 'achievement', topic, title, text: text(target.toLocaleString('en-US')), target, measure, step: { at, of },
     reward: { ...PURSES[topic][i], ...(last ? lastExtra : {}) },
-    needs: i ? stepId(id, i) : undefined, titleReward: last ? titleReward : undefined,
+    needs: i ? stepId(id, i) : opensAfter, titleReward: last ? titleReward : undefined,
   };
 });
 export const LADDERS: Goal[] = LADDER_LIST.flatMap(stepsOf);

@@ -1,9 +1,10 @@
 import { drive, envelope, filter, gainCurve, noise, osc, seconds, TAU, type Random } from '../engine/dsp.ts'
 import { drop, frog, gust, wood } from '../engine/drums.ts'
-import { anvil, chime, choir, flute, glass, handBell, marimba, pluck, reed, towerBell } from '../engine/instruments.ts'
+import { anvil, chime, choir, flute, glass, handBell, marimba, musicBox, pluck, reed, towerBell } from '../engine/instruments.ts'
 import type { MomentName } from '../names.ts'
 import { shortLoudness } from '../engine/master.ts'
 import { cook, type Recipe } from '../sounds/cook.ts'
+import { thunder } from '../sounds/foley.ts'
 import { hiss, layers, path, run, scatter, sweep, thud } from '../sounds/kit.ts'
 
 /** Wood or metal under load: a slow row of uneven clicks. */
@@ -76,6 +77,14 @@ const recipes: Record<MomentName, Omit<Recipe, 'gain'>> = {
   coins: { room: 0.1, make: (next) => run(next, handBell(0.25), 'e6 b6 g6', 0.055, 0, 0.45) },
   chatter: { room: 0.25, make: (next) => run(next, marimba(0.3), 'e4 d4 g4', 0.12, 0, 0.5) },
   star: { room: 0.6, make: fallingStar },
+  sunkenBell: { room: 0.8, make: (next) => filter(layers(3.1, [run(next, towerBell(1), 'b3', 0, 0, 3), 1], [sweep('sine', 123, 121, 2.2, 0.02), 0.2]), 'low', 1000) },
+  lampBreath: { room: 0.3, make: (next) => layers(1.5, [envelope(hiss(next, 'low', path([0, 380], [0.5, 1200], [1.3, 420]), 1.4, { attack: 0.4, hold: 0.5 }), 0.7, { attack: 0.35, release: 0.6 }), 1], [run(next, glass(0.3), 'f#4', 0, 0.6, 1.3), 0.35, 0.1]) },
+  brassWind: { room: 0.6, make: (next) => run(next, flute(0.35), 'e4+b4', 0, 1.6, 2.6) },
+  gears: { room: 0.35, make: (next) => filter(layers(2.4, ...[0, 0.42, 0.84, 1.26, 1.68, 2.1].map((at, i) => [run(next, anvil(0.2), i % 2 ? 'a4' : 'e4', 0, 0, 0.2), i % 2 ? 0.5 : 0.8, at] as const)), 'low', 1700) },
+  farThunder: { room: 0.6, make: (next) => filter(thunder(next, 3, { crack: 0, deep: 110 }), 'low', 420) },
+  // three of its notes are gone
+  lostTeeth: { room: 0.55, make: (next) => layers(2.9, ...([['e5', 0], ['a5', 0.3], ['f#5', 0.9], ['g5', 1.5], ['e5', 2.1]] as const).map(([note, at]) => [run(next, musicBox(), note, 0, 0.1, 0.8), 1 - at * 0.15, at] as const)) },
+  shutter: { room: 0.3, make: (next) => layers(1.1, [strain(next, 0.5, 290, 380, 19), 0.35], [run(next, wood(), 'e4', 0, 0, 0.14), 0.9, 0.46], [run(next, wood(), 'd4', 0, 0, 0.14), 0.45, 0.68], [run(next, wood(), 'e4', 0, 0, 0.14), 0.25, 0.8]) },
 }
 
 export const MOMENT_LOUDNESS = -22

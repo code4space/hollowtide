@@ -1,29 +1,26 @@
 import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { DUEL_ROUNDS, duelSetup } from '../src/content/duels.js';
-import { ENCOUNTER_WEIGHTS } from '../src/content/capture.js';
 import { FIRST_COMMANDS, RIVAL_COMMANDS } from '../src/content/captain.js';
 import { ISLANDS, type Island, type IslandNode } from '../src/content/islands.js';
-import { SPECIES, SPECIES_BY_TIER, WILD_SPECIES, type Species } from '../src/content/species.js';
+import { SPECIES, WILD_SPECIES, type Species } from '../src/content/species.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
 import { buildEnemies, buildFight, DIFFICULTY } from '../src/engine/enemies.js';
-import { pick, roll, type RngHolder } from '../src/engine/rng.js';
+import { pick, type RngHolder } from '../src/engine/rng.js';
 import { activeUnit } from '../src/engine/rules.js';
-import { unitSetup } from '../src/engine/setup.js';
-import { creatureStats, powerRating } from '../src/engine/stats.js';
 import type { BattleState, UnitSetup } from '../src/engine/types.js';
 import { QUIRK_IDS } from '../src/content/quirks.js';
 import { withQuirks } from '../src/engine/quirks/assign.js';
 import type { QuirkId } from '@hollowtide/contracts';
+import { grownCrew, GROWN, GROWTH, likelyTeam, member } from './crews.js';
 import { attackOnly, biggestNumber, blindToQuirks, sensible, type Policy } from './policies.js';
 
 // npm run sim -- [arena|growth|teams|species|islands|newcomers|duels|quirks] [runs] [island or mode] [place or level]
 // npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [runs] lives in simulate-kits.ts
+// npm run sim -- strategies [fights each] [early|middle|late|all] [crews of each] lives in simulate-strategies.ts
 const [scope = 'arena', runs = '600', only, place] = process.argv.slice(2);
 const RUNS = Number(runs);
 
 const POLICIES = [['attack only', attackOnly], ['biggest number', biggestNumber], ['sensible', sensible]] as const;
-
-const member = (s: Species, level: number, star = 1, rank = 1): UnitSetup => unitSetup(s, level, creatureStats(s, level, star, 'even'), rank, { creatureId: String(s.id) });
 
 function finish(start: BattleState, policy: Policy) {
   let state = start;
@@ -52,16 +49,14 @@ function trio(rng: RngHolder, pool: Species[]): Species[] {
   return [...chosen];
 }
 
-const FULL_CREW: Role[] = ['Tanker', 'Combat', 'Support'];
-const strongest = (role: Role, howMany: number) => SPECIES.filter((s) => s.role === role)
-  .sort((a, b) => powerRating(creatureStats(b, 30, 1, 'even')) - powerRating(creatureStats(a, 30, 1, 'even'))).slice(0, howMany);
 // Teams as real players grow them
 function growth() {
-  for (const mode of ['normal', 'highStakes'] as ArenaMode[]) for (const [level, star, rank] of [[8, 1, 1], [20, 2, 2], [35, 3, 3], [60, 5, 5]] as const) {
+  for (const mode of ['normal', 'highStakes'] as ArenaMode[]) for (const grown of GROWTH) {
+    const [level, star, rank] = grown;
     if ((only && only !== mode) || (place && Number(place) !== level)) continue;
     const cells = POLICIES.flatMap(([name, policy]) => [30, 3].map((howMany) => `${name}${howMany === 3 ? ', best' : ''} ${repeat((seed) => {
       const rng = { rng: seed * 7919 };
-      const team = FULL_CREW.map((role) => ({ ...member(pick(rng, strongest(role, howMany)), level, star, rank), star }));
+      const team = grownCrew(rng, howMany, grown);
       return finish(createBattle({ seed, teams: [team, buildEnemies(rng, mode, team)], ai: [null, DIFFICULTY[mode].grade], commands: [FIRST_COMMANDS, mode === 'highStakes' ? RIVAL_COMMANDS : null] }).state, policy);
     })}`));
     console.log(mode.padEnd(11), `L${level} star ${star} rank ${rank}`.padEnd(20), cells.join('   '));
@@ -110,24 +105,6 @@ function species() {
     return { s, tally };
   }).sort((a, b) => b.tally.rate - a.tally.rate);
   for (const { s, tally } of rows) console.log(s.name.padEnd(12), `T${s.tier}`, SHORT[s.role], s.elements.join('/').padEnd(12), s.kit.padEnd(12), String(tally));
-}
-
-// What bots have by then, a little lower
-interface Grown { catches: number; star: number; rank: number }
-const GROWN: Record<string, Grown> = {
-  drybell: { catches: 8, star: 1, rank: 1 }, lanternmire: { catches: 20, star: 2, rank: 2 }, kiln: { catches: 26, star: 3, rank: 2 },
-  vane: { catches: 32, star: 3, rank: 3 }, stillwater: { catches: 38, star: 4, rank: 4 },
-};
-// Best three of the catches
-function likelyTeam(rng: RngHolder, level: number, { catches, star, rank }: Grown): UnitSetup[] {
-  const total = Object.values(ENCOUNTER_WEIGHTS).reduce((sum, weight) => sum + weight, 0);
-  const caught = new Set<Species>();
-  while (caught.size < catches) {
-    let left = roll(rng) * total;
-    const tier = ([1, 2, 3, 4, 5, 6, 7, 8] as Tier[]).find((t) => (left -= ENCOUNTER_WEIGHTS[t]) < 0) ?? 1;
-    caught.add(pick(rng, SPECIES_BY_TIER.get(tier)!));
-  }
-  return [...caught].map((s) => member(s, level, star, rank)).sort((a, b) => powerRating(b.stats) - powerRating(a.stats)).slice(0, 3);
 }
 
 function fightNode(seed: number, { id }: Island, { fight }: IslandNode, offset: number, policy: Policy) {
@@ -196,7 +173,7 @@ function quirks() {
   const level = Number(place) || 30;
   const play = (seed: number, id: QuirkId | null, policy: Policy) => {
     const rng = { rng: seed * 7919 };
-    const team = FULL_CREW.map((role) => ({ ...member(pick(rng, strongest(role, 30)), level, 2, 2), star: 2 }));
+    const team = grownCrew(rng, 30, [level, 2, 2]);
     const mode = only === 'highStakes' ? only : 'normal';
     const plain = buildEnemies(rng, mode, team).map(({ quirk: _, ...foe }): UnitSetup => foe);
     const foes = id ? withQuirks(rng, plain, [id]) : plain;
@@ -228,4 +205,5 @@ function quirks() {
 
 const scopes: Record<string, () => void> = { arena, growth, teams, species, islands, newcomers, duels, quirks };
 if (['lines', 'forms', 'abilities', 'leanings', 'synergy', 'company', 'weather'].includes(scope)) await import('./simulate-kits.js');
+else if (scope === 'strategies') await import('./simulate-strategies.js');
 else (scopes[scope] ?? arena)();

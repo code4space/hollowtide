@@ -1,40 +1,26 @@
 import { eq } from 'drizzle-orm';
 import { ISLANDS } from '../../src/content/islands.js';
 import { JOURNEY } from '../../src/content/journey.js';
-import type { Memories } from '../../src/content/memories.js';
-import { speciesNamed, WARDEN_BEASTS, WILD_SPECIES } from '../../src/content/species.js';
-import type { Tx } from '../../src/db/client.js';
-import { creatures, goalClaims, islandProgress, players } from '../../src/db/schema.js';
-import { grantReward, type Amounts } from '../../src/economy/ledger.js';
+import { WARDEN_BEASTS, WILD_SPECIES } from '../../src/content/species.js';
+import { goalClaims, players } from '../../src/db/schema.js';
 import { saveProgress } from '../../src/modules/deep/progress.js';
-import { count, kinKey, seenKey, winsKey } from '../../src/modules/journal/counters.js';
-
-interface Friend { name: string; level: number; star?: number; rank?: number; memories?: Memories }
-export interface Scene { username: string; shows: string; build: (tx: Tx, playerId: string) => Promise<void> }
-
-async function befriend(tx: Tx, playerId: string, friends: Friend[]) {
-  const rows = await tx.insert(creatures).values(friends.map(({ name, level, star = Math.ceil(level / 30), rank = 1, memories = {} }) =>
-    ({ playerId, speciesId: speciesNamed(name).id, level, star, temperament: 'even' as const, signatureSkillRank: rank, memories }))).returning();
-  await count(tx, playerId, Object.fromEntries(rows.flatMap(({ speciesId }) => [[kinKey(speciesId), 1], [seenKey(speciesId), 1]])));
-  await tx.update(players).set({ starterTaken: true, loadout: rows.slice(0, 3).map(({ id }) => id) }).where(eq(players.id, playerId));
-}
-const fund = (tx: Tx, playerId: string, amounts: Amounts) => grantReward(tx, playerId, amounts, 'seed', 'seed');
-const finish = (tx: Tx, playerId: string, islands: number) => tx.insert(islandProgress).values(ISLANDS.slice(0, islands).map(({ id, nodes }) =>
-  ({ playerId, islandId: id, cleared: nodes.map((node) => node.id), revealed: nodes.filter(({ hidden }) => hidden).map((node) => node.id), completed: true })));
+import { count, seenKey, winsKey } from '../../src/modules/journal/counters.js';
+import { befriend, finish, fund, type Scene } from './parts.js';
 
 export const SCENES: Scene[] = [
   {
-    username: 'evolver', shows: 'a driftkin ready for every kind of path, three of them with two ways open',
+    username: 'evolver', shows: 'a driftkin ready for every kind of path, three of them with two ways open, and Jackafuse and Nudibrute before their trials',
     async build(tx, playerId) {
       await befriend(tx, playerId, [
-        { name: 'Brinehelm', level: 34, memories: { knockouts: 25, wins: 20 } }, { name: 'Slagbuck', level: 34, memories: { reactions: 12, wins: 9 } }, { name: 'Lampincer', level: 34 },
+        { name: 'Brinehelm', level: 36, great: 'passed', memories: { knockouts: 25, wins: 20 } }, { name: 'Slagbuck', level: 36, great: 'passed', memories: { reactions: 12, wins: 9 } }, { name: 'Lampincer', level: 36, great: 'passed' },
+        { name: 'Jackafuse', level: 36, great: 'waiting', memories: { storms: 5 } }, { name: 'Nudibrute', level: 33, great: 'waiting' },
         { name: 'Brinepup', level: 16, memories: { wins: 8 } }, { name: 'Dewmote', level: 14 }, { name: 'Quarrat', level: 15, memories: { guards: 12 } }, { name: 'Kettlewren', level: 22, memories: { heats: 3 } },
-        { name: 'Lurelet', level: 25 }, { name: 'Erminence', level: 32, rank: 3 }, { name: 'Cairnox', level: 34, memories: { long: 8 } }, { name: 'Brambloom', level: 30, star: 2, memories: { struck: 120 } },
+        { name: 'Lurelet', level: 25 }, { name: 'Erminence', level: 36, great: 'passed', rank: 3 }, { name: 'Cairnox', level: 36, great: 'passed', memories: { long: 8 } }, { name: 'Brambloom', level: 36, great: 'passed', memories: { struck: 120 } },
         { name: 'Prismite', level: 9 }, { name: 'Halcyora', level: 12 },
       ]);
       await finish(tx, playerId, ISLANDS.length);
       await tx.update(players).set({ towerBest: 15 }).where(eq(players.id, playerId));
-      await fund(tx, playerId, { draw: 10, shell: 10, dust: 2000, shard: 100, bell: 2, wick: 2, glass: 2, feather: 2, drop: 2 });
+      await fund(tx, playerId, { draw: 10, shell: 10, dust: 2000, shard: 100, bell: 2, wick: 2, glass: 2, feather: 2, drop: 2, amber: 6, notes: 8, log: 3, memoir: 1 });
     },
   },
   {

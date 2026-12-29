@@ -16,7 +16,7 @@ import type { Door } from './door'
 import { Eye, type Moment } from './Eye'
 import { drawGlint } from './Glint'
 import type { HollowScene } from './hollow'
-import { SEAT, spotIn } from './layout'
+import { FEET, SEAT, spotIn } from './layout'
 import { drifted, moodOf, verseMood, type Mood } from './mood'
 import { partingOf, TO_HARBOUR } from './partings'
 import { Reflection } from './Reflection'
@@ -135,7 +135,7 @@ export abstract class BaseHollow implements HollowScene, Moment {
     this.spot = spotIn(view)
     this.veil.look(view)
     this.arrange(view)
-    this.company.look(view.width)
+    this.company.look(view.width, this.spot[1] + FEET + SEAT[1])
     this.joining?.look(view)
   }
 

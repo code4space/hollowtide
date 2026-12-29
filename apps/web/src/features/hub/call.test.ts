@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AdventureView, IslandNodeView } from '@hollowtide/contracts'
 import { learner, makeBattle, makeDuel, player } from '../../test/fixtures'
 import { makeDeep, restless, settled } from '../deep/tests/deepView'
+import { makeMill, makeWorker, pupil, second } from '../mill/tests/millView'
 import { pickCall } from './call'
 
 const node = (id: string, more: Partial<IslandNodeView> = {}): IslandNodeView => ({
@@ -34,6 +35,14 @@ describe('pickCall', () => {
     expect(pickCall({ player: learner([], { to: '/cove' }), adventure })).toMatchObject({ to: '/cove', place: null })
   })
 
+  it('fetches whoever is done at the mill, but never talks over the guide', () => {
+    const done = makeMill({ workers: [makeWorker(pupil, { ago: 9 })] })
+    expect(pickCall({ player, adventure, mill: done })).toMatchObject({ to: '/mill', place: 'mill', title: 'Threadle is done', action: 'Bring home', picture: 'mill/view' })
+    expect(pickCall({ player, adventure, mill: makeMill({ workers: [makeWorker(pupil, { ago: 9 }), makeWorker(second, { ago: 9 })] }) }).title).toBe('2 are done')
+    expect(pickCall({ player, adventure, mill: makeMill({ workers: [makeWorker(pupil)] }) }).to).toBe('/adventure')
+    expect(pickCall({ player: learner([]), adventure, mill: done }).testId).toBe('hub-lesson')
+  })
+
   it('shows the island a step is about', () => {
     expect(pickCall({ player: learner([]), adventure })).toMatchObject({ title: 'A Landing', picture: 'battle/kiln' })
   })
@@ -61,6 +70,10 @@ describe('pickCall', () => {
 
   it('names the place of a dive that is not over', () => {
     expect(pickCall({ player, battle: makeBattle({ mode: 'deep' }) })).toMatchObject({ place: 'deep', kicker: 'The Undertow' })
+  })
+
+  it('leads back to a trial that is not over', () => {
+    expect(pickCall({ player, battle: makeBattle({ mode: 'trial' }) })).toMatchObject({ picture: 'battle/stillwater', kicker: 'The Reflection', testId: 'resume-battle' })
   })
 
   it('still knows the way when the islands did not load', () => {

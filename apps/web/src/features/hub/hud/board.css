@@ -38,7 +38,7 @@
 .quayplace .badge-count { top: calc(-12 * var(--u)); right: calc(50% - 21 * var(--u)); }
 .quayplace > .key-hint { position: absolute; top: calc(-10 * var(--u)); left: calc(50% - 22 * var(--u)); }
 
-/* Smaller portholes where nine must share a tablet */
+/* Smaller portholes where ten must share a tablet */
 @media (min-width: 768px) and (max-width: 1023px) {
   .quayboard { --u: 2px; }
   .quayboard-planks { padding-inline: 6px; }
