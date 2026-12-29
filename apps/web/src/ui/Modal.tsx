@@ -45,6 +45,8 @@ export function Modal({ title, onClose, children, testId, width = 'normal' }: Pr
       aria-labelledby={titleId}
       data-testid={testId}
       onCancel={(event) => {
+        // React passes it on to the sheet around it
+        if (event.target !== ref.current) return
         event.preventDefault()
         close()
       }}

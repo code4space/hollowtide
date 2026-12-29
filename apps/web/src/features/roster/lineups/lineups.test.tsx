@@ -132,7 +132,7 @@ describe('two side by side', () => {
   })
 })
 
-describe('a dozen tries', () => {
+describe('trying a team out', () => {
   it('tries the team at hand, and tells the truth about it', async () => {
     const { calls } = await prepare(makeLineups(), { 'POST roster/dry-run': () => ({ body: makeDryRun() }) })
     await click('try-team')

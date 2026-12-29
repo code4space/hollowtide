@@ -17,7 +17,7 @@ function gusts(air: Air, front: boolean) {
       turns: 2, high: tall + 44, spin: gust * 1.3 + t * 3.4, from: Math.max(0, head - 0.34), to: Math.min(gather, head),
       radius: (share) => (half + 10 + share * 26) * (1 + (1 - light) * 0.5) * (1 - hold * 0.45),
     }, front, (px, py, share) => {
-      const near = 1 - (head - share) / 0.34
+      const near = Math.max(0, 1 - (head - share) / 0.34)
       if (near < 0.3 && Math.round(px) % 3) return
       // A broad head, a long thin tail
       const thick = Math.max(1, Math.round(Math.sin(near ** 1.6 * Math.PI) * 7))

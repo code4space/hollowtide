@@ -48,7 +48,7 @@ interface Props { name: string; ids: string[]; foes?: Foes; onClose: () => void 
 export function DryRunSheet({ name, ids, foes, onClose }: Props) {
   const { result, error, again, skip } = useDryRun(rehearsalFor(ids, foes))
   return (
-    <Modal title="A dozen tries" onClose={onClose} testId="dry-run">
+    <Modal title="Trying it out" onClose={onClose} testId="dry-run">
       <div className="rehearse" onClick={skip}>
         <div className="rehearse-who"><Faces ids={ids} /><div><h3>{name}</h3><p>{foes?.kinds.length ? `Against: ${foes.title}` : 'Against all sorts of foes'}</p></div></div>
         {error ? <ErrorState error={error} onRetry={again} /> : (
@@ -61,7 +61,7 @@ export function DryRunSheet({ name, ids, foes, onClose }: Props) {
             {result && (
               <>
                 <p className="muted rehearse-note">Played by a sensible hand. Yours may do better.</p>
-                <Button onClick={again} icon={uiIcon('refresh')} data-testid="dry-run-again">Another dozen</Button>
+                <Button onClick={again} icon={uiIcon('refresh')} data-testid="dry-run-again">Try again</Button>
               </>
             )}
           </>

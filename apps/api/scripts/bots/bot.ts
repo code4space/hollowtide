@@ -37,7 +37,7 @@ export class Bot {
   readonly milestones: Milestone[] = [];
   readonly checkpoints: Checkpoint[] = [];
   readonly problems = new Set<string>();
-  readonly rolls = { draws: 0, baited: 0, throws: 0, caught: 0, escaped: 0, grown: 0, evolved: 0, goals: 0, expeditions: 0, wipes: 0 };
+  readonly rolls = { draws: 0, baited: 0, throws: 0, caught: 0, escaped: 0, grown: 0, evolved: 0, trials: 0, goals: 0, expeditions: 0, wipes: 0 };
   readonly searched: Record<PlaceId, number> = { glade: 0, stair: 0, orrery: 0 };
   readonly name: string;
   held: Partial<Record<Charm, number>> = {};
@@ -142,6 +142,7 @@ export class Bot {
   }
 
   private async grow({ id }: CreatureView) {
+    await this.tryTrial(id);
     // The last one may have spent the dust
     const creature = await this.call<CreatureView>('GET', `/roster/${id}`);
     let { balances } = await this.call<PlayerView>('GET', '/player');
@@ -154,8 +155,18 @@ export class Bot {
       this.note(`${creature.species.name} evolves into ${current.species.name}`, current.level);
     }
     if (current.starUpCost !== null && balances.shard >= current.starUpCost) current = await this.call<CreatureView>('POST', `/roster/${creature.id}/star`);
-    const skill = current.skills.find(({ upgradeCost, unlocksAt }) => unlocksAt === null && upgradeCost !== null && upgradeCost <= balances.dust - 150);
+    const skill = current.skills.find(({ next, unlocksAt }) => unlocksAt === null && next && next.dust <= balances.dust - 150 && next.echoes <= current.mastery.echoes);
     if (skill) await this.call('POST', `/roster/${creature.id}/skill`, { skillId: skill.id });
+  }
+
+  private async tryTrial(id: string) {
+    const { evolutions } = await this.call<CreatureView>('GET', `/roster/${id}`);
+    const path = evolutions.find(({ trial }) => trial && !trial.passed && trial.opensWith === null);
+    if (!path) return;
+    const creatureIds = [id, ...(await this.teamIds()).filter((other) => other !== id)].slice(0, 3);
+    const { battle } = await this.fight(await this.call<BattleStep>('POST', `/roster/${id}/trial`, { targetSpeciesId: path.speciesId, creatureIds }), 'trial');
+    this.rolls.trials += 1;
+    this.note(`${path.trial!.name}: ${battle.winner === 0 ? 'won' : 'lost'}`, 0);
   }
 
   // The strongest of each role, then anyone

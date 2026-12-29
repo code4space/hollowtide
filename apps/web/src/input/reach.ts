@@ -7,7 +7,8 @@ const FOCUSABLE = [
 
 export const topDialog = (): HTMLElement | null => {
   const open = [...document.querySelectorAll<HTMLElement>('dialog[open]')]
-  return open.find((dialog) => dialog.contains(document.activeElement)) ?? open.at(-1) ?? null
+  // One sheet can lie inside another
+  return open.filter((dialog) => dialog.contains(document.activeElement)).at(-1) ?? open.at(-1) ?? null
 }
 
 export const focused = () => {

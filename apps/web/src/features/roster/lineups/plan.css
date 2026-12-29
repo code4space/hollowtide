@@ -71,9 +71,7 @@ details.plan-part > div { display: grid; gap: var(--space-2); padding-bottom: va
   .plan-foot { bottom: calc(-1 * (var(--space-5) + env(safe-area-inset-bottom))); display: grid; grid-template-columns: repeat(3, auto); padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); }
   .plan-foot > p, .plan-foot > .btn:first-of-type { grid-column: 1 / -1; }
   .plan-foot > .btn { padding-inline: var(--space-2); }
-  .plan-long { display: none; }
 }
 @media (max-height: 480px) {
   .plan-foot { gap: var(--space-2); padding-block: 4px; }
-  .plan-long { display: none; }
 }

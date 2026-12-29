@@ -87,7 +87,7 @@ export function Plan({ lineup, isYours, onBack, onTake, onTry, onCompare, onKeep
       <footer className="plan-foot">
         {missing && <p role="note"><Icon src={uiIcon('lock')} size={16} />{missing}</p>}
         <Button weight="primary" disabled={comers.length < ids.length} onClick={() => onTake(ids, `${name}. ${plan[0] ?? idea}`)} data-focus-first data-testid="take-lineup">{isYours ? 'Stay with this team' : 'Take this team'}</Button>
-        <Button icon={uiIcon('coinflip')} onClick={onTry} data-testid="try-lineup">Try it out<span className="plan-long"> a dozen times</span></Button>
+        <Button icon={uiIcon('coinflip')} onClick={onTry} data-testid="try-lineup">Try it out</Button>
         <Button tone="dark" onClick={onCompare} data-testid="compare-lineup">Compare</Button>
         <Button tone="dark" icon={uiIcon('bookmark')} onClick={onKeep} data-testid="keep-lineup">Keep</Button>
       </footer>
