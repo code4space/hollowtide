@@ -1,9 +1,10 @@
 import type { BattleAction, SleeperId } from '@hollowtide/contracts';
 import type { BossRuleId } from '../../content/bosses.js';
 import type { Reason } from '../../content/mate.js';
-import { conditionOf, unitOf } from '../rules.js';
+import { effectiveness } from '../../content/elements.js';
+import { conditionOf, matesToCome, unitOf } from '../rules.js';
 import type { Unit } from '../types.js';
-import type { Board } from './board.js';
+import { chipsOf, type Board } from './board.js';
 
 // What the rule of a great beast adds to a move, and the word for it
 export interface Sign { weight: number; reason: Reason; about?: Unit }
@@ -16,17 +17,22 @@ const isBig = ({ unit }: Board, action: BattleAction) => action.type === 'ultima
 const towards = (unit: Unit | undefined, action: BattleAction, weight: number, reason: Reason): Sign | null => (unit && isAt(action, unit) ? { weight, reason, about: unit } : null);
 const rowFor = ({ forecast }: Board, action: BattleAction) =>
   ('target' in action ? forecast.find(({ action: id, target }) => target === action.target && id === (action.type === 'skill' ? action.skillId : action.type)) : undefined);
+// Knocks the rest of the team could still land this round
+const canBreak = ({ state, unit }: Board, lead: Unit) =>
+  [unit, ...matesToCome(state, unit)].filter((mate) => mate.elements.some((element) => effectiveness(element, lead.elements) > 1.05)).length >= lead.guard;
 const seams = (board: Board, lead: Unit | undefined, action: BattleAction, weight: number): Sign | null => {
-  if (!lead || lead.broken || !isAt(action, lead)) return null;
-  return rowFor(board, action)?.breaks ? { weight: weight * lead.maxGuard, reason: 'stops', about: lead } : { weight: rowFor(board, action)?.effect === 'weak' ? weight * 2 : weight, reason: 'chips', about: lead };
+  const chips = lead && isAt(action, lead) ? chipsOf(board, action, lead) : 0;
+  if (!lead || !chips) return null;
+  return chips >= lead.guard ? { weight: weight * lead.maxGuard, reason: 'stops', about: lead } : { weight: weight * chips, reason: 'chips', about: lead };
 };
 
 const WARDENS: Partial<Record<BossRuleId, Reading>> = {
   forgeCycle: (board, action) => {
     const { boss } = board.state;
     if (!isAt(action, unitOf(board.state, boss!.lead))) return null;
-    if (boss!.flipped) return { weight: isBig(board, action) ? HOLD : 0, reason: 'holds' };
-    return isBig(board, action) ? { weight: WINDOW / 2, reason: 'window' } : null;
+    // Only worth the wait when it opens next round
+    if (boss!.flipped) return boss!.count > 1 ? null : { weight: isBig(board, action) ? HOLD / 2 : 0, reason: 'holds' };
+    return isBig(board, action) ? { weight: KNOCK / 2, reason: 'window' } : null;
   },
   heldTide: (board, action) => {
     const { boss } = board.state;
@@ -62,14 +68,15 @@ const SLEEPERS: Record<SleeperId, Reading> = {
     if (type === 'command' || !last) return null;
     const heard = tune.split(' ').filter(Boolean);
     const isRaised = state.units.some(({ tell }) => tell?.move === 'goodNight');
-    if (heard.includes(type) || type === last) return { weight: isRaised ? -0.3 : -0.15, reason: 'tune' };
-    return { weight: isRaised ? 0.45 : heard.length > 1 ? 0.25 : 0.1, reason: 'tune' };
+    if (heard.includes(type) || type === last) return { weight: isRaised ? -0.2 : -0.1, reason: 'tune' };
+    return { weight: isRaised ? 0.25 : heard.length > 1 ? 0.12 : 0.05, reason: 'tune' };
   },
   fugurnace: (board, action) => {
     const [lead, bubble] = [partOf(board, 'lead')!, partOf(board, 'bubble')];
     if (lead.broken || lead.tell?.move === 'glassStorm') return towards(lead, action, WINDOW, 'window');
     if (bubble) return towards(bubble, action, PART, 'part');
-    return isBig(board, action) ? { weight: board.beast?.sleeper?.next?.winds ? 2 * HOLD : HOLD, reason: 'holds' } : { weight: 0, reason: 'holds' };
+    if (isBig(board, action)) return { weight: board.beast?.sleeper?.next?.winds ? 2 * HOLD : HOLD, reason: 'holds' };
+    return action.type === 'defend' || isAt(action, lead) ? { weight: 0, reason: 'holds' } : null;
   },
   tempesteel: (board, action) => {
     if (action.type === 'defend') return isLedOn(board) ? { weight: TELL, reason: 'leads' } : null;
@@ -87,5 +94,6 @@ export const signsFor: Reading = (board, action) => {
   const { boss, sleeper } = board.state;
   if (sleeper) return SLEEPERS[sleeper.id](board, action);
   if (!boss) return null;
-  return (boss.omen && seams(board, unitOf(board.state, boss.lead), action, KNOCK)) || (WARDENS[boss.rule]?.(board, action) ?? null);
+  const lead = unitOf(board.state, boss.lead)!;
+  return (boss.omen && canBreak(board, lead) && seams(board, lead, action, KNOCK)) || (WARDENS[boss.rule]?.(board, action) ?? null);
 };

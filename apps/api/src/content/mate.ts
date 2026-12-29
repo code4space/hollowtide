@@ -22,7 +22,7 @@ export const BY_HAND = {
 // What decided a move. About names a foe or a teammate, me is whoever acts
 export type Reason =
   | 'ends' | 'fells' | 'breaks' | 'stops' | 'unleashes' | 'rallies' | 'reacts' | 'weakness' | 'plants' | 'strikes' | 'sweeps' | 'chips'
-  | 'rescues' | 'mends' | 'cures' | 'covers' | 'draws' | 'readies' | 'lifts' | 'guards' | 'waits'
+  | 'rescues' | 'mends' | 'cures' | 'covers' | 'draws' | 'readies' | 'lifts' | 'gathers' | 'softens' | 'guards' | 'waits'
   | 'part' | 'window' | 'holds' | 'tune' | 'leads'
   | CommandId;
 // The voice of the first mate. Two in a row are never the same
@@ -46,6 +46,8 @@ export const NOTES: Record<Reason, string[]> = {
   draws: ['Let them look at {me}. That is what the thick skin is for.', 'Eyes over here, all of you.', '{me} can take it. The others cannot.'],
   readies: ['One breath now, and the next one lands twice as well.', 'Wind up first. Then hit.', 'Patience, {me}. Get ready.'],
   lifts: ['Give {about} a push. It pays back.', 'A little help goes a long way with {about}.', 'Make {about} stronger, and let it do the work.'],
+  gathers: ['Something for everybody. It adds up.', 'Look after the whole lot of us, {me}.', 'A quiet moment. Use it well, {me}.'],
+  softens: ['Take the edge off them before they swing.', 'Let them hit us with soft paws.', 'Tired foes hit like pillows.'],
   guards: ['Guard up. That one hits hard.', 'It is coming for {me}. Brace.', 'Dig in, {me}. We hit back after.'],
   waits: ['Nothing worth spending. Catch your breath, {me}.', 'Hold. A better moment is coming.', 'Rest a beat. The bar fills on its own.'],
   part: ['{about} first. Then the rest of it.', 'Take {about} away from it.', 'It hides behind {about}. So {about} goes.'],
