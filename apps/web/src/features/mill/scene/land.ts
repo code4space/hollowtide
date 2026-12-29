@@ -25,7 +25,7 @@ export interface Land {
 }
 
 export const WIDE_LAND: Land = {
-  name: 'wide', middle: 448, left: 0, width: 880, back: 246, planks: 330,
+  name: 'wide', middle: 440, left: 0, width: 880, back: 246, planks: 330,
   race: { back: [454, 676], front: [438, 694] }, wheel: { x: 562, y: 270, radius: 84 },
 }
 export const TALL_LAND: Land = {
