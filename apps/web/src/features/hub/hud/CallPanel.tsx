@@ -8,7 +8,7 @@ import './call.css'
 
 // Where the landmark stands: across in percent, first row to show
 const VIEW = [50, 4] as const
-const VIEWS: Record<string, readonly [number, number]> = { encounter: [84, 46], 'battle/arena': [50, 22], 'battle/stillwater': [50, 20] }
+const VIEWS: Record<string, readonly [number, number]> = { encounter: [84, 46], 'battle/arena': [50, 22], 'battle/stillwater': [50, 20], 'mill/view': [56, 92] }
 
 export function CallPanel({ call }: { call: Call }) {
   const { to, picture, kicker, title, text, action, testId, tip, step } = call

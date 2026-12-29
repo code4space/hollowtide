@@ -1,5 +1,9 @@
-import type { ApproachView, Charm, NatureId, Press, RingView, Tier, Touch } from '@hollowtide/contracts';
-import { BAIT, BREATH_LASTS, decoysFor, glowFor, HOLD_LASTS, HOLDS, LET_GO_EARLY, MANNERS, STARTLED, TOUCH_WORTH, TUNE, VERSES } from '../../content/capture.js';
+import type { AffinityRank, ApproachView, Charm, MasteryRank, NatureId, PlaceId, Press, RingView, Tier, Touch } from '@hollowtide/contracts';
+import {
+  BAIT, BREATH_LASTS, decoysFor, glowFor, HOLD_LASTS, HOLD_OVER_GLOW, HOLDS, KIN, LEAST_TRAVEL, LET_GO_EARLY, LONG_FROM, MANNERS, STARTLED, TOUCH_WORTH, TUNE, VERSES, type Manner,
+} from '../../content/capture.js';
+import { WIDER_RINGS } from '../../content/mastery.js';
+import { placeNamed } from '../../content/places.js';
 import type { Random } from './odds.js';
 
 const FIRST_RING = 700;
@@ -26,18 +30,33 @@ function verseOf(random: Random, rings: number, decoys: number, holds: number): 
 // Any left over go to the last verse
 const shareOut = (count: number, verses: number, verse: number) => Math.floor(count / verses) + (verse === verses - 1 ? count % verses : 0);
 
-export function drawApproach(random: Random, charm: Charm, tier: Tier, nature: NatureId): ApproachView {
-  if (BAIT[charm].sure) return { charm, rings: [], length: 0, breath: null };
+// How much wider the glow is for a family the player knows
+export const glowOfKin = (kin: AffinityRank | null, mastery: MasteryRank) => 1 + (kin ?? 0) * KIN.glowPerRank + (mastery >= 1 ? WIDER_RINGS : 0);
+
+// The nature of the guest, moved by the hollow
+function mannerAt(place: PlaceId, nature: NatureId): Manner {
   const manner = MANNERS[nature];
+  const { travel, gap, width } = placeNamed(place).rings;
+  return { ...manner, travel: Math.max(LEAST_TRAVEL, manner.travel * travel), gap: manner.gap * gap, width: manner.width * width };
+}
+// A touch belongs to one ring, however wide the glow gets
+const widestGlow = ({ gap, sway }: Manner) => gap * Math.min((1 - sway) / 2, HOLD_LASTS.least / HOLD_OVER_GLOW) - 2;
+const holdsAt = (place: PlaceId, tier: Tier, verse: number) =>
+  HOLDS[tier][verse]! + (tier >= LONG_FROM && verse === VERSES[tier].length - 1 ? placeNamed(place).rings.holds : 0);
+
+export interface Setting { place: PlaceId; kinGlow: number }
+export function drawApproach(random: Random, charm: Charm, tier: Tier, nature: NatureId, { place, kinGlow }: Setting = { place: 'glade', kinGlow: 1 }): ApproachView {
+  if (BAIT[charm].sure) return { charm, rings: [], length: 0, breath: null };
+  const manner = mannerAt(place, nature);
   const glow = glowFor(tier);
-  const width = BAIT[charm].width * manner.width;
+  const width = Math.min(BAIT[charm].width * manner.width * kinGlow, widestGlow(manner) / glow.good);
   const [perfect, good] = [Math.round(glow.perfect * width), Math.round(glow.good * width)];
   const rings: RingView[] = [];
   let breath: ApproachView['breath'] = null;
   // Where the ring before has let go
   let clear = FIRST_RING + manner.travel;
   VERSES[tier].forEach((count, verse, { length }) => {
-    verseOf(random, count, shareOut(decoysFor(manner, tier), length, verse), HOLDS[tier][verse]!).forEach((kind, i) => {
+    verseOf(random, count, shareOut(decoysFor(manner, tier), length, verse), holdsAt(place, tier, verse)).forEach((kind, i) => {
       const meets = clear + (i ? manner.gap * (1 + (random() * 2 - 1) * manner.sway) : verse ? good + BREATH_LASTS + manner.travel : 0);
       if (verse && !i) breath = { from: Math.round(clear + good), until: Math.round(meets - manner.travel) };
       const hold = kind === 'long' ? Math.round(manner.gap * (HOLD_LASTS.least + random() * (HOLD_LASTS.most - HOLD_LASTS.least))) : null;

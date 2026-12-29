@@ -1,26 +1,25 @@
-import { randomInt } from 'node:crypto';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { CreatureView, DuplicateView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
+import type { CreatureView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
 import type { rosterQuerySchema, scoutQuerySchema, suggestQuerySchema } from '../../contracts/schemas.js';
-import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost, TEAM_SIZE } from '../../content/economy.js';
+import { skillUpgradeCost, starUpCost } from '../../content/economy.js';
 import { ELEMENTS } from '../../content/elements.js';
+import { ECHOES } from '../../content/mastery.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
-import { ECHOES, masteryGifts, masteryRank, masteryView } from '../../content/mastery.js';
-import { getSpecies, youngest } from '../../content/species.js';
+import { getSpecies } from '../../content/species.js';
 import { answersTo } from '../../content/talents.js';
-import { TEMPERAMENT_IDS } from '../../content/temperaments.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { creatures, expeditions, players, type CreatureRow } from '../../db/schema.js';
-import { grantReward, spend, spendAll } from '../../economy/ledger.js';
+import { spend, spendAll } from '../../economy/ledger.js';
 import { MAX_STAR } from '../../engine/stats.js';
 import { notFound, rejected } from '../../http/errors.js';
 import { knowledgeKey, count, kinKey, raiseTo, seenKey } from '../journal/counters.js';
+import { loadAway, requireHome } from '../mill/away.js';
 import { isClimbing } from '../tower/run.js';
 import { creatureView, rankFieldOf } from './creature.js';
-import { isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
-import { gainEchoes, loadMarks } from './mastery.js';
+import { echoesOf, familyOf, isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
+import { gainEchoes, spendEchoes } from './mastery.js';
 import { fittingIds, isStrong, preview, scouted, scoutLooks, suggestTeam } from './scout.js';
 
 const PAGE_SIZE = 40;
@@ -80,7 +79,8 @@ export async function scout(db: Db, playerId: string, { team, looks, foes, rule,
 
 export async function suggest(db: Db, playerId: string, { foes, rule, without }: z.output<typeof suggestQuerySchema>): Promise<SuggestionView> {
   const rows = await db.select().from(creatures).where(owned(playerId));
-  return suggestTeam({ roster: rows.filter(({ id }) => !without.includes(id)).map((row) => scouted(row, rule)), foes, rule });
+  const away = await loadAway(db, playerId);
+  return suggestTeam({ roster: rows.filter(({ id }) => !without.includes(id) && !away.has(id)).map((row) => scouted(row, rule)), foes, rule });
 }
 
 export async function ownedCreature(db: Db | Tx, playerId: string, id: string): Promise<CreatureRow> {
@@ -110,43 +110,19 @@ export async function ownedTeam(db: Db | Tx, playerId: string, ids: string[]): P
   return team as CreatureRow[];
 }
 
-// New kinds only, so a team never holds two alike
-async function joinTeam(tx: Tx, playerId: string, id: string) {
-  const [player] = await tx.select({ loadout: players.loadout }).from(players).where(eq(players.id, playerId));
-  if (player!.loadout.length < TEAM_SIZE) await tx.update(players).set({ loadout: [...player!.loadout, id] }).where(eq(players.id, playerId));
+// For everything that needs them here
+export async function teamAtHome(db: Db | Tx, playerId: string, ids: string[]): Promise<CreatureRow[]> {
+  const team = await ownedTeam(db, playerId, ids);
+  await requireHome(db, playerId, team);
+  return team;
 }
-
-export interface Added { creature: CreatureRow; duplicate: DuplicateView | null }
-export async function addCreature(tx: Tx, playerId: string, speciesId: number, key: string): Promise<Added> {
-  await count(tx, playerId, { [kinKey(speciesId)]: 1 });
-  const [existing] = await tx.select().from(creatures).where(and(owned(playerId), eq(creatures.speciesId, speciesId))).orderBy(desc(creatures.star), desc(creatures.level)).limit(1);
-  if (!existing) {
-    const temperament = TEMPERAMENT_IDS[randomInt(TEMPERAMENT_IDS.length)]!;
-    const [created] = await tx.insert(creatures).values({ playerId, speciesId, temperament }).returning();
-    await joinTeam(tx, playerId, created!.id);
-    return { creature: created!, duplicate: null };
-  }
-  const starGained = existing.star < DUPLICATE_STAR_LIMIT;
-  const shards = starGained ? 0 : duplicateShards(getSpecies(speciesId).tier);
-  await grantReward(tx, playerId, { dust: DUPLICATE_DUST, shard: shards }, 'duplicate', key);
-  await count(tx, playerId, { starsGained: starGained ? 1 : 0 });
-  const family = youngest(getSpecies(speciesId)).id;
-  const before = masteryRank((await loadMarks(tx, playerId))(family));
-  const marks = await gainEchoes(tx, playerId, family, ECHOES.duplicate);
-  const rankUp = masteryRank(marks) > before ? masteryGifts(marks).findLast(({ reached }) => reached) ?? null : null;
-  return {
-    creature: starGained ? await update(tx, existing.id, { star: existing.star + 1 }) : existing,
-    duplicate: { starGained, shards, dust: DUPLICATE_DUST, echoes: ECHOES.duplicate, mastery: masteryView(family, marks), rankUp },
-  };
-}
-
 async function update(tx: Tx, id: string, values: Partial<CreatureRow>): Promise<CreatureRow> {
   const [row] = await tx.update(creatures).set(values).where(eq(creatures.id, id)).returning();
   return row!;
 }
 
 // A new role would refill its used items
-async function isTravelling(tx: Tx, playerId: string, id: string): Promise<boolean> {
+export async function isTravelling(tx: Tx, playerId: string, id: string): Promise<boolean> {
   const [expedition] = await tx.select().from(expeditions).where(and(eq(expeditions.playerId, playerId), eq(expeditions.status, 'active')));
   return expedition?.team.some((member) => member.creatureId === id) ?? false;
 }
@@ -167,20 +143,23 @@ export const evolve = (db: Db, playerId: string, id: string, targetSpeciesId: nu
   if (!path) throw rejected('invalid_evolution', `${species.name} cannot evolve into that`);
   if (await isTravelling(tx, playerId, id)) throw rejected('on_expedition', `${species.name} is on an expedition and can evolve when it returns`);
   if (await isClimbing(tx, playerId, id)) throw rejected('on_climb', `${species.name} is climbing the Spire and can evolve when it comes down`);
+  await requireHome(tx, playerId, [row]);
   const before = await loadDeeds(tx, playerId);
   const steps = stepsOf(path, row, before);
   const missing = missingFrom(steps);
   if (missing && isPrice(missing)) throw rejected('not_enough', `You need ${stepText(missing)}`);
   if (missing) throw rejected('not_ready', `${species.name} is not ready. ${stepText(missing)}`);
   await spendAll(tx, playerId, priceOf(steps), 'evolve', `evolve:${id}:${targetSpeciesId}`);
-  await count(tx, playerId, { evolved: 1, [kinKey(targetSpeciesId)]: 1, [seenKey(targetSpeciesId)]: 1 });
+  await spendEchoes(tx, playerId, familyOf(row), echoesOf(steps));
+  await gainEchoes(tx, playerId, familyOf(row), ECHOES.raised);
+  await count(tx, playerId, { evolved: 1, raised: path.to.evolvesTo.length ? 0 : 1, [kinKey(targetSpeciesId)]: 1, [seenKey(targetSpeciesId)]: 1 });
   // The page of the old form stays open
   await raiseTo(tx, playerId, kinKey(species.id), 1);
   await raiseTo(tx, playerId, knowledgeKey(species.id), before.knowledge(species));
   await leaveTwin(tx, playerId, id, targetSpeciesId);
   const after = await loadDeeds(tx, playerId);
   const { species: oldForm, stats, power } = creatureView(row, before);
-  return { creature: creatureView(await update(tx, id, { speciesId: targetSpeciesId }), after), from: { species: oldForm, stats, power }, balances: after.balances };
+  return { creature: creatureView(await update(tx, id, { speciesId: targetSpeciesId, origin: 'raised' }), after), from: { species: oldForm, stats, power }, balances: after.balances };
 });
 
 export const starUp = (db: Db, playerId: string, id: string) => withPlayer(db, playerId, async (tx) => {

@@ -36,11 +36,14 @@ const SETTLES = 0.1
 // Something out there is rare, and the glade knows it first
 const HINTS: Record<Grade, number> = { 1: 0, 2: 0, 3: 0.9, 4: 1.3, 5: 1.7, 6: 1.9 }
 const KNOWN_HINT = 0.55
+// Somebody grown sends its reflection ahead, and nobody hurries it
+const MIRROR = { fresh: 2.6, known: 1.6 } as const
+const STRIDES = 1
 
 // Shares of the turn in which the wave takes its one breath
 export const BREATH = { dark: 0.24, lift: 0.3, drop: 0.62, rings: 0.72 } as const
 
-export interface Caller { tier: Tier; fresh: boolean }
+export interface Caller { tier: Tier; fresh: boolean; grown?: boolean }
 export interface Entrance { grade: Grade; shape: number; leap: number; land: number }
 export interface Script {
   tier: Tier
@@ -51,13 +54,15 @@ export interface Script {
   climb: readonly number[]
   told: number
   turned: number
+  // From then on somebody grown is seen in the water, until it comes
+  mirror: number | null
   entrance: Entrance
   named: number
   end: number
 }
 
 // Lowest is the first tier that could have come at all
-export function scriptFor({ tier, fresh }: Caller, lowest: Tier = 1): Script {
+export function scriptFor({ tier, fresh, grown = false }: Caller, lowest: Tier = 1): Script {
   const grade = gradeOf(tier)
   const pace = (fresh ? FRESH : KNOWN)[grade]
   const first = Math.min(tier, lowest)
@@ -65,10 +70,11 @@ export function scriptFor({ tier, fresh }: Caller, lowest: Tier = 1): Script {
   const climb = Array.from({ length: tier }, (_, i) => hint + Math.max(0, i + 1 - first) * pace.step)
   const told = climb.at(-1)! + SETTLES
   const turned = told + pace.turn
-  const leap = turned + pace.stand
-  const land = leap + pace.way
+  const shape = turned + (grown ? MIRROR[fresh ? 'fresh' : 'known'] : 0)
+  const leap = shape + pace.stand
+  const land = leap + (grown ? Math.max(STRIDES, pace.way) : pace.way)
   const named = land + pace.name
-  return { tier, grade, hint, climb, told, turned, entrance: { grade, shape: turned, leap, land }, named, end: named + pace.rest }
+  return { tier, grade, hint, climb, told, turned, mirror: grown ? turned : null, entrance: { grade, shape, leap, land }, named, end: named + pace.rest }
 }
 
 // The oldest theme opens with the landing, but never before the wave has let go
@@ -92,9 +98,10 @@ export function momentAt({ climb, told, turned }: Script, t: number): ShowMoment
 const PULSE: Partial<Record<Grade, number>> = { 4: 0.62, 5: 0.78 }
 export interface CloseUp { from: number; to: number; beats: readonly number[] }
 // The view steps closer with every beat until somebody leaps out
-export function closeUpOf({ grade, told, entrance: { leap } }: Script): CloseUp | null {
+export function closeUpOf({ grade, told, mirror, entrance }: Script): CloseUp | null {
   const pulse = PULSE[grade]
   if (!pulse) return null
+  const leap = mirror ?? entrance.leap
   const count = Math.max(1, Math.ceil((leap - 0.25 - told - 0.35) / pulse))
   return { from: told, to: leap, beats: Array.from({ length: count }, (_, i) => told + 0.35 + i * pulse) }
 }
@@ -109,10 +116,10 @@ export function stageAt({ told, entrance, named, end }: Script, t: number): Stag
 
 // For the rare a first tap only leads to the entrance
 export function skipFrom(script: Script, t: number): number {
-  const { grade, entrance, end } = script
+  const { grade, mirror, entrance, end } = script
   const leap = entrance.leap - 0.1
   const doorstep = grade === 6 ? Math.min(leap, themeAt(script)) : leap
-  return grade >= GREAT && t < doorstep ? doorstep : end
+  return (grade >= GREAT || mirror !== null) && t < doorstep ? doorstep : end
 }
 
 // The greatest keep the page to themselves until the end

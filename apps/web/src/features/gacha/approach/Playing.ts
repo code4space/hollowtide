@@ -6,6 +6,7 @@ import type { Reach } from './closing'
 import { Drill, type DrillKind, type Say } from './Drill'
 import { Feel } from './Feel'
 import { mendedOf } from './judge'
+import type { Adorn } from './materials'
 import { RingBoard, type Look } from './RingBoard'
 import { BEAT, BEATS, BREATH, Round, type Held, type Step } from './Round'
 import { isWhole, noteOf } from './tune'
@@ -113,6 +114,12 @@ export class Playing {
   private publish(change: Partial<Snapshot>) {
     this.snapshot = { ...this.snapshot, ...change }
     for (const listener of this.listeners) listener()
+  }
+
+  // Made of what the place is made of
+  wear(finish: Adorn) {
+    this.board.finish = finish
+    if (this.drillBoard) this.drillBoard.finish = finish
   }
 
   start() {

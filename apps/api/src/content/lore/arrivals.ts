@@ -1,9 +1,466 @@
 import type { Lore } from '../lore.js';
-import { GALE } from './gale.js';
 
-const NAMES = [
-  'crumbino', 'rotinoo', 'chimlet', 'fumigator', 'capybarrow', 'aspicle', 'cobrrra', 'egretful', 'hibernaut', 'chinchillow', 'eiderdowager', 'stingalong', 'scorpylon', 'monocalf', 'telescopard',
-  'dragonflute', 'astrolabrador', 'waddlet', 'mallardroit', 'jouley', 'wombattery',
-];
-// STAND-IN: replaced by the pages of the new families
-export const ARRIVALS: Record<string, Lore> = Object.fromEntries(NAMES.map((name) => [name, GALE.kitelet!]));
+export const ARRIVALS: Record<string, Lore> = {
+  crumbino: {
+    epithet: 'Not Quite Done',
+    size: '0.8 m, 60 kg, and rising',
+    diet: 'Flour, salt, warm places, the odd currant',
+    habitat: 'The Reed Hollow, in the dry grass, on the side where the sun comes in. If there is an oven lit within a mile, then beside that.',
+    rumour: 'Somebody left a loaf to rise at the Reed Hollow, under a cloth. Last night it turned over.',
+    origin: 'On Furnace Row there was one oven for the whole street, and everybody cut a mark into their own loaf, so as to know it again. One evening there was a loaf on the board without a mark. Nobody had brought it, so nobody could take it home. The baker put a cloth over it, for whoever might come. In the morning it had knees.',
+    nature: 'It has not decided on a shape, and tries a few in the course of a day. Flour comes off on everything it leans against, which is everything. You may wash the cloth, if you let it watch. Do not try to keep the cloth.',
+    gift: 'Hit it, and your hand goes in. It looks down at the place with interest, and comes up again a little bigger than it was. It has been knocked back before. It took that for encouragement.',
+    growth: 'There is no hurrying it. People have tried, with hot bricks. It wants warmth, and time, and a few hard knocks, and a house where nobody keeps lifting the cloth to see if it is done.',
+    secrets: [
+      {
+        hint: 'What is under the cloth?',
+        text: 'Nothing. That is to say, more of the same. But the baker had laid that cloth over it with both hands, and patted down the corners, and said good night to it, as one does. It was the first thing that ever happened to it. It is not cold. It has never been cold.',
+      },
+      {
+        hint: 'People think that the calf comes first.',
+        text: 'Look in the book at the Furnace Row oven. In the good years nobody has written down a calf. They turn up after the hard ones: one in the year of the wave, two in the winter when no boats came. The bakers do not say that one was born. They say that one was left.',
+      },
+    ],
+    note: { by: 'moth', text: 'I pressed it with one finger to see if it was ready. It pressed me back.' },
+  },
+  rotinoo: {
+    epithet: 'Have You Eaten',
+    size: '2.4 m, 1,500 kg at breakfast, less by evening',
+    diet: 'Wheat, salt, and what the others leave',
+    habitat: 'The Reed Hollow, lying in a ring, with steam coming off it. On cold mornings it walks along Furnace Row on Kiln Atoll, slowly, so that people can catch up with it.',
+    rumour: 'If you wake up hungry at the Reed Hollow and can smell a bakery, stay where you are. It is on its way.',
+    origin: 'On the night of the great wave everybody on Drybell ran up the hill, and nobody had thought of food. Towards midnight something came up the path behind them, as broad as a cart, with steam at the seams, and lay down in their midst. By morning it was a good deal smaller. There were four hundred people on that hill, alive, and some were complaining about the crust.',
+    nature: 'It has one question, and asks it with its whole face. Say that you are not hungry, and it breaks a piece off its shoulder, puts it down near you, and looks the other way, so that you need not decide in front of it. If nobody takes any, it sulks.',
+    gift: 'Every blow makes it rise, broader and warmer, until light comes out of the cuts. Then it breaks itself, and there is a piece for everyone. The harder it was hit, the more there is.',
+    growth: 'It does not get old. In good years it grows. In bad ones it is cut thinner and thinner, and goes on giving. After the worst of them there is a calf, on a board, under a cloth.',
+    secrets: [
+      {
+        hint: 'The cuts in its crust are not there for looks.',
+        text: 'Every house on Furnace Row had a mark for its loaf: a star, a fish, two lines and a dot. The Rotinoo has all of them. When somebody has eaten, it keeps the mark, so as to know them again. Children go along its side with one finger until they find their grandmother.',
+      },
+      {
+        hint: 'It still has the cloth.',
+        text: 'It is behind the left ear, folded into eight, and no use at all to an animal of that size. On cold nights it takes it out, and looks round for whoever is smallest, and lays it over them. It pats down the corners. Then it says what one says. It had remembered that part as well.',
+      },
+    ],
+    note: { by: 'isolde', text: 'I told it that I had eaten. It stood there until it was true.' },
+  },
+  chimlet: {
+    epithet: 'Smoke Where There Is No Fire',
+    size: '0.5 m with the pot, 6 kg',
+    diet: 'Soot, pepper, cold toast, alibis',
+    habitat: 'The Reed Hollow, upright between the stumps, where you would take it for something left over from a house. It gets about. You can tell by the black rings.',
+    rumour: 'There is a chimney pot at the Reed Hollow with no roof under it. It wishes people a good evening.',
+    origin: 'A gale took the pot off a roof on Kiln Atoll and put it down in the reeds, right way up. There was an egg in it. What hatched looked out at the top, saw a great deal of weather, and went back in. It has been out since, for meals. But it likes to have walls.',
+    nature: 'It is polite to everybody and leans on everything. Where it has leaned there is a black ring, and where it has leaned for long the thing has fallen over. It is always most surprised. The smoke comes in several colours, and pink means that it is about to deny something.',
+    gift: 'It breathes out, and the whole other side begins to cough. That is only the first half. One spark in the right place and the cough catches fire, all along the row, quicker than you can ask who did that. It will be looking at the ceiling.',
+    growth: 'The pot is getting tight. It has been seen looking at other chimneys, the way one looks at coats. Most of them are still in use. It is asking around, very nicely, for some that are not.',
+    secrets: [
+      {
+        hint: 'There is one chimney that it will not lean on.',
+        text: 'It stands crooked at the end of Furnace Row, and a buck comes to fight it every morning. The Chimlet has leaned on all the others. To this one it only nods, in passing. Late at night it goes by again, with a little mortar, and does the side that nobody looks at.',
+      },
+      {
+        hint: 'It is a very good liar, with one weakness.',
+        text: 'Ask it who broke the jug. It will tell you of a tall stranger with a limp, until you can nearly see him. Now look at the smoke. It has never found out about the smoke, and the islands have agreed not to mention it. They would have to do without the stranger.',
+      },
+    ],
+    note: { by: 'perrin', text: 'There is a black ring on my deck, my coat and my sandwich. It says that it was never near my coat.' },
+  },
+  fumigator: {
+    epithet: 'A Whole Street, Lying Down',
+    size: '4.6 m, 420 kg',
+    diet: 'Coal, hot peppers, anything that was left on',
+    habitat: 'The dry bank behind the Reed Hollow. People who are far away take it for a row of old houses, and so do some who are quite near.',
+    rumour: 'Behind the Reed Hollow there is smoke from five chimneys, in five colours. There has never been a house there.',
+    origin: 'People leave. The roof goes first, and then the door, and in the end there is a chimney in a field with nobody to smoke for. It has collected them. One is from a mill, one from a school, one from an inn that the sand got into. It carries them on its back, in a row, and not one of them has been cold since.',
+    nature: 'It smiles along its whole length. It leans on gates, on walls and on the law. It will ask you, beautifully, to pass the salt, while it is lying on your hat. When it has left, you count your spoons. They are all there. One is in a different drawer.',
+    gift: 'First it breathes out, slowly, and everybody facing it feels unwell. Then it opens its mouth, and there is a fire at the back of it. It does not hurry. The smoke has got there already.',
+    growth: 'There is room for one more, behind the last chimney, just before the tail. It keeps that free, and goes for long walks in places where people used to live.',
+    secrets: [
+      {
+        hint: 'No two of the chimneys smell the same.',
+        text: 'The green one smells of cabbage and wet coats, and at eight you would swear that a bell rings in it. The yellow one smells of beer and other people\'s birthdays. Stand behind it for a while with your eyes shut, and you will feel that you ought to have wiped your feet.',
+      },
+      {
+        hint: 'It was once paid to get rid of some moths.',
+        text: 'They were in a cellar on Lanternmire. It took the money, went in, lay down at the far end, and smoked very gently for a week. It came out and told everybody that these were uncommonly stubborn moths. The cellar is dry now, and nicely warm. They have sent it a card.',
+      },
+    ],
+    note: { by: 'tobin', text: 'It asked if it could borrow a brick. It has a whole street on its back, and it asked. I gave it two.' },
+  },
+  capybarrow: {
+    epithet: 'Sit Down, Everybody Else Has',
+    size: '1.9 m, 640 kg, guests not included',
+    diet: 'Clover, water weed, bitter roots, one hat',
+    habitat: 'The Reed Hollow, up to the chin in the warm shallows, or on the bank with half the neighbourhood on top. You may have sat on it already.',
+    rumour: 'There is a small green hill at the Reed Hollow that was on the other side of the pond last week. The bird has not noticed.',
+    origin: 'There had been a quarrel about a fence, a very old one, and two families were tired of it. They wanted to bury it, but the ground was hard with frost. Something broad and soft was lying by the water, and did not mind. So they buried it there, and put up a stone the size of a thumb.',
+    nature: 'Nothing has ever upset it. Thunder has tried, and geese, and Moth with a trumpet. It is not brave about it, and it is not wise. It has simply never seen what there would be to get up for. Birds sleep on it. So do people who had only meant to ask the way.',
+    gift: 'Whatever you are carrying, a fever, a frost, a bad word, it takes it off you and puts it under the grass. It does this without opening its eyes. Clover comes up where the thing went in, and everybody sitting there feels a good deal better.',
+    growth: 'Each thing that is put to rest up there gets its own small stone. So the ring fills up, and the hill gets a little higher. It has never asked what any of them are.',
+    secrets: [
+      {
+        hint: 'What is really in there?',
+        text: 'Moth dug. An inch down were an axe, two rings, a tooth, a bad school report, and a letter that began "You will be sorry". There was nothing wrong with any of them now. They were only earth, with some iron in it. Moth put it all back, and patted it, and said pardon.',
+      },
+      {
+        hint: 'One of the stones faces the sea.',
+        text: 'It is the smallest, and it is forty years old. Isolde Brack comes by on the first of the month, sits down next to it, and eats an apple. She has not said what is under it. Last time she gave the core to the Capybarrow, and was already at the gate when she noticed that she was whistling.',
+      },
+    ],
+    note: { by: 'moth', text: 'It fell asleep while I was playing. I had not even got to the loud part.' },
+  },
+  aspicle: {
+    epithet: 'It Is Not Cold',
+    size: '0.9 m, 2 kg. The scarf is 4 m',
+    diet: 'Hot nuts, broth, steam, if nobody is looking',
+    habitat: 'The upper landings of the Sunken Stair, close to the lamps. It is not there for the warmth. It likes to look at the lamp.',
+    rumour: 'If you find a very long scarf on the Sunken Stair, do not pick it up by the end that shivers.',
+    origin: 'A snake ought to sleep through the winter, under something. This one had wanted to see snow. It saw it, and it was very pretty, and by the time that it turned round to go in, the winter had shut its door. It has been up ever since, blue at the nose, and says that it would do it again.',
+    nature: 'It is perrrfectly all right, thank you. It says so from behind the lamp, and a little later from inside your sleeve. It would hate to be a bother, so it never asks, and you have to notice. Look at it for too long, and there is nothing there but scarf.',
+    gift: 'Nobody can hurry when they are cold. It knows that better than most. So it breathes on you first and bites you afterwards, and in cold blood the poison goes round like a slow clock that strikes every hour twice. It is sorry about it.',
+    growth: 'It is not growing, it says. It is only stretching, to keep warm, which it is. One night it will find out that there is a kind of collar that nobody has to give you.',
+    secrets: [
+      {
+        hint: 'Count the colours in the scarf.',
+        text: 'It is seven scarves. The red one is from a sailor, the green one has holes in it, and the last was going to be a sock. Each was put round its neck by a person who did not believe a word it said. It told them all that this was not necessary, and sewed it on at the end.',
+      },
+      {
+        hint: 'It has been out in the snow twice.',
+        text: 'The second time there was a Yaklet on the Frost Shelf, lost, mooing at a rock. The Aspicle took off the scarf, the whole of it, and wound it round the calf four times. Then it went on ahead to show the way, in nothing but its skin, talking about the view.',
+      },
+    ],
+    note: { by: 'perrin', text: 'It asked if I was cold. I said no. We sat there and lied to each other until the tea was gone.' },
+  },
+  cobrrra: {
+    epithet: 'The Hood Is for You',
+    size: '3.4 m, 45 kg',
+    diet: 'Pepper soup, eels, very hot tea',
+    habitat: 'The lower turns of the Sunken Stair, where the steps are white and the air stands still. It takes up a whole landing, and apologises for it.',
+    rumour: 'Far down the Sunken Stair something tall gets up when you pass, and spreads out a hood of fur. People run. Nobody has stayed to ask.',
+    origin: 'Rope goes stiff in a frost. There was a hard winter on the stair, and one morning the coil on the ninth landing lifted its head and asked, with some trouble, if anybody had a match. It had a hood, lined with fur the whole way in. It had grown that overnight, out of sheer need.',
+    nature: 'It says little, because of its teeth. When it must speak, it begins with the weather. It is mortified by how long it has become, and lies in tight circles, so as to use up only one chair. It has never told anybody that it is cold. Everybody has been very good about not knowing.',
+    gift: 'It makes slow things slower. There is frost on your boots, and then a bite, so small and polite that you nearly thank it. In warm blood that would pass. In yours it ticks, and ticks again, and running does not help.',
+    growth: 'It used to borrow its warmth, one scarf at a time. Now it has some of its own. It cannot get over that, and keeps looking for people to try it on.',
+    secrets: [
+      {
+        hint: 'Do not run away from the hood.',
+        text: 'Cobras spread their hoods to frighten people. This one only heard of that lately, and had to lie down. It opens it when there is wind on the landing and you have no coat. There is room for one in there, standing, up to the chin. The fur is rabbit. The rabbit was asked.',
+      },
+      {
+        hint: 'It kept something from when it was small.',
+        text: 'All seven scarves lie at the bottom of the coil, washed and rolled. On the last night of the year it hangs them along the rail, and in the morning they are gone. It has seen who comes for them. They are small, and in a hurry, and they told it that they were not cold at all.',
+      },
+    ],
+    note: { by: 'nettie', text: 'I brought it a blanket. It said that it would give it to the neighbour. There is no neighbour, love. I brought another one.' },
+  },
+  egretful: {
+    epithet: 'It Would Have Gone Left',
+    size: '1.8 m, 5 kg',
+    diet: 'Small fish, second thoughts',
+    habitat: 'A flooded landing on the Sunken Stair, where the water is a hand deep and as flat as a table. It stands in the middle, on one leg.',
+    rumour: 'On the Sunken Stair a grey bird is looking into the water. Look too. The one in the water moves a little later, and a good deal better.',
+    origin: 'There are two ways round the pool on the third landing. It came down there one evening, young, and expected somewhere, and it went to the right. It got there too late. Since then it has stood in the pool to see how the other way would have gone. The water shows it. The water is very obliging.',
+    nature: 'Its questions begin with "if". It wants to know what you nearly said, and which coat you left on the hook. When it is thinking it hides its beak behind one wing. There is ink at the tips of the feathers, because it writes everything down, to have it right the next time.',
+    gift: 'When something has gone wrong, it stirs the water with one toe, and for a moment that has not happened yet. The cut is closed. The trick that failed is back up your sleeve. It has even put a friend back on their feet like that, once in a fight, and apologised for needing two tries.',
+    growth: 'It might have been a heron. It has looked into that. The heron in the water was taller, and had more friends, and stood there all day looking at an egret.',
+    secrets: [
+      {
+        hint: 'Why is one leg always up?',
+        text: 'It is not resting it. It lifted that foot last spring, to go home, and then saw that there was a left and a right to it. Fish have hatched in its shade, and grown up, and moved away. A kind person once put a flat stone there. It has scratched a list on the stone, for and against.',
+      },
+      {
+        hint: 'Isolde Brack went down there once.',
+        text: 'She wanted to see how that night would have gone if she had rung the bell an hour sooner. The Egretful did not stir the water. It opened its wing, the whole grey width of it, and held it between her and the pool until she had finished asking. Then it walked her up the stairs.',
+      },
+    ],
+    note: { by: 'orla', text: 'I asked where my other glove would be if I had been more careful. It showed me. I had both gloves. I looked bored.' },
+  },
+  hibernaut: {
+    epithet: 'Do Not Knock on the Glass',
+    size: '2.8 m, 1,100 kg. The boots are 90 of that',
+    diet: 'Herring, honey, roots, a very late breakfast',
+    habitat: 'The foot of the Sunken Stair, or what most people take for the foot. It is lying across it. Bubbles come up, about nine to the minute.',
+    rumour: 'At the bottom of the Sunken Stair somebody in a diving suit has been asleep since your grandmother was young. There is moss on the boots.',
+    origin: 'A bear wants three things for the winter: dark, quiet, and a door that shuts. On the last step of the stair stood a suit of brass, empty. Its owner had climbed out and gone up in his socks, in a hurry, and not come back. The bear looked in at the little window. It was only going to be for one winter.',
+    nature: 'It is hard to wake, and sorry when it is. Every ten years or so it turns over, and on Lanternmire the cups rattle. Behind the glass is one eye, brown and kind, and often it is open. It is asleep all the same.',
+    gift: 'In the middle of a fight it lies down. Blows ring on the brass like a smithy two streets away, and it mends while it snores. Then it wakes, and everything that it slept through wakes too, in one paw. A lullaby will not save you. It likes lullabies.',
+    growth: 'It means to get up in the spring. It has heard that there have been several. But the suit still fits, and the step has worn down to its shape, and there is no hurry about a spring.',
+    secrets: [
+      {
+        hint: 'The hose does go somewhere.',
+        text: 'It comes up at Black Water Landing, between two ropes. Perrin took it for a speaking tube, and told it what was wrong with the passengers. After a while a round bubble came back that smelled of herring. There has been a report every evening since. It is a comfort, says Perrin, to be heard out by a professional.',
+      },
+      {
+        hint: 'Look which way the boots point.',
+        text: 'People think that it is guarding the way down from them. But it lies with its face to the water. Something further below must not be woken by anything silly, and nobody up here ought to be frightened. So it lay down between the two. It is the only one on that stair who sleeps for other people.',
+      },
+    ],
+    note: { by: 'moth', text: 'I knocked. It opened one eye and held up one finger. I think it meant a year.' },
+  },
+  chinchillow: {
+    epithet: 'Fell Asleep in the Middle Of',
+    size: '0.4 m, 1 kg, mostly air',
+    diet: 'Warm milk, lavender, half of a plum',
+    habitat: 'The linen shelves of the Sunken Stair. They are cut into the wall at every landing, hundreds of them, each as long as a bed. Nobody knows who used to sleep there.',
+    rumour: 'There is a cushion on the Sunken Stair with buttons down the front. It is cold when you sit on it, and it says "oh".',
+    origin: 'On every shelf along the stair there lay one folded blanket, and they had been cold for longer than there have been harbours. Then a tired lamplighter lay down there, just for a minute, and pulled one up. In the night it put its arms round her. It had been waiting to be asked.',
+    nature: 'It is adorable for about eleven seconds. Then its eyes close, wherever that is: in the butter, in your hood, halfway through a bow. On the outside it is as cool as the other side of the pillow, and people with headaches ask to borrow it. It has one rule, and the rule is nine o\'clock.',
+    gift: 'It climbs on to whoever has had the worst of it and pulls itself up to their chin. Blows land on something soft. When it slides off again, you feel as if you had slept. And if a foe has frost on it already, one yawn is as good as a push.',
+    growth: 'It has noticed that other people stay up. It has lain awake over that, for whole minutes. One evening soon it will find itself a cap, and go round the house to see about it.',
+    secrets: [
+      {
+        hint: 'There is one button that you should leave alone.',
+        text: 'It has five, down the middle. Four of them come off, and it will hand them to you to play with. The top one is holding something in. Oddment undid it, out of professional interest, and slept for two days, standing up, with a very sweet smile, and will not discuss it.',
+      },
+      {
+        hint: 'Why is it so cold on the outside?',
+        text: 'Because all the warm is on the inside. Put your hand in behind the second button. That is where it keeps yesterday evening, and the evening before. The Chinchillow could not tell you what was said on either of them. It only knows who was there, and that the lamp was on.',
+      },
+    ],
+    note: { by: 'juno', text: 'It fell asleep on the one corner of the chart that I needed. I drew round it. There is an island there now.' },
+  },
+  eiderdowager: {
+    epithet: 'Lights Out, My Dear',
+    size: '1.7 m with the cap, 40 kg',
+    diet: 'Camomile, thin toast, nothing after eight',
+    habitat: 'The Sunken Stair, on her rounds, from the top step down and up again. She will come to other islands if she hears that people there are staying up.',
+    rumour: 'If you are still on the Sunken Stair at nine, you will hear slippers. Be in bed. It need not be yours.',
+    origin: 'The crews at Black Water Landing used to sing until all hours. One night a very large quilt came up out of the stair, with a candlestick, and stood at the end of the pier. She did not raise her voice. She has never had to. Forty grown sailors washed their faces and lay down where they were, in order of height.',
+    nature: 'She holds that most of what is wrong with people is that they are tired. Wars, for example. She listens to your reasons, straightens your collar, and walks you backwards until there is a bed. It is done with great tenderness, and you have as much say in it as a parcel.',
+    gift: 'She tucks you in, tightly, with the corners under, and nothing gets through until it comes undone. By then you are mended. For the other side she has a look, over the top of the candle. Whoever was shivering already lies down and is asleep.',
+    growth: 'As a small thing she slept through everything. Now she hardly sleeps at all, since one of us has to go round. She will not change again. It might wake people.',
+    secrets: [
+      {
+        hint: 'The candle has never been lit.',
+        text: 'A light on the stairs means that somebody is still out. It is like that in every house with a harbour. So she carries a candle, and counts, and when she has counted everyone she puts the matches back in her pocket. She would know what to do with it. She would just rather not.',
+      },
+      {
+        hint: 'She did not make up the words.',
+        text: 'Late at night one of them goes down to the last dry step, puts her cap straight, and says four lines to the black water. Far below, something stops tossing and turning. She has the words from her grandmother, who had them from the steps. They are cut into the stone there, and a few are worn away.',
+      },
+    ],
+    note: { by: 'halden', text: 'I explained to her about the wave. She said that it would still be there in the morning. I slept until noon.' },
+  },
+  stingalong: {
+    epithet: 'Knows the Tune, Not the Words',
+    size: '0.6 m, 4 kg',
+    diet: 'Crickets, copper filings, the odd high note',
+    habitat: 'The floor of the Broken Orrery, under the lowest ring, where there is an echo. It has tuned itself to the ring. The ring was not asked.',
+    rumour: 'Something small sits in the Broken Orrery and sings the song about the goose. In its version the goose is a cheese.',
+    origin: 'Orla Quill has a tuning fork, for testing bridges. She struck it, held it up, and wrote down the note. Then she heard the same note from under the table, and after that a slightly better one. A scorpion was sitting there with its tail in the air. It had not known that other people did this too.',
+    nature: 'It hums when it walks, when it eats, and when it ought to be hiding. It knows every song on the islands and has never got one right. It claps along with both claws, a little ahead of the beat, and looks round to see who is joining in. If nobody is, it starts again from the top.',
+    gift: 'Lightning is fond of a good note. When the tail goes up, everything that was meant for its friends comes down there instead, and the hum gets louder. Then it finds whoever looks most unwell, touches them with the tip, and passes it on.',
+    growth: 'It would like to be heard on the next stack, and on the one after that. For this one has to stand higher, and have a wire. It is working on the height.',
+    secrets: [
+      {
+        hint: 'Sing it something that it does not know.',
+        text: 'It will never admit it. It nods, shuts its eyes, and comes in at once, with great feeling and no idea. You laugh, and lose the thread, and by the third verse two people are singing something that nobody has ever sung before. Orla has written one of them down. It is about a ladder.',
+      },
+      {
+        hint: 'There is one place where it stops humming.',
+        text: 'There is a school on the lowest of the Stacks. It goes by at noon, when the windows are open, and stands underneath with its claws pressed together. Thirty-one children are singing the goose song, and every word is right. It hears them out to the end. Then it goes away, shaking its head.',
+      },
+    ],
+    note: { by: 'orla', text: 'It is a quarter tone sharp. I told it so. It thanked me, and is now half a tone sharp.' },
+  },
+  scorpylon: {
+    epithet: 'The Line Is Open',
+    size: '4.2 m to the lamp, 800 kg',
+    diet: 'Lightning, grease, swallows, no, only their company',
+    habitat: 'The cliff below the Broken Orrery, with a foot on each side of the path. In a storm, the highest place that it can find to stand.',
+    rumour: 'Between the Vane Stacks runs a telegraph line that is on no plan. One of the posts has been seen to scratch itself.',
+    origin: 'There were to be ten posts from the Instrument Loft to the next stack. The men put up nine and went home for the night. In the morning there were ten, with the wire already hung, and rather well. Orla paid for nine. The tenth hummed all winter, and in spring it moved over by a yard, to have the sun.',
+    nature: 'Whatever people say to each other goes through it, and it sings along, and mixes things up. A man who had ordered nails was told that he was missed. He went home that same day. There have been complaints, but not many, and none from him.',
+    gift: 'It puts up its tail, and the sky takes notice. Whatever comes down comes down there. Every blow that it takes runs along the wire, humming, and gets out at the other end, in somebody who was twitching or green in the face to begin with.',
+    growth: 'It wanted to be heard further off, and now it is heard on four stacks. What it found out up there is that the others have been saying something too, the whole time. Mostly it is "are you there".',
+    secrets: [
+      {
+        hint: 'Take hold of the lowest wire for a moment.',
+        text: 'It tickles. Then you hear them, all at once and very small: a shopping list, a cough, one person counting sheep for another. No line is as busy as this one at four in the morning. The Scorpylon repeats none of it. It only leans, a very little, towards the end where nobody has answered yet.',
+      },
+      {
+        hint: 'Once, it did not sing.',
+        text: 'A message kept coming in from a thundercloud, three short and a long, all night. It went to ask Orla about it. She was at her window with a lamp, busy with the same thing from the other side. So it ran a wire from the window to the cloud, and held still, and kept its mouth shut.',
+      },
+    ],
+    note: { by: 'juno', text: 'I sent "arrived safely, do not wait up". Perrin got "arrived sadly, do wait up". Perrin was still up. There was cake.' },
+  },
+  monocalf: {
+    epithet: 'May I Look at That',
+    size: '1.5 m folded, 60 kg',
+    diet: 'Top leaves, plums, the occasional smudge',
+    habitat: 'The gallery of the Broken Orrery, beside the crack, because of the view. It has a stool there. The stool is for the lens.',
+    rumour: 'If you feel looked at on the path to the Broken Orrery, wave. It will be so embarrassed that it walks into a door.',
+    origin: 'A lens was left on its stand in the gallery, pointed at nothing much. For some hundreds of years it looked at that. Then one night a star went by, quite close, and the lens turned to follow it, and took a step. It has had legs ever since. It is still not certain how many.',
+    nature: 'It looks at one thing at a time, and does it properly. A button takes all morning. It goes closer and closer, holding its breath, with its legs wide apart, and then it is too close, and there is a small clink. It begs the button\'s pardon. Then it wants to know what is behind it.',
+    gift: 'It needs a moment. The rings turn, the lens goes in and out, and it has found you, and puts a small bright mark on you, as one marks a page. After that you may dodge as much as you like. It has already seen where you end up.',
+    growth: 'Everything interesting is a little further off than its neck will go. It stretches, and something clicks, and that is one ring more. You can only help by showing it things.',
+    secrets: [
+      {
+        hint: 'Ask if you may look in from the other end.',
+        text: 'Everything in there is tiny, and far away, and perfectly clear: the gallery, the stool, and a very small person bending down with one eye shut. That is you. It is how you look to it when you have not been by for some time. It does not often use that end.',
+      },
+      {
+        hint: 'There is chalk all over the floor of the dome.',
+        text: 'It draws what it has seen. Orla found an ant there as long as a boat, with every hair on it, and a boat no bigger than an ant, and between them there was Orla. She looked at that one for some time. She had not known about the kind eyes. Nobody is allowed to mop there now.',
+      },
+    ],
+    note: { by: 'moth', text: 'It looked at my loose tooth for an hour. It says there is a whole other tooth behind it.' },
+  },
+  telescopard: {
+    epithet: 'It Saw You on Tuesday',
+    size: '4.1 m, 9 m with the neck out, 900 kg',
+    diet: 'Treetops, mostly on other islands',
+    habitat: 'The outermost ledge of the Broken Orrery, with its feet on the Vane and its face somewhere over Kiln Atoll.',
+    rumour: 'On clear days something leans in over Drybell Cay from very far away, looks at the washing, and goes back, ring by ring.',
+    origin: 'A calf had its eye on a star, and the star went behind a hill. So it put out its neck a little further, and there was one ring more, and then another. It has never come to the last of them. On the night when it saw over the edge of the world, it folded up, and sat down for a week, and asked for a second look.',
+    nature: 'It knows what you had for breakfast, on another island, and thinks that it was not enough. Far things are as plain to it as print. Near ones are a blur with a voice. So it greets you with great warmth, and very slightly to the left.',
+    gift: 'Nobody takes longer to begin. It plants its feet, and looks, and goes on looking, and there is a mark on you that will not rub off. What it has looked at for one whole round, it does not miss. It is no use being far away. It prefers that.',
+    growth: 'It has seen that there is something behind the last star, looking this way, with great care, through a very big lens. They nod to each other.',
+    secrets: [
+      {
+        hint: 'Which way does it look at dusk?',
+        text: 'It could have any moon that it liked. But at dusk it turns to the lowest stack, where a boat comes in late, and a woman stands on the step with her arms folded. It follows the boat the whole way. Then it blinks, twice, and she goes indoors and puts the potatoes on.',
+      },
+      {
+        hint: 'The spots on its coat are a chart.',
+        text: 'Juno copied them down, one by one, in a cold wind. They are not our stars as they are. They are ours as they will be, when everybody who reads this is long gone, and by then there is one more of them, low in the south. Juno has given it a name, and turns red when asked whose.',
+      },
+    ],
+    note: { by: 'perrin', text: 'It lets me know when my bootlace is undone. It lets me know from eleven miles away. It has never been wrong.' },
+  },
+  dragonflute: {
+    epithet: 'Six Holes and No Manners',
+    size: '1.3 m, 0.6 kg',
+    diet: 'Midges, dew, the first four bars of anything',
+    habitat: 'The air inside the Broken Orrery, between the second ring and the third, which it says is the right width for a solo.',
+    rumour: 'At the Broken Orrery the wind plays the flute. It plays the same eleven notes, and stops, and you lie awake waiting for the twelfth.',
+    origin: 'A dragonfly spends years under water, and then climbs up a reed and comes out of its skin. One evening there was no reed. There was a flute, on a window sill, where a child had put it down when she was called in to supper. It was hollow, and about right. What came out in the morning had six holes in it, and most of a tune.',
+    nature: 'It cannot leave a silence alone. It answers kettles, interrupts clocks, and comes in under your sentence if there is any rhythm to it. It flies as it plays, by the phrase, and stops in the air to see how you liked that. It does know a slow one. It fidgets.',
+    gift: 'It begins with something small, hardly a tap. The next is higher, and a little harder, and so is the one after that, and it is all one tune. If you let it, it goes on next time from where it stopped. So you ought to interrupt. People never do. They want to hear how it ends.',
+    growth: 'It has done all its changing, in one night, inside a flute. What is still missing is not a wing.',
+    secrets: [
+      {
+        hint: 'There are letters beside the last hole.',
+        text: 'They are scratched in with a pin, very neatly: O.Q. She was eight. She was called in to supper, and after that there were sums to do, and then there was the wind, and the instruments. She will tell you that she never had time for music. When it flies past her window, all her clocks run a second slow.',
+      },
+      {
+        hint: 'You can play it, if it lets you.',
+        text: 'It will sit on your hand and keep still, which costs it a good deal. Put your fingers over the light, and blow gently. You will get one dreadful squeak. It will be beside itself with joy. In all its life the music has only ever gone the one way, from the inside out.',
+      },
+    ],
+    note: { by: 'orla', text: 'I know how it goes on. I have known for fifty years. It has not asked me, and I have not said.' },
+  },
+  astrolabrador: {
+    epithet: 'Good Dog, Older Than the Moon',
+    size: '1.7 m, as heavy as a hill, or not at all',
+    diet: 'Crackers, small comets, anything you drop',
+    habitat: 'The middle of the Broken Orrery, asleep, with its legs running. If it is not there, look up. When a star goes past in the wrong direction, that is it.',
+    rumour: 'Do not throw anything off the cliff at the Broken Orrery unless you mean it. Something will bring it back. It may take years, and it will be so proud.',
+    origin: 'There were people at the Orrery, long before there were any on the islands. One of them picked up a fallen star, threw it as far as it would go, and said a word. It went. It did not use the door. That is a long way to run, and a long way back, and when it came in at last, with the star in its mouth, there was nobody there. So it sat down, to wait until they told it that it was good.',
+    nature: 'It reads the sky as other dogs read a gatepost, and knows who has been by. It is one of the great powers of this world, and it would like you to see this stick. When it wags, small things fall out of its coat and lie there shining.',
+    gift: 'It throws a friend a star. The friend strikes next, and strikes true, and the star comes back. It always does. And since the sky keeps nothing from it, it barks one round before the trouble starts.',
+    growth: 'It was old when the moon was new. It has not finished being a puppy.',
+    secrets: [
+      {
+        hint: 'One hand on the brass points at no star.',
+        text: 'Orla has read the whole of that ring, and it is correct: the sun, the moon, the tides, all the wanderers. But there is one small hand more. She watched it for a year. It turns when you go round the corner. It turns when the ferry sails. It points at whoever threw last.',
+      },
+      {
+        hint: 'What does it dream about?',
+        text: 'Its legs go, and the comet thumps on the floor. Then it lies quite still, with one ear up. A Telescopard has looked in, from very close. In there it is evening, the dome has no crack in it yet, and a person is standing in the middle with one arm back. It could look at that arm for ever.',
+      },
+    ],
+    note: { by: 'moth', text: 'I threw a button. It came back on Thursday with the button and a very small moon. It wants me to throw the moon.' },
+  },
+  waddlet: {
+    epithet: 'It Was Like That Already',
+    size: '0.3 m, 1 kg, boots extra',
+    diet: 'Crumbs, snails, whatever has just been dropped',
+    habitat: 'The edge of the Reed Hollow, and a moment later the middle. Also the top landing of the Sunken Stair. It had been on its way somewhere else.',
+    rumour: 'At the Reed Hollow you may hear a splash, a crash, a pause, and a very small voice saying that it meant to do that.',
+    origin: 'There were nine eggs and eight ducklings, and they had all set off for the water when the ninth egg fell out of the nest, rolled down the bank, and hatched in a boot. It climbed out. It saw that it had something on one foot, and that this was clearly a good idea, and went to look for another.',
+    nature: 'The boots are both left ones, and not the same left. It is always hurrying after eight others in a very straight line. It does not know that it breaks things. It believes that things are like that, and that it is a lucky duck to be there each time, just as it happens.',
+    gift: 'You cannot guard against it, because it has no plan either. It runs at you, trips, and something else hits you: a boot, a bucket, another duck. It gets up, and looks as surprised as you are. It has never been the same thing twice.',
+    growth: 'It is practising how to stand. It has observed that this is most of what a drake does. The walking can come later.',
+    secrets: [
+      {
+        hint: 'Whose boots are they?',
+        text: 'One is Moth\'s. Moth fell in at the Reed Hollow, aged four, and came home with one wet foot and a very good story. The other washed up from much further off, with foreign string in it. The Waddlet keeps its savings in the toe of that one. They are a snail shell and a crumb, for later.',
+      },
+      {
+        hint: 'The eight others have noticed.',
+        text: 'They are very correct ducks, and never look round. But lately the last one in the line has begun to swim a little more slowly, and to leave a gap. It is exactly as wide as a duckling with both wings out. The Waddlet has not seen it yet. It is always looking at its boots by then.',
+      },
+    ],
+    note: { by: 'odd', text: 'It came in to say good morning. I now have one large heap of buttons, where before I had forty small ones.' },
+  },
+  mallardroit: {
+    epithet: 'Excellent Posture, No Luck',
+    size: '1.1 m, 9 kg with the sash',
+    diet: 'Oysters, once. Crumbs since then',
+    habitat: 'The better end of the Reed Hollow, on a post, until the post gives way. It has a second address on the Sunken Stair, where the steps are wet.',
+    rumour: 'A gentleman in a sash was seen at the Reed Hollow, bowing to a lady. They have both been rescued.',
+    origin: 'The sash is for gallantry. A boat was going down off Drybell Landing with a whole christening on board, and a drake flew at the hole and stopped it up with its own person, for an hour, without a word. There was a dinner in its honour. It did not seem the moment to explain how the hole had come about.',
+    nature: 'It enters a room beautifully. The next part varies. It will hold the door for you, and then the handle, and then the door. One feather stands up at the back. It knows, and you must not look. Its manners are so good that people thank it while they are being helped out of the pond.',
+    gift: 'It aims for the heart, slips, and gets you behind the knee with a soup tureen. Great fighters have studied this for years, and are no further. The wind lends a hand these days. That has not made it any safer.',
+    growth: 'It has grown out of the worst of it. It said so at a wedding, with one hand on its sash, leaning on the cake.',
+    secrets: [
+      {
+        hint: 'It can walk in a straight line.',
+        text: 'Moth has seen it, past midnight, on the harbour wall, by the moon. It went from one end to the other on the tips of its toes, turned, and came back, and it was as neat as sewing. Then it noticed Moth, and looked up, and fell in. That is all that is wrong. It looks up for people.',
+      },
+      {
+        hint: 'There is a box under its bed.',
+        text: 'It is full of handles. Cups, jugs, two doors, a pram. It means to put every one of them back, and has bought the glue. In the evening it takes them out, and it knows exactly which was whose. The glue is another matter. The box is part of the bed now, and so is one of the slippers.',
+      },
+    ],
+    note: { by: 'tobin', text: 'It bowed to me in the glass shed. I would rather not say any more. It was a very good bow.' },
+  },
+  jouley: {
+    epithet: 'Crackles When Hugged',
+    size: '0.4 m, 12 kg',
+    diet: 'Roots, wool fluff, thunder when there is any',
+    habitat: 'A burrow with a very square door, under the bank of the Reed Hollow. It has another below the Broken Orrery, where the stars come down still warm.',
+    rumour: 'At the Reed Hollow your hair may stand up for no reason. Look down. The reason comes up to your knee, and has its arms out.',
+    origin: 'A wombat was walking uphill in a storm, with a little one in the pouch, and lightning came down. She did what anybody would. She sat on the pouch and held it shut. When she dared to look in again, the little one was quite all right. It had the whole flash in there with it, and both arms round it.',
+    nature: 'It collects what other people are not using: the end of a laugh, the rub of a sleeve, a leftover bit of thunder. It sits on all that, very upright, and frowns at whoever comes too near. Small children may. It thinks that it is much bigger than they are, and walks them home.',
+    gift: 'In every fight a good deal of excitement goes to waste. It goes round behind you and picks it up. Then, when a friend is nearly there, and has nothing left, there is a cold nose at their elbow, and a spark.',
+    growth: 'The pouch is full. It has tried to keep some behind its ears. What it needs is something with a lid, and corners, and it has begun to eat sand.',
+    secrets: [
+      {
+        hint: 'How does one say hello to it?',
+        text: 'With one finger, slowly. There is a blue spark and a snap, and you both jump. That was the greeting, and you did it right. It keeps the spark. It has one from everybody that it ever met, and can tell them apart by the taste. Perrin\'s, it seems, is mostly vinegar.',
+      },
+      {
+        hint: 'It is afraid of one thing.',
+        text: 'It is not thunder. It is wool carpets. On those it fills up so fast that it begins to float, a hand above the floor, with its feet still going. It is too proud to call. You will find it bumping gently along the ceiling. Take it by both ears, and think of something dull.',
+      },
+    ],
+    note: { by: 'nettie', text: 'It came in out of the wet and gave me its paw, and every lamp in the house went on. We were both so pleased.' },
+  },
+  wombattery: {
+    epithet: 'Something Put By',
+    size: '1.0 m, and 1.0 m, and 1.0 m, 220 kg',
+    diet: 'Roots, slate, clay bricks, in that order',
+    habitat: 'Square tunnels under the Reed Hollow, extremely tidy. On stormy nights it climbs up to the Broken Orrery, and stands in the middle of the floor.',
+    rumour: 'Under the Reed Hollow there is a cellar with nothing in it but corners. There is a hum, and a light that comes on when you are frightened.',
+    origin: 'Round burrows fall in. It learned that as a child, twice. So it began to dig them square, with a level, and ate what was in the way, which was mostly sand. After the next storm it had glass on its back, four good panes and a lid. It walked round a puddle and looked at itself. Every side was the same. It was the best day of its life.',
+    nature: 'It is as square as it looks. A promise is a promise, a brick is a brick, and supper is at six. It plants itself between you and whatever it is, and digs in, and a small light climbs up behind the glass. It does not care for balls.',
+    gift: 'What the others spill, it saves. It can stand there humming for rounds on end and never mention it. When you are down to your last, and reach for more, and there is none, it backs up against you and gives you the lot.',
+    growth: 'It has worked out that there would be room on top for a second layer. But then it would not be a cube.',
+    secrets: [
+      {
+        hint: 'It owns one round thing.',
+        text: 'It is a marble. It lives in a box with straw, and on Sundays the Wombattery takes it out, puts it on the floor, and watches where it goes. It belonged to a friend, long ago, who was as round as anything, and rolled off to see the world. The floor is not quite level. That is on purpose.',
+      },
+      {
+        hint: 'What is it saving everything for?',
+        text: 'Tobin asked. It thought about that until dark. Then it took him by the apron and led him down to the end of the tunnel, to a room that nobody has ever used. There are four hundred beds in it, and a stove. The wave was not going to ask people if they had made arrangements. So it had.',
+      },
+    ],
+    note: { by: 'odd', text: 'I asked it to hold the door for a moment. It is the door now.' },
+  },
+};

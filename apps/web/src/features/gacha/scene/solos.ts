@@ -188,14 +188,14 @@ const mangrave: Solo = {
     const slam = done ? Math.max(0, 1 - (way - TREADS[done - 1]!) / 0.05) : 0
     return { x: sx + mix(ax, bx, glide(swing)), y: sy + mix(ay, by, glide(swing)), lift: sin(swing * PI) * 5, lean: (done % 2 ? 1 : -1) * sin(swing * PI) * 0.07, tall: 1 - slam * 0.04, dark: 1 - during(way, 0.3, 0.86) * 0.999, frame: way < 0.3 ? 6 : 0 }
   },
-  behind({ ctx, x, y, way, seat, time, narrow }) {
+  behind({ ctx, x, y, way, seat, tall, time, narrow }) {
     const lamp = during(way, 0.08, 0.16)
     if (lamp <= 0) return
-    const { x: bx = 0, y: by = 0 } = this.body(way, seat, narrow)
+    const { x: bx = 0, y: by = 0 } = this.body(way, seat, narrow, tall)
     drawGlow(ctx, x + bx + LAMP[0], y + by + LAMP[1], 72, [150, 100, 36], lamp * (0.8 + sin(time * 4) * 0.12))
   },
-  before({ ctx, x, y, way, half, seat, time, narrow }) {
-    const { x: bx = 0, y: by = 0 } = this.body(way, seat, narrow)
+  before({ ctx, x, y, way, half, tall, seat, time, narrow }) {
+    const { x: bx = 0, y: by = 0 } = this.body(way, seat, narrow, tall)
     const lamp = during(way, 0.08, 0.16)
     drawGlow(ctx, x + bx + LAMP[0], y + by + LAMP[1], 20, [220, 160, 70], lamp)
     TREADS.forEach((tread, i) => {

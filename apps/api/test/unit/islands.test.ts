@@ -256,10 +256,12 @@ function crossings({ nodes }: Island): number {
 }
 
 describe('the islands together', () => {
-  const WORTH: Record<string, number> = { draw: 5, reed: 1, shell: 2, pearl: 5, moon: 25, dust: 0.3, shard: 1 };
+  const WORTH: Record<string, number> = { draw: 5, reed: 1, shell: 2, pearl: 5, moon: 25, dust: 0.3, shard: 1, notes: 1, log: 5, amber: 30 };
   const worth = (amounts: object = {}) => Object.entries(amounts).reduce((sum, [resource, amount]) => sum + WORTH[resource]! * amount, 0);
-  it('grow richer by 10 to 15% each', () => {
-    const totals = ISLANDS.map(({ nodes }) => nodes.reduce((sum, { first }) => sum + worth(first), 0));
+  it('grow richer by 10 to 15% each, besides what every Warden gives alike', () => {
+    const ALIKE = { amber: 1, log: 1 };
+    for (const { nodes } of ISLANDS) expect(nodes.find(({ kind }) => kind === 'warden')!.first).toMatchObject(ALIKE);
+    const totals = ISLANDS.map(({ nodes }) => nodes.reduce((sum, { first }) => sum + worth(first), 0) - worth(ALIKE));
     for (const [i, total] of totals.slice(1).entries()) {
       expect(total / totals[i]!).toBeGreaterThan(1.09);
       expect(total / totals[i]!).toBeLessThan(1.16);

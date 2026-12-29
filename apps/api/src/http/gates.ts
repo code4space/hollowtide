@@ -13,6 +13,7 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['GET', /^\/live$/, 'open'],
   ['*', /^\/starter$/, 'starter'],
   ['*', /^\/cove(\/|$)/, 'cove'],
+  ['POST', /^\/gacha\/call$/, 'calling'],
   ['*', /^\/gacha(\/|$)/, 'encounter'],
   ['*', /^\/captain$/, 'captain'],
   // Each lesson has a gate of its own as well
@@ -20,8 +21,8 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
 
   ['POST', /^\/roster\/[^/]+\/errand$/, 'bonds'],
   ['*', /^\/roster\/[^/]+\/(bond|care|look|scenes)$/, 'care'],
-  ['POST', /^\/roster\/[^/]+\/evolve$/, 'evolution'],
-  ['POST', /^\/roster\/[^/]+\/(star|skill)$/, 'collection'],
+  ['POST', /^\/roster\/[^/]+\/(evolve|trial)$/, 'evolution'],
+  ['POST', /^\/roster\/[^/]+\/(star|skill|read)$/, 'collection'],
   // Teams are chosen before the collection opens
   ['GET', /^\/roster(\/|$)/, 'care'],
 
@@ -31,6 +32,7 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['*', /^\/adventure(\/|$)/, 'adventure'],
   ['*', /^\/journal(\/|$)/, 'journal'],
   ['*', /^\/almanac(\/|$)/, 'almanac'],
+  ['*', /^\/mill(\/|$)/, 'mill'],
   ['*', /^\/tower(\/|$)/, 'tower'],
   ['*', /^\/deep(\/|$)/, 'deep'],
   ['*', /^\/duels(\/|$)/, 'duels'],

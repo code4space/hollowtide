@@ -21,6 +21,7 @@ const AlmanacPage = lazy(() => import('../features/almanac/AlmanacPage'))
 const TowerPage = lazy(() => import('../features/tower/TowerPage'))
 const DeepPage = lazy(() => import('../features/deep/DeepPage'))
 const SleeperPage = lazy(() => import('../features/deep/SleeperPage'))
+const MillPage = lazy(() => import('../features/mill/MillPage'))
 const DuelPage = lazy(() => import('../features/duel/DuelPage'))
 const DuelBattlePage = lazy(() => import('../features/duel/DuelBattlePage'))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
@@ -50,6 +51,7 @@ export const routes: RouteObject[] = [
       { path: '/tower', element: <TowerPage /> },
       { path: '/deep', element: <DeepPage /> },
       { path: '/deep/:id', element: <SleeperPage /> },
+      { path: '/mill', element: <MillPage /> },
       { path: '/duel', element: <DuelPage /> },
       { path: '/duel/battle', element: <DuelBattlePage /> },
       { path: '/settings', element: <SettingsPage /> },

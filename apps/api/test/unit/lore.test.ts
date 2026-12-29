@@ -12,7 +12,7 @@ const linesOf = ({ secrets, note, ...texts }: ReturnType<typeof loreOf>) => [...
 
 describe('the lore', () => {
   it('is written for everybody with a page, and for nobody else', () => {
-    expect(BOOK).toHaveLength(95 + 2 * SLEEPERS.length);
+    expect(BOOK).toHaveLength(116 + 2 * SLEEPERS.length);
     expect(Object.keys(LORE).sort()).toEqual(BOOK.map(({ name }) => name.toLowerCase()).sort());
   });
   it('calls no two of them the same', () => expect(new Set(BOOK.map((species) => loreOf(species).epithet)).size).toBe(BOOK.length));

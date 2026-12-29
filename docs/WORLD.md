@@ -22,6 +22,10 @@ Warm, wry and a little sad. Short lines. People are funny because of who they ar
 | Trainer | is not used. The player is a **drifter** |
 | Charm | what you offer a driftkin to befriend it: Reed, Shell, Pearl and Moon Charm |
 | Draw | one search for a driftkin |
+| Hollow | a place where the sound of the sea went when the tide stopped. Driftkin gather there |
+| Echo | what a family leaves behind when somebody of it comes again. Families remember in echoes |
+| Deep Amber | sea-glow gone hard, with something in it that still moves |
+| Reflection | what a Familiar could become, seen in still water |
 | Dust, Shards | upgrade materials |
 | Warden | keeper of an island |
 | Tidewright | maker of the old tide machines |
@@ -67,6 +71,26 @@ Ten elements. Each is strong against two and weak to two. If you are strong agai
 | 4 | vane | The Vane Stacks | 29 to 38 | Gale, Spark, Frost | Tall sea stacks joined by wind bridges | **Wind.** Some bridges only hold in an east wind, others in a west wind. Vanes turn it |
 | 5 | stillwater | The Standing Sea | 39 to 50 | Tide, Lumen, Gloom, Frost | An observatory in front of a wall of held water | **Seals.** The last door needs three of four tide seals, in any order |
 
+## The hollows
+
+The sound of the sea had to go somewhere. When the tide stopped it went into hollow places, and the driftkin went after it, to listen. There are three. All of them are older than the people of the islands, and all three are built round a spiral that winds the same way. Nobody knows who cut the first one.
+
+| Id | Name | Where | What it is |
+|---|---|---|---|
+| glade | The Reed Hollow | The home shore | Reeds, warm shallows and a hollow tree, with a spiral that was cut before the tree was hollow. Everybody passes through here once |
+| stair | The Sunken Stair | Under Lanternmire | A stair of black stone that winds down into water as clear as air. The lamps on it burn under water, and Nettie has never filled them |
+| orrery | The Broken Orrery | A cliff of the Vane, above the clouds | A dome with a crack in it and brass rings that turn by themselves. A star falls in now and then |
+
+What the finds tell, a little at a time (`content/tales/hollows.ts`, in order), and nobody says it out loud:
+
+- **The Stair** was the way down to a bedside. Somebody went down on tiptoe each night, sang one word on every step to something very large that could not sleep, and lit the lamps on the way back up. One night the way back was not finished. Whose voice it was stays open, and so does what the last lamp is for. Axolullaby wants one more song and the light left on.
+- **The Orrery** was not built to look at the sky. Whoever stood there threw the stars up, one at a time, and somebody brought one back. The Astrolabrador came home late, and the thrower had left a note at the height of a nose. The empty ring has begun to move. Where the thrower went stays open.
+- **The Reed Hollow** has no secret of its own that anybody has found. The spiral goes on below the roots.
+
+## The Tide Mill
+
+It stands on the harbour wall and ran on the tide, so it has been standing still. Familiars turn the wheel now, and it is good for them. Moth oils it. Perrin complains about the noise, from closer by every evening. At night the millstone hums, and whoever is inside remembers songs that their family has not sung for a very long time.
+
 ## Warden beasts
 
 Large driftkin that stand with their Warden. They cannot be befriended.
@@ -107,7 +131,9 @@ Whoever brings a Sleeper to rest for the first time finds a small one beside the
 
 ## Roster
 
-Ninety-five driftkin. The first sixty can be met, six to an element: a line of three (A), a line of two (B) and one alone (C). Sixteen later arrivals can be met too. Eleven are hidden forms, a second path that a player has to earn. Three come only with a mission, and five are the dreams of the Sleepers. Ids are the lower case names.
+A hundred and sixteen driftkin. The first sixty are six to an element: a line of three (A), a line of two (B) and one alone (C). Fifteen later arrivals and twenty-one from the hollows can be met too. Twelve are only ever raised, on a path that a player has to earn. Three come only with a mission, and five are the dreams of the Sleepers. Ids are the lower case names.
+
+At the hollows one meets the young ones, and kinds without a line. A later form is raised, or comes grown once in a long while.
 
 The full page of every creature (story, home, temper, secrets) is in `apps/api/src/content/lore`, one file per element.
 
@@ -189,6 +215,7 @@ The full page of every creature (story, home, temper, secrets) is in `apps/api/s
 | Lullamoth | Dolemoth | Gloom, Lumen | Support | 6 | Plump moth in a nightcap, closed eyes drawn on its wings, a quilt of stars |
 | Wreckluse | Lampincer | Gloom, Tide | Combat | 6 | Red hermit crab in half a shipwreck, an anchor for a claw, a false light at the mast |
 | Nyamelody | Nyaminyut | Gale, Lumen | Support | 5 | Music box with a lid of petals and a singing tongue. Sweet food leads here, bitter food to Nyumbra |
+| Nyumbra | Nyaminyut | Gale, Gloom | Tanker | 7 | A cloak of night with a drawstring at its throat and two small hands to hold it. Far away inside hang the lamps it swallowed. It bows its opening to look at you |
 
 ### Later arrivals
 
@@ -199,9 +226,27 @@ The full page of every creature (story, home, temper, secrets) is in `apps/api/s
 | Snuffox, Vixtinguish | Ember, Gloom | Combat | 3, 5 | Dark fox with a brass candle snuffer on its tail, later three. Puts out lights and keeps the smoke |
 | Trumpetal, Elephanfare | Bloom, Spark | Support | 3, 5 | Elephant calf with a trumpet flower for a trunk, later a whole brass section. Plays everybody in |
 | Glasshush | Bloom, Frost | Tanker | 6 | Snail with a snow globe for a shell and a garden in it, always about to snow |
-| Nyaminyut, Nyumbra | Gale, Gloom | Tanker | 3, 5 | Soft drawstring pouch that eats echoes and swallowed the last sound of the sea, later a dark bag with stars in its throat |
+| Nyaminyut | Gale, Gloom | Tanker | 3 | Soft drawstring pouch that eats echoes and swallowed the last sound of the sea. It becomes what it is fed |
 | Parasquall, Krakenopy | Gale, Venom | Combat | 3, 5 | Umbrella squid that looks into every bag, later the size of a bandstand with a lantern under its ribs |
 | Tumbleslate | Stone, Gale | Combat | 5 | Pangolin in roof slates. Rolls down the hill, walks up again |
 | Fizzard, Finalizard | Spark, Ember | Combat | 2, 4 | Lizard with a firework for a tail, later a fan of rockets. Saves the best for last |
 | Floeling, Floemperor | Frost, Tide | Tanker | 3, 5 | Penguin chick that pushes its own piece of ice, later a tall host in a cloak of icicles |
 | Threadle, Loominous | Venom, Lumen | Support | 1, 3 | Tiny spider that weaves light, later a loom with the dawn half finished |
+
+### From the hollows
+
+| Family | Elements | Role | Tier | Look |
+|---|---|---|---|---|
+| Crumbino, Rotinoo | Ember, Bloom | Tanker | 4, 7 | Calf of pale dough under a linen cloth, later a rhinoceros of scored crust that glows at the cuts. Breaks itself for whoever is hungry |
+| Chimlet, Fumigator | Venom, Ember | Combat | 4, 6 | Hatchling in a chimney pot, later an alligator with a row of brick chimneys. Smoke in every colour, and pink when it is lying |
+| Capybarrow | Bloom, Stone | Support | 6 | Calm capybara with a small green burial mound on its back. Everybody sits on it, and leaves something there |
+| Aspicle, Cobrrra | Frost, Venom | Combat | 4, 6 | Blue nosed snake in a scarf far too long, later a cobra with a parka for a hood. It is not cold |
+| Egretful | Gloom, Tide | Support | 6 | Grey egret on one leg, watching a reflection that does it better |
+| Hibernaut | Tide, Frost | Tanker | 7 | Bear asleep in an old brass diving suit, moss on the boots, snores for bubbles |
+| Chinchillow, Eiderdowager | Frost, Gloom | Support | 3, 5 | Chinchilla like a buttoned cushion, later an old lady in a quilted gown with a candle she never lights |
+| Stingalong, Scorpylon | Spark, Venom | Tanker | 4, 6 | Humming scorpion with a tuning fork for a tail, later a line of telegraph masts on lattice legs |
+| Monocalf, Telescopard | Lumen, Gale | Combat | 4, 7 | Giraffe calf with one big lens, later a camelopard whose neck slides out like a telescope |
+| Dragonflute | Gale, Bloom | Combat | 6 | Dragonfly with a reed flute for a body and wings of green glass. Knows eleven notes of a tune |
+| Astrolabrador | Lumen, Spark | Support | 8 | Large happy dog the colour of night, a brass astrolabe round its neck. Brings back whatever you throw |
+| Waddlet, Mallardroit | Tide, then Tide and Gale | Combat | 1, 3 | Duckling in two boots that are not a pair, later a drake with excellent posture and no luck |
+| Jouley, Wombattery | Spark, then Spark and Stone | Support | 2, 4 | Wombat joey with a pouch full of static, later a perfect cube with a glass battery on its back |

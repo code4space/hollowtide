@@ -7,12 +7,12 @@ import { dayOf, weekOf } from './calendar.js';
 const PERIODIC = [
   'battlesWon', 'arenaWon', 'highStakesWon', 'elitesBeaten', 'wardensBeaten', 'cleanWins', 'guardsBroken', 'weaknessHits', 'healed', 'shielded',
   'finishers', 'placesCleared', 'choicesMade', 'campsReached', 'draws', 'befriended', 'skillsRaised', 'towerFloors',
-  'cared', 'wishesGranted', 'spotsSearched',
+  'cared', 'wishesGranted', 'spotsSearched', 'millShifts',
 ] as const;
 const LIFETIME = [
-  'evolved', 'starsGained', 'secretsFound', 'rivalsBeaten', 'moonCharmsUsed', 'reactions', 'keepsakesFound',
+  'evolved', 'raised', 'trialsPassed', 'starsGained', 'secretsFound', 'rivalsBeaten', 'moonCharmsUsed', 'reactions', 'keepsakesFound',
   'goalsClaimed', 'bondsFriendly', 'bondsClose', 'bondsSoulbound', 'errandsDone', 'sleepersBeaten',
-  'noSupportWins', 'oneElementWins', 'threeNaturesWins', 'chainRounds', 'allBroken', 'habitsAnswered',
+  'amberWardens', 'amberDepths', 'amberSpire', 'noSupportWins', 'oneElementWins', 'threeNaturesWins', 'chainRounds', 'allBroken', 'habitsAnswered',
 ] as const;
 export type Counter = (typeof PERIODIC)[number] | (typeof LIFETIME)[number];
 export type Tally = Partial<Record<Counter, number>>;

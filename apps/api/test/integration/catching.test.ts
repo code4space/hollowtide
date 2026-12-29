@@ -1,9 +1,10 @@
 import { and, eq, like } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { ApproachView, GachaState, NatureId, OfferResult, VisitorsPage } from '@hollowtide/contracts';
+import type { ApproachView, GachaState, NatureId, OfferResult, Tier, VisitorsPage } from '@hollowtide/contracts';
 import { attemptsFor, BASE_CHANCE, CHANCE_CAP, ESCAPE_COMFORT, LURES, MANNERS, RARE_GUARANTEE, RARE_TIER, TRAIL_TRUST } from '../../src/content/capture.js';
 import { natureOf } from '../../src/content/companions.js';
 import { WELCOME } from '../../src/content/economy.js';
+import { PATIENCE } from '../../src/content/places.js';
 import { getSpecies, SPECIES, speciesNamed } from '../../src/content/species.js';
 import { counters, creatures, encounters, ledger, players, trails } from '../../src/db/schema.js';
 import type { Player } from './adventure-kit.js';
@@ -21,12 +22,16 @@ const visitors = async (p: Player, page = 1): Promise<VisitorsPage> => (await p.
 const kinOf = (p: Player, amount: number, from = 0) => game.db.insert(creatures).values(SPECIES.slice(from, from + amount).map(({ id }) => ({ playerId: p.id, speciesId: id, temperament: 'even' as const })));
 // Of the first tier, and nobody's first partner
 const COMMON = 'Dewmote';
+// Everybody stays a little longer at the home shore
+const triesFor = (tier: Tier) => attemptsFor(tier) + PATIENCE;
+// Past somebody grown, and onto the trail
+const ONTO_THE_TRAIL = 0.02;
 
 describe('a search', () => {
   it('costs one draw and is counted', async () => {
     const p = await game.join();
     const { encounter, balances, pity, waiting }: GachaState = (await draw(p)).body;
-    expect(encounter).toMatchObject({ refusals: 0, attempts: attemptsFor(encounter!.species.tier), base: BASE_CHANCE[encounter!.species.tier], approach: null, trail: false });
+    expect(encounter).toMatchObject({ refusals: 0, attempts: triesFor(encounter!.species.tier), place: 'glade', base: BASE_CHANCE[encounter!.species.tier], approach: null, trail: false });
     expect(balances.draw).toBe(WELCOME.draw! - 1);
     expect(waiting).toBe(0);
     expect(pity.drawsSinceRare).toBe(encounter!.species.tier >= RARE_TIER ? 0 : 1);
@@ -207,7 +212,7 @@ describe('an offer', () => {
     const p = await game.join();
     await guestOf(game, p, COMMON);
     const seen: number[] = [];
-    for (let i = 0; i < attemptsFor(1) - 1; i++) {
+    for (let i = 0; i < triesFor(1) - 1; i++) {
       seen.push((await shore(p)).encounter!.chances.reed.best);
       expect(await tryFor(game, p, 'no')).toMatchObject({ escaped: false, consolation: {}, state: { encounter: { refusals: i + 1 } } });
     }
@@ -218,15 +223,15 @@ describe('an offer', () => {
 });
 
 describe('an escape', () => {
-  const chase = async (p: Player, tier: number) => { for (let i = 0; i < attemptsFor(tier as 1) - 1; i++) await tryFor(game, p, 'no'); return tryFor(game, p, 'no'); };
+  const chase = async (p: Player, tier: Tier) => { for (let i = 0; i < triesFor(tier) - 1; i++) await tryFor(game, p, 'no'); return tryFor(game, p, 'no'); };
   it('comes after the last attempt, with some dust and a trail', async () => {
     const p = await game.join();
     const guest = await guestOf(game, p, COMMON);
     const { dust } = (await shore(p)).balances;
     const last = await chase(p, 1);
     expect(last).toMatchObject({ caught: false, escaped: true, consolation: ESCAPE_COMFORT, state: { encounter: null, balances: { dust: dust + ESCAPE_COMFORT.dust! }, trails: [{ species: { name: COMMON }, escapes: 1 }] } });
-    expect((await visitors(p)).visitors).toMatchObject([{ id: guest.id, fate: 'escaped', refusals: attemptsFor(1) }]);
-    expect(await codeOf(offer(p, { id: guest.id, refusals: attemptsFor(1) }))).toEqual([409, 'encounter_changed']);
+    expect((await visitors(p)).visitors).toMatchObject([{ id: guest.id, fate: 'escaped', refusals: triesFor(1) }]);
+    expect(await codeOf(offer(p, { id: guest.id, refusals: triesFor(1) }))).toEqual([409, 'encounter_changed']);
     await guestOf(game, p, COMMON);
     expect((await chase(p, 1)).state.trails).toMatchObject([{ escapes: 2 }]);
     expect(await paid(p, 'escape')).toHaveLength(2);
@@ -234,7 +239,7 @@ describe('an escape', () => {
   it('is made up for: whoever comes back along a trail trusts more, and the trail ends', async () => {
     const p = await game.join();
     await game.db.insert(trails).values({ playerId: p.id, speciesId: speciesNamed(COMMON).id, escapes: 1 });
-    game.dice.next = 0;
+    game.dice.next = ONTO_THE_TRAIL;
     const { encounter }: GachaState = (await draw(p)).body;
     game.dice.next = null;
     expect(encounter).toMatchObject({ species: { name: COMMON }, trail: true, refusals: 0 });

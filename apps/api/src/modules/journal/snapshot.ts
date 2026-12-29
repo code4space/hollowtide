@@ -1,15 +1,16 @@
 import { and, eq, inArray, sql, type GetColumnData, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
-import type { PracticeId, SleeperId } from '@hollowtide/contracts';
+import type { Origin, PlaceId, PracticeId, SleeperId } from '@hollowtide/contracts';
 import type { Standing } from '../../content/almanac.js';
 import { rankOf } from '../../content/affinity.js';
 import { LANDMARKS } from '../../content/cove.js';
 import type { Facts } from '../../content/goals.js';
 import { findIsland, ISLANDS } from '../../content/islands.js';
+import { masteryRank } from '../../content/mastery.js';
 import { ROSTER } from '../../content/roster.js';
-import { SPECIES, type Species } from '../../content/species.js';
+import { getSpecies, SPECIES, type Species } from '../../content/species.js';
 import type { Db, Tx } from '../../db/client.js';
-import { counters, creatures, goalClaims, islandProgress, players, sleeperProgress } from '../../db/schema.js';
+import { counters, creatures, encounters, families, goalClaims, islandProgress, players, sleeperProgress } from '../../db/schema.js';
 import { unauthorized } from '../../http/errors.js';
 import { dayOf, weekOf, type Period } from './calendar.js';
 import { careKey, findKey, kinKey, knowledgeKey, landmarkKey, seenKey, winsKey } from './counters.js';
@@ -25,13 +26,15 @@ export async function loadSnapshot(db: Db | Tx, playerId: string, now = new Date
   const [day, week] = [dayOf(now), weekOf(now)];
   const periods = ['', day.id, week.id];
   const [player] = await db.select({
-    titleId: players.titleId, towerBest: players.towerBest, journeyStep: players.journeyStep, practised: players.practised,
+    titleId: players.titleId, towerBest: players.towerBest, journeyStep: players.journeyStep, practised: players.practised, wins: players.wins,
+    visited: sql<PlaceId[]>`array(select distinct ${encounters.place} from ${encounters} where ${encounters.playerId} = ${playerId})`,
+    families: rowsOf(families, { echoes: families.echoes, earned: families.earned }, eq(families.playerId, playerId)),
     counts: rowsOf(counters, { key: counters.key, period: counters.period, value: counters.value }, and(eq(counters.playerId, playerId), inArray(counters.period, periods))),
     claims: rowsOf(goalClaims, { goalId: goalClaims.goalId, period: goalClaims.period }, and(eq(goalClaims.playerId, playerId), inArray(goalClaims.period, periods))),
     islands: rowsOf(islandProgress, { id: islandProgress.islandId, cleared: islandProgress.cleared, completed: islandProgress.completed }, eq(islandProgress.playerId, playerId)),
     sleepers: rowsOf(sleeperProgress, { id: sleeperProgress.sleeperId, depth: sleeperProgress.depth, feats: sleeperProgress.feats }, eq(sleeperProgress.playerId, playerId)),
     creatures: rowsOf(
-      creatures, { speciesId: creatures.speciesId, level: creatures.level, star: creatures.star, signatureRank: creatures.signatureSkillRank, affinity: creatures.affinity, exiledAt: creatures.exiledAt },
+      creatures, { speciesId: creatures.speciesId, level: creatures.level, star: creatures.star, signatureRank: creatures.signatureSkillRank, affinity: creatures.affinity, exiledAt: creatures.exiledAt, origin: creatures.origin },
       eq(creatures.playerId, playerId),
     ),
   }).from(players).where(eq(players.id, playerId));
@@ -51,10 +54,10 @@ function rowsOf<C extends Record<string, PgColumn>>(table: PgTable, columns: C, 
 }
 
 interface Records {
-  towerBest: number; practised: PracticeId[];
+  wins: number; visited: PlaceId[]; families: { echoes: number; earned: number }[]; towerBest: number; practised: PracticeId[];
   sleepers: { id: SleeperId; depth: number; feats: string[] }[];
   islands: { id: string; cleared: string[]; completed: boolean }[];
-  creatures: { speciesId: number; level: number; star: number; signatureRank: number; affinity: number; exiledAt: unknown }[];
+  creatures: { speciesId: number; level: number; star: number; signatureRank: number; affinity: number; exiledAt: unknown; origin: Origin | null }[];
 }
 type Lifetime = (key: string) => number;
 const highest = (values: number[]) => Math.max(0, ...values);
@@ -71,7 +74,12 @@ function standingsFrom(creatures: Records['creatures'], lifetime: Lifetime) {
   };
 }
 
-function factsFrom({ towerBest, practised, sleepers, islands, creatures }: Records, standingWith: Snapshot['standingWith'], lifetime: Lifetime): Facts {
+// Before anybody came grown, every later form was raised
+const isRaised = ({ speciesId, origin }: Records['creatures'][number]) => {
+  const { evolvesFrom, evolvesTo } = getSpecies(speciesId);
+  return origin !== 'grown' && evolvesFrom !== null && !evolvesTo.length;
+};
+function factsFrom({ wins, visited, families, towerBest, practised, sleepers, islands, creatures }: Records, standingWith: Snapshot['standingWith'], lifetime: Lifetime): Facts {
   const owned = creatures.filter(({ exiledAt }) => exiledAt === null);
   const ownedSpecies = new Set(owned.map(({ speciesId }) => speciesId));
   const clearedOn = (islandId: string) => {
@@ -79,7 +87,10 @@ function factsFrom({ towerBest, practised, sleepers, islands, creatures }: Recor
     return findIsland(islandId)?.nodes.filter(({ id }) => cleared.includes(id)) ?? [];
   };
   return {
-    towerBest, tally: lifetime, cared: (act) => lifetime(careKey(act)), found: (id) => lifetime(findKey(id)) > 0,
+    towerBest, visited: (place) => visited.includes(place),
+    raised: Math.max(lifetime('raised'), creatures.filter(isRaised).length), mastery: families.reduce((sum, marks) => sum + masteryRank(marks), 0),
+    // Wins are older than the counters
+    tally: (counter) => (counter === 'battlesWon' ? Math.max(wins, lifetime(counter)) : lifetime(counter)), cared: (act) => lifetime(careKey(act)), found: (id) => lifetime(findKey(id)) > 0,
     landmarks: Object.keys(LANDMARKS).filter((id) => lifetime(landmarkKey(id)) > 0),
     bonds: (rank) => creatures.filter(({ affinity }) => rankOf(affinity) >= rank).length,
     // Old saves have creatures without a counter

@@ -5,7 +5,7 @@ import { ELEMENTS } from './elements.js';
 export const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8];
 export const CHARMS: Charm[] = ['reed', 'shell', 'pearl', 'moon'];
 
-// Who comes
+// For simulated crews, hollows have their own
 export const ENCOUNTER_WEIGHTS: Record<Tier, number> = { 1: 20, 2: 30, 3: 20, 4: 16, 5: 8, 6: 4, 7: 1.6, 8: 0.4 };
 export const RARE_TIER: Tier = 6;
 export const RARE_GUARANTEE = 30;
@@ -40,6 +40,8 @@ export const APPROACH_BONUS = 1.5;
 export const TRUST_PER_REFUSAL = 0.25;
 export const STANDING = { perKind: 0.01, upTo: 0.25 };
 export const COMPANY = 0.1;
+// Somebody of its family in the crew, and how close the closest one is
+export const KIN = { owned: 0.15, perRank: 0.05, glowPerRank: 0.04 };
 export const NEWCOMER = { least: 60, best: 90, until: 3 };
 export const CHANCE_CAP = 95;
 export const ESCAPE_COMFORT: Amounts = { dust: 10 };
@@ -75,6 +77,12 @@ export const HOLDS: Record<Tier, readonly number[]> = { 1: [0], 2: [0], 3: [0], 
 export const HOLD_LASTS = { least: 0.6, most: 0.85 };
 // From the last glow of a verse to the first ring of the next
 export const BREATH_LASTS = 2200;
+// Nobody has less time to see a ring coming
+export const LEAST_TRAVEL = 1000;
+// From this tier on a hollow may add long rings
+export const LONG_FROM: Tier = 3;
+// A long ring lasts longer than the glow at its beginning
+export const HOLD_OVER_GLOW = 1.5;
 // Letting go a little early is still Perfect, and late is hardly ever wrong
 export const LET_GO_EARLY = 1.5;
 // Perfects in a row that make up for one miss

@@ -1,4 +1,4 @@
-import type { EncounterView, PlaceId, ShadowView } from '@hollowtide/contracts'
+import type { EncounterView, PlaceId, ShadowView, Tier } from '@hollowtide/contracts'
 import type { Spot } from '../../../stage/canvas'
 import type { Play } from '../../../stage/useStage'
 import type { RingStage, Seen } from '../approach/ringStage'
@@ -11,8 +11,10 @@ export interface HollowScene extends Play, RingStage {
   // Where the page sees the light around the guest
   seen: () => Seen | null
   host: (guest: EncounterView | null) => void
-  // Two under the water, until one is called
-  shadows?: (pair: readonly ShadowView[] | null) => void
+  // The pointer in pixels of the page, null once it has left
+  point: (at: Spot | null) => void
+  // Two of the same tier under the water, until one is called
+  shadows?: (pair: readonly ShadowView[] | null, tier?: Tier) => void
   // Middle of each shadow, in pixels of the page
   shadowSpots?: () => readonly Spot[]
   // Turns to the element the lens points at

@@ -80,7 +80,7 @@ export class Visit {
   }
 
   private resume(flight: Flight) {
-    if (flight.kind === 'call') this.director.call(flight.lure)
+    if (flight.kind === 'call') this.director.call(flight.lure, flight.before.place)
     else if (flight.kind === 'bait') this.director.bait(flight.guest, flight.charm)
     else this.ponder(flight.offered, flight.steady)
   }
@@ -163,7 +163,7 @@ export class Visit {
     const lowest: Tier = state.pity.chance >= 100 && !state.waiting ? state.pity.rareTier : 1
     this.admit(FINE)
     this.flight = { kind: 'call', lure, before: state }
-    this.director.call(lure)
+    this.director.call(lure, state.place)
     const { data, error } = await this.store.dispatch(api.endpoints.draw.initiate({ currentEncounterId: state.encounter?.id ?? null, ...(lure && { lure }) }, { track: false }))
     if (!data) return this.stumble(error)
     if (data.encounter) await pictureOf(data.encounter)

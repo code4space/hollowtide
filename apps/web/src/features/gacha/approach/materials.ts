@@ -4,8 +4,8 @@ import { LOOKS } from '../../../stage/looks'
 import { bar, dot, TURN } from '../../../stage/strokes'
 
 export interface Material { inks: readonly string[]; light: RGB; adorn: Adorn }
-interface Line { x: number; y: number; r: number; t: number; inks: readonly string[] }
-type Adorn = (ctx: Ctx, line: Line) => void
+export interface Line { x: number; y: number; r: number; t: number; inks: readonly string[] }
+export type Adorn = (ctx: Ctx, line: Line) => void
 
 const at = ({ x, y }: Line, reach: number, angle: number): readonly [number, number] => [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach]
 // One thing for every few dots of the line

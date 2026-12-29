@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Feature, PracticeId } from '@hollowtide/contracts';
 import type { Facts } from '../../src/content/goals.js';
 import { getLesson } from '../../src/content/practice.js';
-import { DRILL_STEPS, FEATURE_NAMES, FEATURES, JOURNEY, lockText, OPEN_WATER, openAt } from '../../src/content/journey.js';
+import { DEEDS, DRILL_STEPS, FEATURE_NAMES, FEATURES, JOURNEY, lockText, OPEN_WATER, openAt, openWith } from '../../src/content/journey.js';
 import { SPECIES } from '../../src/content/species.js';
 import { LANDMARKS, LANDMARKS_NEEDED, SPOTS, CORNERS } from '../../src/content/cove.js';
 import { TIDES } from '../../src/content/tides.js';
@@ -12,18 +12,21 @@ import { lootOf } from '../../src/modules/cove/service.js';
 const LOOKED = Object.keys(LANDMARKS).slice(0, LANDMARKS_NEEDED);
 const facts = (values: Partial<Facts> = {}): Facts => ({
   kin: [], owned: [], winners: [], met: new Set(), knowledge: () => 0, topLevel: 1, topStar: 1, topSignature: 1, towerBest: 0, secrets: 0,
-  tally: () => 0, cared: () => 0, landmarks: [], found: () => false, bonds: () => 0, places: () => 0, camps: () => 0, finished: () => false, practised: () => false, depth: () => 0, feats: [], ...values,
+  tally: () => 0, cared: () => 0, landmarks: [], found: () => false, bonds: () => 0, places: () => 0, camps: () => 0, finished: () => false, practised: () => false, depth: () => 0, feats: [], raised: 0, mastery: 0, visited: () => false, ...values,
 });
 
 describe('the guide', () => {
   it('opens every feature exactly once', () => {
-    const opened = [...JOURNEY.flatMap(({ opens }) => opens), ...OPEN_WATER];
+    const opened = [...JOURNEY.flatMap(({ opens }) => opens), ...OPEN_WATER, ...DEEDS.map(({ feature }) => feature)];
     expect([...opened].sort()).toEqual([...FEATURES].sort());
     expect(new Set(opened).size).toBe(opened.length);
   });
   it('starts with one place, and ends with all of them', () => {
+    const veteran = facts({ kin: SPECIES, finished: () => true, tally: () => 30 });
     expect(openAt(0)).toEqual(['cove']);
-    expect([...openAt(JOURNEY.length)].sort()).toEqual([...FEATURES].sort());
+    expect([...openWith(JOURNEY.length, veteran)].sort()).toEqual([...FEATURES].sort());
+    expect(openWith(JOURNEY.length, facts())).toEqual(openAt(JOURNEY.length));
+    expect(openWith(0, veteran)).toEqual(['cove']);
   });
   it('never asks for something behind a locked door', () => {
     const DOORS: Record<string, Feature> = { '/cove': 'cove', '/adventure': 'adventure', '/encounter': 'encounter', '/journal': 'journal', '/prepare': 'arena', '/practice': 'harbour' };

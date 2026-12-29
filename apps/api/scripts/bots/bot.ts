@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, AuthResponse, BattleAction, BattleStep, BattleView, Charm, ClaimResult, CreatureView, EvolveResult, GachaState, IslandView,
-  JournalView, MilestoneResult, PlayerView, PracticeBoard, PracticeView, Role, RosterPage, StarterResponse, OfferResult, TowerStep, TowerView,
+  JournalView, LookAroundResult, MilestoneResult, PlayerView, PracticeBoard, PracticeView, Role, RosterPage, StarterResponse, OfferResult, PlaceId, PlaceView, TowerStep, TowerView,
 } from '@hollowtide/contracts';
 import { battles } from '../../src/db/schema.js';
 import { litMoves } from '../asks.js';
@@ -22,6 +22,8 @@ const FITTING: Record<'common' | 'middle' | 'rare', Charm[]> = { common: ['reed'
 const fittingFor = (tier: number) => FITTING[tier >= 6 ? 'rare' : tier >= 3 ? 'middle' : 'common'];
 // More than this goes on the sand
 const SPARE_BAIT = 12;
+// How often it points the lens anew before a search
+const TURNS_LENS = 0.1;
 const TIRED = 0.45;
 
 export interface Fight { mode: string; place: string; star: number; rank: number; won: boolean; rounds: number; team: number; foes: number; at: number }
@@ -35,7 +37,8 @@ export class Bot {
   readonly milestones: Milestone[] = [];
   readonly checkpoints: Checkpoint[] = [];
   readonly problems = new Set<string>();
-  readonly rolls = { draws: 0, baited: 0, throws: 0, caught: 0, escaped: 0, goals: 0, expeditions: 0, wipes: 0 };
+  readonly rolls = { draws: 0, baited: 0, throws: 0, caught: 0, escaped: 0, grown: 0, evolved: 0, goals: 0, expeditions: 0, wipes: 0 };
+  readonly searched: Record<PlaceId, number> = { glade: 0, stair: 0, orrery: 0 };
   readonly name: string;
   held: Partial<Record<Charm, number>> = {};
   playerId = '';
@@ -90,12 +93,9 @@ export class Bot {
     await this.claimGoals();
     let gacha = await this.call<GachaState>('GET', '/gacha');
     const spare = () => (this.scatters ? gacha.lures.find(({ charm }) => gacha.balances[charm] >= SPARE_BAIT)?.charm : undefined);
-    while (gacha.encounter || gacha.balances.draw > 0 || spare()) {
-      if (!gacha.encounter) {
-        const lure = gacha.balances.draw ? undefined : spare();
-        gacha = await this.call<GachaState>('POST', '/gacha/draw', { currentEncounterId: null, lure });
-        this.rolls[lure ? 'baited' : 'draws'] += 1;
-      }
+    while (gacha.encounter || gacha.shadows || gacha.balances.draw > 0 || spare()) {
+      if (!gacha.encounter && !gacha.shadows) gacha = await this.search(await this.wander(gacha), gacha.balances.draw ? undefined : spare());
+      if (gacha.shadows) gacha = await this.callShadow(gacha.shadows);
       const { encounter, balances } = gacha;
       const charm = fittingFor(encounter!.species.tier).find((option) => balances[option] > 0);
       if (!charm) break;
@@ -108,6 +108,29 @@ export class Bot {
     }
     this.held = Object.fromEntries(CHARMS.map((charm) => [charm, gacha.balances[charm]]));
     for (const creature of await this.team()) await this.grow(creature);
+  }
+
+  // Goes where most is missing, and looks around there
+  private async wander(gacha: GachaState): Promise<GachaState> {
+    const missing = ({ kinds: { all, befriended } }: PlaceView) => (all - befriended) / all;
+    const { id, look } = gacha.places.filter(({ open }) => open).sort((a, b) => missing(b) - missing(a))[0]!;
+    let now = id === gacha.place ? gacha : await this.call<GachaState>('POST', '/gacha/place', { place: id });
+    if (look) ({ state: now } = await this.call<LookAroundResult>('POST', '/gacha/look'));
+    if (id !== 'orrery' || Math.random() > TURNS_LENS) return now;
+    const { elements } = now.places.find((place) => place.id === id)!;
+    return this.call<GachaState>('POST', '/gacha/lens', { element: elements[Math.floor(Math.random() * elements.length)]! });
+  }
+  private async search({ place }: GachaState, lure?: Charm): Promise<GachaState> {
+    const found = await this.call<GachaState>('POST', '/gacha/draw', { currentEncounterId: null, lure });
+    this.rolls[lure ? 'baited' : 'draws'] += 1;
+    this.searched[place] += 1;
+    if (found.encounter?.grown) { this.rolls.grown += 1; this.note(`${found.encounter.species.name} came grown`, found.encounter.grown.level); }
+    return found;
+  }
+  // A new face before an old one
+  private callShadow({ options }: NonNullable<GachaState['shadows']>) {
+    const { index } = options.find(({ meeting }) => meeting !== 'crew') ?? options[0]!;
+    return this.call<GachaState>('POST', '/gacha/shadow', { index });
   }
 
   private async claimGoals() {
@@ -127,6 +150,7 @@ export class Bot {
     let current = creature;
     if (evolution) {
       ({ creature: current, balances } = await this.call<EvolveResult>('POST', `/roster/${creature.id}/evolve`, { targetSpeciesId: evolution.speciesId }));
+      this.rolls.evolved += 1;
       this.note(`${creature.species.name} evolves into ${current.species.name}`, current.level);
     }
     if (current.starUpCost !== null && balances.shard >= current.starUpCost) current = await this.call<CreatureView>('POST', `/roster/${creature.id}/star`);

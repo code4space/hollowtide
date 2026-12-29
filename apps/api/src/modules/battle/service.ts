@@ -6,20 +6,21 @@ import type { BattleAction, BattleEvent, BattleStep, BattleView, PracticeId, Sol
 import { MIN_WAGER_POWER } from '../../content/economy.js';
 import { getSpecies } from '../../content/species.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
-import { battles, creatures, players, type BattleRow, type Dive, type PlayerRow } from '../../db/schema.js';
+import { battles, creatures, players, type BattleRow, type Dive, type PlayerRow, type Trial } from '../../db/schema.js';
 import { applyAction, createBattle, type HeadStart } from '../../engine/battle.js';
 import { playDrill, refusalTo } from '../../engine/drills/index.js';
 import { buildEnemies, DIFFICULTY } from '../../engine/enemies.js';
 import { powerRating } from '../../engine/stats.js';
 import type { BattleState, Grade, UnitSetup } from '../../engine/types.js';
 import { battleView } from '../../engine/view.js';
+import type { VowPlan } from '../../engine/vow.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
 import { chosenCommands } from '../captain/service.js';
 import type { Random } from '../gacha/odds.js';
 import { hasFeature, requireFeature } from '../guide/progress.js';
 import { count as tallyUp, seenKey } from '../journal/counters.js';
 import { battleSetup } from '../roster/creature.js';
-import { ownedTeam } from '../roster/service.js';
+import { teamAtHome } from '../roster/service.js';
 import { withFeats } from './feats.js';
 import { settleBattle } from './settle.js';
 
@@ -36,7 +37,7 @@ export async function activeBattle(db: Db, playerId: string) {
 
 export const startBattle = (db: Db, random: Random, playerId: string, { mode, creatureIds, wagerId }: StartBattleBody): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
   if (await activeRow(tx, playerId)) throw battleActive();
-  const team = await ownedTeam(tx, playerId, creatureIds);
+  const team = await teamAtHome(tx, playerId, creatureIds);
   const setups = team.map(battleSetup);
   const rivals = setups.map((setup, i) => ({ ...setup, star: team[i]!.star }));
   if (mode === 'normal' && wagerId) throw rejected('no_wager', 'Normal battles have no wager');
@@ -54,12 +55,12 @@ export const startBattle = (db: Db, random: Random, playerId: string, { mode, cr
   return openBattle(tx, random, player, { mode, wagerId, team: setups, foes: buildEnemies({ rng: freshSeed() }, mode, rivals), grade: DIFFICULTY[mode].grade });
 });
 
-interface Ties { mode: SoloMode; wagerId?: string; expeditionId?: string; towerRunId?: string; islandId?: string; lesson?: PracticeId; dive?: Dive }
-interface BattlePlan extends Ties { team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; weather?: WeatherId; ahead?: HeadStart }
+interface Ties { mode: SoloMode; wagerId?: string; expeditionId?: string; towerRunId?: string; islandId?: string; lesson?: PracticeId; dive?: Dive; trial?: Trial }
+interface BattlePlan extends Ties { team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; weather?: WeatherId; ahead?: HeadStart; vow?: VowPlan }
 
-export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { team, foes, grade, boss, weather, ahead, ...ties }: BattlePlan): Promise<BattleStep> {
+export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { team, foes, grade, boss, weather, ahead, vow, ...ties }: BattlePlan): Promise<BattleStep> {
   const mine = await hasFeature(tx, player.id, 'captain') ? await chosenCommands(tx, player.id) : null;
-  const battle = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather, ahead, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
+  const battle = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather, ahead, vow, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
   await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
   return layDown(tx, random, player, battle, ties);
 }
