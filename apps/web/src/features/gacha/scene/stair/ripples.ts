@@ -23,29 +23,33 @@ export function drawOval(ctx: Ctx, x: number, y: number, rx: number, ry: number,
 }
 
 const STEPS = 6
-// Radii come in steps, so only a few sheets are ever made
-const COARSE = 6
+// Each size is this much larger than the one before, so a growing light needs only a few sheets
+const [LEAST, GROWS] = [6, 1.16]
+const KEPT = 90
+const sizeFor = (radius: number) => Math.round(LEAST * GROWS ** Math.max(0, Math.ceil(Math.log(radius / LEAST) / Math.log(GROWS) - 0.01)))
 const pools = new Map<string, Sheet>()
 function poolOf(rx: number, ry: number, [r, g, b]: RGB) {
   const key = `${rx} ${ry} ${r} ${g} ${b}`
   const known = pools.get(key)
   if (known) return known
   const sheet = makeSheet(rx * 2 + 1, ry * 2 + 1)
+  const inks = Array.from({ length: STEPS + 1 }, (_, i) => (i ? pack([(r * i) / STEPS, (g * i) / STEPS, (b * i) / STEPS]) : 0))
   paintPixels(sheet, (x, y) => {
-    const share = Math.max(0, 1 - Math.hypot((x - rx) / rx, (y - ry) / ry)) ** 1.4
-    const step = Math.floor(share * STEPS + bayer(x, y) * 0.9) / STEPS
-    return pack([r * step, g * step, b * step], step > 0 ? 255 : 0)
+    const far = ((x - rx) / rx) ** 2 + ((y - ry) / ry) ** 2
+    return far >= 1 ? 0 : inks[Math.floor((1 - Math.sqrt(far)) ** 1.4 * STEPS + bayer(x, y) * 0.9)]!
   })
+  if (pools.size >= KEPT) pools.delete(pools.keys().next().value!)
   pools.set(key, sheet)
   return sheet
 }
-// Light that lies flat in the water
-export function drawPool(ctx: Ctx, x: number, y: number, rx: number, ry: number, tint: RGB, power: number) {
+// Light that lies flat in the water. Grain is the size of its dots, for a picture that is enlarged itself
+export function drawPool(ctx: Ctx, x: number, y: number, rx: number, ry: number, tint: RGB, power: number, grain = 1) {
   if (power <= 0.02 || rx < 3) return
-  const [wide, high] = [Math.ceil(rx / COARSE) * COARSE, Math.max(3, Math.ceil(ry / COARSE) * COARSE)]
+  const { canvas } = poolOf(sizeFor(rx / grain), sizeFor(ry / grain), tint)
+  const [wide, high] = [canvas.width * grain, canvas.height * grain]
   ctx.globalCompositeOperation = 'lighter'
   ctx.globalAlpha = clamp(power)
-  ctx.drawImage(poolOf(wide, high, tint).canvas, Math.round(x) - wide, Math.round(y) - high)
+  ctx.drawImage(canvas, Math.round(x - wide / 2), Math.round(y - high / 2), wide, high)
   ctx.globalAlpha = 1
   ctx.globalCompositeOperation = 'source-over'
 }

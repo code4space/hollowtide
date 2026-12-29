@@ -25,6 +25,8 @@ export interface StairLayout {
   nook: Spot
 }
 
+// Rounds down to the step on the far side, free of guests and of the belt
+const NOOK = 0.15
 const WIDE: StairLayout = {
   build: 'wide',
   roots: [
@@ -33,7 +35,7 @@ const WIDE: StairLayout = {
   ],
   near: [{ name: 'near-a', in: -14, up: 0 }, { name: 'near-b', in: 0, up: 0, right: true }],
   loops: [[-82, 10], [82, 10]], loop: [13, 5], size: 1,
-  pool: [-118, 34], offer: [0, 52], nook: onStair(SHAPES.wide, 0.44, 0.34),
+  pool: [-118, 34], offer: [0, 52], nook: onStair(SHAPES.wide, NOOK, 0.4),
 }
 const TALL: StairLayout = {
   build: 'tall',
@@ -42,9 +44,18 @@ const TALL: StairLayout = {
   ],
   near: [{ name: 'near-b', in: 0, up: 0 }, { name: 'near-b', in: 0, up: 40, right: true }],
   loops: [[-46, 16], [46, 16]], loop: [6, 7], size: 0.84,
-  pool: [-78, 52], offer: [0, 70], nook: onStair(SHAPES.tall, 0.42, 0.4),
+  pool: [-78, 52], offer: [0, 70], nook: onStair(SHAPES.tall, NOOK, 0.4),
 }
 
-// Dots that the tall painting covers
-const TALL_REACHES = 300
-export const stairLayoutFor = ({ tall, width }: View): StairLayout => (tall && width <= TALL_REACHES ? TALL : WIDE)
+// The smallest phones
+const SMALL: StairLayout = { ...TALL, loops: [[-41, 16], [39, 16]], loop: [4, 6], size: 0.7 }
+
+// Beside the widest views the wall ends, so a trunk stands there too
+const VAST: StairLayout = { ...WIDE, near: [WIDE.near[0]!, { ...WIDE.near[0]!, right: true }] }
+
+// Dots that the wall and the tall painting cover, and below which two shadows need less room
+const [WALL_REACHES, TALL_REACHES, SMALL_BELOW] = [650, 300, 176]
+export function stairLayoutFor({ tall, width }: View): StairLayout {
+  if (!tall || width > TALL_REACHES) return width > WALL_REACHES ? VAST : WIDE
+  return width < SMALL_BELOW ? SMALL : TALL
+}

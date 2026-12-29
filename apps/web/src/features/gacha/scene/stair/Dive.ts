@@ -13,11 +13,13 @@ const TO = 0.94
 // Rounds it falls, slow at first
 const FALLS = 6.4
 const EYE = 0.44
-const WARM: RGB = [150, 88, 30]
+const WARM: RGB = [196, 118, 44]
 // The painting darkens with every round, the dive must not
 const DARKENS = 0.7
 const HUGE = 3.1
-const { round, floor } = Math
+// Dots across that show all of it, and the least it shrinks to
+const [ACROSS, LEAST] = [360, 0.56]
+const { round, floor, max, min } = Math
 
 // Down through the well, round after round, towards something that is already looking up
 export class Dive {
@@ -39,7 +41,7 @@ export class Dive {
     ctx.drawImage(this.art.sheet(sheet), sx, sy, width, height, round(x - foot[0] * zoom), round(y - (foot[1] + MIDDLE) * zoom), round(width * zoom), round(height * zoom))
     ctx.globalAlpha = 1
     this.drawLamps(ctx, build, x, y, zoom, floor(fallen), way)
-    this.drawGaze(ctx, x, y, way, time, guest)
+    this.drawGaze(ctx, x, y, way, time, { ...guest, huge: HUGE * max(LEAST, min(1, view.width / ACROSS)) })
     this.drawStreaks(ctx, view, x, y, fallen, way)
     ctx.globalAlpha = clamp(Math.max(1 - during(share, FROM, FROM + 0.07), during(share, TO - 0.07, TO - 0.01)))
     ctx.fillStyle = '#000'
@@ -54,17 +56,17 @@ export class Dive {
       const size = zoom * SHRINK ** depth
       const real = i + below * 5
       if (size > 2.4 || (real * 7) % 10 < way * 11) return
-      drawGlow(ctx, x + lx * zoom, y + (ly - MIDDLE) * zoom, Math.max(5, round(size * 11) * 2), WARM, 0.9)
+      drawGlow(ctx, x + lx * zoom, y + (ly - MIDDLE) * zoom, max(5, round(size * 11) * 2), WARM, 0.9)
       ctx.fillStyle = '#fff0b8'
-      const dots = Math.max(1, round(size * 2))
+      const dots = max(1, round(size * 2))
       ctx.fillRect(round(x + lx * zoom), round(y + (ly - MIDDLE) * zoom), dots, dots)
     })
   }
 
-  private drawGaze(ctx: Ctx, x: number, y: number, way: number, time: number, { art, elements }: { art: CreatureArt | null; elements: readonly Element[] }) {
+  private drawGaze(ctx: Ctx, x: number, y: number, way: number, time: number, { art, elements, huge }: { art: CreatureArt | null; elements: readonly Element[]; huge: number }) {
     if (!art) return
     const near = glide(during(way, 0.34, 0.96))
-    drawUnder(ctx, art, elements, { x: x + Math.sin(way * 9) * 12 * (1 - near), y: y + near * 18, size: 0.12 + near ** 2 * HUGE, power: during(way, 0.3, 0.5), flat: 0.8 }, time)
+    drawUnder(ctx, art, elements, { x: x + Math.sin(way * 9) * 12 * (1 - near), y: y + near * 18, size: 0.12 + near ** 2 * huge, power: during(way, 0.3, 0.5), flat: 0.8 }, time)
   }
 
   // What drifts in the water shoots past
