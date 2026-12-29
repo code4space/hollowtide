@@ -32,7 +32,11 @@ export async function joinWithStarter(page: Page) {
 }
 
 // The page listens again once nothing moves any more
-export const gladeRests = (page: Page) => expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeAttached({ timeout: 20_000 })
+export async function gladeRests(page: Page) {
+  await expect(page.locator('.glade-foot[data-ready="true"][data-away="false"]')).toBeAttached({ timeout: 20_000 })
+  // Told before the first search
+  while (await page.getByTestId('arrival').isVisible()) await page.getByTestId(/^story-(next|end)$/).click({ timeout: 1000 }).catch(() => undefined)
+}
 
 export async function searchGlade(page: Page, { skip = true } = {}) {
   await gladeRests(page)
