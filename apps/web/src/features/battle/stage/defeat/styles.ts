@@ -26,6 +26,7 @@ const BY_FORM: Record<Exclude<Form, (typeof SLEEPER_FORMS)[number]>, DefeatStyle
   inkeeper: 'curlUp', insomnolotl: 'lightOut', pufferglass: 'deflate', reelectric: 'unravel', tortock: 'curlUp',
   chimlet: 'curlUp', fumigator: 'burnOut', stingalong: 'curlUp', scorpylon: 'shortOut', egretful: 'dissolve', monocalf: 'topple', telescopard: 'lightOut',
   tollgrim: 'crumble', murkmother: 'melt', slagmaw: 'burnOut', vanegloria: 'blowAway', thalassar: 'dissolve',
+  aspicle: 'unravel', cobrrra: 'shatter', chinchillow: 'deflate', eiderdowager: 'lightOut', waddlet: 'topple', mallardroit: 'blowAway', jouley: 'shortOut', wombattery: 'crumble',
 }
 
 export const defeatOf = (form: string): DefeatStyle => BY_FORM[form] ?? 'topple'
