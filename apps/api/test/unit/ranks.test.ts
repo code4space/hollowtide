@@ -19,6 +19,8 @@ function field(species: Species, skillId: string, rank: number, seed: number): B
   unit(state, 'b0').status = { kind: 'poison', turns: 3 };
   unit(state, 'b1').status = { kind: 'burn', turns: 3 };
   state.momentum = [20, 60];
+  // Even whoever starts late is up here
+  state.order = ['a0', ...state.order.filter((id) => id !== 'a0')];
   return state;
 }
 const total = <T>(items: T[], value: (item: T) => number) => items.reduce((sum, item) => sum + value(item), 0);

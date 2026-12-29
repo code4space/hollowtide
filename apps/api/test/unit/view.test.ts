@@ -34,7 +34,7 @@ function leaves(value: unknown, path = ''): [path: string, value: unknown][] {
 // Everything about a person's unit that the other person may read
 const PUBLIC = new Set([
   'id', 'side', 'boss', 'part', 'name', 'level', 'elements[]', 'nature', 'rank', 'look', 'look.skin', 'look.accessory', 'look.voice', 'role', 'tier', 'sprite', 'hp', 'maxHp', 'barrier', 'guard', 'maxGuard', 'broken', 'stats.atk', 'stats.def', 'stats.spd',
-  'weakTo[]', 'resists[]', 'status', 'status.kind', 'status.turns', 'conditions[].id', 'conditions[].name', 'conditions[].good', 'conditions[].turns', 'conditions[].description',
+  'weakTo[]', 'resists[]', 'status', 'status.kind', 'status.turns', 'conditions[].id', 'conditions[].name', 'conditions[].good', 'conditions[].turns', 'conditions[].description', 'conditions[].stock',
   'effects.taunting', 'effects.anchored', 'effects.extraTurn', 'effects.hidden', 'effects.coveredBy', 'effects.nextHit', 'effects.chain',
   'trait', 'trait.name', 'trait.description', 'passive.name', 'passive.description', 'intent', 'ultimate',
   ...['id', 'name', 'description', 'target', 'element', 'slot', 'signature', 'cooldown', 'cooldownLeft', 'anyone', 'facts[].icon', 'facts[].text'].map((key) => `skills[].${key}`),
