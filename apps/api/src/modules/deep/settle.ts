@@ -10,7 +10,8 @@ import { combined, grantReward, type Amounts } from '../../economy/ledger.js';
 import { lessonOf } from '../../engine/sleepers/index.js';
 import type { BattleState } from '../../engine/types.js';
 import { count, onceToday } from '../journal/counters.js';
-import { addCreature, viewOf } from '../roster/service.js';
+import { addCreature } from '../roster/join.js';
+import { viewOf } from '../roster/service.js';
 import { findProgress, flagOf, isLearned, RESTLESS_KEY, RESTLESS_REWARD, saveProgress, type Progress } from './progress.js';
 
 // What cost the team most, and what helps against it

@@ -36,10 +36,12 @@ The sea's sound went into hollow places when the tide stopped. Driftkin gather a
 
 None of the habits changes how often a tier comes. They decide who it is, or how long it stays.
 
+Whoever has a tier of the Stair to itself (Aspicle, Hollowulf, Egretful, Borealynx) rises alone, and so does somebody grown. Two shadows are nobody the player has met: only the one that is called counts, and nothing else can be done before that.
+
 - The promise after 30 searches counts across all three. Bait, trails, the tide of the day and the kinds needed (6, 14, 24) work everywhere.
-- A trail is followed only at a hollow where that kind lives.
-- Once a day each hollow has something to find: `look around` gives a treat, a note or a little dust, and a line of text.
-- **The passage.** Each week one family per hollow is passing through: it comes three times as often within its tier.
+- A trail is followed only at a hollow where that kind lives. A trail that a later form left before this update leads to the young of its family.
+- Once a day each hollow has something to find: `look around` gives a treat and 8 to 15 dust, a note one time in five, rarely a charm, and a line of text.
+- **The passage.** Each week one family per hollow is passing through: it comes three times as often within its tier. Never tier 8, and never somebody without a neighbour in its tier, who could not come more often anyway.
 - Kinds that have not been befriended come 1.5 times as often within their tier, so a full crew does not hide a new face.
 
 ### Pools
@@ -65,9 +67,20 @@ Every ordinary search has a small chance to bring a later form of a line that li
 
 - It comes at the level its evolution asks for (30 at most, 2 stars), knows its business and wears the mark **Came grown**.
 - Branches (Buccanotter, Lullamoth and the others) and Nyumbra never come. They are only ever raised.
+- If its kind is in the crew already, it counts as a duplicate, and the one at home learns up to its level if it was behind.
 - It has a show of its own. This is the rarest thing that can happen at a hollow.
 
 Raising is the other way, and it keeps its own worth: the friend you raised carries its bond, its ranks, its stars and its memories along, wears the mark **Raised by you**, earns 3 echoes for its family, and only raised lines count towards the raising goals. Luck gives you somebody ready. Raising gives you somebody who knows you.
+
+### What it comes to
+
+From `npm run sim:catching` and four bots that played 130 fights and more each:
+
+- A career still has about 410 searches (416 for the bots), and bait comes at 1.8 for each.
+- 24 kinds take about 32 to 40 searches, 33 in the old game. Then it depends on raising: whoever raises somebody every ten searches has 60 kinds after 140 and 90 after 390. Whoever never raises anybody has about 53 after 410, where the old game gave 67 of its 76 for searching alone.
+- Somebody grown comes four or five times in that career, a last form about once.
+- A named tier 8 joins after about 270 searches at the Stair or the Reed Hollow, and 150 at the Orrery.
+- Good hands win a tier 8 duplicate with plain reeds at the first try in 18% of cases, 21% with a friend of the family and 28% with a Soulbound one.
 
 ### Kin
 

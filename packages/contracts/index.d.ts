@@ -290,7 +290,8 @@ export interface DrawBody { currentEncounterId: string | null; lure?: Charm }
 export interface ApproachBody { encounterId: string; charm: Charm; refusals: number }
 // Touches in milliseconds from the start. Null lets the lead Familiar do it
 export interface OfferBody { encounterId: string; refusals: number; touches: Press[] | null }
-export interface DuplicateView { starGained: boolean; shards: number; dust: number; echoes: number; mastery: MasteryView; rankUp: MasteryGift | null }
+// Learned is set when somebody better grown came, and the one at home caught up
+export interface DuplicateView { starGained: boolean; shards: number; dust: number; echoes: number; mastery: MasteryView; rankUp: MasteryGift | null; learned?: { from: number; to: number } }
 export interface OfferResult {
   caught: boolean;
   // It has gone, and left a trail

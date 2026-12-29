@@ -1,7 +1,8 @@
-import type { ApproachView, Charm, EncounterView, GachaState, OfferResult, Press } from '@hollowtide/contracts';
-import { speciesNamed } from '../../src/content/species.js';
-import { encounters } from '../../src/db/schema.js';
-import type { Player } from './adventure-kit.js';
+import type { ApproachView, Charm, EncounterView, GachaState, OfferResult, PlaceId, Press } from '@hollowtide/contracts';
+import { ISLANDS } from '../../src/content/islands.js';
+import { speciesNamed, type Species } from '../../src/content/species.js';
+import { creatures, encounters } from '../../src/db/schema.js';
+import { openIsland, type Player } from './adventure-kit.js';
 import type { Game } from './harness.js';
 
 export const shore = async (p: Player): Promise<GachaState> => (await p.call('get', '/gacha')).body;
@@ -25,3 +26,20 @@ export async function tryFor(game: Game, p: Player, says: 'yes' | 'no', charm: C
   if (answer.status !== 200) throw new Error(JSON.stringify(answer.body));
   return answer.body;
 }
+
+// Kinds in the crew, first of the list first
+export const befriend = (game: Game, p: Player, species: Species[]) => game.db.insert(creatures).values(species.map(({ id }) => ({ playerId: p.id, speciesId: id, temperament: 'even' as const })));
+// Every island is finished, so all three hollows are open
+export async function wanderer(game: Game): Promise<Player> {
+  const p = await game.join();
+  await openIsland(game, p, ISLANDS.at(-1)!.id, { completed: true });
+  return p;
+}
+export const goTo = (p: Player, place: PlaceId) => p.call('post', '/gacha/place', { place });
+export const wandererAt = async (game: Game, place: PlaceId): Promise<Player> => {
+  const p = await wanderer(game);
+  const { status, body } = await goTo(p, place);
+  if (status !== 200) throw new Error(JSON.stringify(body));
+  return p;
+};
+export const placeIn = ({ places }: GachaState, id: PlaceId) => places.find((place) => place.id === id)!;

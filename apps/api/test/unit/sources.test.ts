@@ -7,6 +7,7 @@ import { TIERS } from '../../src/content/capture.js';
 import { EVOLUTIONS } from '../../src/content/evolutions.js';
 import { GOALS } from '../../src/content/goals.js';
 import { ISLANDS } from '../../src/content/islands.js';
+import { PLACE_IDS } from '../../src/content/places.js';
 import { getSpecies, RIVAL_SPECIES, SPECIES, SPECIES_BY_TIER, WILD_SPECIES } from '../../src/content/species.js';
 import { buildEnemies, buildFight, poolFor } from '../../src/engine/enemies.js';
 import type { Facts } from '../../src/content/goals.js';
@@ -27,9 +28,9 @@ describe('a form from a mission', () => {
   it('is never drawn, not even when a rare one is due', () => {
     const met = new Set<number>();
     const random = seeded(5);
-    for (let i = 0; i < 60_000; i++) met.add(rollEncounter(random, { drawsSinceRare: i % 80, kinds: 40, favoured: [], trails: [] }).species.id);
+    const anybody = { befriended: new Set<number>(), favoured: [], passing: null, lens: null, trails: [] };
+    for (const place of PLACE_IDS) for (let i = 0; i < 30_000; i++) met.add(rollEncounter(random, { ...anybody, place, drawsSinceRare: i % 30, kinds: 40 }).species.id);
     expect(sourcesOf(met)).toEqual(['wild']);
-    expect(met.size).toBe(WILD_SPECIES.length);
   });
   it('is never a first partner', () => {
     const offered = new Set<number>();

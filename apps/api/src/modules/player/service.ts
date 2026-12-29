@@ -12,7 +12,8 @@ import { flagNamed } from '../deep/progress.js';
 import { advance, journeyView } from '../guide/progress.js';
 import { goalsReady } from '../journal/service.js';
 import { loadSnapshot } from '../journal/snapshot.js';
-import { addCreature, ownedTeam, viewOf } from '../roster/service.js';
+import { addCreature } from '../roster/join.js';
+import { ownedTeam, viewOf } from '../roster/service.js';
 
 const ROLES: Role[] = ['Tanker', 'Combat', 'Support'];
 const LAST_ISLAND = ISLANDS.at(-1)!.id;

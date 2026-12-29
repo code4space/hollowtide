@@ -1,6 +1,6 @@
-import type { Element, HabitId, PlaceId, Tier } from '@hollowtide/contracts';
-import { ELEMENTS } from './elements.js';
-import { getSpecies, speciesNamed, SPECIES, type Species } from './species.js';
+import type { Charm, Element, HabitId, PlaceId, Tier } from '@hollowtide/contracts';
+import { pathInto } from './evolutions.js';
+import { speciesNamed, SPECIES, youngest, type Species } from './species.js';
 
 // Weights add up to 100 and come before bait, trails and the promise
 export interface Place {
@@ -20,8 +20,11 @@ export const PASSING_FACTOR = 3;
 // Of those who come grown, how many are a last form
 export const LAST_FORM_SHARE = 20;
 // Nobody comes with more than two stars
+export const GROWN_STAR = 2;
 export const GROWN_LEVEL = 30;
 export const PATIENCE = 1;
+// Once a day at each hollow, beside a treat. Chances from 0 to 1
+export const LOOK = { dust: { least: 8, most: 15 }, notes: 0.2, charm: 0.06, charms: ['shell', 'pearl'] as Charm[] };
 
 export const PLACES: Place[] = [
   {
@@ -65,15 +68,37 @@ export const placeNamed = (id: PlaceId): Place => PLACES.find((place) => place.i
 const pools = new Map(PLACES.map(({ id, kinds }) => [id, kinds.map(speciesNamed)]));
 // Young forms and kinds without a line, never a later form
 export const poolOf = (id: PlaceId): Species[] => pools.get(id)!;
-export const poolByTier = (id: PlaceId) => Map.groupBy(poolOf(id), ({ tier }): Tier => tier);
+const tables = new Map(PLACE_IDS.map((id) => [id, Map.groupBy(poolOf(id), ({ tier }): Tier => tier)]));
+export const poolByTier = (id: PlaceId): Map<Tier, Species[]> => tables.get(id)!;
 // Hollows where its family lives
-export const placesOf = (species: Species): PlaceId[] => {
-  let first = species;
-  while (first.evolvesFrom !== null) first = getSpecies(first.evolvesFrom);
-  return PLACE_IDS.filter((id) => poolOf(id).includes(first));
-};
+export const placesOf = (species: Species): PlaceId[] => PLACE_IDS.filter((id) => poolOf(id).includes(youngest(species)));
+// For its page in the Almanac
+export function foundLine(species: Species): string {
+  const homes = placesOf(species).map((id) => placeNamed(id).name.replace(/^The/, 'the'));
+  const home = homes.join(' and ');
+  if (!homes.length) return 'No hollow has ever brought one. It joins by a story of its own.';
+  if (species.source === 'branch') return `It never comes by itself. It is only ever raised, from somebody who lives at ${home}.`;
+  if (species.evolvesFrom !== null) return `Now and then one comes grown to ${home}. That is rare. Most of them were raised.`;
+  return homes.length > 1 ? `Lives at ${home}.` : `Lives at ${home}, and nowhere else.`;
+}
 export const onlyIn = (species: Species) => placesOf(species).length === 1;
 // Later forms that a hollow can bring. Branches are only ever raised
 const laterForms = ({ id }: Species): Species[] => SPECIES.filter(({ evolvesFrom, source }) => evolvesFrom === id && source === 'wild').flatMap((next) => [next, ...laterForms(next)]);
-export const grownOf = (id: PlaceId): Species[] => poolOf(id).flatMap(laterForms);
-export const isElement = (value: string): value is Element => ELEMENTS.some((element) => element === value);
+const later = new Map(PLACE_IDS.map((id) => [id, poolOf(id).flatMap(laterForms)]));
+export const grownOf = (id: PlaceId): Species[] => later.get(id)!;
+// Null for everybody who comes young
+export function grownLevelOf({ id, evolvesFrom }: Species): number | null {
+  if (evolvesFrom === null) return null;
+  const asked = pathInto(id)?.needs.find(({ kind }) => kind === 'level')?.target ?? GROWN_LEVEL;
+  return Math.min(GROWN_LEVEL, asked);
+}
+
+const PASSES_UP_TO: Tier = 7;
+// Shares no factor with any list below
+const WEEKLY_STEP = 7;
+// Whoever is alone in a tier cannot come more often
+export const passersOf = (id: PlaceId): Species[] => poolOf(id).filter(({ tier }) => tier <= PASSES_UP_TO && poolByTier(id).get(tier)!.length > 1);
+export function passingAt(id: PlaceId, week: number): Species {
+  const passers = passersOf(id);
+  return passers[(week * WEEKLY_STEP) % passers.length]!;
+}
