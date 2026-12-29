@@ -3,7 +3,7 @@ import type { TraitDef, TraitRules } from '../traits.js';
 const trait = (name: string, description: string, rules: TraitRules): TraitDef => ({ name, description, rules });
 
 export const ARRIVAL_TRAITS = {
-  crumbino: trait('The More It Is Beaten', 'Every hit it takes makes it rise, up to 5 times. It takes 6% less damage for each', { rises: 5, padded: { by: 0.06, upTo: 0.3, of: 'rise' } }),
+  crumbino: trait('The More It Is Beaten', 'Every hit it takes makes it rise, up to 5 times. It takes 7% less damage for each', { rises: 5, padded: { by: 0.07, upTo: 0.35, of: 'rise' } }),
   chimlet: trait('Smoke and Fire', 'When fire and poison meet on a foe, whichever came first, a turn of the poison hurts at once and the fire burns on', { overlays: { from: 'poison', to: 'burn' }, lights: 1 }),
   capybarrow: trait('Nothing to Be Upset About', 'The first bad effect on the team each round sinks into its mound and grows a clover, up to 5', { buries: true }),
   aspicle: trait('Cold Blood', 'Its team can poison a chilled foe, and that poison hurts twice a turn. Hits slowed foes 25% harder',
