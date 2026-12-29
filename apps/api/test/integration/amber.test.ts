@@ -54,6 +54,12 @@ describe('what was beaten before', () => {
 });
 
 describe('what is beaten from now on', () => {
+  // Strong enough to outlast the opening
+  async function climber() {
+    const p = await game.join();
+    await game.db.update(creatures).set({ level: 60, star: 2 }).where(eq(creatures.id, p.starterId));
+    return p;
+  }
   const winAt = async (p: Player, floor: number) => {
     const [run] = await game.db.select().from(towerRuns).where(and(eq(towerRuns.playerId, p.id), eq(towerRuns.status, 'active')));
     await game.db.update(towerRuns).set({ floor, offers: [] }).where(eq(towerRuns.id, run!.id));
@@ -64,7 +70,7 @@ describe('what is beaten from now on', () => {
     return end.rewards!;
   };
   it('pays amber on the landing of a boss, once, and owes nothing for it', async () => {
-    const p = await game.join();
+    const p = await climber();
     await p.call('post', '/tower/runs', { creatureIds: [p.starterId], floor: 1 });
     expect((await winAt(p, 10)).balances).toMatchObject({ amber: 1, log: 1, notes: 2 });
     expect(await goalOf(p, 'debt-spire')).toBeUndefined();
@@ -72,7 +78,7 @@ describe('what is beaten from now on', () => {
     expect(await amberOf(p)).toBe(1);
   });
   it('does not stumble over floors that an older save was paid for', async () => {
-    const p = await game.join();
+    const p = await climber();
     await game.db.insert(ledger).values((['draw', 'shell', 'pearl', 'shard', 'dust'] as const).map((resource) => ({ playerId: p.id, resource, delta: 1, source: 'tower', key: 'tower:first:10' })));
     await game.db.update(players).set({ towerBest: 12 }).where(eq(players.id, p.id));
     await p.call('post', '/tower/runs', { creatureIds: [p.starterId], floor: 1 });

@@ -38,7 +38,7 @@ describe('the list', () => {
     const dreams = new Set(SLEEPERS.map(({ familiar }) => idOf(familiar)));
     const chapters = Map.groupBy((await listOf(await game.join(false))).entries.filter(({ id }) => !dreams.has(id)), ({ chapter }) => chapter);
     expect(Object.fromEntries([...chapters].map(([chapter, { length }]) => [chapter, length]))).toEqual({
-      tide: 10, ember: 9, bloom: 10, gale: 12, stone: 8, spark: 9, frost: 9, venom: 9, gloom: 7, lumen: 7, warden: 5, sleeper: SLEEPER_BEASTS.length,
+      tide: 13, ember: 11, bloom: 11, gale: 13, stone: 8, spark: 13, frost: 13, venom: 11, gloom: 8, lumen: 10, warden: 5, sleeper: SLEEPER_BEASTS.length,
     });
     expect(chapters.get('lumen')!.map(({ id }) => id)).toContain(idOf('Wreckluse'));
   });
@@ -122,7 +122,7 @@ describe('milestones', () => {
   it('pay once, however often they are asked for', async () => {
     const p = await game.join(false);
     await befriend(p, 10);
-    expect((await listOf(p)).milestones.map(({ state }) => state)).toEqual(['ready', 'active', 'active', 'active', 'active', 'active']);
+    expect((await listOf(p)).milestones.map(({ state }) => state)).toEqual(['ready', 'active', 'active', 'active', 'active', 'active', 'active']);
     const before = (await p.call('get', '/player')).body.balances;
     const all = await Promise.all(Array.from({ length: 6 }, () => claim(p, 10)));
     expect(all.map(({ status }) => status).sort()).toEqual([200, 409, 409, 409, 409, 409]);
