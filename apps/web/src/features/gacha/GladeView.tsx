@@ -17,7 +17,7 @@ import { Notice } from './Notice'
 import { PityRow } from './PityRow'
 import { Refusal } from './Refusal'
 import { RumourSlip } from './RumourSlip'
-import type { Glade } from './scene/Glade'
+import type { HollowScene } from './scene/hollow'
 import { sizeOf } from './scene/layout'
 import type { Snapshot } from './show/Director'
 import { drillFor, learn } from './show/memory'
@@ -29,7 +29,7 @@ import { useHeld } from './useVisit'
 import { RARITY_NAMES } from '../roster/rarity'
 import { MEETING_NOTES } from './words'
 
-interface Props { state: GachaState; visit: Visit; show: Snapshot; trouble: Trouble; glade: Glade | null; view: View }
+interface Props { state: GachaState; visit: Visit; show: Snapshot; trouble: Trouble; glade: HollowScene | null; view: View }
 
 function newsOf({ act, arrived, told }: Snapshot): string {
   if (act.kind === 'call') return act.lure ? 'You scatter bait. Something moves in the reeds' : 'Something moves in the reeds'

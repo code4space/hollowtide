@@ -134,6 +134,20 @@ src/http        errors and middleware
 
 **The live line belongs to the app, not to a screen.** `src/api/live.ts` keeps the stream open and reconnects, slower after each failure. `LiveLink` puts what it hears into the duel slice, which ignores anything older than it already has. The duel screen is the normal battle screen with a clock on top.
 
+### Making a hollow
+
+A hollow is one class that extends `scene/BaseHollow.ts` and one line in `scene/hollows.ts`. The page only knows the interface `HollowScene` (`scene/hollow.ts`) and picks the scene by `state.place`.
+
+- **The base does** what is the same everywhere: it follows the director, keeps the guests (`Company`), the camera (`Eye`), the dark around a decision (`Shade`), the rings, the joining, the theme and the mood. Its fields `act`, `t`, `mood`, `time`, `gaze`, `standing`, `script`, `element` and `passed(second)` are all a place needs to read.
+- **A place must bring** `focus` (where the camera looks while somebody comes), `arrange(view)` (lay everything out), `happen(act, dt)` (every frame of an act), `answer(verdict)` (a ring was touched), `land(guest, grade)`, `animate(dt)` (its small lives), `still()` (reduced motion: nothing flies) and `paint(ctx)`.
+- **A place may bring** `begin(act)`, `chordEnds()`, `feel(pointer, before)` and `dream(ctx, share)`, the vision before the greatest arrive.
+- **In `paint`** the order is up to the place, but these belong in it: `company.drawInside` and `company.drawOutside`, `drawTrust` below the guest, `rings?.over(ctx)` during an approach, and `drawDark` last.
+- **The ground** is `this.spot`, guests stand on `SEAT` below it. It is the same dot in every place (`floorOf` in `layout.ts`), because the page lays its words and the belt around it.
+- **How guests come and go** is a `Door` (`scene/door.ts`): where they wait, how they make room, how they leave. How each one arrives is an `Arrival` in `scene/arrivals.ts`, a body and what is painted behind and before it, with sounds of its own if it needs them.
+- **The mood** (`scene/mood.ts`) says how far the world has given way, in shares from 0 to 1. A place reads them in its own words: `charms` are the lights that answer, `dusk` dims, `night` is another world, `flood` is still water, `dark` is no light at all.
+- **Paintings** are code in `art/scenes/<place>`, built into `public/scenes/<place>`.
+- **To look at it**: `node tools/hollow/shoot.ts <folder> <place> <films> [wide|phone|low|large|tablet|small]` in `apps/web` plays any part of a visit on a clock of its own and prints contact sheets. With `PRINTS=1` it also writes what every dot was, so two states of the code can be compared.
+
 ## Hosting
 
 An undeclared `NODE_ENV` counts as production, and production refuses to start without `JWT_SECRET`, `DATABASE_URL` and `TRUST_PROXY_HOPS`. Set the hops to the number of proxies in front of the server. Too low and players share one rate limit, too high and the limit can be dodged.

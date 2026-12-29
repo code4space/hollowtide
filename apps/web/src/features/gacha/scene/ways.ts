@@ -17,6 +17,8 @@ export interface Way {
 }
 
 export const HOLLOW: Spot = [0, -13]
+// Without a frame it moves as it likes
+export const STILL: Body = { x: 0, y: 0, lift: 0, show: true }
 const SMALL = 0.94
 const { sin, PI, max, min, round } = Math
 

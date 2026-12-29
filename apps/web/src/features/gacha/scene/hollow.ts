@@ -11,6 +11,8 @@ export interface HollowScene extends Play, RingStage {
   // Where the page sees the light around the guest
   seen: () => Seen | null
   host: (guest: EncounterView | null) => void
+  // The pointer in pixels of the page, null once it has left
+  point: (at: Spot | null) => void
   // Two under the water, until one is called
   shadows?: (pair: readonly ShadowView[] | null) => void
   // Middle of each shadow, in pixels of the page
