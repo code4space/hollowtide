@@ -72,6 +72,16 @@ export function arc(cx: number, cy: number, radius: number, from: number, to: nu
   }))
 }
 
+// Winds inwards from the rim, 360 degrees a turn
+export function spiral(cx: number, cy: number, reach: number, from: number, sweep: number, width: number, widthTo = width): Shape {
+  const steps = Math.ceil(Math.abs(sweep) / 15)
+  return stroke(Array.from({ length: steps + 1 }, (_, i): Knot => {
+    const t = i / steps
+    const angle = radians(from + sweep * t)
+    return [cx + Math.cos(angle) * reach * (1 - t), cy + Math.sin(angle) * reach * (1 - t), width + (widthTo - width) * t]
+  }))
+}
+
 export const star = (cx: number, cy: number, points: number, outer: number, inner: number, turn = -90, r = 0): Shape =>
   poly(Array.from({ length: points * 2 }, (_, i): Point => {
     const angle = radians(turn + (i * 180) / points)
