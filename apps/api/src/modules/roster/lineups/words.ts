@@ -34,8 +34,14 @@ const partOf = (seat: Seat, main: Found | null): Part => {
 const NOBODY: Part = { name: 'a friend you have yet to meet', move: 'whatever it does best', ultimate: 'its best move', suits: false };
 
 export function planOf({ strategy, jobs, main, isLacking }: Pick<Chosen, 'strategy' | 'jobs' | 'main' | 'isLacking'>): string[] {
-  const [one = NOBODY, two = NOBODY, three = NOBODY] = jobs.map((seat) => partOf(seat, main));
-  return strategy.plan.map((step, i) => (isLacking && i === strategy.without.at ? strategy.without.step : capital(step(one, two, three))));
+  const parts = jobs.map((seat) => partOf(seat, main));
+  const [one = NOBODY, two = NOBODY, three = NOBODY] = parts;
+  const missing = isLacking ? strategy.plan.findIndex(({ of }) => of === 0) : -1;
+  return strategy.plan.map(({ of, say }, i) => {
+    if (i === missing) return strategy.without.step;
+    const part = parts[of];
+    return part && of > 0 && !part.suits ? `${part.name} lends a hand with ${part.move}, wherever it is needed.` : capital(say(one, two, three));
+  });
 }
 
 const BEST_HERE = 'Nobody else in this crew does it better.';

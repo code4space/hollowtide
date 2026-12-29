@@ -16,8 +16,7 @@ export interface Crew { foes: Foes; pool: Candidate[]; scale: Scale; shapes: Sha
 
 const JOBS = [...new Set(STRATEGIES.flatMap(({ jobs }) => jobs))];
 // Enough of each for a real choice, few enough to try all teams
-const POOL = { each: 3, strong: 6, most: 26 };
-const CONSIDERED = 70;
+const POOL = { each: 3, strong: 6, most: 24 };
 
 function poolOf(all: Candidate[], alone: Map<Candidate, number>): Candidate[] {
   const byMight = [...all].sort((a, b) => alone.get(b)! - alone.get(a)!);
@@ -32,7 +31,7 @@ function poolOf(all: Candidate[], alone: Map<Candidate, number>): Candidate[] {
 // Everybody counts for the scale, but only who is free can join
 export function gather(roster: Scouted[], foes: Foes, free = roster): Crew {
   const scale = scaleOf(roster);
-  const all = strongestOfKind(free).sort((a, b) => b.power - a.power).slice(0, CONSIDERED).map((each) => candidate(each, scale.read, foes));
+  const all = strongestOfKind(free).map((each) => candidate(each, scale.read, foes));
   const alone = new Map(all.map((each) => [each, each.parts[0]! + powerRating(each.scouted.setup.stats) / 2000 + each.parts[7]! + each.parts[2]! / 30]));
   const pool = poolOf(all, alone);
   const shapes = trios(pool).map(shapeOf);
@@ -45,11 +44,12 @@ export function gather(roster: Scouted[], foes: Foes, free = roster): Crew {
 }
 
 const KEY = 0.25;
-const OTHERS = 0.1;
+const OTHERS = 0.12;
+const ABLE = 0.05;
 const ORDERS: [number, number, number][] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
 type Fitting = (member: Candidate) => number[];
 const fittingFor = ({ fit, pool }: Pick<Crew, 'fit' | 'pool'>, { jobs }: StrategyDef): Fitting => {
-  const of = (member: Candidate) => jobs.map((job) => fit(job, member));
+  const of = (member: Candidate) => jobs.map((job, place) => fit(job, member) * (place === 0 ? KEY : OTHERS) + (canDo(job, member) ? ABLE : 0));
   const known = new Map(pool.map((member) => [member, of(member)]));
   return (member) => known.get(member) ?? of(member);
 };
@@ -59,7 +59,7 @@ function castOf(team: Candidate[], fitting: Fitting): { order: number[]; worth: 
   let best = { order: ORDERS[0]!, worth: -1 };
   for (const order of ORDERS) {
     let worth = 0;
-    for (let place = 0; place < order.length; place++) worth += (fits[order[place]!]?.[place] ?? 0) * (place === 0 ? KEY : OTHERS);
+    for (let place = 0; place < order.length; place++) worth += fits[order[place]!]?.[place] ?? 0;
     if (worth > best.worth) best = { order, worth };
   }
   return best;
@@ -88,8 +88,8 @@ function settle(scores: number[][], shapes: Shape[]): number[] {
 type Leaning = Record<Lean, number>;
 export type Judge = (strategy: StrategyDef) => (shape: Shape) => { score: number; order: number[] };
 // How far behind the best a team may be before it is no longer worth it
-const LEEWAY = 0.12;
-const PER_LACK = 1.5;
+const LEEWAY = 0.16;
+const PER_LACK = 1.2;
 // How well a team does what a strategy is about
 export function judgeOf(crew: Crew): Judge {
   const { shapes, scale } = crew;

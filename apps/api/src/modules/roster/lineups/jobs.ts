@@ -1,6 +1,7 @@
 import type { WeatherId } from '@hollowtide/contracts';
 import type { JobId } from '../../../content/strategies.js';
 import { WEATHERS } from '../../../content/weather.js';
+import { callsFor } from '../team.js';
 import { LINKS } from './links.js';
 import { damageIn, type Reading } from './reading.js';
 import type { Candidate } from './shape.js';
@@ -19,7 +20,7 @@ const MEASURES: Record<JobId, (candidate: Candidate) => number> = {
   grinder: ({ reading: { each } }) => each.lasting + each.armour / 2 + each.strike / 4,
   starter: ({ ties }) => best(ties.map(({ brings }, i) => (LINKS[i]!.kind === 'weather' ? 0 : brings))),
   closer: ({ ties }) => best(ties.map(({ takes }, i) => (LINKS[i]!.kind === 'weather' ? 0 : takes * (LINKS[i]!.kind === 'reaction' ? 0.8 : 1)))),
-  caller: ({ reading }) => Number(reading.each.sky > 0),
+  caller: ({ reading }) => Number(WEATHER_IDS.some((id) => callsFor(id, reading.setup))),
   lover: ({ reading }) => best(WEATHER_IDS.map((id) => reading.gains()[id] ?? 0)),
   jailer: ({ reading: { each } }) => each.hold * 2 + each.weaken / 2,
   weakener: ({ reading: { each } }) => each.weaken + each.open / 2 + each.hold / 2,

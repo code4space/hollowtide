@@ -16,6 +16,8 @@ const TRIED = 6;
 
 const trained = ({ roleSkillRank, elementSkillRank, signatureSkillRank }: Scouted['row']) => roleSkillRank + elementSkillRank + signatureSkillRank;
 const PER_RANK = 0.02;
+// Enough for any choice, and quick to read
+const CONSIDERED = 60;
 // Of two alike only the better one can join
 export function strongestOfKind(roster: Scouted[]): Scouted[] {
   const kinds = new Map<number, Scouted>();
@@ -24,7 +26,7 @@ export function strongestOfKind(roster: Scouted[]): Scouted[] {
     const known = kinds.get(each.setup.speciesId);
     if (!known || worth(each) > worth(known)) kinds.set(each.setup.speciesId, each);
   }
-  return [...kinds.values()];
+  return [...kinds.values()].sort((a, b) => worth(b) - worth(a)).slice(0, CONSIDERED);
 }
 // Of those who do the fighting
 export function levelOf(roster: Scouted[]): number {

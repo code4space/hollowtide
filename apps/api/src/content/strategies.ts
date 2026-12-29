@@ -5,14 +5,15 @@ export type Lean = AxisId | 'links' | 'weather' | 'evenness';
 // Somebody at work, with the ability that does it. Suits says that it really is their work
 export interface Part { name: string; move: string; ultimate: string; suits: boolean }
 type Say = (one: Part, two: Part, three: Part) => string;
+interface Step { of: 0 | 1 | 2; say: Say }
 export interface StrategyDef {
   id: StrategyId; name: string; idea: string;
   // Without the first one it does not work
   jobs: [JobId, JobId, JobId]; titles: [string, string, string];
-  // Three steps, told in the order of the jobs
-  plan: [Say, Say, Say];
-  // Which step falls away without the first one, what to do instead, and what is missing
-  without: { at: number; step: string; lacks: string };
+  // Three steps, and the job each of them is about
+  plan: [Step, Step, Step];
+  // What to do without the first one, and what is missing then
+  without: { step: string; lacks: string };
   leans: Partial<Record<Lean, number>>;
   // Whom it cannot stand, and who would help against that
   beatenBy: { text: string; bring: JobId };
@@ -25,13 +26,13 @@ export interface StrategyDef {
 
 export const STRATEGIES: StrategyDef[] = [
   {
-    id: 'balanced', name: 'Even Keel', idea: 'One of each role, few holes', jobs: ['front', 'hitter', 'healer'], titles: ['Stands in front', 'Does the hitting', 'Keeps them up'], leans: { evenness: 0.4 }, stance: 'balanced',
+    id: 'balanced', name: 'Even Keel', idea: 'One of each role, few holes', jobs: ['front', 'hitter', 'healer'], titles: ['Stands in front', 'Does the hitting', 'Keeps them up'], leans: { evenness: 0.6 }, stance: 'balanced',
     plan: [
-      (front) => `${front.name} goes in front with ${front.move}, so the others can work.`,
-      (_, hitter) => `${hitter.name} stays on one foe until it falls. ${hitter.move} first, whenever it is ready.`,
-      (_, __, healer) => `${healer.name} keeps ${healer.move} for whoever is below half. Not sooner.`,
+      { of: 0, say: (front) => `${front.name} goes in front with ${front.move}, so the others can work.` },
+      { of: 1, say: (_, hitter) => `${hitter.name} stays on one foe until it falls. ${hitter.move} first, whenever it is ready.` },
+      { of: 2, say: (_, __, healer) => `${healer.name} keeps ${healer.move} for whoever is below half. Not sooner.` },
     ],
-    without: { at: 0, step: 'Let whoever has the most health take the first hits.', lacks: 'Nobody here stands in front.' },
+    without: { step: 'Let whoever has the most health take the first hits.', lacks: 'Nobody here stands in front.' },
     beatenBy: { text: 'Anybody who does one thing much better than you do three', bring: 'hitter' },
     price: 'It does nothing badly, and nothing better than the others do.',
     pitch: { fits: 'Nothing here should surprise it.', bold: 'Sometimes the plain answer is the brave one.' },
@@ -41,13 +42,13 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'burst', name: 'First Light', idea: 'Win before round three', jobs: ['opener', 'opener', 'helper'], titles: ['Strikes first', 'Strikes right after', 'Sharpens the others'], leans: { burst: 0.45 }, stance: 'aggressive',
+    id: 'burst', name: 'First Light', idea: 'Win before round three', jobs: ['opener', 'opener', 'helper'], titles: ['Strikes first', 'Strikes right after', 'Sharpens the others'], leans: { burst: 0.65 }, stance: 'aggressive',
     plan: [
-      (_, __, helper) => `The first round belongs to ${helper.name}: ${helper.move}, and then out of the way.`,
-      (first, second) => `${first.name} opens with ${first.move}, ${second.name} follows with ${second.move}. Same foe, the softest one.`,
-      (first) => `Whatever still stands in round three gets ${first.ultimate}. There is no plan for round six.`,
+      { of: 2, say: (_, __, helper) => `The first round belongs to ${helper.name}: ${helper.move}, and then out of the way.` },
+      { of: 0, say: (first, second) => `${first.name} opens with ${first.move}, ${second.name} follows with ${second.move}. Same foe, the softest one.` },
+      { of: 0, say: (first) => `Whatever still stands in round three gets ${first.ultimate}. There is no plan for round six.` },
     ],
-    without: { at: 1, step: 'Hit the softest foe with everything, at once.', lacks: 'Nobody here hits hard enough at the start.' },
+    without: { step: 'Hit the softest foe with everything, at once.', lacks: 'Nobody here hits hard enough at the start.' },
     beatenBy: { text: 'Whoever simply stands there. Three in the way outlast it', bring: 'grinder' },
     price: 'If somebody still stands after three rounds, it has little left to say.',
     pitch: { fits: 'They will not have time to do much.', bold: 'Over before the kettle boils, one way or the other.' },
@@ -57,13 +58,13 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'sustain', name: 'Long Haul', idea: 'Never fall, never hurry', jobs: ['healer', 'front', 'grinder'], titles: ['Keeps them up', 'Stands in front', 'Wears them down'], leans: { staying: 0.45 }, stance: 'defensive',
+    id: 'sustain', name: 'Long Haul', idea: 'Never fall, never hurry', jobs: ['healer', 'front', 'grinder'], titles: ['Keeps them up', 'Stands in front', 'Wears them down'], leans: { staying: 0.65 }, stance: 'defensive',
     plan: [
-      (_, front) => `${front.name} takes what comes, with ${front.move} in between.`,
-      (healer) => `${healer.name} uses ${healer.move} early rather than late.`,
-      (_, __, grinder) => `${grinder.name} keeps at it with ${grinder.move}. From round eight every hit weighs more, so be nearly done by then.`,
+      { of: 1, say: (_, front) => `${front.name} takes what comes, with ${front.move} in between.` },
+      { of: 0, say: (healer) => `${healer.name} uses ${healer.move} early rather than late.` },
+      { of: 2, say: (_, __, grinder) => `${grinder.name} keeps at it with ${grinder.move}. From round eight every hit weighs more, so be nearly done by then.` },
     ],
-    without: { at: 1, step: 'Guard more often than feels right.', lacks: 'Nobody here can keep the others up.' },
+    without: { step: 'Guard more often than feels right.', lacks: 'Nobody here can keep the others up.' },
     beatenBy: { text: 'Whoever mends as fast as it hurts', bring: 'hitter' },
     price: 'Nothing falls quickly here. Bring patience.',
     pitch: { fits: 'What they do hurts less than what you mend.', bold: 'Nobody has ever been bored to death. You could be the first to try.' },
@@ -72,13 +73,13 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'combo', name: 'Chain Work', idea: 'One leaves it, another sets it off', jobs: ['starter', 'closer', 'hitter'], titles: ['Leaves something', 'Sets it off', 'Finishes the rest'], leans: { links: 0.5 }, stance: 'aggressive',
+    id: 'combo', name: 'Chain Work', idea: 'One leaves it, another sets it off', jobs: ['starter', 'closer', 'hitter'], titles: ['Leaves something', 'Sets it off', 'Finishes the rest'], leans: { links: 0.6 }, stance: 'aggressive',
     plan: [
-      (starter) => `${starter.name} begins with ${starter.move}, and leaves something behind.`,
-      (_, closer) => `${closer.name} goes for the same foe with ${closer.move}. That is where it pays.`,
-      (_, __, third) => `${third.name} finishes what is left with ${third.move}, and you begin again.`,
+      { of: 0, say: (starter) => `${starter.name} begins with ${starter.move}, and leaves something behind.` },
+      { of: 1, say: (_, closer) => `${closer.name} goes for the same foe with ${closer.move}. That is where it pays.` },
+      { of: 2, say: (_, __, third) => `${third.name} finishes what is left with ${third.move}, and you begin again.` },
     ],
-    without: { at: 0, step: 'Everybody on the same foe, one after another.', lacks: 'Nobody here leaves anything that another could set off.' },
+    without: { step: 'Everybody on the same foe, one after another.', lacks: 'Nobody here leaves anything that another could set off.' },
     beatenBy: { text: 'Whoever cures itself, or wakes the sky that puts it out', bring: 'keeper' },
     price: 'It takes two for every good blow. Out of order, it is half as much.',
     pitch: { fits: 'One leaves it, the next one sets it off, and they stand in the middle.', bold: 'It only works in the right order. When it does, you will want to tell somebody.' },
@@ -88,14 +89,14 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'weather', name: 'Own Weather', idea: 'Bring the sky you like', jobs: ['caller', 'lover', 'lover'], titles: ['Brings the sky', 'At home in it', 'Waits for the same sky'], leans: { weather: 0.5 }, stance: 'balanced',
+    id: 'weather', name: 'Own Weather', idea: 'Bring the sky you like', jobs: ['caller', 'lover', 'lover'], titles: ['Brings the sky', 'At home in it', 'Waits for the same sky'], leans: { weather: 0.6 }, stance: 'balanced',
     plan: [
-      (caller) => `${caller.name} turns the sky first, with ${caller.move}.`,
-      (_, first, second) => (first.suits && second.suits ? `Then ${first.move} and ${second.move} belong to it. Four rounds, use every one.`
-        : first.suits || second.suits ? `Then ${(first.suits ? first : second).move} belongs to it. Four rounds, use every one.` : 'It lasts four rounds. Use every one.'),
-      (caller) => `When it clears, hold back what is ready until ${caller.name} brings it again.`,
+      { of: 0, say: (caller) => `${caller.name} turns the sky first, with ${caller.move}.` },
+      { of: 0, say: (_, first, second) => (first.suits && second.suits ? `Then ${first.move} and ${second.move} belong to it. Four rounds, use every one.`
+        : first.suits || second.suits ? `Then ${(first.suits ? first : second).move} belongs to it. Four rounds, use every one.` : 'It lasts four rounds. Use every one.') },
+      { of: 0, say: (caller) => `When it clears, hold back what is ready until ${caller.name} brings it again.` },
     ],
-    without: { at: 0, step: 'Wait for weather that suits you, until somebody here can bring it.', lacks: 'Nobody here can turn the sky.' },
+    without: { step: 'Wait for weather that suits you, until somebody here can bring it.', lacks: 'Nobody here can turn the sky.' },
     beatenBy: { text: 'Whoever brings a sky of their own', bring: 'keeper' },
     price: 'Under somebody else\'s sky it is an ordinary crew.',
     pitch: { fits: 'Your sky, your rules.', bold: 'Four rounds of your own weather. Make something of it.' },
@@ -104,13 +105,13 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'control', name: 'Not Your Turn', idea: 'They never get to play', jobs: ['jailer', 'weakener', 'hitter'], titles: ['Takes their turns', 'Takes their strength', 'Works in peace'], leans: { control: 0.4 }, stance: 'balanced',
+    id: 'control', name: 'Not Your Turn', idea: 'They never get to play', jobs: ['jailer', 'weakener', 'hitter'], titles: ['Takes their turns', 'Takes their strength', 'Works in peace'], leans: { control: 0.6 }, stance: 'balanced',
     plan: [
-      (jailer) => `${jailer.name} aims ${jailer.move} at whoever hits hardest.`,
-      (_, weakener) => `${weakener.name} looks after the next one with ${weakener.move}.`,
-      (_, __, hitter) => `${hitter.name} has all the quiet it needs. ${hitter.move}, one foe at a time.`,
+      { of: 0, say: (jailer) => `${jailer.name} aims ${jailer.move} at whoever hits hardest.` },
+      { of: 1, say: (_, weakener) => `${weakener.name} looks after the next one with ${weakener.move}.` },
+      { of: 2, say: (_, __, hitter) => `${hitter.name} has all the quiet it needs. ${hitter.move}, one foe at a time.` },
     ],
-    without: { at: 0, step: 'Aim at whoever is about to do the worst thing.', lacks: 'Nobody here can take a turn away from a foe.' },
+    without: { step: 'Aim at whoever is about to do the worst thing.', lacks: 'Nobody here can take a turn away from a foe.' },
     beatenBy: { text: 'The great ones, who do not let anybody hold them for long', bring: 'breaker' },
     price: 'What it holds, it does not hurt. That takes a while.',
     pitch: { fits: 'Half of what they planned will not happen.', bold: 'They will complain about this one.' },
@@ -119,13 +120,13 @@ export const STRATEGIES: StrategyDef[] = [
     ],
   },
   {
-    id: 'ultimate', name: 'Full Bar', idea: 'Everything for the next ultimate', jobs: ['drummer', 'soloist', 'keeper'], titles: ['Fills the bar', 'Spends the bar', 'Buys the time'], leans: { momentum: 0.45 }, stance: 'balanced',
+    id: 'ultimate', name: 'Full Bar', idea: 'Everything for the next ultimate', jobs: ['drummer', 'soloist', 'keeper'], titles: ['Fills the bar', 'Spends the bar', 'Buys the time'], leans: { momentum: 0.6 }, stance: 'balanced',
     plan: [
-      (drummer) => `${drummer.name} fills the bar with ${drummer.move}. That comes before everything else.`,
-      (_, __, keeper) => `${keeper.name} buys the time, with ${keeper.move}.`,
-      (_, soloist) => `The bar is full: ${soloist.name}, ${soloist.ultimate}. Then from the beginning.`,
+      { of: 0, say: (drummer) => `${drummer.name} fills the bar with ${drummer.move}. That comes before everything else.` },
+      { of: 2, say: (_, __, keeper) => `${keeper.name} buys the time, with ${keeper.move}.` },
+      { of: 1, say: (_, soloist) => `The bar is full: ${soloist.name}, ${soloist.ultimate}. Then from the beginning.` },
     ],
-    without: { at: 0, step: 'Hit weak spots and set things off. Both fill the bar.', lacks: 'Nobody here fills the bar faster than the fight does.' },
+    without: { step: 'Hit weak spots and set things off. Both fill the bar.', lacks: 'Nobody here fills the bar faster than the fight does.' },
     beatenBy: { text: 'Whoever empties your bar, and whoever is faster than it fills', bring: 'opener' },
     price: 'Until the bar is full, it is an ordinary crew.',
     pitch: { fits: 'Long enough to fill the bar twice.', bold: 'Two dull rounds for one that nobody forgets.' },
@@ -136,11 +137,11 @@ export const STRATEGIES: StrategyDef[] = [
   {
     id: 'slayer', name: 'Sleeper Watch', idea: 'One big thing, read well', jobs: ['breaker', 'keeper', 'front'], titles: ['Breaks the Guard', 'Puts them back together', 'Takes the heavy blow'], leans: { staying: 0.3, momentum: 0.15, control: 0.1 }, stance: 'boss',
     plan: [
-      (_, __, front) => `Look at what it raises before anybody moves. The heavy blow is for ${front.name} and ${front.move}.`,
-      (_, keeper) => `${keeper.name} puts back what got through, with ${keeper.move}.`,
-      (breaker) => `${breaker.name} works on the Guard with ${breaker.move}. Once it reels, everybody hits.`,
+      { of: 2, say: (_, __, front) => `Look at what it raises before anybody moves. The heavy blow is for ${front.name} and ${front.move}.` },
+      { of: 1, say: (_, keeper) => `${keeper.name} puts back what got through, with ${keeper.move}.` },
+      { of: 0, say: (breaker) => `${breaker.name} works on the Guard with ${breaker.move}. Once it reels, everybody hits.` },
     ],
-    without: { at: 2, step: 'Work on its Guard, a little every round.', lacks: 'Nobody here gets through a thick Guard.' },
+    without: { step: 'Work on its Guard, a little every round.', lacks: 'Nobody here gets through a thick Guard.' },
     beatenBy: { text: 'Three small ones at once. It can only watch one', bring: 'opener' },
     price: 'Made for one foe. Three of them are two too many.',
     pitch: { fits: 'One big thing deserves to be watched.', bold: 'Treat every one of them like something that should be asleep.' },

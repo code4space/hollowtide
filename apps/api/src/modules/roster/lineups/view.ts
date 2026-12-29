@@ -32,10 +32,10 @@ export function lineupsFor(question: Question): Pick<LineupsView, 'lineups' | 'p
   const crew = gather(roster, foes, free);
   const judge = judgeOf(crew);
   const all = chooseAll(crew, judge);
-  const growths = isEven ? [] : growthsOf(free, crew, deeds);
+  const growths = isEven ? null : growthsOf(free, crew, deeds);
   const away = roster.filter((each) => !free.includes(each));
   const lineups = all.map((chosen): LineupView => ({
-    ...viewOf(chosen, crew, question), upgrades: upgradesOf(chosen, crew, judge, growths), lacks: lacksOf(chosen, crew, { away, growths, deeds }),
+    ...viewOf(chosen, crew, question), upgrades: upgradesOf(chosen, crew, judge, growths), lacks: lacksOf(chosen, crew, { away, growths: growths ?? [], deeds }),
   }));
   return { lineups, picks: picksOf(all, question, lineups) };
 }

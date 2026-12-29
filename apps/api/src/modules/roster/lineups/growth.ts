@@ -31,7 +31,7 @@ function evolved(row: CreatureRow, deeds: Deeds): { row: CreatureRow; needs: str
     if (!deeds.met.has(path.to.id)) return [];
     const missing = stepsOf(path, row, deeds).filter(({ met }) => !met);
     const level = Math.max(row.level, ...path.needs.flatMap(({ kind, target }) => (kind === 'level' ? [target] : [])));
-    const told = missing.map(stepText).map((text) => text.replace(/\.$/, '')).join(', ');
+    const told = missing.map((step) => `${stepText(step).replace(/\.$/, '')}${step.need.kind === 'level' ? ` (now ${row.level})` : ''}`).join(', ');
     return [{ row: { ...row, speciesId: path.to.id, level }, needs: missing.length ? told : `Ready to become ${path.to.name}` }];
   });
 }

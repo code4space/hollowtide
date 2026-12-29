@@ -82,12 +82,13 @@ function ownGrowth(chosen: Chosen, crew: Crew, growths: Growth[]): UpgradeView[]
   }];
 }
 
-export function upgradesOf(chosen: Chosen, crew: Crew, judge: Judge, growths: Growth[]): UpgradeView[] {
+// Growths are null where all are equal, so nobody has to train
+export function upgradesOf(chosen: Chosen, crew: Crew, judge: Judge, growths: Growth[] | null): UpgradeView[] {
   const judged = judge(chosen.strategy);
   const inTeam = new Set(chosen.jobs.map(({ member }) => member.id));
   const now = crew.pool.filter(({ id }) => !inTeam.has(id)).flatMap((joins) => swapsWith(chosen, joins, judged).map((swap) => ({ swap })));
-  const later = growths.filter(({ from }) => !inTeam.has(from.id)).flatMap((growth) => swapsWith(chosen, growth.grown, judged).map((swap) => ({ swap, growth })));
-  const own = ownGrowth(chosen, crew, growths);
+  const later = (growths ?? []).filter(({ from }) => !inTeam.has(from.id)).flatMap((growth) => swapsWith(chosen, growth.grown, judged).map((swap) => ({ swap, growth })));
+  const own = growths ? ownGrowth(chosen, crew, growths) : [];
   const ready = best(now, SHOWN.now);
   const others = later.filter(({ swap }) => !ready.some((each) => each.swap.joins.id === swap.joins.id));
   return [

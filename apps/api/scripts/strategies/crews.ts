@@ -35,7 +35,7 @@ export function crewOf({ kinds, level, star, rank, grown }: Stage, seed: number)
     const near = (top: number) => Math.max(1, often ? top - Math.floor(roll(rng) * 2) : Math.ceil(top * (0.4 + roll(rng) * 0.5)));
     return {
       id: `${seed}-${species.id}`, playerId: 'sim', speciesId: species.id, level: near(level), exp: 0, star: near(star + 1), temperament: pick(rng, TEMPERAMENT_IDS),
-      roleSkillRank: Math.min(5, near(rank)), elementSkillRank: Math.min(5, near(rank)), signatureSkillRank: Math.min(5, near(rank)), affinity: 0, memories: {}, caughtAt: new Date(0), exiledAt: null,
+      roleSkillRank: Math.min(5, near(rank)), elementSkillRank: Math.min(5, near(rank)), signatureSkillRank: Math.min(5, near(rank)), affinity: 0, memories: {}, care: {}, caughtAt: new Date(0), exiledAt: null,
     } as unknown as CreatureRow;
   });
 }
