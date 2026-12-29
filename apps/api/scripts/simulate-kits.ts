@@ -13,7 +13,7 @@ import type { BattleState, Side, UnitSetup } from '../src/engine/types.js';
 import { ARCHETYPES, type Archetype } from './archetypes.js';
 import { sharded } from './shards.js';
 
-// npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [battles for each row] [names, with commas]
+// npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [battles for each row] [names of kinds, or of ideas, with commas]
 const [scope = 'lines', amount, ...rest] = process.argv.slice(2);
 const DEFAULTS: Record<string, number> = { lines: 400, forms: 600, abilities: 600, leanings: 600, synergy: 1200, company: 600, weather: 600 };
 const RUNS = Number(amount ?? DEFAULTS[scope]);
@@ -214,7 +214,7 @@ async function main() {
     const rows = await sharded(args, part, (shard) => company(mine(named(LINES))(shard)));
     for (const { name, beside, against, count } of rows ?? []) console.log(name.padEnd(14), `team with it ${share(beside, count)}`.padEnd(20), `same team without it ${share(against, count)}`);
   } else {
-    const rows = await sharded(args, part, (shard) => synergy(mine(ARCHETYPES)(shard)));
+    const rows = await sharded(args, part, (shard) => synergy(mine(ARCHETYPES.filter(({ name }) => !NAMED || NAMED.some((text) => name.toLowerCase().includes(text))))(shard)));
     for (const { name, wins, count, late, reactions: seen } of rows ?? []) console.log(name.padEnd(42), `wins ${share(wins, count)}`.padEnd(10), `late ${share(late, count)}`.padEnd(9), `reactions ${(seen / count).toFixed(1)}`);
   }
 }

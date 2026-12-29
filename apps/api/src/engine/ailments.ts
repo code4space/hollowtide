@@ -51,7 +51,7 @@ export function inflict(scene: Scene, unit: Unit, kind: StatusKind, by?: Unit, l
   if (isBuried(scene, unit, by)) return false;
   const owner = overlaid(state, unit, kind);
   if (owner && unit.status?.kind === 'burn') {
-    // Smoke goes off, the fire stays
+    // The fire stays
     traitWorks(scene, owner);
     goOff(scene, unit, owner, rulesOf(owner).lights!);
     return true;

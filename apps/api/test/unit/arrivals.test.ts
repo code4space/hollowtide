@@ -94,7 +94,7 @@ describe('smoke that lights', () => {
     const before = foe.hp;
     expect(inflict(scene(state), foe, 'poison', unit(state, 'a1'))).toBe(true);
     expect(foe.status).toEqual({ kind: 'burn', turns: 2 });
-    expect(before - foe.hp).toBe(Math.round(foe.maxHp * 0.08 * rules('chimlet').lights!));
+    expect(before - foe.hp).toBe(Math.round(foe.maxHp * 0.08) * rules('chimlet').lights!);
   });
   it('tells the AI that a match on fresh smoke wastes most of it', () => {
     const [fresh, old] = [smoky(4), smoky(1)];
