@@ -20,7 +20,7 @@ export interface Temper {
   minds: boolean;
 }
 export const TEMPERS: Record<Stance, Temper> = {
-  balanced: { hurts: 1, cares: 1, answers: 1, bar: 0.05, resolve: 0.15, minds: false },
+  balanced: { hurts: 1.1, cares: 1.05, answers: 1, bar: 0, resolve: 0.05, minds: false },
   aggressive: { hurts: 1.25, cares: 0.85, answers: 0.7, bar: 0, resolve: 0, minds: false },
   defensive: { hurts: 0.85, cares: 1.35, answers: 1.4, bar: 0.1, resolve: 0.1, minds: false },
   boss: { hurts: 1, cares: 1.15, answers: 1.2, bar: 0.1, resolve: 0.1, minds: true },

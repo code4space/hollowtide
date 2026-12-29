@@ -93,9 +93,9 @@ export function wordsFor(state: BattleState, unit: Unit): Word[] {
   });
 }
 export function chooseCommand(state: BattleState, unit: Unit): { id: CommandId; target: string } | null {
-  const gain = ({ worth, price }: Word) => worth - price;
-  const best = wordsFor(state, unit).reduce<Word | null>((top, word) => (!top || gain(word) > gain(top) ? word : top), null);
-  return best && gain(best) > 0 ? best : null;
+  const words = wordsFor(state, unit).map(({ id, target, worth, price }) => ({ id, target, gain: worth - price }));
+  const best = words.reduce<typeof words[number] | null>((top, word) => (!top || word.gain > top.gain ? word : top), null);
+  return best && best.gain > 0 ? best : null;
 }
 
 const FLEE: FleeAction = { type: 'flee' };
