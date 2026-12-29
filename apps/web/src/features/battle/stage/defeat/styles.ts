@@ -6,7 +6,7 @@ export const DEFEAT_STYLES = [
 export type DefeatStyle = (typeof DEFEAT_STYLES)[number]
 
 // What a body is made of decides how it goes
-const BY_FORM: Record<Exclude<Form, (typeof SLEEPER_FORMS)[number]>, DefeatStyle> = {
+const BY_FORM: Record<Exclude<Form, (typeof SLEEPER_FORMS)[number]>, DefeatStyle> & Partial<Record<string, DefeatStyle>> = {
   brinepup: 'curlUp', brinehelm: 'curlUp', maelshield: 'curlUp', buccanotter: 'topple', dewmote: 'dissolve', medusong: 'dissolve', strandelope: 'dissolve',
   cupidkodok: 'lightOut', tboy: 'topple', buoyant: 'topple',
   cinderkid: 'burnOut', slagbuck: 'burnOut', forgehorn: 'burnOut', blazehart: 'burnOut', kettlewren: 'deflate', samovulture: 'deflate', kilnadillo: 'curlUp',
@@ -25,9 +25,10 @@ const BY_FORM: Record<Exclude<Form, (typeof SLEEPER_FORMS)[number]>, DefeatStyle
   lampinch: 'lightOut', lampincer: 'lightOut', pharoclaw: 'lightOut', wreckluse: 'curlUp', prismite: 'shatter', prismantis: 'shatter', halcyora: 'burnOut',
   inkeeper: 'curlUp', insomnolotl: 'lightOut', pufferglass: 'deflate', reelectric: 'unravel', tortock: 'curlUp',
   tollgrim: 'crumble', murkmother: 'melt', slagmaw: 'burnOut', vanegloria: 'blowAway', thalassar: 'dissolve',
+  aspicle: 'unravel', cobrrra: 'shatter', chinchillow: 'deflate', eiderdowager: 'lightOut', waddlet: 'topple', mallardroit: 'blowAway', jouley: 'shortOut', wombattery: 'crumble',
 }
 
-export const defeatOf = (form: string): DefeatStyle => (BY_FORM as Partial<Record<string, DefeatStyle>>)[form] ?? 'topple'
+export const defeatOf = (form: string): DefeatStyle => BY_FORM[form] ?? 'topple'
 export const defeatSound = (style: DefeatStyle) => `defeat${style.charAt(0).toUpperCase()}${style.slice(1)}` as SoundName
 
 // Seconds until it lies still

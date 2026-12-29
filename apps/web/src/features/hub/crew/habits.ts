@@ -133,6 +133,15 @@ export const HABITS: Record<string, Habit> = {
   pufferglass: habit('shade net edge', 1, 'few', 'glide', ['any', 'puff', 'Checking the quay for draughts'], ['Tick, it says, cooling down', 'gleam'], warm),
   reelectric: habit('net plank open', 5, 'crowd', 'trot', ['any', 'spin', 'Following its own tail round, twice'], ['Now you have the loose end', 'spark'], cold),
   tortock: habit('stone shade pool', 1, 'few', 'heavy', ['any', 'still', 'Lifting one foot. Thinking again.'], ['A quarter past, it says, kindly', 'leaf'], warm),
+
+  aspicle: habit('fire kettle log', 2, 'few', 'glide', ['fire', 'shake', 'Not cold. Just b-b-busy.'], ['Wound a bit of scarf round you', 'heart']),
+  cobrrra: habit('fire kettle stone', 1, 'none', 'glide', ['fire', 'shake', 'Shivering, and calling it a warning'], ['Let you warm your hands inside', 'steam']),
+  chinchillow: habit('log fire shade', 3, 'crowd', 'hop', ['any', 'doze', 'Fell asleep in the middle of a hop'], ['Plumped itself up for you', 'puff']),
+  eiderdowager: habit('shade log fire', 1, 'crowd', 'heavy', ['any', 'still', 'Counting who is still awake'], ['Late already. You are tucked in.', 'sleep'], nightly),
+  waddlet: habit('pool edge plank', 4, 'crowd', 'trot', ['pool', 'splash', 'Emptying a boot. There was a fish.'], ['Stood on your foot, in both boots', 'drop']),
+  mallardroit: habit('pool plank open', 3, 'crowd', 'trot', ['plank', 'bow', 'Bowing, and treading on the sash'], ['Let you straighten the feather', 'gleam']),
+  jouley: habit('fire open log', 5, 'crowd', 'trot', ['any', 'shake', 'Rubbing its belly until it crackles'], ['A small snap, then a big smile', 'spark'], warm),
+  wombattery: habit('stone open edge', 1, 'few', 'heavy', ['stone', 'polish', 'Squaring a stone that was not square'], ['Warm on top, square all round', 'spark'], warm),
 }
 
 const STRANGER = habit('open fire stone', 3, 'few', 'hop', ['any', 'watch', 'Getting used to the place'], ['Not sure about you yet', 'heart'])

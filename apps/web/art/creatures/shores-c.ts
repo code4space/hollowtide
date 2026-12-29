@@ -133,8 +133,8 @@ const aspicle: Creature = {
     k.ring([-crawl * 0.5, 0.25, -0.03], 0.42, 0.11, scaleDeep, [4, 0, 3])
 
     const neckTop: V3 = [cold, 1.28 * squeeze, 0.02]
-    const face = toward([cold * 1.6, 1.78, 0.14], [p.wind, [0, 1.42, 0.04]], [p.strike, [-0.02, 1.4, 0.96]], [p.cast, [0, 1.98, 0.1]], [p.hurt, [0.06, 1.62, -0.16]],
-      [p.eat, [0, 0.8, 0.86]], [p.joy, [sway, 2.0, 0.14]], [p.sad, [0, 1.5, 0.26]], [p.sleep, [0.06, 1.24, 0.26]], [p.rest, [0, 1.56, 0.16]], [winding, [0, 1.62, 0.12]])
+    const face = toward([cold * 1.6, 1.94, 0.14], [p.wind, [0, 1.46, 0.04]], [p.strike, [-0.02, 1.4, 0.96]], [p.cast, [0, 2.12, 0.1]], [p.hurt, [0.06, 1.62, -0.16]],
+      [p.eat, [0, 0.8, 0.86]], [p.joy, [sway, 2.12, 0.14]], [p.sad, [0, 1.5, 0.26]], [p.sleep, [0.06, 1.24, 0.26]], [p.rest, [0, 1.56, 0.16]], [winding, [0, 1.72, 0.12]])
     if (hidden) {
       // Only the nose is left outside
       k.ball([0, 1.36, 0], [0.32, 0.17, 0.32], WRAPS[2]!)
@@ -165,11 +165,11 @@ const aspicle: Creature = {
     const rattling = p.cast + p.joy + p.special + (shiver(p, 1) ? 0.4 : 0)
     const buzz = Math.cos(p.t * TAU * 3) * 0.04 * rattling
     const lift = p.cast * 0.22 + p.joy * 0.2 + p.special * 0.16 + p.wind * 0.12 - p.sad * 0.4 - low * 0.42
-    const tip: V3 = [0.9 + sway * 0.6 + buzz + low * 0.16, 0.74 + lift, 0.12 + low * 0.2]
-    k.tube(curve([[0.2, 0.12, 0.34], [0.56, 0.1, 0.56 + crawl], [0.9, 0.1, 0.42 - crawl], [1.02 + sway * 0.3, 0.36 + lift * 0.4, 0.14], tip], 3), 0.115, 0.07, scaleBlue)
+    const tip: V3 = [1.2 + sway * 0.6 + buzz + low * 0.1, 0.84 + lift, 0.06 + low * 0.2]
+    k.tube(curve([[0.2, 0.12, 0.34], [0.6, 0.1, 0.54 + crawl], [1.04, 0.12, 0.38 - crawl], [1.24 + sway * 0.3, 0.42 + lift * 0.4, 0.12], tip], 3), 0.115, 0.07, scaleBlue)
     k.ball(tip, 0.1, rime)
     k.ball(add(tip, [-0.01, 0.1, 0]), 0.085, scaleDeep)
-    icicle(k, add(tip, [-0.02, 0.12, 0]), add(tip, [-0.1 + buzz * 2, 0.68 + p.cast * 0.16, -0.02]), 0.115)
+    icicle(k, add(tip, [-0.02, 0.12, 0]), add(tip, [-0.02 + buzz * 2, 0.72 + p.cast * 0.16, -0.02]), 0.115)
   },
 }
 
@@ -624,11 +624,11 @@ const minnow = paint('#f25a9c', { gloss: 0.5, shade: '#5c1f70' }, ([x, y]) => (M
 type Boot = (k: Rig) => void
 const redBoot: Boot = (k) => {
   k.soft(0.07, () => {
-    k.limb([0, 0.18, -0.03], [0, 0.6, -0.04], 0.19, 0.225, wellington)
+    k.limb([0, 0.18, -0.03], [0, 0.55, -0.04], 0.19, 0.225, wellington)
     k.ball([0, 0.15, 0.16], [0.2, 0.14, 0.28], wellington)
   })
   k.ring([0, 0.72, -0.04], 0.21, 0.055, bootRim)
-  k.ball([0, 0.71, -0.04], [0.2, 0.05, 0.2], sole)
+  k.ball([0, 0.72, -0.04], [0.21, 0.07, 0.21], sole)
   k.ball([0, 0.05, 0.1], [0.22, 0.055, 0.35], sole)
 }
 const blueBoot: Boot = (k) => {
@@ -655,7 +655,7 @@ const waddlet: Creature = {
     const seated = Math.max(emptying, p.rest, p.sleep * 0.7)
     const crooked = seated || stuck || kicked ? 0 : 7
     const roll = p.walk * wave(p, 9) + wave(p, 1.5) + crooked
-    const sink = seated * 0.34 + p.wind * 0.08 + p.sad * 0.06 - p.joy * 0.22 - p.cast * 0.06
+    const sink = seated * 0.34 + p.wind * 0.08 + p.sad * 0.06 - p.joy * 0.22 - p.cast * 0.06 - (seated ? 0 : 0.13)
     const swing = p.strike * 0.62 - p.wind * 0.42
     const redLift = p.wind * 0.12 + p.strike * 0.3 + p.joy * 0.2
     const ahead = seated * 0.42
@@ -673,11 +673,11 @@ const waddlet: Creature = {
       k.at({ pos: [0.16, 0.74, 1.36], rot: [-64, 0, 24], scale: 1.24 }, () => redBoot(k))
       drops(k, [[0.1, 0.5, 1.0, 0.07], [0.34, 0.9, 1.04, 0.06], [-0.1, 0.96, 1.0, 0.05]])
       k.at({ pos: [0.28, 0.44, 0.66], rot: [-30, 0, 0] }, () => webbedFoot(k))
-    } else k.at({ pos: [0.3, redLift, swing + ahead], rot: [-seated * 34 - swing * 40, 8, 0], scale: 1.24 }, () => redBoot(k))
-    k.at({ pos: [-0.28, p.joy * 0.24, ahead], rot: [-seated * 34, -10, 0] }, () => blueBoot(k))
+    } else k.at({ pos: [0.4, redLift, swing + ahead], rot: [-seated * 34 - swing * 40, seated || swing ? 14 : 62, 0], scale: 1.24 }, () => redBoot(k))
+    k.at({ pos: [-0.34, p.joy * 0.24, ahead + 0.04], rot: [-seated * 34, -16, 0] }, () => blueBoot(k))
     const hip = 0.62 - sink
-    k.limb([0.26, hip, 0], [0.29, stuck ? 0.46 : 0.4 + redLift, (stuck ? 0.06 : swing * 0.7) + ahead * 0.4 + kicked * 0.1], 0.1, 0.07, webOrange)
-    k.limb([-0.26, hip, 0], [-0.28, 0.3 + p.joy * 0.24, ahead * 0.6], 0.09, 0.07, webOrange)
+    k.limb([0.26, hip, 0], [0.36, stuck ? 0.46 : 0.4 + redLift, (stuck ? 0.06 : swing * 0.7) + ahead * 0.4 + kicked * 0.1], 0.1, 0.07, webOrange)
+    k.limb([-0.24, hip, 0], [-0.33, 0.3 + p.joy * 0.24, ahead * 0.6], 0.09, 0.07, webOrange)
 
     const tip = stuck * 16 + p.eat * 24 - p.hurt * 10 - kicked * 20 - seated * 6 + p.sad * 6
     about(k, [0, 0.7, 0], [0, -sink, stuck * 0.1], [tip, 0, roll], () => {
@@ -692,7 +692,7 @@ const waddlet: Creature = {
         rivets(k, [[0.3, 0.72, 0.4], [-0.3, 0.72, 0.4], [0.44, 0.74, 0.1], [0, 0.68, 0.5]])
       }
       k.both((side) => {
-        const flap = (p.sleep || p.rest ? 14 : 44) + wave(p, 8, side * 0.08) + p.cast * 74 + p.joy * (70 + wave(p, 20)) + (stuck + kicked) * 62 + p.hurt * 50 + p.walk * (18 + wave(p, 10, side * 0.25)) - p.sad * 8
+        const flap = (p.sleep || p.rest ? 14 : 62) + wave(p, 9, side * 0.08) + p.cast * 74 + p.joy * (70 + wave(p, 20)) + (stuck + kicked) * 62 + p.hurt * 50 + p.walk * (18 + wave(p, 10, side * 0.25)) - p.sad * 8
         k.at({ pos: [0.38, 0.98, -0.04], rot: [0, emptying ? -62 : 14, -90 + flap] }, () => k.soft(0.05, () => {
           k.ball([0.2, 0, 0], [0.27, 0.16, 0.08], yellow)
           for (const [x, y] of [[0.42, 0.06], [0.4, -0.07]] as const) k.ball([x, y, 0], [0.12, 0.07, 0.06], mudBrown)
@@ -808,12 +808,12 @@ const mallardroit: Creature = {
         })
         drakeTail(k, p)
         if (k.skin) {
-          windUpKey(k, [0, 1.66, -0.3], 1.35, p.t * 180 + p.wind * 60)
+          windUpKey(k, [0, 1.84, -0.24], 1.35, p.t * 180 + p.wind * 60)
           rivets(k, [[0.36, 1.02, 0.36], [0.12, 0.9, 0.4], [-0.14, 0.9, 0.4], [0.5, 1.2, 0.2], [0.3, 1.74, 0.42]])
         }
         k.both((side) => {
           const spread = Math.max(p.cast, p.joy * 0.8, slip * 0.85, upset, p.hurt * 0.55)
-          k.at({ pos: [0.42, 1.78, 0], rot: [0, mix(76, 14, spread), mix(-52, 24, spread) + wave(p, 2 + spread * 8, side * 0.06) - p.sad * 10] }, () => k.plate(WING, 0.09, wingGrey, { round: 0.045 }))
+          k.at({ pos: [0.42, 1.78, 0], scale: mix(0.86, 1, spread), rot: [0, mix(68, 14, spread), mix(-66, 24, spread) + wave(p, 2 + spread * 8, side * 0.06) - p.sad * 10] }, () => k.plate(WING, 0.09, wingGrey, { round: 0.045 }))
         })
         sash(k, p, Math.max(slip, p.cast * 0.7, upset * 0.8, p.walk * 0.3))
         const crane = p.eat * 40 + p.sleep * 24 + p.sad * 26 - pride * 0.8 - p.hurt * 10 - slip * 10 - tripping * 34 - floored * 46
@@ -834,9 +834,9 @@ const FAN = smooth([[-0.1, 0], [0.1, 0], [0.4, 0.42], [0.24, 0.44], [0.17, 0.6],
 const fanned = paint('#fffaf0', { shade: '#7a86c4' }, ([x, y]) => (Math.abs(x) < 0.1 + y * 0.14 ? drakeGrey : null))
 function drakeTail(k: Rig, p: Pose) {
   const perk = p.joy * 14 + p.cast * 12 - p.sad * 24 + wave(p, 3)
-  k.at({ pos: [0, 1.0, -0.66], rot: [-40 + perk, 0, 0] }, () => k.plate(FAN, 0.07, fanned, { round: 0.035 }))
+  k.at({ pos: [0, 1.08, -0.74], rot: [-24 + perk, 0, 0], scale: 1.2 }, () => k.plate(FAN, 0.07, fanned, { round: 0.035 }))
   // The curl every drake is proud of
-  k.at({ pos: [0, 1.3, -0.56], rot: [perk * -0.6, 0, 0] }, () => k.tube(curve([[0, 0, 0], [0.02, 0.28, -0.26], [0.05, 0.6, -0.26], [0.08, 0.68, 0], [0.08, 0.46, 0.06], [0.08, 0.42, -0.1]], 3), 0.1, 0.05, tailBlack))
+  k.at({ pos: [0, 1.34, -0.84], rot: [perk * -0.6, 0, 0] }, () => k.tube(curve([[0, 0, 0], [0.02, 0.28, -0.26], [0.05, 0.6, -0.26], [0.08, 0.68, 0], [0.08, 0.46, 0.06], [0.08, 0.42, -0.1]], 3), 0.1, 0.05, tailBlack))
 }
 
 function drakeHead(k: Rig, p: Pose, shaken: number) {
