@@ -25,6 +25,11 @@ describe('defeats', () => {
     for (const style of DEFEAT_STYLES) expect(SOUNDS).toContain(defeatSound(style))
   })
 
+  it.each([
+    ['aspicle', 'unravel'], ['cobrrra', 'shatter'], ['chinchillow', 'deflate'], ['eiderdowager', 'lightOut'],
+    ['waddlet', 'topple'], ['mallardroit', 'blowAway'], ['jouley', 'shortOut'], ['wombattery', 'crumble'],
+  ])('lets %s fall as what it is made of', (form, style) => expect(defeatOf(form)).toBe(style))
+
   it.each(DEFEAT_STYLES)('starts %s from the whole body', (style) => {
     const body = someBody()
     expect(solid(boardAt(style, 0))).toBeGreaterThan(body.count * 0.9)
