@@ -1,6 +1,6 @@
 import type { Point } from '../../elements'
 import type { Brush } from '../brush'
-import { ease, luck, range, span } from '../kit'
+import { ease, luck, range, span, type Kit } from '../kit'
 
 // Set pieces of the arrivals
 
@@ -13,6 +13,9 @@ export function above(b: Brush, line: number, draw: () => void) {
   draw()
   b.ctx.restore()
 }
+
+// 1 when the caster stands in the middle of the stage itself
+export const besides = ({ me, width }: Kit) => (Math.abs(me.x - width / 2) < 90 ? 1 : 0)
 
 // Jumps from step to step, with a small overshoot. Marks are seconds
 export const stepped = (t: number, marks: readonly number[], lasts = 0.12) => marks.reduce((sum, at) => sum + ease.back(span(t, at, at + lasts)), 0)

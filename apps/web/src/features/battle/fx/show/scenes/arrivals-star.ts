@@ -4,7 +4,7 @@ import type { Brush } from '../brush'
 import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { shock, sky, starfield } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
-import { wobble } from './arrival-pieces'
+import { besides, wobble } from './arrival-pieces'
 
 // Throw It Again: the oldest game there is, played by a constellation
 const STAR = ['#ffd24a', '#fffbe0', '#c98a2a'] as const
@@ -50,7 +50,8 @@ function chart(b: Brush, s: Kit, k: number, t: number) {
   b.stroke([point(arm, 0.86 * k), point(arm + TURN / 2, 0.86 * k)], '#3a2a18', 5)
   b.stroke([point(arm, 0.86 * k), point(arm + TURN / 2, 0.86 * k)], '#c9983e', 3)
 }
-const seat = (s: Kit): Point => (s.wide ? { x: s.width / 2 - s.ahead * 16, y: s.height * 0.4 } : { x: s.width / 2, y: mix(s.foeMid.feet, s.teamMid.top, 0.5) })
+// Never behind the one who called it
+const seat = (s: Kit): Point => (s.wide ? { x: s.width / 2 + s.ahead * (besides(s) ? 34 : -16), y: s.height * 0.4 } : { x: s.width / 2, y: mix(s.foeMid.feet, s.teamMid.top, 0.5) })
 // Where it is while it jumps for the third, the second, the first time
 function leapAt(s: Kit, n: number, t: number) {
   const at = DROPS[n]!

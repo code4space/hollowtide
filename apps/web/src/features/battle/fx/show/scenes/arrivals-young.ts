@@ -124,9 +124,10 @@ const [NOTE, ROW] = [0.07, 0.115]
 const CLOSES = 1.2 + LATE
 const FULL = [0, 0, 1, 2, 3]
 const pouchOf = (s: Kit) => {
-  const { x, feet } = amid(s)
+  const x = amid(s).x
+  const feet = s.wide ? amid(s).feet - 2 : Math.max(s.teamMid.top, s.foeMid.top) + 20
   const size = s.wide ? 1.1 : 1
-  return { x, feet: s.wide ? feet - 2 : s.teamMid.top + 20, size, mouth: { x, y: (s.wide ? feet - 2 : s.teamMid.top + 20) - 66 * size } }
+  return { x, feet, size, mouth: { x, y: feet - 66 * size } }
 }
 // Between two brass balls that have never got on
 function arcAcross(b: Brush, { x, y }: Point, size: number, t: number) {

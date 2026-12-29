@@ -13,7 +13,7 @@ import { curve, tone } from './shore-pieces'
 // Wrong Number: everybody is called, and nobody wanted to be
 const SPARK = ['#ffe45a', '#fffbe0', '#4f9be8'] as const
 const [PICKS, HANGS] = [0.05, 1.38]
-const CALLER = 0.88
+const callerOf = (s: Kit) => (s.wide ? 0.88 : 0.74)
 const PANS = [-0.8, 0.7, -0.4, 0.9, 0]
 // Wound up, then back with a click for every hole
 const DIALLED = [{ from: 0, clicks: 7 }, { from: 0.24, clicks: 5 }]
@@ -23,7 +23,7 @@ function dialAt(t: number) {
   const k = span(t, from + 0.06, from + 0.23)
   return t < from + 0.06 ? full * ease.out(span(t, from, from + 0.06)) : full * (1 - Math.floor(k * clicks) / clicks)
 }
-const phoneOf = (s: Kit, foe: Body) => ({ x: inside(s, foe.x - s.ahead * foe.w * 0.44, 20), feet: foe.feet + 5 })
+const phoneOf = (s: Kit, foe: Body) => ({ x: inside(s, foe.x - s.ahead * foe.w * 0.44, 20), feet: foe.feet + (s.wide ? 5 : 9) })
 const earOf = (s: Kit, foe: Body): Point => ({ x: foe.x - s.ahead * foe.w * 0.46, y: foe.top + foe.h * 0.24 })
 const poleOf = ({ me, ahead }: Kit): Point => ({ x: me.x - ahead * me.w * 0.1, y: me.top + 4 })
 const wireTo = (s: Kit, foe: Body, t: number) => {
@@ -52,7 +52,7 @@ function rings(b: Brush, { x, y }: Point, t: number, size: number) {
 const wrongNumber = scene({
   rise: 750, strike: 150, move: 'stand', dark: 0.58, shots: { rise: { on: 'all', zoom: 1 }, strike: { on: 'all', zoom: 1 } },
   onRise: (s) => {
-    const spot = dialSpot(s)
+    const [spot, size] = [dialSpot(s), callerOf(s)]
     s.paint(0, 0.12, (b, k, t) => dial(b, { ...spot, y: spot.y + (1 - ease.back(k)) * 150 }, spot.size, dialAt(t)), 'back', 'phase')
     s.paint(0.3, 0.2, (b, k, t) => wires(b, s, ease.out(k), t, t), 'front', 'phase')
     s.foes.forEach((foe, i) => {
@@ -60,13 +60,13 @@ const wrongNumber = scene({
       const at = 0.34 + i * 0.05
       s.paint(at, 0.12, (b, k, t) => {
         const calls = t + at > 0.5
-        b.thing('telephone', { x, y: feet - (1 - ease.in(k)) * 90, foot: true, size: CALLER, frame: calls ? 1 + (Math.floor(t * 22) % 2) : 0, tall: 1 - Math.sin(k * Math.PI) * 0.2 })
-        if (calls) rings(b, { x, y: feet - 40 }, t, CALLER)
+        b.thing('telephone', { x, y: feet - (1 - ease.in(k)) * 90, foot: true, size, frame: calls ? 1 + (Math.floor(t * 22) % 2) : 0, tall: 1 - Math.sin(k * Math.PI) * 0.2 })
+        if (calls) rings(b, { x, y: feet - 40 }, t, size)
       }, 'front', 'phase')
     })
   },
   onStrike: (s) => {
-    const spot = dialSpot(s)
+    const [spot, size] = [dialSpot(s), callerOf(s)]
     s.paint(0, 0.34, (b, k) => dial(b, { ...spot, y: spot.y + ease.in(k) * 180 }, spot.size, k * 0.4), 'back')
     // From there on it all leads back to one
     s.paint(0, 1, (b, _, t) => wires(b, s, 1, t, t < 0.5 ? t * 2 : -t), 'front', true)
@@ -76,23 +76,23 @@ const wrongNumber = scene({
       s.paint(0, 1, (b, _, t) => {
         const up = t < HANGS ? ease.back(span(t, PICKS, PICKS + 0.1)) : 1 - ease.in(span(t, HANGS, HANGS + 0.06))
         const base = { x, y: feet - 28 }
-        b.thing('telephone', { x, y: feet, foot: true, size: CALLER, frame: up > 0.04 ? 3 : 0 })
+        b.thing('telephone', { x, y: feet, foot: true, size, frame: up > 0.04 ? 3 : 0 })
         if (up <= 0.04) return
         const hand = between(base, { x: ear.x, y: ear.y + Math.sin(t * 40) * 2 * Math.exp(-t * 3) }, up, 8)
         // A cord with a will of its own
         b.stroke(range(27).map((i) => { const at = between({ x: x - s.ahead * 14, y: feet - 16 }, { x: hand.x, y: hand.y + 14 }, i / 26); return { x: at.x + Math.sin(i * 1.6) * 4 - s.ahead * Math.sin((i / 26) * Math.PI) * 10, y: at.y + Math.cos(i * 1.6) * 2 } }), '#12302e', 2)
-        b.thing('receiver', { ...hand, size: CALLER, turn: up * 0.25 * s.ahead, flip: s.ahead < 0 })
+        b.thing('receiver', { ...hand, size, turn: up * 0.25 * s.ahead, flip: s.ahead < 0 })
       }, 'front', true)
     })
     // It does not stop with three
-    PANS.forEach((pan, i) => {
+    PANS.slice(0, s.wide ? 5 : 2).forEach((pan, i) => {
       const at = 0.45 + i * 0.13
       const x = s.width / 2 + pan * (s.width / 2 - 24)
       const feet = Math.min(s.teamMid.feet, s.foeMid.feet) - (s.wide ? 27 : -34) - (i % 2) * 6
       s.paint(at, 0.12, (b, k, t) => {
         const quiet = t + at > HANGS
-        b.thing('telephone', { x, y: feet - Math.abs(Math.sin(t * 16)) * (quiet ? 0 : 7), foot: true, size: ease.back(k) * 0.9, frame: quiet ? 0 : 1 + (Math.floor(t * 22) % 2) })
-        if (!quiet) rings(b, { x, y: feet - 38 }, t, 0.9)
+        b.thing('telephone', { x, y: feet - Math.abs(Math.sin(t * 16)) * (quiet ? 0 : 7), foot: true, size: ease.back(k) * size, frame: quiet ? 0 : 1 + (Math.floor(t * 22) % 2) })
+        if (!quiet) rings(b, { x, y: feet - 38 }, t, size)
       }, 'back', true)
     })
   },
@@ -110,7 +110,7 @@ function dial(b: Brush, spot: Point, size: number, turn: number) {
   b.thing('dialPlate', { ...spot, size })
   b.thing('bigDial', { ...spot, size, turn })
   // Where the finger has to stop
-  const hook = [[70, 42], [55, 38], [44, 26]].map(([x, y]) => ({ x: spot.x + x! * size, y: spot.y + y! * size }))
+  const hook = [[46, 31], [38, 27], [30, 17]].map(([x, y]) => ({ x: spot.x + x! * size, y: spot.y + y! * size }))
   b.stroke(hook, '#2a1c14', 9 * size, 7 * size)
   b.stroke(hook, '#c9983e', 6 * size, 4 * size)
   b.stroke(hook.map(({ x, y }) => ({ x: x - 1, y: y - 2 })), '#ffe6a0', 1)
@@ -122,7 +122,7 @@ const [FIRES, FOLDS] = [0.3, 0.6]
 const GOLD = ['#e8b04a', '#fff0b8', '#8a5a2c'] as const
 const SEEN = ['#7fd0ff', '#ffffff', '#1f6fb8'] as const
 const neckOf = ({ me, ahead }: Kit): Point => ({ x: me.x + ahead * me.w * 0.2, y: me.top + me.h * 0.2 })
-const before = (s: Kit, foe: Body): Point => ({ x: foe.x - s.ahead * (s.wide ? foe.w * 0.5 + 42 : 0), y: s.wide ? foe.y - 14 : foe.feet + 34 })
+const before = (s: Kit, foe: Body): Point => ({ x: foe.x - s.ahead * (s.wide ? foe.w * 0.5 + 42 : 0), y: s.wide ? foe.y - 14 : s.ahead > 0 ? foe.feet + 34 : foe.top - 24 })
 // Brass, one length out of the other
 function tube(b: Brush, a: Point, z: Point) {
   const long = Math.hypot(z.x - a.x, z.y - a.y)
@@ -207,7 +207,7 @@ const TUNE = [0, 3, 4, 7, 5, 4, 7, 8, 10]
 const PICKUP = [0.32, 0.39, 0.46, 0.53]
 const GAP = 9
 function staffOf(s: Kit) {
-  const y = s.wide ? s.teamMid.top + 14 : amid(s).y - 14
+  const y = s.wide ? Math.max(s.teamMid.top, s.foeMid.top) + 14 : amid(s).y - 4
   const [from, to] = [s.width * 0.1, s.width * 0.93]
   const line = (x: number, n: number, t: number) => y + (n - 2) * GAP + Math.sin(x * 0.021 + t * 1.9) * 7 + Math.sin(x * 0.05 - t * 2.6 + n * 0.12) * 2.5
   const spot = (i: number, t: number): Point => { const x = mix(from, to, (i + 0.6) / 9); return { x, y: line(x, 4, t) + GAP / 2 - (TUNE[i]! * GAP) / 2 + 3 } }

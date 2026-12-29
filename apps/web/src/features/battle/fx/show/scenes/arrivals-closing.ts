@@ -48,14 +48,17 @@ function bag(b: Brush, s: Kit, { x, y }: Point, open: number, t: number, alpha =
   }
   const PARTS = [0, 0.16, 0.34, 0.6, 1]
   const line = (i: number) => PARTS.map((k) => along(i, k))
-  b.wash(CLOTH[2], open < 0.02 ? alpha : 0)
+  const shut = open < 0.02
+  if (shut) b.wash(CLOTH[0], alpha)
   range(FOLDS).forEach((i) => {
+    // Shut, every other fold is there already
+    if (shut && i % 2 === 0) return
     b.poly([...line(i), ...line(i + 1).reverse()], CLOTH[i % 2]!, alpha)
     // Light only catches the top of a fold
     if (i % 2) b.poly([...line(i + 0.34).slice(0, 4), ...line(i + 0.5).slice(0, 4).reverse()], CLOTH[3], alpha * 0.55)
-    b.stroke(line(i), CLOTH[2], 1, 2, alpha)
+    if (i % 2) b.poly([...line(i - 0.08), ...line(i).reverse()], CLOTH[2], alpha)
   })
-  if (open < 0.02) return
+  if (shut) return
   const cord = curve([...range(FOLDS).map((i) => rim(i, 3)), rim(0, 3)], 4)
   b.stroke(cord, CORD[2], 6, 6, alpha)
   b.stroke(cord, CORD[0], 4, 4, alpha)

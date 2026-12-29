@@ -7,7 +7,7 @@ import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { shock, splash } from '../pieces'
 import type { PropName } from '../props'
 import { scene, type UltimateScene } from '../scene'
-import { above, snore, wing, wobble } from './arrival-pieces'
+import { above, besides, snore, wing, wobble } from './arrival-pieces'
 import { EVERYONE_TO_BED } from './arrivals-bed'
 import { amid, puffs, stream } from './land-kit'
 import { breaker, FROST, shards, spikes, tone, WATER } from './shore-pieces'
@@ -21,16 +21,19 @@ interface Letter extends Point { name: PropName; size: number; at: number; falls
 // It reads from left to right, whoever says it
 function wordOf(s: Kit): Letter[] {
   const mouth = mouthOf(s)
-  const foes = [...s.foes].sort((a, b) => (a.x - b.x) * s.ahead)
-  const first = { x: mouth.x + s.ahead * (s.wide ? 24 : 16), y: Math.max(34, mouth.y - (s.wide ? 4 : 26)) }
-  const near = foes[0]!
+  const backwards = s.wide && s.ahead < 0
+  const foes = [...s.foes].sort((a, b) => (backwards ? b.x - a.x : a.x - b.x))
+  // Two lines where the stage is narrow
+  const [from, row] = s.ahead > 0 ? [0.36, amid(s).feet - 24] : [0.44, Math.min(...foes.map(({ top }) => top)) - 46]
+  const first = s.wide ? { x: mouth.x + s.ahead * 24, y: Math.max(34, mouth.y - 4) } : { x: s.width * from, y: row }
+  const second = s.wide ? between(first, { x: foes[0]!.x, y: foes[0]!.top }, 0.52, 10) : { x: s.width * (from + 0.24), y: row }
   const spots = [
-    { ...first, falls: SAID }, { ...between(first, { x: near.x, y: near.top }, 0.52, s.wide ? 10 : 0), falls: SAID },
+    { ...first, falls: SAID }, { ...second, falls: SAID },
     ...foes.map((on) => ({ x: on.x, y: Math.max(s.wide ? 46 : 40, on.top - 6), falls: SAID + s.foes.indexOf(on) * AMONG, on })),
   ]
   return spots.map((spot, i) => {
     const last = i === spots.length - 1
-    const isFirst = s.ahead > 0 ? i === 0 : last
+    const isFirst = backwards ? last : i === 0
     const size = (isFirst ? (last ? 1.7 : 1.16) : last || i < 2 ? 1.2 : 1.36) * (s.wide ? 1 : 0.84)
     return { ...spot, size, name: isFirst ? 'iceB' : i < 2 ? 'iceRSmall' : last ? 'iceRTall' : 'iceR', at: (i / spots.length) * 0.5 }
   })
@@ -186,9 +189,11 @@ const asItShouldHaveGone = scene({
 const KNOCKS = [0.52, 0.62]
 const [OPENS, YAWNS] = [0.74, 1.24]
 const helmetOf = (s: Kit) => {
-  const { x, feet } = amid(s)
   const size = s.wide ? 1.3 : 1.16
-  return { x: s.wide ? s.width / 2 : x, feet: feet - (s.wide ? 10 : 2), size, eye: { x: s.wide ? s.width / 2 : x, y: feet - (s.wide ? 10 : 2) - 60 * size } }
+  const x = s.wide ? s.width / 2 + s.ahead * besides(s) * 22 : amid(s).x
+  // Where it is narrow, the eye looks out between the two rows
+  const feet = s.wide ? Math.max(s.teamMid.feet, s.foeMid.feet) - 10 : (Math.min(s.teamMid.feet, s.foeMid.feet) + Math.max(s.teamMid.top, s.foeMid.top)) / 2 + 60 * size
+  return { x, feet, size, eye: { x, y: feet - 60 * size } }
 }
 function helmet(b: Brush, s: Kit, up: number, frame: number, more: { x?: number; tall?: number } = {}) {
   const { x, feet, size } = helmetOf(s)
