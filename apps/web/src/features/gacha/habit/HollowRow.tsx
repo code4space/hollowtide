@@ -16,7 +16,7 @@ export function HollowRow({ place, odds, active, onOdds, onMate }: Props) {
   return (
     <div className="hollow-row">
       {turns && <Lens place={place} factor={odds?.factors.lens} disabled={!active} onOdds={onOdds} />}
-      {mate && <Button size="small" tone="dark" hint="c" icon={stanceIcon('mate')} className="to-mate" onClick={onMate} data-testid="open-mate">Let the mate call</Button>}
+      {mate && <Button size="small" tone="dark" hint="c" icon={stanceIcon('mate')} className="open-mate" onClick={onMate} data-testid="open-mate">Let the mate call</Button>}
     </div>
   )
 }

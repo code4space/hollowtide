@@ -29,7 +29,7 @@
 .run-log li { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-sm); animation: run-line var(--motion-fast) steps(3) backwards; }
 @keyframes run-line { from { opacity: 0; transform: translateX(calc(-4 * var(--u))); } }
 .run-log li + li { border-top: 1px solid rgb(255 255 255 / 0.12); }
-.run-log img:first-child { flex: none; width: 48px; height: 48px; margin: -6px 0; image-rendering: pixelated; }
+.run-log li > img { flex: none; width: 48px; height: 48px; margin: -6px 0; image-rendering: pixelated; }
 .run-log li > span:nth-child(2) { flex: 1; min-width: 0; }
 .run-log [data-outcome='joined'] strong { color: #8fe0b8; }
 .run-log [data-outcome='waits'] strong { color: var(--c-brass); }

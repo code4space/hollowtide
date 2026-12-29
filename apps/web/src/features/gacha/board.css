@@ -87,6 +87,8 @@
   transform-origin: 8% 0;
 }
 .name-tags [data-kind='new'] { color: #8c2a22; }
+.name-tags [data-kind='grown'] { display: flex; align-items: center; gap: 4px; color: #6b3f07; }
+.name-tags [data-kind='grown'] .icon { width: 16px; height: 16px; }
 .name-tags [data-kind='trail'] { color: #14584f; animation-delay: 300ms; }
 .name-tags [data-kind='tide'] { color: #234a86; animation-delay: 400ms; }
 @keyframes tag-swing { from { rotate: 10deg; opacity: 0; } 45% { rotate: -5deg; opacity: 1; } 75% { rotate: 2deg; } }

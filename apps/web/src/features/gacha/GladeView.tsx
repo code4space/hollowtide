@@ -42,7 +42,7 @@ import { placeIn, useTravel } from './travel/useTravel'
 import { useLead } from './useLead'
 import { useHeld } from './useVisit'
 import { RARITY_NAMES } from '../roster/rarity'
-import { MEETING_NOTES } from './words'
+import { grownWords, MEETING_NOTES } from './words'
 
 interface Props { state: GachaState; visit: Visit; show: Snapshot; trouble: Trouble; glade: HollowScene | null; view: View }
 
@@ -52,8 +52,8 @@ function newsOf({ act, arrived, told }: Snapshot): string {
   if (act.kind === 'decide') return `${act.guest.species.name} is thinking about it`
   if (act.kind === 'answer' && act.join) return told ? `${act.guest.species.name} is coming with you` : ''
   if (!arrived) return ''
-  const { species: { name, tier, elements }, meeting, trail, favoured } = arrived
-  return [`${name}, ${RARITY_NAMES[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
+  const { species: { name, tier, elements }, meeting, trail, favoured, grown } = arrived
+  return [`${name}, ${RARITY_NAMES[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], grown && grownWords(name, grown.level), trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
 }
 
 export function GladeView({ state: fresh, visit, show, trouble, glade, view }: Props) {

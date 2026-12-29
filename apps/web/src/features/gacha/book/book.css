@@ -49,6 +49,9 @@
 .who-word { font-size: var(--text-sm); }
 .who-table tr[data-closed] :is(td, .who-word) { opacity: 0.6; }
 .who-from { white-space: nowrap; }
+.who-grown { display: flex; align-items: center; gap: var(--space-2); }
+.who-grown .icon { flex: none; }
+.rules .type-badge { vertical-align: middle; }
 .stay-table td { font-family: var(--font-pixel); font-size: var(--pixel-sm); white-space: nowrap; }
 .stay-table small { font: 700 var(--text-xs) var(--font-body); color: var(--c-muted); }
 .example { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--c-paper-shade); }

@@ -47,8 +47,8 @@ export function RunPanel({ run, onStop, onAgain, onDone }: Props) {
       <p className="sr-only" role="status">{last && `${last.guest!.species.name} ${toldOf(last)}`}</p>
       <footer>
         {end
-          ? <><Button tone="dark" onClick={onAgain} data-testid="run-again">Change the plan</Button><Button weight="primary" onClick={onDone} data-focus-first data-testid="run-done">Thank you</Button></>
-          : <Button tone="red" hint="c" disabled={!running} onClick={onStop} data-focus-first data-testid="run-stop">{running ? 'Stop' : 'Stopping...'}</Button>}
+          ? <><Button key="again" tone="dark" onClick={onAgain} data-testid="run-again">Change the plan</Button><Button key="done" weight="primary" onClick={onDone} data-focus-first data-testid="run-done">Thank you</Button></>
+          : <Button key="stop" tone="red" hint="c" disabled={!running} onClick={onStop} data-focus-first data-testid="run-stop">{running ? 'Stop' : 'Stopping...'}</Button>}
       </footer>
     </section>
   )

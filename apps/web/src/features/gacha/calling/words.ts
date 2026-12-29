@@ -6,7 +6,7 @@ const times = (count: number) => (count === 1 ? 'once' : count === 2 ? 'twice' :
 function gainOf({ duplicate }: Entry): string {
   if (!duplicate) return ''
   const { starGained, shards, echoes, rankUp } = duplicate
-  return [starGained ? 'a star' : `${shards} shards`, `${echoes} echoes`, rankUp && `mastery ${rankUp.rank}`].filter(Boolean).join(', ')
+  return [starGained ? 'a star' : `${shards} shards`, `${echoes} echoes`, rankUp && rankUp.name].filter(Boolean).join(', ')
 }
 
 export function toldOf(entry: Entry): string {

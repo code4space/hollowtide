@@ -101,6 +101,31 @@
 }
 .plate-news[data-kind='shards'] .icon { animation: gem-set 260ms steps(6) var(--news) backwards; }
 
+.plate-grown { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 1px 8px 2px 4px; background: var(--c-brass); color: var(--c-ink); font: 400 var(--pixel-sm) / 1.1 var(--font-pixel); box-shadow: 0 0 0 var(--u) var(--c-ink); animation: stamp-down 240ms steps(5) var(--news) backwards; }
+.plate-story { font-weight: 700; }
+.plate-learned strong { white-space: nowrap; }
+
+/* Two echoes ring into the crest, and its rim fills */
+.family-crest { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: var(--space-1) var(--space-3); padding-block: var(--space-1); border-top: var(--u) solid var(--c-paper-line); line-height: 1.35; }
+.crest-seal { position: relative; width: 48px; height: 48px; }
+.crest-seal > img { image-rendering: pixelated; }
+.crest-seal > i { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; animation: echo-rings 620ms steps(10) calc(var(--news) + var(--first) + var(--i) * var(--every)) backwards; }
+@keyframes echo-rings { from { transform: translate(110px, -70px) scale(1.4); opacity: 0; } 20% { opacity: 1; } 75% { transform: none; opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+.crest-way { display: block; height: calc(4 * var(--u)); margin-top: 4px; background: var(--c-ink-soft); box-shadow: 0 0 0 1px var(--c-ink); overflow: hidden; }
+.crest-way::before { content: ''; display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--way)); background: linear-gradient(#ffe9a0 var(--u), var(--c-brass) 0); animation: crest-fills 420ms steps(8) calc(var(--news) + var(--first) + var(--count) * var(--every)) backwards; }
+@keyframes crest-fills { from { transform: scaleX(0); } }
+.family-crest[data-rank-up] .crest-seal > img { animation: crest-turns 460ms steps(8) calc(var(--news) + var(--first) + var(--count) * var(--every)) backwards; }
+@keyframes crest-turns { from { transform: scale(0.4) rotate(-200deg); opacity: 0; } 70% { transform: scale(1.3); opacity: 1; } }
+.crest-gift { margin-top: 4px; }
+.crest-gift strong { color: var(--c-brass-deep); font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+[data-size='low'] .family-crest { grid-template-columns: 32px minmax(0, 1fr); font-size: var(--text-xs); }
+[data-size='low'] :is(.crest-seal, .crest-seal > img) { width: 32px; height: 32px; }
+/* A low page says what is new, and leaves out what was known */
+[data-size='low'] .plate-page:has(.family-crest) :is(.plate-traits, .plate-own, .plate-foot, .crest-way) { display: none; }
+[data-size='low'] .plate-news[data-kind='star'] { flex-direction: row; min-height: 0; text-align: left; }
+[data-size='low'] .plate-news[data-kind='star'] .crew-stars i { width: 16px; height: 16px; }
+[data-size='low'] .plate-learned { font-size: var(--text-xs); }
+
 .plate-own { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 var(--space-3); padding-block: var(--space-1); border-block: var(--u) solid var(--c-paper-line); }
 .plate-own > span { color: var(--c-muted); font-size: var(--text-xs); font-weight: 800; }
 .plate-own > strong { grid-area: 2 / 1; font: 400 var(--pixel-md) / 1 var(--font-pixel); }

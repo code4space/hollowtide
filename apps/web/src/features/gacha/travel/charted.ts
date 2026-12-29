@@ -2,6 +2,9 @@ import type { PlaceId } from '@hollowtide/contracts'
 import type { Spot } from '../../../stage/canvas'
 import { placeIcon } from '../../../lib/art'
 
+// Three names side by side have no room for three articles
+export const shortName = (name: string) => name.replace(/^The /, '')
+
 // Where each hollow lies on the chart, in percent
 export const SPOTS: Record<PlaceId, Spot> = { glade: [16, 66], stair: [50, 36], orrery: [83, 60] }
 interface Drawing { drawn: string; pencil: string; size: Spot }

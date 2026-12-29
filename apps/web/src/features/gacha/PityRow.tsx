@@ -34,7 +34,7 @@ export function PityRow({ state, low, onOpen, onTravel }: Props) {
         ))}
       </div>
       <div className="pity-note">
-        <Button size="small" tone="dark" hint="t" className="to-chart" onClick={onTravel} aria-label="Travel to another hollow" data-testid="open-travel">
+        <Button size="small" tone="dark" hint="t" className="open-chart" onClick={onTravel} aria-label="Travel to another hollow" data-testid="open-travel">
           <Icon src={placeIcon(state.place)} size={24} /><span className="sign-word">Travel</span>
         </Button>
         <p className="pill" data-testid="pity-count">

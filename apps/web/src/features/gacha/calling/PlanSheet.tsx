@@ -8,6 +8,7 @@ import { Modal } from '../../../ui/Modal'
 import { SegmentedControl } from '../../../ui/SegmentedControl'
 import { Slider } from '../../../ui/Slider'
 import { RARITY_NAMES } from '../../roster/rarity'
+import { shortName } from '../travel/charted'
 import { useAlmanacEntries } from '../useAlmanacEntries'
 import { costOf, hindrance, hopesAt, loadDraft, MOST_BAIT, MOST_OFFERS, MOST_SEARCHES, STOP_TIERS, type Draft, type Limits } from './plan'
 
@@ -60,7 +61,7 @@ export function PlanSheet({ state, odds, onStart, onClose }: Props) {
         </p>
         <p className="plan-always" data-testid="plan-always"><Icon src={uiIcon('check')} /><span>I always stop for a <strong>new kind</strong> and for <strong>somebody grown</strong>.</span></p>
 
-        {open.length > 1 && <SegmentedControl label="Where" options={open.map(({ id, name }) => ({ value: id, label: name, icon: placeIcon(id), testId: `plan-place-${id}` }))} value={plan.place} onChange={(place) => change({ place })} />}
+        {open.length > 1 && <SegmentedControl label="Where" options={open.map(({ id, name }) => ({ value: id, label: shortName(name), icon: placeIcon(id), testId: `plan-place-${id}` }))} value={plan.place} onChange={(place) => change({ place })} />}
         <SegmentedControl
           label="Stop for this tier and above" value={String(plan.tier ?? NEVER)} onChange={(tier) => change({ tier: tier === NEVER ? null : (Number(tier) as Tier) })}
           options={[{ value: NEVER, label: 'No', testId: 'plan-tier-never' }, ...STOP_TIERS.map((tier) => ({ value: String(tier), label: String(tier), testId: `plan-tier-${tier}` }))]}

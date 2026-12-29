@@ -98,7 +98,7 @@ export class Mate {
     const { state, draft: { plan, limits }, spent } = this.run!
     if (state === 'stopping') return { why: 'told', text: 'Stopped, as you said.', guest: null }
     if ((spent.draw ?? 0) >= limits.searches) return { why: 'searches', text: `That was ${limits.searches === 1 ? 'the one search' : `all ${limits.searches} searches`} you gave me.`, guest: null }
-    if (plan.offers > 0 && baitIn(spent) >= limits.bait) return { why: 'bait', text: `That was all the bait I may spend, ${limits.bait} of them.`, guest: null }
+    if (plan.offers > 0 && baitIn(spent) >= limits.bait) return { why: 'bait', text: `That was all the bait you gave me, ${limits.bait === 1 ? 'one charm' : `${limits.bait} charms`}.`, guest: null }
     return null
   }
 
