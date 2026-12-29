@@ -1,6 +1,6 @@
 import { add, mix, scale, unit, type V2, type V3 } from '../kit/math.ts'
 import { around, beats, toward } from '../kit/poses.ts'
-import { paint, smooth, wave, type Creature, type EyeStyle, type Pose, type Rig } from '../kit/rig.ts'
+import { paint, smooth, wave, type Creature, type EyeStyle, type Material, type Pose, type Rig } from '../kit/rig.ts'
 
 const TAU = Math.PI * 2
 const steps = (count: number) => Array.from({ length: count + 1 }, (_, i) => i / count)
@@ -43,15 +43,33 @@ const knitted = (turn: number) => paint('#a63c82', WOOL, ([x, , z]) => {
 const WRAPS = [0.1, 0.62, 0.3, 0.84].map(knitted)
 
 const leafGreen = paint('#5fb56a', { shade: '#1f4a5c' })
-const LOLLIES = ['#ff5d7c', '#ffd34f', '#7ddc6b'].map((color) => paint(color, { gloss: 0.7, shade: '#7a2f7c' }))
-const lollyStick = paint('#e8c48c')
-// Ice, or something colder that is sold on a stick
-function icicle(k: Rig, from: V3, to: V3, radius: number, i = 0) {
+const warmDrop = paint('#ffa53a', { gloss: 0.9, shade: '#b03a4c' })
+// Ice, or what is left of it on a beach
+function icicle(k: Rig, from: V3, to: V3, radius: number) {
   if (!k.skin) return k.cone(from, to, radius, icy)
-  const at = (t: number) => from.map((v, axis) => mix(v, to[axis]!, t)) as V3
-  k.limb(at(0), at(0.3), radius * 0.36, radius * 0.36, lollyStick)
-  k.limb(at(0.34), at(0.8), radius * 0.95, radius * 0.9, LOLLIES[i % 3]!)
+  const heavy = from.map((v, axis) => mix(v, to[axis]!, 0.7)) as V3
+  if (to[1] > from[1]) k.limb(from, heavy, radius * 1.1, radius * 0.2, warmDrop)
+  else k.limb(from, heavy, radius * 0.25, radius * 1.1, warmDrop)
 }
+
+const seaStripe = paint('#23aebf', { grain: 0.08, shade: '#1c3f8c' })
+const beachWhite = paint('#fff8e8', { grain: 0.08, shade: '#7a78b8' })
+const deckchair = (stripes: (at: V3) => number) => paint('#23aebf', { grain: 0.08, shade: '#1c3f8c' }, (at) => (((stripes(at) % 1) + 1) % 1 < 0.5 ? beachWhite : null))
+const beachWraps = [0.1, 0.4, 0.2, 0.6].map((turn) => deckchair(([x, , z]) => (Math.atan2(x, z) / TAU) * 7 + turn))
+const beachMitten = deckchair(([, y]) => y * 1.6)
+const beachLining = deckchair(([x]) => x * 1.7 + 0.25)
+
+const [cardSky, cardSea, cardSand, cardSun, cardPalm] = ['#ffc7a8', '#2f86d8', '#ffe39a', '#ff5f5c', '#2f8f5c'].map((color) => paint(color))
+// Wish you were here
+const picture = paint('#fffdf6', { shade: '#7a78b8' }, ([u, v]) => {
+  const [x, y] = [u * 0.4, v * 0.27]
+  if (Math.abs(x) > 0.35 || Math.abs(y) > 0.22) return null
+  if (Math.hypot(x + 0.16, y - 0.06) < 0.09) return cardSun!
+  if (Math.abs(x - 0.18 + y * 0.12) < 0.03 && y < 0.08) return cardPalm!
+  if (Math.abs(y - 0.12 + Math.abs(x - 0.17) * 0.5) < 0.04 && Math.abs(x - 0.17) < 0.16) return cardPalm!
+  return y < -0.12 ? cardSand! : y < -0.02 ? cardSea! : cardSky!
+})
+const postcard = (k: Rig, pos: V3, turn: number, size = 1) => k.at({ pos, rot: [-6, 34, turn], scale: size }, () => k.box([0, 0, 0], [0.4, 0.27, 0.025], 0.01, picture))
 
 // One breath, drifting off
 function breathCloud(k: Rig, p: Pose, mouth: V3, size: number, way: V3 = [-0.12, 0.42, 0.34]) {
@@ -127,27 +145,26 @@ const aspicle: Creature = {
     const squeeze = 1 - low * 0.16 - p.wind * 0.08 + hidden * 0.03
     const stack: [y: number, radius: number, thick: number, tilt: number][] = [[0.42, 0.4, 0.2, 4], [0.74, 0.43, 0.205, -7], [1.03, 0.36, 0.19, 7], [1.26, 0.27, 0.165, -6]]
     k.limb([0, 0.3, 0], [0, 1.12 * squeeze, 0], 0.36, 0.22, purl)
-    stack.forEach(([y, radius, thick, tilt], i) => k.ring([cold * i * 0.4 + crawl * (i - 1.5) * 0.3, y * squeeze, 0], radius + low * 0.05, thick, WRAPS[i]!, [tilt + wave(p, 1.5, i * 0.2), winding * 60 * i, tilt * 0.7]))
+    stack.forEach(([y, radius, thick, tilt], i) => k.ring([cold * i * 0.4 + crawl * (i - 1.5) * 0.3, y * squeeze, 0], radius + low * 0.05, thick, (k.skin ? beachWraps : WRAPS)[i]!, [tilt + wave(p, 1.5, i * 0.2), winding * 60 * i, tilt * 0.7]))
     // Thin loops, tucked under the wool
     k.ring([crawl * 0.5, 0.12, 0], 0.56, 0.115, scaleBlue)
     k.ring([-crawl * 0.5, 0.25, -0.03], 0.42, 0.11, scaleDeep, [4, 0, 3])
 
+    k.wear([0, 0.72 * squeeze, 0], [0.63 + low * 0.05, 0.5, 0.63 + low * 0.05], [0, winding * 20, 0])
     const neckTop: V3 = [cold, 1.28 * squeeze, 0.02]
     const face = toward([cold * 1.6, 1.94, 0.14], [p.wind, [0, 1.46, 0.04]], [p.strike, [-0.02, 1.4, 0.96]], [p.cast, [0, 2.12, 0.1]], [p.hurt, [0.06, 1.62, -0.16]],
       [p.eat, [0, 0.8, 0.86]], [p.joy, [sway, 2.12, 0.14]], [p.sad, [0, 1.5, 0.26]], [p.sleep, [0.06, 1.24, 0.26]], [p.rest, [0, 1.56, 0.16]], [winding, [0, 1.72, 0.12]])
     if (hidden) {
       // Only the nose is left outside
-      k.ball([0, 1.36, 0], [0.32, 0.17, 0.32], WRAPS[2]!)
+      k.ball([0, 1.36, 0], [0.32, 0.17, 0.32], (k.skin ? beachWraps : WRAPS)[2]!)
       k.ball([0, 1.2, 0.48], [0.17, 0.12, 0.14], snout)
       k.ball([0, 1.24, 0.56], [0.12, 0.085, 0.09], coldNose)
       breathCloud(k, { ...p, t: 0.9 }, [-0.2, 1.1, 0.8], 0.17)
-      k.wear([0, 1.26, 0], [0.42, 0.31, 0.4])
     } else {
       k.tube(curve([[0, 1.12 * squeeze, 0], neckTop, add([0, 1, 2].map((axis) => mix(neckTop[axis]!, face[axis]!, 0.6)) as V3, [0, p.strike * 0.16 + p.eat * 0.5, p.eat * 0.1]), add(face, [0, -0.1, -0.12])], 3), 0.13, 0.13, scaleBlue)
       const nod = p.strike * -6 + p.eat * 30 + p.sad * 22 + p.sleep * 12 - p.joy * 12 - p.cast * 12 - p.hurt * 14 - p.wind * 4
       k.at({ pos: face, rot: [nod, winding * 24, wave(p, 2, 0.2) + p.sleep * 12 - p.rest * 5] }, () => {
         snakeFace(k, p, { open: p.strike * 0.9 + p.joy * 0.4 + (p.eat && p.eat < 1 ? 0.5 : 0), eye: 0.135, style: p.sad || p.rest ? 'calm' : 'bold', tilt: 0 })
-        k.wear([0, 0.06, 0.02], [0.42, 0.31, 0.4])
       })
       if (!p.sleep && !p.strike && !p.hurt && !p.eat && !tastes(p)) breathCloud(k, p, add(face, [-0.24, 0.02, 0.76]), 0.1 + p.cast * 0.08)
     }
@@ -157,10 +174,7 @@ const aspicle: Creature = {
     const drag: V3[] = [[0.06, 0.74, -0.58], [0.26, 0.26, -0.8], [0.8, 0.08, -0.94 + crawl], [1.34, 0.08, -0.5 - crawl], [1.34, 0.08, 0.22 + crawl], [0.94, 0.08, 0.86 - crawl], [0.42, 0.08, 1.08]]
     scarfEnd(k, curve(drag, 2), 0.21, [-0.3, 0, 0.1])
 
-    if (k.skin) {
-      k.at({ pos: [0.42, 1.02 * squeeze, -0.3], rot: [-10, 20, -30], scale: 0.74 }, () => k.plate(WAFER_FAN, 0.1, wafer, { round: 0.03 }))
-      for (const [i, [x, y, z]] of ([[-0.3, 0.52, 0.56], [0.5, 0.5, 0.36], [0.24, 0.86, 0.56], [0.58, 0.82, 0.2], [-0.4, 0.86, 0.46], [0.44, 1.12, 0.28]] as V3[]).entries()) sprinkle(k, [x, y * squeeze, z], i)
-    }
+    if (k.skin) postcard(k, [0.44, 1.2 * squeeze, 0.3], -16, 0.86)
 
     const rattling = p.cast + p.joy + p.special + (shiver(p, 1) ? 0.4 : 0)
     const buzz = Math.cos(p.t * TAU * 3) * 0.04 * rattling
@@ -185,6 +199,18 @@ const spectacles = (x: number, y: number) => {
   if (Math.abs(lens - 0.23) < 0.06 || lens < 0.09) return true
   return aside < 0.14 ? Math.abs(up - 0.05) < 0.045 : aside > 0.58 && Math.abs(up - 0.06 - (aside - 0.58) * 0.5) < 0.045
 }
+// Something for the sun it has never seen
+const sunglasses = (x: number, y: number) => {
+  const [aside, up] = [Math.abs(x), y - 0.14]
+  return Math.hypot(aside - 0.36, up * 1.15) < 0.27 || (aside < 0.14 && Math.abs(up - 0.05) < 0.05) || (aside > 0.58 && Math.abs(up - 0.06 - (aside - 0.58) * 0.5) < 0.05)
+}
+const shade = paint('#3a2a5c')
+const glint = paint('#ff8a68')
+const beachBack = paint('#23aebf', { shade: '#1c3f8c' }, ([x, y, z]) => {
+  if (z > 0.1) return beachLining
+  if (sunglasses(x, y)) return Math.abs(Math.abs(x) - 0.42 + (y - 0.14) * 0.6) < 0.05 && Math.abs(y - 0.18) < 0.13 ? glint : shade
+  return (((x * 3.2 + 0.25) % 1) + 1) % 1 < 0.5 ? beachWhite : null
+})
 const parkaBack = paint(parka, PARKA, ([x, y, z]) => {
   if (z > 0.1) return lining
   return z < 0 && spectacles(x, y) ? patch : Math.abs((((y + Math.abs(x) * 0.18) * 2.4 + 9) % 1) - 0.5) < 0.07 ? seam : null
@@ -214,20 +240,20 @@ interface Hooded { flare: number; swing: number; open: number; mittens: V3 }
 function cobraHood(k: Rig, p: Pose, { flare, swing, open, mittens }: Hooded) {
   k.at({ scale: [flare, 1, 1] }, () => {
     k.soft(0.2, () => {
-      k.ball([0, 0.1, -0.16], [1.1, 0.88, 0.36], parkaBack)
+      k.ball([0, 0.1, -0.16], [1.1, 0.88, 0.36], k.skin ? beachBack : parkaBack)
       k.ball([0, -0.62, -0.14], [0.5, 0.52, 0.28], parkaPlain)
     })
-    k.plate(sized(RIM, 0.9), 0.08, lining, { pos: [0, 0, 0.1], round: 0.02 })
+    k.plate(sized(RIM, 0.9), 0.08, k.skin ? beachLining : lining, { pos: [0, 0, 0.1], round: 0.02 })
     for (const y of [-0.92, -0.74, -0.56, -0.38]) k.ball([0, y, 0.12], [0.3, 0.13, 0.16], scutes)
     k.soft(0.05, () => RIM.forEach(([x, y], i) => {
       k.ball([x, y, 0.12], [0.165, 0.165, 0.17], fur)
       if (i % 2) k.cone([x * 1.02, y * 1.02, 0.12], [x * 1.24, y * 1.22 - 0.03, 0.06], 0.1, furTip)
     }))
-    for (const [i, [x, y, long]] of HANGING.entries()) {
+    HANGING.forEach(([x, y, long], i) => {
       const lean = Math.sin(i * 2.1) * swing
       const far = long * (1 + p.cast * 0.3)
-      icicle(k, [x, y, 0.27], [x + lean * far, y - far, 0.3 + Math.abs(lean) * 0.1], long > 0.4 ? 0.13 : 0.1, i)
-    }
+      icicle(k, [x, y, 0.27], [x + lean * far, y - far, 0.3 + Math.abs(lean) * 0.1], long > 0.4 ? 0.13 : 0.1)
+    })
   })
   k.both((side) => {
     const [from, to]: V3[] = [[0.28, -0.86, 0.24], [mittens[0] + wave(p, 0.03, side * 0.1), mittens[1], mittens[2]]]
@@ -235,8 +261,8 @@ function cobraHood(k: Rig, p: Pose, { flare, swing, open, mittens }: Hooded) {
     k.at({ pos: to!, rot: [0, 0, mittens[1] > -0.7 ? 180 - 24 : wave(p, 5, 0.2)] }, () => {
       k.ring([0, -0.03, 0], 0.1, 0.06, oatWool)
       k.soft(0.04, () => {
-        k.ball([0.02, -0.3, 0], [0.19, 0.25, 0.13], mustard)
-        k.limb([-0.06, -0.3, 0.02], [-0.23, -0.18, 0.04], 0.08, 0.075, mustard)
+        k.ball([0.02, -0.3, 0], [0.19, 0.25, 0.13], k.skin ? beachMitten : mustard)
+        k.limb([-0.06, -0.3, 0.02], [-0.23, -0.18, 0.04], 0.08, 0.075, k.skin ? seaStripe : mustard)
       })
     })
   })
@@ -244,7 +270,6 @@ function cobraHood(k: Rig, p: Pose, { flare, swing, open, mittens }: Hooded) {
   k.at({ pos: [0, -0.08 - p.wind * 0.04, 0.28 + p.strike * 0.3 - p.wind * 0.1], rot: [p.strike * -6, 0, 0], scale: 1.28 }, () => {
     snakeFace(k, p, { open, eye: 0.13, style: fierce ? 'angry' : p.rest || p.sad ? 'calm' : 'bold', tilt: fierce ? 0 : -6 })
   })
-  k.wear([0, 0.02, 0.04], [1.02 * flare, 0.98, 0.7])
 }
 
 // Great cobra that will not admit it is cold
@@ -259,6 +284,7 @@ const cobrrra: Creature = {
     ropeLoop(k, [-crawl, 0.54, 0], 0.62, 0.215, 12 - p.walk * p.t * 24)
     ropeLoop(k, [crawl, 0.84 - low * 0.06, 0], 0.4, 0.2, 30)
     k.ball([0, 0.5, 0], [0.7, 0.42, 0.7], scaleDeep)
+    k.wear([0, 0.86, 0], 0.72)
 
     const hood = toward([cold + p.walk * wave(p, 0.09, 0.2), 2.52, 0.12], [p.wind, [0, 2.34, -0.3]], [p.strike, [0, 2.0, 0.72]], [p.cast, [0, 2.62, 0.06]], [p.hurt, [0.08, 2.34, -0.2]], [p.eat, [0, 1.56, 0.78]],
       [p.joy, [0, 2.62, 0.1]], [p.sad, [0, 2.1, 0.36]], [p.sleep, [0.04, 1.62, 0.36]], [p.rest, [0, 2.26, 0.2]], [hunched, [cold, 2.16, 0.24]], [ringing, [-cold, 2.58, 0.08]])
@@ -277,7 +303,7 @@ const cobrrra: Creature = {
       })
       if (!p.strike && !p.hurt && !p.eat && !tastes(p)) breathCloud(k, p, [-0.46, -0.5, 1.0], p.sleep ? 0.12 : 0.17 + p.cast * 0.06, [-0.2, 0.26, 0.2])
       if (ringing) chimes(k, p)
-      if (k.skin) sundae(k)
+      if (k.skin) postcard(k, [0.82, 0.86, 0.34], -20, 1)
     })
 
     const lift = p.cast * 0.24 + p.joy * 0.2 + p.special * 0.14 - p.sad * 0.3 - low * 0.42
@@ -288,21 +314,6 @@ const cobrrra: Creature = {
     k.ball(add(tip, [-0.05, 0.26, 0]), 0.09, rime)
     icicle(k, add(tip, [-0.06, 0.3, 0]), add(tip, [-0.2, 1.04 + p.cast * 0.16, 0]), 0.15)
   },
-}
-const wafer = paint('#e8b062', { shade: '#7a3a34' }, ([x, y]) => (Math.min((((x + y) * 5) % 1 + 1) % 1, (((x - y) * 5) % 1 + 1) % 1) < 0.18 ? waferDark : null))
-const waferDark = paint('#c07f3e')
-const cherry = paint('#e0243f', { gloss: 0.8, shade: '#5c1240' })
-const WAFER_FAN = smooth([[0, -0.3], [0.5, 0.34], [0.26, 0.52], [0, 0.58], [-0.26, 0.52], [-0.5, 0.34]], 2)
-const sprinkle = (k: Rig, pos: V3, i: number) => k.limb(pos, add(pos, [Math.cos(i * 2.4) * 0.09, Math.sin(i * 2.4) * 0.09, 0.02]), 0.032, 0.032, LOLLIES[i % 3]!)
-function cherryOnTop(k: Rig, pos: V3, size: number) {
-  k.ball(pos, size, cherry)
-  k.tube([add(pos, [0, size * 0.8, 0]), add(pos, [size * 0.4, size * 1.9, 0]), add(pos, [size * 1.5, size * 2.6, 0])], size * 0.16, size * 0.14, leafGreen)
-}
-// Everything that goes on an ice cream
-function sundae(k: Rig) {
-  cherryOnTop(k, [0, 1.16, 0.1], 0.17)
-  k.plate(WAFER_FAN, 0.09, wafer, { pos: [0.72, 1.02, -0.06], rot: [0, 0, -34], round: 0.03 })
-  RIM.forEach(([x, y], i) => { if (i % 3 === 1) sprinkle(k, [x, y, 0.29], i) })
 }
 const ringOut = paint('#e9ffb0', { glow: true })
 // What the icicles say
@@ -323,6 +334,7 @@ const petrolDeep = paint('#1b4a66', { gloss: 0.2, shade: '#10163f' })
 const gilt = paint('#f0b94a', { gloss: 0.5, shade: '#7a3a50' })
 const giltHole = paint('#8a5530')
 const earPink = paint('#f2a9bd', { shade: '#7a3f86' })
+const blush = paint('#f3a9bc', { shade: '#7a3f86' })
 const nosePink = paint('#e0708f', { gloss: 0.4 })
 const INK = '#2a2150'
 
@@ -339,17 +351,33 @@ const roundButton = (k: Rig, pos: V3, size: number, rot: V3 = [0, 0, 0]) => k.at
   k.ball([0, 0, 0], [1, 1, 0.42], gilt)
   k.both(() => k.ball([0.32, 0, 0.36], [0.17, 0.17, 0.12], giltHole))
 })
-const SCRAPS = ['#6fb0dc', '#f4b844', '#8cc47c', '#e2708c']
-const PATCHES = SCRAPS.map((color, i) => paint(color, { shade: '#5a3a78', grain: 0.05 }, ([x, y]) => (i % 2 ? Math.hypot((x * 6 + 9) % 1 - 0.5, (y * 6 + 9) % 1 - 0.5) < 0.26 : (y * 5 + 9) % 1 < 0.2) ? creamDown : null))
-const PLAIN = SCRAPS.map((color) => paint(color, { shade: '#5a3a78', grain: 0.05 }))
-const thread = paint('#7a2f4a')
+const redThread = paint('#c8323f')
+const petal = ['#fff4dc', '#b8485c', '#fff4dc'].map((color) => paint(color))
+const SCRAPS = ['#dc9499', '#9cb180', '#e0ab45'].map((color) => paint(color, { shade: '#5a2f5c', grain: 0.05 }))
+// A different flower on every square
+const blossom = (x: number, y: number, i: number) => {
+  const far = Math.hypot(x, y)
+  if (far < 0.12) return Math.abs(i) % 3 === 1 ? petal[0]! : redThread
+  return far < 0.3 + 0.08 * Math.cos(Math.atan2(x, y) * (4 + (Math.abs(i) % 3)) + i) ? petal[Math.abs(i) % 3]! : null
+}
+const hundredPatches = paint('#dc9499', { shade: '#5a2f5c', grain: 0.05 }, ([x, y, z]) => {
+  const [u, v] = [(Math.atan2(x, z) / TAU) * 7 + 0.1, y * 1.5 + 9.5]
+  const [column, row] = [Math.floor(u), Math.floor(v)]
+  const [across, up] = [u - column - 0.5, v - row - 0.5]
+  if (Math.max(Math.abs(across), Math.abs(up)) > 0.45) return redThread
+  return blossom(across, up, column * 2 + row) ?? SCRAPS[(((column + row * 2) % 3) + 3) % 3]!
+})
+const patchPuffs = SCRAPS.map((scrap, i) => paint(scrap.color, scrap.look, ([x, y, z]) => (z > 0 ? blossom(x * 0.66, y * 0.66, i + 1) : null)))
+
+const curtainRing = paint('#e9ab35', { gloss: 0.5 })
+const curtain = paint('#4f8a7c', { shade: '#1f2f5c' }, ([x, y]) => (y > 0.13 ? curtainRing : Math.sin(x * 34) > 0.35 ? petal[0]! : null))
+const flagCross = paint('#fffaf0')
+const flag = paint('#3a62b8', { shade: '#1f1f5c' }, ([x, y]) => (Math.abs(x + 0.05) < 0.05 || Math.abs(y) < 0.045 ? flagCross : null))
 const SQUARE: V2[] = [[-0.2, -0.18], [0.18, -0.2], [0.2, 0.18], [-0.17, 0.2]]
-const HEART = smooth([[0, -0.24], [0.24, 0.04], [0.2, 0.2], [0.08, 0.22], [0, 0.12], [-0.08, 0.22], [-0.2, 0.2], [-0.24, 0.04]], 2)
-// Sewn on by somebody in a hurry
-function patchOn(k: Rig, center: V3, [round, up]: V2, far: number, i: number, shape = SQUARE) {
-  k.at({ pos: center, rot: [-up, round, 0] }, () => k.at({ pos: [0, 0, far], rot: [0, 0, i * 11 - 14], scale: [1.35, 1.35, 1] }, () => {
-    k.plate(shape, 0.07, PLAIN[i % 4]!, { round: 0.02 })
-    for (const angle of [0, 90, 180, 270]) k.at({ rot: [0, 0, angle] }, () => k.limb([0, 0.19, 0.03], [0.02, 0.29, -0.02], 0.022, 0.022, thread))
+function patchOn(k: Rig, center: V3, [round, up, far]: V3, scrap: Material, turn: number) {
+  k.at({ pos: center, rot: [-up, round, 0] }, () => k.at({ pos: [0, 0, far], rot: [0, 0, turn], scale: [1.35, 1.35, 1] }, () => {
+    k.plate(SQUARE, 0.07, scrap, { round: 0.02 })
+    for (const angle of [0, 90, 180, 270]) k.at({ rot: [0, 0, angle] }, () => k.limb([0, 0.19, 0.03], [0.02, 0.29, -0.02], 0.024, 0.024, redThread))
   }))
 }
 const PLUME = smooth([[0, -0.5], [0.16, -0.16], [0.2, 0.2], [0, 0.56], [-0.18, 0.24], [-0.12, -0.14]], 3)
@@ -385,7 +413,7 @@ const chinchillow: Creature = {
 
     k.at(body, () => {
       k.soft(0.2, () => {
-        k.ball([0, 0.84, 0], [0.92, 0.76, 0.64], tufted)
+        k.ball([0, 0.84, 0], [0.92, 0.76, 0.64], k.skin ? hundredPatches : tufted)
         k.both(() => {
           k.limb([0.44, 0.5, 0], [0.94, 0.3, 0], 0.3, 0.07, chinchilla)
           k.limb([0.44, 1.3, 0], [0.76, 1.62, 0], 0.3, 0.12, chinchilla)
@@ -393,8 +421,10 @@ const chinchillow: Creature = {
         k.ball([0, 1.2, 0.2], [0.64, 0.42, 0.46], chinchilla)
       })
       if (k.skin) {
-        for (const [i, [round, up, far]] of ([[-52, 2, 0.75], [140, 14, 0.76], [218, -16, 0.74], [172, 38, 0.68]] as V3[]).entries()) patchOn(k, [0, 0.84, 0], [round, up], far, i)
-        patchOn(k, [0, 0.84, 0], [58, 4], 0.79, 3, HEART)
+        // Two from curtains, and one from a flag
+        patchOn(k, [0, 0.84, 0], [76, -8, 0.86], flag, 12)
+        patchOn(k, [0, 0.84, 0], [-50, -4, 0.76], curtain, -10)
+        patchOn(k, [0, 0.84, 0], [216, 6, 0.75], curtain, 8)
       }
       EDGE.forEach(([x, y], i) => {
         const [u, v] = EDGE[(i + 1) % EDGE.length]!
@@ -408,6 +438,7 @@ const chinchillow: Creature = {
         k.ball([1.0, 0.27, 0], 0.075, gilt)
         k.cone([1.05, 0.05 + leap * 0.1, 0], [1.0, 0.25, 0], 0.1, petrolLight)
       })
+      k.wear([0, 0.9, 0], [0.94, 0.8, 0.68])
       plushFace(k, p, posing, down, dozing * (p.t > 0.6 ? 1 : 0.4))
       k.both((side) => {
         const up = side === -1 ? poses : 0
@@ -458,12 +489,11 @@ function plushFace(k: Rig, p: Pose, posing: number, down: number, dozing: number
     k.ball([0.13, 1.05, 0.6], [0.17, 0.12, 0.13], creamDown)
     if (down || p.joy || dozing > 0.5) closedEye(k, [0.3, 1.22, 0.58], 0.13)
     else k.eye([0.29, 1.24, 0.57], [0.46, 0.08, 1], posing ? [0.19, 0.21] : [0.16, 0.18], { style: p.sad || p.rest || dozing ? 'sleepy' : 'bold', iris: '#7a4fc0', dark: '#241a4a', look: [side * 0.1, p.sad * -0.5] })
-    k.ball([0.47, 1.06, 0.52], [0.09, 0.055, 0.05], earPink, [0, 40, 0])
+    k.ball([0.47, 1.06, 0.52], [0.09, 0.055, 0.05], blush, [0, 40, 0])
     for (const [y, drop] of [[1.1, 0.06], [1.04, -0.05]] as const) k.limb([0.28, y - 0.02, 0.66], [0.72, y - 0.02 + drop, 0.64], 0.018, 0.012, creamDown)
   })
   k.ball([0, 1.11, 0.72], [0.065, 0.05, 0.045], nosePink)
   k.line([[-0.09, 1.0, 0.73], [0, 0.97 + p.sad * 0.03, 0.74], [0.09, 1.0, 0.73]], INK)
-  k.wear([0, 1.42, 0.14], [0.62, 0.46, 0.5])
 }
 
 const linen = paint('#fdf6ea', { shade: '#7a72b8' })
@@ -485,7 +515,7 @@ function quiltedGown(k: Rig, p: Pose, sink: number, swell: number) {
     const wide = radius * (1 + swell * 0.12 + (1 - sink) * 0.3)
     const half = (wide * Math.PI) / PUFFS
     k.at({ pos: [sway, y * sink, 0] }, () => {
-      k.soft(0.07, () => around(PUFFS, (angle, i) => k.at({ rot: [0, angle, 0] }, () => k.ball([0, 0, wide], [half * 1.3, tall, 0.24], k.skin ? PATCHES[(i * 3 + row) % 4]! : petrol, [-14, 0, 0])), row % 2 ? 180 / PUFFS : 0))
+      k.soft(0.07, () => around(PUFFS, (angle, i) => k.at({ rot: [0, angle, 0] }, () => k.ball([0, 0, wide], [half * 1.3, tall, 0.24], k.skin ? patchPuffs[(i + row * 2) % 3]! : petrol, [-14, 0, 0])), row % 2 ? 180 / PUFFS : 0))
       if (row < 3) around(PUFFS, (angle) => k.at({ rot: [0, angle, 0] }, () => k.ball([0, tall * 0.66, wide + 0.15 - row * 0.03], [0.05, 0.05, 0.04], gilt)), row % 2 ? 0 : 180 / PUFFS)
       // The same middle it had when it was small
       k.soft(0.05, () => k.ball([0, 0, wide + 0.05], [0.3 - row * 0.04, tall * 0.98, 0.25], downPanel, [-14, 0, 0]))
@@ -540,7 +570,7 @@ function dowagerFace(k: Rig, p: Pose, tempted: number, blowing: number) {
     bigEar(k, [0.28, 0.36, 0.08], [0, 16, -74 - droop + wave(p, 3, side * 0.1)], [0.32, 0.16, -0.06], 0.075)
     if (blowing || p.joy) closedEye(k, [0.2, 0.1, 0.35], 0.11)
     else k.eye([0.19, 0.12, 0.33], [0.48, 0.05, 1], tempted ? [0.15, 0.17] : [0.14, 0.155], { style: tempted || p.cast ? 'bold' : p.strike || p.wind ? 'angry' : 'calm', iris: '#7a4fc0', dark: '#241a4a', tilt: -6, look: [tempted ? -0.4 : 0, p.sad * -0.4] })
-        k.ball([0.33, -0.05, 0.27], [0.08, 0.05, 0.05], earPink, [0, 45, 0])
+    k.ball([0.33, -0.05, 0.27], [0.08, 0.05, 0.05], blush, [0, 45, 0])
     for (const [y, drop] of [[-0.08, 0.03], [-0.15, -0.07]] as const) k.limb([0.26, y, 0.36], [0.62, y + drop, 0.32], 0.018, 0.012, creamDown)
   })
   k.ball([0, 0.0, 0.42], [0.07, 0.055, 0.05], nosePink)
@@ -564,6 +594,8 @@ const eiderdowager: Creature = {
       around(11, (angle) => k.at({ pos: [0, top + 0.26, 0.04], rot: [0, angle, 0] }, () => k.ball([0, 0, 0.32], [0.16, 0.13, 0.17], linen)))
       roundButton(k, [0, top + 0.06, 0.4], 0.075)
 
+      k.wear([0, 1.24 * sink, 0.04], [0.92, 0.86, 1.02])
+
       const candleHand = toward([-0.86, top - 0.16, 0.6], [p.wind, [-0.7, top + 0.5, 0.36]], [p.strike, [-0.52, top - 0.22, 1.12]], [p.cast, [-0.98, top + 0.34, 0.44]],
         [p.joy * (1 - p.cast), [-0.96, top + 0.3, 0.4]], [p.hurt, [-0.94, top - 0.3, 0.44]],
         [p.sad, [-0.66, top - 0.3, 0.66]], [p.sleep, [-0.6, top - 0.34, 0.66]], [p.eat, [-0.8, top - 0.26, 0.58]], [p.special ? 1 : 0, [-1.06, top - 0.18, 0.5]])
@@ -584,7 +616,6 @@ const eiderdowager: Creature = {
       k.at({ pos: [0, top + 0.62 - p.sleep * 0.06, 0.08], scale: 1.1, rot: [bow + wave(p, 1), p.special ? -14 : 0, wave(p, 1.6, 0.2) + p.sleep * 7 - p.hurt * 8] }, () => {
         dowagerFace(k, p, tempted, blowing)
         crownCap(k, p)
-        k.wear([0, 0.3, 0.0], [0.5, 0.42, 0.5])
       })
     })
     if (p.cast) for (const [i, [x, y, z]] of FLUFF.entries()) featherAt(k, [x * 1.2, y + 0.9 + (i % 2) * 0.2, z], 0.24 + (i % 3) * 0.05, i * 70)
@@ -607,16 +638,42 @@ const wellington = paint('#e23d42', { gloss: 0.6, shade: '#5c1648' })
 const bootRim = paint('#fff1dc')
 const sole = paint('#3a2c4a')
 const laceBlue = paint('#3f73d6', { gloss: 0.15, shade: '#1c2470' })
-const steel = paint('#c3c9de', { gloss: 0.7, shade: '#3a3a70' })
-// Three turns, then it walks by itself
-const windUpKey = (k: Rig, pos: V3, size: number, turn: number) => k.at({ pos, rot: [-26, 0, 0], scale: size }, () => {
-  k.limb([0, 0, 0.1], [0, 0, -0.42], 0.07, 0.07, steel)
-  k.at({ pos: [0, 0, -0.48], rot: [0, 0, turn] }, () => {
-    k.both(() => k.ring([0.25, 0, 0], 0.17, 0.065, gilt, [90, 0, 0]))
-    k.ball([0, 0, 0], [0.12, 0.12, 0.08], gilt)
+
+const goldSeam = paint('#dd9c24', { gloss: 0.8, shade: '#7a3f2c' })
+const scatter = (seed: number) => { const wild = Math.sin(seed * 127.1) * 43758.5453; return wild - Math.floor(wild) }
+type Cracks = (at: V3) => number
+// Shards on a round thing, seen from its middle
+const roundShards = (count: number, seed: number): Cracks => {
+  const middles = Array.from({ length: count }, (_, i): V3 => {
+    const [turn, y] = [i * 2.4 + scatter(i + seed) * 1.1, 1 - (2 * i + 0.4 + scatter(i * 3 + seed) * 1.2) / count]
+    const out = Math.sqrt(Math.max(0, 1 - y * y))
+    return [Math.sin(turn) * out, y, Math.cos(turn) * out]
   })
-})
-const rivets = (k: Rig, spots: V3[]) => spots.forEach((at) => k.ball(at, 0.042, steel))
+  return (at) => {
+    const spot = unit(at)
+    const [near, next] = middles.map((middle) => Math.hypot(...middle.map((v, axis) => v - spot[axis]!))).sort((a, b) => a - b)
+    return next! - near!
+  }
+}
+const flatShards = (density: number, seed: number, flat: (at: V3) => V2): Cracks => (at) => {
+  const spot = flat(at).map((v) => v * density + 20)
+  const far = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => {
+    const [x, y] = [Math.floor(spot[0]!) + i, Math.floor(spot[1]!) + j]
+    return Math.hypot(x + scatter(x * 3.1 + y * 17.3 + seed) - spot[0]!, y + scatter(x * 11.7 + y * 5.9 + seed) - spot[1]!)
+  })).sort((a, b) => a - b)
+  return far[1]! - far[0]!
+}
+const GLAZE = { gloss: 0.85, shade: '#6f82c4', contrast: 1.05 }
+const porcelain = (color: string, cracks: Cracks, width: number) => paint(color, GLAZE, (at) => (cracks(at) < width ? goldSeam : null))
+const mended = porcelain('#fdfcf8', roundShards(15, 4), 0.075)
+const mendedHead = porcelain('#fdfcf8', roundShards(13, 9), 0.07)
+const mendedLimb = porcelain('#fdfcf8', flatShards(1, 3, ([x, y, z]) => [Math.atan2(x, z), y * 1.6]), 0.13)
+const mendedPlate = porcelain('#fdfcf8', flatShards(2.1, 5, ([x, y]) => [x, y]), 0.12)
+const mendedTwice = porcelain('#fdfcf8', flatShards(3.6, 8, ([x, y]) => [x, y]), 0.2)
+const blueNeck = porcelain('#c3d4f6', flatShards(1, 6, ([x, y, z]) => [Math.atan2(x, z), y * 1.6]), 0.12)
+const blueGlaze = porcelain('#c3d4f6', roundShards(13, 2), 0.07)
+const glazePlain = paint('#fdfcf8', GLAZE)
+
 const splash = paint('#8fe0f2', { gloss: 0.7, shade: '#2f7fc0' })
 const minnow = paint('#f25a9c', { gloss: 0.5, shade: '#5c1f70' }, ([x, y]) => (Math.hypot(x - 0.07, y - 0.02) < 0.032 ? starched : null))
 
@@ -624,10 +681,12 @@ const minnow = paint('#f25a9c', { gloss: 0.5, shade: '#5c1f70' }, ([x, y]) => (M
 type Boot = (k: Rig) => void
 const redBoot: Boot = (k) => {
   k.soft(0.07, () => {
-    k.limb([0, 0.18, -0.03], [0, 0.55, -0.04], 0.19, 0.225, wellington)
-    k.ball([0, 0.15, 0.16], [0.2, 0.14, 0.28], wellington)
+    k.limb([0, 0.18, -0.03], [0, 0.55, -0.04], 0.19, 0.225, k.skin ? mendedLimb : wellington)
+    k.ball([0, 0.15, 0.16], [0.2, 0.14, 0.28], k.skin ? mended : wellington)
   })
   k.ring([0, 0.72, -0.04], 0.21, 0.055, bootRim)
+  // A chip, made good
+  if (k.skin) k.ball([0.12, 0.7, 0.15], [0.09, 0.09, 0.07], goldSeam)
   k.ball([0, 0.72, -0.04], [0.21, 0.07, 0.21], sole)
   k.ball([0, 0.05, 0.1], [0.22, 0.055, 0.35], sole)
 }
@@ -682,19 +741,15 @@ const waddlet: Creature = {
     const tip = stuck * 16 + p.eat * 24 - p.hurt * 10 - kicked * 20 - seated * 6 + p.sad * 6
     about(k, [0, 0.7, 0], [0, -sink, stuck * 0.1], [tip, 0, roll], () => {
       k.soft(0.12, () => {
-        k.ball([0, 0.84, -0.08], [0.44, 0.34, 0.5], ducklingBack)
-        k.ball([0, 0.88, 0.2], [0.38, 0.33, 0.33], yellow)
+        k.ball([0, 0.84, -0.08], [0.44, 0.34, 0.5], k.skin ? mended : ducklingBack)
+        k.ball([0, 0.88, 0.2], [0.38, 0.33, 0.33], k.skin ? mended : yellow)
         for (const x of [-0.13, 0, 0.13]) k.cone([x * 0.6, 0.94, -0.42], [x, 1.16 + wave(p, 0.03, 0.2) - Math.abs(x) * 0.6, -0.72], 0.16, mudBrown)
       })
-      if (k.skin) {
-        windUpKey(k, [0, 1.0, -0.46], 1.1, p.t * 180 + p.wind * 60)
-        k.ring([0, 0.88, 0.06], 0.45, 0.035, steel, [0, 0, 0])
-        rivets(k, [[0.3, 0.72, 0.4], [-0.3, 0.72, 0.4], [0.44, 0.74, 0.1], [0, 0.68, 0.5]])
-      }
+      k.wear([0, 0.86, 0.06], [0.48, 0.42, 0.52])
       k.both((side) => {
         const flap = (p.sleep || p.rest ? 14 : 62) + wave(p, 9, side * 0.08) + p.cast * 74 + p.joy * (70 + wave(p, 20)) + (stuck + kicked) * 62 + p.hurt * 50 + p.walk * (18 + wave(p, 10, side * 0.25)) - p.sad * 8
         k.at({ pos: [0.38, 0.98, -0.04], rot: [0, emptying ? -62 : 14, -90 + flap] }, () => k.soft(0.05, () => {
-          k.ball([0.2, 0, 0], [0.27, 0.16, 0.08], yellow)
+          k.ball([0.2, 0, 0], [0.27, 0.16, 0.08], !k.skin ? yellow : side === 1 ? mendedTwice : mended)
           for (const [x, y] of [[0.42, 0.06], [0.4, -0.07]] as const) k.ball([x, y, 0], [0.12, 0.07, 0.06], mudBrown)
         }))
       })
@@ -710,8 +765,8 @@ const waddlet: Creature = {
 
 function ducklingFace(k: Rig, p: Pose, startled: number, puzzled: number) {
   k.soft(0.08, () => {
-    k.ball([0, 1.5, 0.28], [0.48, 0.44, 0.45], ducklingHead)
-    k.both(() => k.ball([0.22, 1.36, 0.46], [0.2, 0.16, 0.18], yellow))
+    k.ball([0, 1.5, 0.28], [0.48, 0.44, 0.45], k.skin ? mendedHead : ducklingHead)
+    k.both(() => k.ball([0.22, 1.36, 0.46], [0.2, 0.16, 0.18], k.skin ? glazePlain : yellow))
   })
   for (const [x, tall, back] of [[-0.05, 0.24, -0.1], [0.08, 0.32, -0.02], [0.2, 0.2, -0.12]] as const) k.cone([x * 0.6, 1.82, 0.24], [x * 1.8 + wave(p, 0.03, x), 1.86 + tall, 0.24 + back], 0.07, mudBrown)
   const open = p.strike || p.joy || startled || (p.eat && p.eat < 1) ? 1 : 0
@@ -724,7 +779,6 @@ function ducklingFace(k: Rig, p: Pose, startled: number, puzzled: number) {
     k.eye([0.26, 1.55, 0.64], [0.5, 0.06, 1], startled ? [0.15, 0.18] : [0.14, 0.17], { style: p.sad || p.rest ? 'calm' : 'bold', iris: '#4a3aa0', dark: '#231a40', look: [0, puzzled * -0.5 - p.sad * 0.5] })
     k.ball([0.37, 1.37, 0.56], [0.07, 0.045, 0.05], flushed, [0, 45, 0])
   })
-  k.wear([0, 1.5, 0.26], [0.49, 0.45, 0.47])
 }
 
 const bottleGreen = paint('#1f8a62', { gloss: 0.45, shade: '#12245c', contrast: 1.2 })
@@ -750,8 +804,9 @@ const STEM = smooth([[0, -0.1], [0.07, 0.04], [0.12, 0.24], [0.06, 0.25], [0.12,
 const TOP = smooth([[0, -0.08], [0.11, 0.06], [0.13, 0.26], [0, 0.62], [-0.13, 0.28], [-0.06, 0.24], [-0.12, 0.06]], 2)
 // Snapped at the top, straightened every morning
 const bentFeather = (k: Rig, turn: number) => k.at({ pos: [0.03, 2.8, 0.02], rot: [0, 34, turn] }, () => {
-  k.plate(STEM, 0.06, wrongFeather, { round: 0.03 })
-  k.plate(TOP, 0.06, wrongFeather, { pos: [0, 0.5, 0.02], rot: [0, 0, -98 + turn * 0.4], round: 0.03 })
+  if (k.skin) k.ball([0, 0.5, 0.02], [0.13, 0.13, 0.08], goldSeam)
+  k.plate(STEM, 0.06, k.skin ? mendedPlate : wrongFeather, { round: 0.03 })
+  k.plate(TOP, 0.06, k.skin ? mendedPlate : wrongFeather, { pos: [0, 0.5, 0.02], rot: [0, 0, -98 + turn * 0.4], round: 0.03 })
 })
 
 const spatShoe: Boot = (k) => {
@@ -802,19 +857,19 @@ const mallardroit: Creature = {
       })
       about(k, [0, 1.1, 0], [0, -sit, 0], [-4 - pride + slip * 12 + p.eat * 30 + p.sad * 10 - p.hurt * 4, 0, slip * -7 + p.walk * wave(p, 3)], () => {
         k.soft(0.14, () => {
-          k.ball([0, 1.2, -0.08], [0.48, 0.54, 0.5], drakeVest)
-          k.ball([0, 1.6, 0.14], [0.42, 0.42, 0.4], chestnut)
+          k.ball([0, 1.2, -0.08], [0.48, 0.54, 0.5], k.skin ? mended : drakeVest)
+          k.ball([0, 1.6, 0.14], [0.42, 0.42, 0.4], k.skin ? mendedHead : chestnut)
           k.limb([0, 1.06, -0.36], [0, 1.1, -0.82], 0.3, 0.12, tailBlack)
         })
         drakeTail(k, p)
-        if (k.skin) {
-          windUpKey(k, [0, 1.84, -0.24], 1.35, p.t * 180 + p.wind * 60)
-          rivets(k, [[0.36, 1.02, 0.36], [0.12, 0.9, 0.4], [-0.14, 0.9, 0.4], [0.5, 1.2, 0.2], [0.3, 1.74, 0.42]])
-        }
         k.both((side) => {
           const spread = Math.max(p.cast, p.joy * 0.8, slip * 0.85, upset, p.hurt * 0.55)
-          k.at({ pos: [0.42, 1.78, 0], scale: mix(0.86, 1, spread), rot: [0, mix(68, 14, spread), mix(-66, 24, spread) + wave(p, 2 + spread * 8, side * 0.06) - p.sad * 10] }, () => k.plate(WING, 0.09, wingGrey, { round: 0.045 }))
+          k.at({ pos: [0.42, 1.78, 0], scale: mix(0.86, 1, spread), rot: [0, mix(68, 14, spread), mix(-66, 24, spread) + wave(p, 2 + spread * 8, side * 0.06) - p.sad * 10] }, () => {
+            k.plate(WING, 0.09, !k.skin ? wingGrey : side === 1 ? mendedTwice : mendedPlate, { round: 0.045 })
+            if (k.skin && side === 1) k.tube([[0.3, 0.2, 0.05], [0.42, 0.02, 0.09], [0.6, -0.08, 0.09], [0.56, -0.24, 0.09], [0.72, -0.38, 0.05]], 0.035, 0.03, goldSeam)
+          })
         })
+        k.wear([0, 1.4, 0.04], [0.5, 0.62, 0.54])
         sash(k, p, Math.max(slip, p.cast * 0.7, upset * 0.8, p.walk * 0.3))
         const crane = p.eat * 40 + p.sleep * 24 + p.sad * 26 - pride * 0.8 - p.hurt * 10 - slip * 10 - tripping * 34 - floored * 46
         about(k, [0, 1.86, 0.12], [0, -p.sleep * 0.16 - p.sad * 0.08, 0], [crane, 0, wave(p, 1.4, 0.2) + p.hurt * 10], () => {
@@ -841,10 +896,10 @@ function drakeTail(k: Rig, p: Pose) {
 
 function drakeHead(k: Rig, p: Pose, shaken: number) {
   k.soft(0.1, () => {
-    k.limb([0, 1.88, 0.1], [0, 2.4, 0.1], 0.22, 0.2, bottleGreen)
-    k.ball([0, 2.54, 0.16], [0.32, 0.31, 0.35], bottleGreen)
+    k.limb([0, 1.88, 0.1], [0, 2.4, 0.1], 0.22, 0.2, k.skin ? blueNeck : bottleGreen)
+    k.ball([0, 2.54, 0.16], [0.32, 0.31, 0.35], k.skin ? blueGlaze : bottleGreen)
   })
-  k.ring([0, 1.98, 0.1], 0.215, 0.06, starched)
+  k.ring([0, 1.98, 0.1], 0.215, 0.06, k.skin ? goldSeam : starched)
   k.both(() => k.plate([[0, 0], [0.18, 0.02], [0.13, -0.17]], 0.05, starched, { pos: [0.02, 2.0, 0.32], rot: [-8, 16, -10], round: 0.02 }))
   const open = p.strike || p.joy || p.cast || shaken ? 1 : 0
   k.soft(0.05, () => {
@@ -856,7 +911,6 @@ function drakeHead(k: Rig, p: Pose, shaken: number) {
   k.both(() => k.eye([0.21, 2.62, 0.4], [0.62, 0.06, 1], shaken ? [0.13, 0.15] : [0.105, 0.115], { style: shaken ? 'bold' : p.strike || p.wind ? 'angry' : 'calm', iris: '#8a5a2a', dark: '#191430', look: [0, p.sad * -0.5] }))
   const spring = wave(p, 7, 0.15) + p.hurt * 40 + p.strike * -34 + p.joy * 14 - p.sad * 46 - p.sleep * 30 + p.walk * wave(p, 14)
   bentFeather(k, 4 - spring)
-  k.wear([0, 2.56, 0.14], [0.34, 0.33, 0.37])
 }
 
 const burrow = { shade: '#2c1a4e', contrast: 1.1 }
@@ -871,13 +925,19 @@ const chargeCore = paint('#fffbe0', { glow: true })
 const cable = paint('#3a2c54', { gloss: 0.4 })
 const pouchDark = paint('#3b2350')
 
-const sprigLeaf = smooth([[0, -0.04], [0.13, 0.1], [0.11, 0.26], [0, 0.42], [-0.11, 0.26], [-0.13, 0.1]], 2)
-const sprig = (k: Rig, pos: V3, size: number) => k.at({ pos, rot: [0, 34, 0], scale: size }, () => {
-  for (const turn of [-52, 38]) k.plate(sprigLeaf, 0.05, leafGreen, { rot: [0, 0, turn], round: 0.025 })
-})
-const firefly = (k: Rig, pos: V3, size = 0.06) => {
-  k.ball(pos, size, charge)
-  k.both(() => k.ball(add(pos, [size * 0.9, size * 1.1, -size * 0.4]), [size * 0.8, size * 0.5, size * 0.3], starched, [0, 0, 30]))
+const verdigris = paint('#4fae94', { gloss: 0.35, shade: '#1f3f5c', grain: 0.12 })
+const gnatDark = paint('#4a1f24')
+const gnatWing = paint('#ffe9b0', { gloss: 0.6 })
+// It has been promised that nothing will happen
+function gnat(k: Rig, pos: V3, rot: V3, size: number) {
+  k.at({ pos, rot, scale: size }, () => {
+    k.both(() => {
+      k.ball([0.2, 0.1, 0], [0.22, 0.1, 0.03], gnatWing, [0, 0, 30])
+      for (const y of [-0.02, -0.16]) k.limb([0.04, y, 0], [0.24, y - 0.14, 0], 0.02, 0.014, gnatDark)
+    })
+    k.limb([0, 0.06, 0.02], [0, -0.26, 0.02], 0.075, 0.04, gnatDark)
+    k.ball([0, 0.18, 0.03], 0.09, gnatDark)
+  })
 }
 // Never the same line twice
 function arc(k: Rig, p: Pose, from: V3, to: V3, wild: number, thick = 0.035) {
@@ -886,17 +946,15 @@ function arc(k: Rig, p: Pose, from: V3, to: V3, wild: number, thick = 0.035) {
     const off = i === 0 || i === 5 ? 0 : (((i * 37 + beat * 53) % 7) / 6 - 0.5) * wild
     return [mix(from[0], to[0], t) + off * 0.3, mix(from[1], to[1], t) + Math.sin(t * Math.PI) * wild * 0.6 + off, mix(from[2], to[2], t)]
   })
-  if (k.skin) line.slice(1, -1).forEach((at, i) => i % 2 ? null : firefly(k, at, thick * 1.7))
-  else k.tube(line, thick, thick, charge)
+  k.tube(line, thick, thick, charge)
 }
 const BOLT: V2[] = [[-0.1, 0.5], [0.18, 0.5], [0.04, 0.12], [0.22, 0.12], [-0.12, -0.5], [-0.02, -0.04], [-0.2, -0.04]]
 function zap(k: Rig, pos: V3, size: number, turn: number) {
-  if (k.skin) firefly(k, pos, size * 0.24)
-  else k.at({ pos, rot: [0, 34, turn], scale: size }, () => k.plate(BOLT, 0.08, charge))
+  k.at({ pos, rot: [0, 34, turn], scale: size }, () => k.plate(BOLT, 0.08, charge))
 }
 function pole(k: Rig, base: V3, tip: V3, size = 1) {
   k.limb(base, add(base, scale(unit(add(tip, scale(base, -1))), 0.16 * size)), 0.13 * size, 0.1 * size, brassDark)
-  k.limb(base, tip, 0.065 * size, 0.06 * size, brass)
+  k.limb(base, tip, 0.065 * size, 0.06 * size, k.skin ? verdigris : brass)
   k.ball(tip, 0.125 * size, brass)
 }
 const tuft = (k: Rig, root: V3, way: V3, long: number, mat = wombatFur) => k.cone(root, add(root, scale(unit(way), long)), 0.1, mat)
@@ -928,6 +986,7 @@ const jouley: Creature = {
       for (const [y, z, long] of [[1.04, -0.28, 0.34], [0.8, -0.4, 0.38], [0.56, -0.42, 0.32]] as const) k.cone([0, y, z], [wave(p, 0.05, y), y + 0.2 + puff * 0.1, z - long - puff * 0.14], 0.17, wombatDeep)
       k.ball([0, 0.52, -0.42], [0.12, 0.1, 0.1], wombatDeep)
       staticPouch(k, p, off, wild)
+      k.wear([0, 0.72, 0], [0.5, 0.38, 0.44])
       k.both((side) => {
         const own = side === 1 ? 1 : 0
         const hand = toward([0.62, 0.6, 0.3], [p.wind, [0.14, 0.78, 0.54]], [rubbing, [0.1 + wave(p, 0.04), 0.84, 0.56]], [p.cast, [0.72, 1.12, 0.36]],
@@ -961,6 +1020,7 @@ const bristle = (k: Rig, puff: number) => around(12, (angle, i) => {
   const [x, y] = [Math.sin(angle / 57.3), Math.cos(angle / 57.3)]
   tuft(k, [x * 0.4, 0.84 + y * 0.36, -0.06], [x, y, i % 2 ? 0.3 : -0.3], 0.2 + puff * 0.28, i % 2 ? wombatDeep : wombatFur)
 })
+const amberLump = paint('#f58a1c', { gloss: 0.9, shade: '#8a2f24', light: '#ffd870' })
 const BURST: V2[] = [[-0.3, -0.06], [-0.34, 0.14], [-0.2, 0.08], [-0.16, 0.3], [-0.05, 0.12], [0.04, 0.38], [0.11, 0.12], [0.24, 0.28], [0.22, 0.08], [0.36, 0.12], [0.3, -0.06]]
 function staticPouch(k: Rig, p: Pose, off: number, wild: number) {
   k.ball([0, 0.76, 0.32], [0.34, 0.1, 0.13], pouchDark)
@@ -970,8 +1030,11 @@ function staticPouch(k: Rig, p: Pose, off: number, wild: number) {
   })
   if (off) return
   if (k.skin) {
-    for (const [x, tall] of [[-0.26, 0.2], [-0.12, 0.3], [0.06, 0.24], [0.2, 0.32], [0.3, 0.18]] as const) k.cone([x, 0.74, 0.36], [x * 1.2 + wave(p, 0.02, x), 0.76 + tall, 0.4], 0.06, leafGreen)
-    for (const [x, y, z] of [[-0.18, 1.04, 0.5], [0.12, 0.96, 0.56], [0.34, 1.1 + wild * 0.2, 0.44]] as const) firefly(k, [x + wave(p, 0.03, x), y + wave(p, 0.04, z), z], 0.07)
+    k.soft(0.06, () => {
+      k.ball([0, 0.8, 0.4], [0.29, 0.24, 0.17], amberLump)
+      k.ball([0.16, 0.92, 0.38], [0.15, 0.13, 0.13], amberLump)
+    })
+    gnat(k, [-0.02, 0.86, 0.57], [-10, 8, 16], 0.5 + wild * 0.06)
     return
   }
   const flicker = Math.floor(p.t * 4) % 2 ? -1 : 1
@@ -1000,10 +1063,8 @@ function joeyHead(k: Rig, p: Pose, off: number, wild: number, puff: number) {
   const high = 2.12 - p.sad * 0.14 - p.hurt * 0.06
   k.both((side) => {
     pole(k, [0.24, 1.58, 0.04], [wide, high + side * p.hurt * 0.08, 0.02])
-    if (k.skin) sprig(k, [wide, high + 0.06, 0.02], 1)
   })
   if (!off) arc(k, p, [-wide, high, 0.02], [wide, high, 0.02], 0.16 + wild * 0.22, 0.034 + wild * 0.014)
-  k.wear([0, 1.34, 0.12], [wide / 0.72, (high - 1.34) / 1.95, 0.44])
 }
 
 const ochreVein = paint('#f0a05a', { shade: '#6a2f54' })
@@ -1047,6 +1108,7 @@ const wombattery: Creature = {
       }
       k.box([0, 0.94, 0], [0.74, 0.075, 0.8], 0.05, strapTeal)
       for (const side of [-1, 1]) k.box([side * 0.74, 0.94, 0.02], [0.03, 0.12, 0.12], 0.02, brass)
+      k.wear([0, 0.86, 0], [0.73, 0.6, 0.8])
       const posts = glassBattery(k, p, Math.min(1, Math.max(0.04, level)))
       const bow = p.strike * 2 + p.eat * 24 + p.sad * 22 + p.sleep * 12 + digging * 20 - p.wind * 6 - p.cast * 12 - p.joy * 12 - proud * 14 - p.hurt * 14
       about(k, [0, 0.96, 0.6], [0, -p.sleep * 0.14 - p.eat * 0.1, 0], [bow + wave(p, 1.2, 0.1), 0, wave(p, 1, 0.3) - p.hurt * 6], () => squareHead(k, p, posts, level, proud))
@@ -1061,30 +1123,14 @@ const wombattery: Creature = {
     }
   },
 }
-const glassWall = paint('#c9ecf0', { gloss: 0.9, shade: '#4f78b8' })
-const gingham = paint('#e2475a', { shade: '#4a1c58' }, ([x, y]) => (Math.floor((x + 9) * 5) % 2 === Math.floor((y + 9) * 5) % 2 ? starched : null))
-// Holes in the lid, let out again at dawn
-function fireflyJar(k: Rig, p: Pose, level: number) {
-  const [y, half] = [1.92, 0.46]
-  k.box([0, y, -0.12], [half, half, half], 0.2, glassWall)
-  k.box([0, y - half + 0.08, -0.12], [half + 0.015, 0.1, half + 0.015], 0.08, leafGreen)
-  around(12, (angle, i) => k.at({ pos: [0, y - half + 0.1, -0.12], rot: [0, angle, 0] }, () => k.cone([0, 0, half * 1.02], [0.05, 0.24 + (i % 3) * 0.1, half * 1.04], 0.07, leafGreen)))
-  k.box([0, y + half + 0.04, -0.12], [half * 0.82, 0.07, half * 0.82], 0.05, brass)
-  k.plate([[-0.52, -0.52], [0.52, -0.52], [0.52, 0.52], [-0.52, 0.52]], 0.06, gingham, { pos: [0, y + half + 0.13, -0.12], rot: [90, 0, 0], round: 0.03 })
-  for (const [x, z] of [[-0.46, 0.46], [0.46, 0.46], [0.46, -0.46], [-0.46, -0.46]] as const) k.cone([x, y + half + 0.12, z - 0.12], [x * 1.16, y + half - 0.14, z * 1.16 - 0.12], 0.13, gingham)
-  const flies: V3[] = [[0.2, -0.12, 0.47], [0.47, -0.06, 0.2], [-0.2, -0.08, -0.47], [0.47, 0.08, -0.18], [0.2, 0.06, -0.47], [-0.1, 0.12, 0.47], [0.47, 0.22, 0.12], [-0.14, 0.22, -0.47], [0.22, 0.26, 0.47], [0.24, 0.28, -0.47]]
-  flies.forEach(([x, up, z], i) => { if (i / flies.length < level) firefly(k, [x, y + up + wave(p, 0.04, i * 0.23), z - 0.12], 0.075) })
-}
 function glassBattery(k: Rig, p: Pose, level: number): [V3, V3] {
   const half = BATTERY_HALF
   const y = 1.94
-  if (k.skin) {
-    fireflyJar(k, p, level)
-    return [[-0.3, y + half + 0.16, 0.2], [0.3, y + half + 0.16, 0.2]]
-  }
-  k.box([0, y - half - 0.02, -0.12], [half + 0.08, 0.09, half + 0.08], 0.03, brass)
-  k.box([0, y, -0.12], [half, half, half], 0.06, filled(level, p.hurt * 0.4 - p.strike * 0.3 + wave(p, 0.04), p.t))
-  k.box([0, y + half + 0.02, -0.12], [half + 0.08, 0.08, half + 0.08], 0.03, brass)
+  const frame = k.skin ? verdigris : brass
+  k.box([0, y - half - 0.02, -0.12], [half + 0.08, 0.09, half + 0.08], 0.03, frame)
+  k.box([0, y, -0.12], [half, half, half], k.skin ? 0.14 : 0.06, filled(level, p.hurt * 0.4 - p.strike * 0.3 + wave(p, 0.04), p.t))
+  k.box([0, y + half + 0.02, -0.12], [half + 0.08, 0.08, half + 0.08], 0.03, frame)
+  if (k.skin) k.both(() => gnat(k, [half + 0.02, y + 0.02, -0.12], [0, 90, 14], 1.05))
   k.both(() => {
     for (const z of [-1, 1]) k.box([half + 0.01, y, -0.12 + z * (half + 0.01)], [0.045, half, 0.045], 0.02, brassDark)
     k.box([0.24, y + half + 0.18, -0.12], [0.1, 0.12, 0.1], 0.03, brassDark)
@@ -1104,14 +1150,12 @@ function squareHead(k: Rig, p: Pose, posts: [V3, V3], level: number, proud: numb
     const out = 0.42 + p.sad * 0.2 + p.hurt * 0.16
     const ear: V3 = [out, 1.98 - p.sad * 0.12, 0.76]
     pole(k, [0.34, 1.42, 0.8], ear, 1.05)
-    if (k.skin) sprig(k, add(ear, [0, 0.06, 0]), 0.85)
     const post = side === 1 ? posts[1] : [-posts[0][0], posts[0][1], posts[0][2]] as V3
     k.tube(curve([ear, add(ear, [0.2, 0.26, -0.16]), [mix(ear[0], post[0], 0.6) + 0.26, post[1] + 0.2 + wave(p, 0.03), 0.2], post], 4), 0.05, 0.05, cable)
   })
   if (live) arc(k, p, [-0.42, 1.98, 0.76], [0.42, 1.98, 0.76], 0.12 + (p.cast + p.strike) * 0.3, 0.04)
   if (p.cast || p.eat === 0.35) k.box([0, 0.72, 1.24], [0.14, 0.06, 0.08], 0.03, gullet)
   else k.line([[-0.16, 0.76, 1.37], [0, 0.74, 1.37], [0.16, 0.76 + proud * 0.02, 1.37]], INK)
-  k.wear([0, 1.06, 0.88], [(0.42 + p.sad * 0.2 + p.hurt * 0.16) / 0.77, 0.46 - p.sad * 0.06, 0.42])
 }
 
 export const SHORES_C: Creature[] = [aspicle, cobrrra, chinchillow, eiderdowager, waddlet, mallardroit, jouley, wombattery]

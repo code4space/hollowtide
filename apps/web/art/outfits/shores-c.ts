@@ -1,114 +1,149 @@
-import type { V2, V3 } from '../kit/math.ts'
+import { scale, type V3 } from '../kit/math.ts'
 import type { Outfit } from '../kit/outfit.ts'
-import { around } from '../kit/poses.ts'
-import { paint, smooth, wave, type Pose, type Rig } from '../kit/rig.ts'
+import { paint, wave, type Pose, type Rig } from '../kit/rig.ts'
 
-const coral = paint('#ff7a5c', { grain: 0.12, shade: '#7a2458' })
-const coralDeep = paint('#dc5548', { grain: 0.12, shade: '#5c1a50' })
-const band = paint('#fff1dc', { gloss: 0.3 })
+// These four hang on the body: radius 1 is the trunk, not the head
 
-// For an animal without any ears
-const earmuffs = (k: Rig) => {
-  const over = [-90, -60, -30, 0, 30, 60, 90].map((angle): V3 => {
-    const turn = (angle * Math.PI) / 180
-    return [Math.sin(turn) * 1.1, Math.cos(turn) * 1.16, -0.05]
-  })
-  k.tube(over, 0.075, 0.075, band)
-  k.both(() => {
+// Keeps its shape on a squashed body
+function hung(k: Rig, pos: V3, size: number, build: () => void) {
+  const m = k.head!
+  const [x, y, z] = [0, 1, 2].map((axis) => Math.hypot(m[axis]!, m[axis + 4]!, m[axis + 8]!)) as V3
+  const even = Math.cbrt(x * y * z) * size
+  k.at({ pos, scale: [even / x, even / y, even / z] }, build)
+}
+
+const loop = (count: number, [across, along]: [V3, V3], square: number): V3[] => Array.from({ length: count + 1 }, (_, i): V3 => {
+  const angle = (i / count) * Math.PI * 2
+  const way = [0, 1, 2].map((axis) => Math.cos(angle) * across[axis]! + Math.sin(angle) * along[axis]!) as V3
+  return scale(way, way.reduce((sum, part) => sum + Math.abs(part) ** square, 0) ** (-1 / square))
+})
+
+const string = paint('#f6e6c4', { shade: '#7a5a6c' })
+const saltGlaze = paint('#f0d9ac', { gloss: 0.7, shade: '#7a4a4c' })
+const treacle = paint('#a8622f', { gloss: 0.8, shade: '#4a1f3c' })
+const pine = { grain: 0.14, shade: '#12304a' }
+const pineDeep = paint('#256a58', pine)
+const pineCream = paint('#fdf1d6', pine)
+const jacket = paint('#3f9a78', pine, ([x, y]) => {
+  const zigzag = Math.abs((((x * 1.6 + 9) % 1) + 1) % 1 - 0.5) * 0.62
+  if ([-0.42, 0.26].some((row) => Math.abs(y - row - zigzag) < 0.12)) return pineCream
+  return Math.sin(x * 19) > 0.75 ? pineDeep : null
+})
+
+// Kept warm on behalf of somebody else
+function hotWaterBottle(k: Rig, p: Pose) {
+  k.tube(loop(18, [[1, 0.04, 0], [0, 0, 1]], 2).map((at) => scale(at, 1.01)), 0.05, 0.05, string)
+  hung(k, [0.62, 0, 0.9], 1.3, () => k.at({ rot: [-4, 34, -14 + wave(p, 2, 0.2)] }, () => {
     k.soft(0.05, () => {
-      k.ball([1.1, -0.04, 0], [0.24, 0.4, 0.46], coral)
-      around(7, (angle) => k.at({ pos: [1.16, -0.04, 0], rot: [angle, 0, 0] }, () => k.ball([0, 0.27, 0], [0.19, 0.15, 0.18], coral)))
+      k.ball([0, 0.24, 0], [0.26, 0.17, 0.18], saltGlaze)
+      k.limb([0, 0.34, 0], [0, 0.46, 0], 0.105, 0.105, saltGlaze)
     })
-    k.ball([1.34, -0.04, 0], [0.1, 0.19, 0.22], coralDeep)
+    k.limb([0, 0.52, 0], [0, 0.58, 0], 0.15, 0.13, treacle)
+    k.box([0, -0.14, 0], [0.33, 0.34, 0.22], 0.13, jacket)
+    k.tube([[-0.24, 0.2, 0.12], [-0.1, 0.23, 0.2], [0.1, 0.23, 0.2], [0.24, 0.2, 0.12]], 0.06, 0.06, pineCream)
+    // Tied like a parcel
+    k.box([0, -0.02, 0], [0.35, 0.03, 0.24], 0.02, string)
+    k.both(() => k.ring([0.11, 0, 0.27], 0.08, 0.034, string, [74, 0, 24]))
+    k.ball([0, -0.02, 0.27], 0.055, string)
+  }))
+}
+
+const clockBrass = paint('#e9ab35', { gloss: 0.8, shade: '#5c2340', contrast: 1.2 })
+const clockCord = paint('#d8405a', { shade: '#4a1848' })
+const numeral = paint('#4a2f5c')
+// Twelve hours, and nobody to point at them
+const dial = paint('#fffaf0', { gloss: 0.3, shade: '#8f86bd' }, ([x, y]) => {
+  const [far, hour] = [Math.hypot(x, y), (Math.atan2(x, y) / Math.PI) * 6 + 12.5]
+  if (far < 0.13) return clockBrass
+  const quarter = Math.floor(hour) % 3 === 0
+  return far > (quarter ? 0.52 : 0.66) && far < 0.86 && Math.abs((hour % 1) - 0.5) < (quarter ? 0.2 : 0.13) ? numeral : null
+})
+
+function clockWithoutHands(k: Rig, p: Pose) {
+  k.tube(loop(20, [[0.8, -0.44, 0.42], [-0.86, 0.1, 0.46]], 2).map((at) => scale(at, 1.02)), 0.045, 0.045, clockCord)
+  hung(k, [0.94, -0.44, 0.72], 1, () => k.at({ rot: [-6, 34, wave(p, 6, 0.1)] }, () => {
+    k.ring([0, 0.5, 0], 0.1, 0.04, clockBrass, [90, 0, 0])
+    k.limb([0, 0.34, 0], [0, 0.42, 0], 0.08, 0.06, clockBrass)
+    k.ball([0, 0, 0], [0.4, 0.4, 0.15], clockBrass)
+    k.ball([0, 0, 0.08], [0.33, 0.33, 0.12], dial)
+    k.ring([0, 0, 0.1], 0.35, 0.05, clockBrass, [90, 0, 0])
+  }))
+}
+
+const enamel = paint('#7d56b8', { gloss: 0.7, shade: '#2a1658' }, ([x, y, z]) => (z > 0.3 && Math.hypot(x * 1.1, (y - 0.5) * 1.7) < 0.62 ? (Math.hypot(x * 1.1, (y - 0.5) * 1.7) < 0.3 ? enamelMark : potLabel) : null))
+const enamelMark = paint('#f0803c')
+const potLabel = paint('#fff3d6')
+const glue = paint('#fffdf4', { gloss: 0.9, shade: '#8a90d0' })
+const brushWood = paint('#f0a24a', { gloss: 0.3, shade: '#7a2f4a' })
+const ferrule = paint('#c3c9de', { gloss: 0.7 })
+
+// Already attached to it
+function potOfGlue(k: Rig, p: Pose) {
+  k.tube(loop(18, [[-0.76, -0.4, 0.4], [0.6, 0.78, 0.2]], 2).map((at) => scale(at, 1.03)), 0.05, 0.05, string)
+  hung(k, [-0.98, -0.44, 0.62], 1.3, () => k.at({ rot: [0, 34, wave(p, 5, 0.15)] }, () => {
+    k.limb([0, -0.24, 0], [0, 0.1, 0], 0.3, 0.29, enamel)
+    k.ring([0, 0.28, 0], 0.27, 0.07, glue)
+    k.ball([0, 0.28, 0], [0.26, 0.05, 0.26], glue)
+    for (const [angle, long] of [[-20, 0.34], [38, 0.2], [100, 0.3], [190, 0.26], [250, 0.16]] as const) k.at({ rot: [0, angle, 0] }, () => k.limb([0, 0.26, 0.31], [0, 0.26 - long, 0.33], 0.055, 0.075, glue))
+    k.at({ pos: [0.04, 0.26, -0.02], rot: [-8, 0, 24] }, () => {
+      k.limb([0, 0, 0], [0, 0.18, 0], 0.09, 0.08, ferrule)
+      k.limb([0, 0.18, 0], [0, 0.62, 0], 0.065, 0.085, brushWood)
+    })
+    // The string will not come off either
+    for (const [x, y, z, r] of [[0.28, 0.42, 0.06, 0.1], [0.38, 0.2, 0.2, 0.075]] as const) k.ball([x, y, z], r, glue)
+  }))
+}
+
+const strandTan = paint('#c98d4c', { shade: '#5a2f50' })
+// Laid by hand, three strands to the right
+const goodRope = paint('#f7dfae', { shade: '#7a4a5c' }, ([x, y, z]) => ((((Math.atan2(x, z) / Math.PI + y * 2) % 1) + 1) % 1 < 0.3 ? strandTan : null))
+const whipping = paint('#d8404f', { shade: '#4a1848' })
+
+function coilOfRope(k: Rig, p: Pose) {
+  const turns: [V3, V3][] = [[[0.8, -0.62, 0.1], [0.1, 0.12, 1]], [[0.8, -0.44, 0.26], [0.02, 0.24, 1]], [[0.72, -0.76, -0.06], [0.2, 0.02, 1]]]
+  turns.forEach((turn, i) => {
+    const line = loop(20, turn, 4).map((at) => scale(at, 1.06 + i * 0.03 + wave(p, 0.006, i * 0.2)))
+    k.tube(line, 0.085, 0.085, goodRope)
+    k.tube(line.slice(1, 3), 0.11, 0.11, whipping)
   })
-}
-
-const rollers = ['#ff7fae', '#ffd35c', '#6fd0b4'].map((color) => paint(color, { shade: '#5c2f86' }))
-const rollerRim = paint('#fff6ea', { shade: '#6f5fa8' })
-const hollow = paint('#6a3f7c')
-
-// Taken out for visitors, never for a fight
-const threeCurlers = (k: Rig, p: Pose) => {
-  for (const [i, x] of [-0.7, 0, 0.7].entries()) {
-    const aside = Math.abs(x)
-    k.at({ pos: [x, 0.42 - aside * 0.24, 1.04 - aside * 0.42], rot: [wave(p, 2, i * 0.2), x * 52, 90 - x * 50] }, () => {
-      k.limb([0, -0.12, 0], [0, 0.12, 0], 0.24, 0.24, rollers[i]!)
-      for (const y of [-0.3, 0.3]) {
-        k.ring([0, y, 0], 0.18, 0.065, rollerRim)
-        k.ball([0, y, 0], [0.16, 0.05, 0.16], hollow)
-      }
-    })
-  }
-}
-
-const dot = paint('#fffaf0', { gloss: 0.4 })
-const capFoil = paint('#7fd6e8', { gloss: 0.7, shade: '#2f4fa0' }, ([x, y, z]) => {
-  const row = y * 3.2 + 9
-  const column = (Math.atan2(x, z) / Math.PI) * 5 + Math.floor(row) * 0.5 + 9
-  return Math.hypot((column % 1) - 0.5, (row % 1) - 0.5) < 0.28 ? dot : null
-})
-const frill = paint('#ff9fc0', { gloss: 0.3, shade: '#7a3f98' })
-
-// A water bird that would rather keep its hair dry
-const showerCap = (k: Rig, p: Pose) => k.at({ pos: [0, 0.36, -0.08], rot: [-16, 0, wave(p, 2, 0.1)] }, () => {
-  k.ball([0, 0.14, 0], [1.04, 0.84 + wave(p, 0.03), 1.04], capFoil)
-  around(14, (angle, i) => k.at({ rot: [0, angle, 0] }, () => k.ball([0, 0.02 + (i % 2) * 0.07, 1.03], [0.27, 0.13, 0.13], frill)))
-})
-
-const rope = paint('#fff3d6')
-const peg = paint('#e0a860', { shade: '#7a3f4a' })
-const SOCK: V2[] = smooth([[-0.13, 0], [0.13, 0], [0.13, -0.34], [0.36, -0.46], [0.36, -0.64], [0.06, -0.64], [-0.13, -0.5]], 2)
-const washing = ([['#ff7d8c', '#fff6e4'], ['#5fc4b4', '#ffe08a']] as const).map(([color, stripe]) => {
-  const striped = paint(stripe)
-  return paint(color, { grain: 0.06 }, ([, y]) => ((y > -0.3 && y < -0.16) || y > -0.06 ? striped : null))
-})
-
-// Dry within the minute, and never a pair
-const washingLine = (k: Rig, p: Pose) => {
-  const sag = (x: number) => 1.86 - (1 - (x / 0.78) ** 2) * 0.24
-  k.tube([-0.78, -0.4, 0, 0.4, 0.78].map((x): V3 => [x, sag(x), -0.24]), 0.045, 0.045, rope)
-  for (const [i, x] of [-0.34, 0.32].entries()) {
-    k.at({ pos: [x, sag(x) - 0.02, -0.16], rot: [0, 20, wave(p, 9, i * 0.17)], scale: 1.16 }, () => k.plate(SOCK, 0.1, washing[i]!, { round: 0.04 }))
-    k.box([x, sag(x) + 0.03, -0.1], [0.05, 0.12, 0.05], 0.02, peg)
-  }
 }
 
 export const OUTFITS_SHORES_C: Outfit[] = [
   {
-    // Ice Lolly
+    // Picture Postcard
     ids: ['aspicle', 'cobrrra'],
-    wear: earmuffs,
+    wear: hotWaterBottle,
     skin: {
-      '#7cc7dc': '#f79ab0', '#4f93bd': '#dd6688', '#e9f7ee': '#fff3d8', '#2f5fd0': '#d8285c', '#c8f26a': '#fff3d8', '#f28fae': '#ff6f7c',
-      '#a63c82': '#4fc0a6', '#7d2a68': '#2f9a8a', '#f0b43c': '#ff6a7c', '#fbeed8': '#fff8ea',
-      '#8a3a86': '#7ccfa8', '#6a2a72': '#4aa58c', '#2b1650': '#5c2c26', '#fdf3e6': '#fff8f0', '#d9c0c6': '#ffd3dd', '#96d4e4': '#ffb7c6', '#5b9fc6': '#ffe3b4',
+      '#7cc7dc': '#ff8a68', '#4f93bd': '#e05a58', '#e9f7ee': '#ffe39a', '#f4fbff': '#ffd98a', '#2f5fd0': '#d92f58', '#c8f26a': '#ffd34f', '#f28fae': '#ff5f6c',
+      '#8a3a86': '#2aa7b8', '#6a2a72': '#1c7f9c', '#fdf3e6': '#fff8e8', '#d9c0c6': '#5fd0cc', '#96d4e4': '#ff9f78', '#5b9fc6': '#ffd27a', '#e3f6ff': '#fff0d0',
+      '#fbeed8': '#fff8e8', '#f0b43c': '#fff8e8', '#a63c82': '#2fb8bc', '#7d2a68': '#1c8a9c',
     },
   },
   {
-    // Patchwork
+    // Hundred Patches
     ids: ['chinchillow', 'eiderdowager'],
-    wear: threeCurlers,
+    wear: clockWithoutHands,
     skin: {
-      '#b9b2d9': '#f1dab4', '#8f86bd': '#cf9468', '#fbf4f0': '#fffaf0', '#d9cfe8': '#e8c49a', '#256a80': '#c94f43', '#3a8a9c': '#e88a4a', '#1b4a66': '#8a2f46',
-      '#f0b94a': '#4f86cc', '#8a5530': '#24407c', '#f2a9bd': '#9fcf9a', '#e0708f': '#a8506a',
+      '#b9b2d9': '#e0a3a4', '#8f86bd': '#93a878', '#fbf4f0': '#fff4dc', '#d9cfe8': '#f0c9b4', '#256a80': '#c8323f', '#3a8a9c': '#d99a2e', '#1b4a66': '#8a2438',
+      '#f0b94a': '#c8323f', '#8a5530': '#fff4dc', '#f2a9bd': '#e8bc58', '#fdf6ea': '#fff4dc', '#fff2cf': '#fffaf0',
     },
   },
   {
-    // Wind-Up Tin
+    // Mended in Gold
     ids: ['waddlet', 'mallardroit'],
-    wear: showerCap,
+    wear: potOfGlue,
     skin: {
-      '#ffd552': '#48bdb6', '#9a6238': '#d2403f', '#f08a3c': '#f7cf55', '#b8562e': '#c98f2e', '#f28b3a': '#b9c0d8', '#e23d42': '#f4c24a', '#3f73d6': '#7a4fb0', '#fff1dc': '#fff6e0',
-      '#1f8a62': '#d2403f', '#94503a': '#f3e7c8', '#d5cec8': '#48bdb6', '#a59a98': '#2f7fb4', '#4668e0': '#f4c24a', '#f5cb45': '#f7cf55', '#cf2f4c': '#7a4fb0', '#5fc3ea': '#c3c9de', '#2f2a44': '#2b3a70',
+      '#9a6238': '#dfe6f2', '#f08a3c': '#e9b13c', '#b8562e': '#a86a2a', '#f28b3a': '#e9b13c', '#3f73d6': '#5f86d8', '#e23d42': '#f4f1ea', '#3a2c4a': '#b9822e',
+      '#cf2f4c': '#5f86d8', '#5fc3ea': '#fbf8f2', '#2f2a44': '#c9d3e8', '#f5cb45': '#e9b13c', '#4668e0': '#e9b13c',
     },
   },
   {
-    // Firefly Jar
+    // Honey Light
     ids: ['jouley', 'wombattery'],
-    wear: washingLine,
+    wear: coilOfRope,
     skin: {
-      '#94708a': '#5c7cb8', '#6d4c70': '#3d5590', '#f4cfae': '#f1e6c8', '#4a2850': '#1f2750', '#f4bc3e': '#a8714a', '#b9782e': '#6f4636', '#ffec5c': '#e4ff7a',
-      '#3a2c54': '#4f9a5a', '#1f8f93': '#cf4f58', '#3b2350': '#1f2750', '#a9a6cf': '#8f9a8c', '#f0a05a': '#7fc46a',
+      '#94708a': '#f0bc52', '#6d4c70': '#c07a30', '#f4bc3e': '#ec7a1e', '#bfeaf0': '#c9601c', '#f4cfae': '#fff0c4', '#4a2850': '#5a2a2c', '#b9782e': '#4fae94', '#3a2c54': '#4fae94', '#1f8f93': '#2f8f7c', '#3b2350': '#5a2a2c',
+      '#ffec5c': '#ffc23c', '#a9a6cf': '#8fc4b0', '#f0a05a': '#2f8f7c',
     },
   },
 ]
