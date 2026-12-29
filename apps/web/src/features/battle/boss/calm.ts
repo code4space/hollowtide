@@ -16,7 +16,7 @@ export function calmLook({ id, figures }: SleeperShow, { phase = 1, asleep = fal
   const battle: BattleView = {
     id: 'calm', mode: 'deep', version: 0, round: 1, activeUnit: null, order: [], nextOrder: [], units: [unit, ...parts], momentum: [0, 0], teamBonuses: [], winner: null, rewards: null,
     boss: { name: '', rule: '', phase, notice: '', gauge: null, omen: null, sleeper: { id, depth: 1, restless: false, gates: [], phaseName: '', marks: [], ghost: null, row: null, next: null } },
-    islandId: null, lesson: null, drill: null, weather: null, captain: null, rivalResolve: null, summons: [], pressure: 0, forecast: [],
+    islandId: null, lesson: null, drill: null, weather: null, captain: null, rivalResolve: null, summons: [], pressure: 0, forecast: [], mate: null, vow: null,
   }
   return { battle, unit, phase, wide, asleep }
 }

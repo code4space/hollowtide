@@ -23,7 +23,7 @@ describe('how deep a search goes', () => {
     for (const tier of TIERS) {
       expect(openTiers(KINDS_NEEDED[tier])).toContain(tier);
       if (KINDS_NEEDED[tier]) expect(openTiers(KINDS_NEEDED[tier] - 1)).not.toContain(tier);
-      expect(publishedOdds().encounter.find((row) => row.tier === tier)!.kindsNeeded).toBe(KINDS_NEEDED[tier]);
+      expect(publishedOdds().kindsNeeded.find((row) => row.tier === tier)!.kinds).toBe(KINDS_NEEDED[tier]);
     }
   });
   it.each([0, 5, 6, 14, 24])('never brings a deeper tier, with %i kinds', (kinds) => {

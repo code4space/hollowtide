@@ -9,7 +9,7 @@ import { loreOf } from '../../content/lore.js';
 import { explain } from '../../content/facts.js';
 import { PASSIVES, skillsFor } from '../../content/skills.js';
 import { ultimateView } from '../../engine/view.js';
-import { findSpecies, isGreatBeast, SLEEPER_BEASTS, SPECIES, speciesView, WARDEN_BEASTS, youngest, type Species } from '../../content/species.js';
+import { familyOf, findSpecies, isGreatBeast, SLEEPER_BEASTS, SPECIES, speciesView, WARDEN_BEASTS, youngest, type Species } from '../../content/species.js';
 import { traitOf } from '../../content/traits.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { creatures, goalClaims } from '../../db/schema.js';
@@ -53,7 +53,6 @@ function viewOf(snapshot: Snapshot): AlmanacView {
 }
 export const almanacView = async (db: Db | Tx, playerId: string): Promise<AlmanacView> => viewOf(await loadSnapshot(db, playerId));
 
-const familyOf = (species: Species) => SPECIES.filter((member) => youngest(member) === youngest(species));
 function branchesOf(species: Species, snapshot: Snapshot): AlmanacBranch[] {
   const seen = ({ id }: Species) => snapshot.facts.met.has(id);
   return familyOf(species).map((member) => {
@@ -77,7 +76,7 @@ function pageText(species: Species, level: KnowledgeLevel, closest: number): Sho
   const lore = loreOf(species);
   const from = <T>(needed: KnowledgeLevel, value: T) => (level >= needed ? value : null);
   return {
-    size: from(SIGHTED, lore.size), diet: from(SIGHTED, lore.diet), habitat: from(SIGHTED, lore.habitat), passive: from(SIGHTED, PASSIVES[species.role]),
+    found: null, mastery: null, size: from(SIGHTED, lore.size), diet: from(SIGHTED, lore.diet), habitat: from(SIGHTED, lore.habitat), passive: from(SIGHTED, PASSIVES[species.role]),
     origin: from(BEFRIENDED, lore.origin), nature: from(BEFRIENDED, lore.nature), growth: from(BEFRIENDED, lore.growth),
     note: from(BEFRIENDED, { name: PEOPLE[lore.note.by], portrait: lore.note.by, text: lore.note.text }), trait: from(BEFRIENDED, traitOf(species)),
     skills: from(BEFRIENDED, skillsFor(species).map(({ slot, name, description, element, target, anyone, cooldown, effects }) => ({ slot, name, description, element, target, anyone, cooldown, facts: explain(effects) }))),

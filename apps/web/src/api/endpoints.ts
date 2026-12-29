@@ -2,10 +2,10 @@ import { createApi } from '@reduxjs/toolkit/query/react'
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
-  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
-  DeepView, DrawBody, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FlagBody, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LookBody, MilestoneResult, OddsResponse, OfferBody, OfferResult,
-  PlayerView, PracticeBoard, PracticeId, PracticeResult, Rehearsal, Role, RosterPage, RosterSort, ScoutRule, ScoutView, SearchResult, SortWay, StartBattleBody, StarterResponse, StartExpeditionBody, StartSleeperBody, StartTowerBody, SuggestionView, SwapBody, TalentId,
-  Tier, TowerStep, TowerView, VisitorsPage,
+  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CallBody, CallResult, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
+  DeepView, DrawBody, DryRunBody, DryRunView, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FlagBody, ForecastQuery, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LensBody, LineupsView, LookAroundResult, LookBody, MateBody, MillView, MilestoneResult, OddsResponse, OfferBody, OfferResult,
+  PlaceBody, PlayerView, PracticeBoard, PracticeId, PracticeResult, ReadBody, ReadResult, Rehearsal, Role, RosterPage, RosterSort, ScoutRule, SaveLineupBody, ScoutView, SearchResult, ShadowBody, ShiftForecast, ShiftResult, SortWay, StartBattleBody, StarterResponse, StartExpeditionBody, StartShiftBody, StartSleeperBody, StartTowerBody, SuggestionView, SwapBody, TalentId,
+  Tier, TowerStep, TowerView, TrialBody, VisitorsPage,
 } from '@hollowtide/contracts'
 import { signedIn, signedOut } from './session'
 
@@ -63,10 +63,20 @@ const amongFriends = {
   invalidatesTags: (_result: unknown, error: unknown): 'Friends'[] => (error ? ['Friends'] : []),
 }
 
+const atTheHollows = {
+  onQueryStarted: (_arg: unknown, lifecycle: Lifecycle<GachaState>) => storeGacha(lifecycle),
+  invalidatesTags: (_result: unknown, error: unknown): 'Gacha'[] => (error ? ['Gacha'] : []),
+}
+
+const atTheMill = {
+  onQueryStarted: (_arg: unknown, lifecycle: Lifecycle<MillView>) => storeMill(lifecycle),
+  invalidatesTags: (_result: unknown, error: unknown): ('Mill' | 'Player' | 'Roster')[] => (error ? ['Mill'] : ['Player', 'Roster']),
+}
+
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends', 'Bond', 'Cove', 'Guide', 'Captain', 'Practice', 'Deep'],
+  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends', 'Bond', 'Cove', 'Guide', 'Captain', 'Practice', 'Deep', 'Lineups', 'Mill'],
   endpoints: (build) => ({
     restoreSession: build.mutation<PlayerView | null, void>({
       async queryFn(_arg, queryApi) {
@@ -135,6 +145,26 @@ export const api = createApi({
       // The visit asks for the rest, once the answer was heard
       invalidatesTags: (_result, error) => (error ? ['Gacha'] : []),
     }),
+    goToPlace: build.mutation<GachaState, PlaceBody>({ query: (body) => ({ url: 'gacha/place', method: 'POST', body }), ...atTheHollows }),
+    pointLens: build.mutation<GachaState, LensBody>({ query: (body) => ({ url: 'gacha/lens', method: 'POST', body }), ...atTheHollows }),
+    callShadow: build.mutation<GachaState, ShadowBody>({ query: (body) => ({ url: 'gacha/shadow', method: 'POST', body }), ...atTheHollows }),
+    lookAround: build.mutation<LookAroundResult, void>({
+      query: () => ({ url: 'gacha/look', method: 'POST' }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (result) dispatch(api.util.upsertQueryData('getGacha', undefined, result.data.state))
+      },
+      invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player']),
+    }),
+    // One guest for each request, so it can stop at any time
+    callOnce: build.mutation<CallResult, CallBody>({
+      query: (body) => ({ url: 'gacha/call', method: 'POST', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (result) dispatch(api.util.upsertQueryData('getGacha', undefined, result.data.state))
+      },
+      invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player', 'Roster', 'Almanac']),
+    }),
 
     getCaptain: build.query<CaptainSheet, void>({ query: () => 'captain', providesTags: ['Captain'], keepUnusedDataFor: 0 }),
     saveCommands: build.mutation<CaptainSheet, CommandsBody>({
@@ -196,6 +226,50 @@ export const api = createApi({
       invalidatesTags: ['Player', 'Roster'],
     }),
 
+    startTrial: build.mutation<BattleStep, TrialBody & { id: string }>({
+      query: ({ id, ...body }) => ({ url: `roster/${id}/trial`, method: 'POST', body }),
+      invalidatesTags: (_result, error, { id }) => (error ? ['Battle', { type: 'Creature', id }] : [{ type: 'Creature', id }]),
+    }),
+    readBook: build.mutation<ReadResult, ReadBody & { id: string }>({
+      query: ({ id, ...body }) => ({ url: `roster/${id}/read`, method: 'POST', body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (result) dispatch(api.util.upsertQueryData('getCreature', result.data.creature.id, result.data.creature))
+      },
+      invalidatesTags: (_result, error, { id }) => (error ? [{ type: 'Creature', id }] : ['Player', 'Roster', 'Mill']),
+    }),
+
+    getLineups: build.query<LineupsView, Outlook>({
+      query: (params) => ({ url: 'roster/lineups', params: filled(params) }),
+      providesTags: ['Lineups', 'Roster'],
+    }),
+    saveLineup: build.mutation<LineupsView['saved'], SaveLineupBody & { slot: number }>({
+      query: ({ slot, ...body }) => ({ url: `roster/saved-lineups/${slot}`, method: 'PUT', body }),
+      invalidatesTags: ['Lineups'],
+    }),
+    forgetLineup: build.mutation<LineupsView['saved'], number>({
+      query: (slot) => ({ url: `roster/saved-lineups/${slot}`, method: 'DELETE' }),
+      invalidatesTags: ['Lineups'],
+    }),
+    // Changes nothing, it only takes a moment
+    dryRun: build.mutation<DryRunView, DryRunBody>({ query: (body) => ({ url: 'roster/dry-run', method: 'POST', body }) }),
+
+    getMill: build.query<MillView, void>({ query: () => 'mill', providesTags: ['Mill'], keepUnusedDataFor: 0 }),
+    getForecast: build.query<ShiftForecast[], ForecastQuery>({ query: (params) => ({ url: 'mill/forecast', params }), providesTags: ['Mill', 'Roster'] }),
+    startShift: build.mutation<MillView, StartShiftBody>({ query: (body) => ({ url: 'mill/shifts', method: 'POST', body }), ...atTheMill }),
+    raiseMill: build.mutation<MillView, void>({ query: () => ({ url: 'mill/upgrade', method: 'POST' }), ...atTheMill }),
+    // Also before the shift is over
+    bringHome: build.mutation<ShiftResult, string>({
+      query: (id) => ({ url: `mill/shifts/${id}/home`, method: 'POST' }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null)
+        if (!result) return
+        dispatch(api.util.upsertQueryData('getMill', undefined, result.data.mill))
+        dispatch(api.util.upsertQueryData('getCreature', result.data.creature.id, result.data.creature))
+      },
+      invalidatesTags: (_result, error) => (error ? ['Mill'] : ['Player', 'Roster']),
+    }),
+
     getCompanion: build.query<CompanionView, string>({
       query: (id) => `roster/${encodeURIComponent(id)}/bond`,
       providesTags: (_result, _error, id) => [{ type: 'Bond', id }],
@@ -243,6 +317,10 @@ export const api = createApi({
     }),
     battleAction: build.mutation<BattleStep, BattleActionBody & { battleId: string }>({
       query: ({ battleId, ...body }) => ({ url: `battles/${battleId}/actions`, method: 'POST', body }),
+    }),
+    // The first mate takes turns until a round is over
+    leadBattle: build.mutation<BattleStep, MateBody & { battleId: string }>({
+      query: ({ battleId, ...body }) => ({ url: `battles/${battleId}/mate`, method: 'POST', body }),
     }),
     forfeitBattle: build.mutation<BattleStep, string>({
       query: (battleId) => ({ url: `battles/${battleId}/forfeit`, method: 'POST' }),
@@ -408,6 +486,15 @@ async function storeSearch({ dispatch, queryFulfilled }: Lifecycle<SearchResult>
   if (result) dispatch(api.util.upsertQueryData('getCove', undefined, result.data.cove))
 }
 
+async function storeGacha({ dispatch, queryFulfilled }: Lifecycle<GachaState>) {
+  const result = await Promise.resolve(queryFulfilled).catch(() => null)
+  if (result) dispatch(api.util.upsertQueryData('getGacha', undefined, result.data))
+}
+async function storeMill({ dispatch, queryFulfilled }: Lifecycle<MillView>) {
+  const result = await Promise.resolve(queryFulfilled).catch(() => null)
+  if (result) dispatch(api.util.upsertQueryData('getMill', undefined, result.data))
+}
+
 async function startSession({ dispatch, queryFulfilled }: Lifecycle<AuthResponse>) {
   try {
     const { data } = await queryFulfilled
@@ -430,7 +517,9 @@ async function storeCreature({ dispatch, queryFulfilled }: Lifecycle<CreatureVie
 export const {
   useRestoreSessionMutation, useRegisterMutation, useLoginMutation, useLogoutMutation,
   useGetPlayerQuery, useSaveLoadoutMutation, useGetCaptainQuery, useSaveCommandsMutation, useGetStarterQuery, useChooseStarterMutation,
-  useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery,
+  useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery, useGoToPlaceMutation, usePointLensMutation, useCallShadowMutation, useLookAroundMutation, useCallOnceMutation,
+  useStartTrialMutation, useReadBookMutation, useGetLineupsQuery, useSaveLineupMutation, useForgetLineupMutation, useDryRunMutation,
+  useGetMillQuery, useGetForecastQuery, useStartShiftMutation, useRaiseMillMutation, useBringHomeMutation, useLeadBattleMutation,
   useGetRosterQuery, useGetCreatureQuery, useGetScoutQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
   useGetRehearsalQuery, useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
   useGetPracticeQuery, useStartPracticeMutation, useFinishPracticeMutation,

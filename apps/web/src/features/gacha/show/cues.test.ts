@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Element, EncounterView, OfferResult, Tier } from '@hollowtide/contracts'
-import { makeAnswer, makeGlade, makeGuest } from '../../../test/guests'
+import { makeAnswer, makeDuplicate, makeGlade, makeGuest } from '../../../test/guests'
 import { joinScriptFor } from '../join/joinScript'
 import { answerCues, callCues, decideCues, revealCues, type Cue } from './cues'
 import { planFor } from './deciding'
@@ -96,8 +96,8 @@ describe('bait and answers', () => {
 
   it('have a theme for a yes and none for a no', () => {
     expect(answerFor(6, {})).toContain('caught')
-    expect(answerFor(6, { duplicate: { starGained: true, shards: 0, dust: 5 } })).toContain('starFly')
-    expect(answerFor(6, { duplicate: { starGained: false, shards: 20, dust: 5 } })).toContain('shards')
+    expect(answerFor(6, { duplicate: makeDuplicate({ starGained: true }) })).toContain('starFly')
+    expect(answerFor(6, { duplicate: makeDuplicate({ shards: 20 }) })).toContain('shards')
     expect(cuesOf(6, { caught: false }).some((cue) => 'jingle' in cue)).toBe(false)
   })
 

@@ -21,7 +21,7 @@ function Knot({ need, balances }: { need: EvolutionNeedView; balances: Balances 
             <span>{progress} of {target}</span>
           </div>
         )}
-        {cost && <p className="evo-knot-owned"><Icon src={resourceIcon(cost)} /> You have {ownedOf(need, balances)}</p>}
+        {cost && <p className="evo-knot-owned">{cost !== 'echoes' && <Icon src={resourceIcon(cost)} />} You have {ownedOf(need, balances)}</p>}
       </div>
     </li>
   )

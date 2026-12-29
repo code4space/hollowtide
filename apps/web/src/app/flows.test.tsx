@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { markSeen } from '../features/gacha/show/memory'
 import { creature, makeBattle, mockApi, player, signedInHandlers, species } from '../test/fixtures'
-import { baited, makeAnswer, makeGlade, makeGuest } from '../test/guests'
+import { baited, makeAnswer, makeDuplicate, makeGlade, makeGuest } from '../test/guests'
 import { renderApp } from '../test/renderApp'
 
 describe('app flows', () => {
@@ -51,7 +51,7 @@ describe('app flows', () => {
       ...signedInHandlers,
       'GET gacha': () => ({ body: makeGlade(guest) }),
       'POST gacha/approach': () => ({ body: makeGlade(baited(guest, 'shell')) }),
-      'POST gacha/offer': () => ({ body: makeAnswer(true, makeGlade(null), { creature, duplicate: { starGained: false, shards: 7, dust: 10 } }) }),
+      'POST gacha/offer': () => ({ body: makeAnswer(true, makeGlade(null), { creature, duplicate: makeDuplicate({ shards: 7 }) }) }),
     })
     renderApp('/encounter')
 

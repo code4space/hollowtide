@@ -6,7 +6,7 @@ import { knotOf, ownedOf, stateOf, stirringOf } from './needs'
 const need = (patch: Partial<EvolutionNeedView> = {}): EvolutionNeedView => ({ kind: 'level', text: 'Reach level 16', known: true, met: false, progress: 12, target: 16, cost: null, ...patch })
 const gift = { name: 'a', description: '' }
 const changes = { stats: { hp: 1, atk: 1, def: 1, spd: 1 }, role: 'Combat' as const, knack: gift, element: gift, signature: gift, ultimate: gift, trait: gift, passive: gift }
-const path = (patch: Partial<EvolutionPathView> = {}): EvolutionPathView => ({ speciesId: 5, species: null, whisper: '', needs: [need()], ready: false, changes: null, ...patch })
+const path = (patch: Partial<EvolutionPathView> = {}): EvolutionPathView => ({ speciesId: 5, species: null, whisper: '', needs: [need()], ready: false, changes: null, trial: null, ...patch })
 const met = need({ met: true, progress: 16 })
 const hidden = need({ known: false, progress: 0, target: 0 })
 

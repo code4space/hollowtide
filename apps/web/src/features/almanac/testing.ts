@@ -28,5 +28,5 @@ export const makePage = (of: AlmanacEntry, patch: Partial<AlmanacPage> = {}): Al
   entry: of, size: null, diet: null, habitat: null, origin: null, nature: null, gift: null, growth: null, note: null, secrets: [],
   skills: null, ultimate: null, trait: null, passive: null, family: [branch(of.id, null, { current: true })], creatureId: null, bondPage: null,
   knowledge: { level: of.knowledge, name: 'Unknown', next: { name: 'Sighted', needs: [{ text: 'Meet it', progress: 0, target: 1 }] } },
-  previous: null, following: null, ...patch,
+  previous: null, following: null, found: null, mastery: null, ...patch,
 })

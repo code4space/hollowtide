@@ -11,7 +11,7 @@ export const PAGES: readonly Page[] = [
   // Perrin's page holds no goals
   { id: 'lessons', kinds: [], label: 'Lessons', empty: '' },
 ]
-export const TOPICS: Record<GoalTopic, string> = { combat: 'Combat', explore: 'Explore', collect: 'Collect', tower: 'Tower', bond: 'Bond' }
+export const TOPICS: Record<GoalTopic, string> = { combat: 'Combat', explore: 'Explore', collect: 'Collect', tower: 'Tower', bond: 'Bond', raise: 'Raise' }
 
 const holds = ({ id, kinds }: Page, name: string | null) => id === name || kinds.some((kind) => kind === name)
 // Links name a page or a kind

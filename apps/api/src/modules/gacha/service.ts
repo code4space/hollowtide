@@ -35,6 +35,7 @@ export async function gachaState(db: Db | Tx, playerId: string): Promise<GachaSt
   const sharesWith = (lure?: Charm) => tierShares({ drawsSinceRare, kinds, lure, trails: lost.map(({ speciesId }) => speciesId) });
   const plain = sharesWith();
   return {
+    place: 'glade', places: [], shadows: null,
     encounter: guest ? guestView(guest, await meetOf(db, player, guest, kinds), await meetingWith(db, playerId, guest, guests)) : null,
     balances: await readBalances(db, playerId), waiting: Math.max(0, guests.length - 1),
     pity: { drawsSinceRare, guaranteedAt: RARE_GUARANTEE, rareTier: RARE_TIER, chance: chanceOfTiers(plain, RARE_TIERS) },

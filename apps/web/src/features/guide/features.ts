@@ -3,7 +3,7 @@ import { emblemOf, nodeIcon, uiIcon, type Place } from '../../lib/art'
 
 export const EVERY_FEATURE: readonly Feature[] = [
   'cove', 'starter', 'care', 'harbour', 'adventure', 'captain', 'encounter', 'collection', 'almanac', 'journal', 'bonds',
-  'arena', 'evolution', 'tower', 'duels', 'highStakes', 'tides', 'deep',
+  'arena', 'evolution', 'tower', 'duels', 'highStakes', 'tides', 'deep', 'mill', 'mate', 'stair', 'orrery', 'calling',
 ]
 
 export interface FeatureNews {
@@ -41,4 +41,9 @@ export const FEATURE_NEWS: Record<Feature, FeatureNews> = {
   duels: { name: 'Duels and friends', line: 'Real people, with teams of their own.', to: '/duel', ...placed('duels') },
   highStakes: { name: 'High Stakes', line: 'Bigger prizes, and a wager you may not get back.', to: '/prepare', icon: uiIcon('skull') },
   tides: { name: 'Tide events', line: 'Every day the Cove is up to something else.', to: '/cove', icon: uiIcon('tideGauge') },
+  mill: { name: 'The Tide Mill', line: 'It turns again. Somebody has to keep it company.', to: '/mill', icon: uiIcon('refresh') },
+  mate: { name: 'Your first mate', line: 'Takes the wheel in waters you already know.', to: '/prepare', icon: uiIcon('flag') },
+  stair: { name: 'The Sunken Stair', line: 'It goes down further than the water does.', to: '/encounter', icon: uiIcon('paw') },
+  orrery: { name: 'The Broken Orrery', line: 'The sky fell in here, and stayed.', to: '/encounter', icon: uiIcon('paw') },
+  calling: { name: 'Calling at the hollows', line: 'Somebody else may stand in the reeds for a while.', to: '/encounter', icon: uiIcon('speech') },
 }

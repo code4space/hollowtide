@@ -11,14 +11,16 @@ import { speciesNamed, speciesView, youngest } from '../../content/species.js';
 import { traitOf } from '../../content/traits.js';
 import type { Db, Tx } from '../../db/client.js';
 import type { CreatureRow } from '../../db/schema.js';
+import { loadMarks, type Marks } from './mastery.js';
+import { loadAway, type Away } from '../mill/away.js';
 import { readBalances, type Amounts } from '../../economy/ledger.js';
 import { creatureStats } from '../../engine/stats.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 
 // What a player did, as far as evolutions care
-export type Deeds = Pick<Facts, 'kin' | 'owned' | 'met' | 'towerBest' | 'secrets' | 'finished' | 'knowledge' | 'found'> & { balances: Balances };
+export type Deeds = Pick<Facts, 'kin' | 'owned' | 'met' | 'towerBest' | 'secrets' | 'finished' | 'knowledge' | 'found'> & { balances: Balances; marks: Marks; away: Away };
 export const loadDeeds = async (db: Db | Tx, playerId: string): Promise<Deeds> =>
-  ({ ...(await loadSnapshot(db, playerId)).facts, balances: await readBalances(db, playerId) });
+  ({ ...(await loadSnapshot(db, playerId)).facts, balances: await readBalances(db, playerId), marks: await loadMarks(db, playerId), away: await loadAway(db, playerId) });
 
 export interface Step { need: EvolutionNeed; progress: number; known: boolean; met: boolean }
 
@@ -114,7 +116,7 @@ export const evolutionViews = (row: CreatureRow, deeds: Deeds): EvolutionPathVie
   const ready = isReady(steps);
   const shown = ready || deeds.met.has(path.to.id);
   return {
-    speciesId: path.to.id, species: shown ? speciesView(path.to) : null, whisper: path.whisper, needs: steps.map(needView), ready,
+    speciesId: path.to.id, species: shown ? speciesView(path.to) : null, whisper: path.whisper, needs: steps.map(needView), ready, trial: null,
     changes: shown ? changesOf(path, row) : null,
   };
 });

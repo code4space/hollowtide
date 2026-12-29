@@ -1,13 +1,14 @@
 import { randomInt } from 'node:crypto';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { CreatureView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
+import type { CreatureView, DuplicateView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
 import type { rosterQuerySchema, scoutQuerySchema, suggestQuerySchema } from '../../contracts/schemas.js';
 import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost, TEAM_SIZE } from '../../content/economy.js';
 import { ELEMENTS } from '../../content/elements.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
-import { getSpecies } from '../../content/species.js';
+import { ECHOES, masteryGifts, masteryRank, masteryView } from '../../content/mastery.js';
+import { getSpecies, youngest } from '../../content/species.js';
 import { answersTo } from '../../content/talents.js';
 import { TEMPERAMENT_IDS } from '../../content/temperaments.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
@@ -19,6 +20,7 @@ import { knowledgeKey, count, kinKey, raiseTo, seenKey } from '../journal/counte
 import { isClimbing } from '../tower/run.js';
 import { creatureView, rankFieldOf } from './creature.js';
 import { isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
+import { gainEchoes, loadMarks } from './mastery.js';
 import { fittingIds, isStrong, preview, scouted, scoutLooks, suggestTeam } from './scout.js';
 
 const PAGE_SIZE = 40;
@@ -114,7 +116,8 @@ async function joinTeam(tx: Tx, playerId: string, id: string) {
   if (player!.loadout.length < TEAM_SIZE) await tx.update(players).set({ loadout: [...player!.loadout, id] }).where(eq(players.id, playerId));
 }
 
-export async function addCreature(tx: Tx, playerId: string, speciesId: number, key: string) {
+export interface Added { creature: CreatureRow; duplicate: DuplicateView | null }
+export async function addCreature(tx: Tx, playerId: string, speciesId: number, key: string): Promise<Added> {
   await count(tx, playerId, { [kinKey(speciesId)]: 1 });
   const [existing] = await tx.select().from(creatures).where(and(owned(playerId), eq(creatures.speciesId, speciesId))).orderBy(desc(creatures.star), desc(creatures.level)).limit(1);
   if (!existing) {
@@ -127,7 +130,14 @@ export async function addCreature(tx: Tx, playerId: string, speciesId: number, k
   const shards = starGained ? 0 : duplicateShards(getSpecies(speciesId).tier);
   await grantReward(tx, playerId, { dust: DUPLICATE_DUST, shard: shards }, 'duplicate', key);
   await count(tx, playerId, { starsGained: starGained ? 1 : 0 });
-  return { creature: starGained ? await update(tx, existing.id, { star: existing.star + 1 }) : existing, duplicate: { starGained, shards, dust: DUPLICATE_DUST } };
+  const family = youngest(getSpecies(speciesId)).id;
+  const before = masteryRank((await loadMarks(tx, playerId))(family));
+  const marks = await gainEchoes(tx, playerId, family, ECHOES.duplicate);
+  const rankUp = masteryRank(marks) > before ? masteryGifts(marks).findLast(({ reached }) => reached) ?? null : null;
+  return {
+    creature: starGained ? await update(tx, existing.id, { star: existing.star + 1 }) : existing,
+    duplicate: { starGained, shards, dust: DUPLICATE_DUST, echoes: ECHOES.duplicate, mastery: masteryView(family, marks), rankUp },
+  };
 }
 
 async function update(tx: Tx, id: string, values: Partial<CreatureRow>): Promise<CreatureRow> {

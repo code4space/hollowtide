@@ -7,7 +7,7 @@ import type {
 
 export const balances: Balances = {
   draw: 4, dust: 300, shard: 12, reed: 5, shell: 3, pearl: 1, moon: 0, bell: 1, wick: 0, glass: 0, feather: 0, drop: 0,
-  plum: 2, kelp: 1, nut: 0, root: 0, mint: 0, ribbon: 1, marble: 0, whistle: 0, pebble: 0, posy: 0,
+  plum: 2, kelp: 1, nut: 0, root: 0, mint: 0, ribbon: 1, marble: 0, whistle: 0, pebble: 0, posy: 0, amber: 0, notes: 0, log: 0, memoir: 0,
 }
 
 export const player: PlayerView = {
@@ -35,20 +35,24 @@ export const guideFor = ({ journey }: PlayerView, opensWith = 'Win the first fig
 
 export const species: SpeciesView = {
   id: 4, name: 'Testkin', sprite: 'cinderkid', elements: ['ember'], role: 'Combat', tier: 3,
-  base: { hp: 100, atk: 60, def: 50, spd: 70 }, weakTo: ['tide'], resists: ['bloom'], source: 'wild',
+  base: { hp: 100, atk: 60, def: 50, spd: 70 }, weakTo: ['tide'], resists: ['bloom'], source: 'wild', stage: { at: 1, of: 2 },
 }
 
 export const creature: CreatureView = {
   id: 'c1', gist: 'Strikes hard: burns foes.', talents: ['burn'], species, level: 12, exp: 30, expToNext: 100, levelCap: 30, star: 1, maxStar: 5, starUpCost: 20,
   temperament: { id: 'fierce', name: 'Fierce', up: 'atk', down: 'def' },
   stats: { hp: 120, atk: 80, def: 60, spd: 75 }, power: 335,
-  skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 100, facts: [{ icon: 'damage', text: '100% damage' }] }],
+  skills: [{ id: 's1', name: 'Ember', description: 'Burns a foe.', rank: 1, maxRank: 5, slot: 'element', cooldown: 2, target: 'enemy', element: 'ember', signature: false, rankBonus: 8, grows: null, unlocksAt: null, upgradeCost: 40, facts: [{ icon: 'damage', text: '100% damage' }],
+    next: { rank: 2, dust: 40, echoes: 0, grows: [{ icon: 'damage', label: 'Damage', from: '100%', to: '108%' }], opens: null },
+    rungs: [{ rank: 3, name: 'New touch', text: 'Burns a turn longer', reached: false }, { rank: 5, name: 'Mastery', text: 'Also chips Guard', reached: false }] }],
   ultimate: { id: 'nova', name: 'Nova', description: 'A huge strike.', target: 'enemy', element: 'ember', facts: [{ icon: 'damage', text: '240% damage' }], training: 0 },
   passive: { name: 'Blaze', description: 'Hits harder when hurt.' },
   trait: { name: 'Fever', description: 'Fights harder when hurt.' }, wins: 6,
+  starNext: { star: 2, shards: 20, levelCap: { from: 30, to: 60 }, stats: { from: { hp: 120, atk: 80, def: 60, spd: 75 }, to: { hp: 125, atk: 83, def: 62, spd: 78 } }, opens: null },
+  starRungs: [], origin: null, mastery: { family: 4, rank: 0, echoes: 0 }, awayUntil: null,
   bond: { affinity: 32, rank: 1, rankName: 'Curious', from: 20, next: 60, nature: 'playful', mood: 'content', look: { skin: false, accessory: false, voice: false } },
   evolutions: [{
-    speciesId: 5, species: null, whisper: 'The horns are winning.', ready: false, changes: null,
+    speciesId: 5, species: null, whisper: 'The horns are winning.', ready: false, changes: null, trial: null,
     needs: [
       { kind: 'level', text: 'Reach level 16', known: true, met: false, progress: 12, target: 16, cost: null },
       { kind: 'keepsake', text: 'It wants something clear.', known: false, met: false, progress: 0, target: 0, cost: null },
@@ -92,7 +96,7 @@ export function makeBattle(patch: Partial<BattleView> = {}): BattleView {
       makeUnit('foe', 1, { intent: { label: 'Strike', targetId: 'hero', danger: 'high' } }),
       makeUnit('tank', 1),
     ],
-    momentum: [0, 20], teamBonuses: [], winner: null, rewards: null, boss: null, islandId: null, weather: null, pressure: 0, forecast: [], lesson: null, drill: null, captain: null, rivalResolve: null, summons: [],
+    momentum: [0, 20], teamBonuses: [], winner: null, rewards: null, boss: null, islandId: null, weather: null, pressure: 0, forecast: [], lesson: null, drill: null, captain: null, rivalResolve: null, summons: [], mate: null, vow: null,
     ...patch,
   }
 }

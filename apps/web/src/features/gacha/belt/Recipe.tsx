@@ -5,7 +5,7 @@ import { CHARMS, formatChance, RESOURCE_NAMES } from '../../../lib/game'
 import { Icon } from '../../../ui/Icon'
 import { Modal } from '../../../ui/Modal'
 
-const SHORT: Record<ChancePart['id'], string> = { base: 'kind', trust: 'trust', standing: 'friends', company: 'company', newcomer: 'newcomer' }
+const SHORT: Record<ChancePart['id'], string> = { base: 'kind', trust: 'trust', standing: 'friends', company: 'company', kin: 'family', newcomer: 'newcomer' }
 const factorOf = (factor: number) => `x${Number(factor.toFixed(2))}`
 
 type Guest = Pick<EncounterView, 'base' | 'parts'>

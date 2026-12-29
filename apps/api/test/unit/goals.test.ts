@@ -132,7 +132,7 @@ describe('the board', () => {
 
 describe('the economy', () => {
   // A rough price, only to compare rewards
-  const WORTH: Record<Resource, number> = { draw: 5, reed: 1, shell: 2, pearl: 5, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20, plum: 1, kelp: 1, nut: 1, root: 1, mint: 1, ribbon: 2, marble: 2, whistle: 2, pebble: 2, posy: 2 };
+  const WORTH: Record<Resource, number> = { draw: 5, reed: 1, shell: 2, pearl: 5, moon: 25, dust: 0.4, shard: 1, bell: 20, wick: 20, glass: 20, feather: 20, drop: 20, plum: 1, kelp: 1, nut: 1, root: 1, mint: 1, ribbon: 2, marble: 2, whistle: 2, pebble: 2, posy: 2, amber: 30, notes: 1, log: 5, memoir: 20 };
   const worth = (amounts: Amounts) => (Object.entries(amounts) as [Resource, number][]).reduce((sum, [resource, amount]) => sum + WORTH[resource] * amount, 0);
   const inWins = (...goals: Goal[]) => goals.reduce((sum, { reward }) => sum + worth(reward), 0) / worth(WIN_REWARDS.normal);
   const between = (goals: Goal[], low: number, high: number) => {

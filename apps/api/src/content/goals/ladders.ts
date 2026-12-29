@@ -17,6 +17,9 @@ const PURSES: Record<GoalTopic, [Amounts, Amounts, Amounts, Amounts]> = {
   bond: [
     { plum: 3, ribbon: 2, dust: 20 }, { draw: 2, nut: 3, marble: 2, dust: 40 }, { draw: 3, shell: 2, pearl: 1, posy: 3, dust: 80 }, { draw: 5, shell: 3, pearl: 3, posy: 5, dust: 140 },
   ],
+  raise: [
+    { dust: 40, notes: 2 }, { draw: 2, dust: 60, notes: 3 }, { draw: 3, shell: 2, dust: 100, log: 1 }, { draw: 5, pearl: 2, dust: 160, log: 2, amber: 1 },
+  ],
   tower: [
     { reed: 3, dust: 20 }, { draw: 3, shell: 2, dust: 40 }, { draw: 4, shell: 3, pearl: 1, dust: 80, shard: 10 }, { draw: 6, shell: 3, pearl: 3, dust: 130, shard: 25 },
   ],

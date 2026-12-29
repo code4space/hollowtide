@@ -3,14 +3,14 @@ import { loadArt, type Art } from '../../../stage/art'
 import { clamp, during, glide, makeSheet, seeded, type Ctx, type RGB, type Sheet, type Spot } from '../../../stage/canvas'
 import { drawGlow } from '../../../stage/glow'
 import { LOOKS } from '../../../stage/looks'
-import { seenThrough, type Play, type Shot } from '../../../stage/useStage'
+import { seenThrough, type Shot } from '../../../stage/useStage'
 import type { View } from '../../../stage/view'
 import type { Playing } from '../approach/Playing'
 import { meadowOf, shotOf } from '../join/booth'
 import { JoinScene } from '../join/JoinScene'
 import type { JoinScript } from '../join/joinScript'
 import { PART, wordsAfter } from '../join/partScript'
-import { CLOSER, type RingStage, type Seen } from '../approach/ringStage'
+import { CLOSER, type Seen } from '../approach/ringStage'
 import { quietAt, type Act, type Director } from '../show/Director'
 import { beatAt, HOLDS_FROM, LAID, thoughtAt } from '../show/deciding'
 import { BREATH, closeUpOf, gradeOf, isGreatest, momentAt, type Grade } from '../show/script'
@@ -36,6 +36,7 @@ import { Stir } from './Stir'
 import { dimmed, lifted, tierLight } from './tierLight'
 import { Vista } from './Vista'
 import { Watchers } from './Watchers'
+import type { HollowScene } from './hollow'
 import { HOLLOW } from './ways'
 
 const RUSTLE = 150
@@ -70,7 +71,7 @@ type Area = [x: number, y: number, width: number, height: number]
 const guestOf = ({ id, nature, species: { sprite, role, tier, elements } }: EncounterView): Guest => ({ id, sprite, role, tier, elements, nature })
 
 // Paints what the director says, second by second
-export class Glade implements Play, RingStage {
+export class Glade implements HollowScene {
   private readonly random = seeded(Date.now())
   private readonly grass: Grass
   private readonly hangings: Hangings

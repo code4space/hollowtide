@@ -1,4 +1,5 @@
 import type { PersonId } from './cast.js';
+import { ARRIVALS } from './lore/arrivals.js';
 import { BLOOM } from './lore/bloom.js';
 import { EMBER } from './lore/ember.js';
 import { FROST } from './lore/frost.js';
@@ -22,7 +23,7 @@ export interface Lore {
   secrets: [Secret, Secret]; note: { by: PersonId; text: string };
 }
 
-export const LORE: Record<string, Lore> = { ...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...WARDENS, ...SLEEPERS };
+export const LORE: Record<string, Lore> = { ...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...WARDENS, ...SLEEPERS, ...ARRIVALS };
 export const loreOf = ({ name }: Species): Lore => {
   const lore = LORE[name.toLowerCase()];
   if (!lore) throw new Error(`Nobody wrote about ${name}`);

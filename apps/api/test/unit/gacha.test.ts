@@ -18,15 +18,15 @@ describe('published odds', () => {
       tiers.set(species.tier, (tiers.get(species.tier) ?? 0) + 1);
       kinds.set(species.id, (kinds.get(species.id) ?? 0) + 1);
     }
-    for (const { tier, chance } of publishedOdds().encounter) expect(Math.abs((100 * tiers.get(tier)!) / runs - chance)).toBeLessThan(0.25);
+    for (const { tier, chance } of publishedOdds().places[0]!.encounter) expect(Math.abs((100 * tiers.get(tier)!) / runs - chance)).toBeLessThan(0.25);
     for (const [tier, pool] of SPECIES_BY_TIER) for (const { id, name } of pool) {
       const share = (runs * ENCOUNTER_WEIGHTS[tier]) / 100 / pool.length;
       expect(Math.abs(kinds.get(id)! / share - 1), name).toBeLessThan(0.15);
     }
   });
   it('keep the chance of each tier, whatever its size', () => {
-    expect(publishedOdds().encounter.map(({ chance }) => chance)).toEqual([20, 30, 20, 16, 8, 4, 1.6, 0.4]);
-    expect(publishedOdds().encounter.map(({ speciesCount }) => speciesCount)).toEqual(TIERS.map((tier) => WILD_SPECIES.filter((species) => species.tier === tier).length));
+    expect(publishedOdds().places[0]!.encounter.map(({ chance }) => chance)).toEqual([20, 30, 20, 16, 8, 4, 1.6, 0.4]);
+    expect(publishedOdds().places[0]!.encounter.map(({ speciesCount }) => speciesCount)).toEqual(TIERS.map((tier) => WILD_SPECIES.filter((species) => species.tier === tier).length));
     expect(WILD_SPECIES.length).toBe(76);
   });
   it('add up to 100 percent', () => expect(Object.values(ENCOUNTER_WEIGHTS).reduce((a, b) => a + b)).toBeCloseTo(100));

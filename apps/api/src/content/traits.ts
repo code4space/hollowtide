@@ -23,9 +23,15 @@ export interface TraitRules {
   barrierLonger?: number; opensWith?: number; hums?: number; steadfast?: boolean; swift?: number; bottle?: number;
 }
 export interface TraitDef extends PassiveView { rules: TraitRules }
-const trait = (name: string, description: string, rules: TraitRules): TraitDef => ({ name, description, rules });
+export const trait = (name: string, description: string, rules: TraitRules): TraitDef => ({ name, description, rules });
+
+// STAND-IN: replaced by the traits of the new families
+const NEW_KITS = ['nyumbra', 'crumbino', 'chimlet', 'capybarrow', 'aspicle', 'egretful', 'hibernaut', 'chinchillow', 'stingalong', 'monocalf', 'dragonflute', 'astrolabrador', 'waddlet', 'jouley'] as const;
+type NewKit = (typeof NEW_KITS)[number];
+const ARRIVAL_TRAITS = Object.fromEntries(NEW_KITS.map((kit) => [kit, trait('Unmoved', 'Has 1 more Guard and cannot be delayed', { steadfast: true })])) as Record<NewKit, TraitDef>;
 
 export const TRAITS: Record<KitId, TraitDef> = {
+  ...ARRIVAL_TRAITS,
   brinepup: trait('Salt Worn', 'The first hit it takes each round deals 30% less', { firstHitLess: 0.3 }),
   buccanotter: trait('Swagger', 'Slipping a hit gives 15 Momentum', { slipGives: 15 }),
   dewmote: trait('Low Tide', 'Its healing is 50% stronger on anyone below half HP', { healsWounded: 0.5 }),

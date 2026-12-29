@@ -3,7 +3,7 @@ import { bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, 
 import { START_RATING } from '../content/duels.js';
 import type { CareLog } from '../content/affinity.js';
 import type { Memories } from '../content/memories.js';
-import type { ApproachView, BattleRewards, CommandId, Depth, DuelEnding, DuelKind, FlagId, Look, PracticeId, Resource, SleeperId, SoloMode, TemperamentId, TwistId, Wind } from '@hollowtide/contracts';
+import type { ApproachView, BattleRewards, CommandId, Depth, DuelEnding, DuelKind, Element, FlagId, Look, Origin, PlaceId, PracticeId, ProgramId, Resource, SleeperId, SoloMode, TemperamentId, TwistId, Wind } from '@hollowtide/contracts';
 import type { BattleState, Side } from '../engine/types.js';
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
@@ -32,6 +32,10 @@ export const players = pgTable('players', {
   practised: text().array().$type<PracticeId[]>().notNull().default([]),
   // Flown above the team
   flag: jsonb().$type<{ id: FlagId; gilded: boolean }>(),
+  // Hollow where the player stands, and what the lens there points at
+  place: text().$type<PlaceId>().notNull().default('glade'),
+  lens: text().$type<Element>(),
+  millLevel: integer('mill_level').notNull().default(1),
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('players_username_unique').on(sql`lower(${t.username})`)]);
 
@@ -60,6 +64,7 @@ export const ledger = pgTable('ledger', {
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('ledger_once').on(t.playerId, t.key, t.resource)]);
 
+export type Trials = Record<string, { tries: number; passed: boolean }>;
 export const creatures = pgTable('creatures', {
   id: uuid().primaryKey().defaultRandom(),
   playerId: owner(),
@@ -76,6 +81,10 @@ export const creatures = pgTable('creatures', {
   affinity: integer().notNull().default(0),
   care: jsonb().$type<CareLog>().notNull().default({}),
   look: jsonb().$type<Partial<Look>>().notNull().default({}),
+  // Null for everybody who came young, and from before it was written down
+  origin: text().$type<Origin>(),
+  // By the form it would become
+  trials: jsonb().$type<Trials>().notNull().default({}),
   caughtAt: moment('caught_at').notNull().defaultNow(),
   exiledAt: moment('exiled_at'),
 }, (t) => [
@@ -94,6 +103,11 @@ export const encounters = pgTable('encounters', {
   approach: jsonb().$type<ApproachView>(),
   trail: boolean().notNull().default(false),
   favoured: boolean().notNull().default(false),
+  place: text().$type<PlaceId>().notNull().default('glade'),
+  // Level of somebody who came as a later form
+  grownLevel: integer('grown_level'),
+  // Two under the water, until one is called
+  shadows: integer().array(),
   // Waiting ones came with an old party
   status: text().$type<'open' | 'waiting' | 'caught' | 'skipped' | 'escaped'>().notNull().default('open'),
   createdAt: moment('created_at').notNull().defaultNow(),
@@ -105,6 +119,35 @@ export const trails = pgTable('trails', {
   speciesId: integer('species_id').notNull(),
   escapes: integer().notNull().default(1),
 }, (t) => [primaryKey({ columns: [t.playerId, t.speciesId] })]);
+
+// What a player knows of a whole line, by its youngest form
+export const families = pgTable('families', {
+  playerId: owner(),
+  family: integer().notNull(),
+  echoes: integer().notNull().default(0),
+  // Never goes down
+  earned: integer().notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.playerId, t.family] }), check('families_echoes_not_negative', sql`${t.echoes} >= 0`)]);
+
+// Who works at the mill, and who did
+export const shifts = pgTable('shifts', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  creatureId: uuid('creature_id').notNull().references(() => creatures.id, { onDelete: 'cascade' }),
+  program: text().$type<ProgramId>().notNull(),
+  hours: integer().notNull(),
+  startedAt: moment('started_at').notNull().defaultNow(),
+  endsAt: moment('ends_at').notNull(),
+  status: text().$type<'active' | 'done' | 'called'>().notNull().default('active'),
+}, (t) => [index('shifts_player_idx').on(t.playerId), uniqueIndex('shifts_one_active').on(t.creatureId).where(sql`${t.status} = 'active'`)]);
+
+// Teams kept under a name
+export const lineups = pgTable('lineups', {
+  playerId: owner(),
+  slot: integer().notNull(),
+  name: text().notNull(),
+  creatureIds: uuid('creature_ids').array().notNull(),
+}, (t) => [primaryKey({ columns: [t.playerId, t.slot] }), check('lineups_slot_range', sql`${t.slot} between 1 and 6`)]);
 
 export interface ExpeditionMember { creatureId: string; health: number }
 // Each island uses only what its rule needs
@@ -147,6 +190,8 @@ export const sleeperProgress = pgTable('sleeper_progress', {
 
 // Restless is the week it was chosen for
 export interface Dive { id: SleeperId; depth: Depth; twist: TwistId | null; restless: string | null }
+// Who stands before what it could become
+export interface Trial { creatureId: string; target: number }
 export const towerRuns = pgTable('tower_runs', {
   id: uuid().primaryKey().defaultRandom(),
   playerId: owner(),
@@ -199,6 +244,7 @@ export const battles = pgTable('battles', {
   islandId: text('island_id'),
   lesson: text().$type<PracticeId>(),
   dive: jsonb().$type<Dive>(),
+  trial: jsonb().$type<Trial>(),
   status: text().$type<'active' | 'won' | 'lost'>().notNull().default('active'),
   rewards: jsonb().$type<BattleRewards>(),
   createdAt: moment('created_at').notNull().defaultNow(),
@@ -260,6 +306,8 @@ export type CreatureRow = typeof creatures.$inferSelect;
 export type EncounterRow = typeof encounters.$inferSelect;
 export type BattleRow = typeof battles.$inferSelect;
 export type DuelRow = typeof duels.$inferSelect;
+export type ShiftRow = typeof shifts.$inferSelect;
+export type LineupRow = typeof lineups.$inferSelect;
 export type DuelSeatRow = typeof duelSeats.$inferSelect;
 export type ExpeditionRow = typeof expeditions.$inferSelect;
 export type TowerRunRow = typeof towerRuns.$inferSelect;

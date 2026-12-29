@@ -26,6 +26,6 @@ export function giftChanges({ skills, ultimate, trait, passive }: Pick<CreatureV
   return gifts.filter(({ kind, fate }) => kind !== 'Role gift' || fate !== 'same')
 }
 
-export interface Price { resource: Resource; amount: number; left: number | null }
+export interface Price { resource: Resource | 'echoes'; amount: number; left: number | null }
 export const pricesOf = ({ needs }: Pick<EvolutionPathView, 'needs'>, balances: Balances | undefined): Price[] =>
-  needs.flatMap(({ cost, target }) => (cost ? [{ resource: cost, amount: target, left: balances ? balances[cost] - target : null }] : []))
+  needs.flatMap(({ cost, target }) => (cost ? [{ resource: cost, amount: target, left: balances && cost !== 'echoes' ? balances[cost] - target : null }] : []))

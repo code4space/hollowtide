@@ -43,5 +43,6 @@ export function guestView(guest: EncounterRow, meet: Meet, meeting: Meeting): En
   return {
     id, species: speciesView(species), epithet, rumour, meeting, nature: natureOf(species), refusals: failedThrows,
     attempts: attemptsOf(guest), base: BASE_CHANCE[species.tier], parts: partsOf(meet), chances: chancesFor(meet), approach: completed(approach), trail, favoured,
+    place: guest.place, grown: guest.grownLevel ? { level: guest.grownLevel } : null,
   };
 }

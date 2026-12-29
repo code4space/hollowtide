@@ -1,4 +1,5 @@
 import type { CareAct, Food, Gift, NatureId, StoryLine } from '@hollowtide/contracts';
+import { ARRIVALS } from './companions/arrivals.js';
 import { BLOOM } from './companions/bloom.js';
 import { EMBER } from './companions/ember.js';
 import { FROST } from './companions/frost.js';
@@ -40,7 +41,7 @@ export interface Companion {
 }
 
 // Keyed by the youngest form
-export const COMPANIONS: Record<string, Companion> = { ...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN };
+export const COMPANIONS: Record<string, Companion> = { ...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...ARRIVALS };
 // Great beasts keep to themselves
 export const natureOf = (species: Species): NatureId | null => (isGreatBeast(species) || species.source === 'part' ? null : companionOf(species).nature);
 export function companionOf(species: Species): Companion {

@@ -98,6 +98,7 @@ export function battleView(state: BattleState, viewer: Side, { id, mode, version
     boss: state.boss ? bossView(state.boss, standing(state, state.boss.lead)) : sleeperView(state), drill: drillView(state),
     captain: captainView(state, viewer), rivalResolve: captainOf(state, viewer === 0 ? 1 : 0)?.resolve ?? null, summons: (state.summons ?? []).map((each) => summonView(each, viewer)),
     weather: weatherView(state), pressure: Math.round(pressureOf(state) * 100), ...foresee(state, viewer),
+    mate: null, vow: null,
   };
 }
 

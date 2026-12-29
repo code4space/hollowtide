@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { EncounterView, Feature, GachaState, OddsResponse, OfferResult, VisitorsPage } from '@hollowtide/contracts'
 import { creature, learner, mockApi, player, signedInHandlers } from '../../test/fixtures'
-import { baited, makeAnswer, makeGlade, makeGuest, makeOdds, makeRing, refusedOnce } from '../../test/guests'
+import { baited, makeAnswer, makeDuplicate, makeGlade, makeGuest, makeOdds, makeRing, refusedOnce } from '../../test/guests'
 import { renderApp } from '../../test/renderApp'
 import { markOffer, markSeen } from './show/memory'
 
@@ -377,16 +377,16 @@ describe('an answer', () => {
   })
 
   it('says little about a common kind everybody knows', async () => {
-    const result = await hear(makeGuest(1, { meeting: 'crew' }), makeAnswer(true, makeGlade(null), { creature, duplicate: { starGained: true, shards: 0, dust: 10 } }))
+    const result = await hear(makeGuest(1, { meeting: 'crew' }), makeAnswer(true, makeGlade(null), { creature, duplicate: makeDuplicate({ starGained: true }) }))
     expect(result.textContent).not.toContain('Nova')
     expect(within(result).queryByRole('link', { name: 'Its page in the Almanac' })).toBeNull()
   })
 
   it.each([
-    [{ starGained: true, shards: 0, dust: 10 }, 'gained a star'],
-    [{ starGained: false, shards: 20, dust: 10 }, '20 shards'],
+    [{ starGained: true }, 'gained a star'],
+    [{ shards: 20 }, '20 shards'],
   ])('says what a second of its kind brings: %o', async (duplicate, words) => {
-    await hear(makeGuest(3, { meeting: 'crew' }), makeAnswer(true, makeGlade(null), { creature, duplicate }))
+    await hear(makeGuest(3, { meeting: 'crew' }), makeAnswer(true, makeGlade(null), { creature, duplicate: makeDuplicate(duplicate) }))
     expect(screen.getByTestId('duplicate-result').textContent).toContain(words)
   })
 

@@ -112,19 +112,32 @@ export const JOURNEY: JourneyStep[] = [
 // Drills the guide asks for, by the step that does
 export const DRILL_STEPS: Partial<Record<PracticeId, string>> = { turns: 'ropes', captain: 'word', together: 'together', weather: 'weather' };
 // Opens when the guide is behind you
-export const OPEN_WATER: Feature[] = ['duels', 'highStakes', 'tides'];
+export const OPEN_WATER: Feature[] = ['duels', 'highStakes', 'tides', 'mill'];
+// Opens by what a player has done, once the guide is behind them
+export interface Deed { feature: Feature; task: string; target: number; measure: (facts: Facts) => number }
+export const DEEDS: Deed[] = [
+  { feature: 'mate', task: 'Win 30 fights', target: 30, measure: ({ tally }) => tally('battlesWon') },
+  { feature: 'stair', task: 'Finish Lanternmire', target: 1, measure: ({ finished }) => Number(finished('lanternmire')) },
+  { feature: 'orrery', task: 'Finish Kiln Atoll', target: 1, measure: ({ finished }) => Number(finished('kiln')) },
+  { feature: 'calling', task: 'Befriend 24 kinds of driftkin', target: 24, measure: ({ kin }) => kin.length },
+];
 
 export const FEATURE_NAMES: Record<Feature, string> = {
   cove: 'The Cove', starter: 'Your first partner', care: 'Looking after a Familiar', harbour: 'The harbour', adventure: 'Adventure', captain: 'Your commands', encounter: 'Encounter', collection: 'Collection',
   almanac: 'The Almanac', journal: 'The Journal', bonds: 'Wishes and presents', arena: 'The Arena', evolution: 'Evolution', tower: 'The Spire', duels: 'Duels and friends',
   highStakes: 'High Stakes', tides: 'Tide events', deep: 'The Undertow',
+  mill: 'The Tide Mill', mate: 'Your first mate', stair: 'The Sunken Stair', orrery: 'The Broken Orrery', calling: 'Calling at the hollows',
 };
 export const FEATURES = Object.keys(FEATURE_NAMES) as Feature[];
 
 export const openAt = (step: number): Feature[] => [...JOURNEY.slice(0, step + 1).flatMap(({ opens }) => opens), ...(step >= JOURNEY.length ? OPEN_WATER : [])];
+export const openWith = (step: number, facts: Facts): Feature[] =>
+  [...openAt(step), ...(step >= JOURNEY.length ? DEEDS.filter(({ target, measure }) => measure(facts) >= target).map(({ feature }) => feature) : [])];
 const openedBy = (feature: Feature) => JOURNEY.findIndex(({ opens }) => opens.includes(feature));
 // What has to be done first, in words
 export function lockText(feature: Feature): string {
+  const deed = DEEDS.find((each) => each.feature === feature);
+  if (deed) return deed.task;
   const at = openedBy(feature);
   const { task } = JOURNEY[at < 0 ? JOURNEY.length - 1 : Math.max(0, at - 1)]!;
   return task;

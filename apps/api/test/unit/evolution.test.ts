@@ -3,6 +3,7 @@ import type { Balances } from '@hollowtide/contracts';
 import { KEEPSAKE_IDS } from '../../src/content/economy.js';
 import { EVOLUTIONS, pathsOf, type EvolutionNeed, type EvolutionPath } from '../../src/content/evolutions.js';
 import { findIsland } from '../../src/content/islands.js';
+import { NO_MARKS } from '../../src/content/mastery.js';
 import { SPECIES, speciesNamed } from '../../src/content/species.js';
 import type { CreatureRow } from '../../src/db/schema.js';
 import { RESOURCES } from '../../src/economy/ledger.js';
@@ -11,9 +12,9 @@ import { evolutionViews, priceOf, stepsOf, textOf, type Deeds } from '../../src/
 const purse = (amounts: Partial<Balances> = {}) => ({ ...Object.fromEntries(RESOURCES.map((resource) => [resource, 0])), ...amounts }) as Balances;
 const creature = (species: string, values: Partial<CreatureRow> = {}): CreatureRow => ({
   id: 'c', playerId: 'p', speciesId: speciesNamed(species).id, level: 1, exp: 0, star: 1, temperament: 'even',
-  roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, affinity: 0, care: {}, look: {}, exiledAt: null, caughtAt: new Date(), ...values,
+  roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, affinity: 0, care: {}, look: {}, origin: null, trials: {}, exiledAt: null, caughtAt: new Date(), ...values,
 });
-const deeds = (values: Partial<Deeds> = {}): Deeds => ({ kin: [], owned: [], met: new Set(), towerBest: 0, secrets: 0, finished: () => false, knowledge: () => 0, found: () => false, balances: purse(), ...values });
+const deeds = (values: Partial<Deeds> = {}): Deeds => ({ kin: [], owned: [], met: new Set(), towerBest: 0, secrets: 0, finished: () => false, knowledge: () => 0, found: () => false, balances: purse(), marks: () => NO_MARKS, away: new Map(), ...values });
 const named = (...names: string[]) => names.map(speciesNamed);
 const view = (row: CreatureRow, to: string, known = deeds()) => evolutionViews(row, known).find(({ speciesId }) => speciesId === speciesNamed(to).id)!;
 

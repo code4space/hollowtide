@@ -14,7 +14,7 @@ export const SLEEPER_BEASTS: Species[] = from('sleeper');
 export const isGreatBeast = ({ source }: Species) => source === 'warden' || source === 'sleeper';
 // Everyone who can become a Familiar
 export const SPECIES: Species[] = from('wild', 'branch', 'mission');
-// Drawn at the shore, met on islands, offered as partners
+// Met on islands, offered as partners. Who is drawn is told by the hollows
 export const WILD_SPECIES: Species[] = from('wild');
 // Fought in the arena and the Spire once a team is strong
 export const RIVAL_SPECIES: Species[] = from('wild', 'branch');
@@ -31,10 +31,12 @@ export function speciesNamed(name: string): Species {
   return species;
 }
 export const youngest = (species: Species): Species => (species.evolvesFrom === null ? species : youngest(getSpecies(species.evolvesFrom)));
+// Every form of its line, branches too
+export const familyOf = (species: Species): Species[] => { const first = youngest(species); return SPECIES.filter((member) => youngest(member) === first); };
 export const findSpecies = (id: number) => byId.get(id);
 export const spriteOf = ({ name }: Species) => name.toLowerCase().replaceAll(' ', '');
 
 export function speciesView(species: Species): SpeciesView {
-  const { id, name, elements, role, tier, base, source } = species;
-  return { id, name, sprite: spriteOf(species), elements, role, tier, base, source, ...defenceProfile(elements) };
+  const { id, name, elements, role, tier, base, source, stage } = species;
+  return { id, name, sprite: spriteOf(species), elements, role, tier, base, source, stage, ...defenceProfile(elements) };
 }

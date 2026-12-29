@@ -1,4 +1,5 @@
 import type { Kit } from './effects.js';
+import { ARRIVAL_KITS } from './kits/arrivals.js';
 import { BLOOM_KITS } from './kits/bloom.js';
 import { EMBER_KITS } from './kits/ember.js';
 import { FROST_KITS } from './kits/frost.js';
@@ -16,5 +17,5 @@ import type { KitId } from './roster.js';
 // One kit for each family line, in no other place
 export const KITS: Record<KitId, Kit> = {
   ...TIDE_KITS, ...EMBER_KITS, ...BLOOM_KITS, ...GALE_KITS, ...STONE_KITS, ...SPARK_KITS, ...FROST_KITS, ...VENOM_KITS, ...GLOOM_KITS, ...LUMEN_KITS, ...WARDEN_KITS,
-  ...SLEEPER_KITS,
+  ...SLEEPER_KITS, ...ARRIVAL_KITS,
 };

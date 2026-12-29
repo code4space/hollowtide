@@ -11,7 +11,10 @@ export type Food = 'plum' | 'kelp' | 'nut' | 'root' | 'mint';
 export type Taste = 'sweet' | 'salty' | 'spicy' | 'bitter' | 'fresh';
 export type Gift = 'ribbon' | 'marble' | 'whistle' | 'pebble' | 'posy';
 export type Treat = Food | Gift;
-export type Resource = Charm | 'draw' | 'dust' | 'shard' | Keepsake | Treat;
+// Read for experience, from thin to thick
+export type Book = 'notes' | 'log' | 'memoir';
+// Amber is spent on great evolutions
+export type Resource = Charm | 'draw' | 'dust' | 'shard' | 'amber' | Keepsake | Treat | Book;
 export type Balances = Record<Resource, number>;
 export type StatusKind = 'burn' | 'poison' | 'chill' | 'shock' | 'sleep';
 export type ConditionId =
@@ -28,7 +31,7 @@ export type SummonId = 'swarm' | 'shade' | 'snowman' | 'smallSun' | 'pinwheel';
 export type TemperamentId = 'even' | 'fierce' | 'stout' | 'fleet' | 'hale' | 'sly' | 'stern' | 'wild';
 export type ArenaMode = 'normal' | 'highStakes';
 // Practice fights leave no mark on anybody
-export type SoloMode = ArenaMode | 'adventure' | 'tower' | 'practice' | 'deep';
+export type SoloMode = ArenaMode | 'adventure' | 'tower' | 'practice' | 'deep' | 'trial';
 export type BattleMode = SoloMode | 'duel';
 export type SkillTarget = 'enemy' | 'ally' | 'self' | 'team' | 'foes';
 
@@ -40,6 +43,8 @@ export interface SpeciesView {
   // Sprite names the folder of its artwork
   id: number; name: string; sprite: string; elements: Element[]; role: Role; tier: Tier; base: Stats;
   weakTo: Element[]; resists: Element[]; source: SpeciesSource;
+  // Its place in its line, both 1 for a kind without one
+  stage: { at: number; of: number };
 }
 
 export type SkillSlot = 'knack' | 'element' | 'signature';
@@ -57,26 +62,48 @@ export interface SkillView {
   cooldown: number; target: SkillTarget; anyone?: boolean; element: Element | null; signature: boolean; upgradeCost: number | null;
   // Percent of its first strength that each rank adds
   rankBonus: number;
+  // Null at the highest rank, and until the creature knows it
+  next: RankUpView | null;
+  // Ranks that open something, in order
+  rungs: RungView[];
   // What the last form of the line adds, null when it already has it
   grows: string | null;
   // Null once the creature knows it
   unlocksAt: number | null;
   facts: FactView[];
 }
+// One number of something, now and after
+export interface GrowthView { icon: FactIcon; label: string; from: string; to: string }
+export interface RungView { rank: number; name: string; text: string; reached: boolean }
+// Opens is new with this rank, null when only numbers grow
+export interface RankUpView { rank: number; dust: number; echoes: number; grows: GrowthView[]; opens: { name: string; text: string } | null }
+export interface StarUpView { star: number; shards: number; levelCap: { from: number; to: number }; stats: { from: Stats; to: Stats }; opens: { name: string; text: string } | null }
 export interface PassiveView { name: string; description: string }
 export type EvolutionNeedKind =
-  | 'level' | 'dust' | 'keepsake' | 'memory' | 'kinds' | 'friend' | 'island' | 'secrets' | 'tower' | 'star' | 'rank' | 'fed' | 'bond' | 'find';
+  | 'level' | 'dust' | 'keepsake' | 'memory' | 'kinds' | 'friend' | 'island' | 'secrets' | 'tower' | 'star' | 'rank' | 'fed' | 'bond' | 'find' | 'amber' | 'echoes' | 'trial';
 // Text is only a hint, and the numbers are 0, until the need is known
 export interface EvolutionNeedView {
   kind: EvolutionNeedKind; text: string; known: boolean; met: boolean; progress: number; target: number;
-  // Set when evolving spends it
-  cost: Resource | null;
+  // Set when evolving spends it. Echoes belong to the family
+  cost: Resource | 'echoes' | null;
 }
+export type VowId = 'nobodyFalls' | 'ownHands' | 'everybodyWhole' | 'swallowTheDark' | 'letItRise' | 'eyesOnIt';
+export interface VowView { id: VowId; name: string; text: string }
+// A meeting with what it could become. Won and with the vow kept, it is passed
+export interface TrialView {
+  name: string; text: string; vow: VowView; level: number; foes: FoesView;
+  tries: number; passed: boolean;
+  // Null once it may be tried
+  opensWith: string | null;
+}
+export interface TrialBody { targetSpeciesId: number; creatureIds: string[] }
 export interface EvolutionPathView {
   speciesId: number;
   // Null until the player has met this form or can evolve into it
   species: SpeciesView | null;
   whisper: string; needs: EvolutionNeedView[]; ready: boolean;
+  // Only great evolutions have one
+  trial: TrialView | null;
   changes: { stats: Stats; role: Role; knack: PassiveView; element: PassiveView; signature: PassiveView; ultimate: PassiveView; trait: PassiveView; passive: PassiveView } | null;
 }
 
@@ -98,11 +125,23 @@ export type TalentId =
   | 'heals' | 'shields' | 'taunts' | 'revives' | 'cures' | 'strengthens' | 'quickens' | 'momentum'
   | 'sweeps' | 'breaks' | 'strips' | 'weakens' | 'slows' | 'burn' | 'chill' | 'shock' | 'poison' | 'sleep' | 'marked' | 'weather' | 'summons';
 
+// How well a player knows a whole family. Earned counts every echo there ever was
+export type MasteryRank = 0 | 1 | 2 | 3 | 4 | 5;
+export interface MasteryBrief { family: number; rank: MasteryRank; echoes: number }
+export interface MasteryGift { rank: MasteryRank; name: string; text: string; at: number; reached: boolean }
+export interface MasteryView extends MasteryBrief { name: string; earned: number; next: number | null; gifts: MasteryGift[]; sources: string[] }
+// Raised was evolved by the player, grown was found like that
+export type Origin = 'raised' | 'grown';
+
 export interface CreatureView {
   // One sentence on what it does in a fight, and the same as marks
   gist: string; talents: TalentId[];
   id: string; species: SpeciesView; level: number; exp: number; expToNext: number | null; levelCap: number;
   star: number; maxStar: number; starUpCost: number | null;
+  starNext: StarUpView | null; starRungs: { star: number; name: string; text: string; reached: boolean }[];
+  origin: Origin | null; mastery: MasteryBrief;
+  // At the mill until then, null when it is home
+  awayUntil: string | null;
   temperament: { id: TemperamentId; name: string; up: keyof Stats | null; down: keyof Stats | null };
   stats: Stats; power: number; skills: SkillView[]; ultimate: UltimateView; passive: PassiveView; trait: PassiveView;
   evolutions: EvolutionPathView[]; wins: number; bond: BondBrief;
@@ -152,7 +191,9 @@ export interface PlayerView {
 // What the guide opens, for good, one by one
 export type Feature =
   | 'cove' | 'starter' | 'care' | 'harbour' | 'adventure' | 'captain' | 'encounter' | 'collection' | 'almanac' | 'journal' | 'bonds'
-  | 'arena' | 'evolution' | 'tower' | 'deep' | 'duels' | 'highStakes' | 'tides';
+  | 'arena' | 'evolution' | 'tower' | 'deep' | 'duels' | 'highStakes' | 'tides'
+  // Opened by deeds, not by the guide
+  | 'mill' | 'mate' | 'stair' | 'orrery' | 'calling';
 export interface JourneyStepView {
   id: string; at: number; of: number; title: string; task: string; tip: string;
   // Screen where it is done
@@ -171,6 +212,33 @@ export interface Credentials { username: string; password: string }
 export interface StarterResponse { options: SpeciesView[] }
 export interface ChooseStarterBody { speciesId: number }
 
+// Where driftkin gather. The first one is home
+export type PlaceId = 'glade' | 'stair' | 'orrery';
+export type HabitId = 'patience' | 'shadows' | 'lens';
+export interface PlaceView {
+  id: PlaceId; name: string; where: string; tagline: string; elements: Element[];
+  open: boolean; opensWith: string | null;
+  habit: { id: HabitId; name: string; text: string };
+  // Chance of tier 6 and up for a plain search, and of somebody grown
+  rare: number; grown: number;
+  // Kinds that live here, how many are befriended, and the ones found nowhere else
+  kinds: { all: number; befriended: number; onlyHere: { species: SpeciesView | null; befriended: boolean }[] };
+  // Comes more often this week
+  passing: { species: SpeciesView | null; endsAt: string } | null;
+  // Element the lens points at
+  lens: Element | null;
+  // Not looked around yet today
+  look: boolean;
+  // Told once, on the first visit
+  arrival: StoryLine[] | null;
+}
+export interface LensBody { element: Element | null }
+export interface PlaceBody { place: PlaceId }
+export interface LookAroundResult { text: string; balances: Partial<Balances>; state: GachaState }
+// Two guests of the same tier under the water, until one is called
+export interface ShadowView { index: 0 | 1; elements: Element[]; sprite: string; meeting: Meeting; hint: string }
+export interface ShadowBody { index: 0 | 1 }
+
 // Every chance is a percent, 0 to 100
 // New was never seen before, known is not in the crew
 export type Meeting = 'new' | 'known' | 'crew';
@@ -185,7 +253,7 @@ export interface ApproachView { charm: Charm; rings: RingView[]; length: number;
 // When a touch began, and for a long ring when it was let go
 export type Press = number | [began: number, ended: number];
 // What the chance is made of. Factor 1 changes nothing
-export interface ChancePart { id: 'base' | 'trust' | 'standing' | 'company' | 'newcomer'; name: string; factor: number }
+export interface ChancePart { id: 'base' | 'trust' | 'standing' | 'company' | 'kin' | 'newcomer'; name: string; factor: number }
 // Least with every ring missed, best with every ring perfect
 export interface ChanceView { least: number; best: number }
 export interface EncounterView {
@@ -196,11 +264,18 @@ export interface EncounterView {
   approach: ApproachView | null;
   // It got away before, or the tide of the day brought it
   trail: boolean; favoured: boolean;
+  place: PlaceId;
+  // Came as a later form, and stands at this level
+  grown: { level: number } | null;
 }
 // Shift is the chance of the tiers it favours, for a plain search and with this bait
 export interface LureView { charm: Charm; cost: number; text: string; shift: { from: number; to: number } | null }
 export interface TrailView { species: SpeciesView; escapes: number }
 export interface GachaState {
+  // Where the player stands, and every hollow there is
+  place: PlaceId; places: PlaceView[];
+  // Set while two wait to be chosen from, and then there is no encounter yet
+  shadows: { id: string; tier: Tier; options: ShadowView[] } | null;
   encounter: EncounterView | null; balances: Balances;
   // Guests of an old party who still wait
   waiting: number;
@@ -215,6 +290,7 @@ export interface DrawBody { currentEncounterId: string | null; lure?: Charm }
 export interface ApproachBody { encounterId: string; charm: Charm; refusals: number }
 // Touches in milliseconds from the start. Null lets the lead Familiar do it
 export interface OfferBody { encounterId: string; refusals: number; touches: Press[] | null }
+export interface DuplicateView { starGained: boolean; shards: number; dust: number; echoes: number; mastery: MasteryView; rankUp: MasteryGift | null }
 export interface OfferResult {
   caught: boolean;
   // It has gone, and left a trail
@@ -222,19 +298,52 @@ export interface OfferResult {
   chance: number; touches: Touch[]; quality: number; creature: CreatureView | null;
   // The missed ring that a run of Perfects made up for
   mended: number | null;
-  duplicate: { starGained: boolean; shards: number; dust: number } | null; consolation: Partial<Balances>; state: GachaState;
+  duplicate: DuplicateView | null; consolation: Partial<Balances>; state: GachaState;
+}
+export interface PlaceOdds {
+  id: PlaceId; name: string;
+  encounter: { tier: Tier; chance: number; speciesCount: number }[];
+  // Of every search, and how many of them are a last form
+  grown: { chance: number; last: number };
 }
 export interface OddsResponse {
-  encounter: { tier: Tier; chance: number; speciesCount: number; kindsNeeded: number }[];
+  places: PlaceOdds[]; kindsNeeded: { tier: Tier; kinds: number }[];
+  // How much more often within a tier
+  factors: { favoured: number; fresh: number; passing: number; lens: number };
+  kin: { owned: number; perRank: number; glowPerRank: number };
+  // What a first mate's hands are worth
+  mate: { touch: Touch; text: string };
   catch: { tier: Tier; base: number; attempts: number; chances: Record<Charm, ChanceView> }[];
   charms: Record<Charm, { factor: number; text: string }>;
   // Tune is the run of Perfects that makes up for one miss
   approach: { least: number; best: number; tune: number };
   pity: { guaranteedAt: number; rareTier: Tier; growsFrom: number; growsBy: number };
-  trust: number; standing: { perKind: number; upTo: number }; company: number; cap: number; trailChance: number; favouredFactor: number;
+  trust: number; standing: { perKind: number; upTo: number }; company: number; cap: number; trailChance: number;
   // Refusals a guest from a trail starts with
   trailTrust: number;
   newcomer: { least: number; best: number; until: number };
+}
+
+// The first mate searches. One guest for each request, and the browser asks again
+export type CallStop = 'fresh' | 'grown' | 'tier' | 'species' | 'noDraws' | 'noBait' | 'approach';
+export interface CallPlan {
+  place: PlaceId;
+  // Stops for everybody new and everybody grown as well
+  tier: Tier | null; species: number | null;
+  // Best bait first. Nothing else is touched
+  bait: Charm[];
+  // How often to offer to a kind that is in the crew already
+  offers: 0 | 1 | 2 | 3 | 4 | 5;
+}
+export interface CallBody { plan: CallPlan; currentEncounterId: string | null }
+export interface CallOffer { charm: Charm; chance: number; accepted: boolean }
+export interface CallResult {
+  // Null when there was nothing to search with
+  guest: { species: SpeciesView; meeting: Meeting; grown: boolean; trail: boolean } | null;
+  // Waits means that it is still there, for the player
+  outcome: 'joined' | 'passedBy' | 'escaped' | 'waits' | 'none';
+  offers: CallOffer[]; duplicate: DuplicateView | null;
+  spent: Partial<Balances>; stop: { why: CallStop; text: string } | null; state: GachaState;
 }
 
 // What the player knows as captain, and what goes into battle
@@ -392,6 +501,78 @@ export interface LookView {
 export interface ScoutView { team: TeamReport; looks: LookView[] }
 export interface SuggestionView { creatureIds: string[]; text: string }
 
+// Eight ways to win
+export type StrategyId = 'balanced' | 'burst' | 'sustain' | 'combo' | 'weather' | 'control' | 'ultimate' | 'slayer';
+export type AxisId = 'burst' | 'staying' | 'control' | 'tempo' | 'reach' | 'momentum';
+export interface LineupMember { creatureId: string; job: string; why: string }
+// What holds it together, and who has a part in it
+export interface SynergyView { kind: 'bonus' | 'reaction' | 'weather' | 'gain' | 'trait' | 'command'; icon: TeamBond['icon'] | CommandId | null; name: string; text: string; who: string[] }
+// Now joins as it is, grow only needs what is told in needs
+export interface UpgradeView { place: number; leaves: { id: string; name: string }; joins: { id: string; species: SpeciesView }; when: 'now' | 'grow'; why: string; needs: string | null }
+export interface LineupView {
+  strategy: StrategyId; name: string; idea: string;
+  // Three steps, read before a fight
+  plan: string[];
+  members: LineupMember[]; synergies: SynergyView[];
+  strengths: string[]; weaknesses: string[]; counters: string[];
+  // From 0 to 100, beside the best that this crew could do
+  axes: Record<AxisId, number>;
+  // Commands that suit it
+  commands: { id: CommandId; name: string; why: string }[];
+  // How it stands against the foes that were asked about, null without any
+  against: { score: number; text: string } | null;
+  upgrades: UpgradeView[];
+  // What the crew has nobody for, null when it is all there
+  lacks: string | null;
+}
+export interface SavedLineup { slot: number; name: string; creatureIds: string[] }
+export interface LineupsView {
+  lineups: LineupView[]; saved: SavedLineup[]; slots: number;
+  // Best for these foes first, with a reason
+  picks: { strategy: StrategyId; why: string }[];
+}
+export interface SaveLineupBody { name: string; creatureIds: string[] }
+// The same reading for a team that the player made
+export interface DryRunBody { creatureIds: string[]; foes?: Element[][]; level?: number }
+export interface DryRunView {
+  fights: number; won: number;
+  // On average, over the fights that were won
+  rounds: number | null;
+  falls: { id: string; name: string; share: number }[];
+  text: string; advice: string | null;
+}
+
+// Where Familiars turn the wheel of the harbour
+export type ProgramId = 'wheel' | 'errands' | 'songs';
+export interface ProgramView {
+  id: ProgramId; name: string; text: string; hours: number[]; open: boolean; opensWith: string | null;
+  // Wanted for errands today
+  wanted: Element | null;
+}
+// What it would come home with. Capped says that nobody could teach it more
+export interface ShiftForecast { hours: number; exp: number; levelTo: number; capped: boolean; also: string | null }
+export interface MillWorkerView {
+  id: string; creature: CreatureView; program: ProgramId; hours: number; startedAt: string; endsAt: string; ready: boolean;
+  forecast: ShiftForecast;
+  // What it has learned so far, should it be called home
+  soFar: number;
+}
+export interface MillView {
+  level: number; places: number; workers: MillWorkerView[]; programs: ProgramView[];
+  // Nobody learns beyond this
+  ceiling: { level: number; name: string | null };
+  upgrade: { level: number; cost: Partial<Balances>; brings: string[] } | null;
+  books: { id: Book; name: string; text: string; exp: number; owned: number }[];
+}
+export interface StartShiftBody { creatureId: string; program: ProgramId; hours: number }
+export interface ForecastQuery { creatureId: string; program: ProgramId }
+export interface ShiftResult {
+  mill: MillView; creature: CreatureView; levelBefore: number; expGained: number; balances: Partial<Balances>;
+  echoes: number; mastery: MasteryView | null; early: boolean; text: string;
+}
+export interface ReadBody { book: Book; count: number }
+export interface ReadResult { creature: CreatureView; levelBefore: number; expGained: number; used: number; balances: Balances; text: string }
+
 export interface WeatherKind { id: WeatherId; name: string; description: string; elements: [Element, Element] }
 export interface WeatherView extends WeatherKind { roundsLeft: number }
 // What an action of the acting creature would do on average. Action is 'attack', 'ultimate' or a skill id
@@ -504,7 +685,16 @@ export interface BattleRewards {
   // A Warden teaches one, the first time
   learned?: Pick<CommandInfo, 'id' | 'name' | 'description'>;
   deep?: DeepRewards;
+  // Passed needs a win and a vow that held
+  trial?: { creatureId: string; name: string; into: string; passed: boolean; kept: boolean; text: string };
 }
+// The first mate at the helm
+export type Stance = 'balanced' | 'aggressive' | 'defensive' | 'boss';
+export interface StanceView { id: Stance; name: string; text: string; open: boolean; opensWith: string | null }
+// Blocked says why this fight has to be fought by hand
+export interface MateView { stances: StanceView[]; blocked: string | null }
+export interface MateBody { version: number; stance: Stance }
+export interface VowStandView extends VowView { state: 'open' | 'kept' | 'broken'; gauge: BossGauge | null }
 export interface BattleView {
   id: string; mode: BattleMode; version: number; round: number; activeUnit: string | null; order: string[];
   // As far as anyone can tell now
@@ -523,13 +713,18 @@ export interface BattleView {
   forecast: ForecastView[];
   // Moves that would soften what foes have announced
   shelter?: ShelterView[];
+  // Null where nobody may take over, and before the player has one
+  mate: MateView | null;
+  // Set in a trial
+  vow: VowStandView | null;
 }
 // What any hit of the own team may leave
 export interface SetUpView { percent: number; leaves: (StatusKind | 'marked')[] }
 export interface StartBattleBody { mode: ArenaMode; creatureIds: string[]; wagerId?: string }
 export interface BattleActionBody { version: number; action: BattleAction }
 // Opening is the board before any event
-export interface BattleStep { battle: BattleView; events: BattleEvent[]; opening?: BattleView }
+// Mate is set when the first mate chose, with its reason
+export interface BattleStep { battle: BattleView; events: BattleEvent[]; opening?: BattleView; mate?: { action: BattleAction; why: string } }
 export interface ActiveBattleResponse { battle: BattleView | null }
 
 // One step of a guided fight. Only what it asks for is allowed
@@ -670,7 +865,7 @@ export interface JoinExpeditionBody { creatureId: string }
 export interface ChooseOptionBody { choiceId: string }
 
 export type GoalKind = 'story' | 'side' | 'daily' | 'weekly' | 'achievement';
-export type GoalTopic = 'combat' | 'explore' | 'collect' | 'tower' | 'bond';
+export type GoalTopic = 'combat' | 'explore' | 'collect' | 'tower' | 'bond' | 'raise';
 export interface GoalView {
   id: string; kind: GoalKind; topic: GoalTopic; title: string; text: string; progress: number; target: number;
   reward: Partial<Balances>; titleReward: string | null; state: 'active' | 'ready' | 'claimed';
@@ -707,6 +902,9 @@ export interface AlmanacBranch { id: number; from: number | null; state: Almanac
 export interface AlmanacPage {
   entry: AlmanacEntry;
   size: string | null; diet: string | null; habitat: string | null;
+  // Hollows where it can be met, and whether it is ever drawn at all
+  found: { places: { id: PlaceId; name: string }[]; text: string } | null;
+  mastery: MasteryView | null;
   origin: string | null; nature: string | null; gift: string | null; growth: string | null;
   note: { name: string; portrait: string; text: string } | null;
   secrets: AlmanacSecret[];

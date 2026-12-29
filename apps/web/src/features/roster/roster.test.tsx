@@ -11,7 +11,7 @@ const ready: CreatureView = {
   ...creature,
   skills: [ability('knack', 'knack'), ability('kindle', 'element'), ability('stoke', 'signature', { grows: 'Also burns' })],
   evolutions: [{
-    speciesId: 5, species: grownSpecies, whisper: 'The horns are winning.', ready: true,
+    speciesId: 5, species: grownSpecies, whisper: 'The horns are winning.', ready: true, trial: null,
     needs: [{ kind: 'dust', text: '100 dust', known: true, met: true, progress: 100, target: 100, cost: 'dust' }],
     changes: { stats: { hp: 150, atk: 95, def: 58, spd: 80 }, role: 'Combat', knack: creature.skills[0]!, element: { name: 'scree name', description: 'Chips.' }, signature: { name: 'stoke name', description: 'Burns twice.' }, ultimate: creature.ultimate, trait: creature.trait, passive: creature.passive },
   }],

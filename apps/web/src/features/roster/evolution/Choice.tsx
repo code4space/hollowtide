@@ -65,7 +65,7 @@ export function Choice({ creature, balances, first, onConfirm, onClose }: Props)
             {prices.length === 0 && 'nothing from your bag'}
             {prices.map(({ resource, amount, left }) => (
               <span key={resource}>
-                <Icon src={resourceIcon(resource)} /> {amount} {RESOURCE_NAMES[resource]}
+                {resource !== 'echoes' && <Icon src={resourceIcon(resource)} />} {amount} {resource === 'echoes' ? 'echoes' : RESOURCE_NAMES[resource]}
                 {left !== null && ready && <small> ({left} left)</small>}
               </span>
             ))}
