@@ -428,6 +428,19 @@ Sleepers, `npm run sim:sleepers`, 200 fights each, a team of the level of the de
 
 They take 10 to 18 rounds. For Fugurnace and Horologgerhead "sensible" already sees when to strike, so knowing adds little for a bot. A person has to find that out.
 
+The first mate, `npm run sim:mate`, 150 to 600 fights each. Wins, rounds of a won fight, and the health the team has left:
+
+| Fight | Sensible | Keep steady | Press on | Hold the line | Mind the beast |
+|---|---|---|---|---|---|
+| Arena, normal | 94%, 5.7, 75% | 91%, 5.6, 77% | 90%, 5.4, 71% | 92%, 6.4, 80% | 93%, 5.9, 79% |
+| Islands, wild | 96%, 4.8, 79% | 94%, 4.9, 79% | 94%, 4.6, 75% | 94%, 5.4, 81% | 94%, 4.9, 81% |
+| Islands, elite | 81%, 5.1, 66% | 82%, 5.1, 66% | 82%, 4.8, 63% | 78%, 5.6, 70% | 80%, 4.9, 67% |
+| Wardens, all five | 69%, 7.7, 56% | 69%, 7.9, 57% | 67%, 7.5, 51% | 72%, 8.8, 61% | 71%, 8.3, 60% |
+| Sleepers, depth 1 | 68% | 71% | 70% | 73% | 86% |
+| Sleepers, depth 3 | 58% | 61% | 60% | 63% | 79% |
+
+In ordinary fights all four win about as often. *Press on* is the quickest and *Keep steady* hardly slower, with more health left. *Hold the line* takes the longest, brings the team home healthiest and wins a little more often against Wardens. *Mind the beast* is made for Sleepers: a bot that knows their rules wins 84% and 75% there. A decision takes one to two milliseconds.
+
 Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play well and hide their plans:
 
 | Teams | First side wins | Rounds | Decided by the round limit |
