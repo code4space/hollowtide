@@ -11,6 +11,8 @@ import { Playing } from '../../approach/Playing'
 import { Director, type Act } from '../../show/Director'
 import { orreryLayoutFor } from './layout'
 import { Orrery } from './Orrery'
+import { Raster } from './Raster'
+import { RING_COUNT } from './Rings'
 
 const SCREENS = [['phone', 375, 720], ['small phone', 320, 568], ['phone on its side', 780, 360], ['tablet', 820, 1180], ['laptop', 1280, 720], ['desktop', 1920, 1080]] as const
 const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -262,6 +264,17 @@ describe('the lens', () => {
     await play(3)
     expect(opened).toBeLessThan(-60)
     expect(placeOf(scene)).toBeCloseTo(opened, 0)
+  })
+  it('hangs among all the rings in the very first picture, and in the next one after it is set', () => {
+    const band = vi.spyOn(Raster.prototype, 'band')
+    const { scene, frame } = visit(1280, 720)
+    const drawn = () => new Set(band.mock.calls.map(([{ radius }]) => radius)).size
+    scene.draw(drawing().context)
+    expect(drawn()).toBeGreaterThan(RING_COUNT)
+    band.mockClear()
+    scene.lens('gale')
+    frame(1 / 60)
+    expect(drawn()).toBeGreaterThan(RING_COUNT)
   })
   it('swings to another part of the sky, and back when it is cleared', async () => {
     const { scene, play } = visit(1280, 720)

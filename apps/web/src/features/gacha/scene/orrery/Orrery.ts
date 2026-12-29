@@ -94,6 +94,8 @@ export class Orrery extends BaseHollow {
     this.layout = orreryLayoutFor(view)
     const [x, y] = this.spot
     this.rings3d.look(this.layout, view.width, x, y)
+    // They hang there before the first step
+    this.rings3d.step(0, this.pose)
     this.glass.look(this.layout)
     this.bait.look([-Math.min(70, view.width * 0.3), view.height * floorOf(view)], [this.layout.gone[0], this.layout.gone[1] - FEET])
   }
@@ -106,9 +108,9 @@ export class Orrery extends BaseHollow {
     // It has stood there long before anybody came in
     this.isTold = true
     this.glass.settle(this.aim)
-    this.weather.settle(element, this.isSearching)
+    this.weather.settle(element, this.act.kind)
+    this.rings3d.renew()
   }
-  private get isSearching() { return this.act.kind === 'call' || this.act.kind === 'reveal' }
   private get aim() { return aimOf(this.act, this.t) }
 
   // ---- What it answers ----
@@ -261,7 +263,7 @@ export class Orrery extends BaseHollow {
     this.pose = eased(this.pose, poseOf(act, t, this.grade), dt)
     this.rings3d.step(dt, this.pose)
     this.glass.step(dt, this.aim)
-    this.weather.step(dt, this.glass.wants, this.isSearching)
+    this.weather.step(dt, this.glass.wants, act.kind)
     this.heights.step(dt, 1 + this.wind.speed / 40 + this.weather.blows * GALE)
     this.wind.step(dt)
     this.dust.step(dt)
@@ -294,7 +296,7 @@ export class Orrery extends BaseHollow {
     this.rings3d.settle(this.pose)
     // Nothing swings to and fro, so it looks straight down
     this.glass.settle(this.act.kind === 'call' ? aimOf(this.act, 0) : this.aim)
-    this.weather.settle(this.glass.wants, this.isSearching)
+    this.weather.settle(this.glass.wants, this.act.kind)
   }
 
   // ---- The picture ----

@@ -5,6 +5,7 @@ import { viewFor } from '../../../../stage/view'
 import { makeGuest } from '../../../../test/guests'
 import { paper } from '../../../../test/stage'
 import { callCues, revealCues } from '../../show/cues'
+import type { Act } from '../../show/Director'
 import { gradeOf, scriptFor } from '../../show/script'
 import { spotIn } from '../layout'
 import { STILL, type Body } from '../ways'
@@ -50,8 +51,8 @@ describe('two pictures that are painted dot by dot', () => {
 })
 
 describe('the sky the lens looks at', () => {
-  const after = (weather: Weather, seconds: number, wanted: Element | null, isBusy = false) => {
-    for (let t = 0; t < seconds; t += 1 / 30) weather.step(1 / 30, wanted, isBusy)
+  const after = (weather: Weather, seconds: number, wanted: Element | null, during: Act['kind'] = 'rest') => {
+    for (let t = 0; t < seconds; t += 1 / 30) weather.step(1 / 30, wanted, during)
     return [weather.blows, weather.crackles, weather.shines].map((power) => Math.round(power * 10) / 10)
   }
   it('lets one weather go before the next one comes, and clears up', () => {
@@ -61,18 +62,20 @@ describe('the sky the lens looks at', () => {
     expect(after(weather, 3, 'spark')).toEqual([0, 1, 0])
     expect(after(weather, 3, null)).toEqual([0, 0, 0])
   })
-  it('steps back while somebody searches', () => {
-    const [, , shines] = after(new Weather(), 4, 'lumen', true)
-    expect(shines).toBeLessThan(0.5)
+  it('steps back while somebody searches, and is gone while the rings close', () => {
+    const weather = new Weather()
+    expect(after(weather, 4, 'spark', 'reveal')[1]).toBeLessThan(0.5)
+    expect(after(weather, 4, 'spark', 'approach')[1]).toBe(0)
+    expect(after(weather, 4, 'spark', 'rest')[1]).toBe(1)
   })
   it('knows nothing of elements that live elsewhere', () => {
     const weather = new Weather()
-    weather.settle('ember', false)
+    weather.settle('ember', 'rest')
     expect([weather.blows, weather.crackles, weather.shines]).toEqual([0, 0, 0])
   })
   it.each(ELEMENTS)('draws %s on every size', (element) => {
     const weather = new Weather()
-    weather.settle(element, false)
+    weather.settle(element, 'rest')
     for (const [left, floor, rail] of [[90, 130, 96], [200, 180, 150]] as const) for (let time = 0; time < 3; time += 0.1) weather.draw(pen(), left, floor, rail, time)
   })
 })

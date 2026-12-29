@@ -193,6 +193,7 @@ export class Rings {
   }
 
   isDue(time: number) { return this.beat.isDue(time) }
+  renew() { this.beat.renew() }
   // Others are brass as well, and hang between the rings
   draw(ctx: Ctx, x: number, y: number, dye: RGB, time: number, others: readonly Band[] = [], parted = false) {
     const { raster } = this

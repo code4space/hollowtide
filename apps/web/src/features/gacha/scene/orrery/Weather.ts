@@ -2,6 +2,7 @@ import type { Element } from '@hollowtide/contracts'
 import { clamp, type Ctx, type RGB, type Spot } from '../../../../stage/canvas'
 import { drawGlow } from '../../../../stage/glow'
 import { chance, dot, TURN } from '../../../../stage/strokes'
+import type { Act } from '../../show/Director'
 import { bolt } from './bolt'
 
 const { sin, cos, exp, floor, max, round, sqrt } = Math
@@ -11,8 +12,8 @@ type Sky = 'gale' | 'spark' | 'lumen'
 const SKIES: Record<Sky, { glow: RGB; at: Spot }> = { gale: { glow: [44, 118, 98], at: [-0.86, -0.92] }, spark: { glow: [96, 64, 190], at: [0.14, -0.72] }, lumen: { glow: [92, 70, 34], at: [0.88, -0.8] } }
 const isSky = (element: Element | null): element is Sky => element !== null && element in SKIES
 const REACH = 62
-// What is left of it while somebody searches
-const DIMS = 0.35
+// How much of it there is. Nothing flashes while somebody has to look at the rings
+const SHARES: Record<Act['kind'], number> = { rest: 1, call: 0.35, reveal: 0.35, bait: 0.6, approach: 0, decide: 0, answer: 0.6 }
 
 // The part of the sky the lens looks at, and what comes down from there
 export class Weather {
@@ -24,15 +25,15 @@ export class Weather {
   get crackles() { return this.element === 'spark' ? this.power : 0 }
   get shines() { return this.element === 'lumen' ? this.power : 0 }
 
-  step(dt: number, wanted: Element | null, isBusy: boolean) {
+  step(dt: number, wanted: Element | null, during: Act['kind']) {
     const next = isSky(wanted) ? wanted : null
     const isNew = next !== this.element
-    this.power += ((isNew ? 0 : isBusy ? DIMS : 1) - this.power) * (1 - exp(-dt * (isNew ? 9 : 2.6)))
+    this.power += ((isNew ? 0 : SHARES[during]) - this.power) * (1 - exp(-dt * (isNew ? 9 : 2.6)))
     if (isNew && this.power < 0.05) this.element = next
   }
-  settle(wanted: Element | null, isBusy: boolean) {
+  settle(wanted: Element | null, during: Act['kind']) {
     this.element = isSky(wanted) ? wanted : null
-    this.power = isBusy ? DIMS : 1
+    this.power = SHARES[during]
   }
 
   // The ground before the door lies on x, y, and the lens so far above it
