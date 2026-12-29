@@ -24,7 +24,8 @@ const PICTURES: Partial<Record<Task, string>> = { perfect: zoneIcon('perfect'), 
 export function LessonFoot({ lesson: { kind, done }, onSkip }: { lesson: Lesson; onSkip: () => void }) {
   return (
     <div className="lesson-foot">
-      <ol className="lesson-tasks" aria-label="Practice, nothing counts yet">
+      <p className="lesson-note">Only practice. Nothing counts yet.</p>
+      <ol className="lesson-tasks" aria-label="What there is to try">
         {TASKS[kind].map((task, i) => (
           <li key={task} data-task={task} data-done={i < done || undefined} aria-current={i === done ? 'step' : undefined}>
             {PICTURES[task] ? <Icon src={PICTURES[task]} size={24} /> : <i className="lesson-sign" aria-hidden />}

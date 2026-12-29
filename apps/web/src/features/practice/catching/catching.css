@@ -1,6 +1,6 @@
 .catching { display: grid; justify-items: center; gap: var(--space-3); }
 /* The rings need room for their words */
-.catching-field { position: relative; display: grid; place-items: center; width: min(760px, 100%); height: clamp(330px, calc(100svh - 230px), 560px); }
+.catching-field { position: relative; display: grid; place-items: center; width: min(960px, 100%); height: clamp(330px, calc(100svh - 230px), 560px); }
 .catching[data-over='true'] .catching-field { height: 220px; }
 .catching-slip { width: min(560px, calc(100% - 6 * var(--u))); align-items: stretch; }
 .catching-says { display: flex; align-items: center; gap: var(--space-3); min-height: 3.2em; }
@@ -13,6 +13,7 @@
 .catching-guest { --sprite-size: 144px; }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  .catching-field { height: calc(100svh - 110px); }
-  .catching[data-over='true'] .catching-field { height: 150px; }
+  .catching-field { height: calc(100svh - 140px); }
+  .catching[data-over='true'] .catching-field { height: 84px; }
+  .catching-guest { --sprite-size: 96px; }
 }

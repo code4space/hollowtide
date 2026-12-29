@@ -16,11 +16,11 @@ export type Say = 'watch' | 'still' | 'now' | 'holding' | 'letGo' | 'again' | 'w
 
 const TRAVEL = 2600
 const HOLD = 1100
-const WINDOW = { perfect: 130, good: 340 }
+const WINDOW = { perfect: 150, good: 420 }
 // Every try makes the gold a little wider
 const KINDER = { each: 1.18, most: 1.7 }
 // The purple moment lasts, so there is something to resist. The two ticks come after it
-const DAWDLE = { until: 600, lasts: 1500 }
+const DAWDLE = { until: 620, lasts: 1500 }
 // Long enough to read one line and look at one picture
 const ANSWERED = 1900
 const PRAISED = 1100
