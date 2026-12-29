@@ -174,7 +174,9 @@ describe('roster', () => {
     expect(body.looks).toHaveLength(1);
     expect(body.looks[0]).toMatchObject({ id: ids[3], swaps: [{ place: 0 }, { place: 1 }, { place: 2 }] });
     expect((await p.call('get', `/roster/scout?team=${stranger.starterId}`)).status).toBe(404);
-    expect((await p.call('get', '/roster/scout')).body.team.bonuses).toEqual([]);
+    expect(Object.keys(body.team.axes)).toHaveLength(6);
+    const nobody = (await p.call('get', '/roster/scout')).body.team;
+    expect([nobody.bonuses, nobody.axes]).toEqual([[], undefined]);
     const { creatureIds } = (await p.call('get', `/roster/suggestion?without=${ids[1]}`)).body;
     expect([...creatureIds].sort()).toEqual([ids[0], ids[2], ids[3]].sort());
   });

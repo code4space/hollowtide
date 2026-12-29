@@ -21,6 +21,7 @@ import { loadAway, requireHome } from '../mill/away.js';
 import { isClimbing } from '../tower/run.js';
 import { creatureView, rankFieldOf } from './creature.js';
 import { echoesOf, familyOf, isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
+import { axesFor } from './lineups/scale.js';
 import { gainEchoes, loadMarks, spendEchoes } from './mastery.js';
 import { fittingIds, isStrong, preview, scouted, scoutLooks, suggestTeam } from './scout.js';
 
@@ -76,7 +77,8 @@ export async function scout(db: Db, playerId: string, { team, looks, foes, rule,
   const roster = rows.map((row) => scouted(row, rule));
   const members = (await ownedTeam(db, playerId, team)).map((row) => roster.find(({ id }) => id === row.id)!);
   const asked = looks.flatMap((id) => roster.find((each) => each.id === id) ?? []);
-  return { team: preview(members, foes, { level: rule ? undefined : level, roster }), looks: scoutLooks(asked, { team: members, roster, foes, rule }) };
+  const report = preview(members, foes, { level: rule ? undefined : level, roster });
+  return { team: { ...report, axes: axesFor(members, roster) }, looks: scoutLooks(asked, { team: members, roster, foes, rule }) };
 }
 
 export async function suggest(db: Db, playerId: string, { foes, rule, without }: z.output<typeof suggestQuerySchema>): Promise<SuggestionView> {
