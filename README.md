@@ -1,6 +1,6 @@
 # Hollowtide
 
-RPG koleksi makhluk berbasis browser: 95 Familiar yang masing-masing punya sifat, suara, dan cara bergerak sendiri, battle turn-based tiga lawan tiga dengan 57 ultimate yang semuanya berbeda, lima pulau untuk dijelajahi, lima bos raksasa di bawahnya, minigame menangkap yang sepenuhnya gratis, misi, duel, dan menara tanpa akhir.
+RPG koleksi makhluk berbasis browser: 95 Familiar yang masing-masing punya sifat, suara, dan cara bergerak sendiri, battle turn-based tiga lawan tiga dengan 71 ultimate yang semuanya berbeda, lima pulau untuk dijelajahi, lima bos raksasa di bawahnya, minigame menangkap yang sepenuhnya gratis, misi, duel, dan menara tanpa akhir.
 
 Pemain baru mulai di the Cove, pantai tempat Familiar tinggal, berjalan, dan dirawat. Pemandu membuka fitur satu per satu, dan empat latihan bertarung mengajarkan caranya langsung di dalam battle. Semakin akrab dengan satu Familiar, semakin banyak yang terbuka: kostum, aksesori, suara, gerakan, dan cerita. Tidak ada yang menambah kekuatan, dan tidak ada yang hilang kalau absen.
 
