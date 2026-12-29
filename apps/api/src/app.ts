@@ -7,8 +7,8 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
-  rosterQuerySchema, sceneSchema, scoutQuerySchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, joinExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
+  addFriendSchema, approachSchema, battleActionSchema, callSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, lensSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, placeSchema, rehearsalQuerySchema, practiceParam, registerSchema,
+  rosterQuerySchema, sceneSchema, scoutQuerySchema, shadowSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, joinExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
@@ -110,6 +110,11 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/gacha/visitors', async (request, response) => void response.json(await gacha.visitorsPage(db, playerIdOf(request), parse(pageQuerySchema, request.query).page)));
   routes.post('/gacha/approach', async (request, response) => void response.json(await gacha.beginApproach(db, random, playerIdOf(request), parse(approachSchema, request.body))));
   routes.post('/gacha/offer', async (request, response) => void response.json(await gacha.makeOffer(db, random, playerIdOf(request), parse(offerSchema, request.body))));
+  routes.post('/gacha/place', async (request, response) => void response.json(await gacha.goToPlace(db, playerIdOf(request), parse(placeSchema, request.body))));
+  routes.post('/gacha/lens', async (request, response) => void response.json(await gacha.pointLens(db, playerIdOf(request), parse(lensSchema, request.body))));
+  routes.post('/gacha/shadow', async (request, response) => void response.json(await gacha.callShadow(db, playerIdOf(request), parse(shadowSchema, request.body))));
+  routes.post('/gacha/look', async (request, response) => void response.json(await gacha.lookAround(db, playerIdOf(request))));
+  routes.post('/gacha/call', async (request, response) => void response.json(await gacha.callOnce(db, random, playerIdOf(request), parse(callSchema, request.body))));
 
   routes.get('/captain', async (request, response) => void response.json(await captain.captainSheet(db, playerIdOf(request))));
   routes.put('/captain', async (request, response) => void response.json(await captain.saveCommands(db, playerIdOf(request), parse(commandsSchema, request.body).commandIds)));

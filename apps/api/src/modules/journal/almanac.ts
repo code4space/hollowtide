@@ -6,6 +6,8 @@ import { PEOPLE } from '../../content/cast.js';
 import { companionOf } from '../../content/companions.js';
 import { pathInto } from '../../content/evolutions.js';
 import { loreOf } from '../../content/lore.js';
+import { masteryView } from '../../content/mastery.js';
+import { foundLine, placeNamed, placesOf } from '../../content/places.js';
 import { explain } from '../../content/facts.js';
 import { PASSIVES, skillsFor } from '../../content/skills.js';
 import { ultimateView } from '../../engine/view.js';
@@ -15,6 +17,7 @@ import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { creatures, goalClaims } from '../../db/schema.js';
 import { grantReward } from '../../economy/ledger.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
+import { loadMarks, type Marks } from '../roster/mastery.js';
 import { knowledgeView } from './knowledge.js';
 import { inPeriod, loadSnapshot, type Snapshot } from './snapshot.js';
 
@@ -64,19 +67,26 @@ function branchesOf(species: Species, snapshot: Snapshot): AlmanacBranch[] {
   });
 }
 
-type Shown = Omit<AlmanacPage, 'entry' | 'family' | 'creatureId' | 'knowledge' | 'previous' | 'following'>;
+type Shown = Omit<AlmanacPage, 'entry' | 'mastery' | 'family' | 'creatureId' | 'knowledge' | 'previous' | 'following'>;
 function bondPageOf(species: Species, closest: number): AlmanacPage['bondPage'] {
   if (isGreatBeast(species)) return null;
   const { page: { hint, text } } = companionOf(species);
   return { hint, text: rankOf(closest) >= SOULBOUND ? text : null };
 }
 
+function foundAt(species: Species): AlmanacPage['found'] {
+  if (isGreatBeast(species)) return null;
+  const places = species.source === 'branch' ? [] : placesOf(species).map((id) => ({ id, name: placeNamed(id).name }));
+  return { places, text: foundLine(species) };
+}
+const masteryOf = (species: Species, marks: Marks) => { const { id } = youngest(species); return isGreatBeast(species) ? null : masteryView(id, marks(id)); };
+
 // What is still closed is never sent
 function pageText(species: Species, level: KnowledgeLevel, closest: number): Shown {
   const lore = loreOf(species);
   const from = <T>(needed: KnowledgeLevel, value: T) => (level >= needed ? value : null);
   return {
-    found: null, mastery: null, size: from(SIGHTED, lore.size), diet: from(SIGHTED, lore.diet), habitat: from(SIGHTED, lore.habitat), passive: from(SIGHTED, PASSIVES[species.role]),
+    found: from(SIGHTED, foundAt(species)), size: from(SIGHTED, lore.size), diet: from(SIGHTED, lore.diet), habitat: from(SIGHTED, lore.habitat), passive: from(SIGHTED, PASSIVES[species.role]),
     origin: from(BEFRIENDED, lore.origin), nature: from(BEFRIENDED, lore.nature), growth: from(BEFRIENDED, lore.growth),
     note: from(BEFRIENDED, { name: PEOPLE[lore.note.by], portrait: lore.note.by, text: lore.note.text }), trait: from(BEFRIENDED, traitOf(species)),
     skills: from(BEFRIENDED, skillsFor(species).map(({ slot, name, description, element, target, anyone, cooldown, effects }) => ({ slot, name, description, element, target, anyone, cooldown, facts: explain(effects) }))),
@@ -95,7 +105,7 @@ export async function almanacPage(db: Db, playerId: string, speciesId: number): 
     .where(and(eq(creatures.playerId, playerId), eq(creatures.speciesId, speciesId), isNull(creatures.exiledAt))).orderBy(desc(creatures.affinity), desc(creatures.level)).limit(1);
   const at = BOOK.indexOf(species);
   return {
-    entry, ...pageText(species, entry.knowledge, own?.affinity ?? 0), family: isGreatBeast(species) ? [] : branchesOf(species, snapshot), creatureId: own?.id ?? null,
+    entry, ...pageText(species, entry.knowledge, own?.affinity ?? 0), mastery: masteryOf(species, await loadMarks(db, playerId)), family: isGreatBeast(species) ? [] : branchesOf(species, snapshot), creatureId: own?.id ?? null,
     knowledge: knowledgeView(species, snapshot.standingWith(species), entry.knowledge), previous: BOOK[at - 1]?.id ?? null, following: BOOK[at + 1]?.id ?? null,
   };
 }

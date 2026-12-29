@@ -18,7 +18,7 @@ function play(tier: Tier, hands: Hands) {
     for (let trust = 0; trust < attemptsFor(tier); trust++) {
       const approach = drawApproach(Math.random, 'reed', tier, NATURES[run % NATURES.length]!);
       const quality = qualityOf(judgeTouches(approach, touchesOf(approach, hands)), 'reed');
-      const chance = offerChance({ tier, trust, kinds: KINDS, company: false }, 'reed', quality);
+      const chance = offerChance({ tier, trust, kinds: KINDS, company: false, kin: null }, 'reed', quality);
       gone *= 1 - chance / 100;
       if (!trust) { total.quality += quality; total.first += chance; total.seconds += approach.length / 1000; }
     }

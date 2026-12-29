@@ -3,10 +3,11 @@ import { CODE_PATTERN, DUEL_TEAM } from '../content/duels.js';
 import { COMMAND_IDS, COMMAND_SLOTS } from '../content/captain.js';
 import { TEAM_SIZE } from '../content/economy.js';
 import { ELEMENTS } from '../content/elements.js';
+import { PLACE_IDS, placeNamed } from '../content/places.js';
 import { PRACTICE_IDS } from '../content/practice.js';
 import { TALENT_IDS } from '../content/talents.js';
 import type {
-  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, Element, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
+  AddFriendBody, ApproachBody, BattleActionBody, CallBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, Element, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LensBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, PlaceBody, SceneBody, ShadowBody, StartBattleBody,
   JoinExpeditionBody, StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TalentId, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
@@ -29,6 +30,14 @@ export const approachSchema = z.strictObject({ encounterId: id, charm, refusals 
 const instant = z.number().min(0).max(60_000);
 const press = z.union([instant, z.tuple([instant, instant]).refine(([began, ended]) => ended >= began)]);
 export const offerSchema = z.strictObject({ encounterId: id, refusals, touches: z.array(press).max(30).nullable() }) satisfies z.ZodType<OfferBody>;
+const place = z.enum(PLACE_IDS);
+export const placeSchema = z.strictObject({ place }) satisfies z.ZodType<PlaceBody>;
+export const lensSchema = z.strictObject({ element: z.enum(placeNamed('orrery').elements).nullable() }) satisfies z.ZodType<LensBody>;
+export const shadowSchema = z.strictObject({ index: z.literal([0, 1]) }) satisfies z.ZodType<ShadowBody>;
+export const callSchema = z.strictObject({
+  plan: z.strictObject({ place, tier: z.literal([1, 2, 3, 4, 5, 6, 7, 8]).nullable(), species: z.int().positive().nullable(), bait: z.array(charm).max(4), offers: z.literal([0, 1, 2, 3, 4, 5]) }),
+  currentEncounterId: id.nullable(),
+}) satisfies z.ZodType<CallBody>;
 const commandId = z.enum(COMMAND_IDS);
 export const commandsSchema = z.strictObject({ commandIds: z.array(commandId).min(1).max(COMMAND_SLOTS) }) satisfies z.ZodType<CommandsBody>;
 export const practiceParam = z.object({ practiceId: z.enum(PRACTICE_IDS) });

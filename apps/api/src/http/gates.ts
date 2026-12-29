@@ -13,6 +13,7 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['GET', /^\/live$/, 'open'],
   ['*', /^\/starter$/, 'starter'],
   ['*', /^\/cove(\/|$)/, 'cove'],
+  ['POST', /^\/gacha\/call$/, 'calling'],
   ['*', /^\/gacha(\/|$)/, 'encounter'],
   ['*', /^\/captain$/, 'captain'],
   // Each lesson has a gate of its own as well

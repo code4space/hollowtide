@@ -1,6 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, WELCOME } from '../../src/content/economy.js';
+import { ECHOES } from '../../src/content/mastery.js';
 import { SPECIES } from '../../src/content/species.js';
 import { balances, creatures, ledger } from '../../src/db/schema.js';
 import { grantReward } from '../../src/economy/ledger.js';
@@ -76,10 +77,10 @@ describe('gacha', () => {
   it('turns duplicates into the first stars, then shards', async () => {
     const p = await game.join();
     const owned = await game.give(p.id, 'Filabee', { star: DUPLICATE_STAR_LIMIT - 1 });
-    const { addCreature } = await import('../../src/modules/roster/service.js');
+    const { addCreature } = await import('../../src/modules/roster/join.js');
     const add = (key: string) => game.db.transaction((tx) => addCreature(tx, p.id, 2604, key));
-    expect((await add('one')).duplicate).toEqual({ starGained: true, shards: 0, dust: DUPLICATE_DUST });
-    expect((await add('two')).duplicate).toEqual({ starGained: false, shards: duplicateShards(3), dust: DUPLICATE_DUST });
+    expect((await add('one')).duplicate).toMatchObject({ starGained: true, shards: 0, dust: DUPLICATE_DUST, echoes: ECHOES.duplicate, rankUp: { rank: 1 } });
+    expect((await add('two')).duplicate).toMatchObject({ starGained: false, shards: duplicateShards(3), dust: DUPLICATE_DUST, echoes: ECHOES.duplicate });
     expect((await game.db.select().from(creatures).where(and(eq(creatures.playerId, p.id), eq(creatures.speciesId, 2604))))).toMatchObject([{ id: owned.id, star: DUPLICATE_STAR_LIMIT }]);
   });
 });
