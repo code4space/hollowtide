@@ -1,4 +1,4 @@
-import type { AdventureView, BattleView, DeepView, DuelView, IslandNodeView, IslandView, JourneyStepView, PlayerView, TowerRunView } from '@hollowtide/contracts'
+import type { AdventureView, BattleView, DeepView, DuelView, IslandNodeView, IslandView, JourneyStepView, MillView, PlayerView, TowerRunView } from '@hollowtide/contracts'
 import type { Place } from '../../lib/art'
 import { MODE_NAMES } from '../../lib/game'
 import { nextBelow, placeOf } from '../deep/sleepers'
@@ -26,6 +26,7 @@ interface Board {
   duel?: DuelView | null
   adventure?: AdventureView | null
   deep?: DeepView
+  mill?: MillView
 }
 
 const ISLANDS = new Set(['drybell', 'lanternmire', 'kiln', 'vane', 'stillwater'])
@@ -83,7 +84,17 @@ function dive(deep: DeepView): Call | null {
   } : null
 }
 
-export function pickCall({ player, battle = null, run = null, duel = null, adventure = null, deep }: Board): Call {
+// Somebody sits on a stool and waits to be fetched
+function fetch({ workers }: MillView): Call | null {
+  const [first, ...others] = workers.filter(({ ready }) => ready).map(({ creature }) => creature.species.name)
+  if (!first) return null
+  return {
+    to: '/mill', place: 'mill', picture: 'harbor', testId: 'hub-fetch',
+    kicker: 'The Tide Mill', title: others.length ? `${others.length + 1} are done` : `${first} is done`, text: 'Waiting on a stool, a little wiser', action: 'Bring home',
+  }
+}
+
+export function pickCall({ player, battle = null, run = null, duel = null, adventure = null, deep, mill }: Board): Call {
   if (duel) {
     return {
       to: '/duel/battle', place: 'duels', picture: 'battle/arena', testId: 'hub-return-duel',
@@ -103,6 +114,8 @@ export function pickCall({ player, battle = null, run = null, duel = null, adven
     }
   }
   if (player.journey.step) return lesson(player.journey.step, adventure)
+  const waiting = mill && fetch(mill)
+  if (waiting) return waiting
   const base = { to: '/adventure', place: 'adventure', testId: 'hub-adventure' } as const
   const landing = adventure && sail(adventure)
   if (landing) return { ...base, ...landing }
