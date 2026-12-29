@@ -1,5 +1,6 @@
 // Pictures of a Familiar that grows, needs the web server to run
 // Usage: node tools/growth/shoot.ts <file.png> "<query>" [size] [steps]
+// In Git Bash put MSYS_NO_PATHCONV=1 before it, or a path at the end is rewritten
 // Sizes: wide 1440x900, full 1920x1080, tablet, phone, flat, or 1000x700
 // Steps, one after another: click:<testid>, press:<key>, wait:<ms>, see:<testid>, scroll:<testid>, film:<ms>:<pictures>, shot:<label>, whole
 import { writeFileSync } from 'node:fs'

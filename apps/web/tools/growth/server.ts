@@ -4,7 +4,7 @@ import { RESOURCE_NAMES } from '../../src/lib/game'
 import { rehearse } from '../../../api/src/modules/practice/rehearsal.ts'
 import { skillsFor } from '../../../api/src/content/skills.ts'
 import { speciesNamed } from '../../../api/src/content/species.ts'
-import { abilityAt, atStar, CAIRNOX, stats } from '../../src/features/roster/testing'
+import { abilityAt, atStar, briefOf, CAIRNOX, familyAt, stats } from '../../src/features/roster/testing'
 import { SCENES } from './scenes'
 
 const WAIT_MS = 120
@@ -18,6 +18,10 @@ export function serve(state: string) {
   const scene = (SCENES[state] ?? SCENES.young!)()
   let { kin } = scene
   const crew = [friend('f1', 'Buccanotter', 34), friend('f2', 'Kettlewren', 22), friend('f3', 'Slagbuck', 36), friend('f4', 'Lullamoth', 35), friend('f5', 'Erminence', 29)]
+  Object.assign(crew[0]!, { origin: 'grown' })
+  Object.assign(crew[1]!, { awayUntil: new Date(Date.now() + 7_300_000).toISOString() })
+  crew[2] = { ...atStar(crew[2]!, 5), mastery: briefOf(familyAt(20, 4)) }
+  Object.assign(crew[3]!, { origin: null })
   const balances = { ...Object.fromEntries(Object.keys(RESOURCE_NAMES).map((name) => [name, 0])), ...scene.purse } as Balances
   const player = (): PlayerView => ({
     id: 'p1', username: 'Marlow', trainerLevel: 12, trainerExp: 20, trainerExpToNext: 100, balances: { ...balances }, creatureCount: 6, needsStarter: false, loadout: ['c1', 'f1', 'f3'],
@@ -25,7 +29,8 @@ export function serve(state: string) {
   })
   const page = (id: number) => ({
     entry: { id, chapter: 'stone', family: 2501, state: 'befriended', species: kin.species, knowledge: 2, epithet: 'The Ring That Stayed', rumour: '', source: 'wild' }, mastery: { ...scene.family, echoes: kin.mastery.echoes },
-    secrets: [], family: [], knowledge: { level: 2, name: 'Known', next: null }, found: null,
+    secrets: [], family: [], knowledge: { level: 2, name: 'Known', next: null }, origin: 'It was a pile of stones once. One morning it had moved.', nature: 'It stands its ground.', habitat: 'High moors', diet: 'Moss',
+    found: { places: [{ id: 'glade', name: 'The Glade' }, { id: 'stair', name: 'The Stair' }], text: 'It comes when nobody hurries.' }, creatureId: 'c1',
   }) as unknown as AlmanacPage
   const raise = (skill: SkillView) => abilityAt(skill.rank + 1, { id: skill.id, name: skill.name, slot: skill.slot, description: skill.description, element: skill.element, target: skill.target, cooldown: skill.cooldown, signature: skill.signature, grows: skill.grows })
 
@@ -37,6 +42,7 @@ export function serve(state: string) {
     'GET roster': () => json({ creatures: [kin, ...crew], total: 6, page: 1, pageCount: 1 }),
     'GET roster/scout': (_, params) => json({ team: { bonuses: [], bonds: [], gap: null, covers: [], fears: [], worries: [], talents: [], power: 900, speed: 70 }, looks: (params.get('looks') ?? '').split(',').filter(Boolean).map((id) => lookOf(id)) }),
     'GET teams': () => json({ teams: [] }),
+    'GET almanac': () => json({ befriended: 1, met: 1, total: 1, entries: [page(kin.species.id).entry], milestones: [] }),
     'POST roster/c1/skill': ({ skillId }: { skillId: string }) => {
       const skill = kin.skills.find(({ id }) => id === skillId)
       if (!skill?.next) return refusal('It knows this by heart')
