@@ -9,7 +9,7 @@ const scene = (patch: Partial<CreatureView> = {}, family = cairn, purse: Partial
 
 const nyumbraPath = (stage: 'begun' | 'nearly' | 'ready') => greatPath(stage, {
   speciesId: NYUMBRA.id, species: NYUMBRA, whisper: 'It has asked whether the night is full.',
-  trial: trial({ name: 'The Lamp That Went Out', text: 'There is one lamp in the pool, and nobody has lit it. It goes out when you look away.', vow: { id: 'swallowTheDark', name: 'Swallow the dark', text: 'It swallows 5 effects and lets them out again before it wins' }, level: 42, foes: { count: 3, elements: ['gale', 'gloom'] }, passed: stage === 'ready', tries: 3 }),
+  trial: trial({ name: 'The Lamp That Went Out', text: 'There is one lamp in the pool, and nobody has lit it. It goes out when you look away.', vow: { id: 'swallowTheDark', name: 'Swallow the dark', text: 'It swallows 5 effects and lets them out again before you win' }, level: 42, foes: { count: 3, elements: ['gale', 'gloom', 'bloom', 'ember'] }, passed: stage === 'ready', tries: 3 }),
 })
 
 const LAST = { tier: 7, stage: { at: 3, of: 3 } } as const
@@ -28,9 +28,9 @@ export const SCENES: Record<string, () => Scene> = {
   secret: () => scene({ evolutions: [hiddenPath] }),
   star4: () => { const base = scene({}, cairn, { shard: 130 }); return { ...base, kin: atStar(base.kin, 4) } },
   radiant: () => {
-    const base = scene({ species: REQUIMOTH, level: 74, stats: stats(74, 6), evolutions: [], skills: [abilityAt(5), abilityAt(5, { id: 'b', name: 'Dust of Sleep', slot: 'knack' }), abilityAt(5, { id: 'c', name: 'Grey Mass', slot: 'signature' })] }, familyAt(21, 6, 'Mopewing'))
+    const base = scene({ species: REQUIMOTH, level: 74, stats: stats(74, 6), evolutions: [], skills: [abilityAt(5), abilityAt(5, { id: 'b', name: 'Dust of Sleep', slot: 'knack' }), abilityAt(5, { id: 'c', name: 'Grey Mass', slot: 'signature' })] }, familyAt(21, 6))
     return { ...base, kin: atStar(base.kin, 5) }
   },
-  night: () => scene({ species: NYAMINYUT, level: 42, evolutions: [nyumbraPath('nearly')], wins: 60 }, familyAt(12, 6, 'Nyaminyut'), { amber: 3 }),
-  nightReady: () => scene({ species: NYAMINYUT, level: 42, evolutions: [nyumbraPath('ready')], wins: 60 }, familyAt(12, 6, 'Nyaminyut'), { amber: 3 }),
+  night: () => scene({ species: NYAMINYUT, level: 42, evolutions: [nyumbraPath('nearly')], wins: 60 }, familyAt(12, 6), { amber: 3 }),
+  nightReady: () => scene({ species: NYAMINYUT, level: 42, evolutions: [nyumbraPath('ready')], wins: 60 }, familyAt(12, 6), { amber: 3 }),
 }

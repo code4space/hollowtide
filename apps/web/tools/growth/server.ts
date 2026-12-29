@@ -4,7 +4,7 @@ import { RESOURCE_NAMES } from '../../src/lib/game'
 import { rehearse } from '../../../api/src/modules/practice/rehearsal.ts'
 import { skillsFor } from '../../../api/src/content/skills.ts'
 import { speciesNamed } from '../../../api/src/content/species.ts'
-import { weaknessesOf } from '../../src/features/roster/evolution/great/trialWords'
+import { strongAgainst } from '../../src/features/roster/evolution/great/trialWords'
 import { abilityAt, atStar, briefOf, CAIRNOX, familyAt, stats } from '../../src/features/roster/testing'
 import { SCENES } from './scenes'
 
@@ -16,7 +16,7 @@ const friend = (id: string, name: string, level: number): CreatureView => ({ ...
 
 const coversOf = (foes: string | null, crew: readonly CreatureView[]): CoverView[] => (foes ? foes.split(',') : []).map((foe) => {
   const elements = foe.split('.') as CoverView['foe']
-  const weakTo = weaknessesOf(elements)
+  const weakTo = strongAgainst(elements)
   return { foe: elements, weakTo, by: crew.filter(({ species }) => species.elements.some((element) => weakTo.includes(element))).map(({ species }) => species.name) }
 })
 
