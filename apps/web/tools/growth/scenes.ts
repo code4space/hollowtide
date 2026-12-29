@@ -1,5 +1,5 @@
-import type { Balances, CreatureView, MasteryView } from '@hollowtide/contracts'
-import { abilityAt, atStar, briefOf, familyAt, greatPath, hiddenPath, makeKin, NYAMINYUT, NYUMBRA, REQUIMOTH, stats, trial } from '../../src/features/roster/testing'
+import type { Balances, CreatureView, MasteryView, SpeciesView } from '@hollowtide/contracts'
+import { abilityAt, atStar, briefOf, DOLMENACE, familyAt, greatPath, hiddenPath, makeKin, NYAMINYUT, NYUMBRA, REQUIMOTH, stats, trial } from '../../src/features/roster/testing'
 
 export interface Scene { kin: CreatureView; family: MasteryView; purse: Partial<Balances> }
 const inTwoHours = () => new Date(Date.now() + 2.1 * 3_600_000).toISOString()
@@ -12,7 +12,12 @@ const nyumbraPath = (stage: 'begun' | 'nearly' | 'ready') => greatPath(stage, {
   trial: trial({ name: 'The Lamp That Went Out', text: 'There is one lamp in the pool, and nobody has lit it. It goes out when you look away.', vow: { id: 'swallowTheDark', name: 'Swallow the dark', text: 'It swallows 5 effects and lets them out again before it wins' }, level: 42, foes: { count: 3, elements: ['gale', 'gloom'] }, passed: stage === 'ready', tries: 3 }),
 })
 
+const LAST = { tier: 7, stage: { at: 3, of: 3 } } as const
+const lastForm = (name: string, elements: SpeciesView['elements']) => scene({ level: 42, evolutions: [greatPath('ready', { species: { ...DOLMENACE, ...LAST, name, sprite: name.toLowerCase(), elements } })] }, familyAt(20, 6), { amber: 3 })
+
 export const SCENES: Record<string, () => Scene> = {
+  bread: () => lastForm('Rotinoo', ['ember', 'stone']),
+  chart: () => lastForm('Telescopard', ['lumen', 'gale']),
   young: () => scene(),
   poor: () => scene({}, familyAt(3, 0), { dust: 12, shard: 3 }),
   locked: () => scene({ level: 8, evolutions: [], origin: null, skills: [abilityAt(1), abilityAt(1, { id: 'shadow', name: 'Long Shadow', slot: 'signature', unlocksAt: 12, next: null, upgradeCost: null })] }, familyAt(0, 0)),
