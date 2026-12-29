@@ -9,7 +9,7 @@ import { LIP, MOSS, STONE, WATER } from './palette.ts'
 
 const COURSE = 13
 const BLOCK = 27
-const HIGH = 300
+const HIGH = 314
 const { PI, sin, cos, hypot, floor, round, abs, exp } = Math
 
 interface Build3 { width: number; niches: readonly number[]; flight: number }

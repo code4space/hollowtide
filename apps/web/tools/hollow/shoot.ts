@@ -1,5 +1,5 @@
 // Contact sheets of a hollow, moment by moment
-// Usage: node tools/hollow/shoot.ts <folder> <place> <films> [wide|phone|low|large|tablet|small]
+// Usage: node tools/hollow/shoot.ts <folder> <place> <films> [wide|phone|low|large|vast|cinema|tablet|small]
 // Films: wait, shadows:Floeling+Lurelet:3, shadows:Floeling+Lurelet:3:called, call, call=reed, reveal:Borealynx, reveal:Dewmote:known, guest:Hollowulf, rings:Lurelet, decide:Hollowulf, refuse:Dewmote, leave:Dewmote:shy, join:Borealynx, cost:Borealynx
 // CALM=1 asks for reduced motion. EACH=1 saves every picture as a file of its own. PRINTS=1 writes what every dot was, to compare two states of the code
 import { createHash } from 'node:crypto'
@@ -10,7 +10,7 @@ import { createServer } from 'vite'
 
 const [folder = 'node_modules/.cache/hollow', place = 'glade', films = 'wait', shape = 'wide'] = process.argv.slice(2)
 const PORT = Number(process.env.HOLLOW_PORT ?? 5346)
-const SIZES = { wide: [1280, 720], phone: [375, 720], low: [780, 360], large: [1920, 1080], tablet: [820, 1180], small: [320, 568] } as const
+const SIZES = { wide: [1280, 720], phone: [375, 720], low: [780, 360], large: [1920, 1080], vast: [2160, 1290], cinema: [3440, 1440], tablet: [820, 1180], small: [320, 568] } as const
 const [width, height] = SIZES[shape as keyof typeof SIZES]
 const COLUMNS = height > width ? 6 : 3
 const NATURES = ['sleepy', 'shy', 'playful', 'mischievous', 'curious', 'protective', 'affectionate']

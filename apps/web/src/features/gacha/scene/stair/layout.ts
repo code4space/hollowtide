@@ -50,9 +50,12 @@ const TALL: StairLayout = {
 // The smallest phones
 const SMALL: StairLayout = { ...TALL, loops: [[-41, 16], [39, 16]], loop: [4, 6], size: 0.7 }
 
-// Dots that the tall painting covers, and below which two shadows need less room
-const [TALL_REACHES, SMALL_BELOW] = [300, 176]
+// Beside the widest views the wall ends, so a trunk stands there too
+const VAST: StairLayout = { ...WIDE, near: [WIDE.near[0]!, { ...WIDE.near[0]!, right: true }] }
+
+// Dots that the wall and the tall painting cover, and below which two shadows need less room
+const [WALL_REACHES, TALL_REACHES, SMALL_BELOW] = [650, 300, 176]
 export function stairLayoutFor({ tall, width }: View): StairLayout {
-  if (!tall || width > TALL_REACHES) return WIDE
+  if (!tall || width > TALL_REACHES) return width > WALL_REACHES ? VAST : WIDE
   return width < SMALL_BELOW ? SMALL : TALL
 }

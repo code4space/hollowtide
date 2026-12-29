@@ -6,7 +6,7 @@ import { edgeOf, LAMP_ACROSS, LAMPS, MIDDLE, onStair, ovalAt, ROUNDS, SHAPES, st
 
 const SCREENS: [string, number, number, Build][] = [
   ['small phone', 320, 568, 'tall'], ['phone', 390, 844, 'tall'], ['phone on its side', 844, 390, 'wide'], ['tablet', 768, 1024, 'tall'], ['small laptop', 1024, 600, 'wide'],
-  ['laptop', 1366, 768, 'wide'], ['desktop', 1440, 900, 'wide'], ['wide screen', 2560, 1080, 'wide'], ['very large', 3840, 2160, 'wide'],
+  ['laptop', 1366, 768, 'wide'], ['desktop', 1440, 900, 'wide'], ['wide screen', 2560, 1080, 'wide'], ['very large', 3840, 2160, 'wide'], ['cinema screen', 3440, 1440, 'wide'], ['largest view', 2160, 1290, 'wide'],
 ]
 
 describe.each(SCREENS)('the stair on a %s', (_, width, height, build) => {
@@ -22,8 +22,9 @@ describe.each(SCREENS)('the stair on a %s', (_, width, height, build) => {
 
   it('has the painting that covers it', () => {
     expect(layout.build).toBe(build)
-    // The water reaches both sides, or the wall does
-    expect(SHAPES[layout.build].rx * 2).toBeGreaterThan(view.width * 0.8)
+    // Where the wall ends, a trunk stands before it
+    const trunks = layout.near.filter(({ name }) => name === 'near-a').length
+    if (SHAPES[build].rx * 2 < view.width) expect(trunks).toBe(2)
   })
 
   it('shows what a guest needs to see', () => {
