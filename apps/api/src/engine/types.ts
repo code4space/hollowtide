@@ -5,6 +5,14 @@ import type { SetUp } from '../content/set-up.js';
 import type { AffinityRank, BattleAction, BattleEvent, BossPhase, CommandId, ConditionId, Depth, DrillResult, Element, Look, MoveStyle, PracticeId, QuirkId, Role, SleeperId, StatusKind, Stats, SummonId, Tier, TwistId, WeatherId } from '@hollowtide/contracts';
 
 export type Side = 0 | 1;
+// What stars and family mastery give a player's own, never in a duel
+export interface Perks {
+  // Shares on top of the role passive and the ultimate
+  passive?: number; ultimate?: number;
+  // The first wait of its signature is shorter
+  radiant?: true;
+  crest?: true;
+}
 export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
 export interface UnitSetup {
   creatureId: string | null; speciesId: number; name: string; level: number; role: Role; elements: Element[]; tier: Tier; kit: KitId; grown: boolean;
@@ -17,6 +25,7 @@ export interface UnitSetup {
   // Which part of a Sleeper it is, or the whole of it
   part?: string;
   quirk?: QuirkId;
+  perks?: Perks;
 }
 // What a Sleeper does. Winding only raises it
 export interface ScriptAction { type: 'script'; move: string; target: string | null; winds?: true }
@@ -68,6 +77,7 @@ export interface Unit {
   chain?: { round: number; side: Side; links: number; last: string };
   lastSkill?: string;
   quirk?: Quirk;
+  perks?: Perks;
   skills: { id: string; rank: number; cooldown: number; shown?: boolean }[]; intent: Intent | null;
 }
 export interface Omen { rounds: number }

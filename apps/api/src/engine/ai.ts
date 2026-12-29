@@ -1,6 +1,5 @@
 import type { SkillEffect } from '../content/effects.js';
 import { COMMANDS } from '../content/captain.js';
-import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
 import type { CommandId, Element } from '@hollowtide/contracts';
 import { blockedBy, captainOf, heardBy } from './captain.js';
 import { judge, type Worth } from './effects/index.js';
@@ -10,7 +9,7 @@ import { Foresight, PER_MOMENTUM, skillElement } from './foresight.js';
 import { runsAway } from './quirks/read.js';
 import { echoRisk } from './quirks/echo.js';
 import { between } from './rng.js';
-import { alive, amountOf, barrierFor, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef, standing } from './rules.js';
+import { alive, amountOf, barrierFor, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef, standing, ultimateDef } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
 import { bearer, branded, PLAIN_ATTACK, rulesOf } from './traits.js';
 import type { BattleState, FleeAction, Grade, Intent, PlainAction, TurnAction, Unit } from './types.js';
@@ -34,8 +33,8 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   // A full bar holds no more
   const gathers = (momentum: number) => Math.min(momentum, ULTIMATE_COST - state.momentum[unit.side]) * PER_MOMENTUM;
   const met = (foe: Unit) => covererOf(state, foe) ?? foe;
-  const consider = (action: PlainAction, target: Unit, effects: SkillEffect[], skillKind: Element = element, boost = 1) => {
-    const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost, sight, skilled: action.type !== 'attack' }, branded(unit, target, effects));
+  const consider = (action: PlainAction, target: Unit, effects: SkillEffect[], skillKind: Element = element) => {
+    const { score, damage } = judge({ state, user: unit, target, element: skillKind, boost: 1, sight, skilled: action.type !== 'attack' }, branded(unit, target, effects));
     options.push({ action, damage, score: score - (effects.some(({ kind }) => kind === 'roll') ? 0 : stopping) });
   };
 
@@ -45,16 +44,16 @@ export function optionsFor(state: BattleState, unit: Unit, grade: Grade, cooldow
   }
   const planned = mates(state, unit).some((mate) => mate.intent?.action.type === 'ultimate');
   if (grade !== 'wild' && state.momentum[unit.side] >= ULTIMATE_COST && !planned) {
-    const { target: aim, element: own, effects } = ultimateOf(unit);
-    for (const target of aim === 'enemy' ? open : [unit]) consider({ type: 'ultimate', target: target.id }, aim === 'enemy' ? met(target) : target, effects, own ?? element, trainingOf(unit.skills));
+    const { target: aim, element: own, effects } = ultimateDef(unit);
+    for (const target of aim === 'enemy' ? open : [unit]) consider({ type: 'ultimate', target: target.id }, aim === 'enemy' ? met(target) : target, effects, own ?? element);
   }
   if (!conditionOf(unit, 'muffled')) for (const slot of unit.skills) {
     if (slot.cooldown - cooldownOffset > 0) continue;
     const def = skillDef(unit, slot.id)!;
     const targets = def.anyone ? state.units.filter(({ hp }) => hp > 0) : def.target === 'enemy' ? open : def.target === 'ally' ? alive(state, unit.side) : [unit];
-    const risk = sight.planning ? echoRisk({ state, user: unit, sight }, def, slot.rank) : 0;
+    const risk = sight.planning ? echoRisk({ state, user: unit, sight }, def) : 0;
     for (const target of targets) {
-      consider({ type: 'skill', skillId: def.id, target: target.id }, def.target === 'enemy' && !def.anyone ? met(target) : target, def.effects, def.element ?? element, 1 + (slot.rank - 1) * RANK_BONUS);
+      consider({ type: 'skill', skillId: def.id, target: target.id }, def.target === 'enemy' && !def.anyone ? met(target) : target, def.effects, def.element ?? element);
       options.at(-1)!.score -= risk;
       // Keep the trigger until the setter has acted
       if (sight.planning && def.slot === 'element' && !reactionFor(target, skillElement(unit)) && sight.setupComing(skillElement(unit))) options.at(-1)!.score -= WAITING_FOR_SETUP;
@@ -109,7 +108,7 @@ export function planNow(state: BattleState, unit: Unit, action: TurnAction, cool
   const wait = action.type === 'skill' ? unit.skills.find(({ id }) => id === action.skillId)?.cooldown ?? Infinity : 0;
   if (action.type === 'skill' && (!def || conditionOf(unit, 'muffled') || wait > cooldownOffset)) return null;
   if (def?.anyone) return standing(state, 'target' in action ? action.target : '') ? action : null;
-  const helps = def ? def.target !== 'enemy' : action.type === 'ultimate' && ultimateOf(unit).target !== 'enemy';
+  const helps = def ? def.target !== 'enemy' : action.type === 'ultimate' && ultimateDef(unit).target !== 'enemy';
   const pool = !helps ? targetsFor(state, unit) : def?.target === 'ally' ? alive(state, unit.side) : null;
   if (!pool?.length || pool.some(({ id }) => id === action.target)) return action;
   return { ...action, target: pool.reduce((low, foe) => (foe.hp < low.hp ? foe : low)).id };
@@ -123,7 +122,7 @@ export function describeAction(unit: Unit, action: PlainAction | FleeAction): st
     case 'attack': return 'Attack';
     case 'defend': return 'Guard';
     case 'skill': return skillDef(unit, action.skillId)?.name ?? 'Skill';
-    case 'ultimate': return ultimateOf(unit).name;
+    case 'ultimate': return ultimateDef(unit).name;
     // Plans of older battles
     default: return 'Thinking again';
   }

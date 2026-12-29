@@ -3,11 +3,13 @@ import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { CreatureView, DuplicateView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
 import type { rosterQuerySchema, scoutQuerySchema, suggestQuerySchema } from '../../contracts/schemas.js';
-import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, skillUpgradeCost, starUpCost, TEAM_SIZE } from '../../content/economy.js';
+import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, starUpCost, TEAM_SIZE } from '../../content/economy.js';
 import { ELEMENTS } from '../../content/elements.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
 import { ECHOES, masteryGifts, masteryRank, masteryView } from '../../content/mastery.js';
+import { ranksCheaperBy } from '../../content/perks.js';
+import { rankPrice } from '../../content/ranks.js';
 import { getSpecies, youngest } from '../../content/species.js';
 import { answersTo } from '../../content/talents.js';
 import { TEMPERAMENT_IDS } from '../../content/temperaments.js';
@@ -20,7 +22,7 @@ import { knowledgeKey, count, kinKey, raiseTo, seenKey } from '../journal/counte
 import { isClimbing } from '../tower/run.js';
 import { creatureView, rankFieldOf } from './creature.js';
 import { isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
-import { gainEchoes, loadMarks } from './mastery.js';
+import { gainEchoes, loadMarks, spendEchoes } from './mastery.js';
 import { fittingIds, isStrong, preview, scouted, scoutLooks, suggestTeam } from './scout.js';
 
 const PAGE_SIZE = 40;
@@ -198,7 +200,11 @@ export const upgradeSkill = (db: Db, playerId: string, id: string, skillId: stri
   if (field === 'signatureSkillRank' && row.level < SIGNATURE_LEVEL) throw rejected('skill_locked', `This skill wakes at level ${SIGNATURE_LEVEL}`);
   const rank = row[field];
   if (rank >= MAX_SKILL_RANK) throw rejected('max_rank', 'This skill is already at its highest rank');
-  await spend(tx, playerId, 'dust', skillUpgradeCost(rank), 'skill_up', `skill:${id}:${field}:${rank}`);
+  const family = youngest(getSpecies(row.speciesId)).id;
+  const marks = await loadMarks(tx, playerId);
+  const { dust, echoes } = rankPrice(rank + 1, ranksCheaperBy(masteryRank(marks(family))));
+  await spend(tx, playerId, 'dust', dust, 'skill_up', `skill:${id}:${field}:${rank}`);
+  await spendEchoes(tx, playerId, family, echoes);
   await count(tx, playerId, { skillsRaised: 1 });
   return viewOf(tx, await update(tx, id, { [field]: rank + 1 }));
 });

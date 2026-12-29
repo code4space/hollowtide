@@ -18,6 +18,8 @@ export interface HitEffect {
   ignoresIfDrawn?: number;
   sureIfMarked?: boolean;
   uses?: 'def'; hitsIfFaster?: number; spendsBarrier?: boolean;
+  // What stored extra hits gain from its training
+  side?: number;
   // The most it takes, as a share of the target's full health
   most?: number;
 }
@@ -67,7 +69,7 @@ export type SkillEffect =
   | { kind: 'taunt' } | { kind: 'lure' } | { kind: 'hide' } | { kind: 'cover' }
   // Shots at random foes, the first at the target
   | { kind: 'volley'; power: number; shots: number; critBonus?: number }
-  | { kind: 'summon'; id: SummonId; rounds: number }
+  | { kind: 'summon'; id: SummonId; rounds: number; boost?: number }
   // Teammates repeat their last skill, weaker
   | { kind: 'encore'; share: number }
   // Without anyone fallen it does the rest instead
@@ -75,7 +77,7 @@ export type SkillEffect =
   // Boons of all foes and burdens of the team, all at once
   | { kind: 'feast' }
   // What a status still had to do happens now
-  | { kind: 'ripen'; status: 'poison' | 'burn' }
+  | { kind: 'ripen'; status: 'poison' | 'burn'; boost?: number }
   // One more turn once the target has fallen
   | { kind: 'again' }
   // Only takes Guard

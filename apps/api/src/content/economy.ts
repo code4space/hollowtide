@@ -11,7 +11,6 @@ export const DUPLICATE_DUST = 10;
 export const DUPLICATE_STAR_LIMIT = 3;
 export const duplicateShards = (tier: Tier) => tier * 3;
 export const starUpCost = (star: number) => [20, 50, 120, 240][star - 1]!;
-export const skillUpgradeCost = (rank: number) => 20 * rank * (rank + 1);
 
 // One for each island
 export const KEEPSAKES: Record<Keepsake, { name: string; many: string; island: string }> = {

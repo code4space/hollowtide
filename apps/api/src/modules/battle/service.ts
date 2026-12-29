@@ -20,6 +20,7 @@ import { hasFeature, requireFeature } from '../guide/progress.js';
 import { count as tallyUp, seenKey } from '../journal/counters.js';
 import { battleSetup } from '../roster/creature.js';
 import { ownedTeam } from '../roster/service.js';
+import { withPerks } from '../roster/stars.js';
 import { withFeats } from './feats.js';
 import { settleBattle } from './settle.js';
 
@@ -59,7 +60,7 @@ interface BattlePlan extends Ties { team: UnitSetup[]; foes: UnitSetup[]; grade:
 
 export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { team, foes, grade, boss, weather, ahead, ...ties }: BattlePlan): Promise<BattleStep> {
   const mine = await hasFeature(tx, player.id, 'captain') ? await chosenCommands(tx, player.id) : null;
-  const battle = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather, ahead, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
+  const battle = createBattle({ seed: freshSeed(), teams: [await withPerks(tx, player.id, team), foes], ai: [null, grade], boss, weather, ahead, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
   await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
   return layDown(tx, random, player, battle, ties);
 }

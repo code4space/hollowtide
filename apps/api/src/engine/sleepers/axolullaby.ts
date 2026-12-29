@@ -1,7 +1,7 @@
 import type { BattleAction } from '@hollowtide/contracts';
 import type { Skill, SkillEffect } from '../../content/effects.js';
 import { LULLABY } from '../../content/sleepers/axolullaby.js';
-import { skillDef, unitOf } from '../rules.js';
+import { plainSkill, unitOf } from '../rules.js';
 import type { Unit } from '../types.js';
 import { arrive, partOf, strongestOf, tried } from './common.js';
 import { announce } from './index.js';
@@ -26,7 +26,7 @@ function heardOf(stage: Stage): Skill | null {
   const { scene, sleeper: { kept } } = stage;
   const [by, id] = (kept.heard ?? '').split(' ');
   const unit = unitOf(scene.state, by);
-  const skill = unit && id ? skillDef(unit, id) : undefined;
+  const skill = unit && id ? plainSkill(unit, id) : undefined;
   return skill ? { ...skill, effects: skill.effects.map((effect) => inTheirSize(stage, unit!, effect)) } : null;
 }
 // It is much bigger than whoever it copies, but heals no more

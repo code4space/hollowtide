@@ -1,6 +1,7 @@
 import type { ConditionId, FactIcon, FactView, WeatherId } from '@hollowtide/contracts';
 import { CONDITIONS, FUSE_GROWS, RIPENS } from './conditions.js';
 import type { ConditionEffect, EffectKind, HitEffect, Receiver, SkillEffect } from './effects.js';
+import { retold, strengthened } from './strength.js';
 import { SUMMONS } from './summons.js';
 import { WEATHERS } from './weather.js';
 
@@ -52,7 +53,7 @@ const EXPLAIN: Explain = {
   status: ({ status, chance, to }) => [fact('status', `${chance < 1 ? `${percent(chance)} chance of ` : ''}${status}, ${WHO[to]}`)],
   spread: ({ status }) => [fact('status', `Spreads ${status} to every foe`)],
   douse: ({ status, power }) => [fact('damage', `Puts out every ${status}: ${percent(power)} damage each`)],
-  ripen: ({ status }) => [fact('damage', `${RIPENS} turns of ${status} hurt at once`)],
+  ripen: ({ status, boost = 1 }) => [fact('damage', `${RIPENS} turns of ${status} hurt at once${boost > 1 ? `, ${percent(boost - 1)} harder` : ''}`)],
   pass: ({ to }) => [fact('special', `Everything bad on ${to ? 'the team' : 'the target'} goes to the healthiest foe`)],
   heal: ({ share, to, spills, perFoe, perHeld }) => [
     ...(share ? [fact('heal', `Restores ${percent(share)} HP, ${WHO[to]}`)] : []),
@@ -100,7 +101,10 @@ const EXPLAIN: Explain = {
   lure: () => [fact('stance', 'The target must aim at it next turn')],
   hide: () => [fact('stance', 'Cannot be targeted until its next turn')],
   cover: () => [fact('stance', 'Takes every hit meant for the target until its next turn')],
-  summon: ({ id, rounds }) => [fact('summon', `${SUMMONS[id].name}, ${rounds} rounds: ${SUMMONS[id].description}`)],
+  summon: ({ id, rounds, boost = 1 }) => {
+    const { name, description, effects } = SUMMONS[id];
+    return [fact('summon', `${name}, ${rounds} rounds: ${retold(description, effects, strengthened(effects, boost))}`)];
+  },
   encore: ({ share }) => [fact('special', `Each teammate repeats its last skill at ${percent(share)}`)],
   again: () => [fact('tempo', 'One more turn if the target falls')],
   anchor: ({ to }) => [fact('stance', `${to === 'team' ? 'Nobody on the team' : 'It'} can drop below 1 HP until their next turn`)],
