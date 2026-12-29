@@ -71,6 +71,16 @@ describe('the mill', () => {
     expect(screen.getByText('Krakenopy: Nobody at home knows more than it does.')).toBeTruthy()
   })
 
+  it('has a kind word when everybody is out already', async () => {
+    const team = household.map(({ id, level, species }) => ({ creatureId: id, name: species.name, sprite: species.sprite, element: species.elements[0]!, role: species.role, level, health: 1 }))
+    mockMill(() => makeMill(), { 'GET adventure': () => ({ body: { islands: [], expedition: { team } } }) })
+    renderApp('/mill')
+    fireEvent.click((await screen.findAllByTestId('mill-free'))[0]!)
+    expect(await screen.findByText('Nobody can go just now. Those who are out will be back.')).toBeTruthy()
+    expect(screen.getByText('Threadle: It is out on an expedition.')).toBeTruthy()
+    expect(screen.getByTestId('mill-send-off')).toHaveProperty('disabled', true)
+  })
+
   it('keeps three at home', async () => {
     mockMill(() => makeMill(), {}, { crew: [teacher, second, pupil] })
     renderApp('/mill')
@@ -194,6 +204,24 @@ describe('reading', () => {
     fireEvent.click(screen.getByTestId('mill-read-aloud'))
     expect(await screen.findByText('It asks for the storm again.')).toBeTruthy()
     expect(sentOf(calls, 'POST roster/p/read')).toEqual([{ book: 'notes', count: 2 }])
+  })
+
+  it('stays with its listener, whoever would gain most afterwards', async () => {
+    let crew = household
+    mockMill(() => makeMill({ owned: { notes: 9 } }), {
+      'GET roster': () => ({ body: { creatures: crew, total: crew.length, page: 1, pageCount: 1 } }),
+      'POST roster/p/read': () => {
+        const creature = { ...pupil, level: 30 }
+        crew = household.map((one) => (one.id === 'p' ? creature : one))
+        return { body: { creature, levelBefore: 3, expGained: 300, used: 1, balances: {}, text: 'It asks for the storm again.' } }
+      },
+    })
+    renderApp('/mill')
+    await press('mill-books-open')
+    fireEvent.click(await screen.findByTestId('mill-read-aloud'))
+    await screen.findByText('It asks for the storm again.')
+    await waitFor(() => expect(within(screen.getByTestId('mill-picker')).getAllByRole('button')[0]!.textContent).not.toContain('Threadle'))
+    expect(screen.getByText('It asks for the storm again.')).toBeTruthy()
   })
 
   it('will not read a memoir to somebody who needs a page', async () => {

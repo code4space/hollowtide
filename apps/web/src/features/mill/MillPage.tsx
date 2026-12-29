@@ -19,7 +19,7 @@ export default function MillPage() {
   const pixel = Math.max(2, frame(width, height, 0).scale)
   return (
     <div className="mill-page" style={{ '--u': `${pixel}px` } as CSSProperties}>
-      <Screen title="The Tide Mill" hideTitle scene={null} track="harbor" testId="screen-mill">
+      <Screen title="The Tide Mill" hideTitle scene={broken ? undefined : null} track="harbor" testId="screen-mill">
         {broken && <ErrorState error={broken.error} onRetry={broken.refetch} />}
         {!broken && (player.data && mill.data
           ? <Mill mill={mill.data} player={player.data} />

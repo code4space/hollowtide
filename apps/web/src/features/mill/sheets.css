@@ -65,8 +65,10 @@
 .mill-home:not([data-many]) .mill-figure { --sprite-size: 192px; }
 /* The quay at this hour, and somebody on it */
 .mill-porch { display: grid; justify-items: center; align-items: end; width: 100%; overflow: hidden; }
-.mill-arrival .mill-porch { background-position: calc(50% + (var(--i, 0) - 1) * 50%) 100%; background-size: auto calc(104 * var(--u)); }
-.mill-home:not([data-many]) .mill-porch { background-position: 30% 100%; }
+.mill-arrival .mill-porch { background-position: calc(50% + (var(--i, 0) - 1) * 50%) 100%; background-size: auto calc(128 * var(--u)); }
+/* Room above for a jump */
+.mill-porch { padding-top: var(--space-4); }
+.mill-home:not([data-many]) .mill-porch { padding-top: calc(24 * var(--u)); background-position: 30% 100%; }
 .mill-home[data-many] .rewards { gap: var(--space-1) var(--space-2); }
 .mill-home[data-many] .rewards li { gap: var(--space-1); padding-inline: var(--space-1); font-size: var(--text-xs); }
 .mill-arrival .rewards { flex-direction: row; flex-wrap: wrap; justify-content: center; }
@@ -92,8 +94,22 @@
 
 @media (max-width: 767px) {
   .mill-figure { --sprite-size: 96px; }
+  .mill-copies output { min-width: 4.5em; }
   .mill-home:not([data-many]) .mill-figure { --sprite-size: 160px; }
+  .mill-home[data-many] .mill-arrival { grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+  .mill-home[data-many] .rewards { grid-column: 1 / -1; }
   /* One row to push along, so all of it fits one screen */
   .mill-picker > ul { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-inline: calc(-1 * var(--space-3)); padding: calc(6 * var(--u)) var(--space-3) var(--space-2); scroll-snap-type: x proximity; scrollbar-width: thin; }
   .mill-picker li { flex: none; scroll-snap-align: center; }
+}
+/* Phones on their side: all of it in one look */
+@media (max-height: 559px) and (orientation: landscape) {
+  .mill-figure, .mill-home:not([data-many]) .mill-figure { --sprite-size: 64px; }
+  .mill-send, .mill-send-plan, .mill-outcome { gap: var(--space-2); }
+  :is(.mill-programs, .mill-books) > .slot { flex-direction: row; justify-content: center; gap: var(--space-2); }
+  :is(.mill-programs, .mill-books) .icon:first-of-type { width: 32px; height: 32px; }
+  :is(.mill-programs, .mill-books) > .slot:not([data-shut]) small { display: none; }
+  .mill-outcome { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
+  .mill-says { min-height: 0; }
+  .mill-heard { min-height: 64px; }
 }

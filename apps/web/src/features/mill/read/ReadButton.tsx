@@ -12,7 +12,7 @@ export function ReadButton({ creature }: { creature: CreatureView }) {
   if (!open || (owned === 0 && !reading)) return null
   return (
     <>
-      <Button tone="orange" size="small" icon={resourceIcon('log')} disabled={creature.awayUntil !== null} onClick={() => setReading(true)} data-testid="read-to-it">
+      <Button tone="orange" size="small" icon={resourceIcon('log')} disabled={Boolean(creature.awayUntil)} onClick={() => setReading(true)} data-testid="read-to-it">
         Read to it <span className="num" aria-label={`${owned} on the shelf`}>({owned})</span>
       </Button>
       {reading && <ReadDialog creature={creature} onClose={() => setReading(false)} />}

@@ -134,8 +134,8 @@ function Arrival({ result, place, porch, rush, onDone }: ArrivalProps) {
             {mastery && <span><Icon src={masteryIcon(mastery.rank)} /> {mastery.name}{mastery.next !== null && `, ${mastery.earned} of ${mastery.next}`}</span>}
           </p>
         )}
-        {counted && <RewardList balances={balances} />}
       </div>
+      {counted && <RewardList balances={balances} />}
     </li>
   )
 }

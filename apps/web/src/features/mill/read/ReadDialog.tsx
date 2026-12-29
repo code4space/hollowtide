@@ -40,7 +40,7 @@ export function ReadDialog({ creature, onClose }: Props) {
         <EmptyState title="The shelf is empty"><p>Pages turn up on errands, on the shores beyond the reeds, and wherever something large fell asleep.</p></EmptyState>
       ) : (
         <div className="mill-read" data-picks={!creature || undefined}>
-          {listener ? <Reading key={listener.id} listener={listener} teacher={teacherOf(crew, listener.id)} books={books} onClose={onClose} /> : <p className="mill-hint">Nobody at home has anything left to learn from a book.</p>}
+          {listener ? <Reading key={listener.id} listener={listener} teacher={teacherOf(crew, listener.id)} books={books} onBegin={() => setAsked(listener.id)} onClose={onClose} /> : <p className="mill-hint">Nobody at home has anything left to learn from a book.</p>}
           {!creature && <CrewPicker label="Who listens" candidates={candidates} chosen={listener?.id ?? null} onChoose={(id) => { pressed(); setAsked(id) }} />}
         </div>
       )}
@@ -48,9 +48,16 @@ export function ReadDialog({ creature, onClose }: Props) {
   )
 }
 
-interface ReadingProps { listener: CreatureView; teacher: CreatureView | null; books: Shelf; onClose: () => void }
+interface ReadingProps {
+  listener: CreatureView
+  teacher: CreatureView | null
+  books: Shelf
+  // It stays the listener, whoever gains most afterwards
+  onBegin: () => void
+  onClose: () => void
+}
 
-function Reading({ listener, teacher, books, onClose }: ReadingProps) {
+function Reading({ listener, teacher, books, onBegin, onClose }: ReadingProps) {
   const [read, reading] = useReadBookMutation()
   const [heard, setHeard] = useState<ReadResult | null>(null)
   const [asked, setAsked] = useState<Book | null>(null)
@@ -66,6 +73,7 @@ function Reading({ listener, teacher, books, onClose }: ReadingProps) {
 
   async function begin() {
     if (!book || !count) return
+    onBegin()
     const answer = await read({ id: listener.id, book: book.id, count })
     if (answer.error) return
     audio.play('page')
