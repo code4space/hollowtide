@@ -76,10 +76,10 @@ export function FxLayer({ frame, width, height, scale, wide, places, centre, sig
       const point = centreOf(id)
       return point && { x: point.x / size, y: point.y / size }
     }
-    const play = ({ id, element, caster, target, phase, at: struck, count = 1 }: ShowCue, battle: Frame['battle']) => {
+    const play = ({ id, element, caster, target, phase, at: struck, count = 1, blows }: ShowCue, battle: Frame['battle']) => {
       const staged = sceneOf(id)
       if (phase === 'rise' || phase === 'sketch' || !state.show) {
-        const cast = castOf(battle, caster, target, world.current)
+        const cast = castOf(battle, caster, target, { ...world.current, landings: blows })
         if (!cast) return
         state.show = new Kit(cast, LOOKS[element ?? 'lumen'].colors, state.pool, { shake: (power) => world.current.signals.shake(power), flash: (color, strength) => world.current.signals.flash(color, strength) }, phase === 'sketch')
       }

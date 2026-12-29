@@ -1,4 +1,4 @@
-import type { Body } from '../cast'
+import type { Blow, Body } from '../cast'
 import { between, ease, mix, range, span, type Kit } from '../kit'
 
 // A short picture for a skill, half a second at most. It says what the skill does
@@ -11,6 +11,18 @@ export const fade = (k: number, from = 0.78) => 1 - span(k, from, 1)
 // Springs up to its full size
 export const pop = (k: number, by = 0.35) => Math.max(0.02, ease.back(span(k, 0, by)))
 export const over = (body: Body, by = 0) => ({ x: body.x, y: body.top - by })
+
+// No blow is drawn later than this
+const LAST = 0.86
+// What starts late is shorter, so that all of it is gone in time
+export const until = (from: number, lasts: number) => Math.max(0.05, Math.min(lasts, 1.06 - from))
+// Every foe, and when the number over it appears
+export const struck = (s: Kit, first: number): Blow[] => s.foes.map((body, i) => ({ body, at: Math.min(LAST, s.blows.find((blow) => blow.body.id === body.id)?.at ?? first + i * 0.05) }))
+// Blow after blow, wherever each of them lands. Late ones close up, so none is missing
+export function volley(s: Kit, count: number, first: number, step: number, among = s.foes): Blow[] {
+  const blows = s.blows.length ? s.blows.slice(0, count) : range(count).map((i) => ({ body: among[(i * 2) % among.length]!, at: first + i * step }))
+  return blows.map(({ body, at }, i) => ({ body, at: Math.min(at, LAST - (blows.length - 1 - i) * step) }))
+}
 
 // Something travels from one body to another
 export function carry(s: Kit, from: Body, to: Body, draw: (at: { x: number; y: number }, k: number, b: Parameters<Parameters<Kit['paint']>[2]>[0]) => void, { start = 0, lasts = 0.26, arc = 26 } = {}) {

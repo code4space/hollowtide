@@ -14,7 +14,7 @@ const GLASS = ['#a8ecca', '#eafff4', '#3f9a7c'] as const
 const CURRENT = ['#7fe6ff', '#ffffff', '#2f8fc4'] as const
 const BRASS = ['#ecb545', '#fff5dc', '#9a6a2c'] as const
 
-const flame = (b: Brush, { x, y }: Point, t: number, size = 1) => {
+export const flame = (b: Brush, { x, y }: Point, t: number, size = 1) => {
   const lick = Math.round(Math.sin(t * 40) * 1.5)
   b.disc(x, y - 3 * size, 5 * size, FIRE[0])
   b.poly([{ x: x - 5 * size, y: y - 4 * size }, { x: x + lick, y: y - 15 * size }, { x: x + 5 * size, y: y - 4 * size }], FIRE[0])
@@ -57,7 +57,7 @@ function dial(b: Brush, at: Point, size: number, minute: number, hour: number, a
 const mouthOf = ({ me, ahead }: Kit): Point => ({ x: me.x + ahead * me.w * 0.3, y: me.y - me.h * 0.08 })
 const sagging = (a: Point, z: Point, sag: number) => range(15).map((i) => between(a, z, i / 14, sag))
 
-const steam = (b: Brush, { x, y }: Point, t: number, tall: number, alpha: number) =>
+export const steam = (b: Brush, { x, y }: Point, t: number, tall: number, alpha: number) =>
   range(2).forEach((n) => b.stroke(range(7).map((i) => ({ x: x + (n * 2 - 1) * 4 + Math.sin(i * 0.9 - t * 9 + n) * 3, y: y - i * tall })), '#fff6dd', 3, 1, alpha))
 
 const INK = ['#141c4a', '#2d3f8f', '#79b3ec'] as const

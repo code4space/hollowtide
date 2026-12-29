@@ -27,7 +27,7 @@ function Conditions({ unit }: { unit: UnitView }) {
   return (
     <>
       <h3>On it now</h3>
-      <ul data-testid="sheet-conditions">{conditions.map(({ key, icon, label, text }) => <li key={key}><img src={icon} alt="" width={24} height={24} /><p><strong>{label}.</strong> {text}</p></li>)}</ul>
+      <ul data-testid="sheet-conditions">{conditions.map((mark) => <li key={mark.key}><img src={mark.icon} alt="" width={24} height={24} /><p><strong>{mark.label}{mark.held && `, ${mark.held.words}`}.</strong> {mark.text}</p></li>)}</ul>
     </>
   )
 }

@@ -2,6 +2,7 @@ import type { BattleView, ConditionId, Element, MoveStyle, QuirkDeed, QuirkId, S
 import type { SoundName } from '../../audio/AudioManager'
 import type { Blow } from './blow'
 import type { BossCue } from './boss/cue'
+import type { Landing } from './landings'
 import type { DefeatStyle } from './stage/defeat/styles'
 
 export interface SoundCue {
@@ -77,6 +78,8 @@ export interface ShowCue {
   // Who a single blow is meant for, and the how many it is
   at?: string
   count?: number
+  // Whom the skill strikes, and after how many seconds
+  blows?: Landing[]
 }
 export interface CameraShot { on: string[]; zoom: number; ms?: number }
 

@@ -1,11 +1,10 @@
 import type { Element, FactView, UnitView } from '@hollowtide/contracts'
 import { elementIcon, portraitOf, quirkIcon } from '../../../lib/art'
-import { turnsOf } from '../../../lib/game'
 import { Bar } from '../../../ui/Bar'
 import { Facts } from '../../../ui/Facts'
 import { Modal } from '../../../ui/Modal'
 import { TypeList } from '../../../ui/TypeBadge'
-import { marksOf } from '../stage/unitMarks'
+import { extentOf, marksOf } from '../stage/unitMarks'
 
 interface AbilityProps { name: string; kind?: string; element: Element | null; facts: FactView[]; wait: string }
 
@@ -73,10 +72,10 @@ export function SightSheet({ unit, onClose }: { unit: UnitView; onClose: () => v
           <h3>Right now</h3>
           {marks.length ? (
             <ul className="sight-list" aria-label="Conditions">
-              {marks.map(({ key, icon, label, text, turns }) => (
-                <li key={key}>
-                  <img src={icon} alt="" width={16} height={16} />
-                  <p><b>{label}</b>{turns !== undefined && `, ${turnsOf(turns)}`}: {text}</p>
+              {marks.map((mark) => (
+                <li key={mark.key}>
+                  <img src={mark.icon} alt="" width={16} height={16} />
+                  <p><b>{mark.label}</b>{extentOf(mark) && `, ${extentOf(mark)}`}: {mark.text}</p>
                 </li>
               ))}
             </ul>
