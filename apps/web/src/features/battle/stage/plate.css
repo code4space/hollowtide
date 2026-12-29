@@ -69,6 +69,7 @@
 .mark { display: inline-flex; align-items: center; gap: 1px; font-variant-numeric: tabular-nums; }
 .mark[data-bad='true'] { color: #ffb8a6; }
 .mark-rest { color: var(--c-night-muted); }
+.mark-held { min-width: 1em; padding: 0 2px; font: 400 var(--pixel-xs) / 1 var(--font-pixel); text-align: center; color: #17142e; background: var(--c-brass); }
 
 .outlook { gap: 3px; overflow: hidden; }
 .outlook b { padding: 0 4px; font-family: var(--font-pixel); font-weight: 400; font-size: 15px; line-height: 18px; color: #17142e; white-space: nowrap; }

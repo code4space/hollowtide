@@ -14,6 +14,8 @@ export const over = (body: Body, by = 0) => ({ x: body.x, y: body.top - by })
 
 // No blow is drawn later than this
 const LAST = 0.86
+// What starts late is shorter, so that all of it is gone in time
+export const until = (from: number, lasts: number) => Math.max(0.05, Math.min(lasts, 1.06 - from))
 // Every foe, and when the number over it appears
 export const struck = (s: Kit, first: number): Blow[] => s.foes.map((body, i) => ({ body, at: Math.min(LAST, s.blows.find((blow) => blow.body.id === body.id)?.at ?? first + i * 0.05) }))
 // Blow after blow, wherever each of them lands

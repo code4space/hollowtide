@@ -8,7 +8,7 @@ import { shine, shock, smoke } from '../pieces'
 import { BEAR_PAW, CLOVER, COLD, FEATHER, LOAF, MATCH, MOUND, NIGHTCAP, PIECE, PILLOW, quilt, speech, TORN, zed } from './arrivals-things'
 import { DARK, put } from './drawn'
 import { flame, steam } from './dreams'
-import { carry, fade, over, pop, shell, struck, TURN, type Sketch } from './shared'
+import { carry, fade, over, pop, shell, struck, TURN, until, type Sketch } from './shared'
 
 const FIRE = ['#ff8a2e', '#ffd84a', '#fffbe0'] as const
 const TOAST = ['#f0b45a', '#fff3d6'] as const
@@ -144,13 +144,14 @@ export const REED_SKILLS: Record<string, Sketch> = {
         const spot = between({ x: from.x + (i - 1) * 9, y: from.y }, { x: foe.x, y: foe.y + 8 }, ease.both(k), 44 + i * 6)
         puff(b, spot.x + (luck(n) - 0.5) * 14, spot.y + (luck(n + 4) - 0.5) * 12, 4 + k * 8 + luck(n + i) * 3, n % 3 ? own : other, 0.92)
       }))
-      range(12).forEach((n) => s.paint(at - 0.05 + luck(n + i) * 0.1, 0.62, (b, k) => {
+      const cloud = (n: number, draw: Parameters<Kit['paint']>[2]) => { const from = at - 0.05 + luck(n + i) * 0.1; s.paint(from, until(from, 0.62), draw, n % 3 ? 'front' : 'back') }
+      range(12).forEach((n) => cloud(n, (b, k) => {
         const angle = (n / 12) * TURN + k * 1.6
         const wide = foe.w * 0.52 * ease.out(span(k, 0, 0.4))
         puff(b, foe.x + Math.cos(angle) * wide, foe.feet - 12 - luck(n + 7) * foe.h * 0.5 - k * 16 + Math.sin(angle) * 8, (8 + luck(n) * 6) * pop(k, 0.3) * (1 - ease.in(span(k, 0.45, 1))), n % 4 ? own : other, 0.86)
-      }, n % 3 ? 'front' : 'back'))
+      }))
       // It has a face for a moment
-      s.paint(at + 0.1, 0.52, (b, k) => {
+      s.paint(at + 0.1, until(at + 0.1, 0.52), (b, k) => {
         const { x, y } = above(foe, 6 + k * 12, 18)
         const alpha = Math.sin(k * Math.PI) ** 0.6
         puff(b, x, y, 13, own, alpha)
@@ -194,12 +195,12 @@ export const REED_SKILLS: Record<string, Sketch> = {
         b.disc(spot.x, spot.y, 4, FIRE[0])
         b.disc(spot.x, spot.y, 2, FIRE[2])
       }))
-      s.paint(at, 0.58 - i * 0.03, (b, k, t) => [-0.42, 0.4, -0.12, 0.16].forEach((way, n) => {
+      s.paint(at, until(at, 0.58), (b, k, t) => [-0.42, 0.4, -0.12, 0.16].forEach((way, n) => {
         const big = (n < 2 ? 1.7 : 2.4) * pop(k, 0.3) * (1 - ease.in(span(k, 0.6, 1)))
         if (big > 0.2) flame(b, { x: foe.x + way * foe.w, y: foe.feet - 2 - n }, t + n * 0.3, big)
       }))
-      s.paint(at, 0.4, (b, k) => b.disc(foe.x, foe.feet + 1, foe.w * 0.7 * ease.out(k), FIRE[0], 0.5 * (1 - k), 0.26), 'back')
-      smoke(s, at + 0.06, { x: foe.x, y: foe.top }, { count: 5, reach: 18, size: 8, colors: SMOKES[i % 4], lasts: 0.36, rise: 24 })
+      s.paint(at, until(at, 0.4), (b, k) => b.disc(foe.x, foe.feet + 1, foe.w * 0.7 * ease.out(k), FIRE[0], 0.5 * (1 - k), 0.26), 'back')
+      smoke(s, at + 0.06, { x: foe.x, y: foe.top }, { count: 5, reach: 18, size: 8, colors: SMOKES[i % 4], lasts: until(at + 0.18, 0.36), rise: 24 })
     })
   },
 

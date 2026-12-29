@@ -3,6 +3,7 @@ import { aroundBlow } from './around'
 import { describe, FELLED } from './beats'
 import { bossBeats, fallsAsleep, followed, heard, reeling, weighty } from './boss/beats'
 import { sleeperOpening } from './boss/moments'
+import { withCounts } from './counts'
 import type { Action, Beat, Frame } from './frame'
 import { withLandings } from './landings'
 import { actionOf, moveBeats } from './move'
@@ -83,7 +84,7 @@ export function buildFrames(start: BattleView, all: BattleEvent[], final?: Battl
   const apply = (before: BattleView, event: BattleEvent, by?: string | null): BattleView => {
     const next = { ...applyEvent(before, event, by), vow: vowAt(event, before, final) }
     const boss = stages.get(event)
-    return followed(before, event, boss ? { ...next, boss } : next)
+    return withCounts(followed(before, event, boss ? { ...next, boss } : next), event, events.slice(events.indexOf(event) + 1), final)
   }
   let battle = start
   let action: Action | undefined

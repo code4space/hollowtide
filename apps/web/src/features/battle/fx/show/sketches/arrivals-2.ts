@@ -7,7 +7,7 @@ import { between, ease, luck, mix, range, span, type Kit } from '../kit'
 import { lightning, shock, splash } from '../pieces'
 import { BLOCK, BOOT, gauge, HANDSET, LANTERN, NOTES, OPEN_HAND, POLE, SHUT_HAND, UMBRELLA } from './arrivals-things'
 import { DARK, put } from './drawn'
-import { carry, dare, fade, GOLD, NIGHT, pop, shell, struck, TURN, volley, type Sketch } from './shared'
+import { carry, dare, fade, GOLD, NIGHT, pop, shell, struck, TURN, until, volley, type Sketch } from './shared'
 
 const SPARKS = ['#ffd84a', '#ffffff', '#ff8a2e'] as const
 const WIRE = ['#2a2140', '#8fa0b8'] as const
@@ -160,8 +160,8 @@ export const WIRE_SKILLS: Record<string, Sketch> = {
       })
     })
     poles.forEach(({ foe, top, at }, i) => {
-      lightning(s, at, 0.34, { x: top.x, y: top.y + 4 }, { x: foe.x, y: foe.y }, { colors: SPARKS, thick: 6, bend: 13 })
-      s.paint(at, 0.4, (b, k) => put(b, HANDSET, { x: foe.x - s.ahead * foe.w * 0.46 + Math.round(Math.sin(k * 40)) * 2, y: headOf(foe).y, turn: s.ahead * 0.25, flip: s.ahead < 0, alpha: fade(k, 0.7) }))
+      lightning(s, at, until(at, 0.34), { x: top.x, y: top.y + 4 }, { x: foe.x, y: foe.y }, { colors: SPARKS, thick: 6, bend: 13 })
+      s.paint(at, until(at, 0.4), (b, k) => put(b, HANDSET, { x: foe.x - s.ahead * foe.w * 0.46 + Math.round(Math.sin(k * 40)) * 2, y: headOf(foe).y, turn: s.ahead * 0.25, flip: s.ahead < 0, alpha: fade(k, 0.7) }))
       s.burst(at, foe, [twinkle('bolt', { count: 7, radius: 36 }), rose('dot', 5, { count: 10, radius: 38 })], SPARKS)
       carry(s, foe, s.me, ({ x, y }, k, b) => { b.disc(x, y, 4, SPARKS[0], fade(k)); b.disc(x, y, 2, SPARKS[1], fade(k)) }, { start: Math.min(0.72, at + 0.06) + i * 0.02, lasts: 0.22, arc: 40 })
     })

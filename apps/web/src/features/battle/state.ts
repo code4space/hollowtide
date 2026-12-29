@@ -110,7 +110,7 @@ export function applyEvent(battle: BattleView, event: BattleEvent, by: string | 
       return patchUnit(battle, event.unit, ({ conditions }) => ({
         conditions: [
           ...conditions.filter(({ id }) => id !== event.id),
-          { id: event.id, name: CONDITION_NAMES[event.id], description: '', turns: event.turns, good: !HARMFUL.includes(event.id) },
+          { description: '', ...conditions.find(({ id }) => id === event.id), id: event.id, name: CONDITION_NAMES[event.id], turns: event.turns, good: !HARMFUL.includes(event.id) },
         ],
       }))
     case 'conditionEnd':
