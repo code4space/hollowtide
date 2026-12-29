@@ -20,16 +20,34 @@ const isFriendly = (battle: BattleView, { unit, targets }: Action) => {
   return targets.every((id) => sideOf(id) === sideOf(unit))
 }
 
+const ENDS = ['move', 'turn', 'round', 'end', 'boss']
+const WORDS = ['condition', 'status', 'trait', 'cured', 'conditionEnd', 'effect']
+export const isBlow = (event: BattleEvent) => (event.t === 'damage' && event.source === 'hit') || event.t === 'miss'
+export const isWord = ({ t }: BattleEvent) => WORDS.includes(t)
+const SILENT = ['momentum', 'guard', 'cured', 'conditionEnd']
+
+// How long each word before the first blow may take, so that the blow keeps its beat
+export function leadIn({ skillId, style }: Action, later: BattleEvent[]): Map<BattleEvent, number> {
+  const lead = style === 'ultimate' ? sceneOf(skillId ?? '').lead : undefined
+  const first = later.findIndex((event) => isBlow(event) || ENDS.includes(event.t))
+  if (!lead || first < 0 || !isBlow(later[first]!)) return new Map()
+  const words = later.slice(0, first)
+  const spoken = words.filter(({ t }) => !SILENT.includes(t)).length
+  return new Map(words.map((event) => [event, SILENT.includes(event.t) ? 0 : lead / spoken]))
+}
+
 // Called, then let go
-export function ultimateBeats(battle: BattleView, action: Action, message: string): Beat[] {
+export function ultimateBeats(battle: BattleView, action: Action, message: string, later: BattleEvent[] = []): Beat[] {
   const staged = sceneOf(action.skillId ?? '')
+  const lead = staged.lead ?? 0
+  const spoken = [...leadIn(action, later).values()].some((ms) => ms > 0)
   const shot = ({ on, zoom }: Shot, ms: number): CameraShot => ({ on: lookAt(battle, action, on), zoom, ms })
   const reach: Shot = isFriendly(battle, action) ? { on: 'team', zoom: 1.2 } : { on: action.targets.length > 1 ? 'foes' : 'target', zoom: 1.25 }
   const dark = staged.dark ?? DARK
-  const score = { id: action.skillId ?? '', by: action.unit, blowAt: staged.rise + staged.strike + (staged.shot ?? 0) }
+  const score = { id: action.skillId ?? '', by: action.unit, blowAt: staged.rise + staged.strike + lead + (staged.shot ?? 0) }
   return [
     { message, action, score, cutIn: true, cinema: dark, show: cueOf(action, 'rise'), camera: shot(staged.shots?.rise ?? CALL, 420), sound: 'ultCall', duration: staged.rise },
-    { message: '', action: { ...action, phase: 'strike' }, cutIn: true, cinema: dark, show: cueOf(action, 'strike'), camera: shot(staged.shots?.strike ?? reach, 260), duration: staged.strike },
+    { message: '', action: { ...action, phase: 'strike' }, cutIn: true, cinema: dark, show: cueOf(action, 'strike'), camera: shot(staged.shots?.strike ?? reach, 260), duration: staged.strike + (spoken ? 0 : lead) },
   ]
 }
 
@@ -46,6 +64,9 @@ function untilNext(id: string, count: number, travel: number) {
   const [now, next] = [blows[count - 1], blows[count]]
   return now === undefined || next === undefined ? HIT.among : Math.max(HIT.least, Math.min(HIT.most, Math.round((next - now) * 1000) - travel))
 }
+
+// While the music has a time for the next blow, no word holds it up
+export const keepsTime = ({ skillId }: Action, count: number) => count > 0 && count < scoreOf(skillId ?? '').blows.length
 
 // The blows of an ultimate follow each other closely, each with its own way there
 export function ultimateHit(beat: Beat, event: BattleEvent, action: Action, count: number, more: boolean): Beat[] {
