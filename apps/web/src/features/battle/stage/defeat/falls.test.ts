@@ -25,6 +25,10 @@ describe('defeats', () => {
     for (const style of DEFEAT_STYLES) expect(SOUNDS).toContain(defeatSound(style))
   })
 
+  it('lets a loaf crumble, dough sink and a sleeper curl up', () => {
+    expect(['rotinoo', 'crumbino', 'hibernaut', 'astrolabrador', 'dragonflute'].map(defeatOf)).toEqual(['crumble', 'deflate', 'curlUp', 'lightOut', 'blowAway'])
+  })
+
   it.each(DEFEAT_STYLES)('starts %s from the whole body', (style) => {
     const body = someBody()
     expect(solid(boardAt(style, 0))).toBeGreaterThan(body.count * 0.9)
