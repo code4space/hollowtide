@@ -147,7 +147,7 @@
   width: auto;
   align-self: center;
   flex-direction: row;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: calc(5 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u));
   image-rendering: pixelated;
   border-image: url('/scenes/glade/belt.png') 12 14 13 fill / calc(12 * var(--u)) calc(14 * var(--u)) calc(13 * var(--u)) repeat;
@@ -158,12 +158,15 @@
 .belt[data-kind='joined'] .search-plate[data-small] { width: auto; min-height: 44px; }
 .belt[data-kind='joined'] .search-plate[data-small] .peep { --dots: 1px; }
 .belt[data-kind='joined'] .search-plate[data-small] .plate-words { flex-direction: row; align-items: center; gap: 6px; }
-.belt[data-kind='joined'] .scatter { width: auto; white-space: nowrap; }
+.belt[data-kind='joined'] :is(.scatter, .look-around) { width: auto; padding-inline: var(--space-2); white-space: nowrap; }
+.belt[data-kind='joined'] .belt-left { white-space: nowrap; }
 
 @media (max-height: 760px) { [data-size='wide'] .plate-leaf > p:first-child { display: none; } }
 
 [data-size='tall'] .belt[data-kind='joined'] { inset: auto 0 0; width: 100%; max-width: none; top: auto; padding: 0 var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); align-items: center; }
 [data-size='tall'] .belt[data-kind='joined'] > .belt-row { width: min(480px, 100%); gap: var(--space-2); }
+[data-size='tall'] .belt[data-kind='joined'] .belt-left { display: none; }
+@media (max-width: 349px) { [data-size='tall'] .belt[data-kind='joined'] .scatter { display: none; } }
 [data-size='tall'] .joined-plate { animation-name: plate-up; }
 @keyframes plate-up { from { translate: 0 calc(24 * var(--u)); opacity: 0; } }
 [data-size='tall'] .plate-page.pixel { margin-inline: calc(4 * var(--u)); padding: calc(7 * var(--u)) var(--space-3) var(--space-1); gap: var(--space-1); }

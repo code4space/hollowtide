@@ -167,7 +167,7 @@ describe('scattered bait', () => {
 
 describe('what the glade knows today', () => {
   it('names the tide, those who got away and what opens next', async () => {
-    open(null, { trails: [{ species: makeGuest(6).species, escapes: 2 }], standing: { kinds: 2, tier: 5, next: { tier: 6, at: 6 }, newcomer: 1 } })
+    open(null, { trails: [{ species: makeGuest(6).species, escapes: 2, leadsTo: ['glade'] }], standing: { kinds: 2, tier: 5, next: { tier: 6, at: 6 }, newcomer: 1 } })
     renderApp('/encounter')
     const notice = await screen.findByTestId('notice')
     expect(notice.textContent).toContain('ember')
@@ -178,6 +178,12 @@ describe('what the glade knows today', () => {
     expect(screen.getByTestId('pity-count').textContent).toContain('Tier 6+ comes from 6 kinds befriended')
     // And said once is enough
     expect(notice.textContent).not.toContain('come from')
+  })
+
+  it('says where a trail leads when nobody comes back here', async () => {
+    open(null, { place: 'stair', places: [makePlace(), makePlace('stair', { name: 'The Sunken Stair' })], trails: [{ species: makeGuest(6).species, escapes: 1, leadsTo: ['glade'] }] })
+    renderApp('/encounter')
+    expect((await screen.findByTestId('trails')).textContent).toContain('None leads here. Listen at the Reed Hollow.')
   })
 
   it('tells what comes after the first of the rare', async () => {
@@ -410,6 +416,18 @@ describe('an answer', () => {
     await rested()
     expect(screen.getByTestId<HTMLButtonElement>('draw-next').disabled).toBe(false)
     expect(screen.queryByTestId('encounter-card')).toBeNull()
+  })
+
+  it.each([
+    ['joined', makeAnswer(true, makeGlade(null), { creature })],
+    ['left', makeAnswer(false, makeGlade(null), { escaped: true, chance: 38, consolation: { dust: 10 } })],
+  ])('leads back to the quiet hollow once somebody %s', async (_, answered) => {
+    await hear(makeGuest(4, { refusals: 3 }), answered)
+    await rested()
+    press('look-around')
+    await waitFor(() => expect(screen.queryByTestId('throw-result')).toBeNull())
+    expect(screen.getByTestId('open-travel').closest('[data-away="true"]')).toBeNull()
+    expect(heard.posts('draw')).toHaveLength(0)
   })
 
   it('leads to the next guest of an old party', async () => {

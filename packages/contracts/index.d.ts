@@ -275,7 +275,8 @@ export interface EncounterView {
 }
 // Shift is the chance of the tiers it favours, for a plain search and with this bait
 export interface LureView { charm: Charm; cost: number; text: string; shift: { from: number; to: number } | null }
-export interface TrailView { species: SpeciesView; escapes: number }
+// Followed only where it leads
+export interface TrailView { species: SpeciesView; escapes: number; leadsTo: PlaceId[] }
 export interface GachaState {
   // Where the player stands, and every hollow there is
   place: PlaceId; places: PlaceView[];

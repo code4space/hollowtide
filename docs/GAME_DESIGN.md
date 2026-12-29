@@ -492,73 +492,79 @@ The bots finished every island and then climbed the Spire up to floor 59. They w
 
 ## Balance
 
-Measured with `npm run sim`. The tables here are from before Wild Shores: the new families, the new Nyumbra, ability ranks and stars are not in them yet. Targets: normal fights last 5 to 7 rounds and Wardens 7 to 9, sensible play wins 85% or more of normal fights and 55 to 75% against Wardens and in High Stakes, pressing only Attack fails where it matters.
+Measured with `npm run sim` on the finished Wild Shores, with all 116 forms, ability ranks and stars. Targets: normal fights last 5 to 7 rounds and Wardens 7 to 9, sensible play wins 85% or more of normal fights and 55 to 75% against Wardens and in High Stakes, pressing only Attack fails where it matters.
 
 Three kinds of player are simulated. **Attack only** never uses anything else. **Biggest number** takes the ability with the most damage and gives no commands. **Sensible** sees what is coming and answers it. The distance between the last two is what thinking is worth.
 
-Arena, `npm run sim -- growth 400`, one of each role. "Best" is a team of the three strongest of each role:
+Arena, `npm run sim -- growth 150`, one of each role. "Best" is a team of the three strongest of each role:
 
 | Mode | Team | Attack only | Biggest number | Sensible | Rounds | Sensible, best | Rounds |
 |---|---|---|---|---|---|---|---|
-| Normal | Level 8, new | 18% | 76% | 94% | 5.6 | 97% | 5.0 |
-| Normal | Level 20, 2 stars | 12% | 68% | 93% | 5.8 | 96% | 5.0 |
-| Normal | Level 35, 3 stars | 7% | 63% | 91% | 5.8 | 96% | 5.3 |
-| Normal | Level 60, 5 stars | 3% | 55% | 86% | 6.2 | 93% | 5.7 |
-| High Stakes | Level 8, new | 1% | 22% | 60% | 8.3 | 73% | 7.2 |
-| High Stakes | Level 20, 2 stars | 1% | 26% | 67% | 8.1 | 75% | 7.2 |
-| High Stakes | Level 35, 3 stars | 1% | 22% | 61% | 7.7 | 72% | 7.1 |
-| High Stakes | Level 60, 5 stars | 0% | 18% | 62% | 7.6 | 71% | 7.2 |
+| Normal | Level 8, new | 13% | 71% | 95% | 5.8 | 97% | 5.8 |
+| Normal | Level 20, 2 stars | 11% | 64% | 95% | 5.6 | 97% | 6.0 |
+| Normal | Level 35, 3 stars | 7% | 56% | 93% | 5.7 | 96% | 6.1 |
+| Normal | Level 60, 5 stars | 0% | 52% | 89% | 5.6 | 93% | 6.0 |
+| High Stakes | Level 8, new | 1% | 22% | 65% | 8.4 | 60% | 8.5 |
+| High Stakes | Level 20, 2 stars | 0% | 22% | 67% | 8.0 | 68% | 8.7 |
+| High Stakes | Level 35, 3 stars | 0% | 23% | 64% | 8.2 | 61% | 8.5 |
+| High Stakes | Level 60, 5 stars | 0% | 15% | 60% | 7.5 | 59% | 7.5 |
 
-The strongest three win only 3 to 13% more than any three. A plan is worth more. `npm run sim -- synergy 1200` sends teams built around one idea against equal teams without one:
+The strongest three win 2 to 4% more normal fights than any three, and none more in High Stakes, because the foes are chosen to match. A plan is worth more. `npm run sim -- synergy 800` sends teams built around one idea against equal teams without one:
 
 | Idea | Wins | Reactions a fight |
 |---|---|---|
-| Wildfire | 55 to 56% | 1.7 to 1.8 |
-| Shatter | 56 to 57% | 1.8 to 2.0 |
-| Conduct | 57 to 61% | 1.2 to 1.4 |
-| Flashpoint | 54 to 56% | 1.5 |
-| Rude Awakening | 55 to 57% | 0.9 to 1.1 |
-| Poison garden | 60% | none |
-| Kiln Heat, Long Dusk | 60%, 61% | 1.2, 1.4 |
-| Thunderhead, Spring Tide | 58%, 51% | 0.4, 0.3 |
-| Shield and glass: one draws the foes, one hits hard | 56% | 1.0 |
-| One held breath: echoes and weather that stays | 53% | 0.5 |
-| First and last | 53% | 0.5 |
-| Fire put out twice | 50% | 0.5 |
-| A wall, pack hunters | 49%, 50% | 0.7, none |
-| Two on a string: Cupidkodok and somebody worth healing | 48% | 0.6 |
-| Nothing gets through: glass, threads and somebody who will not fall | 48% | 1.4 |
-| A marching band | 47% | 0.8 |
+| Wildfire | 52 to 55% | 1.7 to 1.9 |
+| Shatter | 54 to 57% | 1.9 to 2.0 |
+| Conduct | 59 to 62% | 1.4 to 1.5 |
+| Flashpoint | 53 to 54% | 1.4 to 1.5 |
+| Rude Awakening | 53 to 54% | 1.1 to 1.2 |
+| Smoke and a match: smog that somebody lights | 68% | 2.3 |
+| Down the wire: shocks that travel | 66% | 0.1 |
+| Poison garden | 61% | none |
+| Good throw, Nothing to be upset about, Asleep at dusk | 59% | 0.6, 0.8, 1.5 |
+| Under a Thunderhead, It meant to do that | 57% | 0.5, 1.4 |
+| Burning kiln, Eyes on one | 55% | 1.2, 0.3 |
+| One held breath, Shield and glass | 54% | 0.4, 1.1 |
+| Wall and sharpshooter, First and last | 53% | 0.7, 0.5 |
+| The pack, Bedtime | 52% | 0.1, 0.7 |
+| A tune nobody interrupts, What might have been | 51% | 0.6, 0.4 |
+| Bread for everyone, After closing time | 50% | 0.8, 1.8 |
+| Spring Tide, Cold blood, Wake it when it matters, Two on a string | 49% | 0.2 to 1.0 |
+| Fire put out twice | 48% | 0.5 |
+| Nothing gets through: glass, threads and somebody who will not fall | 47% | 1.3 |
+| Saved for later, The band marches | 46%, 45% | 0.5, 0.8 |
 
-The last three are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would. Shield and glass was at 60% while bots kept hitting into the shield. They know now who stands in front of whom.
+Two ideas stand out at 66 and 68%. Both need three certain kinds and fall apart when one of them goes, and in duels other trios of the same families win 45 to 64%, so they are left as finds. The ones at the foot are pretty ideas that a bot cannot turn into wins. Glass and threads catch parts of the same hit, so the second one adds less than a second attacker would.
 
-Weather, `npm run sim -- weather 1200`, a crew that likes it, under it and under a clear sky: Spring Tide 54 and 51%, Overgrowth 48 and 44%, Kiln Heat 52 and 51%, Long Dusk 47 and 44%, Thunderhead 55 and 51%. Each is worth bringing, none decides a fight.
+Weather, `npm run sim -- weather 800`, a crew that likes it, under it and under a clear sky: Spring Tide 56 and 53%, Overgrowth 51 and 44%, Kiln Heat 53 and 49%, Long Dusk 50 and 44%, Thunderhead 54 and 52%. Each is worth bringing, none decides a fight.
 
-Habits, `npm run sim -- quirks`, sensible play at level 30 (High Stakes 35). "Falls first" is how often the one with the habit is the first to go, for a player who knows the habit and for one who does not:
+Habits, `npm run sim -- quirks`, sensible play at level 30. "Falls first" is how often the one with the habit is the first to go, for a player who knows the habit and for one who does not:
 
-| Habit | Wins | Wins, High Stakes | Falls first, known | Falls first, not known |
+| Habit | Wins | Falls first, known | Falls first, not known | Another move than usual |
 |---|---|---|---|---|
-| None | 94% | 75% | | |
-| Hothead | 92% | 73% | 48% | 45% |
-| Ringleader | 91% | 68% | 62% | 40% |
-| Bodyguard | 90% | 63% | 51% | 44% |
-| Coward | 94% | 72% | 41% | 36% |
-| Hoarder | 92% | 72% | 22% | 13% |
-| Copycat | 91% | 65% | 43% | 41% |
+| None | 96% | | | |
+| Hothead | 94% | 49% | 44% | 2% |
+| Ringleader | 92% | 58% | 36% | 7% |
+| Bodyguard | 89% | 56% | 48% | 15% |
+| Coward | 95% | 37% | 33% | 1% |
+| Hoarder | 95% | 20% | 15% | 3% |
+| Copycat | 92% | 36% | 39% | 10% |
 
-A habit costs 0 to 4% of normal fights, up to 12% in High Stakes, and asks for another move in up to one turn of six. The one who always takes the biggest number loses up to 7% of normal fights to it.
+A habit costs 1 to 7% of normal fights, and asks for another move in up to one turn of seven. The one who always takes the biggest number loses up to 10% to it.
 
-Islands, `npm run sim -- islands 200`, a team one level under the fight, grown as far as bots are by then:
+Islands, `npm run sim -- islands 60` to 150, a team one level under the fight, grown as far as bots are by then:
 
 | Island | Wild fights, sensible | Rival and elite, sensible | Warden, sensible | Warden, biggest number | Warden, attack only |
 |---|---|---|---|---|---|
-| Drybell Cay | 100%, 3 to 7 rounds | 78 to 92%, 5 to 8 | 79%, 9 rounds | 41% | 2% |
-| Lanternmire | 94 to 99%, 5 to 6 | 86 to 88%, 7 | 64%, 9 | 15% | 0% |
-| Kiln Atoll | 93 to 97%, 5 to 6 | 79 to 83%, 6 | 62%, 9 | 13% | 1% |
-| The Vane Stacks | 85 to 97%, 5 to 7 | 70 to 80%, 5 to 6 | 63%, 8 | 22% | 0% |
-| The Standing Sea | 87 to 100%, 5 to 7 | 77 to 78%, 6 to 7 | 77%, 9 | 11% | 0% |
+| Drybell Cay | 98 to 100%, 3 to 5 rounds | 78 to 92%, 5 to 8 | 87%, 8 rounds | 55% | 3% |
+| Lanternmire | 90 to 100%, 5 to 6 | 90%, 7 to 8 | 67%, 9 | 18% | 0% |
+| Kiln Atoll | 89 to 100%, 6 | 73 to 74%, 6 to 7 | 55%, 8 | 10% | 0% |
+| The Vane Stacks | 95%, 4 to 6 | 77 to 85%, 5 to 6 | 60%, 8 | 15% | 0% |
+| The Standing Sea | 92 to 98%, 5 to 6 | 77 to 83%, 5 to 7 | 72%, 9 | 10% | 0% |
 
-First fights at level 1, `npm run sim -- newcomers`, sensible play: every starter wins 97 to 100% of the very first fight and 84 to 100% of the second, in 3 to 6 rounds, alone or with friends. Before the foes were chosen to suit the team, a Tanker or Supporter alone needed 10 to 21. Pressing Attack alone still wins with one starter, and 11 to 22% of the second fight with three.
+One level over the fight adds 5 to 13% against a Warden.
+
+First fights at level 1, `npm run sim -- newcomers`, sensible play: every starter wins 95 to 100% of the very first fight and 80 to 100% of the second, in 3 to 7 rounds, alone or with friends. Before the foes were chosen to suit the team, a Tanker or Supporter alone needed 10 to 21. Pressing Attack alone wins 60 to 100% of the first fight, and 7 to 13% of the second one with three.
 
 Sleepers, `npm run sim:sleepers`, 200 fights each, a team of the level of the depth. "Knows" plays by the rule, "sensible" is good play that has not understood it:
 
@@ -572,26 +578,26 @@ Sleepers, `npm run sim:sleepers`, 200 fights each, a team of the level of the de
 
 They take 10 to 18 rounds. For Fugurnace and Horologgerhead "sensible" already sees when to strike, so knowing adds little for a bot. A person has to find that out.
 
-The first mate, `npm run sim:mate`, 150 to 600 fights each. Wins, rounds of a won fight, and the health the team has left:
+The first mate, `npm run sim:mate`, 150 fights each. Wins, rounds of a won fight, and the health the team has left:
 
 | Fight | Sensible | Keep steady | Press on | Hold the line | Mind the beast |
 |---|---|---|---|---|---|
-| Arena, normal | 94%, 5.7, 75% | 91%, 5.6, 77% | 90%, 5.4, 71% | 92%, 6.4, 80% | 93%, 5.9, 79% |
-| Islands, wild | 96%, 4.8, 79% | 94%, 4.9, 79% | 94%, 4.6, 75% | 94%, 5.4, 81% | 94%, 4.9, 81% |
-| Islands, elite | 81%, 5.1, 66% | 82%, 5.1, 66% | 82%, 4.8, 63% | 78%, 5.6, 70% | 80%, 4.9, 67% |
-| Wardens, all five | 69%, 7.7, 56% | 69%, 7.9, 57% | 67%, 7.5, 51% | 72%, 8.8, 61% | 71%, 8.3, 60% |
-| Sleepers, depth 1 | 68% | 71% | 70% | 73% | 86% |
-| Sleepers, depth 3 | 58% | 61% | 60% | 63% | 79% |
+| Arena, normal | 93%, 5.9, 80% | 93%, 5.8, 79% | 94%, 5.7, 76% | 92%, 6.7, 82% | 93%, 6.3, 83% |
+| Islands, wild | 97%, 5.0, 79% | 93%, 4.9, 80% | 94%, 4.6, 75% | 97%, 5.7, 80% | 95%, 5.2, 80% |
+| Islands, elite | 81%, 4.7, 65% | 82%, 4.7, 68% | 81%, 4.3, 64% | 77%, 5.0, 69% | 78%, 4.9, 70% |
+| Wardens, all five | 71%, 8.1, 59% | 70%, 8.1, 60% | 71%, 7.8, 55% | 72%, 9.0, 63% | 72%, 8.4, 61% |
+| Sleepers, depth 1 | 69% | 75% | 71% | 73% | 86% |
+| Sleepers, depth 3 | 62% | 62% | 64% | 65% | 81% |
 
-In ordinary fights all four win about as often. *Press on* is the quickest and *Keep steady* hardly slower, with more health left. *Hold the line* takes the longest, brings the team home healthiest and wins a little more often against Wardens. *Mind the beast* is made for Sleepers: a bot that knows their rules wins 84% and 75% there. A decision takes one to two milliseconds.
+In ordinary fights all four win about as often. *Press on* is the quickest and *Keep steady* hardly slower, with more health left. *Hold the line* takes the longest, brings the team home healthiest and wins a little more often against Wardens. *Mind the beast* is made for Sleepers: a bot that knows their rules wins 83% and 78% there. A decision takes about a millisecond.
 
-Duels, `npm run sim -- duels 2000`, one of each role, two equal bots that play well and hide their plans:
+Duels, `npm run sim -- duels 1200`, one of each role, two equal bots that play well and hide their plans:
 
 | Teams | First side wins | Rounds | Decided by the round limit |
 |---|---|---|---|
-| The same team twice | 51% | 10.2 | 18% |
-| Any teams | 51% | 9.1 | 11% |
-| Tier 6 and up against tier 1 to 3 | 50% | 9.3 | 11% |
+| The same team twice | 54% | 10.2 | 18% |
+| Any teams | 47% | 9.3 | 12% |
+| Tier 6 and up against tier 1 to 3 | 49% | 9.5 | 11% |
 
 Over 1200 duels each, all 95 forms win 44 to 58% against other families (`npm run sim -- forms 1200`). Lowest are Hedgerow, Mosshenge, Bogre and Nudibrute at 44 to 45%, highest Inkeeper, Kilnadillo, Cragnaw and Tortock at 57 to 58%. The shield line of Brinepup lost ten points when bots learned to see who stands in front of whom, and got a stronger oath for it. One ability carries Inkeeper: without Ink the Windows it wins 33%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 84% of duels and Stormanta beats Kitelet in 79%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
 

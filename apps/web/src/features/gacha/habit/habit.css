@@ -1,7 +1,7 @@
 /* Two shapes in the water, and what is known about them */
 .shapes { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-.shape { position: absolute; width: calc(74 * var(--dot)); height: calc(46 * var(--dot)); translate: -50% -50%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
-.shape[data-looked] { background: radial-gradient(closest-side, rgb(255 226 122 / 0.32), transparent); }
+.risen-shape { position: absolute; width: calc(74 * var(--dot)); height: calc(46 * var(--dot)); translate: -50% -50%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.risen-shape[data-looked] { background: radial-gradient(closest-side, rgb(255 226 122 / 0.32), transparent); }
 .belt.shadow-panel { max-width: 760px; }
 .shadow-ask { display: flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--text-sm); }
 .shadow-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }

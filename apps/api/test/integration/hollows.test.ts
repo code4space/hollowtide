@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { AlmanacPage, GachaState, LookAroundResult, OfferResult, PlaceId, ShadowBody } from '@hollowtide/contracts';
 import { attemptsFor, TIERS } from '../../src/content/capture.js';
 import { WELCOME } from '../../src/content/economy.js';
-import { foundLine, GROWN_STAR, grownLevelOf, grownOf, onlyIn, passingAt, placeNamed, PLACE_IDS, poolOf } from '../../src/content/places.js';
+import { foundLine, GROWN_STAR, grownLevelOf, grownOf, onlyIn, passingAt, placeNamed, placesOf, PLACE_IDS, poolOf } from '../../src/content/places.js';
 import { getSpecies, SPECIES, speciesNamed } from '../../src/content/species.js';
 import { HOLLOW_TALES } from '../../src/content/tales/hollows.js';
 import { counters, creatures, encounters, families, ledger, players, trails } from '../../src/db/schema.js';
@@ -288,7 +288,7 @@ describe('what was saved before the hollows', () => {
     const p = await game.join();
     const [old, young] = [speciesNamed('Slagbuck'), speciesNamed('Cinderkid')];
     await game.db.insert(trails).values([{ playerId: p.id, speciesId: old.id, escapes: 2 }, { playerId: p.id, speciesId: young.id, escapes: 1 }]);
-    expect((await shore(p)).trails).toMatchObject([{ species: { name: 'Cinderkid' }, escapes: 3 }]);
+    expect((await shore(p)).trails).toMatchObject([{ species: { name: 'Cinderkid' }, escapes: 3, leadsTo: placesOf(young) }]);
     game.dice.next = 0.02;
     expect((await draw(p)).body.encounter).toMatchObject({ species: { name: 'Cinderkid' }, trail: true, grown: null });
     expect((await tryFor(game, p, 'yes')).state.trails).toEqual([]);

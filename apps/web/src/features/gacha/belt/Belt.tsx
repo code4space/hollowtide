@@ -52,15 +52,16 @@ function Note({ trouble, state: { balances, lures, waiting }, guest }: Pick<Prop
   return null
 }
 
-interface SideProps { state: GachaState; guest: EncounterView | null; onSearch: () => void; onScatter: (() => void) | null }
+interface SideProps { state: GachaState; guest: EncounterView | null; onSearch: () => void; onScatter: (() => void) | null; onRest: (() => void) | null }
 
 // The way to somebody else, small beside whoever is here
-const Side = ({ state: { balances: { draw }, waiting }, guest, onSearch, onScatter }: SideProps) => (
+const Side = ({ state: { balances: { draw }, waiting }, guest, onSearch, onScatter, onRest }: SideProps) => (
   <div className="belt-side">
     <p className="belt-side-word">{guest ? 'Let it go, and' : 'Once more'}</p>
     <div className="search-plates">
       <SearchPlate small draws={draw} waiting={waiting} onPress={onSearch} />
       {onScatter && <Button size="small" tone="dark" hint="b" className="scatter" onClick={onScatter} data-testid="scatter">Scatter bait</Button>}
+      {onRest && <Button size="small" tone="dark" className="look-around" onClick={onRest} data-testid="look-around">Look around</Button>}
     </div>
     <p className="belt-left" data-testid="draw-count">{draw} <span>{draw === 1 ? 'search' : 'searches'} </span>left</p>
   </div>
@@ -88,7 +89,7 @@ export function Belt({ state, plain, guest, answer, odds, lead, trouble, rests, 
   }, { active })
   useBack(choosesBait && !question ? stay : null)
 
-  const side = <Side state={state} guest={guest} onSearch={() => search(null)} onScatter={scatter} />
+  const side = <Side state={state} guest={guest} onSearch={() => search(null)} onScatter={scatter} onRest={answer && !follows ? onNext : null} />
   const content = (): ReactNode => {
     if (question) return <LetGo guest={guest!} onStay={stay} onGo={question.yes} />
     if (inside === 'search') {

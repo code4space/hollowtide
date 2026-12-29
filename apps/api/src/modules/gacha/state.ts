@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { Charm, GachaState, PlaceId } from '@hollowtide/contracts';
 import { favouredOn, KINDS_NEEDED, LURES, NEWCOMER, RARE_GUARANTEE, RARE_TIER, TIERS } from '../../content/capture.js';
+import { placesOf } from '../../content/places.js';
 import { speciesView } from '../../content/species.js';
 import type { Db, Tx } from '../../db/client.js';
 import { players } from '../../db/schema.js';
@@ -36,7 +37,7 @@ export async function gachaState(db: Db | Tx, playerId: string, arrived: PlaceId
     balances: await readBalances(db, playerId), waiting: Math.max(0, guests.length - 1),
     pity: { drawsSinceRare, guaranteedAt: RARE_GUARANTEE, rareTier: RARE_TIER, chance: chanceOfTiers(plain, RARE_TIERS) },
     lures: LURES.map(({ charm, cost, text, tiers }) => ({ charm, cost, text, shift: tiers.length ? { from: chanceOfTiers(plain, tiers), to: chanceOfTiers(sharesWith(charm), tiers) } : null })),
-    trails: trails.map(({ species, escapes }) => ({ species: speciesView(species), escapes })),
+    trails: trails.map(({ species, escapes }) => ({ species: speciesView(species), escapes, leadsTo: placesOf(species) })),
     favoured: { elements: favouredOn(day.index), endsAt: day.endsAt }, standing: standingOf(kinds),
   };
 }
