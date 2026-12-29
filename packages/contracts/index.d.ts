@@ -131,6 +131,8 @@ export type MasteryRank = 0 | 1 | 2 | 3 | 4 | 5;
 export interface MasteryBrief { family: number; rank: MasteryRank; echoes: number }
 export interface MasteryGift { rank: MasteryRank; name: string; text: string; at: number; reached: boolean }
 export interface MasteryView extends MasteryBrief { name: string; earned: number; next: number | null; gifts: MasteryGift[]; sources: string[] }
+// Named after its first form, once that one was met
+export interface FamilyView { root: string | null; mastery: MasteryView }
 // Raised was evolved by the player, grown was found like that
 export type Origin = 'raised' | 'grown';
 

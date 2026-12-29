@@ -90,3 +90,19 @@ describe('stars and mastery in a fight', () => {
     expect((await look(p, creature.id)).starNext).toBeNull();
   });
 });
+
+describe('the family of a Familiar', () => {
+  const family = (player: Player, id: string) => player.call('get', `/roster/${id}/family`);
+  it('is told before the Almanac opens, and names only who was met', async () => {
+    const p = await game.join(false);
+    await echoes(p, 'Floeling', 5);
+    const grown = await raised(p, 'Floemperor', {});
+    expect((await family(p, grown.id)).body).toMatchObject({ root: null, mastery: { rank: 2, earned: 5, echoes: 5 } });
+    await game.give(p.id, 'Floeling', {});
+    expect((await family(p, grown.id)).body.root).toBe('Floeling');
+  });
+  it('stays between a player and their own', async () => {
+    const [p, other] = [await game.join(), await game.join()];
+    expect((await family(other, p.starterId)).status).toBe(404);
+  });
+});

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { AlmanacPage, CreatureView } from '@hollowtide/contracts'
+import type { CreatureView, FamilyView } from '@hollowtide/contracts'
 import { mockApi, player, signedInHandlers } from '../../../test/fixtures'
 import { renderApp } from '../../../test/renderApp'
 import { makeMill } from '../../mill/tests/millView'
@@ -8,10 +8,7 @@ import { abilityAt, atStar, briefOf, CAIRNOX, familyAt, makeKin } from '../testi
 import { backIn } from './away'
 
 const rich = { ...player, balances: { ...player.balances, dust: 900, shard: 200 } }
-const page = (earned: number) => ({
-  entry: { id: CAIRNOX.id, chapter: 'stone', family: 2501, state: 'befriended', species: CAIRNOX, knowledge: 1, epithet: '', rumour: '', source: 'wild' },
-  nature: '', secrets: [], family: [], knowledge: { level: 1, name: 'Met', next: null }, found: null, mastery: familyAt(earned, 99),
-}) as unknown as AlmanacPage
+const page = (earned: number, root: string | null = null): FamilyView => ({ root, mastery: familyAt(earned, 99) })
 
 function open(kin: CreatureView, handlers: typeof signedInHandlers = {}, query = '') {
   const calls = mockApi({
@@ -19,7 +16,7 @@ function open(kin: CreatureView, handlers: typeof signedInHandlers = {}, query =
     'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: rich } }),
     'GET player': () => ({ body: rich }),
     'GET roster/c1': () => ({ body: kin }),
-    [`GET almanac/${CAIRNOX.id}`]: () => ({ body: page(7) }),
+    'GET roster/c1/family': () => ({ body: page(7) }),
     ...handlers,
   })
   renderApp(`/collection/c1${query}`)
@@ -110,8 +107,7 @@ describe('where it comes from', () => {
     expect(screen.getByRole('heading', { name: 'Old Tricks' })).toBeTruthy()
   })
   it('names a family after its first form', async () => {
-    const family = [{ from: null, species: { ...CAIRNOX, name: 'Cairnlet' } }, { from: 2501, species: CAIRNOX }]
-    open(makeKin(), { [`GET almanac/${CAIRNOX.id}`]: () => ({ body: { ...page(7), family } }) })
+    open(makeKin(), { 'GET roster/c1/family': () => ({ body: page(7, 'Cairnlet') }) })
     await click('open-family')
     expect(await screen.findByRole('dialog', { name: 'The Cairnlet family' })).toBeTruthy()
   })

@@ -3,7 +3,7 @@ import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
   ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CallBody, CallResult, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
-  DeepView, DrawBody, DryRunBody, DryRunView, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FlagBody, ForecastQuery, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LensBody, LineupsView, LookAroundResult, LookBody, MateBody, MillView, MilestoneResult, OddsResponse, OfferBody, OfferResult,
+  DeepView, DrawBody, DryRunBody, DryRunView, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FamilyView, FlagBody, ForecastQuery, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LensBody, LineupsView, LookAroundResult, LookBody, MateBody, MillView, MilestoneResult, OddsResponse, OfferBody, OfferResult,
   PlaceBody, PlayerView, PracticeBoard, PracticeId, PracticeResult, ReadBody, ReadResult, Rehearsal, Role, RosterPage, RosterSort, ScoutRule, SaveLineupBody, ScoutView, SearchResult, ShadowBody, ShiftForecast, ShiftResult, SortWay, StartBattleBody, StarterResponse, StartExpeditionBody, StartShiftBody, StartSleeperBody, StartTowerBody, SuggestionView, SwapBody, TalentId,
   Tier, TowerStep, TowerView, TrialBody, VisitorsPage,
 } from '@hollowtide/contracts'
@@ -198,6 +198,11 @@ export const api = createApi({
     getCreature: build.query<CreatureView, string>({
       query: (id) => `roster/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, id) => [{ type: 'Creature', id }],
+    }),
+    getFamily: build.query<FamilyView, string>({
+      query: (id) => `roster/${encodeURIComponent(id)}/family`,
+      providesTags: (_result, _error, id) => [{ type: 'Creature', id }],
+      keepUnusedDataFor: 0,
     }),
     getScout: build.query<ScoutView, ScoutQuery>({
       query: (params) => ({ url: 'roster/scout', params: filled(params) }),
@@ -520,7 +525,7 @@ export const {
   useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery, useGoToPlaceMutation, usePointLensMutation, useCallShadowMutation, useLookAroundMutation, useCallOnceMutation,
   useStartTrialMutation, useReadBookMutation, useGetLineupsQuery, useSaveLineupMutation, useForgetLineupMutation, useDryRunMutation,
   useGetMillQuery, useGetForecastQuery, useStartShiftMutation, useRaiseMillMutation, useBringHomeMutation, useLeadBattleMutation,
-  useGetRosterQuery, useGetCreatureQuery, useGetScoutQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
+  useGetRosterQuery, useGetCreatureQuery, useGetFamilyQuery, useGetScoutQuery, useEvolveMutation, useStarUpMutation, useUpgradeSkillMutation,
   useGetRehearsalQuery, useGetCompanionQuery, useCareMutation, useWearMutation, useWatchSceneMutation, useFinishErrandMutation,
   useGetPracticeQuery, useStartPracticeMutation, useFinishPracticeMutation,
   useGetGuideQuery, useLookAtLandmarkMutation, useGetCoveQuery, useSearchSpotMutation, useSwapTreatsMutation,

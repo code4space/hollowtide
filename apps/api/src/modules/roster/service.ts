@@ -1,12 +1,12 @@
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { CreatureView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
+import type { CreatureView, EvolveResult, FamilyView, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
 import type { rosterQuerySchema, scoutQuerySchema, suggestQuerySchema } from '../../contracts/schemas.js';
 import { starUpCost } from '../../content/economy.js';
 import { ELEMENTS } from '../../content/elements.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
-import { ECHOES, masteryRank } from '../../content/mastery.js';
+import { ECHOES, masteryRank, masteryView } from '../../content/mastery.js';
 import { ranksCheaperBy } from '../../content/perks.js';
 import { rankPrice } from '../../content/ranks.js';
 import { getSpecies } from '../../content/species.js';
@@ -104,6 +104,12 @@ export async function bondedCrew(db: Db | Tx, playerId: string, room: number): P
 
 export const viewOf = async (db: Db | Tx, row: CreatureRow) => creatureView(row, await loadDeeds(db, row.playerId));
 export const readCreature = async (db: Db, playerId: string, id: string): Promise<CreatureView> => viewOf(db, await ownedCreature(db, playerId, id));
+
+export async function readFamily(db: Db, playerId: string, id: string): Promise<FamilyView> {
+  const family = familyOf(await ownedCreature(db, playerId, id));
+  const { met, marks } = await loadDeeds(db, playerId);
+  return { root: met.has(family) ? getSpecies(family).name : null, mastery: masteryView(family, marks(family)) };
+}
 
 export async function ownedTeam(db: Db | Tx, playerId: string, ids: string[]): Promise<CreatureRow[]> {
   if (!ids.length) return [];

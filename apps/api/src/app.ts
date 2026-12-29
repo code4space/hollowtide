@@ -134,6 +134,7 @@ function gameRoutes(db: Db, random: Random) {
   routes.put('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.saveLineup(db, playerIdOf(request), parse(slotParam, request.params).slot, parse(saveLineupSchema, request.body))));
   routes.delete('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.dropLineup(db, playerIdOf(request), parse(slotParam, request.params).slot)));
   routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));
+  routes.get('/roster/:id/family', async (request, response) => void response.json(await roster.readFamily(db, playerIdOf(request), id(request.params))));
   routes.get('/roster/:id/rehearsal', async (request, response) => void response.json(await practice.rehearseMove(db, playerIdOf(request), id(request.params), parse(rehearsalQuerySchema, request.query).skill)));
   routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));
   routes.post('/roster/:id/trial', async (request, response) => void response.status(201).json(await startTrial(db, random, playerIdOf(request), id(request.params), parse(trialSchema, request.body))));
