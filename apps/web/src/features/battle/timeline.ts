@@ -8,7 +8,7 @@ import type { Action, Beat, Frame } from './frame'
 import { withLandings } from './landings'
 import { actionOf, moveBeats } from './move'
 import { applyEvent } from './state'
-import { ultimateHit, underLights } from './ultimateBeats'
+import { isBlow, isWord, keepsTime, leadIn, ultimateHit, underLights } from './ultimateBeats'
 import { vowAt } from './vow/vowAt'
 
 export type { Frame, PopupTone } from './frame'
@@ -53,10 +53,9 @@ const asLast = (beat: Beat, unit: string): Beat => ({
 
 // How many blows one body took from the same move
 interface Tally { hits: number; total: number }
-const isBlow = (event: BattleEvent) => event.t === 'damage' && event.source === 'hit'
 function moreBlows(later: BattleEvent[]) {
   const end = later.findIndex(({ t }) => ['move', 'turn', 'round', 'end', 'boss'].includes(t))
-  return (end < 0 ? later : later.slice(0, end)).some((event) => isBlow(event) || event.t === 'miss')
+  return (end < 0 ? later : later.slice(0, end)).some(isBlow)
 }
 
 // Events never tell the new order
@@ -89,6 +88,7 @@ export function buildFrames(start: BattleView, all: BattleEvent[], final?: Battl
   let battle = start
   let action: Action | undefined
   let blows = 0
+  let lead = new Map<BattleEvent, number>()
   let tallies = new Map<string, Tally>()
   let helping: SummonView | undefined
   let guards: Frame['guards']
@@ -100,8 +100,9 @@ export function buildFrames(start: BattleView, all: BattleEvent[], final?: Battl
       action = { ...started, phase: 'impact' }
       guards = undefined
       blows = 0
+      lead = leadIn(started, later)
       tallies = new Map()
-      const beats = weighty(battle, event, later, moveBeats(battle, event, started))
+      const beats = weighty(battle, event, later, moveBeats(battle, event, started, later))
       battle = apply(battle, event)
       return beats.map((beat) => ({ ...beat, battle }))
     }
@@ -130,8 +131,12 @@ export function buildFrames(start: BattleView, all: BattleEvent[], final?: Battl
       if (hits > 0) beat.tally = { unit: event.unit, hits: hits + 1, total: total + event.amount }
     }
     if (decides(event, later, battle) && 'unit' in event) return [{ ...asFinale(beat, event.unit), action, guards, battle }]
-    if (action?.style === 'ultimate' && (isBlow(event) || event.t === 'miss')) {
+    if (action?.style === 'ultimate' && isBlow(event)) {
       return ultimateHit(beat, event, action, ++blows, moreBlows(later)).map((item) => ({ ...item, action, guards, battle }))
+    }
+    if (action?.style === 'ultimate' && isWord(event)) {
+      const early = lead.get(event)
+      if (early !== undefined || (keepsTime(action, blows) && moreBlows(later))) return [{ ...underLights(beat, action), duration: early ?? 0, action, guards, battle }]
     }
     const paced = cascades(event, later) ? { ...beat, duration: Math.min(CASCADE, beat.duration) } : fells(event, later) && 'unit' in event ? asLast(beat, event.unit) : beat
     return [{ ...(action?.style === 'ultimate' ? underLights(paced, action) : paced), action, guards, battle }]

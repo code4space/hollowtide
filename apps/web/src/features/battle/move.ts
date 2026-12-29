@@ -69,10 +69,10 @@ function moveSound(action: Action): SoundName {
 }
 
 // Windup first, then the blow lands
-export function moveBeats(battle: BattleView, move: Move, action: Action): Beat[] {
+export function moveBeats(battle: BattleView, move: Move, action: Action, later: BattleEvent[] = []): Beat[] {
   const target = move.target && move.target !== move.unit ? ` on ${unitName(battle, move.target)}` : ''
   const message = `${unitName(battle, move.unit)} used ${move.name}${target}.`
-  if (action.style === 'ultimate') return ultimateBeats(battle, action, message)
+  if (action.style === 'ultimate') return ultimateBeats(battle, action, message, later)
   const element = action.element ?? undefined
   const ready: Beat = {
     message,

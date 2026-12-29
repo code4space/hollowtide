@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ROSTER } from '../../../../../../../api/src/content/roster'
-import { skillsFor } from '../../../../../../../api/src/content/skills'
+import { skillsFor, ultimateOf } from '../../../../../../../api/src/content/skills'
 import { SLEEPERS } from '../../../../../../../api/src/content/sleepers'
 import { castAt, paper } from '../../../../../test/stage'
 import { createPool } from '../../particles'
@@ -14,6 +14,8 @@ import { struck, volley, type Sketch } from './shared'
 
 const LONGEST = 1.1
 const moves = SLEEPERS.flatMap((sleeper) => Object.values(sleeper.moves).map(({ skill }) => skill)).filter(({ style }) => style !== 'ultimate')
+// An ultimate that strikes again on a later turn comes back as a plain move
+const later = ROSTER.filter(({ source }) => source !== 'part').map((species) => ultimateOf(species)).filter(({ effects }) => effects.some(({ kind }) => kind === 'later')).map(({ id }) => id)
 const skills = new Set([...ROSTER.flatMap((species) => skillsFor(species)), ...moves].map(({ id }) => id))
 
 function drawn(sketch: Sketch, cast: Cast) {
@@ -32,7 +34,7 @@ describe('skills', () => {
   it('have a picture of their own, every one of them', () => {
     const drawn = [...STAGED, ...Object.keys(SKETCHES)]
     expect([...skills].filter((id) => !drawn.includes(id))).toEqual([])
-    expect(Object.keys(SKETCHES).filter((id) => !skills.has(id))).toEqual([])
+    expect(Object.keys(SKETCHES).filter((id) => !skills.has(id) && !later.includes(id))).toEqual([])
   })
 
   it('are drawn or made of parts, never both, and only for skills there are', () => {

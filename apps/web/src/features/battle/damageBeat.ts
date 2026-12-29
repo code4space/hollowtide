@@ -30,10 +30,12 @@ const SOURCE: Partial<Record<Source, { label: string; element?: Element }>> = {
   seed: { label: 'Seeded', element: 'bloom' }, recoil: { label: 'Recoil' }, counter: { label: 'Counter' }, link: { label: 'Shared' }, assist: { label: 'Assist' },
   storm: { label: 'Storm', element: 'spark' }, splinters: { label: 'Splinters', element: 'frost' },
 }
+// Paid back, not shared
+const LABEL: Record<string, string> = { asItShouldHaveGone: 'Repaid' }
 const VERDICT = { normal: undefined, weak: 'weak', resist: 'resist' } as const
 
 function popupOf({ unit, amount, crit, effect, source }: Damage, { action, share, stopped, links }: { action?: Action; share: number; stopped: boolean; links?: number }): Popup {
-  const label = crit ? 'Critical' : SOURCE[source]?.label || undefined
+  const label = crit ? 'Critical' : (source === 'link' && LABEL[action?.skillId ?? '']) || SOURCE[source]?.label || undefined
   const shared = { unit, text: `${amount}`, weight: share, chain: links }
   if (stopped) return { ...shared, tone: 'barrier', label: 'Blocked' }
   return {
