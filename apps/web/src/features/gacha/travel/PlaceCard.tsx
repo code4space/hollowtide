@@ -10,7 +10,7 @@ import { isHeld } from './useTravel'
 type Dweller = PlaceView['kinds']['onlyHere'][number]
 function Face({ species, befriended }: Dweller) {
   if (!species) return <li className="dweller" data-state="unknown"><span aria-hidden>?</span><span className="sr-only">Somebody you have never met</span></li>
-  return <li className="dweller" data-state={befriended ? 'crew' : 'met'} title={species.name}><img src={iconOf(species.sprite)} alt={`${species.name}, ${befriended ? 'in your crew' : 'met before'}`} width={48} height={48} loading="lazy" /></li>
+  return <li className="dweller" data-state={befriended ? 'crew' : 'met'} title={species.name}><img src={iconOf(species.sprite)} alt={`${species.name}, ${befriended ? 'befriended' : 'met before'}`} width={48} height={48} loading="lazy" /></li>
 }
 
 function Passing({ passing }: Pick<PlaceView, 'passing'>) {
@@ -65,7 +65,7 @@ export function PlaceCard(props: Props) {
         <section>
           <h4>At home here</h4>
           <p className="place-elements">{elements.map((element) => <TypeBadge key={element} element={element} />)}</p>
-          <p><strong className="num">{kinds.befriended}</strong> of {kinds.all} kinds are in your crew</p>
+          <p><strong className="num">{kinds.befriended}</strong> of {kinds.all} kinds are your friends</p>
         </section>
         {kinds.onlyHere.length > 0 && (
           <section className="place-only">

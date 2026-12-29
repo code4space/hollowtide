@@ -80,7 +80,7 @@ export function Belt({ state, plain, guest, answer, odds, lead, trouble, rests, 
   const follows = answer !== null && state.encounter !== null
   // The full panel offers all of it already
   const scatter = canScatter && !follows && (inside === 'guest' || inside === 'joined' || inside === 'escaped') ? chooseBait : null
-  const letsDo = open?.meeting === 'crew' && lead ? () => onEntrust(open, open.approach!.charm) : null
+  const letsDo = open?.befriended && lead ? () => onEntrust(open, open.approach!.charm) : null
   useShortcuts({
     ...(!open && { r: { label: waiting || follows ? 'Next guest' : 'Search', run: follows ? onNext : () => search(null) } }),
     ...(scatter && { b: { label: 'Scatter bait instead', run: scatter } }),

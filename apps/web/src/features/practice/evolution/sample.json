@@ -66,7 +66,26 @@
    },
    "opens": null
   },
-  "starRungs": [],
+  "starRungs": [
+   {
+    "star": 3,
+    "name": "Steady",
+    "text": "Its role passive is a tenth stronger",
+    "reached": false
+   },
+   {
+    "star": 4,
+    "name": "Practised",
+    "text": "Its ultimate is 6% stronger",
+    "reached": false
+   },
+   {
+    "star": 5,
+    "name": "Radiant",
+    "text": "It shines, and the first wait for its signature is one round shorter",
+    "reached": false
+   }
+  ],
   "mastery": {
    "family": 2101,
    "rank": 0,
@@ -121,15 +140,34 @@
      "echoes": 0,
      "grows": [
       {
-       "icon": "special",
-       "label": "Strength",
-       "from": "100%",
-       "to": "108%"
+       "icon": "barrier",
+       "label": "Barrier for itself",
+       "from": "120%",
+       "to": "130%"
+      },
+      {
+       "icon": "buff",
+       "label": "Next hit",
+       "from": "+50%",
+       "to": "+62%"
       }
      ],
      "opens": null
     },
-    "rungs": [],
+    "rungs": [
+     {
+      "rank": 3,
+      "name": "Sure Footing",
+      "text": "Also mends 1 Guard",
+      "reached": false
+     },
+     {
+      "rank": 5,
+      "name": "Sworn Twice",
+      "text": "The teammate restores 5% HP",
+      "reached": false
+     }
+    ],
     "unlocksAt": null
    },
    {
@@ -166,15 +204,34 @@
      "echoes": 0,
      "grows": [
       {
-       "icon": "special",
-       "label": "Strength",
-       "from": "100%",
-       "to": "108%"
+       "icon": "damage",
+       "label": "Damage",
+       "from": "140%",
+       "to": "151%"
+      },
+      {
+       "icon": "barrier",
+       "label": "Barrier for itself",
+       "from": "70%",
+       "to": "76%"
       }
      ],
      "opens": null
     },
-    "rungs": [],
+    "rungs": [
+     {
+      "rank": 3,
+      "name": "Follow Through",
+      "text": "Also gives 5 Momentum",
+      "reached": false
+     },
+     {
+      "rank": 5,
+      "name": "Drag Under",
+      "text": "The other side loses 8 Momentum",
+      "reached": false
+     }
+    ],
     "unlocksAt": null
    },
    {
@@ -207,15 +264,34 @@
      "echoes": 0,
      "grows": [
       {
-       "icon": "special",
-       "label": "Strength",
-       "from": "100%",
-       "to": "108%"
+       "icon": "barrier",
+       "label": "Barrier for itself",
+       "from": "160%",
+       "to": "173%"
+      },
+      {
+       "icon": "buff",
+       "label": "Thorns for the team",
+       "from": "35%",
+       "to": "38%"
       }
      ],
      "opens": null
     },
-    "rungs": [],
+    "rungs": [
+     {
+      "rank": 3,
+      "name": "Sure Footing",
+      "text": "Also mends 1 Guard",
+      "reached": false
+     },
+     {
+      "rank": 5,
+      "name": "Riposte",
+      "text": "You strike back at 40% when hit, until your next turn",
+      "reached": false
+     }
+    ],
     "unlocksAt": null
    }
   ],
@@ -433,9 +509,31 @@
      "spd": 173
     }
    },
-   "opens": null
+   "opens": {
+    "name": "Steady",
+    "text": "Its role passive is a tenth stronger"
+   }
   },
-  "starRungs": [],
+  "starRungs": [
+   {
+    "star": 3,
+    "name": "Steady",
+    "text": "Its role passive is a tenth stronger",
+    "reached": false
+   },
+   {
+    "star": 4,
+    "name": "Practised",
+    "text": "Its ultimate is 6% stronger",
+    "reached": false
+   },
+   {
+    "star": 5,
+    "name": "Radiant",
+    "text": "It shines, and the first wait for its signature is one round shorter",
+    "reached": false
+   }
+  ],
   "mastery": {
    "family": 2101,
    "rank": 0,
@@ -490,15 +588,34 @@
      "echoes": 0,
      "grows": [
       {
-       "icon": "special",
-       "label": "Strength",
-       "from": "100%",
-       "to": "108%"
+       "icon": "barrier",
+       "label": "Barrier for itself",
+       "from": "120%",
+       "to": "130%"
+      },
+      {
+       "icon": "buff",
+       "label": "Next hit",
+       "from": "+50%",
+       "to": "+62%"
       }
      ],
      "opens": null
     },
-    "rungs": [],
+    "rungs": [
+     {
+      "rank": 3,
+      "name": "Sure Footing",
+      "text": "Also mends 1 Guard",
+      "reached": false
+     },
+     {
+      "rank": 5,
+      "name": "Sworn Twice",
+      "text": "The teammate restores 5% HP",
+      "reached": false
+     }
+    ],
     "unlocksAt": null
    },
    {
@@ -535,15 +652,34 @@
      "echoes": 0,
      "grows": [
       {
-       "icon": "special",
-       "label": "Strength",
-       "from": "100%",
-       "to": "108%"
+       "icon": "damage",
+       "label": "Damage",
+       "from": "140%",
+       "to": "151%"
+      },
+      {
+       "icon": "barrier",
+       "label": "Barrier for itself",
+       "from": "70%",
+       "to": "76%"
       }
      ],
      "opens": null
     },
-    "rungs": [],
+    "rungs": [
+     {
+      "rank": 3,
+      "name": "Follow Through",
+      "text": "Also gives 5 Momentum",
+      "reached": false
+     },
+     {
+      "rank": 5,
+      "name": "Drag Under",
+      "text": "The other side loses 8 Momentum",
+      "reached": false
+     }
+    ],
     "unlocksAt": null
    },
    {
@@ -576,15 +712,34 @@
      "echoes": 0,
      "grows": [
       {
-       "icon": "special",
-       "label": "Strength",
-       "from": "100%",
-       "to": "108%"
+       "icon": "barrier",
+       "label": "Barrier for itself",
+       "from": "160%",
+       "to": "173%"
+      },
+      {
+       "icon": "buff",
+       "label": "Thorns for the team",
+       "from": "35%",
+       "to": "38%"
       }
      ],
      "opens": null
     },
-    "rungs": [],
+    "rungs": [
+     {
+      "rank": 3,
+      "name": "Sure Footing",
+      "text": "Also mends 1 Guard",
+      "reached": false
+     },
+     {
+      "rank": 5,
+      "name": "Riposte",
+      "text": "You strike back at 40% when hit, until your next turn",
+      "reached": false
+     }
+    ],
     "unlocksAt": null
    }
   ],

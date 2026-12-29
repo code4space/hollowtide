@@ -26,7 +26,7 @@ interface Props {
 // Everything that speaks for the player: a friend, a sum, four baits
 export function Offering({ guest, plain, patient, balances, odds, lead, active, laid, last, onBait, onEntrust, onRecipe }: Props) {
   const advice = adviceFor(guest, balances)
-  const steady = guest.meeting === 'crew' && lead ? advice : null
+  const steady = guest.befriended && lead ? advice : null
   useShortcuts({
     ...Object.fromEntries(CHARMS.map((charm, i) => [String(i + 1), { label: `Offer a ${RESOURCE_NAMES[charm]}`, run: () => { if (balances[charm] > 0) onBait(charm) } }])),
     ...(steady && { f: { label: `Let ${lead} do it`, run: () => onEntrust(steady) } }),

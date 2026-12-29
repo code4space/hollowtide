@@ -63,7 +63,7 @@ describe('the chart of the three hollows', () => {
   it('keeps those who were never met a secret', async () => {
     const { card } = await look(at('glade', {}, makePlaces({ stair: { kinds: { all: 16, befriended: 1, onlyHere: [{ species: { ...species, name: 'Floeling' }, befriended: true }, { species: null, befriended: false }] }, passing: { species: null, endsAt: '2099-01-01T00:00:00Z' } } })))
     press('pin-stair')
-    expect(within(card()).getByAltText('Floeling, in your crew')).toBeTruthy()
+    expect(within(card()).getByAltText('Floeling, befriended')).toBeTruthy()
     expect(within(card()).getByText('Somebody you have never met', { selector: '.sr-only' })).toBeTruthy()
     expect(screen.getByTestId('passing').textContent).toContain('Somebody you have never met is passing through')
   })
