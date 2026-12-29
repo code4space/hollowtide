@@ -93,15 +93,14 @@ export class Troupe {
     this.director.answer(guest, charm, makeAnswer(result === 'joins', nobody, { escaped: result === 'leaves' }))
   }
 
-  // Milliseconds of a frame, on the clock of the wall
-  cost(frames: number) {
+  // Milliseconds of a frame, on the clock of the wall. Whole: until everything is painted, not only asked for
+  cost(frames: number, whole: boolean) {
     const canvas = document.querySelector('canvas')!
     const ctx = canvas.getContext('2d')!
     const times = Array.from({ length: frames }, () => {
       const from = window.realNow()
       window.advance(1 / 60)
-      // Waits until everything is painted
-      ctx.getImageData(0, 0, 1, 1)
+      if (whole) ctx.getImageData(0, 0, 1, 1)
       return window.realNow() - from
     }).sort((a, b) => a - b)
     return { middle: times[frames >> 1]!, slow: times[max(0, Math.floor(frames * 0.95) - 1)]! }

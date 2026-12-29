@@ -129,8 +129,8 @@ async function weigh(page: Page, film: string) {
     await obey(page, order)
     await page.waitForTimeout(150)
     if (wait) await page.evaluate((seconds) => window.advance(seconds), wait)
-    const { middle, slow } = await page.evaluate(() => window.troupe.cost(50))
-    console.log(`${shape} ${name}: ${middle.toFixed(1)} ms, slowest ${slow.toFixed(1)} ms`)
+    const [own, whole] = await page.evaluate(() => [window.troupe.cost(25, false), window.troupe.cost(25, true)])
+    console.log(`${shape} ${name}: ${own!.middle.toFixed(1)} ms of its own, slowest ${own!.slow.toFixed(1)}. Painted without a graphics card ${whole!.middle.toFixed(1)} ms`)
   }
   await page.close()
 }

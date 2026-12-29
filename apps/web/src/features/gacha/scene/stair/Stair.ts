@@ -84,10 +84,10 @@ export class Stair extends BaseHollow {
 
   protected arrange(view: View) {
     this.layout = stairLayoutFor(view)
-    const { build, roots, pool } = this.layout
+    const { build, pool } = this.layout
     this.lamps.look(build)
     this.depth.look(build)
-    this.roots.look(roots, this.spot[1])
+    this.roots.look(this.layout, this.spot[1])
     this.shades.look(this.layout)
     this.bait.look([-Math.min(70, view.width * 0.3), view.height * floorOf(view)], [pool[0], pool[1] - FEET])
   }
@@ -304,7 +304,7 @@ export class Stair extends BaseHollow {
     const veil = veilOf(mood, element)
     ctx.fillStyle = BLACK
     ctx.fillRect(0, 0, view.width, view.height)
-    this.veil.draw(ctx, veil, (pen) => this.drawWalls(pen, slide(2), y, build))
+    this.drawWalls(ctx, slide(2), y, build, veil)
     this.depth.drawWell(ctx, x, y, time, 1.3 * (1 - mood.flood))
     this.depth.drawLantern(ctx, x, y, time, (1 - mood.night * 0.6) * (act.kind === 'call' ? 0.6 : 1))
     this.drawCarving(ctx, slide(2), y)
@@ -326,14 +326,15 @@ export class Stair extends BaseHollow {
     this.company.drawOutside(ctx, x, y + FEET, view)
     this.bait.draw(ctx, act, t, x, y + FEET)
     this.roots.drawDrops(ctx, slide(4), y)
-    this.veil.draw(ctx, veil, (pen) => this.drawRoots(pen, slide, y))
+    this.roots.draw(ctx, slide(4), y, veil)
+    this.roots.drawNear(ctx, view.width, this.gaze, veil)
     this.surface.drawMotes(ctx, x, y)
     if (act.kind === 'approach') this.rings?.over(ctx)
     this.drawDark(ctx)
   }
 
-  private drawWalls(ctx: Ctx, x: number, y: number, build: string) {
-    const { art, time, mood } = this
+  private drawWalls(ctx: Ctx, x: number, y: number, build: string, veil: string | null) {
+    const { art, time, mood, view } = this
     art.draw(ctx, `wall-${build}`, x, y)
     ctx.globalCompositeOperation = 'lighter'
     // One net of light fades into the next
@@ -343,6 +344,12 @@ export class Stair extends BaseHollow {
       if (share > 0.03) art.draw(ctx, `shine${net}-${build}`, x, y)
     }
     ctx.globalAlpha = 1
+    // Nothing but black lies behind the walls
+    if (veil) {
+      ctx.globalCompositeOperation = 'multiply'
+      ctx.fillStyle = veil
+      ctx.fillRect(0, 0, view.width, view.height)
+    }
     ctx.globalCompositeOperation = 'source-over'
   }
 
@@ -418,11 +425,6 @@ export class Stair extends BaseHollow {
       })
     }
     ctx.globalAlpha = 1
-  }
-
-  private drawRoots(ctx: Ctx, slide: (depth: number) => number, y: number) {
-    this.roots.draw(ctx, slide(4), y)
-    for (const { name, in: inset, up, right } of this.layout.near) this.art.draw(ctx, name, right ? this.view.width - inset + Math.round((1 - this.gaze) * 4) : inset - Math.round((1 + this.gaze) * 4), -up, { flip: right })
   }
 
   // Down through all of it, towards something that has already seen you

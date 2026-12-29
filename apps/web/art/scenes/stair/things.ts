@@ -109,4 +109,5 @@ const near = NEAR.map(({ name, paths }) => piece(name, 140, HIGHEST, [0, 0], (la
   layer.each((color, x, y) => mix(color, INK, 0.5 + (bayer(x, y) - 0.5) * 0.06))
 }))
 
-export const THINGS: readonly Piece[] = [...lamps, float, drum, ...roots, ...near]
+export const THINGS: readonly Piece[] = [...lamps, float, drum]
+export const ROOTS: readonly Piece[] = [...roots, ...near]
