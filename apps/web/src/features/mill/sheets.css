@@ -1,0 +1,99 @@
+.mill-figure { --sprite-size: 128px; }
+.mill-hint { color: var(--c-muted); font-size: var(--text-sm); font-weight: 700; line-height: 1.4; }
+.mill-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
+
+/* Plan first, crew beside it or below */
+.mill-send, .mill-read[data-picks] { display: grid; gap: var(--space-4); }
+.mill-send-plan { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.mill-send-plan > .btn { align-self: stretch; }
+@media (min-width: 960px) {
+  .mill-send, .mill-read[data-picks] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; }
+}
+
+.mill-programs, .mill-books, .mill-hours { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+:is(.mill-programs, .mill-books, .mill-hours) > .slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) var(--space-1); text-align: center; cursor: pointer; }
+:is(.mill-programs, .mill-books, .mill-hours) strong { font: 400 var(--pixel-sm) / 1.1 var(--font-pixel); }
+:is(.mill-programs, .mill-books) small { color: var(--c-muted); font-size: var(--text-xs); font-weight: 700; line-height: 1.3; }
+:is(.mill-programs, .mill-books, .mill-hours) > .slot:has(:focus-visible) { outline: var(--u) solid var(--c-focus); outline-offset: var(--u); }
+:is(.mill-programs, .mill-books) > .slot[data-shut] { cursor: not-allowed; }
+:is(.mill-programs, .mill-books) > .slot[data-shut] > :is(.icon, strong) { opacity: 0.5; }
+.mill-wanted { position: absolute; top: 2px; right: 2px; }
+.mill-owned { position: absolute; top: 2px; right: 6px; font-weight: 800; }
+
+.mill-outcome { display: grid; gap: var(--space-3); }
+.mill-outcome-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.mill-gains { display: flex; flex-direction: column; align-items: center; font-size: var(--text-sm); font-weight: 700; line-height: 1.35; }
+.mill-gains .num { color: var(--c-tide); }
+.mill-echo { display: inline-flex; align-items: center; gap: 2px; }
+.mill-says { display: grid; gap: 2px; align-content: center; min-height: 7.2em; font-size: var(--text-sm); line-height: 1.4; }
+.mill-says > p:first-child { font-size: var(--text-md); }
+.mill-news { color: var(--c-coral); font-weight: 700; }
+.mill-good { color: var(--c-leaf); font-weight: 700; }
+
+.mill-picker { min-width: 0; }
+.mill-picker > ul { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(6 * var(--u)) calc(4 * var(--u)); margin: 0; padding: calc(3 * var(--u)) 0 var(--space-2); list-style: none; }
+.mill-picker li { position: relative; }
+.mill-picker > .btn { display: flex; margin-inline: auto; }
+.mill-pick-note {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 4 * var(--u));
+  left: 50%;
+  padding: 0 6px 2px;
+  background: var(--c-night);
+  color: var(--c-night-text);
+  font: 400 var(--pixel-xs) / 1.1 var(--font-pixel);
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--c-ink);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.mill-worker { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--space-4); }
+.mill-task { display: flex; align-items: center; gap: var(--space-2); }
+
+.mill-raise-head { display: flex; align-items: center; gap: var(--space-4); }
+.mill-brings { margin: 0; padding: 0; list-style: none; font: 400 var(--pixel-md) / 1.25 var(--font-pixel); }
+.mill-prices { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.mill-prices li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); background: var(--c-white); box-shadow: 0 0 0 2px var(--c-paper-line); }
+.mill-prices span { color: var(--c-leaf); font-size: var(--text-sm); font-weight: 700; }
+.mill-prices [data-short] span { color: var(--c-coral); }
+
+.mill-home { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.mill-home[data-many] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.mill-arrival { display: grid; justify-items: center; align-content: start; gap: var(--space-2); text-align: center; animation: mill-arrives var(--motion-long) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--motion-med)); }
+.mill-home:not([data-many]) .mill-figure { --sprite-size: 192px; }
+/* The quay at this hour, and somebody on it */
+.mill-porch { display: grid; justify-items: center; align-items: end; width: 100%; overflow: hidden; }
+.mill-arrival .mill-porch { background-position: calc(50% + (var(--i, 0) - 1) * 50%) 100%; background-size: auto calc(104 * var(--u)); }
+.mill-home:not([data-many]) .mill-porch { background-position: 30% 100%; }
+.mill-home[data-many] .rewards { gap: var(--space-1) var(--space-2); }
+.mill-home[data-many] .rewards li { gap: var(--space-1); padding-inline: var(--space-1); font-size: var(--text-xs); }
+.mill-arrival .rewards { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.mill-arrival-news { display: grid; justify-items: center; gap: var(--space-2); width: 100%; }
+.mill-line { max-width: 40ch; font-style: italic; line-height: 1.45; }
+@keyframes mill-arrives { from { opacity: 0; transform: translateX(-48px); } }
+
+.mill-learned { width: min(320px, 100%); }
+.mill-learned > p:first-child { display: flex; align-items: baseline; justify-content: space-between; }
+.mill-level { font: 400 var(--pixel-lg) / 1.1 var(--font-pixel); }
+.mill-level small { margin-left: var(--space-2); color: var(--c-leaf); font-size: var(--pixel-sm); }
+.mill-level[data-rung] { color: var(--c-tide); animation: mill-rings var(--motion-med) var(--ease-pop); }
+@keyframes mill-rings { from { transform: scale(1.35); } }
+.mill-rang { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-2); font: 400 var(--pixel-md) / 1.2 var(--font-pixel); animation: mill-rings var(--motion-long) var(--ease-pop); }
+.mill-rang span { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--c-muted); font-size: var(--pixel-xs); }
+
+.mill-reading { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.mill-listener { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--space-4); }
+.mill-heard { display: grid; gap: var(--space-2); min-height: 96px; align-content: center; }
+.mill-preview strong { color: var(--c-tide); }
+.mill-copies { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.mill-copies output { min-width: 9.5em; font-weight: 700; text-align: center; }
+
+@media (max-width: 767px) {
+  .mill-figure { --sprite-size: 96px; }
+  .mill-home:not([data-many]) .mill-figure { --sprite-size: 160px; }
+  /* One row to push along, so all of it fits one screen */
+  .mill-picker > ul { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-inline: calc(-1 * var(--space-3)); padding: calc(6 * var(--u)) var(--space-3) var(--space-2); scroll-snap-type: x proximity; scrollbar-width: thin; }
+  .mill-picker li { flex: none; scroll-snap-align: center; }
+}
