@@ -1,5 +1,6 @@
 import type { ConditionId, PassiveView, StatusKind } from '@hollowtide/contracts';
 import type { KitId } from './roster.js';
+import { ARRIVAL_TRAITS } from './traits/arrivals.js';
 
 export type HitMoment = 'behind' | 'acted' | 'cracked' | 'poisoned' | 'fastest' | 'nearlyDown' | 'seeded' | 'last' | 'drained' | 'struck' | 'drawn' | 'weather';
 // Each rule has one hook in the engine
@@ -23,12 +24,7 @@ export interface TraitRules {
   barrierLonger?: number; opensWith?: number; hums?: number; steadfast?: boolean; swift?: number; bottle?: number;
 }
 export interface TraitDef extends PassiveView { rules: TraitRules }
-export const trait = (name: string, description: string, rules: TraitRules): TraitDef => ({ name, description, rules });
-
-// STAND-IN: replaced by the traits of the new families
-const NEW_KITS = ['nyumbra', 'crumbino', 'chimlet', 'capybarrow', 'aspicle', 'egretful', 'hibernaut', 'chinchillow', 'stingalong', 'monocalf', 'dragonflute', 'astrolabrador', 'waddlet', 'jouley'] as const;
-type NewKit = (typeof NEW_KITS)[number];
-const ARRIVAL_TRAITS = Object.fromEntries(NEW_KITS.map((kit) => [kit, trait('Unmoved', 'Has 1 more Guard and cannot be delayed', { steadfast: true })])) as Record<NewKit, TraitDef>;
+const trait = (name: string, description: string, rules: TraitRules): TraitDef => ({ name, description, rules });
 
 export const TRAITS: Record<KitId, TraitDef> = {
   ...ARRIVAL_TRAITS,

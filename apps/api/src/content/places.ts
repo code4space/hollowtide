@@ -1,6 +1,5 @@
-import type { Element, HabitId, PlaceId, StoryLine, Tier } from '@hollowtide/contracts';
+import type { Element, HabitId, PlaceId, Tier } from '@hollowtide/contracts';
 import { ELEMENTS } from './elements.js';
-import { tell } from './cast.js';
 import { getSpecies, speciesNamed, SPECIES, type Species } from './species.js';
 
 // Weights add up to 100 and come before bait, trails and the promise
@@ -13,7 +12,6 @@ export interface Place {
   // Rings: how long they travel, how far apart, how wide, and long ones on top
   rings: { travel: number; gap: number; width: number; holds: number };
   kinds: string[];
-  arrival: StoryLine[];
 }
 
 export const LENS_FACTOR = 2.5;
@@ -37,7 +35,6 @@ export const PLACES: Place[] = [
       'Brinepup', 'Cinderkid', 'Thimbloom', 'Kitelet', 'Cairnlet', 'Hopfuse', 'Fizzard', 'Erminkle', 'Nudibrat', 'Mopewing', 'Lampinch', 'Jouley',
       'Kettlewren', 'Snuffox', 'Trumpetal', 'Tonicat', 'Crumbino', 'Chimlet', 'Kilnadillo', 'Tumbleslate', 'Bogre', 'Glasshush', 'Capybarrow', 'Amethowl', 'Mangrave',
     ],
-    arrival: [tell('Reeds, a hollow tree, and a spiral that somebody cut into it a very long time ago. Something in there is listening back.')],
   },
   {
     id: 'stair', name: 'The Sunken Stair', where: 'Under Lanternmire', tagline: 'It goes down further than the water does.',
@@ -49,7 +46,6 @@ export const PLACES: Place[] = [
       'Dewmote', 'Yaklet', 'Waddlet', 'Brinepup', 'Erminkle', 'Mopewing', 'Floeling', 'Lurelet', 'Chinchillow', 'Nyaminyut', 'Aspicle', 'Hollowulf', 'Egretful',
       'Strandelope', 'Hibernaut', 'Borealynx',
     ],
-    arrival: [tell('A stair of black stone winds down into clear black water. The lamps on it are still lit, all the way to where you cannot see any more.')],
   },
   {
     id: 'orrery', name: 'The Broken Orrery', where: 'A cliff of the Vane', tagline: 'The sky fell in here, and stayed.',
@@ -61,7 +57,6 @@ export const PLACES: Place[] = [
       'Prismite', 'Kitelet', 'Hopfuse', 'Fizzard', 'Lampinch', 'Jouley', 'Cumulamb', 'Parasquall', 'Filabee', 'Stingalong', 'Monocalf', 'Bellowhale', 'Halcyora', 'Dragonflute',
       'Coilossus', 'Astrolabrador',
     ],
-    arrival: [tell('Brass rings turn slowly above you, though nothing turns them. Through the crack in the dome falls a star, about once a minute.')],
   },
 ];
 export const PLACE_IDS = PLACES.map(({ id }) => id);
