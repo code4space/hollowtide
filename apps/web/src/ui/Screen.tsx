@@ -26,6 +26,8 @@ interface Props {
   // Shows the scene without the dark veil
   clearScene?: boolean
   track?: TrackName
+  // Where the air is not that of the track
+  air?: Place
   // Heard in the air of the place
   tide?: Tide | null
 }
@@ -38,9 +40,9 @@ function useHarbour() {
   return data?.storyFinished ? 'harbor-tide' : 'harbor'
 }
 
-export function Screen({ title, children, back = '/', backState, testId, hideTitle, scene, clearScene = false, track = 'harbor', tide = null }: Props) {
+export function Screen({ title, children, back = '/', backState, testId, hideTitle, scene, clearScene = false, track = 'harbor', air, tide = null }: Props) {
   useTrack(track)
-  useAmbience(airOf(track), { tide })
+  useAmbience(air ?? airOf(track), { tide })
   const harbour = useHarbour()
   const muted = useAppSelector((state) => state.settings.muted)
   const dispatch = useAppDispatch()

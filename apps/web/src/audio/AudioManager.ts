@@ -72,7 +72,8 @@ const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const
 // places pick up where they stopped
 const PLACES = new Set<ScoreName>(['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower', 'stair', 'orrery'])
 
-const STILL: Loop = { pace: () => undefined, stop: () => undefined }
+/** Asked for while nothing can sound. */
+export const STILL: Loop = { pace: () => undefined, stop: () => undefined }
 const partsWith = (name: SoundName | JingleName) => (Object.keys(PARTS) as GamePart[]).filter((part) => (PARTS[part] as readonly string[]).includes(name))
 const isEverywhere = (name: SoundName | JingleName) => partsWith(name).length === 0
 

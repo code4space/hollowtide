@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from 'react'
 import type { Book, CreatureView, MillView, ReadResult } from '@hollowtide/contracts'
 import { useReadBookMutation } from '../../../api/endpoints'
-import { audio } from '../../../audio/AudioManager'
+import { useOwnSounds } from '../../../audio/OwnSounds'
+import { usePart } from '../../../audio/usePart'
 import { resourceIcon, uiIcon } from '../../../lib/art'
 import { whoIs } from '../../../life/who'
 import { Button } from '../../../ui/Button'
@@ -19,6 +20,9 @@ import { ceilingWords, EXCUSES, levelWords, nothingToLearn } from '../words'
 import { useBooks } from './useBooks'
 import '../sheets.css'
 
+// Once the page lies flat
+const READS = 380
+
 type Shelf = MillView['books']
 interface Props {
   // Left out, the reader is asked who should listen
@@ -29,6 +33,7 @@ interface Props {
 // Read to somebody, and see beforehand what stays with it
 export function ReadDialog({ creature, onClose }: Props) {
   const { books, owned } = useBooks()
+  usePart('mill')
   const { crew, isLoading } = useWholeCrew()
   const [asked, setAsked] = useState<string | null>(creature?.id ?? null)
   const candidates = useMemo(() => candidatesFor('wheel', { crew, team: [], busy: new Map(crew.filter(({ awayUntil }) => awayUntil).map(({ id }) => [id, EXCUSES.mill])) }), [crew])
@@ -62,6 +67,7 @@ function Reading({ listener, teacher, books, onBegin, onClose }: ReadingProps) {
   const [heard, setHeard] = useState<ReadResult | null>(null)
   const [asked, setAsked] = useState<Book | null>(null)
   const [wanted, setWanted] = useState(1)
+  const sounds = useOwnSounds()
   const ceiling = teacher?.level ?? 0
   const room = roomFor(listener, ceiling)
   const worthOf = ({ exp }: Shelf[number]) => exp * paceOf(listener)
@@ -76,7 +82,9 @@ function Reading({ listener, teacher, books, onBegin, onClose }: ReadingProps) {
     onBegin()
     const answer = await read({ id: listener.id, book: book.id, count })
     if (answer.error) return
-    audio.play('page')
+    sounds.cut()
+    sounds.play('pageDamp')
+    sounds.play('murmur', { delay: READS })
     setHeard(answer.data)
     setWanted(1)
   }

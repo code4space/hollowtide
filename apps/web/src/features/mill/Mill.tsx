@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MillView, MillWorkerView, PlayerView, Resource } from '@hollowtide/contracts'
 import { audio } from '../../audio/AudioManager'
+import { useOwnSounds } from '../../audio/OwnSounds'
 import { useVoices } from '../../audio/useVoices'
 import { useShortcuts } from '../../input'
 import { emblemOf } from '../../lib/art'
@@ -51,6 +52,9 @@ export function Mill({ mill, player }: { mill: MillView; player: PlayerView }) {
   const household = useHousehold(player)
   const { workers, level, places, upgrade } = mill
   const close = () => setSheet(null)
+  const sounds = useOwnSounds()
+  const raising = useRef(0)
+  useEffect(() => () => clearTimeout(raising.current), [])
 
   // As text, so only real news counts
   const posted = JSON.stringify(workers.map(postedOf))
@@ -78,8 +82,15 @@ export function Mill({ mill, player }: { mill: MillView; player: PlayerView }) {
   function raised(next: number) {
     close()
     // The dialog has to be out of the way
-    setTimeout(() => stage?.celebrate(), RAISING)
+    raising.current = window.setTimeout(() => {
+      stage?.celebrate()
+      sounds.play('millMended')
+    }, RAISING)
     toast(`The mill stands a little straighter. Level ${next}.`, { icon: emblemOf('mill', true), tone: 'good' })
+  }
+  function sent() {
+    close()
+    sounds.play('millOff')
   }
   // Called home on another device while the sheet was open
   const looked = sheet?.kind === 'worker' ? workers.find(({ id }) => id === sheet.id) : undefined
@@ -97,11 +108,11 @@ export function Mill({ mill, player }: { mill: MillView; player: PlayerView }) {
       </div>
       {!stage && !failed && <p className="sr-only" role="status">The mill is waking up</p>}
       {sheet?.kind === 'send' && free > 0 && (
-        <SendSheet mill={mill} player={player} household={household} kept={kept} onKeep={keep} onClose={close} onSent={close} />
+        <SendSheet mill={mill} player={player} household={household} kept={kept} onKeep={keep} onClose={close} onSent={sent} />
       )}
       {looked && <WorkerSheet worker={looked} program={mill.programs.find(({ id }) => id === looked.program)!} now={now} onClose={close} onHome={() => welcome([looked])} />}
       {gone && <Vanished onSeen={close} />}
-      {sheet?.kind === 'home' && <Homecoming workers={sheet.workers} porch={sheet.porch} ceilingFor={ceilingFor} onClose={close} onAgain={close} />}
+      {sheet?.kind === 'home' && <Homecoming workers={sheet.workers} porch={sheet.porch} ceilingFor={ceilingFor} onClose={close} onAgain={sent} />}
       {sheet?.kind === 'raise' && upgrade && <RaiseSheet upgrade={upgrade} balances={player.balances} onRaised={raised} onClose={close} />}
       {sheet?.kind === 'read' && <ReadDialog onClose={close} />}
     </div>

@@ -100,7 +100,7 @@ export const PARTS = {
   catching: [...CATCHING, ...CATCHING_JINGLES],
   stair: STAIR,
   orrery: ORRERY,
-  mill: MILL,
+  mill: [...MILL, 'familyRank'],
   growing: [...GROWING, 'echoIn'],
   trials: [...TRIALS, 'waxSeal', 'trialPassed'],
   rites: [...TRIALS, 'waxSeal', ...RITES, 'evolvedGreat'],
