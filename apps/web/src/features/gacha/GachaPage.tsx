@@ -6,7 +6,7 @@ import { QueryState } from '../../ui/states'
 import { Backdrop } from '../../stage/Backdrop'
 import { useStage } from '../../stage/useStage'
 import { GladeView } from './GladeView'
-import { Glade } from './scene/Glade'
+import { HOLLOWS } from './scene/hollows'
 import { sizeOf, spotOf } from './scene/layout'
 import type { Snapshot } from './show/Director'
 import { isGreatest } from './show/script'
@@ -27,8 +27,9 @@ export default function GachaPage() {
   const gacha = useGetGachaQuery()
   const { visit, show, trouble, entered } = useVisit(gacha.data)
   const { director } = visit
+  const hollow = gacha.data?.place ?? 'glade'
   useEffect(() => audio.prepareCatching(), [])
-  const { canvas, play, view } = useStage(useCallback(() => Glade.open(director), [director]))
+  const { canvas, play, view } = useStage(useCallback(() => HOLLOWS[hollow](director), [hollow, director]))
 
   const [x, y] = spotOf(view)
   const place = { '--spot-x': `${x}px`, '--spot-y': `${y}px`, '--dot': `${view.scale}px` } as CSSProperties

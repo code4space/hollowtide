@@ -1,9 +1,9 @@
-import type { Charm, EncounterView, OfferResult, Role, Tier } from '@hollowtide/contracts'
+import type { Charm, EncounterView, OfferResult, PlaceId, Role, Tier } from '@hollowtide/contracts'
 import type { JingleName, SoundName } from '../../../audio/AudioManager'
 import { LOOKS } from '../../../stage/looks'
 import { BEATS, CRACKS, EYES, momentOf, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
 import { PART, wordsAfter } from '../join/partScript'
-import { soloOf } from '../scene/solos'
+import { arrivalOf } from '../scene/arrivals'
 import type { Act } from './Director'
 import { HOLDS_FROM, LAID, type Doubt, type Plan } from './deciding'
 import { BREATH, closeUpOf, themeAt, type Grade, type Script } from './script'
@@ -38,10 +38,10 @@ export function welcomeOf(grade: Grade): Cue {
   return jingle ? { at: 0, jingle } : { at: 0, sound: grade === 2 ? 'helloFine' : 'helloPlain' }
 }
 
-function entranceCues({ grade, entrance: { leap, land } }: Script, { species: { sprite, role, elements } }: EncounterView): Cue[] {
+function entranceCues({ grade, entrance: { leap, land } }: Script, { place, nature, grown, species: { sprite, role, tier, elements } }: EncounterView): Cue[] {
   const { call, land: blow } = LOOKS[elements[0]!]
-  const solo = soloOf(sprite)
-  if (solo) return solo.cues(land - leap).map((cue) => ({ ...cue, at: leap + cue.at }))
+  const { cues } = arrivalOf(place, { sprite, role, tier, elements, nature, grown: grown !== null })
+  if (cues) return cues(land - leap).map((cue) => ({ ...cue, at: leap + cue.at }))
   return [
     { at: leap, sound: call, pitch: grade < 3 ? 1.25 : 1 },
     { at: land, ...WEIGHT[role] },
@@ -50,6 +50,12 @@ function entranceCues({ grade, entrance: { leap, land } }: Script, { species: { 
     ...(grade >= 4 ? [{ at: land, sound: 'quake', ...(role === 'Tanker' ? { pitch: 0.9 } : { pitch: 1.1, level: 0.6 }) } satisfies Cue] : []),
   ]
 }
+
+// Everything holds still while the reflection looks up
+const mirrorCues = ({ mirror, entrance: { shape, leap } }: Script): Cue[] => (mirror === null ? [] : [
+  { at: mirror, hush: 0, seconds: 0.3 }, { at: mirror, sound: 'drop', pitch: 0.7, long: true }, { at: mirror + 0.3, sound: 'eyesOpen', pitch: 0.8, long: true },
+  ...[0.35, 0.6, 0.82].map((share, i): Cue => ({ at: mirror + (shape - mirror) * share, sound: 'heart', pitch: 0.8 + i * 0.06, long: true })), { at: Math.max(mirror, leap - 1), sound: 'joinRise', long: true },
+])
 
 function omenCues(script: Script): Cue[] {
   const { grade, told, turned, entrance } = script
@@ -80,7 +86,7 @@ export function revealCues(script: Script, guest: EncounterView): Cue[] {
     ...steps,
     // Prints in the grass, before anybody knows whose
     ...(guest.trail ? [{ at: told, sound: 'trailFound', long: true } satisfies Cue] : []),
-    ...omenCues(script),
+    ...omenCues(script), ...mirrorCues(script),
     ...entranceCues(script, guest),
     { ...welcomeOf(grade), at: welcome },
     { at: named, hush: 1, seconds: 1.5 },
@@ -88,11 +94,21 @@ export function revealCues(script: Script, guest: EncounterView): Cue[] {
   ].sort((a, b) => a.at - b.at) as Cue[]
 }
 
-export const callCues = (lure: Charm | null): Cue[] => [
-  { at: 0, sound: lure ? 'lure' : 'summon' }, { at: 0, hush: LISTENS },
-  // Long enough for a slow server
-  ...Array.from({ length: 12 }, (_, i): Cue => ({ at: (lure ? 0.5 : 0.18) + i * 0.72, sound: 'reeds', pitch: 0.92 + (i % 3) * 0.08, long: true })),
-]
+interface Searching { begins: SoundName; goesOn: SoundName; from: number; every: number; pitch: (i: number) => number }
+const REEDS: Searching = { begins: 'summon', goesOn: 'reeds', from: 0.18, every: 0.72, pitch: (i) => 0.92 + (i % 3) * 0.08 }
+// A lamp goes down the stair, and every lamp it passes answers from further away
+const LAMPS: Searching = { begins: 'splash', goesOn: 'lamp', from: 0.36, every: 0.3, pitch: (i) => 1.3 * 0.94 ** (i % 12) }
+const SEARCHES: Record<PlaceId, Searching> = { glade: REEDS, stair: LAMPS, orrery: REEDS }
+// Long enough for a slow server
+const SEARCHED = 8.6
+const SCATTERS = 0.32
+export function callCues(lure: Charm | null, place: PlaceId = 'glade'): Cue[] {
+  const { begins, goesOn, from, every, pitch } = SEARCHES[place]
+  return [
+    { at: 0, sound: lure ? 'lure' : begins }, { at: 0, hush: LISTENS },
+    ...Array.from({ length: Math.floor(SEARCHED / every) + 1 }, (_, i): Cue => ({ at: from + (lure ? SCATTERS : 0) + i * every, sound: goesOn, pitch: pitch(i), long: true })),
+  ]
+}
 
 export const BAIT_CUES: readonly Cue[] = [{ at: 0, sound: 'charmThrow' }, { at: LAID, sound: 'baitDown' }, { at: LAID, hush: 0.45, seconds: 0.5 }]
 

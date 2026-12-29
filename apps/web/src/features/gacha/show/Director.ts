@@ -1,4 +1,4 @@
-import type { Charm, EncounterView, OfferResult, Tier, Touch } from '@hollowtide/contracts'
+import type { Charm, EncounterView, OfferResult, PlaceId, Tier, Touch } from '@hollowtide/contracts'
 import type { JingleName, PlayOptions, SoundName, Voice } from '../../../audio/AudioManager'
 import { joinScriptFor, type JoinScript } from '../join/joinScript'
 import { wordsAfter } from '../join/partScript'
@@ -107,8 +107,8 @@ export class Director {
     return act.kind === 'reveal' ? t < freeAt(act.script) : act.kind !== 'rest'
   }
 
-  call(lure: Charm | null) {
-    this.enter({ kind: 'call', lure }, callCues(lure))
+  call(lure: Charm | null, place: PlaceId = 'glade') {
+    this.enter({ kind: 'call', lure }, callCues(lure, place))
   }
   bait(guest: EncounterView, charm: Charm) {
     this.enter({ kind: 'bait', guest, charm }, BAIT_CUES)
@@ -116,7 +116,7 @@ export class Director {
 
   // These follow as soon as the act before them has been told
   reveal(guest: EncounterView, lowest?: Tier) {
-    this.follow({ kind: 'reveal', guest, script: scriptFor({ tier: guest.species.tier, fresh: guest.meeting === 'new' }, lowest) })
+    this.follow({ kind: 'reveal', guest, script: scriptFor({ tier: guest.species.tier, fresh: guest.meeting === 'new', grown: guest.grown !== null }, lowest) })
   }
   approach(guest: EncounterView, charm: Charm) {
     this.follow({ kind: 'approach', guest, charm })

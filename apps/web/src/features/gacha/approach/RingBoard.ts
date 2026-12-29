@@ -5,7 +5,7 @@ import { Motes } from '../../../stage/motes'
 import { bar, dot, stamp, TURN } from '../../../stage/strokes'
 import { radiusAt, type Reach } from './closing'
 import { endOf } from './judge'
-import { materialOf, type Material } from './materials'
+import { materialOf, type Adorn, type Material } from './materials'
 import type { Held, Step } from './Round'
 
 const INK = '#120d26'
@@ -115,6 +115,8 @@ export interface Look {
 
 // Paints the light around the guest, the rings, and what becomes of them
 export class RingBoard {
+  // Takes the place of what the element would do
+  finish: Adorn | null = null
   private endings: Ending[] = []
   private readonly halos = new Map<string, Sheet>()
   private readonly motes = new Motes(seeded(5))
@@ -201,7 +203,7 @@ export class RingBoard {
     ctx.globalAlpha = Math.min(1, pulse + this.flash * 0.3) * fades
     ctx.drawImage(halo.canvas, Math.round(x) - (halo.canvas.width >> 1), Math.round(y) - (halo.canvas.height >> 1))
     ctx.globalAlpha = 0.55 * fades
-    if (!calm) adorn(ctx, { x, y, r: reach.glow, t: time, inks })
+    if (!calm) (this.finish ?? adorn)(ctx, { x, y, r: reach.glow, t: time, inks })
     ctx.globalAlpha = fades
     this.drawTrust(ctx, told, mended, look)
     ctx.globalAlpha = 1
@@ -240,7 +242,7 @@ export class RingBoard {
     const { inks, adorn } = this.materialAt(ring.opens)
     if (!calm) {
       ctx.globalAlpha = shown * 0.9
-      adorn(ctx, { x, y, r: radius, t: time, inks })
+      ;(this.finish ?? adorn)(ctx, { x, y, r: radius, t: time, inks })
       ctx.globalAlpha = 1
     }
     if (ring.hold !== null) this.drawBody(ctx, ring, t, radius, inks, shown, look)
@@ -274,7 +276,7 @@ export class RingBoard {
     drawGlow(ctx, x, y, Math.round(reach.glow * 1.5), light, 0.3 + done * 0.5)
     band(ctx, x, y, reach.glow, outer, INK, 0.3)
     band(ctx, x, y, reach.glow, outer, veilOf(ctx, inks[beginning === 'perfect' ? 0 : 1]!), 0.85)
-    if (!calm) adorn(ctx, { x, y, r: outer, t: time * 1.6, inks })
+    if (!calm) (this.finish ?? adorn)(ctx, { x, y, r: outer, t: time * 1.6, inks })
     this.drawLine(ctx, x, y, outer, Math.abs(left) <= ring.perfect ? NOW : CORE, Math.abs(left) <= ring.perfect ? 2.4 : 1.6, 1)
     // Goes once around while it is held
     arc(ctx, x, y, reach.glow - 3, [-Math.PI / 2, -Math.PI / 2 + done * TURN], NOW, 3)

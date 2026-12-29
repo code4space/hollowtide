@@ -5,6 +5,30 @@ import { closeUpOf, freeAt, momentAt, scriptFor, skipFrom, stageAt, themeAt, typ
 const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8]
 const revealOf = (tier: Tier, fresh = true, lowest: Tier = 1) => scriptFor({ tier, fresh }, lowest)
 
+describe('somebody grown', () => {
+  it.each([true, false])('is seen in the water first, fresh %s', (fresh) => {
+    for (const tier of TIERS) {
+      const [plain, grown] = [revealOf(tier, fresh), scriptFor({ tier, fresh, grown: true })]
+      expect(plain.mirror).toBeNull()
+      expect(grown.mirror).toBe(grown.turned)
+      expect(grown.entrance.shape - grown.mirror!).toBeGreaterThan(1.5)
+      expect(grown.entrance.land - grown.entrance.leap).toBeGreaterThan(0.99)
+      // Nothing gives it away before the tier is told
+      expect([grown.climb, grown.told]).toEqual([plain.climb, plain.told])
+    }
+  })
+  it('lets nobody skip past the reflection and the entrance at once', () => {
+    for (const tier of TIERS) {
+      const script = scriptFor({ tier, fresh: true, grown: true })
+      expect(skipFrom(script, 0)).toBeLessThan(script.entrance.leap)
+      expect(skipFrom(script, script.entrance.leap)).toBe(script.end)
+    }
+  })
+  it('is not looked at from too close', () => {
+    for (const beat of closeUpOf(scriptFor({ tier: 6, fresh: true, grown: true }))!.beats) expect(beat).toBeLessThan(scriptFor({ tier: 6, fresh: true, grown: true }).mirror!)
+  })
+})
+
 describe('the script of a reveal', () => {
   it('climbs to the true tier and never past it', () => {
     for (const tier of TIERS) {

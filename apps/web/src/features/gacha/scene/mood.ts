@@ -30,9 +30,12 @@ const scaled = (mood: Partial<Mood>, share: number): Mood => {
   return { charms: all.charms * share, dusk: all.dusk * share, night: all.night * share, flood: all.flood * share, dark: 0 }
 }
 
+// Water without a ripple, for the reflection of somebody grown
+const still = (mood: Mood, { mirror }: Script, t: number): Mood => (mirror === null || t < mirror ? mood : { ...mood, flood: 1, charms: 1, dusk: Math.max(mood.dusk, 0.7) })
+
 function revealMood(script: Script, t: number): Mood {
   const { turn, reached } = momentAt(script, t)
-  if (script.grade < 6) return reached < script.tier ? DAY : scaled(FULL[script.grade], turn)
+  if (script.grade < 6) return reached < script.tier ? DAY : still(scaled(FULL[script.grade], turn), script, t)
   if (t < script.told) return DAY
   const share = during(t, script.told, script.turned)
   // The world is another one when the light comes back

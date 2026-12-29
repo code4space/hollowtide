@@ -10,7 +10,7 @@ import { loadCreature, type CreatureArt, type Look } from './creature'
 const STILL = 0.16
 
 // 1 is a shape in the dark
-export interface Limelight extends Pick<Look, 'flip' | 'dark' | 'lit' | 'lean' | 'wide' | 'tall'> { lift?: number }
+export interface Limelight extends Pick<Look, 'flip' | 'dark' | 'lit' | 'lean' | 'wide' | 'tall' | 'sink'> { lift?: number }
 
 // A living creature on the canvas of a scene
 export class Performer {
@@ -42,9 +42,9 @@ export class Performer {
   }
 
   // x, y is the ground between the feet
-  draw(ctx: Ctx, x: number, y: number, { dark = 0, lift = 0, lit, lean = 0, wide = 1, tall = 1 }: Limelight = {}) {
+  draw(ctx: Ctx, x: number, y: number, { dark = 0, lift = 0, lit, lean = 0, wide = 1, tall = 1, sink = 0 }: Limelight = {}) {
     const { shown } = this.living
-    this.art?.draw(ctx, x + shown.dx, y - lift - shown.lift, { ...shown, lean: shown.lean + lean, wide: shown.wide * shown.thin * wide, tall: shown.tall * tall, dark, lit })
+    this.art?.draw(ctx, x + shown.dx, y - lift - shown.lift, { ...shown, lean: shown.lean + lean, wide: shown.wide * shown.thin * wide, tall: shown.tall * tall, dark, lit, sink })
     if (dark) return
     ctx.save()
     ctx.translate(Math.round(x), Math.round(y - lift))
