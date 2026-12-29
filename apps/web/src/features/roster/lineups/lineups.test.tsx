@@ -57,7 +57,7 @@ describe('ideas for a fight', () => {
     expect(held()).toEqual(['true', 'true', 'true'])
     await click('tie-1')
     expect(held()).toEqual(['true', 'false', 'true'])
-    expect(screen.getByTestId('tie-text').textContent).toBe('Ash + Cob Cob leaves water, Ash sets it off.')
+    expect(screen.getByTestId('tie-text').textContent).toBe('Ash + Cob Cob leaves a burn, Ash sets it off.')
   })
 
   it('swaps in whoever would make it better, and visits who has to grow', async () => {

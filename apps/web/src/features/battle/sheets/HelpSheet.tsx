@@ -27,6 +27,8 @@ export function HelpSheet({ mode, onClose }: { mode: BattleMode; onClose: () => 
       <p><b>Resolve</b> starts at 2. You gain 1 each round, and 1 when a teammate falls.</p>
       <p><KeyCap name="C" /> leads to your commands, <KeyCap name="6" /> to <KeyCap name="9" /> call one at once.</p>
       <p><b>Chain:</b> when teammates hit the same foe with abilities in one round, each hits harder than the last.</p>
+      {mode === 'trial' && <p><b>The vow:</b> winning is not enough here. The seal at the top says how it has to be won, and how it stands. A broken vow costs nothing but another try.</p>}
+      {mode !== 'duel' && mode !== 'practice' && mode !== 'trial' && <p><b>First mate:</b> once somebody can take the wheel for you, <KeyCap name="H" /> gives the orders. Touch any card, and it is yours again.</p>}
       {mode === 'duel' && (
         <>
           <p><b>Clock:</b> when your time runs out, your Familiar defends. Three silent turns in a row lose the duel.</p>

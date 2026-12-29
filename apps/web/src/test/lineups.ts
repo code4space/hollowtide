@@ -10,7 +10,7 @@ export const makeLineup = (strategy: StrategyId, name: string, patch: Partial<Li
   members: [member('a', 'Finisher', 'Hits hardest of all.'), member('d', 'Wall', 'Draws the hits.'), member('c', 'Healer', 'Keeps the others up.')],
   synergies: [
     { kind: 'bonus', icon: null, name: 'Full Crew', text: 'All stats +8%.', who: ['a', 'd', 'c'] },
-    { kind: 'reaction', icon: 'steam', name: 'Steam', text: 'Cob leaves water, Ash sets it off.', who: ['a', 'c'] },
+    { kind: 'reaction', icon: 'wildfire', name: 'Wildfire', text: 'Cob leaves a burn, Ash sets it off.', who: ['a', 'c'] },
   ],
   strengths: ['Few holes to aim at'], weaknesses: ['No quick end'], counters: ['Poison wears it down. Swap Dell for Bay then.'],
   axes: makeAxes({ staying: 80, burst: 40 }), commands: [{ id: 'mend', name: 'Mend', why: 'Buys Cob a turn.' }],
