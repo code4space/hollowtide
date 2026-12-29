@@ -6,7 +6,7 @@ import { rulesOf } from './traits.js';
 import type { Side, Unit, UnitSetup } from './types.js';
 
 const GUARD = 3;
-type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'even' | 'part' | 'quirk'>>;
+type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'even' | 'part' | 'quirk' | 'perks'>>;
 type Ranks = number | [knack: number, element: number, signature: number];
 // The one place that turns a species into a fighter
 export function unitSetup(species: Species, level: number, stats: Stats, ranks: Ranks = 1, extras: Extras = {}): UnitSetup {

@@ -1,5 +1,6 @@
 import type { Depth, Role, SleeperId } from '@hollowtide/contracts';
 import { FIRST_COMMANDS } from '../src/content/captain.js';
+import { perksOf } from '../src/content/perks.js';
 import { getSleeper, SLEEPERS } from '../src/content/sleepers.js';
 import { WILD_SPECIES, type Species } from '../src/content/species.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
@@ -24,7 +25,7 @@ function crew(rng: RngHolder, level: number): UnitSetup[] {
   const { star, rank, tiers: [low, high] } = brings(level);
   const chosen: Species[] = [];
   for (const role of FULL_CREW) chosen.push(pick(rng, WILD_SPECIES.filter((species) => species.role === role && species.tier >= low && species.tier <= high)));
-  return chosen.map((species) => unitSetup(species, level, creatureStats(species, level, star, 'even'), rank));
+  return chosen.map((species) => unitSetup(species, level, creatureStats(species, level, star, 'even'), rank, { perks: perksOf(star) }));
 }
 function play(id: SleeperId, depth: Depth, seed: number, policy: Policy): BattleState {
   const rng = { rng: seed * 7919 };

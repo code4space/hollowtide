@@ -2,6 +2,7 @@ import type { ArenaMode, Role, Tier } from '@hollowtide/contracts';
 import { DUEL_ROUNDS, duelSetup } from '../src/content/duels.js';
 import { ENCOUNTER_WEIGHTS } from '../src/content/capture.js';
 import { FIRST_COMMANDS, RIVAL_COMMANDS } from '../src/content/captain.js';
+import { perksOf } from '../src/content/perks.js';
 import { ISLANDS, type Island, type IslandNode } from '../src/content/islands.js';
 import { SPECIES, SPECIES_BY_TIER, WILD_SPECIES, type Species } from '../src/content/species.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
@@ -23,7 +24,7 @@ const RUNS = Number(runs);
 
 const POLICIES = [['attack only', attackOnly], ['biggest number', biggestNumber], ['sensible', sensible]] as const;
 
-const member = (s: Species, level: number, star = 1, rank = 1): UnitSetup => unitSetup(s, level, creatureStats(s, level, star, 'even'), rank, { creatureId: String(s.id) });
+const member = (s: Species, level: number, star = 1, rank = 1): UnitSetup => unitSetup(s, level, creatureStats(s, level, star, 'even'), rank, { creatureId: String(s.id), perks: perksOf(star) });
 
 function finish(start: BattleState, policy: Policy) {
   let state = start;
