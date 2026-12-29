@@ -497,7 +497,7 @@ export const ARRIVALS: Record<string, Companion> = {
       feed: 'It hovers in front of your nose until the lid is off. Then it plays the short happy one that means lid.',
       play: 'You whistle four notes. It plays them back with one changed. By supper there are sixteen verses, and a shipwreck.',
       talk: 'It cannot let you finish. It is not rude. It heard where your sentence was going, and got there first, with trills.',
-      rest: 'It sleeps on the curtain rail and breathes through all six holes. It is a lullaby. Nobody has told it.',
+      rest: 'It sleeps on the curtain rail and breathes through all six holes. It is a lullaby, and it has no idea.',
       gift: 'It flies round your present twice, plays it a few bars, and waits for it to come in.',
       practise: 'A tap, then a better one, then one better than that. The target stays up until the chorus, out of courtesy.',
     },

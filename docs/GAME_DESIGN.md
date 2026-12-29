@@ -2,7 +2,7 @@
 
 Pillars: readable tactics, every catch is useful, always a next goal, no way to pay.
 
-Why battle, catching and rewards work the way they do now, with everything before and after, is told in [OVERHAUL.md](OVERHAUL.md).
+Why battle, catching and rewards work the way they do now, with everything before and after, is told in [OVERHAUL.md](OVERHAUL.md). The three hollows, raising, trials, ability ranks, team strategies, the Tide Mill and the first mate were worked out in [WILD_SHORES.md](WILD_SHORES.md), which has every number.
 
 Everything in the game is original: creatures, people, places, music and names. [WORLD.md](WORLD.md) is the reference for story and tone.
 
@@ -39,10 +39,10 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 | Knack | One ability of the family line, from the first level |
 | Element ability | Shared by the element |
 | Signature | From level 5. The last form of a line adds something to it |
-| Ultimate | Every family line has its own, 57 in all, with its own scene and music |
+| Ultimate | Every family line has its own, with its own scene and music |
 | Gift | One rule that is always on, such as "Hits 45% harder while it is the fastest on the field". Every line has its own, and some evolutions change it |
 
-45 gifts, each used by one line or one form. They all say when they work, so a player can build around them. All numbers of an ability grow 8% with each rank, durations and Guard do not.
+Each gift is used by one line or one form. They all say when they work, so a player can build around them. What the ranks of an ability bring is told under Growth.
 
 ### Reactions
 
@@ -92,27 +92,108 @@ The first places of Drybell, drills, duels and Wardens have none. In the arena a
 | Small Fry | Three members that can still evolve | 14% on every stat |
 | Set Up | One member leaves a status or a Mark that another makes use of | Every hit of the team may leave it too: 12% for each member that takes part. 8% attack when all three do |
 
-Before a fight the server tells the player what the chosen team does together, from the same functions the battle uses (`GET /roster/scout`): bonuses, reactions, whom it hits hard among the foes that are known, what it lacks, and what anybody else would add or take away. It also names the one element that would complete a reaction. A suggestion follows the same reckoning and says why. It is advice, never a rule: every team of one to three may go, a duel asks for three, and nobody stands beside another of its own species.
+Before a fight the server tells the player what the chosen team does together, from the same functions the battle uses (`GET /roster/scout`): bonuses, reactions, whom it hits hard among the foes that are known, what it lacks, and what anybody else would add or take away. It also names the one element that would complete a reaction. It is advice, never a rule: every team of one to three may go, a duel asks for three, and nobody stands beside another of its own species.
+
+### Suggested teams
+
+"Suggest a team" used to know one answer. There are eight ways to win, and each suggestion is built from what the player owns, for the foes at hand:
+
+| Strategy | Idea |
+|---|---|
+| Even Keel | One of each role, few holes |
+| First Light | Win before round three |
+| Long Haul | Never fall, never hurry |
+| Chain Work | One leaves it, another sets it off |
+| Own Weather | Bring the sky you like |
+| Not Your Turn | They never get to play |
+| Full Bar | Everything for the next ultimate |
+| Sleeper Watch | One big thing, read well |
+
+- Each says what it is for, how to play it in three steps, what every member does there and why it was chosen, what holds it together, what it does well, what it fears, and who would make it better.
+- Two can be laid side by side, and six can be kept under a name.
+- **A dry run** sends any team through a dozen quick rehearsals against the foes at hand, with the real engine and a sensible player at the helm. It says how many were won, how long they took and who fell.
+- No strategy is the best. `npm run sim -- strategies` has to show at least five of the eight winning somewhere no other wins better.
 
 ## Growth
 
 - Level cap is star x 30, five stars.
-- Arena enemies follow the stars and skill ranks of your team. Without that, a grown team won every arena fight in four rounds.
-- Duplicates give the first two extra stars, then shards. The last two stars cost 120 and 240 shards.
-- Dust upgrades skills (40, 120, 240, 400) and pays for some evolutions. Each rank makes everything an ability does 8% stronger.
+- Arena enemies follow the stars and ability ranks of your team. Without that, a grown team won every arena fight in four rounds.
+- Duplicates give the first two extra stars, then shards, and always 2 echoes for the family. The last two stars cost 120 and 240 shards.
 - Eight temperaments shift one stat up and one down by 10%.
+
+**Stars.** Each one raises the level cap and makes a Familiar 4% stronger. From the third on it also brings something one can feel:
+
+| Star | Level up to | Also |
+|---|---|---|
+| 2 | 60 | |
+| 3 | 90 | **Steady**: its role passive is a tenth stronger |
+| 4 | 120 | **Practised**: its ultimate is 6% stronger |
+| 5 | 150 | **Radiant**: its signature is ready one round sooner at the start, and it shines |
+
+**Ability ranks.** The numbers of an ability grow 8% with each rank, durations and Guard do not. Two of the ranks add something new. What a card says is what happens: the card shows the numbers the engine uses.
+
+| Rank | Costs | Brings |
+|---|---|---|
+| 2 | 40 dust | Stronger numbers |
+| 3 | 120 dust | Stronger numbers, and a new touch: something small and useful by kind of ability |
+| 4 | 240 dust, 2 echoes | Stronger numbers |
+| 5 | 400 dust, 4 echoes | Stronger numbers, and its mastery: an effect written for that ability |
+
+Before every upgrade the player sees each number now and after, and what opens.
+
+**Echoes** belong to a family. A duplicate leaves 2, raising somebody 3, a trial 2, each new affinity rank of a member 1, and a night of Old Songs at the mill 1. They pay for ranks 4 and 5 and for the great evolutions.
+
+**Mastery** counts all echoes that a family ever earned, and spending never lowers it:
+
+| Rank | Earned | Gives the whole family |
+|---|---|---|
+| Familiar Face | 2 | Its rings glow 10% wider at the hollows |
+| Old Tricks | 5 | Ability ranks cost a fifth less dust |
+| Second Nature | 9 | Its role passive is a fifth stronger |
+| Quick Study | 14 | Learns 25% faster everywhere |
+| House Crest | 20 | A crest on its card, and 10 Momentum at the start of a fight, once per team |
+
+Stars, mastery and perks count for nothing in duels.
 
 ## Evolution
 
-Evolving is a choice, never automatic, and it follows from how a driftkin was played. It keeps its level, stars, temperament, ranks and memories. Stats change, and with them often the role, the elements, the signature and the trait. The ten hidden forms bring a whole new kit.
+Evolving is a choice, never automatic, and it follows from how a driftkin was played. It keeps its level, stars, temperament, ranks and memories. Stats change, and with them often the role, the elements, the signature and the trait. The hidden forms bring a whole new kit.
 
-- **Paths.** Some driftkin have one, some have two, some never change. There are 49 in `src/content/evolutions.ts`, and eleven forms cannot be met in any other way.
-- **Needs** mix nine kinds: level, dust, a keepsake, the rank of the signature, a memory, how many kinds of an element you befriended, an island finished, hidden places found, and a floor of the Spire. The code also knows stars and a certain friend, which no path uses yet.
+- **Raising is worth something of its own.** The hollows give young forms and kinds without a line. Whoever was raised wears the mark *Raised by you*, brings its bond, ranks and memories along, and earns 3 echoes for its family. Luck gives you somebody ready. Raising gives you somebody who knows you.
+- **Paths.** Some driftkin have one, some have two, some never change. All of them are in `src/content/evolutions.ts`. Twelve forms cannot be met in any other way: the ten branches of the old lines, Nyamelody and Nyumbra.
+- **Needs** are small and personal for the first two stages: level, dust, a keepsake, the rank of the signature, a memory, how many kinds of an element you befriended, an island finished, hidden places found, a floor of the Spire.
 - **Memories.** Each driftkin remembers what it did in fights: wins, knockouts, Guards broken, health given, hits taken, foes poisoned, chilled or put to sleep, reactions, wins in a certain weather, long fights, and the times it was the last one standing.
 - **Keepsakes** come from the Wardens and the hidden places, one kind for each island.
 - **Finding out.** Every path shows a whisper, and each need a hint without a number. The number appears once the driftkin has come some way, and the form stays a dark shape until the path is ready or the form was met. The server sends nothing else, so nobody can read ahead in the browser.
 - **Before choosing**, the player sees every stat and ability that would change.
 - **Staying small is fine.** A driftkin that can still evolve deals more damage to foes of a higher tier (Pluck) and earns 25% more EXP, and three of them together get a team bonus (Small Fry). Neither works in duels.
+
+### The great evolutions
+
+Tier 6 and up is a long friendship. Such a path keeps the conditions that were written for it, and asks for more:
+
+| | Into tier 6 | Into tier 7 (Rotinoo, Telescopard, Nyumbra) |
+|---|---|---|
+| Level | 36 | 42 |
+| Bond | Friendly | Close |
+| Deep Amber | 1 | 3 |
+| Echoes of its family | 3 | 6 |
+| Trial | yes | yes, with a vow of its own |
+
+**Deep Amber** comes from the first win over each Warden and each Sleeper depth, the restless Sleeper of the week, the bosses of the Spire the first time, and one weekly goal.
+
+**The Reflection.** Before a great change a Familiar meets what it could become: its own later form, seen in still water, grown strong. It has to be there itself, and two friends may come along. What stands in the water is written for each of the 26 forms (`content/tales/trials.ts`). Winning is not enough. Each trial has a **vow** about how one wins:
+
+| Who it becomes | Vow |
+|---|---|
+| Tanker | *Nobody falls.* All three stand at the end |
+| Combat | *Its own hands.* It lands the last blow itself |
+| Support | *Everybody whole.* The team ends above half of its HP |
+| Nyumbra | *Swallow the dark.* It swallows 5 effects and lets them out before it wins |
+| Rotinoo | *Let it rise.* The fight reaches round 6, and nobody falls |
+| Telescopard | *Eyes on it.* Three foes fall while Marked |
+
+A trial costs nothing, can be tried as often as one likes, and is always fought by hand. A broken vow says when it broke and what would have kept it.
 
 ## Affinity
 
@@ -187,13 +268,23 @@ A new player gets one new thing at a time, by doing it. The steps and what each 
 | Ropes and Chalk | wins a practice fight | arena |
 | Whoever Has the Rope | beats Tollgrim | |
 | Further Out | reaches a camp on Lanternmire | evolution, the Spire |
-| After that | | duels, High Stakes, tide events |
+| After that | | duels, High Stakes, tide events, the Tide Mill |
+
+And later, one at a time:
+
+| When | Opens |
+|---|---|
+| 30 fights won | The first mate, in fights |
+| Lanternmire is finished | The Sunken Stair |
+| 24 kinds befriended | Calling: the first mate searches for you |
+| Kiln Atoll is finished | The Broken Orrery |
+| The first friend is ready for tier 6 | Its trial |
 
 What is open stays open. Every lesson can be read again in the Journal.
 
 ## The Almanac
 
-One page for each of the 90 driftkin and 5 Warden beasts, in ten chapters by element and one for the Wardens. A page opens in steps, by knowledge:
+One page for each driftkin, each Warden beast and each Sleeper, in chapters by element. A page opens in steps, by knowledge:
 
 | Step | Reached by | Opens |
 |---|---|---|
@@ -205,17 +296,39 @@ One page for each of the 90 driftkin and 5 Warden beasts, in ten chapters by ele
 
 Warden beasts cannot be befriended, so their steps count wins against them, on the island or in the Spire.
 
-Befriending 10, 25, 40, 55, 70 and all 90 pays once each. Only the last one needs the three that come through missions. Unknown names, texts and pictures never leave the server.
+Befriending 10, 25, 40, 55, 70 and more pays once each, up to everybody who lives above water. Only the last one needs the three that come through missions. Unknown names, texts and pictures never leave the server.
+
+## The three hollows
+
+The sound of the sea went into hollow places when the tide stopped, and driftkin gather round them. Searching happens at three of them. Each has its own guests, its own look and one habit.
+
+| | The Reed Hollow | The Sunken Stair | The Broken Orrery |
+|---|---|---|---|
+| Where | The home shore | Under Lanternmire | A cliff of the Vane, above the clouds |
+| Opens | With the guide | Lanternmire is finished | Kiln Atoll is finished |
+| At home | bloom, stone, ember, venom, and the young of everybody | tide, frost, gloom | gale, spark, lumen |
+| Habit | **Patience.** Everybody stays for one more attempt | **Two shadows.** Two guests of the same tier rise, and you call one | **The lens.** Point it at gale, spark or lumen, and guests of that element come 2.5 times as often within their tier |
+| Rings | As they always were | Slower, with one more long ring from tier 3 | Faster and closer together, a little wider |
+| Tier 6 and up | 4% | 7% | 8% |
+
+- **Only the young come.** A hollow calls young forms and kinds without a line. Every search has a small chance (0.8 to 1.2%) to bring somebody **grown** instead: a later form of a line that lives there, at the level its evolution asks for, with a show of its own. Branches and Nyumbra never come. They are only ever raised.
+- No habit changes how often a tier comes. Habits decide who it is, or how long it stays.
+- **A friend vouches.** If somebody of its family is in your crew the chance is 15% better, and 5% more for each affinity rank of the closest one. The rings glow wider, too.
+- Kinds you have not befriended come 1.5 times as often within their tier, so a full crew does not hide a new face. Each week one family per hollow is **passing through** and comes three times as often.
+- Once a day each hollow has something to find: a treat, a page to read or a little dust, and a line about the place. At the Stair and the Orrery those lines add up to something (`content/tales/hollows.ts`).
+- The promise after 30 searches counts across all three.
+
+**Rings explain themselves.** Three zones, told apart by colour, shape and word: gold is Perfect and counts fully, green is Good and counts half, purple means not yet or too late, and a touch there is a miss. False rings are purple all the way, with thorns. The first lesson is played, not read.
 
 ## Encounters
 
 - One guest at a time. A search costs one Search, or bait scattered on the sand, which also steers who comes.
 - Offer bait, then make the **approach**: rings close on the guest, and a touch in the glow brings it nearer. Each nature moves its rings in its own way. Rarer guests ask for more, never for faster fingers: long rings that are held from tier 5, a second verse from tier 6. Three Perfects in a row forgive one miss. Good hands are worth up to two and a half times the chance of idle ones.
-- A guest can say no four times up to tier 4, three times above. Each refusal makes it trust you 25% more. After the last one it leaves, and leaves dust and a **trail**: it may come back sooner, and then it knows you.
+- A guest can say no four times up to tier 4, three times above, and once more than that at the Reed Hollow. Each refusal makes it trust you 25% more. After the last one it leaves, and leaves dust and a **trail**: it may come back sooner, and then it knows you.
 - From the 15th search without a tier 6 or higher the chance of one climbs, and the 30th brings one for certain. Tiers 6, 7 and 8 first come to captains who have befriended 6, 14 and 24 kinds.
 - The odds screen reads the same table the server rolls, and before each offer the page shows the least and the best chance.
-- The shore remembers every visitor and what became of them.
-- Kinds that only join by their own story never step out of the reeds.
+- The hollows remember every visitor and what became of them.
+- Kinds that only join by their own story never come to a hollow.
 
 The meeting may be as grand as it likes, but it never lies:
 
@@ -225,8 +338,35 @@ The meeting may be as grand as it likes, but it never lies:
 - Whoever joins gets a scene as great as its tier, and then a plate with its gems, name, ultimate and worth. [DEEP_WATER.md](DEEP_WATER.md) has the rings, the seconds and the chances.
 - A refusal has no sad theme, no "almost" and no countdown. It shows the old chance and the better one. Whoever leaves for good looks back once and leaves its trail lit.
 - Length follows rarity. Tier 1 takes about one second, tier 4 two, tier 6 five, tier 7 eight and tier 8 thirteen. Somebody met before takes about two thirds of that. Every arrival can be skipped, the rare ones in two taps.
-- A duplicate says exactly what it brought: a star up to the third, shards after that, and dust each time.
+- A duplicate says exactly what it brought: a star up to the third, shards after that, and dust and 2 echoes each time.
 - Guests are alive while they wait. Each looks round, fidgets and calls by its own nature, sulks after a refusal, and walks off to the harbour once it has joined.
+
+## The Tide Mill
+
+A mill on the harbour wall that ran on the tide. The tide stopped, so Familiars turn the wheel, and learn something while they do. It opens when the guide is finished.
+
+| Program | Takes | Gives | From mill level |
+|---|---|---|---|
+| The Wheel | 1, 4 or 8 hours | Experience | 1 |
+| Harbour Errands | 4 hours | Treats, dust, sometimes a page to read. An element is wanted each day and gives half more | 2 |
+| The Old Songs | 8 hours | 1 echo of its family, a little experience | 3 |
+
+The mill has five levels, paid with dust and a few keepsakes. They bring places (one to four), the programs, and in the end a fifth more or a fifth sooner.
+
+- Whoever works there is away: no fights, no expedition, no Spire. It can be called home at any time, and keeps the experience of the time it was there.
+- **Nobody learns more at the mill than you could show them.** Experience stops at the level of the strongest Familiar outside the mill. The bench catches up here, and the front is won in fights.
+- Two at the wheel who share an element learn 10% faster.
+- Everybody comes home with a line about how it was (`content/tales/mill.ts`).
+
+**Things to read.** Drift Notes, a Ship's Log and a Captain's Memoir give experience to whoever is read to: 150, 700 and 3000. They come from errands, the hollows, goals, Wardens, the Spire and the Undertow. The same rule holds: reading lifts nobody above your strongest.
+
+## The first mate
+
+> The first mate only fights what you have beaten.
+
+**In fights** it plays one turn after another, reads what everybody can read, and says why. It takes four orders: *Keep steady*, *Press on*, *Hold the line* and, after three Wardens, *Mind the beast*. Touching any card takes the helm back. By hand remain a Warden or a Sleeper depth for the first time, Spire floors above your best, High Stakes, trials, duels and drills.
+
+**At the hollows** it can call for you. You choose the hollow, whom you hope for, the bait, how many searches and how much to spend. Its hands are Good on every ring and never Perfect, and the odds book says so. It stops for everybody new, for anybody grown, for the tier or the kind you named, and when a limit is reached. Whoever it stops for is still there, waiting for you.
 
 ## High Stakes
 
@@ -330,7 +470,7 @@ Prizes: a win pays a Search, 2 Shell and 25 dust. A loss that was fought to the 
 
 ## Economy
 
-Two searches for an arena win, one or two at a place seen for the first time, the rest from missions and milestones. Bait comes at about 1.75 for each search. Measured with bots that play the whole game (`npm run bots -- 8 130`):
+Two searches for an arena win, one or two at a place seen for the first time, the rest from missions and milestones. Bait comes at about 1.75 for each search. Measured with bots that play the whole game (`npm run bots -- 8 130`), before the three hollows, the mill and the thirteen new families, so these numbers have to be taken again:
 
 | After fights | Team level | Kinds befriended |
 |---|---|---|
@@ -341,13 +481,13 @@ Two searches for an arena win, one or two at a place seen for the first time, th
 | 100 to 109 | 60 | 69 |
 | 120 to 129 | 64 | 71 |
 
-The main team has almost three stars in Lanternmire, four on the Vane Stacks and all five in the Spire. Eleven kinds come only from evolving and three only from missions, so nobody fills the Almanac by drawing.
+The main team has almost three stars in Lanternmire, four on the Vane Stacks and all five in the Spire. Twelve kinds come only from raising and three only from missions, and later forms hardly ever come to a hollow, so nobody fills the Almanac by searching.
 
 Eight bots finished every island and then climbed the Spire up to floor 68. They won 92% of 1078 fights and 91% in the arena, and beat the Wardens in 62 to 89% of tries. At the end, after about 410 searches, a player who scatters spare bait has 14 left, one who never does 130. In the old game it was 261, with no way to use them.
 
 ## Balance
 
-Measured with `npm run sim`. Targets: normal fights last 5 to 7 rounds and Wardens 7 to 9, sensible play wins 85% or more of normal fights and 55 to 75% against Wardens and in High Stakes, pressing only Attack fails where it matters.
+Measured with `npm run sim`. The tables here are from before Wild Shores: the new families, the new Nyumbra, ability ranks and stars are not in them yet. Targets: normal fights last 5 to 7 rounds and Wardens 7 to 9, sensible play wins 85% or more of normal fights and 55 to 75% against Wardens and in High Stakes, pressing only Attack fails where it matters.
 
 Three kinds of player are simulated. **Attack only** never uses anything else. **Biggest number** takes the ability with the most damage and gives no commands. **Sensible** sees what is coming and answers it. The distance between the last two is what thinking is worth.
 
@@ -446,7 +586,7 @@ Every ability is worth using (`npm run sim -- abilities 1000`): a team that may 
 - Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
 - A driftkin alone in the arena meets one foe, and wins 77 to 88% with good play.
 - Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
-- Some gifts make little difference that bots can show: Thunderjack, Cupidkodok and Nyumbra win 49% without theirs, Erminkle 50%, Vixtinguish, Kitelet, Snuffox and Inkeeper 50 to 51%, and TBoy 52% without its element skill. People may find more in them. Tumbleslate (42%) and Halcyora (46%) are clearly worse off without.
+- Some gifts make little difference that bots can show: Thunderjack and Cupidkodok win 49% without theirs, Erminkle 50%, Vixtinguish, Kitelet, Snuffox and Inkeeper 50 to 51%, and TBoy 52% without its element skill. People may find more in them. Tumbleslate (42%) and Halcyora (46%) are clearly worse off without.
 - A Bodyguard in High Stakes is the hardest habit. It stays above the lower end of the target, but not by much.
 - About one duel in ten ends by the round limit, one in five between two equal teams.
 - Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.

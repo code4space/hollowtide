@@ -373,7 +373,7 @@ export const ARRIVALS: Record<string, Lore> = {
         text: 'Its legs go, and the comet thumps on the floor. Then it lies quite still, with one ear up. A Telescopard has looked in, from very close. In there it is evening, the dome has no crack in it yet, and a person is standing in the middle with one arm back. It could look at that arm for ever.',
       },
     ],
-    note: { by: 'moth', text: 'I threw a button. It came back on Thursday with the button and a very small moon. I said good dog.' },
+    note: { by: 'moth', text: 'I threw a button. It came back on Thursday with the button and a very small moon. It wants me to throw the moon.' },
   },
   waddlet: {
     epithet: 'It Was Like That Already',
