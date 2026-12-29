@@ -7,7 +7,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
+  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, mateSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
   rosterQuerySchema, sceneSchema, scoutQuerySchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, joinExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
@@ -144,6 +144,7 @@ function gameRoutes(db: Db, random: Random) {
     const { version, action } = parse(battleActionSchema, request.body);
     response.json(await battle.playAction(db, random, playerIdOf(request), id(request.params), version, action));
   });
+  routes.post('/battles/:id/mate', async (request, response) => void response.json(await battle.leadBattle(db, random, playerIdOf(request), id(request.params), parse(mateSchema, request.body))));
   routes.post('/battles/:id/forfeit', async (request, response) => void response.json(await battle.forfeitBattle(db, random, playerIdOf(request), id(request.params))));
 
   routes.get('/adventure', async (request, response) => void response.json(await adventure.adventureView(db, playerIdOf(request))));

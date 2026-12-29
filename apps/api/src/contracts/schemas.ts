@@ -6,7 +6,7 @@ import { ELEMENTS } from '../content/elements.js';
 import { PRACTICE_IDS } from '../content/practice.js';
 import { TALENT_IDS } from '../content/talents.js';
 import type {
-  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, Element, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
+  AddFriendBody, ApproachBody, BattleActionBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DuelTeamBody, Element, EvolveBody, FlagBody, InviteToDuelBody, JoinDuelBody, LandmarkBody, LoadoutBody, LookBody, MateBody, MoveExpeditionBody, OfferBody, SceneBody, StartBattleBody,
   JoinExpeditionBody, StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TalentId, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
@@ -62,6 +62,7 @@ export const battleActionSchema = z.strictObject({
     z.strictObject({ type: z.literal('ultimate'), target: unitId }),
   ]),
 }) satisfies z.ZodType<BattleActionBody>;
+export const mateSchema = z.strictObject({ version: z.int().nonnegative(), stance: z.enum(['balanced', 'aggressive', 'defensive', 'boss']) }) satisfies z.ZodType<MateBody>;
 const duelTeam = z.array(id).length(DUEL_TEAM, `Choose ${DUEL_TEAM} driftkin`);
 export const duelTeamSchema = z.strictObject({ creatureIds: duelTeam }) satisfies z.ZodType<DuelTeamBody>;
 export const inviteToDuelSchema = z.strictObject({ creatureIds: duelTeam, friendshipId: id.nullable() }) satisfies z.ZodType<InviteToDuelBody>;
