@@ -18,10 +18,10 @@ const LAST = 0.86
 export const until = (from: number, lasts: number) => Math.max(0.05, Math.min(lasts, 1.06 - from))
 // Every foe, and when the number over it appears
 export const struck = (s: Kit, first: number): Blow[] => s.foes.map((body, i) => ({ body, at: Math.min(LAST, s.blows.find((blow) => blow.body.id === body.id)?.at ?? first + i * 0.05) }))
-// Blow after blow, wherever each of them lands
+// Blow after blow, wherever each of them lands. Late ones close up, so none is missing
 export function volley(s: Kit, count: number, first: number, step: number, among = s.foes): Blow[] {
-  const blows = s.blows.length ? s.blows : range(count).map((i) => ({ body: among[(i * 2) % among.length]!, at: first + i * step }))
-  return blows.filter(({ at }) => at <= LAST)
+  const blows = s.blows.length ? s.blows.slice(0, count) : range(count).map((i) => ({ body: among[(i * 2) % among.length]!, at: first + i * step }))
+  return blows.map(({ body, at }, i) => ({ body, at: Math.min(at, LAST - (blows.length - 1 - i) * step) }))
 }
 
 // Something travels from one body to another

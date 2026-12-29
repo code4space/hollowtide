@@ -76,7 +76,11 @@ describe('blows', () => {
   it('have a rhythm of their own when nobody knows', () => {
     expect(volley(kitOf(cast), 3, 0.2, 0.1).map(({ at }) => at)).toEqual([0.2, 0.2 + 0.1, 0.2 + 0.2])
   })
-  it('are dropped when they come too late to be drawn', () => {
-    expect(volley(kitOf({ ...cast, blows: [{ body: cast.target, at: 0.3 }, { body: cast.target, at: 2 }] }), 2, 0.3, 0.1)).toHaveLength(1)
+  it('close up when they come too late to be drawn, and none is missing', () => {
+    const late = [0.3, 0.9, 1.4].map((at) => ({ body: cast.target, at }))
+    const times = volley(kitOf({ ...cast, blows: late }), 3, 0.3, 0.1).map(({ at }) => at)
+    expect(times[0]).toBe(0.3)
+    expect(times[1]).toBeCloseTo(0.76)
+    expect(times[2]).toBeCloseTo(0.86)
   })
 })

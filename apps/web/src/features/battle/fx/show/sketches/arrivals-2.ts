@@ -288,9 +288,10 @@ export const SONG_SKILLS: Record<string, Sketch> = {
     const half = target.w * 0.5 + 34
     const climbs = (share: number, row: number) => ({ x: target.x + ahead * share * half, y: target.feet - 8 - row * 9 - (share + 1) * target.h * 0.18 })
     s.paint(0, 1.02, (b, k) => stave(b, (row) => range(15).map((i) => climbs(-1 + (i / 14) * 2 * ease.out(span(k, 0, 0.14)), row)), fade(k, 0.85)), 'back')
-    volley(s, 3, 0.17, 0.14, [target]).slice(0, 3).forEach(({ at }, i) => {
+    volley(s, 3, 0.17, 0.14, [target]).forEach(({ at }, i) => {
       const big = 1.7 + i * 0.4
-      const spot = { x: target.x + ahead * (i - 1) * (target.w * 0.5 + 4), y: target.feet - 14 - i * target.h * 0.36 }
+      // Its player stands close in front
+      const spot = { x: target.x + ahead * (i * 0.46 - 0.34) * target.w, y: target.feet - 14 - i * target.h * 0.36 }
       s.paint(Math.max(0, at - 0.1), 0.1, (b, k) => put(b, NOTES[i]!, { ...between({ x: spot.x - ahead * 60, y: spot.y + 26 }, spot, ease.in(k)), size: big, turn: -ahead * 0.06 * (1 - k) }))
       s.paint(at, Math.min(0.42, 1.06 - at), (b, k) => put(b, NOTES[i]!, { x: spot.x, y: spot.y - 5 * ease.out(k), size: big * (1 + 0.4 * Math.sin(span(k, 0, 0.4) * Math.PI)), alpha: fade(k, 0.6) }))
       s.paint(at, 0.2, (b, k) => {
@@ -311,7 +312,7 @@ export const SONG_SKILLS: Record<string, Sketch> = {
     }
     s.paint(0, 0.98, (b, k, t) => stave(b, (row) => range(25).map((i) => flows((i / 24) * ease.out(span(k, 0, 0.3)), row, t)), 0.9 * fade(k, 0.8)), 'back')
     range(9).forEach((i) => s.paint(0.05 + i * 0.05, 0.4, (b, k, t) => put(b, NOTES[i % 3]!, { ...flows(k, i % 5, t + i * 0.05), size: 0.9, alpha: fade(k, 0.7) }), 'back'))
-    volley(s, 5, 0.39, 0.09).slice(0, 5).forEach(({ body, at }, i) => {
+    volley(s, 5, 0.39, 0.09).forEach(({ body, at }, i) => {
       const lands = { x: body.x + (luck(i + 2) - 0.5) * body.w * 0.6, y: body.y - 10 + (luck(i + 6) - 0.5) * body.h * 0.5 }
       s.paint(at - 0.16, 0.16, (b, k) => put(b, NOTES[i % 3]!, { ...between(flows(0.55, 2, at), lands, ease.in(k), 30), size: 1.4, turn: k * ahead * 0.12 }))
       s.paint(at, 0.34 - Math.max(0, at - 0.72), (b, k) => flower(b, lands, 1.25 * pop(k, 0.35), k * 0.12, PETALS[i % 3]!, fade(k, 0.6)))
@@ -353,7 +354,7 @@ export const SONG_SKILLS: Record<string, Sketch> = {
       const out = (44 + luck(i + 8) * 70) * ease.out(k)
       starAt(b, { x: me.x + Math.cos(angle) * out, y: me.y + Math.sin(angle) * out + 60 * k * k }, 0.5 + luck(i + 3) * 0.6, k * (i % 2 ? 2 : -2), fade(k, 0.6))
     }))
-    volley(s, 4, 0.44, 0.1).slice(0, 4).forEach(({ body, at }, i) => {
+    volley(s, 4, 0.44, 0.1).forEach(({ body, at }, i) => {
       const from = { x: me.x, y: me.top }
       s.paint(at - 0.24, 0.24, (b, k) => {
         const [now, tail] = [between(from, body, ease.both(k), 88), between(from, body, ease.both(Math.max(0, k - 0.2)), 88)]
@@ -373,8 +374,8 @@ export const SONG_SKILLS: Record<string, Sketch> = {
     // It turns around its feet, so they start further back
     const heels = target.x - ahead * me.h * 0.6
     s.paint(0, hits, (b, k) => b.disc(target.x, target.feet, mix(8, target.w * 0.86, ease.in(k)), '#10182e', 0.5, 0.26), 'back')
-    range(3).forEach((i) => s.echo(i * 0.012, hits, (k) => ({ x: heels - ahead * 34 * (1 - k), y: mix(-24 - i * 26, target.y + 6, ease.in(k)), turn: ahead * 0.25, size: 1.2, alpha: 0.95 - i * 0.34 }), { frame: F.strike }))
-    s.echo(hits, 0.26, (k) => ({ x: heels, y: target.y + 6 + k * 8, turn: ahead * 0.25, size: 1.2, wide: 0.62, tall: 1.12, alpha: fade(k, 0.3) }), { frame: F.hurt })
+    range(3).forEach((i) => s.echo(i * 0.012, hits, (k) => ({ x: heels - ahead * 34 * (1 - k), y: mix(-24 - i * 26, target.y + 6, ease.in(k)), turn: ahead * 0.25, size: 1.2, alpha: 0.95 - i * 0.34 }), { frame: F.strike, tint: i ? 'rgb(120 200 255 / 0.6)' : undefined }))
+    s.echo(hits, 0.15, (k) => ({ x: heels, y: target.y + 6 + k * 8, turn: ahead * 0.25, size: 1.2, wide: 0.62, tall: 1.12, alpha: fade(k, 0.4) }), { frame: F.hurt })
     splash(s, hits, target, { wide: target.w + 20, tall: target.h + 40, lasts: 0.6, colors: WATER, layer: 'back' })
     splash(s, hits + 0.02, { ...target, feet: target.feet + 8 }, { wide: target.w * 0.86, tall: target.h * 0.5, lasts: 0.5, colors: WATER })
     shock(s, hits, target, { reach: 150, rings: 3, color: WATER[0], lasts: 0.55 })
@@ -393,7 +394,7 @@ export const SONG_SKILLS: Record<string, Sketch> = {
   // Left boot, right boot. As it was planned
   gracefulLanding: (s) => {
     const { me, target, ahead } = s
-    const steps = volley(s, 2, 0.33, 0.2, [target]).slice(0, 2)
+    const steps = volley(s, 2, 0.33, 0.2, [target])
     const spot = (i: number) => ({ x: target.x + ahead * (i ? 17 : -15), y: target.top + target.h * (i ? 0.62 : 0.5), feet: target.feet })
     // It comes in on the water
     s.paint(0, 0.33, (b, k) => range(2).forEach((lane) => {
