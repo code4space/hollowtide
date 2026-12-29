@@ -90,7 +90,8 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const guest = answer ? null : state.encounter
   const standing = settled ? (settled.result.caught ? settled.guest : null) : guest
   // Something else than the hollow has the page
-  const elsewhere = calling || travel.crossing !== null || travel.arrival !== null || find.found !== null
+  const instead = travel.crossing ? 'crossing' : travel.arrival ? 'arrival' : calling ? 'calling' : find.found ? 'find' : null
+  const elsewhere = instead !== null
   const rests = ready && !trouble.checking && !trouble.rising
   const idle = rests && !elsewhere && act.kind === 'rest' && !state.encounter
   const foot = useRef<HTMLDivElement>(null)
@@ -108,7 +109,7 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   // Whatever covered the page took the focus with it
   useEffect(() => {
     if (rests && !covered) keepFocus(foot.current)
-  }, [rests, act.kind, covered, guest?.id, state.shadows?.id, elsewhere, run?.state])
+  }, [rests, act.kind, covered, guest?.id, state.shadows?.id, instead, run?.state])
 
   const callShadow = (index: ShadowView['index']) => { setLooked(index); void visit.callShadow(index) }
   useShortcuts({ t: { label: 'Travel to another hollow', run: () => travel.openChart() }, ...(waters.glint && idle && { l: { label: 'Look at what glints', run: () => void find.lookAround() } }), o: { label: 'Show the odds', run: () => setChapter('who') }, v: { label: 'Everybody who came', run: () => setChapter('visitors') } }, { active: rests && knows && !elsewhere })

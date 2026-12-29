@@ -85,6 +85,7 @@ describe('the chart of the three hollows', () => {
     expect(screen.getByTestId('crossing').textContent).toContain('The Sunken Stair')
     const told = await screen.findByTestId('arrival', undefined, LONG)
     expect(told.textContent).toContain('A stair goes down.')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('story-next')))
     expect(screen.queryByTestId('draw-next')).toBeNull()
     press('story-next')
     press('story-end')
