@@ -108,6 +108,7 @@ async function playTheFirstSteps(page: Page) {
 
   // Asked once, before the first search, and no is an answer
   await page.goto('/encounter')
+  await gladeRests(page)
   await expect(offer(page)).toHaveAttribute('data-lesson', 'catching')
   await expectToFit(page)
   await page.getByTestId('offer-no').click()
@@ -131,6 +132,8 @@ test('a second friend, a word from the captain, the first reward and the first w
   await enroll(page, 'company')
   await page.goto('/')
   await page.getByTestId('hub-lesson').click()
+  // The hollow tells its own story first
+  await gladeRests(page)
   await expectHint(page, 'draw')
   await searchGlade(page)
   await expectHint(page, 'charm')

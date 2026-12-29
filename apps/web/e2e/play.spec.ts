@@ -45,7 +45,7 @@ test('shows the same odds the server uses', async ({ page }) => {
   const odds = await (await page.request.get('/api/gacha/odds')).json()
   await page.getByTestId('open-odds').click()
   const book = page.getByTestId('odds-sheet').locator('table')
-  for (const { tier, chance } of odds.encounter) {
+  for (const { tier, chance } of odds.places[0].encounter) {
     await expect(book.locator('tbody tr').nth(tier - 1).locator('td').first()).toHaveText(`${chance}%`)
   }
   await page.getByRole('tab', { name: 'Who stays' }).click()
