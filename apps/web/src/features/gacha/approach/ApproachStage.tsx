@@ -99,6 +99,8 @@ export function ApproachStage({ rings, nature, elements, breath = null, charm, d
   const { beat, told, again, breathing, mended, drill: lesson } = now
   // A key or finger also sends a click afterwards
   const pressed = useRef(false)
+  // The finger or key that holds the long ring
+  const holder = useRef<number | string | null>(null)
 
   useLayoutEffect(() => playing.answer({
     onStep: (step, verdicts) => { own?.heed(verdicts); onStep?.(step, verdicts) },
@@ -131,25 +133,32 @@ export function ApproachStage({ rings, nature, elements, breath = null, charm, d
   // Wherever the finger is lifted, and whatever takes the page away
   useEffect(() => {
     const letGo = (event: Event) => playing.release(momentOf(event))
-    const lifted = (event: globalThis.KeyboardEvent) => { if (event.key === ' ' || event.key === 'Enter') letGo(event) }
-    const ends = ['pointerup', 'pointercancel', 'blur'] as const
-    for (const end of ends) addEventListener(end, letGo)
-    addEventListener('keyup', lifted)
+    const lift = (event: Event, by: number | string) => { if (holder.current === null || by === holder.current) letGo(event) }
+    const lifted = (event: globalThis.PointerEvent) => lift(event, event.pointerId)
+    const keyed = (event: globalThis.KeyboardEvent) => { if (event.key === ' ' || event.key === 'Enter') lift(event, event.key) }
+    addEventListener('pointerup', lifted)
+    addEventListener('pointercancel', lifted)
+    addEventListener('keyup', keyed)
+    addEventListener('blur', letGo)
     return () => {
-      for (const end of ends) removeEventListener(end, letGo)
-      removeEventListener('keyup', lifted)
+      removeEventListener('pointerup', lifted)
+      removeEventListener('pointercancel', lifted)
+      removeEventListener('keyup', keyed)
+      removeEventListener('blur', letGo)
     }
   }, [playing])
 
-  const press = ({ nativeEvent }: PointerEvent | KeyboardEvent) => {
+  const press = ({ nativeEvent }: PointerEvent | KeyboardEvent, by: number | string) => {
     pressed.current = true
+    const { held } = playing.getSnapshot()
     playing.touch(momentOf(nativeEvent))
+    if (!held) holder.current = playing.getSnapshot().held ? by : null
   }
-  const onPointerDown = (event: PointerEvent) => { if (event.button <= 0) press(event) }
+  const onPointerDown = (event: PointerEvent) => { if (event.button <= 0) press(event, event.pointerId) }
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== ' ' && event.key !== 'Enter') return
     event.preventDefault()
-    if (!event.repeat) press(event)
+    if (!event.repeat) press(event, event.key)
   }
   // Screen readers only send the click, so long rings end by themselves
   const onClick = ({ nativeEvent }: MouseEvent) => {

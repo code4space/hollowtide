@@ -42,6 +42,9 @@ export function useMillTime(stage: MillStage | null, watch: (stage: MillStage) =
       latest.current(stage)
     }
     handle = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(handle)
+    return () => {
+      cancelAnimationFrame(handle)
+      stage.leave()
+    }
   }, [stage])
 }

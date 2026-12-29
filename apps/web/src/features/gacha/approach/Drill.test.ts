@@ -100,6 +100,13 @@ describe('the played lesson', () => {
     expect(drill.say).toBe(said)
   })
 
+  it('calls a long ring Perfect only when it began in the gold', () => {
+    const drill = new Drill('hold')
+    until(drill, drill.ring.meets - drill.ring.perfect - 60)
+    drill.press()
+    expect(drill).toMatchObject({ held: false, say: 'again', answer: { verdict: 'good' } })
+  })
+
   it('asks nobody to hold, or to hit a hair, who can only click', () => {
     const long = new Drill('hold')
     until(long, long.ring.meets)

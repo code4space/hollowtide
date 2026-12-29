@@ -48,7 +48,7 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
 
   useEffect(() => {
     audio.jingle(won ? 'victory' : 'defeat')
-    NOTES[lesson].learned.forEach((_, index) => audio.play('tick', { delay: (index + 1) * LINE_MS / 1000, level: 0.6 }))
+    NOTES[lesson].learned.forEach((_, index) => audio.play('tick', { delay: (index + 1) * LINE_MS, level: 0.6 }))
   }, [won, lesson])
 
   return (

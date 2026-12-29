@@ -1,4 +1,4 @@
-import type { Balances, CallResult, CallStop, Charm, GachaState, SpeciesView } from '@hollowtide/contracts'
+import type { Balances, CallResult, CallStop, Charm, GachaState, PlaceView, SpeciesView } from '@hollowtide/contracts'
 import { api } from '../../../api/endpoints'
 import { errorMessage } from '../../../api/errors'
 import type { AppStore } from '../../../app/store'
@@ -19,6 +19,8 @@ export interface Run {
   state: 'running' | 'stopping' | 'over'
   entries: readonly Entry[]
   spent: Spent
+  // A first landing, still to be told
+  arrival: PlaceView | null
   end: End | null
 }
 interface Sounds { play: (name: SoundName) => unknown }
@@ -61,8 +63,9 @@ export class Mate {
     if (this.isBusy) return
     saveDraft(draft)
     this.known = api.endpoints.getGacha.select()(this.store.getState()).data
-    this.run = { draft, state: 'running', entries: [], spent: {}, end: null }
+    this.run = { draft, state: 'running', entries: [], spent: {}, arrival: null, end: null }
     this.change({})
+    this.sounds.play('mateTakes')
     void this.work()
   }
   // The guest who was asked for still comes, nobody after that
@@ -106,11 +109,12 @@ export class Mate {
     if (!before || !run) return { why: 'lost', text: 'I could not see the hollow, so I did not begin.', guest: null }
     const { draft: { plan, limits }, spent, entries } = run
     const offers = Math.min(plan.offers, limits.bait - baitIn(spent)) as typeof plan.offers
+    this.sounds.play('mateCalls')
     const { data, error } = await this.store.dispatch(api.endpoints.callOnce.initiate({ plan: { ...plan, offers }, currentEncounterId: before.encounter?.id ?? null }, { track: false }))
     if (!data) return this.lookAgain(before, error)
     const { guest, outcome, offers: made, duplicate, spent: cost, stop, state } = data
     this.known = state
-    this.change({ spent: sumOf(spent, cost), entries: guest ? [...entries, { id: entries.length, guest, outcome, offers: made, duplicate }] : entries })
+    this.change({ arrival: run.arrival ?? state.places.find(({ arrival }) => arrival?.length) ?? null, spent: sumOf(spent, cost), entries: guest ? [...entries, { id: entries.length, guest, outcome, offers: made, duplicate }] : entries })
     const heard = OUTCOMES[outcome]
     if (heard) this.sounds.play(heard)
     return stop && { ...stop, text: `${stop.text}.`, guest: guest?.species ?? null }
@@ -129,7 +133,7 @@ export class Mate {
   private async finish(end: End) {
     const waits = this.known?.encounter ?? null
     callFromTitle(waits ? 'Somebody is waiting for you' : 'The first mate has stopped')
-    this.sounds.play(waits ? 'bell' : 'notify')
+    this.sounds.play(end.why === 'told' ? 'mateGives' : 'mateNotices')
     // It comes in properly, and only then the page is free
     if (waits) await this.visit.welcome(waits)
     this.change({ state: 'over', end: { ...end, waiting: waits?.id ?? null } })

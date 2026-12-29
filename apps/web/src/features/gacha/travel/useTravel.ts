@@ -34,6 +34,7 @@ export function useTravel(state: GachaState) {
     return () => { gone.current = true }
   }, [])
 
+  const tell = (arrival: PlaceView) => setJourney({ ...HOME, arrival })
   const openChart = (at: PlaceId = state.place) => setJourney({ ...HOME, chart: at })
   const close = () => {
     if (journey.arrival) markTold(journey.arrival.id)
@@ -74,5 +75,5 @@ export function useTravel(state: GachaState) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted?.id])
 
-  return { ...journey, openChart, close, sail }
+  return { ...journey, openChart, close, sail, tell }
 }

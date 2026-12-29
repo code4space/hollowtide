@@ -107,7 +107,7 @@ export function Saved({ saved, slots, team, keeping, onKept, onTake, onCompare }
   async function keep(slot: number, name: string, creatureIds: string[]) {
     const { error } = await save({ slot, name, creatureIds })
     if (error) return
-    audio.play('teamIn')
+    audio.play('lineupKept')
     toast(`${name} is in place ${slot}`, { icon: uiIcon('bookmark') })
     if (keeping) onKept()
   }

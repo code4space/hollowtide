@@ -2,11 +2,12 @@ import type { Charm, EncounterView, OfferResult, PlaceId, Role, Tier } from '@ho
 import type { JingleName, SoundName } from '../../../audio/AudioManager'
 import { LOOKS } from '../../../stage/looks'
 import { BEATS, CRACKS, EYES, momentOf, PULLS, STAR_COUNT, starAt, STARS, type JoinScript } from '../join/joinScript'
-import { PART, wordsAfter } from '../join/partScript'
+import { dipsAt, PART, wordsAfter } from '../join/partScript'
 import { arrivalOf } from '../scene/arrivals'
 import type { Act } from './Director'
 import { HOLDS_FROM, LAID, type Doubt, type Plan } from './deciding'
 import { BREATH, closeUpOf, themeAt, type Grade, type Script } from './script'
+import { SOUNDS_OF } from './sounds'
 
 export type Cue = { at: number } & (
   // A long sound ends when the show is cut short
@@ -28,8 +29,7 @@ const WEIGHT: Record<Role, { sound: SoundName; pitch: number }> = {
 }
 
 const RISES = 2.4
-// The sound of the glade changes before a single light does
-const HINTS: Partial<Record<Grade, SoundName>> = { 3: 'hintRare', 4: 'hintEpic', 5: 'hintLegend', 6: 'hintLast' }
+// The place sounds different before a single light changes
 const HOLDS_BREATH = 0.12
 
 // Everybody lands with a sound, the rare with a theme
@@ -53,7 +53,7 @@ function entranceCues({ grade, entrance: { leap, land } }: Script, { place, natu
 
 // Everything holds still while the reflection looks up
 const mirrorCues = ({ mirror, entrance: { shape, leap } }: Script): Cue[] => (mirror === null ? [] : [
-  { at: mirror, hush: 0, seconds: 0.3 }, { at: mirror, sound: 'drop', pitch: 0.7, long: true }, { at: mirror + 0.3, sound: 'eyesOpen', pitch: 0.8, long: true },
+  { at: mirror, hush: 0, seconds: 0.3 }, { at: mirror, sound: 'grownUp', long: true },
   ...[0.35, 0.6, 0.82].map((share, i): Cue => ({ at: mirror + (shape - mirror) * share, sound: 'heart', pitch: 0.8 + i * 0.06, long: true })), { at: Math.max(mirror, leap - 1), sound: 'joinRise', long: true },
 ])
 
@@ -76,8 +76,9 @@ function omenCues(script: Script): Cue[] {
 
 export function revealCues(script: Script, guest: EncounterView): Cue[] {
   const { grade, climb, told, entrance, named } = script
-  const hint = HINTS[grade]
-  const steps = climb.flatMap((at, i): Cue[] => (i > 0 && at === climb[i - 1] ? [] : [{ at, sound: 'climb', pitch: SCALE[i]! }]))
+  const { climb: step, hints } = SOUNDS_OF[guest.place]
+  const hint = grade < 3 ? null : hints[grade as keyof typeof hints]
+  const steps = climb.flatMap((at, i): Cue[] => (i > 0 && at === climb[i - 1] ? [] : [{ at, sound: step, pitch: SCALE[i]! }]))
   const welcome = grade < 3 ? named : grade < 6 ? entrance.leap : themeAt(script)
   return [
     { at: 0, hush: hint ? HOLDS_BREATH : LISTENS, seconds: 0.4 },
@@ -94,21 +95,14 @@ export function revealCues(script: Script, guest: EncounterView): Cue[] {
   ].sort((a, b) => a.at - b.at) as Cue[]
 }
 
-interface Searching { begins: SoundName; goesOn: SoundName; from: number; every: number; pitch: (i: number) => number }
-const REEDS: Searching = { begins: 'summon', goesOn: 'reeds', from: 0.18, every: 0.72, pitch: (i) => 0.92 + (i % 3) * 0.08 }
-// A lamp goes down the stair, and every lamp it passes answers from further away
-const LAMPS: Searching = { begins: 'splash', goesOn: 'lamp', from: 0.36, every: 0.3, pitch: (i) => 1.3 * 0.94 ** (i % 12) }
-// The rings are wound up, tooth by tooth
-const CLICKS: Searching = { begins: 'wind', goesOn: 'tick', from: 0.2, every: 0.24, pitch: (i) => 0.62 + (i % 8) * 0.07 }
-const SEARCHES: Record<PlaceId, Searching> = { glade: REEDS, stair: LAMPS, orrery: CLICKS }
 // Long enough for a slow server
 const SEARCHED = 8.6
 const SCATTERS = 0.32
 export function callCues(lure: Charm | null, place: PlaceId = 'glade'): Cue[] {
-  const { begins, goesOn, from, every, pitch } = SEARCHES[place]
+  const { begins, goesOn: { sound, from, every, pitch } } = SOUNDS_OF[place]
   return [
     { at: 0, sound: lure ? 'lure' : begins }, { at: 0, hush: LISTENS },
-    ...Array.from({ length: Math.floor(SEARCHED / every) + 1 }, (_, i): Cue => ({ at: from + (lure ? SCATTERS : 0) + i * every, sound: goesOn, pitch: pitch(i), long: true })),
+    ...Array.from({ length: Math.floor(SEARCHED / every) + 1 }, (_, i): Cue => ({ at: from + (lure ? SCATTERS : 0) + i * every, sound, pitch: pitch(i), long: true })),
   ]
 }
 
@@ -169,8 +163,14 @@ const plateCues = ({ plate, tier }: JoinScript, result: Pick<OfferResult, 'dupli
 ]
 
 type Answer = Extract<Act, { kind: 'answer' }>
-export function answerCues({ result, join, guest: { nature, species: { elements } } }: Pick<Answer, 'result' | 'join' | 'guest'>): Cue[] {
-  if (result.escaped) return [{ at: 0, hush: 0.15, seconds: 0.6 }, { at: 0.1, sound: 'slipAway', level: 0.6 }, { at: PART.turns, sound: 'partSoft' }, { at: PART.trail, sound: 'trailFound', level: 0.7 }, { at: wordsAfter(nature), hush: 1, seconds: 2.5 }]
+export function answerCues({ result, join, guest: { place, nature, species: { elements } } }: Pick<Answer, 'result' | 'join' | 'guest'>): Cue[] {
+  const { joined, gone } = SOUNDS_OF[place]
+  if (result.escaped) {
+    return [
+      { at: 0, hush: 0.15, seconds: 0.6 }, { at: 0.1, sound: 'slipAway', level: 0.6 }, { at: PART.turns, sound: 'partSoft' }, { at: PART.trail, sound: 'trailFound', level: 0.7 },
+      ...(gone ? [{ at: dipsAt(nature), sound: gone, long: true } satisfies Cue] : []), { at: wordsAfter(nature), hush: 1, seconds: 2.5 },
+    ]
+  }
   if (!join) return [{ at: 0, hush: 1, seconds: 0.8 }, { at: 0, sound: 'escape' }]
   const { grade, reveal, plate } = join
   return [
@@ -178,6 +178,7 @@ export function answerCues({ result, join, guest: { nature, species: { elements 
     ...STORIES[join.idea](join),
     { ...joinWelcomeOf(join), at: reveal },
     ...(grade > 1 ? [{ at: reveal, sound: LOOKS[elements[0]!].land } satisfies Cue] : []),
+    ...(joined ? [{ at: reveal, sound: joined, long: true } satisfies Cue] : []),
     { at: plate, hush: 1, seconds: 2 },
     ...plateCues(join, result),
   ].sort((a, b) => a.at - b.at) as Cue[]

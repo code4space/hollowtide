@@ -74,7 +74,9 @@ const cuesFor = (rings: readonly RingView[], breath: ApproachView['breath']): Cu
 ].sort((a, b) => a.at - b.at)
 
 const BUZZES: Record<Touch, number[]> = { perfect: [24], good: [10], missed: [], startled: [18, 40, 30], ignored: [] }
-const SOUNDS: Partial<Record<Touch, SoundName>> = { perfect: 'ringPerfect', good: 'ringGood', missed: 'ringMiss', startled: 'ringStartle' }
+const SOUNDS: Record<Exclude<Touch, 'missed'>, SoundName> = { perfect: 'ringPerfect', good: 'ringGood', startled: 'ringStartle', ignored: 'ringPatient' }
+// The ear learns which side it was
+const soundOf = ({ verdict, off }: Step): SoundName => (verdict === 'missed' ? (off !== null && off < 0 ? 'ringEarly' : 'ringLate') : SOUNDS[verdict])
 
 // One approach: its clock, its sounds and its rings. Whoever has the canvas asks it to paint
 export class Playing {
@@ -217,7 +219,7 @@ export class Playing {
       const { calm } = this.options
       this.unhum()
       this.drillBoard!.end(answer, drill.t, { ...this.look, calm: calm() })
-      this.sing(answer.verdict)
+      this.sing(answer)
       if (!calm()) this.feel.hit(answer.verdict)
     }
     const { drill: shown } = this.snapshot
@@ -247,7 +249,7 @@ export class Playing {
     this.unhum()
     this.board.end(step, this.round.timeAt(performance.now()), { ...this.look, calm: calm() })
     this.streak = verdict === 'perfect' ? this.streak + 1 : verdict === 'ignored' ? this.streak : 0
-    this.sing(verdict)
+    this.sing(step)
     if (!calm()) this.feel.hit(verdict)
     if (!calm() && BUZZES[verdict].length) navigator.vibrate?.(BUZZES[verdict])
     const mended = mendedOf(this.verdicts, charm)
@@ -256,12 +258,11 @@ export class Playing {
     this.publish({ told: this.round.told, held: false, mended, tuned })
     this.handlers?.onStep?.(step, this.verdicts)
   }
-  private sing(verdict: Touch) {
-    const name = SOUNDS[verdict]
-    if (!name) return
+  private sing(step: Step) {
+    const { verdict } = step
     // Good sounds the same step of the tune, only plainer
     const steps = Math.max(1, this.streak)
-    audio.play(name, verdict === 'perfect' ? { pitch: noteOf(steps, this.honest) } : {})
+    audio.play(soundOf(step), verdict === 'perfect' ? { pitch: noteOf(steps, this.honest) } : {})
     if (!this.drill && verdict === 'perfect' && isWhole(this.streak, this.honest)) audio.play('ringWhole', { delay: 130 })
   }
   private get verdicts() { return this.round.told.map(({ verdict }) => verdict) }

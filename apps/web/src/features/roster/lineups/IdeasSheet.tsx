@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { LineupsView, StrategyId } from '@hollowtide/contracts'
 import { useGetLineupsQuery, type Outlook } from '../../../api/endpoints'
+import { usePart } from '../../../audio/usePart'
 import { uiIcon } from '../../../lib/art'
 import { useBack } from '../../../input'
 import { Modal } from '../../../ui/Modal'
@@ -37,6 +38,7 @@ function Ideas({ view, outlook, onClose }: { view: LineupsView; outlook: Outlook
   const [pair, setPair] = useState<[string, string]>(() => [OWN, facingYours(view, team)])
   const [trying, setTrying] = useState<Keeping | null>(null)
   const [keeping, setKeeping] = useState<Keeping | null>(null)
+  usePart('plans')
   const keep = useKeep(view, (full) => { setKeeping(full); setTab('saved') })
   const plan = tab === 'ideas' ? view.lineups.find(({ strategy }) => strategy === opened) : undefined
   const choices = choicesOf(view, team)

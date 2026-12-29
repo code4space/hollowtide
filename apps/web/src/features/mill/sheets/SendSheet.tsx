@@ -1,7 +1,6 @@
 import { useId, useState } from 'react'
 import type { CreatureView, MillView, PlayerView, ProgramId, ProgramView, ShiftForecast } from '@hollowtide/contracts'
 import { useGetForecastQuery, useStartShiftMutation } from '../../../api/endpoints'
-import { audio } from '../../../audio/AudioManager'
 import { elementIcon, programIcon, treasureIcon, uiIcon } from '../../../lib/art'
 import { whoIs } from '../../../life/who'
 import { Button } from '../../../ui/Button'
@@ -44,7 +43,6 @@ export function SendSheet({ mill, player, household, kept, onKeep, onSent, onClo
     const sent = await start({ creatureId: going.creature.id, program: programId, hours: stays })
     if (sent.error) return
     onKeep({ program: programId, hours: stays })
-    audio.play('teamIn')
     onSent(going.creature)
   }
 

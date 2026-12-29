@@ -1,8 +1,9 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EncounterView, Feature, GachaState, OddsResponse, OfferResult, VisitorsPage } from '@hollowtide/contracts'
 import { creature, learner, mockApi, player, signedInHandlers } from '../../test/fixtures'
-import { baited, makeAnswer, makeDuplicate, makeGlade, makeGuest, makeOdds, makeRing, refusedOnce } from '../../test/guests'
+import { baited, makeAnswer, makeDuplicate, makeGlade, makeGuest, makeOdds, makePlace, makeRing, refusedOnce } from '../../test/guests'
+import { listen } from '../../test/heard'
 import { renderApp } from '../../test/renderApp'
 import { markOffer, markSeen } from './show/memory'
 
@@ -51,6 +52,19 @@ beforeEach(() => {
   drawn = laid = answer = undefined
   visitors = { visitors: [], tally: [], total: 0, page: 1, pageCount: 1 }
   odds = makeOdds()
+})
+
+describe('the sound of a place', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it.each([['glade', 'harbor', 'catching'], ['stair', 'stair', 'stair']] as const)('%s has its own song, and its sounds are ready', async (place, track, part) => {
+    const sounds = listen()
+    open(null, { place, places: [makePlace(place)] })
+    renderApp('/encounter')
+    await screen.findByTestId('draw-next')
+    await waitFor(() => expect(sounds.tracks.at(-1)).toBe(track))
+    expect(sounds.parts).toEqual(expect.arrayContaining(['catching', part]))
+  })
 })
 
 describe('a search', () => {

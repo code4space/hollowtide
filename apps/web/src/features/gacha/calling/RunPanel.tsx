@@ -37,7 +37,7 @@ export function RunPanel({ run, onStop, onAgain, onDone }: Props) {
     <section className="belt run-panel" data-state={state} aria-label="The first mate is calling" data-testid="run-panel">
       <header>
         <Icon src={stanceIcon('mate')} size={32} />
-        <p role={end ? 'alert' : undefined} data-testid="run-word">{end ? end.text : running ? 'Calling, one after the other' : 'One moment, the last one is on the way'}</p>
+        <p data-testid="run-word">{end ? end.text : running ? 'Calling, one after the other' : 'One moment, the last one is on the way'}</p>
         <dl className="run-total">
           <div><dt>Searches</dt><dd className="num" data-testid="run-searches">{searches}</dd></div>
           {bait && <div><dt>Bait</dt><dd className="num" data-testid="run-bait">{bait}</dd></div>}

@@ -6,6 +6,7 @@ import { MillCrew } from './crew'
 import type { Posted } from './hand'
 import { Painter } from './painter'
 import { PLANS, settingOf, type Plan } from './plan'
+import { MillSounds } from './sounds'
 
 export interface MillState { level: number; places: number; hour: number }
 export interface View { width: number; height: number; inset: number }
@@ -23,6 +24,7 @@ export class MillStage {
   private readonly ctx: Ctx
   private readonly painter: Painter
   private readonly crew: MillCrew
+  private readonly sounds = new MillSounds()
   private state: MillState = { level: 1, places: 1, hour: 12 }
   private view: View = { width: 0, height: 0, inset: 0 }
   private time = 0
@@ -32,10 +34,15 @@ export class MillStage {
     this.ctx = canvas.getContext('2d')!
     this.painter = new Painter(data, seeded(seedOf('the tide mill')))
     this.crew = new MillCrew({
-      sheets: this.painter.sheets, bits: this.painter.bits, sing: (x, y, element) => this.painter.notes.add(x, y, element),
-      panOf: (x) => (this.camera ? Math.max(-1, Math.min(1, ((x - this.camera.left) / this.camera.width) * 2 - 1)) : 0),
+      sheets: this.painter.sheets, bits: this.painter.bits, panOf: this.panOf,
+      sing: (x, y, element) => {
+        this.painter.notes.add(x, y, element)
+        this.sounds.sing(this.panOf(x))
+      },
     })
   }
+
+  private panOf = (x: number) => (this.camera ? Math.max(-1, Math.min(1, ((x - this.camera.left) / this.camera.width) * 2 - 1)) : 0)
 
   get scale() { return this.camera?.scale ?? 1 }
 
@@ -79,6 +86,12 @@ export class MillStage {
     this.time += dt
     this.painter.wheel.turn -= this.crew.step(dt, this.plan, this.calm) / this.plan.land.wheel.radius
     this.painter.step(this.calm ? 0 : dt, this.plan, this.time, this.crew.turning)
+    this.sounds.follow({ time: this.time, rolling: this.crew.rolling, calm: this.calm, moth: this.panOf(this.plan.moth[0]), keeper: this.panOf(this.plan.keeper[0]) })
+  }
+
+  // Nothing turns where nobody looks
+  leave() {
+    this.sounds.stop()
   }
 
   draw() {

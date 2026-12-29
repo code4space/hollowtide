@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { SkillView } from '@hollowtide/contracts'
 import { useGetRehearsalQuery } from '../../../../api/endpoints'
+import { useOwnSounds } from '../../../../audio/OwnSounds'
 import { Button } from '../../../../ui/Button'
 import { Icon } from '../../../../ui/Icon'
 import { Modal } from '../../../../ui/Modal'
 import { QueryState } from '../../../../ui/states'
 import { Theatre } from '../../../battle/theatre/Theatre'
 import '../../../battle/theatre/watch.css'
-import { iconOfRank } from './ranks'
+import { iconOfRank, shapeOf } from './ranks'
 import './gained.css'
 
 interface Props { creatureId: string; skill: SkillView; rank: number; onClose: () => void }
@@ -17,6 +18,9 @@ export default function Gained({ creatureId, skill, rank, onClose }: Props) {
   const rehearsal = useGetRehearsalQuery({ id: creatureId, skill: skill.id }, { refetchOnMountOrArgChange: true })
   const [take, setTake] = useState(0)
   const rung = skill.rungs.find((one) => one.rank === rank)
+  const sounds = useOwnSounds()
+  const theme = shapeOf(rank, skill.rungs) === 'crown' ? 'mastery' : 'newTouch'
+  useEffect(() => sounds.play(theme), [sounds, theme])
   return (
     <Modal title={`${skill.name}, rank ${rank}`} onClose={onClose} width="stage" testId="gained">
       <QueryState query={rehearsal}>{(data) => <Theatre rehearsal={data} take={take} />}</QueryState>

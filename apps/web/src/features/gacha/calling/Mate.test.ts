@@ -20,7 +20,7 @@ let offline: boolean
 
 const empty = () => makeGlade(null, { balances: purse })
 const spend = (cost: Partial<typeof balances>) => { purse = { ...purse, ...Object.fromEntries(Object.entries(cost).map(([kind, amount]) => [kind, purse[kind as 'draw'] - amount])) } }
-const brings = (outcome: CallResult['outcome'], patch: Partial<CallResult> = {}, here = empty) => () => {
+const brings = (outcome: CallResult['outcome'], patch: Partial<CallResult> = {}, here: () => GachaState = empty) => () => {
   spend(patch.spent ?? { draw: 1 })
   current = here()
   return { body: makeCall(outcome, current, patch) }
@@ -80,6 +80,16 @@ describe('the limits of the player', () => {
   })
 })
 
+describe('a first landing', () => {
+  it('is kept for the player to read afterwards', async () => {
+    const landed = (): GachaState => { const state = empty(); return { ...state, places: state.places.map((place) => ({ ...place, arrival: [{ speaker: null, portrait: null, text: 'Somebody left the lamp on.' }] })) } }
+    const { mate, over } = await ready(brings('passedBy', {}, landed), brings('passedBy'))
+    mate.start(draft())
+    await over()
+    expect(mate.getRun()!.arrival).toMatchObject({ id: 'glade', arrival: [{ speaker: null, portrait: null, text: 'Somebody left the lamp on.' }] })
+  })
+})
+
 describe('somebody for the player', () => {
   it.each(['fresh', 'grown', 'species', 'tier', 'approach'] as const)('stops it: %s', async (why) => {
     const { mate, visit, sounds, over } = await ready(brings('passedBy'), brings('waits', { stop: { why, text: 'It is waiting for you' } }, () => makeGlade(makeGuest(6), { balances: purse })))
@@ -88,7 +98,7 @@ describe('somebody for the player', () => {
     expect(bodies).toHaveLength(2)
     expect(mate.getRun()!.end).toMatchObject({ why, text: 'It is waiting for you.', waiting: 'guest-6' })
     expect(visit.welcome).toHaveBeenCalledOnce()
-    expect(sounds.play).toHaveBeenLastCalledWith('bell')
+    expect(sounds.play).toHaveBeenLastCalledWith('mateNotices')
   })
 
   it.each([['noDraws', 'No searches left'], ['noBait', 'None of that bait left']] as const)('stops it when the server finds nothing to go on with: %s', async (why, text) => {

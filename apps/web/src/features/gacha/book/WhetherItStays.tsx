@@ -55,6 +55,7 @@ export function WhetherItStays() {
           </table>
           <dl className="rules">
             {CHARMS.map((charm) => <div key={charm} className="rules-pair"><dt>{RESOURCE_NAMES[charm]}</dt><dd>{all.charms[charm].text}.</dd></div>)}
+            <dt>The Reed Hollow</dt><dd>Nobody is in a hurry there. Everybody stays for one more try than the table says.</dd>
             <dt>Trust</dt><dd>Each refusal adds {all.trust}% to the chance for as long as the guest stays. Somebody who comes back on a trail begins as if it had refused {all.trailTrust} times before.</dd>
             <dt>Friends</dt><dd>Every kind you have befriended adds {all.standing.perKind}%, up to {all.standing.upTo}%.</dd>
             <dt>Company</dt><dd>A lead Familiar that shares an element with the guest adds {all.company}%.</dd>

@@ -1,9 +1,11 @@
 import { lazy, Suspense, useState } from 'react'
 import type { Balances, CreatureView, RankUpView, SkillView, UltimateView } from '@hollowtide/contracts'
 import { useUpgradeSkillMutation } from '../../../api/endpoints'
-import { audio } from '../../../audio/AudioManager'
+import { useOwnSounds } from '../../../audio/OwnSounds'
+import { noteUp } from '../../../audio/tuning'
 import type { Reactions } from '../../../life/reactions'
 import { treasureIcon } from '../../../lib/art'
+import { prefersReducedMotion } from '../../../lib/motion'
 import { Icon } from '../../../ui/Icon'
 import { Purse } from '../../../ui/Purse'
 import { ErrorAlert } from '../../../ui/states'
@@ -11,6 +13,10 @@ import { AbilityCard, UltimateCard } from './AbilityCard'
 
 const Watch = lazy(() => import('../../battle/theatre/Watch'))
 const Gained = lazy(() => import('./upgrade/Gained'))
+
+// The medal lands together with the strike
+const COIN_WAITS = 50
+const FIRST_RAISED = 2
 
 interface Raised { skillId: string; name: string; to: RankUpView; ended: boolean }
 
@@ -27,20 +33,19 @@ export function AbilitiesPanel({ creature, balances, onReact }: Props) {
   const [opened, setOpened] = useState<string | null>(null)
   const [raised, setRaised] = useState<Raised | null>(null)
   const [gained, setGained] = useState<Raised | null>(null)
+  const sounds = useOwnSounds()
 
   async function raise({ id: skillId, name, next }: SkillView) {
     const { data } = await upgradeSkill({ id: creature.id, skillId })
     if (!data || !next) return
-    audio.play('grow', { pitch: 1 + next.rank * 0.08 })
+    sounds.play('rankCoin', { pitch: noteUp(next.rank - FIRST_RAISED), delay: prefersReducedMotion() ? 0 : COIN_WAITS })
     setRaised({ skillId, name, to: next, ended: false })
     onReact('levelUp')
   }
   function endStrike() {
     if (!raised || raised.ended) return
     setRaised({ ...raised, ended: true })
-    if (!raised.to.opens) return
-    audio.jingle('rankUp')
-    setGained(raised)
+    if (raised.to.opens) setGained(raised)
   }
   const gainedSkill = creature.skills.find(({ id }) => id === gained?.skillId)
 

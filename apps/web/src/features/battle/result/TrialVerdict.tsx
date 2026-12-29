@@ -1,4 +1,5 @@
 import type { BattleView } from '@hollowtide/contracts'
+import { useStamp } from '../../../audio/useStamp'
 import { uiIcon, vowIcon } from '../../../lib/art'
 import { Familiar } from '../../../life/Familiar'
 import { whoFights } from '../../../life/who'
@@ -7,6 +8,8 @@ import type { TrialResult } from './trialTitle'
 import './trial.css'
 
 const SEALS = { kept: { icon: 'check', word: 'The vow held' }, broken: { icon: 'close', word: 'The vow broke' } } as const
+// The stamp waits, then falls
+const STAMPED = 620
 
 // What stood in the water comes closer, or stays a reflection
 export function TrialVerdict({ battle, trial }: { battle: BattleView; trial: TrialResult }) {
@@ -14,6 +17,7 @@ export function TrialVerdict({ battle, trial }: { battle: BattleView; trial: Tri
   const itself = battle.units.find((unit) => unit.side === 0 && unit.name === name)
   const reflection = battle.units.find((unit) => unit.side === 1 && unit.name === into) ?? battle.units.find(({ side }) => side === 1)
   const seal = SEALS[kept ? 'kept' : 'broken']
+  useStamp(kept, STAMPED)
   return (
     <section className="trial" data-passed={passed} data-kept={kept} data-testid="trial-verdict">
       {itself && (

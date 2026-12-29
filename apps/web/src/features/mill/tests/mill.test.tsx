@@ -1,7 +1,10 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MillView } from '@hollowtide/contracts'
+import { audio } from '../../../audio/AudioManager'
+import { listen } from '../../../test/heard'
 import { renderApp } from '../../../test/renderApp'
+import { familyAt } from '../../roster/testing'
 import { WELCOME } from '../words'
 import { household, makeForecast, makeMill, makeResult, makeWorker, mockMill, pupil, second, teacher } from './millView'
 
@@ -270,5 +273,112 @@ describe('time at the mill', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('what the mill sounds like', () => {
+  const PLAIN = ['press', 'open', 'shut', 'hover', 'click']
+  let sounds: ReturnType<typeof listen>
+  const own = () => sounds.names().filter((name) => !PLAIN.includes(name))
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    sounds = listen()
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  it('has the air of the mill under the song of the harbour', async () => {
+    const visit = vi.spyOn(audio, 'visit')
+    mockMill(() => makeMill())
+    renderApp('/mill')
+    await screen.findAllByTestId('mill-free')
+    expect(visit.mock.calls.at(-1)?.[0]).toBe('mill')
+    expect(sounds.tracks.at(-1)).toBe('harbor')
+    expect(sounds.parts).toContain('mill')
+  })
+
+  it('sends somebody off with one sound', async () => {
+    let mill: MillView = makeMill()
+    mockMill(() => mill, { 'POST mill/shifts': () => ({ status: 201, body: (mill = makeMill({ workers: [makeWorker(pupil, { ago: 0 })] })) }) })
+    renderApp('/mill')
+    fireEvent.click((await screen.findAllByTestId('mill-free'))[0]!)
+    fireEvent.click(await screen.findByRole('button', { name: 'Send Threadle' }))
+    await waitFor(() => expect(own()).toEqual(['millOff']))
+  })
+
+  const twoHome = async () => {
+    const both = [makeWorker(pupil, { ago: 5 }), makeWorker(second, { ago: 5 })]
+    let mill = makeMill({ workers: both })
+    mockMill(() => mill, {
+      'POST mill/shifts/shift-p/home': () => ({ body: makeResult(pupil, { mill: (mill = makeMill({ workers: [both[1]!] })), echoes: 1, mastery: familyAt(5, 1) }) }),
+      'POST mill/shifts/shift-q/home': () => ({ body: makeResult(second, { mill: (mill = makeMill()), echoes: 1, mastery: familyAt(6, 1) }) }),
+    })
+    const app = renderApp('/mill')
+    await press('mill-all-home')
+    await waitFor(() => expect(screen.getAllByTestId('mill-arrival')).toHaveLength(2))
+    return app
+  }
+
+  it('brings everybody home once, counts up, and lets the echo ring in at the end', async () => {
+    await twoHome()
+    expect(sounds.count('millHome')).toBe(1)
+    await waitFor(() => expect(sounds.count('echoIn')).toBe(2), { timeout: 6000 })
+    const pitches = sounds.all('millCount').map(({ pitch }) => pitch!)
+    expect(pitches.length).toBeGreaterThan(12)
+    expect(Math.max(...pitches)).toBeGreaterThan(Math.min(...pitches) * 2)
+    expect(sounds.all('millCount').at(-1)!.at).toBeLessThan(sounds.all('echoIn').at(-1)!.at)
+    // Only the fifth echo brings a crest
+    expect(sounds.count('familyRank')).toBe(1)
+  })
+
+  it('stops counting for whoever is in a hurry, and falls silent with the sheet', async () => {
+    await twoHome()
+    await waitFor(() => expect(sounds.count('millCount')).toBeGreaterThan(0))
+    await press('mill-home-done')
+    await screen.findAllByTestId('mill-echo')
+    const counted = sounds.count('millCount')
+    await act(async () => { await new Promise((done) => setTimeout(done, 400)) })
+    expect(sounds.count('millCount')).toBe(counted)
+    await press('mill-home-done')
+    await waitFor(() => expect(sounds.all('echoIn').every(({ stopped }) => stopped !== null)).toBe(true))
+  })
+
+  const mending = async () => {
+    let mill = makeMill({ upgrade: { level: 3, cost: { dust: 200 }, brings: ['The Old Songs'] } })
+    mockMill(() => mill, { 'POST mill/upgrade': () => ({ body: (mill = makeMill({ level: 3 })) }) })
+    const app = renderApp('/mill')
+    await press('mill-raise-open')
+    await press('mill-mend')
+    await waitFor(() => expect(screen.queryByTestId('mill-raise')).toBeNull())
+    return app
+  }
+  const aMoment = () => act(async () => { await new Promise((done) => setTimeout(done, 600)) })
+
+  it('hammers when the dust flies, and once', async () => {
+    await mending()
+    expect(sounds.count('millMended')).toBe(0)
+    await aMoment()
+    expect(own()).toEqual(['millMended'])
+  })
+
+  it('does not hammer behind somebody who has left already', async () => {
+    await mending()
+    cleanup()
+    await aMoment()
+    expect(sounds.count('millMended')).toBe(0)
+  })
+
+  it('turns a damp page, reads, and stops with the book', async () => {
+    mockMill(() => makeMill({ owned: { notes: 9 } }), {
+      'POST roster/p/read': () => ({ body: { creature: { ...pupil, level: 5 }, levelBefore: 3, expGained: 300, used: 1, balances: {}, text: 'It asks for the storm again.' } }),
+    })
+    renderApp('/mill')
+    await press('mill-books-open')
+    fireEvent.click(await screen.findByTestId('mill-read-aloud'))
+    await screen.findByText('It asks for the storm again.')
+    const [page, voice] = [sounds.all('pageDamp')[0]!, sounds.all('murmur')[0]!]
+    expect(voice.at).toBeGreaterThan(page.at + 300)
+    await press('mill-read-done')
+    await waitFor(() => expect(voice.stopped).not.toBeNull())
+    expect([sounds.count('pageDamp'), sounds.count('murmur')]).toEqual([1, 1])
   })
 })

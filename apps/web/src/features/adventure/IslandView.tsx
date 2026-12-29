@@ -64,8 +64,8 @@ export function IslandView({ latest, fighting }: Props) {
 
   function travel(nodeId: string) {
     audio.play('step')
-    audio.play('step', { delay: 0.25, pitch: 1.1 })
-    if (BELLS.includes(nodeOf(nodeId)?.kind ?? '')) audio.play('bell', { delay: 0.7 })
+    audio.play('step', { delay: 250, pitch: 1.1 })
+    if (BELLS.includes(nodeOf(nodeId)?.kind ?? '')) audio.play('bell', { delay: 700 })
     void steps.move(nodeId, arrivalTime(wayBetween(island.nodes, steps.partyAt!, nodeId), expedition!.team.length))
   }
   function bringAlong(creatureId: string) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BattleStep, BattleView, Stance } from '@hollowtide/contracts'
 import { useAppDispatch, useAppSelector } from '../../../app/store'
-import { audio } from '../../../audio/AudioManager'
+import { audio, type SoundName } from '../../../audio/AudioManager'
 import type { BattleSpeed } from '../../settings/settingsSlice'
 import { mateTold } from '../battleSlice'
 
@@ -47,18 +47,22 @@ export function useHelm({ battle, busy, paused, send }: Options) {
   if (order && !on && !busy && !asking) setOrder(null)
   const steers = on && !paused && !busy && !asking && isOurTurn(battle)
 
+  // A fight that begins in its hands
+  const begins = on && hand?.battle !== battle.id
+  useEffect(() => { if (begins) audio.play('mateTakes') }, [begins, battle.id])
+
   // Also asked by a move that comes home late
-  function release() {
+  function release(sound: SoundName = 'mateGives') {
     if (!holds.current) return
     holds.current = false
-    audio.play('teamOut')
+    audio.play(sound)
     setHand({ battle: battle.id, on: false })
     setGrip((times) => times + 1)
     dispatch(mateTold({ offFor: battle.id }))
   }
   function call(next: Stance) {
     if (blocked) return
-    audio.play(on ? 'select' : 'command')
+    audio.play(on ? 'select' : 'mateTakes')
     misses.current = 0
     setHand({ battle: battle.id, on: true })
     dispatch(mateTold({ stance: next, offFor: null }))
@@ -71,7 +75,7 @@ export function useHelm({ battle, busy, paused, send }: Options) {
     setAsked((times) => times + 1)
     misses.current = led.way === 'missed' ? misses.current + 1 : 0
     if (led.way === 'played') return setOrder(led.note ? { ...led.note, stance, unit: battle.activeUnit } : null)
-    if (led.way === 'stopped' || misses.current >= MISSES) release()
+    if (led.way === 'stopped' || misses.current >= MISSES) release('mateNotices')
   }
   const latest = useRef(move)
   useEffect(() => {
@@ -85,6 +89,6 @@ export function useHelm({ battle, busy, paused, send }: Options) {
   }, [steers, asked, battle.version, speed])
 
   if (!mate || !send) return null
-  return { on, grip, stance, keeps, blocked, stances: mate.stances, order, call, release, keep: (next: boolean) => dispatch(mateTold({ keeps: next })) }
+  return { on, grip, stance, keeps, blocked, stances: mate.stances, order, call, release: () => release(), keep: (next: boolean) => dispatch(mateTold({ keeps: next })) }
 }
 export type Helm = NonNullable<ReturnType<typeof useHelm>>

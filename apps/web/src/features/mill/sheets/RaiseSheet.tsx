@@ -1,6 +1,5 @@
 import type { Balances, MillView, Resource } from '@hollowtide/contracts'
 import { useRaiseMillMutation } from '../../../api/endpoints'
-import { audio } from '../../../audio/AudioManager'
 import { emblemOf, resourceIcon } from '../../../lib/art'
 import { RESOURCE_NAMES } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
@@ -20,7 +19,6 @@ export function RaiseSheet({ upgrade: { level, cost, brings }, balances, onRaise
   async function mend() {
     const raised = await raise()
     if (raised.error) return
-    audio.jingle('unlocked')
     onRaised(raised.data.level)
   }
 

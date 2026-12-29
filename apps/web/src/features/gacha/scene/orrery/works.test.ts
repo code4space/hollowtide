@@ -207,7 +207,7 @@ it('hangs the lens inside every page', () => {
 
 it('clicks while it searches, and says nothing about whoever comes', () => {
   const named = callCues(null, 'orrery').flatMap((cue) => ('sound' in cue ? [cue.sound] : []))
-  expect(named).toContain('tick')
+  expect(named).toContain('orreryGear')
   expect(named).not.toContain('reeds')
   expect(callCues(null, 'orrery').at(-1)!.at).toBeGreaterThan(7)
   for (const tier of TIERS) {

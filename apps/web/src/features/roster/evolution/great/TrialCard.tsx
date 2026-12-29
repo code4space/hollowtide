@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { CreatureView, TrialView } from '@hollowtide/contracts'
 import { useGetPlayerQuery } from '../../../../api/endpoints'
 import { audio } from '../../../../audio/AudioManager'
+import { useStamp } from '../../../../audio/useStamp'
 import { emblemOf, uiIcon, vowIcon } from '../../../../lib/art'
 import { TEAM_SIZE } from '../../../../lib/game'
 import { Button } from '../../../../ui/Button'
@@ -21,6 +22,9 @@ import './trialCard.css'
 
 interface Props { creature: CreatureView; speciesId: number; trial: TrialView }
 
+// As long as the seal falls
+const STAMPED = 160
+
 const withLeader = (id: string, others: readonly string[]) => [id, ...others.filter((other) => other !== id)].slice(0, TEAM_SIZE)
 
 function Going({ creature, speciesId, trial }: Props) {
@@ -36,7 +40,7 @@ function Going({ creature, speciesId, trial }: Props) {
   const warning = warningOf(party.map(({ level }) => level), trial)
 
   function go() {
-    audio.play('splash')
+    audio.play('stillWater')
     void run({ targetSpeciesId: speciesId, creatureIds: party.map(({ id }) => id) })
   }
   return (
@@ -71,6 +75,7 @@ function Going({ creature, speciesId, trial }: Props) {
 export function TrialCard({ creature, speciesId, trial }: Props) {
   const { name, text, vow, level, foes: { elements, count, quirks }, passed, opensWith } = trial
   const [alone, answers] = [count === 1, strongAgainst(elements)]
+  useStamp(passed, STAMPED)
   return (
     <section className="evo-trial" data-passed={passed} aria-labelledby={`trial-${speciesId}`} data-testid="trial">
       <header>

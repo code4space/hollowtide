@@ -1,7 +1,9 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CreatureView, FamilyView } from '@hollowtide/contracts'
+import { noteUp } from '../../../audio/tuning'
 import { mockApi, player, signedInHandlers } from '../../../test/fixtures'
+import { listen } from '../../../test/heard'
 import { renderApp } from '../../../test/renderApp'
 import { makeMill } from '../../mill/tests/millView'
 import { abilityAt, atStar, briefOf, CAIRNOX, familyAt, makeKin } from '../testing'
@@ -86,6 +88,64 @@ describe('the next star', () => {
   it('shines quietly with five stars, and with fewer not at all', async () => {
     open(atStar(makeKin(), 5))
     expect(await screen.findByTestId('shine')).toBeTruthy()
+  })
+})
+
+describe('what growing sounds like', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const raising = (from: number) => {
+    let now = from
+    return {
+      'GET roster/c1': () => ({ body: withRank(now, 9) }),
+      'POST roster/c1/skill': () => ({ body: withRank(++now, 9) }),
+    }
+  }
+  const raise = async (from: number) => {
+    const sounds = listen()
+    open(withRank(from, 9), raising(from), '?page=abilities')
+    await click('open-rank-slab')
+    await click('upgrade-skill-slab')
+    await waitFor(() => expect(sounds.count('rankCoin')).toBe(1))
+    return sounds
+  }
+
+  it('strikes a higher coin with every rank', async () => {
+    const first = (await raise(1)).all('rankCoin')[0]!.pitch!
+    cleanup()
+    vi.restoreAllMocks()
+    expect((await raise(3)).all('rankCoin')[0]!.pitch!).toBeGreaterThan(first)
+  })
+
+  it.each([[2, 'newTouch', 'mastery'], [4, 'mastery', 'newTouch']])('after rank %i opens what it opened with %s, once, and stops when it is closed', async (from, theme, other) => {
+    const sounds = await raise(from)
+    fireEvent.keyDown(document.body, { key: 'x' })
+    await waitFor(() => expect(sounds.count(theme)).toBe(1))
+    expect(sounds.count(other)).toBe(0)
+    await click('gained-done')
+    await waitFor(() => expect(sounds.all(theme)[0]!.stopped).not.toBeNull())
+    expect(sounds.count(theme)).toBe(1)
+  })
+
+  it.each([[2, 'starLit', 'radiant'], [4, 'radiant', 'starLit']])('lights the star after %i with %s', async (from, name, other) => {
+    const sounds = listen()
+    let star = from
+    open(atStar(makeKin(), from), { 'GET roster/c1': () => ({ body: atStar(makeKin(), star) }), 'POST roster/c1/star': () => ({ body: atStar(makeKin(), ++star) }) })
+    await click('open-star')
+    await click('star-up')
+    await waitFor(() => expect(sounds.count(name)).toBe(1))
+    expect(sounds.count(other)).toBe(0)
+  })
+
+  it('rings the crest of a family when its page opens, and lets it go with the page', async () => {
+    const sounds = listen()
+    open(makeKin())
+    await click('open-family')
+    await screen.findByTestId('family')
+    const [crest] = sounds.all('familyRank')
+    expect(crest!.pitch).toBe(noteUp(familyAt(7, 99).rank - 1))
+    fireEvent.click(screen.getByRole('button', { name: /close/i }))
+    await waitFor(() => expect(crest!.stopped).not.toBeNull())
+    expect(sounds.parts).toContain('growing')
   })
 })
 

@@ -1,4 +1,5 @@
 import type { Balances, CreatureView, EvolutionPathView } from '@hollowtide/contracts'
+import { usePart } from '../../../../audio/usePart'
 import { Button } from '../../../../ui/Button'
 import { TypeBadge } from '../../../../ui/TypeBadge'
 import { isComparable } from '../compare'
@@ -17,6 +18,7 @@ export function GreatPath({ creature, path, balances, onOpen }: Props) {
   const state = stateOf(path)
   const done = needs.filter(({ met }) => met).length
   const sight = sightOf(path)
+  usePart('rites')
   return (
     <article className="evo-great" data-state={state} aria-labelledby={`great-${speciesId}`} data-testid={`path-${speciesId}`}>
       <header className="evo-great-water">

@@ -32,7 +32,7 @@ export function useExpeditionSteps(latest: Scene, onStep: () => void) {
     if (!data) return
     onStep()
     setResult(data.result)
-    if (data.result && Object.keys(data.result.balances).length) audio.play('reward', { delay: 0.4 })
+    if (data.result && Object.keys(data.result.balances).length) audio.play('reward', { delay: 400 })
     if (data.battle) {
       dispatch(battleStarted(data.battle))
       navigate('/battle')

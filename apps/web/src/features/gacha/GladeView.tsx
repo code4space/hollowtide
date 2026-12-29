@@ -55,6 +55,8 @@ function newsOf({ act, arrived, told }: Snapshot): string {
   return [`${name}, ${RARITY_NAMES[tier]}, tier ${tier}, ${elements.join(' and ')}`, MEETING_NOTES[meeting], grown && grownWords(name, grown.level), trail && 'It came back.', favoured && 'The tide of the day brought it.'].filter(Boolean).join(' ')
 }
 
+const shadowsNews = ({ tier }: NonNullable<GachaState['shadows']>) => `Two shadows, both ${RARITY_NAMES[tier].toLowerCase()}. Which one do you call?`
+
 export function GladeView({ state: fresh, visit, show, trouble, glade, view }: Props) {
   const { act, stage, skippable, ready, late, told, verdicts } = show
   const unfolding = act.kind === 'call' || (act.kind === 'reveal' && stage !== 'named')
@@ -95,6 +97,8 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
   const rests = ready && !trouble.checking && !trouble.rising
   const idle = rests && !elsewhere && act.kind === 'rest' && !state.encounter
   const foot = useRef<HTMLDivElement>(null)
+  // Only what can be shown at once
+  const mayLook = idle && run === null
   const waters = useWaters(glade, state, { look: place.look && knows, lens: place.lens }, view, foot)
   const refusal = guest && refused?.guest.id === guest.id ? <Refusal before={refused.guest} now={guest} charm={refused.charm} result={refused.result} /> : null
 
@@ -111,13 +115,14 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
     if (rests && !covered) keepFocus(foot.current)
   }, [rests, act.kind, covered, guest?.id, state.shadows?.id, instead, run?.state])
 
+  const thank = () => { mate.dismiss(); if (run?.arrival) travel.tell(run.arrival) }
   const callShadow = (index: ShadowView['index']) => { setLooked(index); void visit.callShadow(index) }
-  useShortcuts({ t: { label: 'Travel to another hollow', run: () => travel.openChart() }, ...(waters.glint && idle && { l: { label: 'Look at what glints', run: () => void find.lookAround() } }), o: { label: 'Show the odds', run: () => setChapter('who') }, v: { label: 'Everybody who came', run: () => setChapter('visitors') } }, { active: rests && knows && !elsewhere })
+  useShortcuts({ t: { label: 'Travel to another hollow', run: () => travel.openChart() }, ...(waters.glint && mayLook && { l: { label: 'Look at what glints', run: () => void find.lookAround() } }), o: { label: 'Show the odds', run: () => setChapter('who') }, v: { label: 'Everybody who came', run: () => setChapter('visitors') } }, { active: rests && knows && !elsewhere })
 
   const belt = () => {
     if (travel.arrival) return <Arrival place={travel.arrival} onEnd={travel.close} />
     // Also over somebody who waits, until the player takes over
-    if (run && (calling || !run.end?.waiting || run.end.waiting === guest?.id)) return <RunPanel run={run} onStop={mate.stop} onDone={mate.dismiss} onAgain={() => { mate.dismiss(); setPlanning(true) }} />
+    if (run && (calling || !run.end?.waiting || run.end.waiting === guest?.id)) return <RunPanel run={run} onStop={mate.stop} onDone={thank} onAgain={() => { thank(); setPlanning(true) }} />
     if (find.found) return <FindSlip find={find.found} onPocket={find.pocket} />
     if (state.shadows) return <ShadowPanel shadows={state.shadows} active={rests && !covered} looked={looked} onLook={setLooked} onCall={callShadow} error={trouble.error} />
     return (
@@ -142,11 +147,11 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
         {knows && idle && !state.shadows && <><Notice state={state} /><RumourSlip /></>}
       </div>
       {idle && state.shadows && <Shapes spots={waters.shapes} looked={looked} onLook={setLooked} onCall={callShadow} />}
-      {idle && waters.glint && <Glint at={waters.glint} busy={find.isLooking} onPress={() => void find.lookAround()} />}
+      {mayLook && waters.glint && <Glint at={waters.glint} busy={find.isLooking} onPress={() => void find.lookAround()} />}
 
       {guest && !unfolding && !thinking && <span className="glade-guest" data-guide-keep="actor" aria-hidden />}
 
-      <p className="sr-only" role="status">{newsOf(show)}</p>
+      <p className="sr-only" role="status">{run?.end?.text ?? find.found?.text ?? (idle && state.shadows ? shadowsNews(state.shadows) : newsOf(show))}</p>
       {late && <p className="pill glade-late" role="status">The reeds take their time today. Still listening.</p>}
 
       {act.kind === 'approach' && act.guest.approach && (

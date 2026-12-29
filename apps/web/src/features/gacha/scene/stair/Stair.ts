@@ -2,7 +2,7 @@ import type { EncounterView, ShadowView, Tier, Touch } from '@hollowtide/contrac
 import { loadArt, type Art } from '../../../../stage/art'
 import { clamp, during, glide, type Ctx, type RGB, type Spot } from '../../../../stage/canvas'
 import type { View } from '../../../../stage/view'
-import { PART } from '../../join/partScript'
+import { dipsAt, PART } from '../../join/partScript'
 import { LAID } from '../../show/deciding'
 import type { Act, Director } from '../../show/Director'
 import { gradeOf, momentAt, type Grade } from '../../show/script'
@@ -207,8 +207,7 @@ export class Stair extends BaseHollow {
       return
     }
     if (result.escaped) {
-      const { waits, lasts } = partingOf(guest.nature)
-      if (this.passed(waits + lasts * 0.35)) this.surface.splash([this.leavesTo(guest) * 62, GY + 4], 0.36)
+      if (this.passed(dipsAt(guest.nature))) this.surface.splash([this.leavesTo(guest) * 62, GY + 4], 0.36)
       if (this.passed(PART.trail)) this.bubbles.run([this.leavesTo(guest) * 74, GY + 8], [this.leavesTo(guest) * Math.min(this.company.away, 210), GY + 20], true)
       return
     }

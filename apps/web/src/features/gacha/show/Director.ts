@@ -53,6 +53,8 @@ const LATE_ANSWER = 1.2
 // A hasty tap must not hit what comes next
 const ARMED = 0.4
 const REPOSE = 0.4
+// Seconds in which everything fades behind whoever leaves
+const LEAVES = 0.25
 const QUIET = 5
 // Whoever keeps tapping waits a little longer, but not forever
 const FIDGETS = 1.6
@@ -83,6 +85,8 @@ export class Director {
   private readonly listeners = new Set<() => void>()
   private cues: readonly Cue[] = []
   private voices: Voice[] = []
+  // Short ones, that only end early when somebody leaves
+  private shots: Voice[] = []
   private theme: Voice | null = null
   private queue: Act[] = []
   private handle = 0
@@ -167,6 +171,7 @@ export class Director {
     this.sounds.hush(1)
     this.reposed = REPOSE
     this.silence()
+    for (const voice of this.shots) voice.stop(LEAVES)
     this.enter(REST, [])
   }
 
@@ -184,7 +189,10 @@ export class Director {
 
   private enter(act: Act, cues: readonly Cue[]) {
     // A theme rings on when nothing follows
-    if (act !== REST) this.silence()
+    if (act !== REST) {
+      this.silence()
+      this.shots = []
+    }
     // The mood of the approach lasts until the answer
     if (act.kind !== 'decide' && act.kind !== 'answer') this.verdicts = NOTHING
     Object.assign(this, { act, cues, t: 0, lived: 0, told: false })
@@ -245,7 +253,7 @@ export class Director {
     const voice = 'jingle' in cue ? this.sounds.jingle(cue.jingle) : this.sounds.play(cue.sound, { pitch: cue.pitch, level: cue.level })
     // These stop when the player leaves
     if ('jingle' in cue) this.theme = voice
-    else if (cue.long) this.voices.push(voice)
+    else (cue.long ? this.voices : this.shots).push(voice)
   }
   private hushVoices() {
     for (const voice of this.voices) voice.stop(0.12)

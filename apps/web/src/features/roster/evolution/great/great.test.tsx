@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CreatureView, EvolutionPathView } from '@hollowtide/contracts'
 import { makeBattle, mockApi, player, signedInHandlers } from '../../../../test/fixtures'
+import { listen } from '../../../../test/heard'
 import { renderApp } from '../../../../test/renderApp'
 import { DOLMENACE, greatPath, hiddenPath, makeKin, need, trial } from '../../testing'
 import { clarityOf, sightOf } from './clarity'
@@ -112,5 +113,27 @@ describe('the page of a great change', () => {
     expect(await screen.findByTestId('trial-passed')).toBeTruthy()
     expect(screen.getByTestId(`evolve-${DOLMENACE.id}`)).toBeTruthy()
     expect(screen.queryByTestId('start-trial')).toBeNull()
+  })
+
+  describe('and what is heard of it', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    it('stills the water once for whoever steps to it', async () => {
+      const sounds = listen()
+      open(makeKin({ level: 36, evolutions: [greatPath('nearly')] }), { 'POST roster/c1/trial': () => ({ body: { battle: makeBattle(), events: [] } }) })
+      await click('start-trial')
+      expect(sounds.count('stillWater')).toBe(1)
+      expect(sounds.count('waxSeal')).toBe(0)
+      expect(sounds.parts).toContain('rites')
+    })
+
+    it('presses the seal into the wax where it is seen to fall, and never after somebody has left', async () => {
+      const sounds = listen()
+      open(makeKin({ level: 36, evolutions: [greatPath('ready')] }))
+      await screen.findByTestId('trial-passed')
+      expect(sounds.all('waxSeal').map(({ delay }) => delay)).toEqual([160])
+      cleanup()
+      expect(sounds.all('waxSeal')[0]!.stopped).not.toBeNull()
+    })
   })
 })

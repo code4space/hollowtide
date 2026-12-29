@@ -112,7 +112,7 @@ export class Drill {
     const verdict = beginningOn(ring, at) ?? (ring.decoy ? 'startled' : 'missed')
     const off = at - ring.meets
     const met = verdict === 'perfect' || verdict === 'good'
-    if (task === 'hold' && met && !helped) {
+    if (task === 'hold' && verdict === 'perfect' && !helped) {
       this.held = true
       this.began = at
       this.t = at
@@ -120,7 +120,7 @@ export class Drill {
       return true
     }
     // Nobody who plays by ear has to hit a hair
-    const learned = task === 'perfect' && !helped ? verdict === 'perfect' : task === 'good' && !helped ? verdict === 'good' : met
+    const learned = (task === 'perfect' || task === 'hold') && !helped ? verdict === 'perfect' : task === 'good' && !helped ? verdict === 'good' : met
     this.tell({ verdict, off }, learned)
     return true
   }

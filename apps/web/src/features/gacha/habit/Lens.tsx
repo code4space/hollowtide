@@ -13,7 +13,7 @@ export function Lens({ place: { lens, elements, habit }, factor, disabled, onOdd
   // Turns under the finger, and back if the server says no
   const now = isLoading && originalArgs ? originalArgs.element : lens
   const choose = (element: Element | null) => {
-    audio.play('select')
+    audio.play('lensTurn')
     void point({ element })
   }
   return (

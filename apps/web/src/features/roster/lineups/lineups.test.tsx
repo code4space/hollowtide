@@ -1,9 +1,11 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LineupsView, SavedLineup } from '@hollowtide/contracts'
 import { crowd, mockCrew } from '../../../test/crew'
 import { makeCaptainSheet, makeLook, makeReport, scoutedIds } from '../../../test/fixtures'
+import { settingsChanged } from '../../settings/settingsSlice'
 import { makeAxes, makeDryRun, makeLineups } from '../../../test/lineups'
+import { listen } from '../../../test/heard'
 import { renderApp } from '../../../test/renderApp'
 
 type Handlers = Parameters<typeof mockCrew>[1]
@@ -153,6 +155,68 @@ describe('trying a team out', () => {
     await click('retry')
     fireEvent.click(document.querySelector('.rehearse')!)
     expect((await screen.findByTestId('dry-run-won')).textContent).toBe('Won 0 of 12')
+  })
+})
+
+describe('what a plan sounds like', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const answer = { 'POST roster/dry-run': () => ({ body: makeDryRun() }) }
+  const tried = async (more: Handlers = answer) => {
+    const sounds = listen()
+    await prepare(makeLineups(), more)
+    sounds.forget()
+    await click('try-team')
+    return sounds
+  }
+
+  it('rolls the dice until the answer is shown, then writes the marks and says it once', async () => {
+    const sounds = await tried()
+    expect(sounds.looping()).toEqual(['diceRoll'])
+    fireEvent.click(document.querySelector('.rehearse')!)
+    await screen.findByTestId('dry-run-won')
+    expect(sounds.looping()).toEqual([])
+    const [marks, verdict] = [sounds.all('chalkTally'), sounds.all('reward')]
+    expect([marks.length, verdict.length]).toEqual([1, 1])
+    expect(verdict[0]!.at - marks[0]!.at).toBeGreaterThan(500)
+    await click('dry-run-again')
+    expect(sounds.looping()).toEqual(['diceRoll'])
+    expect(verdict[0]!.stopped).not.toBeNull()
+  })
+
+  it('takes the dice away when somebody leaves in the middle, and says nothing later', async () => {
+    const sounds = await tried()
+    await click('modal-close')
+    await waitFor(() => expect(sounds.looping()).toEqual([]))
+    await act(async () => { await new Promise((done) => setTimeout(done, 1800)) })
+    expect(sounds.names().filter((name) => name !== 'press')).toEqual(['open', 'diceRoll', 'shut'])
+  })
+
+  it('stops the dice when the connection fails', async () => {
+    const sounds = await tried({ 'POST roster/dry-run': () => ({ status: 500, body: {} }) })
+    fireEvent.click(document.querySelector('.rehearse')!)
+    await screen.findByTestId('retry')
+    expect(sounds.looping()).toEqual([])
+    expect(sounds.count('chalkTally')).toBe(0)
+  })
+
+  it('only tells the result to calm eyes', async () => {
+    const sounds = listen()
+    const { store } = await prepare(makeLineups(), answer)
+    act(() => void store.dispatch(settingsChanged({ reducedMotion: true })))
+    sounds.forget()
+    await click('try-team')
+    await screen.findByTestId('dry-run-won')
+    expect(sounds.names().filter((name) => !['open', 'press'].includes(name))).toEqual(['reward'])
+  })
+
+  it('pegs a lineup that is kept', async () => {
+    const sounds = listen()
+    await prepare(makeLineups(), { 'PUT roster/saved-lineups/1': () => ({ body: [] }) })
+    await click('open-ideas')
+    await click('idea-burst')
+    await click('keep-lineup')
+    await waitFor(() => expect(sounds.count('lineupKept')).toBe(1))
+    expect(sounds.parts).toContain('plans')
   })
 })
 

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { CreatureView, StarUpView, Stats } from '@hollowtide/contracts'
 import { useStarUpMutation } from '../../../../api/endpoints'
-import { audio } from '../../../../audio/AudioManager'
+import { useOwnSounds } from '../../../../audio/OwnSounds'
+import { noteUp } from '../../../../audio/tuning'
 import { rungIcon, statIcon, uiIcon, type Rung as RungIcon } from '../../../../lib/art'
 import type { Reactions } from '../../../../life/reactions'
 import { Button } from '../../../../ui/Button'
@@ -55,18 +56,21 @@ const Lit = ({ lit }: { lit: StarUpView }) => (
   </section>
 )
 
+const FIRST_LIT = 2
+
 interface Props { creature: CreatureView; shards: number | undefined; onReact: (kind: Reactions) => void; onClose: () => void }
 
 export function StarSheet({ creature, shards, onReact, onClose }: Props) {
   const [starUp, request] = useStarUpMutation()
   const [lit, setLit] = useState<StarUpView | null>(null)
+  const sounds = useOwnSounds()
   const { star, maxStar, starNext: next, starRungs, species } = creature
 
   async function pay() {
     const { data } = await starUp(creature.id)
     if (!data || !next) return
-    audio.play('levelUp')
-    if (next.opens) audio.jingle('rankUp')
+    if (next.star === maxStar) sounds.play('radiant')
+    else sounds.play('starLit', { pitch: noteUp(next.star - FIRST_LIT) })
     setLit(next)
     onReact('levelUp')
   }

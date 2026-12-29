@@ -1,6 +1,8 @@
 import { useEffect, type CSSProperties } from 'react'
 import type { DuplicateView, MasteryView } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
+import { noteUp } from '../../../audio/tuning'
+import { usePart } from '../../../audio/usePart'
 import { masteryIcon, treasureIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { PLATE } from '../show/cues'
@@ -20,12 +22,13 @@ function leftOf({ earned, next, gifts }: MasteryView): string {
 
 // Every meeting rings on in the whole family
 export function FamilyCrest({ name, tier, duplicate: { echoes, mastery, rankUp } }: { name: string; tier: number; duplicate: DuplicateView }) {
+  usePart('growing')
   const news = PLATE.gems + tier * PLATE.apart + PLATE.news
   useEffect(() => {
-    const voices = Array.from({ length: Math.min(echoes, 3) }, (_, i) => audio.play('starSet', { delay: (news + FIRST + i * APART) * 1000, pitch: 1 + i * 0.25, level: 0.7 }))
-    if (rankUp) voices.push(audio.play('affinity', { delay: (news + FIRST + echoes * APART) * 1000 }))
+    const voices = Array.from({ length: Math.min(echoes, 3) }, (_, i) => audio.play('echoIn', { delay: (news + FIRST + i * APART) * 1000, pitch: 1 + i * 0.25, }))
+    if (rankUp) voices.push(audio.play('familyRank', { delay: (news + FIRST + echoes * APART) * 1000, pitch: noteUp(mastery.rank - 1) }))
     return () => voices.forEach((voice) => voice.stop())
-  }, [echoes, rankUp, news])
+  }, [echoes, rankUp, news, mastery.rank])
   return (
     <section className="family-crest" data-rank-up={rankUp ? true : undefined} style={{ '--way': rankUp ? 1 : wayTo(mastery), '--first': `${FIRST}s`, '--every': `${APART}s`, '--count': echoes } as CSSProperties} aria-label="The crest of its family" data-testid="family-crest">
       <span className="crest-seal" aria-hidden>

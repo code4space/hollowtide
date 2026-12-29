@@ -110,6 +110,19 @@ it.each([['pointerDown', 'pointerUp'], ['keyDown', 'keyUp']] as const)('holds a 
   expect(sealed).toHaveBeenCalledExactlyOnceWith([[1700, 2410], 3900])
 })
 
+it('keeps a long ring in the hand while another finger comes and goes', () => {
+  open({ rings: LONG })
+  pass(1700)
+  send('pointerDown', 1700, { pointerId: 1 })
+  pass(2000)
+  send('pointerDown', 2000, { pointerId: 2 })
+  send('pointerUp', 2050, { pointerId: 2 })
+  expect(marks()[0]).toBeNull()
+  pass(2410)
+  send('pointerUp', 2400, { pointerId: 1 })
+  expect(marks()[0]).toBe('perfect')
+})
+
 it('says when a long ring was let go too soon', () => {
   open({ rings: LONG })
   pass(1700)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { VowStandView } from '@hollowtide/contracts'
-import { audio } from '../../../audio/AudioManager'
+import { useOwnSounds } from '../../../audio/OwnSounds'
 import { uiIcon, vowIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import './vow.css'
@@ -23,16 +23,17 @@ function Gauge({ gauge: { value, max, label } }: { gauge: NonNullable<VowStandVi
 function useNews(state: State) {
   const [seen, setSeen] = useState(state)
   const [news, setNews] = useState<Exclude<State, 'open'> | null>(null)
+  const sounds = useOwnSounds()
   if (state !== seen) {
     setSeen(state)
     setNews(state === 'open' ? null : state)
   }
   useEffect(() => {
     if (!news) return
-    audio.play(news === 'kept' ? 'unlock' : 'miss')
+    sounds.play(news === 'kept' ? 'vowKept' : 'vowBroken')
     const timer = setTimeout(() => setNews(null), NEWS_MS)
     return () => clearTimeout(timer)
-  }, [news])
+  }, [news, sounds])
   return news
 }
 

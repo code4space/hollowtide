@@ -6,6 +6,14 @@ const blinks = (time: number, beat: number) => (time + beat) % 4.3 > 4.14
 const OILING = { round: 11, from: 6.4, until: 10.2 }
 const GRUMBLE = { round: 16, from: 11, until: 15 }
 
+// Passed by the clock since the frame before
+const passes = (at: number, cycle: number) => (before: number, now: number) => Math.floor((now - at) / cycle) > Math.floor((before - at) / cycle)
+
+// Not heard in every round, or nobody could bear it
+const PRESSES = [7.7, 9.3].map((at) => passes(at, OILING.round * 3))
+export const oils = (before: number, now: number) => PRESSES.some((pressed) => pressed(before, now))
+export const grumbles = passes(GRUMBLE.from + 0.2, GRUMBLE.round * 4)
+
 // Moth lifts the can, holds it to the axle and puts it down
 export function mothAt(time: number, busy: boolean): string {
   const at = time % OILING.round

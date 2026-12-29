@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import type { MillWorkerView, ShiftResult, StartShiftBody } from '@hollowtide/contracts'
+import type { MasteryView, MillWorkerView, ShiftResult, StartShiftBody } from '@hollowtide/contracts'
 import { useBringHomeMutation, useStartShiftMutation } from '../../../api/endpoints'
-import { audio } from '../../../audio/AudioManager'
+import { useOwnSounds } from '../../../audio/OwnSounds'
+import { noteUp } from '../../../audio/tuning'
 import { useVoices } from '../../../audio/useVoices'
 import { masteryIcon, treasureIcon } from '../../../lib/art'
 import { whoIs } from '../../../life/who'
@@ -65,6 +66,9 @@ export function Homecoming({ workers, porch, ceilingFor, onAgain, onClose }: Pro
   const [rush, setRush] = useState(false)
   useHush(true)
   useVoices(useMemo(() => workers.map(({ creature: { species, bond } }) => ({ form: species.sprite, own: bond.look.voice })), [workers]))
+  const sounds = useOwnSounds()
+  const arrives = home.length > 0
+  useEffect(() => { if (arrives) sounds.play('millHome') }, [sounds, arrives])
   const early = home.some(({ result }) => result.early)
   const settled = !busy && told.length === home.length
   const useful = home.filter(({ worker, result }) => worker.program !== 'wheel' || roomFor(result.creature, ceilingFor(result.creature.id)) > 0)
@@ -79,7 +83,6 @@ export function Homecoming({ workers, porch, ceilingFor, onAgain, onClose }: Pro
       else sent.current.push(plan)
     }
     if (trouble) return setRefusal(trouble)
-    audio.play('teamIn')
     onAgain(sent.current)
   }
 
@@ -108,6 +111,9 @@ export function Homecoming({ workers, porch, ceilingFor, onAgain, onClose }: Pro
 }
 
 const BETWEEN = 420
+// The crest answers once the echo has come in
+const CREST_WAITS = 900
+const hasRisen = ({ gifts, earned }: MasteryView, echoes: number) => gifts.some(({ at }) => at <= earned && at > earned - echoes)
 
 interface ArrivalProps { result: ShiftResult; place: number; porch: string | null; rush: boolean; onDone: () => void }
 
@@ -116,10 +122,12 @@ function Arrival({ result, place, porch, rush, onDone }: ArrivalProps) {
   const [counted, setCounted] = useState(false)
   const { species: { name, sprite } } = creature
   const grown = creature.level > levelBefore
+  const sounds = useOwnSounds()
   useEffect(() => {
     if (!counted || !echoes) return
-    audio.play('claim', { pitch: 1.15 })
-  }, [counted, echoes])
+    sounds.play('echoIn')
+    if (mastery && hasRisen(mastery, echoes)) sounds.play('familyRank', { pitch: noteUp(mastery.rank - 1), delay: CREST_WAITS })
+  }, [sounds, counted, echoes, mastery])
   function done() {
     setCounted(true)
     onDone()
