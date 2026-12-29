@@ -7,8 +7,8 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
-  rosterQuerySchema, sceneSchema, scoutQuerySchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, joinExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
+  addFriendSchema, approachSchema, battleActionSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, dryRunSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, rehearsalQuerySchema, practiceParam, registerSchema,
+  lineupsQuerySchema, rosterQuerySchema, saveLineupSchema, sceneSchema, scoutQuerySchema, slotParam, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, joinExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
@@ -31,6 +31,8 @@ import * as almanac from './modules/journal/almanac.js';
 import * as journal from './modules/journal/service.js';
 import * as player from './modules/player/service.js';
 import * as practice from './modules/practice/service.js';
+import * as savedLineups from './modules/roster/lineups/saved.js';
+import * as lineups from './modules/roster/lineups/service.js';
 import * as roster from './modules/roster/service.js';
 import * as deep from './modules/deep/service.js';
 import * as tower from './modules/tower/service.js';
@@ -120,6 +122,10 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/roster', async (request, response) => void response.json(await roster.listRoster(db, playerIdOf(request), parse(rosterQuerySchema, request.query))));
   routes.get('/roster/scout', async (request, response) => void response.json(await roster.scout(db, playerIdOf(request), parse(scoutQuerySchema, request.query))));
   routes.get('/roster/suggestion', async (request, response) => void response.json(await roster.suggest(db, playerIdOf(request), parse(suggestQuerySchema, request.query))));
+  routes.get('/roster/lineups', async (request, response) => void response.json(await lineups.readLineups(db, playerIdOf(request), parse(lineupsQuerySchema, request.query))));
+  routes.post('/roster/dry-run', async (request, response) => void response.json(await lineups.dryRun(db, playerIdOf(request), parse(dryRunSchema, request.body))));
+  routes.put('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.saveLineup(db, playerIdOf(request), parse(slotParam, request.params).slot, parse(saveLineupSchema, request.body))));
+  routes.delete('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.dropLineup(db, playerIdOf(request), parse(slotParam, request.params).slot)));
   routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));
   routes.get('/roster/:id/rehearsal', async (request, response) => void response.json(await practice.rehearseMove(db, playerIdOf(request), id(request.params), parse(rehearsalQuerySchema, request.query).skill)));
   routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));

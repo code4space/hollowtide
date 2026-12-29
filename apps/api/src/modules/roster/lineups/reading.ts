@@ -219,10 +219,25 @@ export function openReader(level: number): Reader {
   return reader;
 }
 
+const REMEMBERED = 3000;
+const keyOf = ({ speciesId, level, stats, skillRanks }: UnitSetup) => `${speciesId}.${level}.${Object.values(stats).join('.')}.${Object.values(skillRanks).join('')}`;
+// The same creature reads the same, however often somebody asks
+function remembering(read: Reader): Reader {
+  const known = new Map<string, Reading>();
+  return (setup) => {
+    const key = keyOf(setup);
+    const before = known.get(key);
+    if (before) return { ...before, setup };
+    if (known.size >= REMEMBERED) known.clear();
+    const reading = read(setup);
+    known.set(key, reading);
+    return reading;
+  };
+}
 // Reads a creature by the rules of battle, so new abilities need no line here
 function readerAt(level: number): Reader {
   const bench = openBench(level);
-  return (setup) => {
+  return remembering((setup) => {
     const seat = sitDown(bench, setup);
     const { moves, ultimate } = knownOf(seat);
     const rates = ratesOf(moves);
@@ -242,5 +257,5 @@ function readerAt(level: number): Reader {
       setup, each, ...known, trait, hits, leaves: Object.fromEntries(left.filter(([, count]) => count > 0)),
       bulk: bulkOf(seat), speed: setup.stats.spd / seat.state.units[1]!.spd, gains: () => (gains ??= gainsOf(bench, setup, known)),
     };
-  };
+  });
 }

@@ -34,6 +34,9 @@ const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0)
 const bitsOf = (test: (element: Element) => boolean) => ELEMENTS.reduce((bits, element, i) => (test(element) ? bits | (1 << i) : bits), 0);
 const countOf = (bits: number) => { let count = 0; for (let left = bits; left; left &= left - 1) count += 1; return count; };
 const ALL_BITS = bitsOf(() => true);
+const has = (bits: number, element: Element) => (bits & (1 << ELEMENTS.indexOf(element))) !== 0;
+export const covers = (member: Pick<Candidate, 'covers'>, element: Element) => has(member.covers, element);
+export const fears = (member: Pick<Candidate, 'fears'>, element: Element) => has(member.fears, element);
 
 type Match = Pick<Candidate, 'hitting' | 'suffering'>;
 function matchOf({ hits }: Reading, elements: Element[], foes: Foes): Match {
@@ -101,16 +104,16 @@ export function axesOf(team: Candidate[], [, bulk, , speeds, opening, sweep, , c
 export function shapeOf(team: Candidate[]): Shape {
   const parts = addUp(team);
   const [force, , toughness, speeds, , , lasting, care, armour, draw, hold, , , , tempo, momentum] = parts;
-  let [links, weather, covers, fears] = [0, 0, 0, ALL_BITS];
+  let [links, weather, covered, feared] = [0, 0, 0, ALL_BITS];
   for (let index = 0; index < LINKS.length; index++) {
     if (LINKS[index]!.kind === 'weather') weather += linkAt(team, index); else links += linkAt(team, index);
   }
-  for (const member of team) { covers |= member.covers; fears &= member.fears; }
+  for (const member of team) { covered |= member.covers; feared &= member.fears; }
   const { all, atk } = teamBonuses(team.map(({ scouted }) => scouted.setup));
   return {
     team, links, weather, axes: axesOf(team, parts),
     might: WORTH.all * Math.log(all) + WORTH.atk * Math.log(atk) + WORTH.force * Math.log(Math.max(LEAST_FORCE, force)) + WORTH.toughness * Math.log(toughness / USUAL.bulk)
       + WORTH.lasting * lasting + WORTH.care * Math.sqrt(care) + WORTH.armour * armour + WORTH.draw * draw + WORTH.hold * hold + WORTH.tempo * tempo
-      + WORTH.momentum * momentum + WORTH.speed * speeds + WORTH.links * (links + weather) + WORTH.covers * countOf(covers) - (team.length > 1 ? WORTH.sharedFear * countOf(fears) : 0) - USUAL.might,
+      + WORTH.momentum * momentum + WORTH.speed * speeds + WORTH.links * (links + weather) + WORTH.covers * countOf(covered) - (team.length > 1 ? WORTH.sharedFear * countOf(feared) : 0) - USUAL.might,
   };
 }

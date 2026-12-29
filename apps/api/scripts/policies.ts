@@ -1,6 +1,6 @@
 import type { BattleAction } from '@hollowtide/contracts';
-import { chooseCommand, chooseIntent } from '../src/engine/ai.js';
 import { forecastFor } from '../src/engine/forecast.js';
+import { sensibleHand } from '../src/engine/hand.js';
 import { activeUnit, ULTIMATE_COST, unitOf } from '../src/engine/rules.js';
 import { targetsFor } from '../src/engine/targets.js';
 import type { BattleState } from '../src/engine/types.js';
@@ -25,9 +25,4 @@ export const biggestNumber: Policy = (state) => {
 // Wise, but never reads the plate
 export const blindToQuirks: Policy = (state) => sensible({ ...state, units: state.units.map(({ quirk: _, ...unit }) => unit) });
 
-// Looks again before every turn, and speaks up when it helps
-export const sensible: Policy = (state) => {
-  const unit = activeUnit(state)!;
-  const word = chooseCommand(state, unit);
-  return word ? { type: 'command', commandId: word.id, target: word.target } : chooseIntent(state, unit, 'elite', 0).action;
-};
+export const sensible: Policy = (state) => sensibleHand(state, activeUnit(state)!, 'balanced');

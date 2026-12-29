@@ -1,5 +1,5 @@
-import type { JobId } from '../../../content/strategies.js';
 import type { WeatherId } from '@hollowtide/contracts';
+import type { JobId } from '../../../content/strategies.js';
 import { WEATHERS } from '../../../content/weather.js';
 import { LINKS } from './links.js';
 import { damageIn, type Reading } from './reading.js';
@@ -28,4 +28,9 @@ const MEASURES: Record<JobId, (candidate: Candidate) => number> = {
   keeper: ({ reading }) => reading.each.heal + shieldOf(reading),
   breaker: ({ reading: { each } }) => each.strike * (1 + each.crack / 2) + each.crack * 0.05,
 };
+// Less than this is not worth the name
+const LEAST: Record<JobId, number> = {
+  front: 0.5, healer: 0.08, hitter: 0.1, opener: 0.35, helper: 0.03, grinder: 0.08, starter: 0.2, closer: 0.05, caller: 0.5, lover: 0.03, jailer: 0.04, weakener: 0.02, drummer: 0.012, soloist: 0.6, keeper: 0.08, breaker: 0.12,
+};
 export const measureOf = (job: JobId, candidate: Candidate) => MEASURES[job](candidate);
+export const canDo = (job: JobId, candidate: Candidate) => measureOf(job, candidate) >= LEAST[job];

@@ -18,6 +18,7 @@ import { attackOnly, biggestNumber, blindToQuirks, sensible, type Policy } from 
 
 // npm run sim -- [arena|growth|teams|species|islands|newcomers|duels|quirks] [runs] [island or mode] [place or level]
 // npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [runs] lives in simulate-kits.ts
+// npm run sim -- strategies [fights each] [early|middle|late|all] [crews of each] lives in simulate-strategies.ts
 const [scope = 'arena', runs = '600', only, place] = process.argv.slice(2);
 const RUNS = Number(runs);
 
@@ -228,4 +229,5 @@ function quirks() {
 
 const scopes: Record<string, () => void> = { arena, growth, teams, species, islands, newcomers, duels, quirks };
 if (['lines', 'forms', 'abilities', 'leanings', 'synergy', 'company', 'weather'].includes(scope)) await import('./simulate-kits.js');
+else if (scope === 'strategies') await import('./simulate-strategies.js');
 else (scopes[scope] ?? arena)();
