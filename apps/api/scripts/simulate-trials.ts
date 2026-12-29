@@ -54,8 +54,8 @@ const endsOf = (trial: TrialDef, policy: Policy) => Array.from({ length: Number(
 const shareOf = (ends: BattleState[], rule: (end: BattleState) => boolean) => ends.filter(rule).length / ends.length;
 // Searches the might that meets the goal
 function tuned(def: TrialDef): TrialDef {
-  let [low, high] = [0.4, 2.8];
-  for (let step = 0; step < 7; step++) {
+  let [low, high] = [0.4, 5];
+  for (let step = 0; step < 8; step++) {
     const might = (low + high) / 2;
     if (shareOf(endsOf({ ...def, might }, mindful), vowKept) > GOAL) low = might; else high = might;
   }

@@ -83,11 +83,11 @@ describe('Swallow the Dark', () => {
     const state = under('swallowTheDark');
     letOut(state, state.units.find(({ id }) => id === 'a1')!, 9);
     letOut(state, state.units.find(({ id }) => id === 'a0')!, VOW_COUNTS.swallowed - 1);
-    expect(vowView(state)!.gauge).toMatchObject({ value: 4, max: 5 });
+    expect(vowView(state)!.gauge).toMatchObject({ value: 3, max: 4 });
     letOut(state, state.units.find(({ id }) => id === 'a0')!, 1);
     expect(vowKept(win(state))).toBe(true);
   });
-  it('says how much was missing', () => expect(vowView(win(under('swallowTheDark')))!.text).toContain('let out 0 of 5'));
+  it('says how much was missing', () => expect(vowView(win(under('swallowTheDark')))!.text).toContain('let out 0 of 4'));
 });
 
 describe('Let It Rise', () => {

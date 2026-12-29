@@ -136,7 +136,7 @@ Winning is not enough. Each trial has a **vow**, and it is about how you win:
 | Tanker | *Nobody falls.* All three stand at the end |
 | Combat | *Its own hands.* It lands the last blow itself |
 | Support | *Everybody whole.* The team ends above half of its HP |
-| Nyumbra | *Swallow the dark.* It swallows 5 effects and lets them out before it wins |
+| Nyumbra | *Swallow the dark.* It swallows 4 effects and lets them out before it wins |
 | Rotinoo | *Let it rise.* The fight reaches round 6, and nobody falls |
 | Telescopard | *Eyes on it.* Three foes fall while Marked |
 

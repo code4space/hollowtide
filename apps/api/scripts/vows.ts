@@ -29,7 +29,7 @@ const LIKES: Partial<Record<VowId, (state: BattleState, unit: Unit, option: Opti
     if (unit.id !== state.vow!.keeper || action.type !== 'skill') return 0;
     const effects = skillDef(unit, action.skillId)!.effects.map(({ kind }) => kind);
     const held = stockOf(unit, 'echoes');
-    if (effects.includes('swallow')) return stockOf(unitOf(guess(state, action), unit.id)!, 'echoes') > held ? 0.25 : 0;
+    if (effects.includes('swallow')) return stockOf(unitOf(guess(state, action), unit.id)!, 'echoes') > held ? 0.6 : 0;
     return effects.includes('release') ? (held ? 0.12 * held : -0.5) : 0;
   },
   eyesOnIt: (state, unit, { action }) => {
