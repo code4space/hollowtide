@@ -98,7 +98,9 @@ interface Searching { begins: SoundName; goesOn: SoundName; from: number; every:
 const REEDS: Searching = { begins: 'summon', goesOn: 'reeds', from: 0.18, every: 0.72, pitch: (i) => 0.92 + (i % 3) * 0.08 }
 // A lamp goes down the stair, and every lamp it passes answers from further away
 const LAMPS: Searching = { begins: 'splash', goesOn: 'lamp', from: 0.36, every: 0.3, pitch: (i) => 1.3 * 0.94 ** (i % 12) }
-const SEARCHES: Record<PlaceId, Searching> = { glade: REEDS, stair: LAMPS, orrery: REEDS }
+// The rings are wound up, tooth by tooth
+const CLICKS: Searching = { begins: 'wind', goesOn: 'tick', from: 0.2, every: 0.24, pitch: (i) => 0.62 + (i % 8) * 0.07 }
+const SEARCHES: Record<PlaceId, Searching> = { glade: REEDS, stair: LAMPS, orrery: CLICKS }
 // Long enough for a slow server
 const SEARCHED = 8.6
 const SCATTERS = 0.32

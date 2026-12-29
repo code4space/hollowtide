@@ -268,7 +268,8 @@ export class Orrery extends BaseHollow {
     this.heights.settle()
     this.pose = poseOf(this.act, this.t, this.grade)
     this.rings3d.settle(this.pose)
-    this.glass.settle(aimOf(this.act, this.t))
+    // Nothing swings to and fro, so it looks straight down
+    this.glass.settle(aimOf(this.act, this.act.kind === 'call' ? 0 : this.t))
   }
 
   // ---- The picture ----
