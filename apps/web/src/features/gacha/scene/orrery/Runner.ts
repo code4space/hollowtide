@@ -24,19 +24,20 @@ export function dogAt(strides: number): { joints: readonly Joint[]; lines: reado
   const bounce = sin(swing * 2) * 1.6
   const leg = ([hx, hy]: Spot, phase: number, knee: number): [Spot, Spot] => {
     const angle = sin(swing + phase) * 0.95
-    const bent: Spot = [hx + sin(angle) * 10, hy + cos(angle) * 10]
+    const bent: Spot = [hx + sin(angle) * 9, hy + 5 + cos(angle) * 7]
     const lower = angle * 1.15 + (cos(swing + phase) > 0 ? knee : knee * 0.2)
-    return [bent, [bent[0] + sin(lower) * 11, bent[1] + cos(lower) * 11]]
+    return [bent, [bent[0] + sin(lower) * 9, bent[1] + cos(lower) * 9]]
   }
   const [shoulder, hip]: [Spot, Spot] = [[17, bounce], [-17, -bounce]]
   const [nearFront, farFront] = [leg(shoulder, 0, -0.9), leg([14, bounce], 0.7, -0.9)]
   const [nearBack, farBack] = [leg(hip, PI, 0.9), leg([-14, -bounce], PI + 0.7, 0.9)]
   const wag = sin(swing * 3) * 4
   const joints: Joint[] = [
-    ['shoulder', shoulder], ['hip', hip], ['neck', [25, bounce - 9]], ['head', [32, bounce - 17]], ['nose', [45, bounce - 13]], ['ear', [25, bounce - 21 - cos(swing * 2) * 4]], ['tail', [-28, -9 - bounce]], ['tip', [-39, -19 + wag]],
-    ['knee', nearFront[0]], ['paw', nearFront[1]], ['knee', farFront[0]], ['paw', farFront[1]], ['knee', nearBack[0]], ['paw', nearBack[1]], ['knee', farBack[0]], ['paw', farBack[1]],
+    ['shoulder', shoulder], ['hip', hip], ['neck', [23, bounce - 7]], ['head', [27, bounce - 16]], ['nose', [42, bounce - 9]], ['ear', [19 - abs(cos(swing * 2)) * 4, bounce - 9 - abs(cos(swing * 2)) * 6]], ['tail', [-27, -7 - bounce]], ['tip', [-36, -18 + wag]],
+    ['knee', nearFront[0]], ['paw', nearFront[1]], ['knee', farFront[0]], ['paw', farFront[1]], ['knee', nearBack[0]], ['paw', nearBack[1]], ['knee', farBack[0]], ['paw', farBack[1]], ['chin', [32, bounce - 4]], ['brow', [34, bounce - 16]], ['chest', [15, bounce + 9]], ['belly', [-12, 5 - bounce]],
   ]
-  return { joints, lines: [[1, 0], [0, 2], [2, 3], [3, 4], [3, 5], [1, 6], [6, 7], [0, 8], [8, 9], [0, 10], [10, 11], [1, 12], [12, 13], [1, 14], [14, 15]] }
+  // A broad head with a soft ear, and a deep chest
+  return { joints, lines: [[1, 0], [0, 2], [2, 3], [3, 17], [17, 4], [4, 16], [16, 2], [3, 5], [0, 18], [18, 19], [19, 1], [1, 6], [6, 7], [0, 8], [8, 9], [0, 10], [10, 11], [1, 12], [12, 13], [1, 14], [14, 15]] }
 }
 
 // The sky gives way: everything stops, nothing makes a sound, and one star is thrown

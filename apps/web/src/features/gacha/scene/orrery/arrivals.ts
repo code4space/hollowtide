@@ -506,67 +506,74 @@ const hue2 = '#ffb2c6'
 // ---- The one that brings it back ----
 
 // Seconds do not matter to a star that was thrown long ago
-const RUN = { ball: 0.3, chase: 0.62, returns: 0.7 } as const
+const RUN = { rolls: 0.38, starts: 0.2, chases: 0.5, returns: 0.58, jumps: 0.8 } as const
 const edgeOf = (narrow: boolean) => (narrow ? 150 : 262)
-const REBOUNDS = [[0, 0.1, 150], [0.1, 0.17, 46], [0.17, 0.23, 24], [0.23, 0.27, 10], [0.27, 0.42, 3]] as const
+const REBOUNDS = [[0, 0.09, 150], [0.09, 0.15, 46], [0.15, 0.2, 24], [0.2, 0.24, 10], [0.24, RUN.rolls, 3]] as const
 const thrownAt = (way: number, narrow: boolean): Spot => {
   const [from, to, high] = REBOUNDS.find(([, until]) => way < until) ?? REBOUNDS[4]
   const share = during(way, from, to)
   const edge = edgeOf(narrow)
-  return [-edge * 0.5 + (way / 0.42) * edge * 1.5, from ? 4 * high * share * (1 - share) : (1 - share * share) * high]
+  return [-edge * 0.5 + (way / RUN.rolls) * edge * 1.5, from ? 4 * high * share * (1 - share) : (1 - share * share) * high]
 }
-const NIGHT_GOLD: Hue = { ink: '#ffd878', pale: '#ffffff', glow: [124, 92, 60] }
-// First the way it runs after it, then the leap back through the largest ring
+export const NIGHT_GOLD: Hue = { ink: '#ffd878', pale: '#ffffff', glow: [124, 92, 60] }
+// Middle of the gate, and how small somebody is behind it
+const [GATE, AFAR] = [74, 0.09]
+// First it runs after the star, then it comes back from the other side of the largest ring
 const fetchAt = (way: number, narrow: boolean) => {
   const edge = edgeOf(narrow)
-  if (way < RUN.chase) {
-    const p = during(way, 0.24, RUN.chase)
-    return { x: -edge + p * edge * 2, lift: abs(sin(p * PI * 5)) * 17, lean: 0.12 + sin(p * PI * 10) * 0.07, flip: true, show: way > 0.24 }
+  if (way < RUN.returns) {
+    const p = during(way, RUN.starts, RUN.chases)
+    return { x: -edge + p * edge * 2, lift: abs(sin(p * PI * 5)) * 17, lean: 0.12 + sin(p * PI * 10) * 0.07, flip: true, size: 1, show: way > RUN.starts && way < RUN.chases }
   }
-  const p = during(way, RUN.returns, 1)
-  return { x: edge * (1 - p) ** 1.1, lift: sin(min(1, p * 1.04) * PI) * 92 + (1 - p) * 40, lean: cos(p * PI) * -0.24, flip: false, show: way > RUN.returns }
+  const run = during(way, RUN.returns, RUN.jumps)
+  const jump = during(way, RUN.jumps, 1)
+  const size = AFAR + run ** 2 * 0.36 + glide(jump) * (0.64 - AFAR)
+  return { x: sin(run * PI * 2) * 26 * (1 - run * 0.6) * (jump > 0 ? 1 - jump : 1), lift: (GATE - 26 * run ** 2 + abs(sin(run * PI * 5)) * 7 * size) * (1 - jump * jump) + sin(jump * PI) * 44, lean: sin(jump * PI) * -0.16, flip: false, size, show: true }
 }
 // Where the star shines between its teeth
-const MOUTH: Spot = [22, 40]
+const MOUTH: Spot = [20, 38]
 const fetch: Falling = {
   alone: true, elsewhere: true,
   body(way, seat, narrow) {
-    const { x, lift, lean, flip, show } = fetchAt(way, narrow)
-    const stride = floor(way * 46) % 4
-    return { x: seat[0] + x, y: seat[1], lift, lean, flip, show, afloat: way > RUN.returns && way < 0.94, frame: way < RUN.chase ? F.walk[stride]! : way < 0.97 ? F.moveHigh : F.joy, lit: way > RUN.returns ? lightOf('#cfd6ff', 0.7 - during(way, RUN.returns, 0.84)) : undefined }
+    const { x, lift, lean, flip, size, show } = fetchAt(way, narrow)
+    const stride = F.walk[floor(way * 46) % 4]!
+    const isBack = way > RUN.returns
+    return { x: seat[0] + x, y: seat[1], lift, lean, flip, show, tall: size, wide: size, afloat: isBack && way < 0.94, frame: way < RUN.jumps ? stride : way < 0.97 ? F.moveHigh : F.joy, lit: isBack ? lightOf('#dfe4ff', 1 - during(way, RUN.returns + 0.08, 0.88)) : undefined }
   },
   behind(trace) {
     const { ctx, x, y, way, seat, tall, narrow, time } = trace
     const now = fetchAt(way, narrow)
     if (!now.show) return
-    const from = way < RUN.chase ? 0.24 : RUN.returns
+    const from = way < RUN.returns ? RUN.starts : RUN.returns
     for (let i = 0; i < 170; i++) {
       const back = i / 170
       const then = way - back * 0.2
       if (then <= from) break
-      const { x: px, lift, flip } = fetchAt(then, narrow)
-      const spread = 5 + back * 26
+      const { x: px, lift, flip, size } = fetchAt(then, narrow)
+      const spread = (5 + back * 26) * size
       ctx.globalAlpha = (1 - back) * 0.95
-      dot(ctx, x + seat[0] + px + (flip ? -22 : 22), y + seat[1] - lift - tall * 0.42 + (chance(i, 4) - 0.5) * spread + sin(back * 9 - time * 5) * 4 * back, back < 0.16 ? 4 : back < 0.45 ? 3 : back < 0.75 ? 2 : 1, COMET[min(4, floor(back * 4.2 + chance(i, 5)))]!)
+      dot(ctx, x + seat[0] + px + (flip ? -22 : 14) * size, y + seat[1] - lift - tall * 0.42 * size + (chance(i, 4) - 0.5) * spread + sin(back * 9 - time * 5) * 4 * back, max(1, round((back < 0.16 ? 4 : back < 0.45 ? 3 : 2) * size)), COMET[min(4, floor(back * 4.2 + chance(i, 5)))]!)
     }
     ctx.globalAlpha = 1
   },
   before(trace) {
     const { ctx, x, y, way, seat, narrow, time } = trace
-    if (way < 0.42) {
+    if (way < RUN.rolls) {
       const at = (then: number): Spot => { const [px, lift] = thrownAt(then, narrow); return [x + seat[0] + px, y + seat[1] - lift - 5] }
       trail(ctx, (back) => (way - back * 0.07 > 0 ? at(way - back * 0.07) : null), 22, NIGHT_GOLD, 2)
       drawStar(ctx, ...at(way), 5, NIGHT_GOLD, time)
       for (const [k, [, to]] of REBOUNDS.slice(0, 4).entries()) shed(ctx, ...at(to), 30 - k * 6, during(way, to, to + 0.1), NIGHT_GOLD, k)
       return
     }
-    const { x: px, lift, flip, show } = fetchAt(way, narrow)
-    if (show && way > RUN.returns) drawStar(ctx, x + seat[0] + px + (flip ? MOUTH[0] : -MOUTH[0]), y + seat[1] - lift - MOUTH[1], 5, NIGHT_GOLD, time)
+    if (way < RUN.returns) return
+    const { x: px, lift, size } = fetchAt(way, narrow)
+    drawStar(ctx, x + seat[0] + px - MOUTH[0] * size, y + seat[1] - lift - MOUTH[1] * size, 2 + size * 3, NIGHT_GOLD, time)
   },
   cues: (length) => [
     ...REBOUNDS.slice(0, 4).map(([, to], i): Cue => ({ at: to * length, sound: 'starSet', pitch: 1 + i * 0.16, level: 1 - i * 0.16 })),
-    ...Array.from({ length: 6 }, (_, i): Cue => ({ at: (0.25 + i * 0.07) * length, sound: 'stepTrot', pitch: 1 + (i % 2) * 0.1 })),
-    { at: RUN.returns * length, sound: 'castLumen', pitch: 0.8 }, { at: RUN.returns * length, sound: 'airStep', pitch: 0.8 }, { at: length, sound: 'quake', level: 0.7 }, { at: length, sound: 'starSet', pitch: 0.8 },
+    ...Array.from({ length: 6 }, (_, i): Cue => ({ at: (RUN.starts + i * 0.05) * length, sound: 'stepTrot', pitch: 1 + (i % 2) * 0.1 })),
+    ...Array.from({ length: 5 }, (_, i): Cue => ({ at: (RUN.returns + 0.02 + i * 0.044) * length, sound: 'airStep', pitch: 1.7 - i * 0.12, level: 0.3 + i * 0.12 })),
+    { at: RUN.jumps * length, sound: 'castLumen', pitch: 0.8 }, { at: length, sound: 'quake', level: 0.7 }, { at: length, sound: 'starSet', pitch: 0.8 },
   ],
 }
 const COMET = ['#ffffff', '#fff0c4', '#a9b4ff', '#6a6ae0', '#43337f'] as const
@@ -581,7 +588,7 @@ export const FALLING_NAMES = Object.keys(FALLINGS) as FallingName[]
 export const fallingNamed = (name: FallingName, element: Element): Falling => FALLINGS[name](element)
 
 // The great first, then what somebody is made of, then who somebody is
-export function fallingNameOf({ tier, elements, role, nature }: Comer): FallingName {
+export function fallingNameOf({ tier, elements, role, nature, grown }: Comer): FallingName {
   const grade = gradeOf(tier)
   const [element] = elements
   if (grade === 6) return 'fetch'
@@ -589,7 +596,8 @@ export function fallingNameOf({ tier, elements, role, nature }: Comer): FallingN
   if (grade === 1 && tier === 1) return 'tumble'
   if (role === 'Tanker') return element === 'gale' ? 'sail' : 'meteor'
   if (nature === 'sleepy') return 'cradle'
-  if (element !== 'spark' && (nature === 'curious' || nature === 'shy')) return 'peer'
+  // Whoever was thrown across the dome has nothing left to hide
+  if (!grown && element !== 'spark' && (nature === 'curious' || nature === 'shy')) return 'peer'
   if (element === 'gale') return grade === 4 ? 'circle' : nature === 'playful' || role === 'Combat' ? 'swoop' : 'whirl'
   if (element === 'spark') return nature === 'playful' || nature === 'shy' || role === 'Combat' ? 'hops' : 'slide'
   return element === 'lumen' ? 'unfurl' : 'tumble'

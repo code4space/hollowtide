@@ -16,7 +16,7 @@ import { mannerFor } from '../manners'
 import { veilOf } from '../mood'
 import { partingOf } from '../partings'
 import { css, lifted, tierLight } from '../tierLight'
-import { puffs } from './arrivals'
+import { drawStar, NIGHT_GOLD, puffs } from './arrivals'
 import { brassed } from './brassed'
 import { Dome } from './dome'
 import { Giant } from './Giant'
@@ -44,7 +44,11 @@ const FAR = 160
 const BROKEN = { radius: 25, gap: 0.24, depth: -62 }
 const near = { a: { name: 'shard-a', in: 22, down: 12 }, b: { name: 'shard-b', in: 24, down: 10 } }
 
-const dyeOf = (veil: string | null): RGB => (veil ? (veil.match(/\d+/g)!.map(Number) as unknown as RGB) : PLAIN)
+// Brass keeps some of its own warmth, whatever the hour
+const KEEPS = 0.42
+const dyeOf = (veil: string | null): RGB => (veil ? (veil.match(/\d+/g)!.map((c) => Number(c) + (255 - Number(c)) * KEEPS) as unknown as RGB) : PLAIN)
+// Where it lays down what it has brought back
+const GIFT: Spot = [34, 22]
 
 // The Broken Orrery: a cracked dome above the clouds, and works of brass that never stopped
 export class Orrery extends BaseHollow {
@@ -283,6 +287,7 @@ export class Orrery extends BaseHollow {
     this.wind.drawRings(ctx, x, y)
     this.glass.drawBeam(ctx, x, y, time)
     const falls = script !== null && t >= script.entrance.leap && t < script.entrance.land
+    this.drawGate(ctx, x, y)
     this.rings3d.draw(ctx, x, y, dyeOf(veil), [this.broken, ...this.glass.bands], falls)
     this.drawSun(ctx, x, y)
     this.glass.drawGlass(ctx, x, y)
@@ -291,6 +296,7 @@ export class Orrery extends BaseHollow {
     this.drawFinding(ctx, x, y)
     this.dust.draw(ctx, x, y)
     this.wanderer.draw(ctx, x, y, time)
+    if (this.isGiven) drawStar(ctx, x + GIFT[0], y + GIFT[1] - Math.abs(Math.sin(time * 1.6)) * 3, 4, NIGHT_GOLD, time)
     this.bait.drawLight(ctx, act, t, x, y + FEET)
     this.drawTrust(ctx, x, y + FEET)
     this.dome.ferry = null
@@ -349,6 +355,32 @@ export class Orrery extends BaseHollow {
     const power = this.pose.sun
     drawGlow(ctx, x + sx, y + sy, Math.round(58 * this.layout.size), WARM, power * (0.62 + Math.sin(this.time * 2) * 0.06))
     drawGlow(ctx, x + sx, y + sy, 14, FLAME, power)
+  }
+
+  // Whoever comes at tier 8 brings the star back to your feet
+  private get isGiven() {
+    const { script, t, grade } = this
+    return script ? script.grade === 6 && t >= script.entrance.land + 0.3 : grade === 6
+  }
+
+  // Behind the largest ring lies another sky
+  private drawGate(ctx: Ctx, x: number, y: number) {
+    const { pose: { chosen }, time, art } = this
+    if (chosen === null) return
+    const { at: [gx, gy], reach } = this.rings3d.gate
+    const [cx, cy] = [Math.round(x + gx), Math.round(y + gy)]
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(cx, cy, reach, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.fillStyle = '#080616'
+    ctx.globalAlpha = 0.72
+    ctx.fillRect(cx - Math.ceil(reach), cy - Math.ceil(reach), Math.ceil(reach) * 2, Math.ceil(reach) * 2)
+    ctx.globalAlpha = 1
+    ctx.globalCompositeOperation = 'lighter'
+    art.draw(ctx, 'galaxy', cx, cy + Math.round(Math.sin(time * 0.5) * 2))
+    ctx.restore()
+    drawGlow(ctx, cx, cy, Math.round(reach * 0.5), [96, 66, 120], 0.6 + Math.sin(time * 1.3) * 0.12)
   }
 
   private drawGiant(ctx: Ctx, x: number, y: number) {

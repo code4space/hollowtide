@@ -16,6 +16,8 @@ const REST: Pose = { hoops: [], halo: 0, lifted: 0, pace: 1, lights: 0, chosen: 
 const HINTS: Record<Grade, Partial<Pose>> = { 1: {}, 2: {}, 3: { pace: 5 }, 4: { pace: -8 }, 5: { pace: 3, halo: 1 }, 6: { pace: 0, sun: 0 } }
 const WILD = 46
 const LARGEST = 7
+// The empty ring stands open, the others lie flat above it
+const GATE = { lifted: 1, pace: 0.4, chosen: LARGEST, sun: 0, color: [255, 224, 150] as RGB }
 // How fast they turn around somebody of this grade
 const HALOS: Record<Grade, number> = { 1: 0, 2: 0, 3: 0, 4: 0.5, 5: 1, 6: 1 }
 
@@ -32,6 +34,7 @@ export function poseOf(act: Act, t: number, standing: Grade | null): Pose {
   if (act.kind === 'call') return { ...REST, pace: 1 + glide(min(1, t / 0.8)) * 3 }
   if (act.kind === 'reveal') return revealPose(act.script, t)
   if (act.kind === 'approach' || act.kind === 'decide' || act.kind === 'bait') return { ...REST, lifted: 1, pace: act.kind === 'decide' ? 0.35 : 0.7, sun: 0.6 }
+  if (standing === 6) return { ...REST, ...GATE }
   return standing ? { ...REST, pace: 0.7, halo: HALOS[standing], lifted: RAISED } : REST
 }
 
@@ -40,7 +43,7 @@ function revealPose(script: Script, t: number): Pose {
   const color = lifted(tierLight(Math.max(1, momentAt(script, t).reached) as Tier), 0.25)
   if (hint && t < hint) return { ...REST, pace: 4, color, ...HINTS[grade] }
   const back = during(t, land, land + 0.5)
-  if (t >= land) return { ...REST, pace: 0.7, halo: HALOS[grade], lifted: RAISED, lights: grade === 6 ? 0 : Math.round(script.tier * (1 - back)), chosen: grade === 6 ? LARGEST : null, color }
+  if (t >= land) return grade === 6 ? { ...REST, ...GATE } : { ...REST, pace: 0.7, halo: HALOS[grade], lifted: RAISED, lights: Math.round(script.tier * (1 - back)), color }
   if (grade === 6 && t >= told) return lastPose(script, t, color)
   const hoops = climb.map((at) => settles(t - at))
   // One after the other steps aside for the large shape on the dome
@@ -52,7 +55,7 @@ function revealPose(script: Script, t: number): Pose {
 function lastPose({ told, turned }: Script, t: number, color: RGB): Pose {
   const share = during(t, told, turned)
   if (share < BREATH.dark) return { ...REST, pace: 4 + glide(share / BREATH.dark) * WILD, lights: LARGEST + 1, color, sun: 1.5 }
-  return { ...REST, pace: share < 1 ? 0 : 0.4, halo: 1, lights: 0, chosen: LARGEST, color, sun: 0 }
+  return { ...REST, ...GATE, pace: share < 1 ? 0 : GATE.pace }
 }
 
 export function aimOf(act: Act, t: number): Aim {

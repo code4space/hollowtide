@@ -17,7 +17,7 @@ export interface Pose {
   pace: number
   // How many shine, and in which colour
   lights: number
-  // One that shines alone
+  // One that shines alone, and stands like a gate while the others make room
   chosen: number | null
   color: RGB
   // The small sun in the middle
@@ -57,6 +57,8 @@ const BELOW = 60
 const UP: V3 = [0, 1, 0]
 const [SUN, SUN_GLOW] = [rgbOf('#ffd88a'), 4.6]
 const SUN_INKS = ['#c8641e', '#ffb84e', '#ffe08a', '#fff8d8', '#ffffff'].map(rgbOf)
+// How much the gate opens
+const WIDER = 1.1
 // Of a pushed ring, per second
 const CALMS = 0.9
 
@@ -122,7 +124,9 @@ export class Rings {
   }
 
   private bandOf({ radius, half, deep, ticks, axis, worlds }: Ring, index: number): Band {
-    const { hoops, halo, lifted, lights, chosen, color, sun } = this.pose
+    const { hoops, lights, chosen, color, sun } = this.pose
+    const isGate = index === chosen
+    const [halo, lifted] = isGate ? [1, 0] : [this.pose.halo, this.pose.lifted]
     const { size, heart, rail } = this.layout
     const hoop = clamp(hoops[index] ?? 0) * (1 - lifted)
     const facing = halo * (1 - hoop) * (1 - lifted)
@@ -143,8 +147,8 @@ export class Rings {
     const rests = rail * 0.86 + (index / LAST - 0.5) * 12 * size
     const high = heart + (stands - heart) * hoop + (rests - heart) * lifted * (1 - hoop)
     return {
-      middle: [0, high, 0], radius: radius * size, half: half * (0.6 + size * 0.4), deep: deep * (0.6 + size * 0.4), axis: normal, from, ticks, warm: worlds.length ? sun : sun * 0.7,
-      parts: hoop > 0.6, lit: index < lights || index === chosen ? 1 : 0, glow: pack(color),
+      middle: [0, high, 0], radius: radius * size * (isGate ? WIDER : 1), half: half * (0.6 + size * 0.4), deep: deep * (0.6 + size * 0.4), axis: normal, from, ticks, warm: worlds.length ? sun : sun * 0.7,
+      parts: hoop > 0.6, lit: index < lights || isGate ? 1 : 0, glow: pack(color),
     }
   }
 
@@ -193,6 +197,9 @@ export class Rings {
   }
   // Their near halves, when somebody falls through the middle
   drawFront(ctx: Ctx, x: number, y: number) { this.raster?.flush(ctx, x, y, 'front') }
+
+  // Middle and reach of the gate
+  get gate(): { at: Spot; reach: number } { return { at: seenAt(this.heart), reach: this.radiusOf(LAST) * WIDER } }
 
   // Middle of the small sun
   get sunAt(): Spot {
