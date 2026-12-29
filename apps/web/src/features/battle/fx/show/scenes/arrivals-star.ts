@@ -52,6 +52,8 @@ function chart(b: Brush, s: Kit, k: number, t: number) {
 }
 // Never behind the one who called it
 const seat = (s: Kit): Point => (s.wide ? { x: s.width / 2 + s.ahead * (besides(s) ? 34 : -16), y: s.height * 0.4 } : { x: s.width / 2, y: mix(s.foeMid.feet, s.teamMid.top, 0.5) })
+// Over the head, or on the shoulder below a plate
+const crownOf = (s: Kit, mate: Kit['team'][number]): Point => (s.ahead > 0 ? { x: mate.x, y: Math.max(16, mate.top - 8) } : { x: mate.x + mate.w * 0.36, y: mate.top + 20 })
 // Where it is while it jumps for the third, the second, the first time
 function leapAt(s: Kit, n: number, t: number) {
   const at = DROPS[n]!
@@ -97,12 +99,13 @@ const throwItAgain = scene({
     // One for each of them, and that one hits
     s.team.forEach((mate, i) => {
       const at = CROWNS + i * 0.08
+      const crown = crownOf(s, mate)
       s.paint(at, 0.14, (b, k, t) => {
-        const spot = { x: mate.x, y: Math.max(16, mate.top - 8) - (1 - ease.out(k)) * 60 }
+        const spot = { ...crown, y: crown.y - (1 - ease.out(k)) * 60 }
         b.glow(spot.x, spot.y, 18, STAR[0], 0.24)
         b.thing('chewedStar', { ...spot, size: 0.62, frame: Math.floor(t * 7) % 4 })
       }, 'front', true)
-      s.burst(at + 0.12, { x: mate.x, y: mate.top }, twinkle('star', { count: 5, radius: 18, size: 1 }), STAR)
+      s.burst(at + 0.12, crown, twinkle('star', { count: 5, radius: 18, size: 1 }), STAR)
     })
   },
   onShot: (s, foe, count) => {
