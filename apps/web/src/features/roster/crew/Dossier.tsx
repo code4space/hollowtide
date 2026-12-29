@@ -17,6 +17,7 @@ import { Beside } from './Beside'
 import { Changes } from './Changes'
 import { planFor, useCrew } from './crewContext'
 import { useGaze } from './gaze'
+import { obstacleOf } from './outlook'
 import './crewDossier.css'
 
 export function DossierHead({ creature }: { creature: CreatureView }) {
@@ -81,7 +82,7 @@ export function DossierBody({ creature, onCompare }: { creature: CreatureView; o
   const look = lookFor(creature.id)
   const other = pinned && pinned.id !== creature.id ? pinned : null
   const otherStats = other && (lookFor(other.id)?.numbers.stats ?? other.stats)
-  const obstacle = team.includes(creature.id) ? undefined : unavailable.get(creature.id)
+  const obstacle = team.includes(creature.id) ? undefined : obstacleOf(unavailable, creature)
   return (
     <>
       <p className="roost-gist"><Explained text={creature.gist} /></p>

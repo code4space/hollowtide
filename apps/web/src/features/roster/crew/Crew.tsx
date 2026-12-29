@@ -3,9 +3,14 @@ import type { CreatureView, ScoutRule } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
 import { useBack, useShortcuts } from '../../../input'
 import { inputMode } from '../../../input/mode'
+import { strategyIcon, uiIcon } from '../../../lib/art'
 import { TEAM_SIZE } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { CompareSheet } from '../compare/CompareSheet'
+import { DryRunSheet } from '../lineups/DryRunSheet'
+import { IdeasSheet } from '../lineups/IdeasSheet'
+import { OwnShape } from '../lineups/OwnShape'
+import { useOwnShape } from '../lineups/useOwnShape'
 import { Shelves } from '../Shelves'
 import { useLineupKeys, type Lineup } from '../team/useLineup'
 import { useSuggestion } from '../team/useSuggestion'
@@ -76,6 +81,7 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
   const [gaze] = useState(createGaze)
   const pinned = usePinned(gaze)
   const [beside, setBeside] = useState<string[] | null>(null)
+  const [asking, setAsking] = useState<'ideas' | 'trying' | null>(null)
   const dossier = useRef<HTMLElement>(null)
   const fit = useFit()
   const members = useTeam(team)
@@ -85,9 +91,11 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
   const looks = idsOf([...members.map(({ data }) => data), pinned, ...page]).slice(0, MOST_LOOKS)
   const scouting = useScout(team, looks, outlook, !shelf.roster.isLoading)
   const suggestion = useSuggestion(lineup, outlook, [...unavailable.keys()])
+  const shape = useOwnShape(scouting, team)
   const offstage = useOffstage(stage)
-  const model: CrewModel = { lineup, members, scouting, gaze, unavailable, foes, fit }
-  const blocked = blockedBy(team.length, least, start.blocked)
+  const model: CrewModel = { lineup, members, scouting, shape, gaze, unavailable, foes, fit }
+  const milling = members.find(({ data }) => data?.awayUntil)?.data?.species.name
+  const blocked = blockedBy(team.length, least, milling ? `${milling} is at the mill.` : start.blocked)
   const leaving = open === null ? undefined : members[open]?.data?.species.name
   const loaded = page.length > 0
 
@@ -118,6 +126,7 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
   useShortcuts({
     c: { label: 'Hold one, then compare', run: hold },
     i: { label: 'Read on about this one', run: read },
+    b: { label: 'Ways to win', run: () => setAsking('ideas') },
     g: { label: start.label, run: () => { if (blocked === null && !start.busy) start.run() } },
   }, { title: 'Choosing a team' })
   useBack(() => (dossier.current?.contains(document.activeElement) ? toTile() : false))
@@ -159,9 +168,12 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
             <p className="roost-crew-hint"><b>{least === TEAM_SIZE ? `Exactly ${TEAM_SIZE}` : `Up to ${TEAM_SIZE}`}, no two of a kind.</b> {hint}</p>
             <Readiness onSeek={seek} />
             <div className="roost-crew-tools">
-              <Button tone="dark" size="small" aria-disabled={suggestion.busy} onClick={() => void suggestion.suggest()} data-testid="suggest-team">{suggestion.busy ? 'Looking...' : 'Suggest a team'}</Button>
+              <Button size="small" icon={strategyIcon('balanced')} hint="b" aria-haspopup="dialog" onClick={() => setAsking('ideas')} data-testid="open-ideas">Ideas</Button>
+              <Button tone="dark" size="small" aria-disabled={suggestion.busy} onClick={() => void suggestion.suggest()} title="Fills the team with a good answer" data-testid="suggest-team">{suggestion.busy ? 'Looking...' : 'Quick pick'}</Button>
+              {!rule && team.length > 0 && <Button tone="dark" size="small" icon={uiIcon('coinflip')} aria-haspopup="dialog" onClick={() => setAsking('trying')} data-testid="try-team">Try it out</Button>}
               {!docked && <UndoButton undo={undo} canUndo={canUndo} />}
             </div>
+            <OwnShape />
             <Covers />
           </div>
           {children}
@@ -187,6 +199,8 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
           </div>
         )}
       </div>
+      {asking === 'ideas' && <IdeasSheet outlook={outlook} onClose={() => setAsking(null)} />}
+      {asking === 'trying' && <DryRunSheet name="Your team" ids={team} foes={foes} onClose={() => setAsking(null)} />}
       {beside && (
         <CompareSheet
           first={beside}
