@@ -1,37 +1,11 @@
 import { eq } from 'drizzle-orm';
-import { FRIENDLY, RANKS } from '../../src/content/affinity.js';
-import { pathsOf } from '../../src/content/evolutions.js';
 import { ISLANDS } from '../../src/content/islands.js';
 import { JOURNEY } from '../../src/content/journey.js';
-import type { Memories } from '../../src/content/memories.js';
-import { speciesNamed, WARDEN_BEASTS, WILD_SPECIES, youngest } from '../../src/content/species.js';
-import type { Tx } from '../../src/db/client.js';
-import { creatures, goalClaims, islandProgress, players } from '../../src/db/schema.js';
-import { grantReward, type Amounts } from '../../src/economy/ledger.js';
+import { WARDEN_BEASTS, WILD_SPECIES } from '../../src/content/species.js';
+import { goalClaims, players } from '../../src/db/schema.js';
 import { saveProgress } from '../../src/modules/deep/progress.js';
-import { count, kinKey, seenKey, winsKey } from '../../src/modules/journal/counters.js';
-import { gainEchoes } from '../../src/modules/roster/mastery.js';
-
-// Great ones trust you, before or after the trial
-interface Friend { name: string; level: number; star?: number; rank?: number; memories?: Memories; great?: 'passed' | 'waiting' }
-export interface Scene { username: string; shows: string; build: (tx: Tx, playerId: string) => Promise<void> }
-
-const GREAT_ECHOES = 6;
-function trusting({ name, great }: Friend) {
-  if (!great) return {};
-  const tries = pathsOf(speciesNamed(name).id).map(({ to }) => [to.id, { tries: 1, passed: true }]);
-  return { affinity: RANKS[FRIENDLY]!.at, care: { echoed: FRIENDLY }, trials: great === 'passed' ? Object.fromEntries(tries) : {} };
-}
-async function befriend(tx: Tx, playerId: string, friends: Friend[]) {
-  const rows = await tx.insert(creatures).values(friends.map(({ name, level, star = Math.ceil(level / 30), rank = 1, memories = {}, great }) =>
-    ({ playerId, speciesId: speciesNamed(name).id, level, star, temperament: 'even' as const, signatureSkillRank: rank, memories, ...trusting({ name, level, great }) }))).returning();
-  for (const { name } of friends.filter(({ great }) => great)) await gainEchoes(tx, playerId, youngest(speciesNamed(name)).id, GREAT_ECHOES);
-  await count(tx, playerId, Object.fromEntries(rows.flatMap(({ speciesId }) => [[kinKey(speciesId), 1], [seenKey(speciesId), 1]])));
-  await tx.update(players).set({ starterTaken: true, loadout: rows.slice(0, 3).map(({ id }) => id) }).where(eq(players.id, playerId));
-}
-const fund = (tx: Tx, playerId: string, amounts: Amounts) => grantReward(tx, playerId, amounts, 'seed', 'seed');
-const finish = (tx: Tx, playerId: string, islands: number) => tx.insert(islandProgress).values(ISLANDS.slice(0, islands).map(({ id, nodes }) =>
-  ({ playerId, islandId: id, cleared: nodes.map((node) => node.id), revealed: nodes.filter(({ hidden }) => hidden).map((node) => node.id), completed: true })));
+import { count, seenKey, winsKey } from '../../src/modules/journal/counters.js';
+import { befriend, finish, fund, type Scene } from './parts.js';
 
 export const SCENES: Scene[] = [
   {
