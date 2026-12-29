@@ -32,15 +32,15 @@ function isBuried(scene: Scene, unit: Unit, by?: Unit): boolean {
   gather(scene, digger, 'clover', 1, MOST_CLOVER);
   return true;
 }
+const goOff = (scene: Scene, unit: Unit, owner: Unit, turns: number) =>
+  loseHealth(scene, unit, turns * tickAmount(scene.state, unit, 'poison'), { source: 'reaction', by: owner, piercing: true });
 // The old status makes room, and may go off
-function makeRoom(scene: Scene, unit: Unit, kind: StatusKind): Pick<Status, 'cold'> {
-  const owner = overlaid(scene.state, unit, kind);
-  if (!owner) return {};
+function makeRoom(scene: Scene, unit: Unit, owner: Unit): Pick<Status, 'cold'> {
   const { lights, coldBlood } = rulesOf(owner);
-  const left = lights ? Math.min(lights, unit.status!.turns) * tickAmount(scene.state, unit, unit.status!.kind) : 0;
+  const { turns } = unit.status!;
   traitWorks(scene, owner);
   cure(scene, unit);
-  if (left) loseHealth(scene, unit, left, { source: 'reaction', by: owner, piercing: true });
+  if (lights) goOff(scene, unit, owner, Math.min(lights, turns));
   return coldBlood ? { cold: true } : {};
 }
 export function inflict(scene: Scene, unit: Unit, kind: StatusKind, by?: Unit, longest = Infinity): boolean {
@@ -49,7 +49,14 @@ export function inflict(scene: Scene, unit: Unit, kind: StatusKind, by?: Unit, l
   const guard = resists(state, unit, kind);
   if (guard) { traitWorks(scene, guard); return false; }
   if (isBuried(scene, unit, by)) return false;
-  const laid = makeRoom(scene, unit, kind);
+  const owner = overlaid(state, unit, kind);
+  if (owner && unit.status?.kind === 'burn') {
+    // Smoke goes off, the fire stays
+    traitWorks(scene, owner);
+    goOff(scene, unit, owner, rulesOf(owner).lights!);
+    return true;
+  }
+  const laid = owner ? makeRoom(scene, unit, owner) : {};
   if (unit.hp <= 0) return false;
   if (kind === 'sleep') unit.sleepWard = SLEEP_WARD_ROUNDS;
   const turns = Math.max(1, Math.min(longest, STATUS_TURNS[kind]) + statusChange(state, unit, kind, by) + (underWeather(state, 'longDusk') ? RAINS.longer : 0));

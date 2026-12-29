@@ -4,7 +4,9 @@ import { ARRIVAL_MASTERIES } from '../../src/content/masteries/arrivals.js';
 import { MOST_CLOVER } from '../../src/content/conditions.js';
 import { explain } from '../../src/content/facts.js';
 import type { KitId } from '../../src/content/roster.js';
+import { likes, type Cue } from '../../src/content/set-up.js';
 import { skillsFor } from '../../src/content/skills.js';
+import { giftsOf } from '../../src/content/talents.js';
 import { TRAITS } from '../../src/content/traits.js';
 import { averageDamage, slipChance } from '../../src/engine/damage.js';
 import { judge, runEffects } from '../../src/engine/effects/index.js';
@@ -84,6 +86,20 @@ describe('smoke that lights', () => {
     expect(inflict(place, unit(state, 'b0'), 'burn', unit(state, 'a1'))).toBe(true);
     expect(unit(state, 'b0').status?.kind).toBe('burn');
     expect(before - unit(state, 'b0').hp).toBe(Math.round(unit(state, 'b0').maxHp * 0.08) * rules('chimlet').lights!);
+  });
+  it('goes off over a fire as well, which stays', () => {
+    const state = field('chimlet');
+    const foe = unit(state, 'b0');
+    foe.status = { kind: 'burn', turns: 2 };
+    const before = foe.hp;
+    expect(inflict(scene(state), foe, 'poison', unit(state, 'a1'))).toBe(true);
+    expect(foe.status).toEqual({ kind: 'burn', turns: 2 });
+    expect(before - foe.hp).toBe(Math.round(foe.maxHp * 0.08 * rules('chimlet').lights!));
+  });
+  it('tells the AI that a match on fresh smoke wastes most of it', () => {
+    const [fresh, old] = [smoky(4), smoky(1)];
+    const worth = (state: BattleState) => new Foresight(state, unit(state, 'a0'), true).statusWorth(unit(state, 'b0'), 'burn');
+    expect(worth(old)).toBeGreaterThan(worth(fresh));
   });
   it('needs the family to stand', () => {
     const state = smoky();
@@ -567,6 +583,18 @@ describe('closing time', () => {
     const plan = { state, user: foe, target: foe, element: 'gale' as const, boost: 1, sight: new Foresight(state, foe, true), skilled: true };
     expect(judge(plan, [{ kind: 'barrier', scale: 3, to: 'self' }, { kind: 'heal', share: 0.5, to: 'self' }, { kind: 'condition', id: 'atkUp', turns: 2, to: 'self' }]).score).toBe(0);
     expect(foesOf(state, foe)).toHaveLength(3);
+  });
+});
+
+describe('what a crew can build on', () => {
+  it.each([['chimlet', 'poison'], ['aspicle', 'chill'], ['chinchillow', 'chill'], ['stingalong', 'shock'], ['stingalong', 'poison'], ['monocalf', 'marked']] as [KitId, Cue][])('%s makes use of %s', (kit, cue) => {
+    expect(likes(cue, rules(kit))).toBe(true);
+    expect(likes('burn', rules(kit))).toBe(false);
+  });
+  it('is found by what it does', () => {
+    expect(giftsOf(lastOf('capybarrow')).talents).toContain('cures');
+    expect(giftsOf(lastOf('jouley')).talents).toContain('momentum');
+    expect(giftsOf(lastOf('chinchillow')).talents).toEqual(expect.arrayContaining(['heals', 'shields', 'sleep']));
   });
 });
 

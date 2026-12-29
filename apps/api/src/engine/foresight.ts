@@ -78,10 +78,15 @@ export class Foresight {
     if (kind === 'sleep' && rulesOf(target).soundSleep) return -0.05;
     const layer = target.status ? overlaid(this.state, target, kind) : undefined;
     const { lights = 0, coldBlood = false } = layer ? rulesOf(layer) : {};
-    const tick = tickAmount(this.state, target, kind) / target.maxHp;
+    const ticks = (of: StatusKind) => tickAmount(this.state, target, of) / target.maxHp;
+    const goesOff = lights * ticks('poison');
+    if (layer && target.status?.kind === 'burn') return goesOff;
+    const tick = ticks(kind);
+    // What the old status would still have done
+    const lost = layer && target.status ? target.status.turns * ticks(target.status.kind) : 0;
     const output = this.output(target);
     const stays = this.stays(target, 1.5);
-    const own = { burn: (tick * 3 + output * 0.4) * stays, poison: tick * (coldBlood ? 8 : 4) * stays, chill: 0.05, shock: output * 0.6 * stays, sleep: output * 1.2 }[kind] + (lights * tickAmount(this.state, target, 'poison')) / target.maxHp;
+    const own = { burn: (tick * 3 + output * 0.4) * stays, poison: tick * (coldBlood ? 8 : 4) * stays, chill: 0.05, shock: output * 0.6 * stays, sleep: output * 1.2 }[kind] + goesOff - lost;
     if (!this.planning) return own;
     const { trigger, more } = REACTIONS[kind];
     const helpers = alive(this.state, foeOf(target.side)).filter((unit) => this.triggers(unit, kind) && !idle(unit));

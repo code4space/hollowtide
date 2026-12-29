@@ -48,8 +48,10 @@ export const heldShare = (unit: Unit, { by, upTo, of = 'echoes' }: { by: number;
 export const isOut = (unit: Unit) => unit.status?.kind === 'sleep' && !rulesOf(unit).soundSleep;
 // Whose rule lets this status replace the one a foe has
 export const overlaid = ({ units }: BattleState, unit: Unit, kind: StatusKind): Unit | undefined => units.find((other) => {
-  const { overlays } = rulesOf(other);
-  return overlays?.to === kind && overlays.from === unit.status?.kind && other.side !== unit.side && other.hp > 0;
+  const { overlays, lights } = rulesOf(other);
+  const held = unit.status?.kind;
+  const smokes = Boolean(lights) && held === 'burn' && kind === 'poison';
+  return (smokes || (overlays?.to === kind && overlays.from === held)) && other.side !== unit.side && other.hp > 0;
 });
 // Where the wire of a struck unit ends
 export const wiredTo = (state: BattleState, unit: Unit): Unit | undefined =>

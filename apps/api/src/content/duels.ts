@@ -36,7 +36,7 @@ const DUEL_POWER = SPECIES.reduce((sum, species) => sum + powerRating(plainStats
 const EARLY_FORM_HELP = 1.04;
 // Outliers, measured with npm run sim -- forms
 export const FORM_HELP: Record<string, number> = {
-  Tonicat: 0.93, Gustray: 0.96, Kitelet: 0.97, Filabee: 0.97, Cairnlet: 1, Quarrat: 1, Lurelet: 1, Snuffox: 0.99, Monocalf: 0.99, Stingalong: 1.02,
+  Tonicat: 0.93, Gustray: 0.96, Kitelet: 0.97, Filabee: 0.97, Cairnlet: 1, Quarrat: 1, Lurelet: 1, Snuffox: 0.99, Monocalf: 0.99, Stingalong: 1.02, Chimlet: 1,
   Rotinoo: 1.03, Crumbino: 1.06, Jouley: 1.07, Aspicle: 1.09,
   Cumulamb: 1.09, Mopewing: 1.06, Nudibrat: 1.07, Brinepup: 1.05, Brinehelm: 1.05, Erminkle: 1.08, Erminence: 1.08, Slagbuck: 1.09,
   Cinderkid: 1.11, Floeling: 1.12, Lampinch: 1.13,
