@@ -313,9 +313,59 @@ const held = () => small()
   .fill(join(disc(8, 5, 3), box(4.6, 7, 11.4, 14.6, 1.6)), 'cream', { bevel: 2, lift: 0.04 })
   .fill(curve([[14.6, 15, 1.9], [13.4, 10.6, 1.8], [8, 11.8, 1.7], [2.6, 10, 1.5], [4.6, 7.4, 1.2], [9, 8, 1]]), 'gloom', { bevel: 1.8, lift: 0.12 })
 
+// A slice, and the way it went
+const rise = () => small()
+  .fill(join(oval(8, 5, 6.8, 3.8), box(2.6, 5, 13.4, 14.8, 0.8)), 'wood', { bevel: 1.6, lift: 0.14 })
+  .fill(join(oval(8, 5.4, 5, 2.4), box(4.2, 5.4, 11.8, 13.2, 0.4)), 'cream', { flat: 5, seam: false })
+  .stamp(5, 5, ['  ##  ', ' #### ', '######', '  ##  ', '  ##  ', '  ##  '], { '#': 'ember3' })
+
+const clover = () => small()
+  .fill(curve([[8, 8, 0.7], [8.6, 11.6, 0.8], [11.4, 14.8, 0.8]]), 'bloom', { flat: 2 })
+  .fill(join(disc(4.9, 4.1, 2.9), disc(11.1, 4.1, 2.9), disc(4.9, 9.3, 2.9), disc(11.1, 9.3, 2.9), disc(8, 6.7, 2)), 'bloom', { bevel: 2, lift: 0.14 })
+  .fill(join(stroke([[5.4, 4.6, 0.5], [10.6, 8.8, 0.5]]), stroke([[10.6, 4.6, 0.5], [5.4, 8.8, 0.5]])), 'bloom', { flat: 2, seam: false })
+
+// Seen from the side, with somebody's head on the pillow
+const tucked = () => small()
+  .fill(join(box(0.8, 2.6, 2.8, 14.8, 0.4), box(13.4, 7.4, 15.2, 14.8, 0.4), box(1, 11.4, 15, 13.2)), 'wood', { bevel: 1.2, lift: 0.08 })
+  .fill(box(2.8, 7.4, 7.4, 11.4, 1.2), 'pearl', { bevel: 1.4, lift: 0.1 })
+  .fill(disc(6, 6.4, 2.3), 'cream', { bevel: 1.8 })
+  .fill(poly([[6.2, 8.6], [8.6, 5.6], [13.6, 6.8], [13.6, 12], [6.2, 12]], 0.6), 'tide', { bevel: 1.8, lift: 0.1 })
+  .fill(stroke([[6.6, 11.6, 0.7], [6.8, 8.6, 0.7], [8.8, 6.2, 0.7]]), 'lumen', { flat: 5, seam: false })
+
+const tune = () => small().stamp(1, 1, [
+  '    aaaaaaaaaa',
+  '    abbbbbbbbb',
+  '    bbbbbbbbbb',
+  '    ab      ab',
+  '    ab      ab',
+  '    ab      ab',
+  '    ab      ab',
+  '    ab      ab',
+  ' aaaab   aaaab',
+  'aabbbb  aabbbb',
+  'abbbbc  abbbbc',
+  'bbbbcc  bbbbcc',
+  ' cccc    cccc ',
+], { a: 'spark5', b: 'spark4', c: 'spark2' })
+
+const battery = () => small()
+  .fill(box(5.4, 0.8, 10.6, 3.4, 0.4), 'brass', { bevel: 1.2, lift: 0.1 })
+  .fill(box(2.8, 2.8, 13.2, 15.2, 1), 'gloom', { bevel: 1.6, lift: 0.04 })
+  .fill(box(4.4, 11.4, 11.6, 13.6), 'spark', { flat: 4, seam: false })
+  .fill(box(4.4, 8.2, 11.6, 10.4), 'spark', { flat: 4, seam: false })
+  .fill(box(4.4, 5, 11.6, 7.2), 'gloom', { flat: 1, seam: false })
+
+// Turned around on its string
+const closed = () => small()
+  .fill(join(stroke([[8, 1.4, 0.6], [2.6, 6.6, 0.6]]), stroke([[8, 1.4, 0.6], [13.4, 6.6, 0.6]])), 'cream', { flat: 4 })
+  .fill(disc(8, 1.8, 1.3), 'brass', { bevel: 1 })
+  .fill(box(0.8, 6, 15.2, 14.4, 0.8), 'crimson', { bevel: 1.6, lift: 0.08 })
+  .fill(box(3.4, 9, 12.6, 11.6), 'pearl', { flat: 5, seam: false })
+
 export const condition = {
   burn, poison, chill, shock, sleep, atkUp, atkDown, defUp, defDown, spdUp, spdDown, regen,
   thorns, cinders, static: staticIcon, cloak, toxin, glare, marked, charged, taunting, anchored, broken,
   evasion, guarded, mirror, counter, seeded, fuse, muffled, withered, linked, hidden, covered, extraTurn,
   heartstring, smitten, threads, glass, rolling, echoes, lit, storm, tipped, pressed, braced, held,
+  rise, clover, tucked, tune, battery, closed,
 }
