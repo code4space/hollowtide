@@ -6,12 +6,14 @@ import { NATURE_NAMES } from '../../../lib/game'
 import { prefersReducedMotion } from '../../../lib/motion'
 import { Icon } from '../../../ui/Icon'
 import type { DrillKind } from './Drill'
+import { LessonFoot, LessonWords } from './LessonWords'
 import { hintOf } from './natures'
 import { Playing, type Handlers, type Snapshot } from './Playing'
 import type { RingStage, Seen } from './ringStage'
 import { BEATS, type Step } from './Round'
 import { SmallStage } from './SmallStage'
-import { besideOf, DRILL_WORDS, leanOf, spokenOf, wordOf } from './words'
+import { Timeline } from './Timeline'
+import { besideOf, lineFor, spokenOf, wordOf } from './words'
 import './approach.css'
 
 interface Props extends Handlers {
@@ -54,19 +56,20 @@ const Marks = ({ rings, told, second, mended }: MarksProps) => (
   </ol>
 )
 
-// How early or late it was, as a needle on a small scale
-const Scale = ({ lean }: { lean: number }) => <i className="approach-scale" style={{ '--lean': lean } as CSSProperties} aria-hidden />
-
-function Word({ told, tuned, held }: Pick<Snapshot, 'told' | 'tuned' | 'held'>) {
+function Word({ rings, told, tuned, held, strays }: Pick<Snapshot, 'told' | 'tuned' | 'held' | 'strays'> & { rings: readonly RingView[] }) {
   const last = told.at(-1)
+  // Heard, but nothing was near
+  const [heard, setHeard] = useState({ told, strays: 0 })
+  if (heard.told !== told) setHeard({ told, strays })
   if (held) return <span key="held" className="approach-word" data-held aria-hidden><b>Hold</b><small>Let go when the band is used up</small></span>
+  if (strays > heard.strays) return <span key={`stray ${strays}`} className="approach-word" data-verdict="stray" aria-hidden><b>Not yet</b><small>Nothing is lost</small></span>
   if (!last) return null
-  const [beside, lean] = [besideOf(last), leanOf(last)]
+  const beside = besideOf(last)
   return (
     <span key={told.length} className="approach-word" data-verdict={last.verdict} aria-hidden>
       <b>{wordOf(last)}</b>
       {beside && <small>{beside}</small>}
-      {lean !== null && last.verdict !== 'perfect' && <Scale lean={lean} />}
+      {(last.verdict === 'good' || last.verdict === 'missed') && last.off !== null && <Timeline step={last} ring={rings[last.ring]!} />}
       {tuned && <em className="approach-tune">In tune. The miss is forgiven</em>}
     </span>
   )
@@ -74,7 +77,10 @@ function Word({ told, tuned, held }: Pick<Snapshot, 'told' | 'tuned' | 'held'>) 
 
 const speechOf = ({ beat, told, held, drill, tuned }: Snapshot) => {
   const last = told.at(-1)
-  if (drill) return DRILL_WORDS[drill.kind][drill.say].join('. ')
+  if (drill) {
+    const { title, text } = lineFor(drill.task, drill.say, drill.answer)
+    return title ? `${title}. ${text}` : text
+  }
   if (beat === BEATS) return 'Get ready'
   if (held) return 'Hold'
   return last ? `${spokenOf(last)}${tuned ? '. In tune, the miss is forgiven' : ''}` : ''
@@ -151,29 +157,32 @@ export function ApproachStage({ rings, nature, elements, breath = null, charm, d
     pressed.current = false
   }
 
+  const skip = () => {
+    playing.skip()
+    box.current?.focus({ preventScroll: true })
+  }
+
   const at = seen ?? place
   const style = at ? ({ '--x': `${at.x}px`, '--y': `${at.y}px`, '--glow': `${at.glow}px` } as CSSProperties) : undefined
-  const [title, words] = lesson ? DRILL_WORDS[lesson.kind][lesson.say] : []
   return (
     <div className="approach" data-focus-scope style={style} data-testid="approach" data-drill={lesson?.kind}>
       <button
         ref={box} type="button" className="approach-stage" data-own-focus data-testid="approach-stage"
-        aria-label={`Approach ${name}. Press when a ring meets the light around it. Two ticks lead up to each ring. Hold a thick ring until it is used up.`} aria-keyshortcuts="Space Enter"
+        aria-label={`Approach ${name}. Press when a ring lies on the gold. Two ticks lead up to each ring. Hold a thick ring until it is used up, and leave a ring with thorns alone.`} aria-keyshortcuts="Space Enter"
         onPointerDown={onPointerDown} onKeyDown={onKeyDown} onClick={onClick} onContextMenu={(event) => event.preventDefault()}
       >
         {own && !stage && <canvas ref={canvas} aria-hidden />}
         {beat !== null && <span key={`beat ${beat}`} className="approach-count" aria-hidden>{beat}</span>}
-        {beat === null && !breathing && !lesson && <Word {...now} />}
+        {beat === null && !breathing && !lesson && <Word rings={rings} {...now} />}
         {breathing && <span className="approach-word" data-breath aria-hidden><b>Breathe</b><small>It shows you its other side</small></span>}
-        {lesson && <span key={lesson.say} className="approach-lesson" data-say={lesson.say} data-testid="approach-lesson" aria-hidden><b>{title}</b><small>{words}</small></span>}
+        {lesson && <LessonWords lesson={lesson} />}
       </button>
       <div className="approach-foot">
-        <p className="approach-hint">
+        {lesson ? <LessonFoot lesson={lesson} onSkip={skip} /> : <p className="approach-hint">
           {nature && <Icon src={natureIcon(nature)} />}
-          {lesson ? <span>This one is for practice. It counts for nothing.</span>
-            : again && beat !== null ? <span>You looked away, so the rings begin again.</span>
+          {again && beat !== null ? <span>You looked away, so the rings begin again.</span>
             : hint ? <span>{hint}</span> : <span>{nature && <strong>{NATURE_NAMES[nature]}. </strong>}{hintOf(nature)}</span>}
-        </p>
+        </p>}
         <Marks rings={rings} told={told} second={breath?.until ?? Infinity} mended={mended} />
         {children}
       </div>

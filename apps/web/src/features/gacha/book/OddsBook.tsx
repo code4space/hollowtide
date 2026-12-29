@@ -13,7 +13,7 @@ interface Props { chapter: Chapter; state: GachaState; onTurn: (chapter: Chapter
 
 export function OddsBook({ chapter, state, onTurn, onClose }: Props) {
   return (
-    <Modal title="The book of the glade" width="wide" onClose={onClose} testId="odds-sheet">
+    <Modal title="The book of the hollows" width="wide" onClose={onClose} testId="odds-sheet">
       <Tabs name="glade-book" label="Chapters" items={CHAPTERS} open={chapter} onOpen={onTurn} />
       <TabPanel name="glade-book" open={chapter} className="glade-book">
         {chapter === 'who' && <WhoComes state={state} />}

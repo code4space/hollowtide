@@ -146,25 +146,72 @@ it('forgives a miss after a run of Perfects, and says so', () => {
   expect(screen.getByRole('status').textContent).toBe('Perfect')
 })
 
-it('shows one ring that waits and counts for nothing, then begins', () => {
+// The lesson keeps its own time, so touches there come when they come
+const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+const tap = () => {
+  const event = createEvent.pointerDown(stage(), { button: 0 })
+  Object.defineProperty(event, 'timeStamp', { value: performance.now() })
+  fireEvent(stage(), event)
+}
+const say = () => screen.getByTestId('approach-lesson').getAttribute('data-say')
+const waitFor = (wanted: string) => { for (let i = 0; i < 1000 && say() !== wanted; i++) wait(20) }
+
+it('answers a wrong touch with a picture, and brings the ring again', () => {
+  open({ drill: 'touch' })
+  expect(say()).toBe('watch')
+  expect(screen.queryByTestId('approach-marks')?.children).toHaveLength(2)
+  wait(1000)
+  tap()
+  expect(say()).toBe('again')
+  expect(screen.getByTestId('approach-lesson').textContent).toContain('Not yet')
+  expect(screen.getByTestId('timeline').style.getPropertyValue('--lean')).toBe('-1')
+  expect(screen.getByRole('status').textContent).toContain('Here it comes again')
+  waitFor('now')
+  tap()
+  expect(say()).toBe('well')
+  expect(screen.getByTestId('approach-lesson').textContent).toContain('Perfect')
+  expect(sealed).not.toHaveBeenCalled()
+})
+
+it('ends the lesson with the rings that count', () => {
   const drilled = vi.fn()
-  open({ drill: 'touch', onDrilled: drilled })
-  const lesson = () => screen.getByTestId('approach-lesson').getAttribute('data-say')
-  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
-  expect(lesson()).toBe('watch')
-  send('pointerDown', 0)
-  expect(lesson()).toBe('early')
-  wait(20_000)
-  expect(lesson()).toBe('now')
-  expect(marks()).toEqual([null, null])
-  send('pointerDown', 0)
+  open({ drill: 'hold', onDrilled: drilled })
+  waitFor('now')
+  tap()
+  expect(say()).toBe('holding')
+  waitFor('letGo')
   fireEvent.pointerUp(window)
-  expect(lesson()).toBe('well')
-  expect(drilled).toHaveBeenCalledExactlyOnceWith('touch')
+  expect(say()).toBe('well')
   wait(1400)
+  expect(drilled).toHaveBeenCalledExactlyOnceWith('hold')
   expect(screen.queryByTestId('approach-lesson')).toBeNull()
   expect(stage().textContent).toBe('3')
   expect(sealed).not.toHaveBeenCalled()
+})
+
+it('lets whoever knows it go straight to the rings', () => {
+  const drilled = vi.fn()
+  open({ drill: 'touch', onDrilled: drilled })
+  fireEvent.click(screen.getByTestId('lesson-skip'))
+  expect(drilled).toHaveBeenCalledExactlyOnceWith('touch')
+  expect(screen.queryByTestId('approach-lesson')).toBeNull()
+  expect(document.activeElement).toBe(stage())
+  expect(stage().textContent).toBe('3')
+})
+
+it('hears a touch that was far from every ring, and takes nothing for it', () => {
+  open()
+  pass(200)
+  send('pointerDown', 200)
+  expect(stage().textContent).toContain('Nothing is lost')
+  pass(1700)
+  send('pointerDown', 1700)
+  expect(stage().textContent).toContain('Perfect')
+  // The same finger, bouncing
+  pass(1800)
+  send('pointerDown', 1800)
+  expect(stage().textContent).toContain('Perfect')
+  expect(marks()).toEqual(['perfect', null])
 })
 
 it('stops with the page', () => {

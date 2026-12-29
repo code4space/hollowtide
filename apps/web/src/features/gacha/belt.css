@@ -213,7 +213,8 @@
 [data-size='tall'] .bait { grid-template: 'pic' 'name' 'least' 'best' 'range' / minmax(0, 1fr); justify-items: center; padding-inline: calc(2 * var(--u)); text-align: center; }
 [data-size='tall'] .bait img { width: 48px; height: 48px; margin: -2px 0 -4px; }
 [data-size='tall'] .bait-count { left: auto; bottom: auto; top: calc(3 * var(--u)); right: calc(2 * var(--u)); }
-[data-size='tall'] .bait-advice { top: calc(-6 * var(--u)); right: auto; left: 50%; translate: -50% 0; white-space: nowrap; }
+[data-size='tall'] .belt-main { gap: var(--space-2); }
+[data-size='tall'] .bait-advice { top: calc(-5 * var(--u)); right: auto; left: 50%; translate: -50% 0; white-space: nowrap; }
 [data-size='tall'] .bait strong { font-size: var(--pixel-md); }
 [data-size='tall'] .belt-side { width: 100%; flex-direction: row; justify-content: space-between; gap: var(--space-2); }
 [data-size='tall'] .belt-side-word { display: none; }

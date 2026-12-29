@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import type { EncounterView } from '@hollowtide/contracts'
-import { natureIcon, resourceIcon, roleIcon } from '../../../lib/art'
+import { natureIcon, originIcon, resourceIcon, roleIcon } from '../../../lib/art'
 import { formatChance, NATURE_NAMES } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
@@ -11,8 +11,9 @@ import { RARITY_NAMES } from '../../roster/rarity'
 import { BOARDS } from '../boards'
 import { PLATE } from '../show/cues'
 import type { Heard } from '../show/Director'
-import { firstImpression } from '../words'
+import { firstImpression, GROWN_SEAL, grownWords } from '../words'
 import { CrewStars } from './CrewStars'
+import { FamilyCrest } from './FamilyCrest'
 import { TierGems } from './TierGems'
 import './plate.css'
 
@@ -52,7 +53,7 @@ function Leaf({ guest: { rumour, nature } }: { guest: EncounterView }) {
 interface Props { guest: EncounterView; result: Heard; more: boolean; onNext: () => void }
 
 export function Plate({ guest, result, more, onNext }: Props) {
-  const { species: { id, name, tier, role, elements }, epithet, nature, meeting } = guest
+  const { species: { id, name, tier, role, elements }, epithet, nature, meeting, grown } = guest
   const { creature, duplicate } = result
   const collecting = useFeature('almanac')
   const [watching, setWatching] = useState(false)
@@ -69,6 +70,7 @@ export function Plate({ guest, result, more, onNext }: Props) {
         <TierGems tier={tier} />
         <h2 id="plate-name">{name} <small>is coming with you</small></h2>
         <p className="plate-rank">{RARITY_NAMES[tier]}. <span>{epithet}</span></p>
+        {grown && <p className="plate-grown" data-testid="came-grown"><Icon src={originIcon('grown')} />{GROWN_SEAL}</p>}
       </header>
       <div className="pixel plate-page">
         <p className="plate-traits">
@@ -77,6 +79,9 @@ export function Plate({ guest, result, more, onNext }: Props) {
           {nature && <span><Icon src={natureIcon(nature)} />{NATURE_NAMES[nature]}</span>}
         </p>
         <News name={name} result={result} />
+        {grown && <p className="plate-story">{grownWords(name, grown.level)}</p>}
+        {duplicate?.learned && <p className="plate-learned" data-testid="learned">It showed your own {name} what it knew. <strong>Level {duplicate.learned.from} to {duplicate.learned.to}</strong></p>}
+        {duplicate && <FamilyCrest name={name} tier={tier} duplicate={duplicate} />}
         {creature && !isBrief && (
           <p className="plate-own">
             <span>Ultimate</span>

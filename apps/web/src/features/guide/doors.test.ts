@@ -25,7 +25,7 @@ describe('the table of doors', () => {
   })
 
   it('offers no feature a way to a page behind another door', () => {
-    const astray = EVERY_FEATURE.filter((feature) => doorOf(FEATURE_NEWS[feature].to) === 'open')
+    const astray = EVERY_FEATURE.filter((feature) => doorOf(FEATURE_NEWS[feature].to.split('?')[0]!) === 'open')
     expect(astray).toEqual([])
   })
 })

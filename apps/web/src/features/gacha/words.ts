@@ -8,6 +8,9 @@ export const MEETING_NOTES: Record<Meeting, string> = {
   crew: 'You have one. A second brings a star or shards.',
 }
 
+export const GROWN_SEAL = 'Came grown'
+export const grownWords = (name: string, level: number) => `${name} grew up without anybody watching, and came all the same. It is level ${level} already.`
+
 const triesOf = ({ attempts, refusals }: Pick<EncounterView, 'attempts' | 'refusals'>) => Math.max(1, attempts - refusals)
 export function triesLeft(guest: Pick<EncounterView, 'attempts' | 'refusals'>): string {
   const left = triesOf(guest)

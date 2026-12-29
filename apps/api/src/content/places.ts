@@ -72,6 +72,8 @@ const tables = new Map(PLACE_IDS.map((id) => [id, Map.groupBy(poolOf(id), ({ tie
 export const poolByTier = (id: PlaceId): Map<Tier, Species[]> => tables.get(id)!;
 // Hollows where its family lives
 export const placesOf = (species: Species): PlaceId[] => PLACE_IDS.filter((id) => poolOf(id).includes(youngest(species)));
+// Hollows where this very form is drawn
+export const homesOf = (species: Species): PlaceId[] => PLACE_IDS.filter((id) => poolOf(id).includes(species));
 // For its page in the Almanac
 export function foundLine(species: Species): string {
   const homes = placesOf(species).map((id) => placeNamed(id).name.replace(/^The/, 'the'));

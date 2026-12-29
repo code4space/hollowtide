@@ -86,18 +86,17 @@ test('an approach that was left keeps its bait and starts from the first ring', 
   await hearAnswer(page)
 })
 
-test('the first ring of all explains itself, waits, and counts for nothing', async ({ page }) => {
+test('the first ring of all comes after a lesson, which counts for nothing', async ({ page }) => {
   await searchGlade(page)
   await page.evaluate(() => localStorage.removeItem('glade.learnt'))
   const { approach } = await layBait(page, 'reed')
   const lesson = page.getByTestId('approach-lesson')
   await expect(lesson).toHaveAttribute('data-say', 'watch')
-  // Too early is no harm
+  // Too early is no harm, and is told at once
+  await page.waitForTimeout(600)
   await page.getByTestId('approach-stage').click()
-  await expect(lesson).toHaveAttribute('data-say', 'early')
-  await expect(lesson).toHaveAttribute('data-say', 'now')
-  await page.getByTestId('approach-stage').click()
-  await expect(lesson).toHaveAttribute('data-say', 'well')
+  await expect(lesson).toHaveAttribute('data-say', 'again')
+  await expect(lesson).toHaveAttribute('data-say', 'watch')
   const answered = reply(page, 'offer')
   await playRings(page, approach!.rings)
   expect(((await (await answered).json()) as OfferResult).touches).not.toContain('missed')
@@ -185,7 +184,7 @@ const id = (name: string) => `[data-testid="${name}"]`
 
 test('nothing covers the search, the baits or the way back on any screen', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Sets its own sizes')
-  await inspect(page, [id('draw-next'), id('lure-reed'), id('lure-pearl'), id('open-odds'), id('notice'), '.topbar a'], [['.pity-note > *', '.topbar .btn'], [id('notice'), '.belt'], [id('notice'), '.pity-note > *']])
+  await inspect(page, [id('draw-next'), id('lure-reed'), id('lure-pearl'), id('open-travel'), id('open-odds'), id('notice'), '.topbar a'], [['.pity-note > *', '.topbar .btn'], [id('notice'), '.belt'], [id('notice'), '.pity-note > *']])
   await searchGlade(page)
   await inspect(page, ['.name-board h2', '.name-traits', id('bait-reed'), id('bait-moon'), id('draw-next'), id('scatter'), id('recipe'), id('open-odds'), '.topbar a'],
     [['.pity-note > *', '.name-board'], ['.pity-note > *', '.name-tier'], ['.pity-note > *', '.topbar .btn'], ['.name-place', '.belt'], ['.bait-count', '.bait strong'], ['.belt-main', '.belt-side']])

@@ -187,19 +187,23 @@ describe('the lesson about growing up', () => {
 })
 
 describe('the lesson about catching', () => {
-  it('goes from bait over the rings to the sum, three times', async () => {
+  it('is played, can be skipped by whoever knows it, and is paid once', async () => {
     const calls = serveLessons({ handlers: { 'POST practice/catching/finish': () => ({ body: { board: boardFor(player.journey.open, ['catching']), balances: {} } }) } })
     renderApp('/practice/catching')
-    for (const [round, said] of [['30%', 'shakes its head'], ['37.5%', 'shakes its head'], ['45%', 'stays']].entries()) {
-      fireEvent.click(await screen.findByTestId('bait-reed'))
-      expect(screen.getByTestId('approach-stage')).toBeTruthy()
-      fireEvent.click(screen.getByTestId('approach-steady'))
-      expect(screen.getByTestId('reckoning').textContent).toContain(round === 0 ? '\u00d7 1.75' : 'Trust')
-      fireEvent.click(screen.getByTestId('catching-ask'))
-      expect(screen.getByRole('heading', { level: 2 }).textContent).toContain(said[1])
-      fireEvent.click(screen.getByTestId('catching-next'))
-    }
+    expect((await screen.findByTestId('approach-lesson')).dataset.task).toBe('perfect')
+    expect(screen.queryByTestId('approach-steady')).toBeNull()
+    fireEvent.click(screen.getByTestId('lesson-skip'))
+    expect(screen.queryByTestId('approach-lesson')).toBeNull()
+    fireEvent.click(screen.getByTestId('approach-steady'))
+    expect(screen.getByTestId('catching-over').textContent).toContain('Mopewing stays')
+    // Only the whole approach comes again
+    fireEvent.click(screen.getByTestId('catching-again'))
+    expect(screen.queryByTestId('approach-lesson')).toBeNull()
+    fireEvent.click(screen.getByTestId('approach-steady'))
+    fireEvent.click(screen.getByTestId('catching-next'))
     await screen.findByTestId('lesson-end')
+    // The shore does not explain it a second time
+    expect(JSON.parse(localStorage.getItem('glade.learnt')!)).toEqual(expect.arrayContaining(['touch', 'hold']))
     expect(calls.filter(({ key }) => key === 'POST practice/catching/finish')).toHaveLength(1)
   })
 })
@@ -246,12 +250,9 @@ describe('an offer from Perrin', () => {
     const { router } = renderApp('/encounter')
     fireEvent.click(await screen.findByTestId('offer-yes'))
     await waitFor(() => expect(router.state.location.pathname).toBe('/practice/catching'))
-    for (let round = 0; round < 3; round += 1) {
-      fireEvent.click(await screen.findByTestId('bait-reed'))
-      fireEvent.click(screen.getByTestId('approach-steady'))
-      fireEvent.click(screen.getByTestId('catching-ask'))
-      fireEvent.click(screen.getByTestId('catching-next'))
-    }
+    fireEvent.click(await screen.findByTestId('lesson-skip'))
+    fireEvent.click(screen.getByTestId('approach-steady'))
+    fireEvent.click(screen.getByTestId('catching-next'))
     expect((await screen.findByTestId('lesson-real')).getAttribute('href')).toBe('/encounter')
   })
 

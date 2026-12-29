@@ -6,6 +6,7 @@ import { prefersReducedMotion } from '../../lib/motion'
 import { ErrorAlert } from '../../ui/states'
 import { CommandChoice } from '../battle/prepare/CommandChoice'
 import { Below } from '../deep/Below'
+import { HollowDoor } from '../gacha/travel/HollowDoor'
 import { ResumeBattle } from '../battle/ResumeBattle'
 import { teamPageOf } from '../guide/doors'
 import { useHush } from '../guide/hush'
@@ -110,6 +111,7 @@ export function IslandView({ latest, fighting }: Props) {
         {!expedition && (
           <SetOutSlip key={`${island.id}-${island.camps.length}`} island={island} teamSize={loadout.length} onTeam={onTeam} busy={steps.busy} onSetOut={(campId) => void steps.start(campId, loadout)} />
         )}
+        {!expedition && <HollowDoor islandId={island.id} />}
         {!expedition && island.completed && <Below islandId={island.id} />}
         {!expedition && <CommandChoice />}
       </div>

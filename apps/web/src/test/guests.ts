@@ -1,4 +1,4 @@
-import type { ApproachView, ChanceView, Charm, DuplicateView, EncounterView, GachaState, OddsResponse, OfferResult, PlaceView, RingView, Tier } from '@hollowtide/contracts'
+import type { ApproachView, CallResult, ChanceView, Charm, DuplicateView, EncounterView, GachaState, OddsResponse, OfferResult, PlaceView, RingView, Tier } from '@hollowtide/contracts'
 import { player, species } from './fixtures'
 
 const CHANCES: Record<Charm, ChanceView> = { reed: { least: 20, best: 50 }, shell: { least: 25, best: 62.5 }, pearl: { least: 56, best: 80 }, moon: { least: 100, best: 100 } }
@@ -45,4 +45,21 @@ export const makeOdds = (patch: Partial<OddsResponse> = {}): OddsResponse => ({
   charms: { reed: { factor: 1, text: 'Everyday bait' }, shell: { factor: 1.25, text: 'Works 25% better' }, pearl: { factor: 1.6, text: 'Forgives a miss' }, moon: { factor: 1, text: 'Nobody has ever said no to one' } },
   approach: { least: 1, best: 2.5, tune: 3 }, pity: { guaranteedAt: 30, rareTier: 6, growsFrom: 15, growsBy: 4 },
   trust: 25, standing: { perKind: 1, upTo: 30 }, company: 10, cap: 95, trailChance: 20, trailTrust: 2, newcomer: { until: 3, least: 60, best: 90 }, ...patch,
+})
+
+// The three places, all of them open unless a test closes one
+export const makePlaces = (patches: Partial<Record<PlaceView['id'], Partial<PlaceView>>> = {}): PlaceView[] => [
+  makePlace('glade', patches.glade),
+  makePlace('stair', { name: 'The Sunken Stair', where: 'Under Lanternmire', elements: ['tide', 'frost', 'gloom'], habit: { id: 'shadows', name: 'Two Shadows', text: 'Two rise together, and you call one of them' }, ...patches.stair }),
+  makePlace('orrery', { name: 'The Broken Orrery', where: 'A cliff of the Vane', elements: ['gale', 'spark', 'lumen'], habit: { id: 'lens', name: 'The Lens', text: 'Point it at gale, spark or lumen' }, ...patches.orrery }),
+]
+export const makeShadows = (tier: Tier = 3): NonNullable<GachaState['shadows']> => ({
+  id: 'pair-1', tier,
+  options: [
+    { index: 0, elements: ['frost'], sprite: 'erminkle', meeting: 'new', hint: 'Something says after you.' },
+    { index: 1, elements: ['gloom'], sprite: 'mopewing', meeting: 'crew', hint: 'The lamps went out by themselves.' },
+  ],
+})
+export const makeCall = (outcome: CallResult['outcome'], state: GachaState, patch: Partial<CallResult> = {}): CallResult => ({
+  guest: { species: { ...species, name: 'Testkin' }, meeting: 'crew', grown: false, trail: false }, outcome, offers: [], duplicate: null, spent: { draw: 1 }, stop: null, state, ...patch,
 })

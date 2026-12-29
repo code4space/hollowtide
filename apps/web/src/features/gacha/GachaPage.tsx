@@ -14,6 +14,9 @@ import { useVisit } from './useVisit'
 import './gacha.css'
 import './board.css'
 import './belt.css'
+import './travel/travel.css'
+import './habit/habit.css'
+import './calling/calling.css'
 
 const TWILIGHT = ['#0c2030', '#8fae8c', '#1f4a4b'] as const
 
@@ -31,6 +34,7 @@ export default function GachaPage() {
   useEffect(() => audio.prepareCatching(), [])
   const { canvas, play, view } = useStage(useCallback(() => HOLLOWS[hollow](director), [hollow, director]))
 
+  const name = gacha.data?.places.find(({ id }) => id === hollow)?.name ?? 'Encounter'
   const [x, y] = spotOf(view)
   const place = { '--spot-x': `${x}px`, '--spot-y': `${y}px`, '--dot': `${view.scale}px` } as CSSProperties
   const follow = ({ clientX, clientY, pointerType }: PointerEvent) => {
@@ -38,7 +42,7 @@ export default function GachaPage() {
   }
 
   return (
-    <Screen title="Encounter" scene="glade/sky" clearScene testId="screen-encounter">
+    <Screen title={name} scene="glade/sky" clearScene testId="screen-encounter">
       <Backdrop canvas={canvas} view={view} ready={play !== null} colors={TWILIGHT} />
       <div className="glade" style={place} data-size={sizeOf(view)} data-hush={isHushed(show)} onPointerMove={follow} onPointerLeave={() => play?.point(null)}>
         <QueryState query={gacha} skeleton={<p className="pill glade-wait" role="status" data-testid="skeleton">Listening to the reeds...</p>}>

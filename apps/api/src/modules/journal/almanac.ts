@@ -7,7 +7,7 @@ import { companionOf } from '../../content/companions.js';
 import { pathInto } from '../../content/evolutions.js';
 import { loreOf } from '../../content/lore.js';
 import { masteryView } from '../../content/mastery.js';
-import { foundLine, placeNamed, placesOf } from '../../content/places.js';
+import { foundLine, homesOf, placeNamed, placesOf } from '../../content/places.js';
 import { explain } from '../../content/facts.js';
 import { PASSIVES, skillsFor } from '../../content/skills.js';
 import { ultimateView } from '../../engine/view.js';
@@ -37,7 +37,7 @@ function entryOf(species: Species, snapshot: Snapshot): AlmanacEntry {
   const { epithet, rumour } = loreOf(species);
   return {
     id: species.id, chapter: chapterOf(species, elements[0]!), family, state: stateOf(species, snapshot), knowledge, rumour, source: species.source,
-    species: knowledge >= SIGHTED ? speciesView(species) : null, epithet: knowledge >= SIGHTED ? epithet : null,
+    species: knowledge >= SIGHTED ? speciesView(species) : null, epithet: knowledge >= SIGHTED ? epithet : null, places: knowledge >= SIGHTED ? homesOf(species) : [],
   };
 }
 

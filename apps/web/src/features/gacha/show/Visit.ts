@@ -1,4 +1,4 @@
-import type { Charm, EncounterView, GachaState, Press, Tier } from '@hollowtide/contracts'
+import type { Charm, EncounterView, GachaState, Press, ShadowView, Tier } from '@hollowtide/contracts'
 import { api } from '../../../api/endpoints'
 import { isConflict } from '../../../api/errors'
 import type { AppStore } from '../../../app/store'
@@ -9,7 +9,7 @@ import { roughChance } from '../chance'
 import { Director, type Act, type Heard } from './Director'
 import { markOffer, markSeen, openOffer, wasSeen, type Offered } from './memory'
 
-type Flight = { kind: 'call'; lure: Charm | null; before: GachaState } | { kind: 'bait'; guest: EncounterView; charm: Charm } | { kind: 'offer'; steady: boolean; offered: Offered }
+type Flight = { kind: 'call'; lure: Charm | null; before: GachaState } | { kind: 'bait'; guest: EncounterView; charm: Charm } | { kind: 'offer'; steady: boolean; offered: Offered } | { kind: 'shadow' }
 interface Untold { offered: Offered; result: Heard }
 // Checking means the server is asked again what really happened
 export interface Trouble {
@@ -17,9 +17,13 @@ export interface Trouble {
   checking: boolean
   // Touches that never arrived can be sent once more
   unheard: boolean
+  // One of two shadows was called, and is on its way up
+  rising: boolean
 }
 
-const FINE: Trouble = { error: null, checking: false, unheard: false }
+const FINE: Trouble = { error: null, checking: false, unheard: false, rising: false }
+// Two shadows rise after the light has gone down
+const DESCENT = 1400
 // Slow pictures never hold up the guest for long
 const PATIENCE = 2500
 const pictureOf = ({ species }: EncounterView) => Promise.race([loadCreature(species.sprite).catch(() => undefined), wait(PATIENCE)])
@@ -82,7 +86,7 @@ export class Visit {
   private resume(flight: Flight) {
     if (flight.kind === 'call') this.director.call(flight.lure, flight.before.place)
     else if (flight.kind === 'bait') this.director.bait(flight.guest, flight.charm)
-    else this.ponder(flight.offered, flight.steady)
+    else if (flight.kind === 'offer') this.ponder(flight.offered, flight.steady)
   }
   private ponder({ guest, charm, touches }: Offered, steady: boolean) {
     this.director.decide(guest, charm, { steady, chance: roughChance(guest, charm, touches) })
@@ -143,13 +147,15 @@ export class Visit {
   }
 
   // The answer is lost, not always what it was about
-  private async stumble(error: unknown) {
+  private async stumble(error: unknown, searched = false) {
     this.flight = null
     this.director.leave()
     this.admit({ ...FINE, error, checking: true })
     // A failed check still carries the old data
     const { data, isSuccess } = await this.store.dispatch(api.endpoints.getGacha.initiate(undefined, { forceRefetch: true, subscribe: false }))
-    if (isSuccess) await this.catchUp(data, error)
+    // The search did arrive, the shadows tell it
+    if (isSuccess && searched && data.shadows) this.admit(FINE)
+    else if (isSuccess) await this.catchUp(data, error)
     else this.admit({ ...FINE, error, unheard: openOffer() !== null })
   }
 
@@ -159,16 +165,38 @@ export class Visit {
 
   search = async (lure: Charm | null = null) => {
     const { state } = this
-    if (!state || !this.free || state.encounter?.approach) return
+    if (!state || !this.free || state.encounter?.approach || state.shadows) return
     const lowest: Tier = state.pity.chance >= 100 && !state.waiting ? state.pity.rareTier : 1
     this.admit(FINE)
     this.flight = { kind: 'call', lure, before: state }
     this.director.call(lure, state.place)
     const { data, error } = await this.store.dispatch(api.endpoints.draw.initiate({ currentEncounterId: state.encounter?.id ?? null, ...(lure && { lure }) }, { track: false }))
-    if (!data) return this.stumble(error)
-    if (data.encounter) await pictureOf(data.encounter)
+    if (!data) return this.stumble(error, true)
+    await (data.encounter ? pictureOf(data.encounter) : wait(prefersReducedMotion() ? 0 : DESCENT))
     this.flight = null
-    if (this.open && data.encounter) this.director.reveal(data.encounter, lowest)
+    if (!this.open) return
+    if (data.encounter) this.director.reveal(data.encounter, lowest)
+    // Nobody came up yet, two of them are waiting
+    else this.director.leave()
+  }
+
+  // One of the two rises, the other one turns away
+  callShadow = async (index: ShadowView['index']) => {
+    if (!this.state?.shadows || !this.free) return
+    this.admit({ ...FINE, rising: true })
+    this.flight = { kind: 'shadow' }
+    const { data, error } = await this.store.dispatch(api.endpoints.callShadow.initiate({ index }, { track: false }))
+    if (!data?.encounter) return this.stumble(error)
+    await pictureOf(data.encounter)
+    this.flight = null
+    if (this.open) this.director.reveal(data.encounter)
+    this.admit(FINE)
+  }
+
+  // Somebody the first mate stopped for comes in like everybody else
+  welcome = async (guest: EncounterView) => {
+    await pictureOf(guest)
+    this.introduce(guest)
   }
 
   // Somebody of an old party may stand there already
