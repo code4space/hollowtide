@@ -71,6 +71,17 @@ describe('the mill', () => {
     expect(screen.getByText('Krakenopy: Nobody at home knows more than it does.')).toBeTruthy()
   })
 
+  it('never offers somebody who has just been sent off', async () => {
+    let mill: MillView = makeMill()
+    mockMill(() => mill, { 'POST mill/shifts': () => ({ status: 201, body: (mill = makeMill({ workers: [makeWorker(pupil, { ago: 0 })] })) }) })
+    renderApp('/mill')
+    fireEvent.click((await screen.findAllByTestId('mill-free'))[0]!)
+    fireEvent.click(await screen.findByRole('button', { name: 'Send Threadle' }))
+    await waitFor(() => expect(screen.queryByTestId('mill-send')).toBeNull())
+    await press('mill-free')
+    expect(await screen.findByTestId('mill-pick-p')).toHaveProperty('disabled', true)
+  })
+
   it('has a kind word when everybody is out already', async () => {
     const team = household.map(({ id, level, species }) => ({ creatureId: id, name: species.name, sprite: species.sprite, element: species.elements[0]!, role: species.role, level, health: 1 }))
     mockMill(() => makeMill(), { 'GET adventure': () => ({ body: { islands: [], expedition: { team } } }) })

@@ -238,7 +238,7 @@ export interface PlaceView {
 export interface LensBody { element: Element | null }
 export interface PlaceBody { place: PlaceId }
 export interface LookAroundResult { text: string; balances: Partial<Balances>; state: GachaState }
-// Two guests of the same tier under the water, until one is called
+// Two guests of the same tier under the water, until one is called. The outline gives the kind away to who knows it
 export interface ShadowView { index: 0 | 1; elements: Element[]; sprite: string; meeting: Meeting; hint: string }
 export interface ShadowBody { index: 0 | 1 }
 
@@ -261,6 +261,8 @@ export interface ChancePart { id: 'base' | 'trust' | 'standing' | 'company' | 'k
 export interface ChanceView { least: number; best: number }
 export interface EncounterView {
   id: string; species: SpeciesView; epithet: string; rumour: string; meeting: Meeting; nature: NatureId | null;
+  // One of its kind was a friend, also if it has grown up since. The crew can make the offer then
+  befriended: boolean;
   // Attempts it has turned down, and how many it stays for
   refusals: number; attempts: number;
   base: number; parts: ChancePart[]; chances: Record<Charm, ChanceView>;
@@ -336,7 +338,7 @@ export interface CallPlan {
   tier: Tier | null; species: number | null;
   // Best bait first. Nothing else is touched
   bait: Charm[];
-  // How often to offer to a kind that is in the crew already
+  // How often to offer to a kind that was befriended before
   offers: 0 | 1 | 2 | 3 | 4 | 5;
 }
 export interface CallBody { plan: CallPlan; currentEncounterId: string | null }

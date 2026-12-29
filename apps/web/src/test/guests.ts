@@ -4,7 +4,7 @@ import { player, species } from './fixtures'
 const CHANCES: Record<Charm, ChanceView> = { reed: { least: 20, best: 50 }, shell: { least: 25, best: 62.5 }, pearl: { least: 56, best: 80 }, moon: { least: 100, best: 100 } }
 
 export const makeGuest = (tier: Tier, patch: Partial<EncounterView> = {}): EncounterView => ({
-  id: `guest-${tier}`, species: { ...species, tier, name: `Testkin ${tier}` }, epithet: 'Always On Time', rumour: 'Somebody waters the tests.', meeting: 'new', nature: 'playful',
+  id: `guest-${tier}`, species: { ...species, tier, name: `Testkin ${tier}` }, epithet: 'Always On Time', rumour: 'Somebody waters the tests.', meeting: 'new', befriended: false, nature: 'playful',
   refusals: 0, attempts: tier <= 4 ? 4 : 3, base: 20, parts: [{ id: 'base', name: 'This kind', factor: 1 }], chances: CHANCES, approach: null, trail: false, favoured: false, place: 'glade', grown: null, ...patch,
 })
 export const makeDuplicate = (patch: Partial<DuplicateView> = {}): DuplicateView => ({

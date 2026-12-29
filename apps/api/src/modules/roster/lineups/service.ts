@@ -4,12 +4,13 @@ import type { DryRunView, LineupsView } from '@hollowtide/contracts';
 import type { dryRunSchema, lineupsQuerySchema } from '../../../contracts/schemas.js';
 import type { Db } from '../../../db/client.js';
 import { creatures, expeditions } from '../../../db/schema.js';
-import { chosenCommands, knownCommands } from '../../captain/service.js';
+import { knownCommands, ordersOf } from '../../captain/service.js';
 import { currentRun } from '../../tower/run.js';
 import { loadDeeds } from '../evolution.js';
 import { battleSetup } from '../creature.js';
 import { scouted } from '../scout.js';
 import { ownedTeam } from '../service.js';
+import { withPerks } from '../stars.js';
 import { rehearse } from './dry-run.js';
 import { LINEUP_SLOTS, readSaved } from './saved.js';
 import { lineupsFor } from './view.js';
@@ -34,6 +35,6 @@ export async function readLineups(db: Db, playerId: string, { foes, rule, level 
 }
 
 export async function dryRun(db: Db, playerId: string, { creatureIds, foes = [], level }: z.output<typeof dryRunSchema>): Promise<DryRunView> {
-  const team = (await ownedTeam(db, playerId, creatureIds)).map(battleSetup);
-  return rehearse({ team, foes, level, commands: await chosenCommands(db, playerId) });
+  const team = await withPerks(db, playerId, (await ownedTeam(db, playerId, creatureIds)).map(battleSetup));
+  return rehearse({ team, foes, level, commands: await ordersOf(db, playerId) });
 }

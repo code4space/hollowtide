@@ -158,11 +158,16 @@ describe('trying a team out', () => {
 
 describe('lineups to find again', () => {
   it('keeps an idea in the first free place', async () => {
-    const { calls } = await prepare(makeLineups({ saved: [kept(1, 'Old friends', ['a', 'c'])] }), { 'PUT roster/saved-lineups/2': () => ({ body: [] }) })
+    const { calls } = await prepare(makeLineups({ saved: [kept(1, 'Old friends', ['a', 'c'])] }), { 'PUT roster/saved-lineups/2': () => ({ body: [kept(1, 'Old friends', ['a', 'c']), kept(2, 'First Light', ['a', 'b', 'd'])] }) })
     await click('open-ideas')
     await click('idea-burst')
     await click('keep-lineup')
     await waitFor(() => expect(sent(calls, 'PUT roster/saved-lineups/2')).toEqual([{ name: 'First Light', creatureIds: ['a', 'b', 'd'] }]))
+    // Without asking for all the plans again
+    await click('ideas-back')
+    await click('lineups-tab-saved')
+    expect(await screen.findByTestId('load-2')).toBeTruthy()
+    expect(calls.filter(({ key }) => key === 'GET roster/lineups')).toHaveLength(1)
   })
 
   it('asks who makes room when every place is taken', async () => {
@@ -177,7 +182,7 @@ describe('lineups to find again', () => {
   })
 
   it('takes, renames, and asks once before it forgets', async () => {
-    const { calls } = await prepare(makeLineups({ saved: [kept(1, 'Old friends', ['a', 'd', 'c'])] }), { 'PUT roster/saved-lineups/1': () => ({ body: [] }), 'DELETE roster/saved-lineups/1': () => ({ body: [] }) })
+    const { calls } = await prepare(makeLineups({ saved: [kept(1, 'Old friends', ['a', 'd', 'c'])] }), { 'PUT roster/saved-lineups/1': () => ({ body: [kept(1, 'Reef crew', ['a', 'd', 'c'])] }), 'DELETE roster/saved-lineups/1': () => ({ body: [] }) })
     await click('open-ideas')
     await click('lineups-tab-saved')
     await click('rename-1')
@@ -188,8 +193,27 @@ describe('lineups to find again', () => {
     expect(sent(calls, 'DELETE roster/saved-lineups/1')).toHaveLength(0)
     await click('forget-sure-1')
     await waitFor(() => expect(sent(calls, 'DELETE roster/saved-lineups/1')).toHaveLength(1))
+    await waitFor(() => expect(screen.queryByTestId('load-1')).toBeNull())
+  })
+
+  it('brings a kept one to the start', async () => {
+    await prepare(makeLineups({ saved: [kept(1, 'Reef crew', ['a', 'd', 'c'])] }))
+    await click('open-ideas')
+    await click('lineups-tab-saved')
     await click('load-1')
     await waitFor(() => expect(team()).toEqual(['Ash', 'Dell', 'Cob']))
+  })
+
+  it('takes the focus along into a plan and back to its card', async () => {
+    await prepare()
+    await click('open-ideas')
+    const card = await screen.findByTestId('idea-burst')
+    card.focus()
+    fireEvent.click(card)
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('First Light'))
+    screen.getByTestId('ideas-back').focus()
+    await click('ideas-back')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('idea-burst')))
   })
 
   it('says when somebody is gone, and still brings the others', async () => {

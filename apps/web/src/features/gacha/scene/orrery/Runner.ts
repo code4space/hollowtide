@@ -57,10 +57,10 @@ export class Runner {
     this.drawDog(ctx, view, share, time)
   }
 
-  // The lights cannot follow any more
+  // Never more than three flashes a second
   private drawFlicker(ctx: Ctx, view: View, share: number, time: number) {
     const wild = during(share, 0.04, STOPS)
-    if (share >= STOPS || chance(floor(time * 18), 5) > wild * 0.55) return
+    if (share >= STOPS || chance(floor(time * 5), 5) > wild * 0.55) return
     ctx.globalAlpha = 0.25 + wild * 0.45
     ctx.fillStyle = '#05040f'
     ctx.fillRect(0, 0, view.width, view.height)

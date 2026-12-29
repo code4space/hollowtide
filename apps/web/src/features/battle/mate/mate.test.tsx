@@ -184,6 +184,29 @@ describe('when something goes wrong', () => {
     expect(arrivals()).toBe(2)
   })
 
+  it('never goes back to the first board when it cannot look', async () => {
+    const { calls, cut, loseBoard, arrivals } = await enter()
+    await call()
+    await waitFor(() => expect(arrivals()).toBeGreaterThan(1))
+    loseBoard(true)
+    cut(9)
+    await waitFor(() => expect(isSteering()).toBe(false), { timeout: 5000 })
+    await waitFor(() => expect(isLive()).toBe(true))
+    loseBoard(false)
+    await key('1')
+    await key('1')
+    const [move] = await waitFor(() => { const moves = calls.filter(({ key: sent }) => sent === 'POST battles/b1/actions'); expect(moves).toHaveLength(1); return moves })
+    expect((move!.body as { version: number }).version).toBeGreaterThan(1)
+  })
+
+  it('keeps the keys of the cards still while its board lies over them', async () => {
+    const { calls } = await enter()
+    await click('mate-button')
+    await key('7')
+    expect(screen.getByTestId('stance-balanced')).toBeTruthy()
+    expect(calls.filter(({ key: sent }) => sent === 'POST battles/b1/actions')).toHaveLength(0)
+  })
+
   it('tells how it ended to somebody who has left the page', async () => {
     const { hold, router, arrivals } = await enter({ endsAt: 2 })
     const letGo = hold()

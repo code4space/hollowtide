@@ -40,8 +40,9 @@ function useReturns(workers: readonly MillWorkerView[]) {
     setState((old) => ({ ...old, busy: true, error: null }))
     for (const worker of waiting) {
       const answer = await bring(worker.id)
-      if (answer.error) return setState((old) => ({ ...old, busy: false, error: answer.error }))
-      setState((old) => ({ ...old, home: [...old.home, { worker, result: answer.data }] }))
+      // The others are still waiting
+      if (answer.error) setState((old) => ({ ...old, error: answer.error }))
+      else setState((old) => ({ ...old, home: [...old.home, { worker, result: answer.data }] }))
     }
     setState((old) => ({ ...old, busy: false }))
   }, [bring])
@@ -58,6 +59,8 @@ function useReturns(workers: readonly MillWorkerView[]) {
 export function Homecoming({ workers, porch, ceilingFor, onAgain, onClose }: Props) {
   const { home, busy, error, missing, tryAgain } = useReturns(workers)
   const [start, sending] = useStartShiftMutation()
+  const [refusal, setRefusal] = useState<unknown>(null)
+  const sent = useRef<StartShiftBody[]>([])
   const [told, setTold] = useState<readonly string[]>([])
   const [rush, setRush] = useState(false)
   useHush(true)
@@ -68,14 +71,16 @@ export function Homecoming({ workers, porch, ceilingFor, onAgain, onClose }: Pro
   const many = workers.length > 1
 
   async function again() {
-    const sent: StartShiftBody[] = []
-    for (const { worker } of useful) {
-      const answer = await start(planOf(worker))
-      if (answer.error) return
-      sent.push(planOf(worker))
+    setRefusal(null)
+    let trouble: unknown = null
+    for (const plan of useful.map(({ worker }) => planOf(worker)).filter(({ creatureId }) => !sent.current.some((one) => one.creatureId === creatureId))) {
+      const { error: refused } = await start(plan)
+      if (refused) trouble = refused
+      else sent.current.push(plan)
     }
+    if (trouble) return setRefusal(trouble)
     audio.play('teamIn')
-    onAgain(sent)
+    onAgain(sent.current)
   }
 
   return (
@@ -90,7 +95,7 @@ export function Homecoming({ workers, porch, ceilingFor, onAgain, onClose }: Pro
       {settled && home.length > 0 && !early && useful.length < home.length && (
         <p className="mill-hint">{many ? 'Not everybody has something left to learn at the wheel.' : 'It has nothing left to learn at the wheel.'}</p>
       )}
-      <ErrorAlert error={sending.error} />
+      {refusal !== null && <ErrorAlert error={refusal} />}
       <div className="mill-actions">
         {error !== null && missing.length > 0 && <Button tone="orange" onClick={tryAgain} data-testid="mill-home-retry">Call again</Button>}
         {!early && useful.length > 0 && (

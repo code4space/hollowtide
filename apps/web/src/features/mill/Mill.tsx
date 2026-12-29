@@ -101,11 +101,18 @@ export function Mill({ mill, player }: { mill: MillView; player: PlayerView }) {
       )}
       {looked && <WorkerSheet worker={looked} program={mill.programs.find(({ id }) => id === looked.program)!} now={now} onClose={close} onHome={() => welcome([looked])} />}
       {gone && <Vanished onSeen={close} />}
+      {sheet?.kind === 'send' && free <= 0 && <Shut onSeen={close} />}
       {sheet?.kind === 'home' && <Homecoming workers={sheet.workers} porch={sheet.porch} ceilingFor={ceilingFor} onClose={close} onAgain={close} />}
       {sheet?.kind === 'raise' && upgrade && <RaiseSheet upgrade={upgrade} balances={player.balances} onRaised={raised} onClose={close} />}
       {sheet?.kind === 'read' && <ReadDialog onClose={close} />}
     </div>
   )
+}
+
+// The last place was taken, here or on another device
+function Shut({ onSeen }: { onSeen: () => void }) {
+  useEffect(onSeen, [onSeen])
+  return null
 }
 
 function Vanished({ onSeen }: { onSeen: () => void }) {

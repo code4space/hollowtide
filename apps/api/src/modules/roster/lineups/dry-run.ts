@@ -11,7 +11,7 @@ import type { BattleState, Grade, UnitSetup } from '../../../engine/types.js';
 import type { Foes } from '../scout.js';
 import { listed, teamView } from '../team.js';
 
-export interface DryRun { team: UnitSetup[]; foes: Foes; level?: number; commands: CommandId[] }
+export interface DryRun { team: UnitSetup[]; foes: Foes; level?: number; commands: CommandId[] | null }
 
 const FIGHTS = 12;
 const BUDGET = 380;
@@ -110,7 +110,7 @@ function fallOf({ creatureId, name, elements }: UnitSetup, times: number, fights
 
 // The same question always gets the same answer
 export function seedOf(run: DryRun): number {
-  const text = JSON.stringify([run.team.map(({ creatureId, stats, skillRanks }) => [creatureId, stats, skillRanks]), run.foes, run.level, run.commands]);
+  const text = JSON.stringify([run.team.map(({ creatureId, stats, skillRanks, perks }) => [creatureId, stats, skillRanks, perks]), run.foes, run.level, run.commands]);
   let seed = 2_166_136_261;
   for (let i = 0; i < text.length; i++) seed = Math.imul(seed ^ text.charCodeAt(i), 16_777_619);
   return (seed >>> 0) % 1_000_000_007;

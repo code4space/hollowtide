@@ -7,7 +7,7 @@ import { conflict, rejected } from '../../http/errors.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 import { viewOf } from '../roster/service.js';
 import { completed, judgeTouches, mendedOf, qualityOf, steadyTouches } from './approach.js';
-import { guestsOf, meetingOf, movedOn, shadowsWait } from './guests.js';
+import { guestsOf, movedOn, shadowsWait } from './guests.js';
 import type { Random } from './odds.js';
 import { answerTo, putOut } from './offers.js';
 import { search } from './search.js';
@@ -53,13 +53,13 @@ export const beginApproach = (db: Db, random: Random, playerId: string, { charm,
 });
 
 export const makeOffer = (db: Db, random: Random, playerId: string, { touches, ...body }: OfferBody): Promise<OfferResult> => withPlayer(db, playerId, async (tx, player) => {
-  const { guest, guests } = await guestFor(tx, playerId, body);
+  const { guest } = await guestFor(tx, playerId, body);
   const approach = completed(guest.approach);
   if (!approach) throw conflict('no_approach', 'Put some bait out first');
   const { charm } = approach;
-  if (!touches && !BAIT[charm].sure && await meetingOf(tx, guest, guests) !== 'crew') throw rejected('not_known', 'Your Familiars have not met this kind yet. This one is up to you');
-  const judged = touches ? judgeTouches(approach, touches) : steadyTouches(approach);
   const { kin } = (await loadSnapshot(tx, playerId)).facts;
+  if (!touches && !BAIT[charm].sure && !kin.some(({ id }) => id === guest.speciesId)) throw rejected('not_known', 'None of this kind was ever your friend. This one is up to you');
+  const judged = touches ? judgeTouches(approach, touches) : steadyTouches(approach);
   const { joined, ...answer } = await answerTo(tx, random, player, guest, charm, judged, kin.length);
   return {
     ...answer, touches: judged, quality: Math.round(qualityOf(judged, charm) * 100), mended: mendedOf(judged, charm), caught: joined !== null,

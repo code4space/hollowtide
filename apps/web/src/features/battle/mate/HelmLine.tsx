@@ -36,7 +36,7 @@ export function HelmLine({ helm: { on, order, stance, stances, blocked, release 
       <button type="button" className="helm-order" onClick={(event) => { event.stopPropagation(); onBoard() }} aria-label={`Order: ${name}. Change it`} aria-keyshortcuts="H" data-testid="mate-order">
         <Icon src={stanceIcon('mate')} className="helm-wheel" /><span>{name}</span><KeyHint name="h" />
       </button>
-      <p key={order?.why} className="helm-said" aria-live="polite" data-testid="mate-note">{order ? order.why : 'I have the wheel.'}</p>
+      <p className="helm-news" aria-live="polite" data-testid="mate-note"><span key={order?.why} className="helm-said">{order ? order.why : 'I have the wheel.'}</span></p>
       {status}
       <Button size="small" weight="primary" onClick={(event) => { event.stopPropagation(); release() }} data-testid="mate-release"><span>Take the wheel</span> <KeyHint name="Escape" /></Button>
     </div>

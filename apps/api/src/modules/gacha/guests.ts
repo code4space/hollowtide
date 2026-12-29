@@ -50,12 +50,12 @@ export async function meetOf(db: Db | Tx, { loadout }: Pick<PlayerRow, 'loadout'
 const patienceAt = ({ place }: EncounterRow) => (placeNamed(place).habit.id === 'patience' ? PATIENCE : 0);
 // Guests of older days stay for one more
 export const attemptsOf = (guest: EncounterRow) => Math.max(attemptsFor(getSpecies(guest.speciesId).tier) + patienceAt(guest), guest.failedThrows + 1);
-export function guestView(guest: EncounterRow, meet: Meet, meeting: Meeting): EncounterView {
+export function guestView(guest: EncounterRow, meet: Meet, meeting: Meeting, befriended: boolean): EncounterView {
   const { id, failedThrows, approach, trail, favoured, place, grownLevel } = guest;
   const species = getSpecies(guest.speciesId);
   const { epithet, rumour } = loreOf(species);
   return {
-    id, species: speciesView(species), epithet, rumour, meeting, nature: natureOf(species), refusals: failedThrows,
+    id, species: speciesView(species), epithet, rumour, meeting, befriended, nature: natureOf(species), refusals: failedThrows,
     attempts: attemptsOf(guest), base: BASE_CHANCE[species.tier], parts: partsOf(meet), chances: chancesFor(meet), approach: completed(approach), trail, favoured,
     place, grown: grownLevel === null ? null : { level: grownLevel },
   };

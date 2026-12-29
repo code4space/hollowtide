@@ -225,7 +225,7 @@ Opens when the guide is finished.
 | 4 | 3 | The Wheel gives a fifth more | 900 dust, 1 Kiln Glass |
 | 5 | 4 | Everything takes a fifth less time | 1600 dust, 2 Deep Amber |
 
-- Whoever works at the mill is away: no fights, no expedition, no Spire. It can be called home at any time and keeps the experience of the time it was there.
+- Whoever works at the mill is away: no fights, no expedition, no Spire. Duels are the exception, because they only borrow its kind and give it nothing. It can be called home at any time and keeps the experience of the time it was there.
 - **Nobody learns more at the mill than you could show them.** Experience stops at the level of the strongest Familiar outside the mill. The mill lets the bench catch up; the front is won in fights.
 - Two at the wheel who share an element learn 10% faster.
 

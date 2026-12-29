@@ -29,6 +29,7 @@
 .helm-order:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: 3px; }
 .helm-line[data-on='true'] .helm-wheel { animation: helm-turn 3.2s steps(8) infinite alternate; }
 @keyframes helm-turn { from { transform: rotate(-45deg); } to { transform: rotate(45deg); } }
+.helm-news { display: flex; flex: 1; min-width: 0; margin: 0; }
 .helm-said { position: relative; flex: 1; min-width: 0; padding: 5px 9px; background: var(--c-paper); box-shadow: 0 0 0 2px #0f0c22; color: var(--c-ink); font-size: 0.8125rem; font-weight: 800; line-height: 1.25; animation: helm-says var(--motion-panel) steps(3); }
 .helm-said::before { content: ''; position: absolute; top: 50%; right: 100%; width: 8px; height: 12px; margin-top: -6px; background: var(--c-paper); clip-path: polygon(100% 0, 100% 100%, 0 50%); }
 .helm-said b { font: 400 var(--pixel-sm) / 1 var(--font-pixel); }
@@ -64,8 +65,9 @@
   .helm-button .helm-wide { display: inline; }
   .helm-button .helm-narrow { display: none; }
   .helm-order { flex-direction: row; gap: 8px; width: auto; min-height: 34px; padding: 0 4px; }
-  .helm-said { flex: 0 1 auto; padding-block: 4px; }
-  .helm-said + * { margin-left: auto; }
+  :is(.helm-news, .helm-said) { flex: 0 1 auto; }
+  .helm-said { padding-block: 4px; }
+  :is(.helm-news, .helm-said) + * { margin-left: auto; }
   .helm-line .btn { min-height: 32px; }
   .helm-stances { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 }

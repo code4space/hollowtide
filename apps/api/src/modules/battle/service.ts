@@ -15,9 +15,9 @@ import type { BattleState, Grade, UnitSetup } from '../../engine/types.js';
 import { battleView } from '../../engine/view.js';
 import type { VowPlan } from '../../engine/vow.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
-import { chosenCommands } from '../captain/service.js';
+import { ordersOf } from '../captain/service.js';
 import type { Random } from '../gacha/odds.js';
-import { hasFeature, requireFeature } from '../guide/progress.js';
+import { requireFeature } from '../guide/progress.js';
 import { count as tallyUp, seenKey } from '../journal/counters.js';
 import { battleSetup } from '../roster/creature.js';
 import { teamAtHome } from '../roster/service.js';
@@ -61,8 +61,7 @@ interface Ties { mode: SoloMode; wagerId?: string; expeditionId?: string; towerR
 interface BattlePlan extends Ties { team: UnitSetup[]; foes: UnitSetup[]; grade: Grade; boss?: BossRuleId; weather?: WeatherId; ahead?: HeadStart; vow?: VowPlan }
 
 export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { team, foes, grade, boss, weather, ahead, vow, ...ties }: BattlePlan): Promise<BattleStep> {
-  const mine = await hasFeature(tx, player.id, 'captain') ? await chosenCommands(tx, player.id) : null;
-  const battle = createBattle({ seed: freshSeed(), teams: [await withPerks(tx, player.id, team), foes], ai: [null, grade], boss, weather, ahead, vow, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
+  const battle = createBattle({ seed: freshSeed(), teams: [await withPerks(tx, player.id, team), foes], ai: [null, grade], boss, weather, ahead, vow, sleeper: ties.dive, commands: [await ordersOf(tx, player.id), ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
   await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
   return layDown(tx, random, player, battle, ties);
 }

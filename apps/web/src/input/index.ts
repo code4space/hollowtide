@@ -1,3 +1,4 @@
+export { useArrival } from './arrival'
 export { useBack } from './back'
 export { useInputMode } from './mode'
 export { useOwnArrows } from './movement'

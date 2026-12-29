@@ -9,6 +9,8 @@ import { Switch } from '../../../ui/Switch'
 import type { Helm } from './useHelm'
 import './helm.css'
 
+// The cards lie under the board
+const COVERED = Object.fromEntries(['5', '6', '7', '8', '9', 'c', 'f'].map((key) => [key, () => audio.play('miss')]))
 const STEPS: Record<string, 1 | -1> = { ArrowRight: 1, ArrowDown: 1, d: 1, s: 1, ArrowLeft: -1, ArrowUp: -1, a: -1, w: -1 }
 
 // Four orders, in the place of the cards
@@ -22,8 +24,12 @@ export function HelmBoard({ helm: { on, stance, stances, blocked, keeps, call, k
     call(id)
     onDone()
   }
-  useShortcuts(Object.fromEntries(stances.map(({ id, name }, at) => [String(at + 1), { label: name, run: () => choose(id) }])), { title: 'First mate' })
-  useEffect(() => { board.current?.querySelector<HTMLElement>('[aria-pressed="true"], button')?.focus({ preventScroll: true }) }, [])
+  useShortcuts({ ...COVERED, ...Object.fromEntries(stances.map(({ id, name }, at) => [String(at + 1), { label: name, run: () => choose(id) }])) }, { title: 'First mate' })
+  useEffect(() => {
+    const orders = board.current
+    const first = orders?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? orders?.querySelector<HTMLElement>('button')
+    first?.focus({ preventScroll: true })
+  }, [])
 
   // The arrows of the battle belong to the cards
   function step(event: KeyboardEvent) {

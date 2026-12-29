@@ -4,7 +4,7 @@ import { starUpCost } from '../../content/economy.js';
 import { masteryRank } from '../../content/mastery.js';
 import { perksOf, STAR_RUNGS } from '../../content/perks.js';
 import { getSpecies, youngest, type Species } from '../../content/species.js';
-import type { Tx } from '../../db/client.js';
+import type { Db, Tx } from '../../db/client.js';
 import { creatures, type CreatureRow } from '../../db/schema.js';
 import { creatureStats, levelCap, MAX_STAR } from '../../engine/stats.js';
 import type { UnitSetup } from '../../engine/types.js';
@@ -22,7 +22,7 @@ export function starUpOf({ star, level, temperament }: CreatureRow, species: Spe
 }
 
 // What stars and mastery bring to a fight. Duels never ask for it
-export async function withPerks(tx: Tx, playerId: string, team: UnitSetup[]): Promise<UnitSetup[]> {
+export async function withPerks(tx: Db | Tx, playerId: string, team: UnitSetup[]): Promise<UnitSetup[]> {
   const ids = team.flatMap(({ creatureId }) => creatureId ?? []);
   if (!ids.length) return team;
   const [rows, marks] = [await tx.select({ id: creatures.id, star: creatures.star }).from(creatures).where(inArray(creatures.id, ids)), await loadMarks(tx, playerId)];

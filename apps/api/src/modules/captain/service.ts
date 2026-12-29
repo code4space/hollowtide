@@ -6,6 +6,7 @@ import { findIsland } from '../../content/islands.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
 import { islandProgress, players } from '../../db/schema.js';
 import { rejected } from '../../http/errors.js';
+import { hasFeature } from '../guide/progress.js';
 
 export async function knownCommands(db: Db | Tx, playerId: string): Promise<CommandId[]> {
   const done = await db.select({ id: islandProgress.islandId }).from(islandProgress).where(and(eq(islandProgress.playerId, playerId), eq(islandProgress.completed, true)));
@@ -21,6 +22,8 @@ export async function chosenCommands(db: Db | Tx, playerId: string): Promise<Com
   return chosen.length ? chosen : FIRST_COMMANDS;
 }
 
+// Nobody gives orders before the captain has a voice
+export const ordersOf = async (db: Db | Tx, playerId: string): Promise<CommandId[] | null> => (await hasFeature(db, playerId, 'captain') ? chosenCommands(db, playerId) : null);
 export async function captainSheet(db: Db | Tx, playerId: string): Promise<CaptainSheet> {
   const [known, chosen] = [await knownCommands(db, playerId), await chosenCommands(db, playerId)];
   return {

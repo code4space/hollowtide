@@ -31,16 +31,18 @@ export function ReadDialog({ creature, onClose }: Props) {
   const { books, owned } = useBooks()
   const { crew, isLoading } = useWholeCrew()
   const [asked, setAsked] = useState<string | null>(creature?.id ?? null)
+  // The last book still wants to be heard out
+  const [begun, setBegun] = useState(false)
   const candidates = useMemo(() => candidatesFor('wheel', { crew, team: [], busy: new Map(crew.filter(({ awayUntil }) => awayUntil).map(({ id }) => [id, EXCUSES.mill])) }), [crew])
   const listener = crew.find(({ id }) => id === asked) ?? creature ?? bestOf(candidates)?.creature ?? null
   const title = creature ? `Read to ${creature.species.name}` : 'Read to somebody'
   return (
     <Modal title={title} onClose={onClose} width={creature ? 'normal' : 'wide'} testId="mill-read">
-      {!books || isLoading ? <Skeleton height={160} count={2} /> : owned === 0 ? (
+      {!books || isLoading ? <Skeleton height={160} count={2} /> : owned === 0 && !begun ? (
         <EmptyState title="The shelf is empty"><p>Pages turn up on errands, on the shores beyond the reeds, and wherever something large fell asleep.</p></EmptyState>
       ) : (
         <div className="mill-read" data-picks={!creature || undefined}>
-          {listener ? <Reading key={listener.id} listener={listener} teacher={teacherOf(crew, listener.id)} books={books} onBegin={() => setAsked(listener.id)} onClose={onClose} /> : <p className="mill-hint">Nobody at home has anything left to learn from a book.</p>}
+          {listener ? <Reading key={listener.id} listener={listener} teacher={teacherOf(crew, listener.id)} books={books} onBegin={() => { setAsked(listener.id); setBegun(true) }} onClose={onClose} /> : <p className="mill-hint">Nobody at home has anything left to learn from a book.</p>}
           {!creature && <CrewPicker label="Who listens" candidates={candidates} chosen={listener?.id ?? null} onChoose={(id) => { pressed(); setAsked(id) }} />}
         </div>
       )}

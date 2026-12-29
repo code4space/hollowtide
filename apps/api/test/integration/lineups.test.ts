@@ -99,6 +99,13 @@ describe('a dry run', () => {
     expect(view.fights >= 1 && view.won <= view.fights).toBe(true);
     expect(await game.db.select().from(creatures).where(eq(creatures.playerId, p.id))).toEqual(before);
   });
+  it('asks for a pause after many in a minute, and holds up nothing else', async () => {
+    const { p } = await captain();
+    const asked = [];
+    for (let i = 0; i < 16; i++) asked.push((await p.call('post', '/roster/dry-run', { creatureIds: [] })).status);
+    expect([asked[14], asked[15]]).toEqual([400, 429]);
+    expect((await p.call('get', '/roster/lineups')).status).toBe(200);
+  });
   it('refuses the creatures of others and odd questions', async () => {
     const [{ p, of }, stranger] = [await captain(), await game.join(false)];
     const other = await game.give(stranger.id, 'Quarrat');

@@ -14,9 +14,12 @@ export function useMill() {
   useEffect(() => {
     if (!Number.isFinite(due)) return
     let timer = 0
+    let wait = ONCE_MORE
     const ask = () => {
       void refetch()
-      timer = window.setTimeout(ask, ONCE_MORE)
+      timer = window.setTimeout(ask, wait)
+      // This device may be ahead of its time
+      wait = Math.min(LOOK_AGAIN, wait * 2)
     }
     timer = window.setTimeout(ask, Math.max(0, due - Date.now()) + GRACE)
     return () => clearTimeout(timer)

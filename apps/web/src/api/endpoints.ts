@@ -70,7 +70,19 @@ const atTheHollows = {
 
 const atTheMill = {
   onQueryStarted: (_arg: unknown, lifecycle: Lifecycle<MillView>) => storeMill(lifecycle),
-  invalidatesTags: (_result: unknown, error: unknown): ('Mill' | 'Player' | 'Roster')[] => (error ? ['Mill'] : ['Player', 'Roster']),
+  invalidatesTags: (_result: unknown, error: unknown): ('Mill' | 'Player' | 'Roster' | 'Creature')[] => (error ? ['Mill'] : ['Player', 'Roster', 'Creature']),
+}
+
+// What is kept is the same for every fight ahead
+const onTheShelf = {
+  async onQueryStarted(_arg: unknown, { dispatch, getState, queryFulfilled }: Lifecycle<LineupsView['saved']> & { getState: () => unknown }) {
+    const result = await Promise.resolve(queryFulfilled).catch(() => null)
+    if (!result) return
+    for (const { endpointName, originalArgs } of api.util.selectInvalidatedBy(getState() as Parameters<typeof api.util.selectInvalidatedBy>[0], ['Lineups'])) {
+      if (endpointName === 'getLineups') dispatch(api.util.updateQueryData('getLineups', originalArgs as Outlook, (view) => { view.saved = result.data }))
+    }
+  },
+  invalidatesTags: (_result: unknown, error: unknown): 'Lineups'[] => (error ? ['Lineups'] : []),
 }
 
 export const api = createApi({
@@ -163,7 +175,7 @@ export const api = createApi({
         const result = await queryFulfilled.catch(() => null)
         if (result) dispatch(api.util.upsertQueryData('getGacha', undefined, result.data.state))
       },
-      invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player', 'Roster', 'Almanac']),
+      invalidatesTags: (_result, error) => (error ? ['Gacha'] : ['Player', 'Roster', 'Creature', 'Almanac']),
     }),
 
     getCaptain: build.query<CaptainSheet, void>({ query: () => 'captain', providesTags: ['Captain'], keepUnusedDataFor: 0 }),
@@ -218,7 +230,7 @@ export const api = createApi({
         const result = await queryFulfilled.catch(() => null)
         if (result) dispatch(api.util.upsertQueryData('getCreature', result.data.creature.id, result.data.creature))
       },
-      invalidatesTags: (_result, error, { id }) => (error ? [{ type: 'Creature', id }] : ['Player', 'Roster', 'Almanac']),
+      invalidatesTags: (_result, error, { id }) => (error ? [{ type: 'Creature', id }] : ['Player', 'Roster', 'Creature', 'Almanac']),
     }),
     starUp: build.mutation<CreatureView, string>({
       query: (id) => ({ url: `roster/${id}/star`, method: 'POST' }),
@@ -228,7 +240,8 @@ export const api = createApi({
     upgradeSkill: build.mutation<CreatureView, { id: string; skillId: string }>({
       query: ({ id, skillId }) => ({ url: `roster/${id}/skill`, method: 'POST', body: { skillId } }),
       onQueryStarted: (_arg, lifecycle) => storeCreature(lifecycle),
-      invalidatesTags: ['Player', 'Roster'],
+      // The whole family shares its echoes
+      invalidatesTags: ['Player', 'Roster', 'Creature'],
     }),
 
     startTrial: build.mutation<BattleStep, TrialBody & { id: string }>({
@@ -249,12 +262,10 @@ export const api = createApi({
       providesTags: ['Lineups', 'Roster'],
     }),
     saveLineup: build.mutation<LineupsView['saved'], SaveLineupBody & { slot: number }>({
-      query: ({ slot, ...body }) => ({ url: `roster/saved-lineups/${slot}`, method: 'PUT', body }),
-      invalidatesTags: ['Lineups'],
+      query: ({ slot, ...body }) => ({ url: `roster/saved-lineups/${slot}`, method: 'PUT', body }), ...onTheShelf,
     }),
     forgetLineup: build.mutation<LineupsView['saved'], number>({
-      query: (slot) => ({ url: `roster/saved-lineups/${slot}`, method: 'DELETE' }),
-      invalidatesTags: ['Lineups'],
+      query: (slot) => ({ url: `roster/saved-lineups/${slot}`, method: 'DELETE' }), ...onTheShelf,
     }),
     // Changes nothing, it only takes a moment
     dryRun: build.mutation<DryRunView, DryRunBody>({ query: (body) => ({ url: 'roster/dry-run', method: 'POST', body }) }),
@@ -272,7 +283,7 @@ export const api = createApi({
         dispatch(api.util.upsertQueryData('getMill', undefined, result.data.mill))
         dispatch(api.util.upsertQueryData('getCreature', result.data.creature.id, result.data.creature))
       },
-      invalidatesTags: (_result, error) => (error ? ['Mill'] : ['Player', 'Roster']),
+      invalidatesTags: (_result, error) => (error ? ['Mill'] : ['Player', 'Roster', 'Creature']),
     }),
 
     getCompanion: build.query<CompanionView, string>({
@@ -284,7 +295,7 @@ export const api = createApi({
     care: build.mutation<CareResult, CareBody & { id: string }>({
       query: ({ id, ...body }) => ({ url: `roster/${id}/care`, method: 'POST', body }),
       onQueryStarted: (_arg, lifecycle) => storeCare(lifecycle),
-      invalidatesTags: (_result, error, { id }) => (error ? [{ type: 'Bond', id }, 'Player'] : ['Player', 'Roster', 'Cove']),
+      invalidatesTags: (result, error, { id }) => (error ? [{ type: 'Bond', id }, 'Player'] : ['Player', 'Roster', 'Cove', ...(result?.rankUp ? ['Creature' as const] : [])]),
     }),
     wear: build.mutation<CompanionView, LookBody & { id: string }>({
       query: ({ id, ...body }) => ({ url: `roster/${id}/look`, method: 'PUT', body }), ...afterBonding,

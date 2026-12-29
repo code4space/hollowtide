@@ -42,10 +42,12 @@ import * as tower from './modules/tower/service.js';
 const REFRESH_COOKIE = 'refresh';
 // Slows guessing from many addresses
 const GUESSES_PER_NAME = 10;
+// Each one is a dozen whole fights
+const REHEARSALS = 15;
 const RANDOM_STEPS = 2 ** 47;
 const secureRandom: Random = () => randomInt(RANDOM_STEPS) / RANDOM_STEPS;
 
-export interface AppOptions { db: Db; config: Config; logger: Logger; live: Live; random?: Random; limits?: { auth: number; failedLogins: number; game: number } }
+export interface AppOptions { db: Db; config: Config; logger: Logger; live: Live; random?: Random; limits?: { auth: number; failedLogins: number; game: number; rehearsals?: number } }
 
 export function createApp({ db, config, logger, live, random = secureRandom, limits = { auth: 20, failedLogins: 10, game: 240 } }: AppOptions) {
   const app = express();
@@ -65,7 +67,7 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
   ];
   app.use('/api', authRoutes(db, config, limiter(limits.auth), guessLimits));
   app.get('/api/gacha/odds', (_request, response) => void response.json(publishedOdds()));
-  app.use('/api', requirePlayer(config.jwtSecret), limiter(limits.game, { keyGenerator: playerIdOf }), guideGate(db), gameRoutes(db, random), liveRoutes(db, live));
+  app.use('/api', requirePlayer(config.jwtSecret), limiter(limits.game, { keyGenerator: playerIdOf }), guideGate(db), gameRoutes(db, random, limiter(limits.rehearsals ?? REHEARSALS, { keyGenerator: playerIdOf })), liveRoutes(db, live));
   app.use(() => { throw notFound('Nothing here'); });
   app.use(handleErrors(logger));
   return app;
@@ -100,7 +102,7 @@ function authRoutes(db: Db, config: Config, limit: RequestHandler, limitGuesses:
   return routes;
 }
 
-function gameRoutes(db: Db, random: Random) {
+function gameRoutes(db: Db, random: Random, limitRehearsals: RequestHandler) {
   const routes = Router();
   const id = (params: unknown) => parse(idParam, params).id;
 
@@ -130,7 +132,7 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/roster/scout', async (request, response) => void response.json(await roster.scout(db, playerIdOf(request), parse(scoutQuerySchema, request.query))));
   routes.get('/roster/suggestion', async (request, response) => void response.json(await roster.suggest(db, playerIdOf(request), parse(suggestQuerySchema, request.query))));
   routes.get('/roster/lineups', async (request, response) => void response.json(await lineups.readLineups(db, playerIdOf(request), parse(lineupsQuerySchema, request.query))));
-  routes.post('/roster/dry-run', async (request, response) => void response.json(await lineups.dryRun(db, playerIdOf(request), parse(dryRunSchema, request.body))));
+  routes.post('/roster/dry-run', limitRehearsals, async (request, response) => void response.json(await lineups.dryRun(db, playerIdOf(request), parse(dryRunSchema, request.body))));
   routes.put('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.saveLineup(db, playerIdOf(request), parse(slotParam, request.params).slot, parse(saveLineupSchema, request.body))));
   routes.delete('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.dropLineup(db, playerIdOf(request), parse(slotParam, request.params).slot)));
   routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));

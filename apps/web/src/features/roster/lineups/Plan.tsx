@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { LineupView, UpgradeView } from '@hollowtide/contracts'
+import { useArrival } from '../../../input'
 import { strategyIcon, uiIcon } from '../../../lib/art'
 import { useMediaQuery } from '../../../lib/useMediaQuery'
 import { Button } from '../../../ui/Button'
@@ -51,6 +52,7 @@ interface Props {
 export function Plan({ lineup, isYours, onBack, onTake, onTry, onCompare, onKeep }: Props) {
   const { strategy, name, idea, plan, members, strengths, weaknesses, counters, axes, commands, against, upgrades, lacks } = lineup
   const ids = members.map(({ creatureId }) => creatureId)
+  const title = useArrival<HTMLHeadingElement>()
   const { members: crew, comers, missing } = useComers(ids)
   const [now, later] = [upgrades.filter(({ when }) => when === 'now').length, upgrades.filter(({ when }) => when === 'grow').length]
   const swap = ({ place, joins }: UpgradeView) => onTake(ids.map((id, at) => (at === place ? joins.id : id)), `${name}, with ${joins.species.name}.`)
@@ -59,7 +61,7 @@ export function Plan({ lineup, isYours, onBack, onTake, onTry, onCompare, onKeep
       <header className="plan-head">
         <Button size="small" tone="dark" icon={uiIcon('chevronLeft')} onClick={onBack} data-testid="ideas-back">All ideas</Button>
         <Icon src={strategyIcon(strategy)} size={48} />
-        <div><h2>{name}</h2><p>{idea}</p></div>
+        <div><h2 ref={title} tabIndex={-1}>{name}</h2><p>{idea}</p></div>
         {against && <Against against={against} />}
       </header>
       <div className="plan-parts">

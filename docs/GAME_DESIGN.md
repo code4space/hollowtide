@@ -118,7 +118,7 @@ Before a fight the server tells the player what the chosen team does together, f
 
 - Level cap is star x 30, five stars.
 - Arena enemies follow the stars and ability ranks of your team. Without that, a grown team won every arena fight in four rounds.
-- Duplicates give the first two extra stars, then shards, and always 2 echoes for the family. The last two stars cost 120 and 240 shards.
+- Duplicates give the first two extra stars, then shards, and always 2 echoes for the family. The last two stars cost 160 and 360 shards.
 - Eight temperaments shift one stat up and one down by 10%.
 
 **Stars.** Each one raises the level cap and makes a Familiar 4% stronger. From the third on it also brings something one can feel:

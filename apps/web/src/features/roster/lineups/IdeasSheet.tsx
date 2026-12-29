@@ -33,6 +33,7 @@ function Ideas({ view, outlook, onClose }: { view: LineupsView; outlook: Outlook
   const { lineup: { team, send }, foes } = useCrew()
   const [tab, setTab] = useState<Tab>('ideas')
   const [opened, setOpened] = useState<StrategyId | null>(null)
+  const [last, setLast] = useState<StrategyId | null>(null)
   const [pair, setPair] = useState<[string, string]>(() => [OWN, facingYours(view, team)])
   const [trying, setTrying] = useState<Keeping | null>(null)
   const [keeping, setKeeping] = useState<Keeping | null>(null)
@@ -73,7 +74,7 @@ function Ideas({ view, outlook, onClose }: { view: LineupsView; outlook: Outlook
       )}
       {!plan && (
         <TabPanel name="lineups" open={tab}>
-          {tab === 'ideas' && <IdeasBoard view={view} known={Boolean(foes?.kinds.length)} team={team} onOpen={setOpened} />}
+          {tab === 'ideas' && <IdeasBoard view={view} known={Boolean(foes?.kinds.length)} team={team} last={last} onOpen={(id) => { setOpened(id); setLast(id) }} />}
           {tab === 'versus' && <Versus choices={choices} left={pair[0]} right={pair[1]} outlook={outlook} onPick={(...next) => setPair(next)} onTake={take} />}
           {tab === 'saved' && <Saved saved={view.saved} slots={view.slots} team={team} keeping={keeping} onKept={() => setKeeping(null)} onTake={take} onCompare={(slot) => compare(`saved-${slot}`)} />}
         </TabPanel>

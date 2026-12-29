@@ -1,4 +1,5 @@
 import type { LineupsView, LineupView } from '@hollowtide/contracts'
+import { useArrival } from '../../../input'
 import { strategyIcon, uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { Faces } from './Faces'
@@ -36,10 +37,11 @@ function Card({ lineup: { strategy, name, idea, members, against }, why, isYours
   )
 }
 
-interface Props { view: LineupsView; known: boolean; team: string[]; onOpen: (strategy: LineupView['strategy']) => void }
+interface Props { view: LineupsView; known: boolean; team: string[]; last: LineupView['strategy'] | null; onOpen: (strategy: LineupView['strategy']) => void }
 
 // Several good answers, never one right one
-export function IdeasBoard({ view: { lineups, picks }, known, team, onOpen }: Props) {
+export function IdeasBoard({ view: { lineups, picks }, known, team, last, onOpen }: Props) {
+  const board = useArrival<HTMLDivElement>(last ? `[data-testid="idea-${last}"]` : 'button')
   const whyOf = new Map(picks.map(({ strategy, why }) => [strategy, why]))
   const fitting = picks.flatMap(({ strategy }) => lineups.find((lineup) => lineup.strategy === strategy) ?? [])
   const others = lineups.filter(({ strategy }) => !whyOf.has(strategy))
@@ -55,7 +57,7 @@ export function IdeasBoard({ view: { lineups, picks }, known, team, onOpen }: Pr
   )
   if (!lineups.length) return <p>Too few Familiars for a plan. Befriend a few more, then come back.</p>
   return (
-    <div className="ideas-board" data-testid="ideas-board">
+    <div ref={board} className="ideas-board" data-testid="ideas-board">
       {fitting.length > 0 && (
         <section>
           <h3 className="section-title">{known ? 'These suit the fight ahead' : 'These suit your crew'}</h3>

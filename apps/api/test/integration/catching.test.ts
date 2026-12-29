@@ -196,6 +196,16 @@ describe('an offer', () => {
     expect((await bait(p, encounter!)).status).toBe(200);
     expect((await shore(p)).balances.reed).toBe(WELCOME.reed! - 2);
   });
+  it('can be left to the crew also when its friend of that kind has grown up', async () => {
+    const p = await game.join();
+    const { id } = await game.give(p.id, COMMON);
+    await game.db.update(creatures).set({ exiledAt: new Date() }).where(eq(creatures.id, id));
+    const guest = await guestOf(game, p, COMMON);
+    const { encounter } = await shore(p);
+    expect([encounter!.befriended, encounter!.meeting === 'crew']).toEqual([true, false]);
+    await bait(p, guest);
+    expect((await offer(p, guest, null)).status).toBe(200);
+  });
   it('can be left to the crew only when the crew knows the kind', async () => {
     const p = await game.join();
     const stranger = await guestOf(game, p, COMMON);

@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { BattleStep, Stance, StartSleeperBody, TrialBody } from '@hollowtide/contracts'
 import { api } from '../../api/endpoints'
+import { signedOut } from '../../api/session'
 
 // How the player likes the first mate, until the page is closed
 export interface MateHabit {
@@ -23,9 +24,11 @@ interface BattleState {
   mate: MateHabit
 }
 
+const initialState: BattleState = { opening: null, lastTeam: null, lastDive: null, lastTrial: null, mate: { stance: 'balanced', keeps: false, offFor: null } }
+
 export const battleSlice = createSlice({
   name: 'battle',
-  initialState: { opening: null, lastTeam: null, lastDive: null, lastTrial: null, mate: { stance: 'balanced', keeps: false, offFor: null } } as BattleState,
+  initialState,
   reducers: {
     battleStarted: (state, action: PayloadAction<BattleStep>) => {
       state.opening = action.payload
@@ -44,7 +47,7 @@ export const battleSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addMatcher(api.endpoints.startTrial.matchFulfilled, (state, { meta }) => {
+    builder.addCase(signedOut, () => initialState).addMatcher(api.endpoints.startTrial.matchFulfilled, (state, { meta }) => {
       state.lastTrial = meta.arg.originalArgs
     })
   },

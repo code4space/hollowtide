@@ -27,6 +27,7 @@ export function useBattle() {
   const [sendForfeit, forfeitState] = useForfeitBattleMutation()
   const [sendLead, leadState] = useLeadBattleMutation()
   const [notice, setNotice] = useState('')
+  const [error, setError] = useState<unknown>()
   const started = useRef(false)
   const here = useRef(true)
   const [mountedAt] = useState(Date.now)
@@ -61,8 +62,9 @@ export function useBattle() {
   const busy = playing || actionState.isLoading || forfeitState.isLoading || leadState.isLoading
 
   async function resume() {
-    const { data } = await active.refetch()
-    if (!data) return
+    const { data, isSuccess } = await active.refetch()
+    // A failed answer still carries the old board
+    if (!isSuccess) return
     if (data.battle) {
       reset(data.battle)
       setNotice('The battle had moved on. Resumed from the server.')
@@ -77,6 +79,7 @@ export function useBattle() {
   async function run(request: () => Promise<{ data?: BattleStep; error?: unknown }>): Promise<Answer> {
     if (!final || busy) return NO_ANSWER
     setNotice('')
+    setError(undefined)
     const result = await request()
     if (result.data) {
       play(final, result.data)
@@ -84,6 +87,8 @@ export function useBattle() {
       if (!here.current && result.data.battle.winner !== null) tellAfar(result.data.battle.winner === 0)
       return { isTaken: true, refusal: null, step: result.data }
     }
+    if (!here.current) return NO_ANSWER
+    if (!isConflict(result.error)) setError(result.error)
     if (codeOf(result.error) === 'drill_step') {
       return { isTaken: false, refusal: errorMessage(result.error) }
     }
@@ -97,8 +102,8 @@ export function useBattle() {
 
   // A move may count although its answer got lost
   async function catchUp(): Promise<Led> {
-    const { data } = await active.refetch()
-    if (!data) return { way: 'stopped' }
+    const { data, isSuccess } = await active.refetch()
+    if (!isSuccess) return { way: 'missed' }
     if (!data.battle) {
       await resume()
       return { way: 'stopped' }
@@ -115,15 +120,13 @@ export function useBattle() {
     return isUnreached(trouble) ? catchUp() : { way: 'stopped' }
   }
 
-  const error = actionState.error ?? forfeitState.error ?? leadState.error
-
   return {
     ...playback,
     active,
     loading: active.isFetching || (!fresh && !active.isError),
     busy,
     notice,
-    error: isConflict(error) ? undefined : error,
+    error,
     act,
     lead,
     forfeit,

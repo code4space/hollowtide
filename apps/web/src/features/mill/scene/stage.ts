@@ -26,6 +26,7 @@ export class MillStage {
   private state: MillState = { level: 1, places: 1, hour: 12 }
   private view: View = { width: 0, height: 0, inset: 0 }
   private time = 0
+  private invited = 0
 
   constructor(private readonly canvas: HTMLCanvasElement, data: SceneData) {
     this.ctx = canvas.getContext('2d')!
@@ -65,7 +66,10 @@ export class MillStage {
   }
 
   async invite(posted: readonly Posted[]) {
+    const turn = ++this.invited
     await Promise.all(posted.map(({ being }) => this.painter.sheets.load(being)))
+    // Slow pictures of an older list
+    if (turn !== this.invited) return
     this.painter.sheets.keep(posted.map(({ being }) => being.id))
     this.crew.invite(posted, this.plan, this.calm)
   }

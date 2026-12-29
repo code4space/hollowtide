@@ -21,6 +21,17 @@ describe('the way to the shelf', () => {
     expect(screen.queryByTestId('mill-picker')).toBeNull()
   })
 
+  it('lets the last book be heard out', async () => {
+    let owned: { notes?: number } = { notes: 1 }
+    mockMill(() => makeMill({ owned }), { 'POST roster/p/read': () => { owned = {}; return { body: { creature: { ...pupil, level: 5 }, levelBefore: 3, expGained: 150, used: 1, balances: {}, text: 'It turned the page itself.' } } } })
+    show()
+    fireEvent.click(await screen.findByTestId('read-to-it'))
+    fireEvent.click(await screen.findByTestId('mill-read-aloud'))
+    expect((await screen.findByTestId('mill-heard')).textContent).toContain('It turned the page itself.')
+    await new Promise((done) => setTimeout(done, 100))
+    expect(screen.getByTestId('mill-heard')).toBeTruthy()
+  })
+
   it('is gone without books, and waits while somebody is away', async () => {
     const calls = mockMill(() => makeMill())
     const { unmount } = show()

@@ -1,6 +1,6 @@
 # Hollowtide
 
-RPG koleksi makhluk berbasis browser: 95 Familiar yang masing-masing punya sifat, suara, dan cara bergerak sendiri, battle turn-based tiga lawan tiga dengan 57 ultimate yang semuanya berbeda, lima pulau untuk dijelajahi, lima bos raksasa di bawahnya, minigame menangkap yang sepenuhnya gratis, misi, duel, dan menara tanpa akhir.
+RPG koleksi makhluk berbasis browser: 116 Familiar yang masing-masing punya sifat, suara, dan cara bergerak sendiri, battle turn-based tiga lawan tiga dengan 71 ultimate yang semuanya berbeda, lima pulau untuk dijelajahi, lima bos raksasa di bawahnya, tiga tempat memanggil Familiar yang semuanya gratis, misi, duel, dan menara tanpa akhir.
 
 Pemain baru mulai di the Cove, pantai tempat Familiar tinggal, berjalan, dan dirawat. Pemandu membuka fitur satu per satu, dan empat latihan bertarung mengajarkan caranya langsung di dalam battle. Semakin akrab dengan satu Familiar, semakin banyak yang terbuka: kostum, aksesori, suara, gerakan, dan cerita. Tidak ada yang menambah kekuatan, dan tidak ada yang hilang kalau absen.
 
@@ -20,6 +20,26 @@ Di bawah setiap pulau tidur seekor **Sleeper**, sepuluh kali lebih besar dari ti
 
 <img src="./docs/images/approach.png" width="640" alt="Encounter: sentuhan Perfect pada Loominous, lingkaran berikutnya sudah mengecil ke arahnya"/>
 
+## Tiga tempat memanggil
+
+Familiar baru tidak datang dari satu layar yang sama. Setiap tempat punya pemandangan, penghuni, dan kebiasaan sendiri:
+
+| Tempat | Penghuni | Kebiasaan |
+|---|---|---|
+| **The Reed Hollow**, pantai asal | Bloom, Stone, Ember, Venom | Tamunya sabar, satu kesempatan lebih banyak |
+| **The Sunken Stair**, di bawah Lanternmire | Tide, Frost, Gloom | Dua bayangan muncul, pilih satu |
+| **The Broken Orrery**, tebing di Vane Stacks | Gale, Spark, Lumen | Lensa bisa diarahkan ke satu elemen |
+
+<!-- hollows -->
+
+Bentuk evolusi hampir tidak pernah datang sendiri. Yang paling besar harus dibesarkan: naik level, akrab, lalu lulus ujian melawan bayangannya sendiri.
+
+## Menyusun tim
+
+**Ideas** menyusun delapan cara menang dari Familiar yang benar-benar dimiliki, lengkap dengan alasan, kelemahan, dan siapa yang mengalahkannya. Tim bisa dibandingkan, dicoba tanpa risiko, dan disimpan. **First mate** bisa memimpin battle biasa dengan empat gaya, dan selalu menjelaskan alasannya. Kemudi bisa diambil alih kapan saja.
+
+<!-- teams -->
+
 ## Untuk mulai
 
 Butuh Node 22 atau lebih baru. PostgreSQL tidak perlu diinstall, server menjalankan versi lokalnya sendiri.
@@ -38,7 +58,7 @@ Buka `http://localhost:5300`. Server game berjalan di `http://localhost:3101`, d
 | `apps/api` | Server: aturan battle, hadiah, progres. Express, Drizzle, Postgres |
 | `apps/web` | Game di browser: React, Vite, dan `art` yang memahat semua gambar dari kode |
 | `packages/contracts` | Tipe yang dipakai bersama oleh server dan browser |
-| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [perombakan gameplay](docs/OVERHAUL.md), [bos, latihan, dan tangkapan](docs/DEEP_WATER.md), [cara membuat Sleeper](docs/SLEEPERS.md), [arsitektur](docs/ARCHITECTURE.md), [Familiar baru](docs/ROSTER.md) |
+| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [perombakan gameplay](docs/OVERHAUL.md), [bos, latihan, dan tangkapan](docs/DEEP_WATER.md), [tempat memanggil, evolusi, tim, dan kincir](docs/WILD_SHORES.md), [akun percobaan](docs/TEST_ACCOUNTS.md), [cara membuat Sleeper](docs/SLEEPERS.md), [arsitektur](docs/ARCHITECTURE.md), [Familiar baru](docs/ROSTER.md) |
 
 ## Perintah
 
@@ -49,6 +69,7 @@ Buka `http://localhost:5300`. Server game berjalan di `http://localhost:3101`, d
 | `npm run build` | Build production |
 | `npm run art` | Bangun ulang semua gambar. `npm run art -- brinepup` untuk satu makhluk |
 | `npm run seed -- demo long-enough-1 30 2` | Pemain demo: semua makhluk di sekitar level 30, dua pulau sudah selesai |
+| `npm run seed -- accounts` | Lima [akun percobaan](docs/TEST_ACCOUNTS.md): pemain baru, semua terbuka, evolusi, memanggil, dan menyusun tim |
 | `npm run bots -- 4 60` | Bot memainkan seluruh game dan melaporkan keseimbangan |
 
 Perintah khusus server ada di [apps/api/README.md](apps/api/README.md), cara memahat makhluk di [apps/web/art/README.md](apps/web/art/README.md).
@@ -64,7 +85,7 @@ Seluruh game bisa dimainkan dengan keyboard, mouse, atau sentuhan. Tekan `?` di 
 | `1` sampai `5`, `F` | Di battle: Attack, Knack, Element, Signature, Guard, Ultimate |
 | `C`, `6` sampai `9` | Di battle: panel captain, keempat perintah captain |
 | `Q` dan `E`, `I` | Di battle: lihat makhluk lain, baca detailnya |
-| `R`, `P` | Di battle: kecepatan, menu |
+| `R`, `P`, `H` | Di battle: kecepatan, menu, first mate |
 | `R`, `B` | Di Encounter: cari tamu, tebar umpan |
 | `1` sampai `4`, `F` | Di Encounter: pilih umpan, serahkan pada Familiar terdepan |
 | `Space` atau `Enter` | Saat mendekati tamu: sentuh lingkaran |

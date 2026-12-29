@@ -58,12 +58,8 @@ export function DryRunSheet({ name, ids, foes, onClose }: Props) {
               <Tally result={result} />
             </div>
             <div role="status">{result ? <Outcome result={result} /> : <p>Trying it out. Nothing is at stake.</p>}</div>
-            {result && (
-              <>
-                <p className="muted rehearse-note">Played by a sensible hand. Yours may do better.</p>
-                <Button onClick={again} icon={uiIcon('refresh')} data-testid="dry-run-again">Try again</Button>
-              </>
-            )}
+            {result && <p className="muted rehearse-note">Played by a sensible hand. Yours may do better.</p>}
+            <Button onClick={() => result && again()} aria-disabled={!result || undefined} icon={uiIcon('refresh')} data-testid="dry-run-again">Try again</Button>
           </>
         )}
       </div>

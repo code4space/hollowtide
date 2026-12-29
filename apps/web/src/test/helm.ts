@@ -27,6 +27,7 @@ export function mockMate({ battle = {}, endsAt = 99, more = {} }: Options = {}) 
   let cuts = 0
   let isCountedAnyway = false
   let arrived = 0
+  let boardIsLost = false
   const advance = (): BattleStep => {
     const version = now.version + 1
     now = { ...now, version, winner: version >= endsAt ? 0 : null }
@@ -34,7 +35,7 @@ export function mockMate({ battle = {}, endsAt = 99, more = {} }: Options = {}) 
   }
   const calls = mockApi({
     ...signedInHandlers,
-    'GET battles/active': () => ({ body: { battle: now.winner === null ? now : null } }),
+    'GET battles/active': () => (boardIsLost ? { status: 503, body: { error: { code: 'busy', message: 'Later' } } } : { body: { battle: now.winner === null ? now : null } }),
     'POST battles/b1/mate': (body) => ((body as MateBody).version === now.version
       ? { body: { ...advance(), mate: { action: { type: 'attack', target: 'foe' }, why: `Move ${now.version - 1}.` } } }
       : { status: 409, body: { error: { code: 'stale', message: 'The battle has moved on' } } }),
@@ -64,6 +65,7 @@ export function mockMate({ battle = {}, endsAt = 99, more = {} }: Options = {}) 
       return () => letGo()
     },
     cut(times: number, counted = false) { cuts = times; isCountedAnyway = counted },
+    loseBoard(lost: boolean) { boardIsLost = lost },
     // Somebody else moved the fight on
     overtake() { now = { ...now, version: now.version + 5 } },
   }
