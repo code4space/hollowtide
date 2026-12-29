@@ -6,6 +6,7 @@ import { barOf, conditionOf, stampOf, underWeather, unitOf } from './rules.js';
 import { resists, statusChange, tickFactor, traitWorks } from './traits.js';
 import type { BattleState, Condition, Scene, Unit } from './types.js';
 import { byOf, heal } from './vitals.js';
+import { letOut } from './vow.js';
 
 export const STATUS_TURNS: Record<StatusKind, number> = { burn: 3, poison: 4, chill: 3, shock: 3, sleep: 2 };
 const TICK: Partial<Record<StatusKind, number>> = { burn: 0.05, poison: 0.08 };
@@ -70,6 +71,7 @@ export function endConditions(scene: Scene, unit: Unit, ends: (condition: Condit
 function letGo(scene: Scene, unit: Unit, { id, by, tied, stock = 0 }: Condition) {
   const other = unitOf(scene.state, tied);
   if (other) endConditions(scene, other, (condition) => condition.id === id && condition.tied === unit.id);
+  if (id === 'echoes') letOut(scene.state, unit, stock);
   if (id === 'threads' && stock) heal(scene, unit, stock, unitOf(scene.state, by) ?? unit, 'threads');
 }
 // Turns count down after the bearer acts
