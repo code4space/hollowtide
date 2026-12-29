@@ -27,7 +27,7 @@ export const flagOf = ({ sleeperId, depth }: Progress): FlagView | null =>
   (depth >= FLAG_FROM ? { id: sleeperId, name: getSleeper(sleeperId).flag, gilded: depth >= GILDED_FROM } : null);
 export const flagNamed = (flag: { id: SleeperId; gilded: boolean } | null): FlagView | null => flag && { ...flag, name: getSleeper(flag.id).flag };
 
-export const RESTLESS_REWARD: Partial<Balances> = { draw: 5, pearl: 1, shard: 15, dust: 60 };
+export const RESTLESS_REWARD: Partial<Balances> = { draw: 5, pearl: 1, amber: 1, log: 1, shard: 15, dust: 60 };
 export const RESTLESS_KEY = 'restless';
 export interface Restless { id: SleeperId; depth: Depth; twist: TwistDef; week: Period }
 // Only those put to sleep before can turn over

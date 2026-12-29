@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import type { DeepRewards } from '@hollowtide/contracts';
+import { AMBER_FINDS } from '../../content/amber.js';
 import { getSleeper } from '../../content/sleepers.js';
 import type { SleeperDef } from '../../content/sleepers/types.js';
 import { speciesNamed } from '../../content/species.js';
@@ -46,8 +47,8 @@ export async function settleSleeper(tx: Tx, player: PlayerRow, dive: Dive, battl
   const nothing: DeepRewards = { sleeperId: dive.id, depth: dive.depth, first: false, familiar: null, title: null, flag: null, feats: [], learned, advice: null };
   if (state.winner !== 0) return { balances: {}, deep: { ...nothing, advice: adviceOn(def, state) } };
 
-  await count(tx, player.id, { sleepersBeaten: 1 });
   const first = now.depth > before.depth;
+  await count(tx, player.id, { sleepersBeaten: 1, [AMBER_FINDS.depth]: Number(first) });
   const { reward, again, title } = def.depths[dive.depth];
   const feats = def.feats.filter(({ id }) => now.feats.includes(id) && !before.feats.includes(id));
   let balances: Amounts = {};
