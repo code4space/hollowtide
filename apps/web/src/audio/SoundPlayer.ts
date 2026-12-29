@@ -18,6 +18,13 @@ export interface Voice {
   stop(fade?: number): void
 }
 
+/** A sound that goes round until it is stopped. */
+export interface Loop {
+  /** 1 is as written, 0 is standing still. */
+  pace(share: number): void
+  stop(): void
+}
+
 export const SILENT: Voice = { stop: () => undefined }
 
 interface Sounding extends Voice {
@@ -38,6 +45,11 @@ export interface Start {
 const AT_ONCE = 12
 const REPEAT_GUARD = 0.03
 const RELEASE = 0.12
+const FOLLOW = 0.2
+// a slow one is lower, never a growl
+const SLOWEST = 0.62
+const FASTEST = 1.35
+const FULL_AT = 0.5
 const STOP_FADE = 0.08
 const GIVE_WAY = 0.05
 // anything shorter clicks
@@ -59,6 +71,7 @@ const LOOSE: Partial<Record<SoundName, number>> = {
 /** Plays effects, and decides who gives way when there are too many. */
 export class SoundPlayer {
   private readonly clips = new Map<SoundName, AudioBuffer>()
+  private readonly awaited = new Map<SoundName, Set<(buffer: AudioBuffer) => void>>()
   private readonly lastPlayed = new Map<SoundName, number>()
   private readonly sounding = new Set<Sounding>()
   /** Context time until which small sounds stay below a big moment. */
@@ -66,6 +79,8 @@ export class SoundPlayer {
 
   add(name: SoundName, buffer: AudioBuffer) {
     this.clips.set(name, buffer)
+    this.awaited.get(name)?.forEach((begin) => begin(buffer))
+    this.awaited.delete(name)
   }
 
   play(context: AudioContext, out: AudioNode, name: SoundName, { pitch = 1, delay = 0, level = 1, pan = 0 }: PlayOptions): Voice {
@@ -85,25 +100,52 @@ export class SoundPlayer {
     })
   }
 
-  /** Loops an effect until the returned function is called. */
-  hold(context: AudioContext, out: AudioNode, name: SoundName): () => void {
+  /** Goes round until it is stopped. One that is not rendered yet joins in later. */
+  loop(context: AudioContext, out: AudioNode, name: SoundName): Loop {
+    let share = 1
+    let running: { source: AudioBufferSourceNode; gain: GainNode } | null = null
+    const follow = (smoothing: number) => {
+      if (!running) return
+      const now = context.currentTime
+      running.source.playbackRate.setTargetAtTime(Math.min(FASTEST, SLOWEST + (1 - SLOWEST) * share), now, smoothing)
+      running.gain.gain.setTargetAtTime(Math.min(1, share / FULL_AT), now, smoothing)
+    }
+    const begin = (buffer: AudioBuffer) => {
+      const gain = context.createGain()
+      gain.connect(out)
+      const source = context.createBufferSource()
+      source.buffer = buffer
+      source.loop = true
+      source.connect(gain)
+      source.onended = () => {
+        source.disconnect()
+        gain.disconnect()
+      }
+      running = { source, gain }
+      if (share !== 1) follow(SHORTEST_FADE)
+      source.start()
+    }
     const buffer = this.clips.get(name)
-    if (!buffer) return () => undefined
-    const gain = context.createGain()
-    gain.connect(out)
-    const source = context.createBufferSource()
-    source.buffer = buffer
-    source.loop = true
-    source.connect(gain)
-    source.onended = () => {
-      source.disconnect()
-      gain.disconnect()
+    if (buffer) begin(buffer)
+    else this.await(name, begin)
+    return {
+      pace: (wanted) => {
+        if (wanted === share) return
+        share = Math.max(0, wanted)
+        follow(FOLLOW)
+      },
+      stop: () => {
+        this.awaited.get(name)?.delete(begin)
+        if (!running) return
+        running.gain.gain.setTargetAtTime(0, context.currentTime, RELEASE)
+        running.source.stop(context.currentTime + RELEASE * 5)
+        running = null
+      },
     }
-    source.start()
-    return () => {
-      gain.gain.setTargetAtTime(0, context.currentTime, RELEASE)
-      source.stop(context.currentTime + RELEASE * 5)
-    }
+  }
+
+  private await(name: SoundName, begin: (buffer: AudioBuffer) => void) {
+    this.awaited.set(name, (this.awaited.get(name) ?? new Set()).add(begin))
   }
 
   /** Has its own gain, to fade alone. */

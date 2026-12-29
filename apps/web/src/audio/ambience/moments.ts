@@ -76,6 +76,7 @@ const recipes: Record<MomentName, Omit<Recipe, 'gain'>> = {
   coins: { room: 0.1, make: (next) => run(next, handBell(0.25), 'e6 b6 g6', 0.055, 0, 0.45) },
   chatter: { room: 0.25, make: (next) => run(next, marimba(0.3), 'e4 d4 g4', 0.12, 0, 0.5) },
   star: { room: 0.6, make: fallingStar },
+  shutter: { room: 0.3, make: (next) => layers(1.1, [strain(next, 0.5, 290, 380, 19), 0.35], [run(next, wood(), 'e4', 0, 0, 0.14), 0.9, 0.46], [run(next, wood(), 'd4', 0, 0, 0.14), 0.45, 0.68], [run(next, wood(), 'e4', 0, 0, 0.14), 0.25, 0.8]) },
 }
 
 export const MOMENT_LOUDNESS = -22
