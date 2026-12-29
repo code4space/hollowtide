@@ -90,7 +90,7 @@ function pageText(species: Species, level: KnowledgeLevel, closest: number): Sho
     origin: from(BEFRIENDED, lore.origin), nature: from(BEFRIENDED, lore.nature), growth: from(BEFRIENDED, lore.growth),
     note: from(BEFRIENDED, { name: PEOPLE[lore.note.by], portrait: lore.note.by, text: lore.note.text }), trait: from(BEFRIENDED, traitOf(species)),
     skills: from(BEFRIENDED, skillsFor(species).map(({ slot, name, description, element, target, anyone, cooldown, effects }) => ({ slot, name, description, element, target, anyone, cooldown, facts: explain(effects) }))),
-    ultimate: from(BEFRIENDED, ultimateView(species)),
+    ultimate: from(BEFRIENDED, ultimateView({ ...species, skills: [] })),
     gift: from(TRUSTED, lore.gift), bondPage: from(SIGHTED, bondPageOf(species, closest)),
     secrets: level < SIGHTED ? [] : lore.secrets.map(({ hint, text }, i) => ({ hint, text: from(SECRETS_OPEN_AT[i]!, text), opensAt: SECRETS_OPEN_AT[i]! })),
   };

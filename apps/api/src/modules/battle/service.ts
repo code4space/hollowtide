@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { and, count, eq, isNull } from 'drizzle-orm';
 import type { BossRuleId } from '../../content/bosses.js';
 import { RIVAL_COMMANDS } from '../../content/captain.js';
-import type { BattleAction, BattleEvent, BattleStep, BattleView, PracticeId, SoloMode, StartBattleBody, WeatherId } from '@hollowtide/contracts';
+import type { BattleAction, BattleEvent, BattleStep, BattleView, MateBody, PracticeId, SoloMode, StartBattleBody, WeatherId } from '@hollowtide/contracts';
 import { MIN_WAGER_POWER } from '../../content/economy.js';
 import { getSpecies } from '../../content/species.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
@@ -21,10 +21,12 @@ import { hasFeature, requireFeature } from '../guide/progress.js';
 import { count as tallyUp, seenKey } from '../journal/counters.js';
 import { battleSetup } from '../roster/creature.js';
 import { teamAtHome } from '../roster/service.js';
+import { withPerks } from '../roster/stars.js';
 import { withFeats } from './feats.js';
+import { chosenByMate, mateView } from './mate.js';
 import { settleBattle } from './settle.js';
 
-const view = (row: BattleRow): BattleView => battleView(row.state, 0, row);
+const view = async (tx: Db | Tx, row: BattleRow): Promise<BattleView> => ({ ...battleView(row.state, 0, row), mate: await mateView(tx, row) });
 const battleActive = () => conflict('battle_active', 'Finish your current battle first');
 const freshSeed = () => randomInt(2 ** 31);
 const activeRow = async (db: Db | Tx, playerId: string) =>
@@ -32,7 +34,7 @@ const activeRow = async (db: Db | Tx, playerId: string) =>
 
 export async function activeBattle(db: Db, playerId: string) {
   const row = await activeRow(db, playerId);
-  return { battle: row && view(row) };
+  return { battle: row && await view(db, row) };
 }
 
 export const startBattle = (db: Db, random: Random, playerId: string, { mode, creatureIds, wagerId }: StartBattleBody): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
@@ -60,7 +62,7 @@ interface BattlePlan extends Ties { team: UnitSetup[]; foes: UnitSetup[]; grade:
 
 export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { team, foes, grade, boss, weather, ahead, vow, ...ties }: BattlePlan): Promise<BattleStep> {
   const mine = await hasFeature(tx, player.id, 'captain') ? await chosenCommands(tx, player.id) : null;
-  const battle = createBattle({ seed: freshSeed(), teams: [team, foes], ai: [null, grade], boss, weather, ahead, vow, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
+  const battle = createBattle({ seed: freshSeed(), teams: [await withPerks(tx, player.id, team), foes], ai: [null, grade], boss, weather, ahead, vow, sleeper: ties.dive, commands: [mine, ties.mode === 'highStakes' ? RIVAL_COMMANDS : null] });
   await tallyUp(tx, player.id, Object.fromEntries(foes.map(({ speciesId }) => [seenKey(speciesId), 1])));
   return layDown(tx, random, player, battle, ties);
 }
@@ -68,7 +70,7 @@ export async function openBattle(tx: Tx, random: Random, player: PlayerRow, { te
 export async function layDown(tx: Tx, random: Random, player: PlayerRow, { state, events, opening }: ReturnType<typeof createBattle>, ties: Ties): Promise<BattleStep> {
   if (await activeRow(tx, player.id)) throw battleActive();
   const [row] = await tx.insert(battles).values({ playerId: player.id, state, ...ties }).returning();
-  return { ...(await persist(tx, random, player, row!, state, events, 0)), opening: view({ ...row!, state: opening }) };
+  return { ...(await persist(tx, random, player, row!, state, events, 0)), opening: await view(tx, { ...row!, state: opening }) };
 }
 
 function requireFairWager(team: UnitSetup[], wagerId: string) {
@@ -77,15 +79,22 @@ function requireFairWager(team: UnitSetup[], wagerId: string) {
   if (powerRating(wager.stats) < needed) throw rejected('wager_too_weak', `Wager a creature with at least ${needed} power, close to your strongest`);
 }
 
-export const playAction = (db: Db, random: Random, playerId: string, battleId: string, version: number, action: BattleAction): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
-  const row = await loadActive(tx, playerId, battleId);
-  if (row.version !== version) throw conflict('stale_battle', 'The battle has moved on');
+export const playAction = (db: Db, random: Random, playerId: string, battleId: string, version: number, action: BattleAction): Promise<BattleStep> =>
+  withPlayer(db, playerId, async (tx, player) => play(tx, random, player, await loadAt(tx, playerId, battleId, version), action));
+// One decision, then the helm is free again
+export const leadBattle = (db: Db, random: Random, playerId: string, battleId: string, { version, stance }: MateBody): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
+  const row = await loadAt(tx, playerId, battleId, version);
+  const mate = await chosenByMate(tx, row, stance);
+  return { ...(await play(tx, random, player, row, mate.action)), mate };
+});
+
+function play(tx: Tx, random: Random, player: PlayerRow, row: BattleRow, action: BattleAction): Promise<BattleStep> {
   const refusal = refusalTo(row.state, action);
   if (refusal) throw conflict('drill_step', refusal);
   // Fresh luck, so clients cannot predict it
   const { state, events } = row.state.drill ? playDrill(row.state, action) : applyAction({ ...row.state, rng: freshSeed() }, 0, action);
   return persist(tx, random, player, row, state, events, row.version + 1);
-});
+}
 
 export const forfeitBattle = (db: Db, random: Random, playerId: string, battleId: string): Promise<BattleStep> => withPlayer(db, playerId, async (tx, player) => {
   const row = await loadActive(tx, playerId, battleId);
@@ -99,10 +108,16 @@ async function loadActive(tx: Tx, playerId: string, battleId: string): Promise<B
   return row;
 }
 
+async function loadAt(tx: Tx, playerId: string, battleId: string, version: number): Promise<BattleRow> {
+  const row = await loadActive(tx, playerId, battleId);
+  if (row.version !== version) throw conflict('stale_battle', 'The battle has moved on');
+  return row;
+}
+
 async function persist(tx: Tx, random: Random, player: PlayerRow, row: BattleRow, played: BattleState, events: BattleEvent[], version: number, forfeited = false): Promise<BattleStep> {
   const state = withFeats(played, events);
   const rewards = state.winner === null ? null : await settleBattle(tx, random, player, row, state, forfeited);
   const status = state.winner === null ? 'active' : state.winner === 0 ? 'won' : 'lost';
   const [saved] = await tx.update(battles).set({ state, version, status, rewards, updatedAt: new Date() }).where(eq(battles.id, row.id)).returning();
-  return { battle: view(saved!), events };
+  return { battle: await view(tx, saved!), events };
 }

@@ -2,6 +2,7 @@ import { FORGE } from '../content/bosses.js';
 import { effectiveness } from '../content/elements.js';
 import type { HitEffect } from '../content/effects.js';
 import { REACTIONS, type ReactionDef } from '../content/reactions.js';
+import { passiveShare } from '../content/skills.js';
 import { RAINS } from '../content/weather.js';
 import type { Element } from '@hollowtide/contracts';
 import { CHAIN, linksBefore } from './chain.js';
@@ -80,8 +81,8 @@ export function expectedDamage(state: BattleState, attacker: Unit, target: Unit,
   damage *= 1 - fondness(attacker, target);
   damage *= 1 + (storedFor(attacker, blow)?.power ?? 0);
   damage *= 1 + (reactionFor(target, blow.element)?.more ?? 0);
-  if (attacker.role === 'Combat' && effect > 1.05) damage *= 1.15;
-  if (target.role === 'Tanker') damage *= 0.75;
+  if (attacker.role === 'Combat' && effect > 1.05) damage *= 1 + passiveShare('Combat', attacker.perks?.passive);
+  if (target.role === 'Tanker') damage *= 1 - passiveShare('Tanker', target.perks?.passive);
   if (target.broken) damage *= 1.4;
   if (isWading(state, target)) damage *= 1 + RAINS.wading;
   for (const { factor } of hitChanges(state, attacker, target)) damage *= factor;
@@ -108,11 +109,11 @@ export const fullChipOf = (state: BattleState, attacker: Unit, target: Unit, blo
   (isWeak(attacker, target, blow) ? 1 : 0) + (blow.opens && linksBefore(state, attacker, target) >= CHAIN.cracksFrom ? 1 : 0) + (blow.guardDamage ?? 0) + (storedFor(attacker, blow)?.guard ?? 0) + (reactionFor(target, blow.element)?.id === 'shatter' ? 1 : 0) + extraChipOf(state, attacker, target);
 
 // Every strike of one action, extra ones from Focus included
-export function strikesOf(attacker: Unit, target: Unit, { hits = 1, hitsIfFaster = 0, power }: HitEffect): number[] {
+export function strikesOf(attacker: Unit, target: Unit, { hits = 1, hitsIfFaster = 0, power, side = 1 }: HitEffect): number[] {
   const count = hits + (hitsIfFaster && speedOf(attacker) > speedOf(target) ? hitsIfFaster : 0);
-  return [...Array<number>(count).fill(power), ...Array<number>(attacker.next?.hits ?? 0).fill(SIDE_HIT)];
+  return [...Array<number>(count).fill(power), ...Array<number>(attacker.next?.hits ?? 0).fill(SIDE_HIT * side)];
 }
-export const blowOf = ({ kind: _, to: _to, hits: _hits, hitsIfFaster: _faster, drain: _drain, splash: _splash, splashInWeather: _wide, ...blow }: HitEffect, element: Element, power: number, skilled = false): Blow => ({ ...blow, element, power, ...(skilled && { skilled, opens: true }) });
+export const blowOf = ({ kind: _, to: _to, hits: _hits, hitsIfFaster: _faster, side: _side, drain: _drain, splash: _splash, splashInWeather: _wide, ...blow }: HitEffect, element: Element, power: number, skilled = false): Blow => ({ ...blow, element, power, ...(skilled && { skilled, opens: true }) });
 // All strikes of one action, each a little different
 export function averageOf(state: BattleState, attacker: Unit, target: Unit, hit: HitEffect, element: Element, boost: number, skilled = false): number {
   let [striker, struck] = [attacker, target];

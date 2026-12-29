@@ -1,6 +1,6 @@
 import type { BossRuleId } from '../content/bosses.js';
 import type { SkillEffect } from '../content/effects.js';
-import { RANK_BONUS, trainingOf, ultimateOf } from '../content/skills.js';
+import { CREST_MOMENTUM } from '../content/mastery.js';
 import { getTwist } from '../content/sleepers.js';
 import type { BattleAction, BattleEvent, CommandId, Element, WeatherId } from '@hollowtide/contracts';
 import { settle } from './aftermath.js';
@@ -9,7 +9,7 @@ import { chooseCommand, resolveIntent } from './ai.js';
 import { newBoss } from './bosses.js';
 import { giveCommand, newCaptain } from './captain.js';
 import { runEffects, type Cast } from './effects/index.js';
-import { activeUnit, alive, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef } from './rules.js';
+import { activeUnit, alive, conditionOf, elementOf, ULTIMATE_COST, foesOf, mates, skillDef, ultimateDef } from './rules.js';
 import { buildUnit, NO_BONUS, teamBonuses } from './setup.js';
 import { blockerOf, quirksAct, runAway } from './quirks/habits.js';
 import { isScripted, newSleeper, putAway, scriptNow, sleeperActed, watch, type SleeperPlan } from './sleepers/index.js';
@@ -32,10 +32,11 @@ export interface BattlePlan { seed: number; teams: [UnitSetup[], UnitSetup[]]; a
 
 export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weather, commands = [null, null], ahead = {}, vow, prepare }: BattlePlan): Outcome & { opening: BattleState } {
   const bonuses = [teamBonuses(teams[0]), sleeper ? NO_BONUS : teamBonuses(teams[1])] as const;
+  const crest = teams[0].some(({ perks }) => perks?.crest) ? CREST_MOMENTUM : 0;
   const state: BattleState = {
     rng: seed | 0, round: 0, order: [], turn: 0, turnStarted: false,
     units: teams.flatMap((team, side) => team.map((setup, slot) => buildUnit(setup, side as Side, slot, bonuses[side as Side]))),
-    momentum: [ahead.momentum ?? FIRST_SWELL, FIRST_SWELL], bonuses: [bonuses[0].labels, bonuses[1].labels], setUps: [bonuses[0].setUp, bonuses[1].setUp], ai, winner: null, boss: boss ? newBoss(boss) : null, weather: null,
+    momentum: [(ahead.momentum ?? FIRST_SWELL) + crest, FIRST_SWELL], bonuses: [bonuses[0].labels, bonuses[1].labels], setUps: [bonuses[0].setUp, bonuses[1].setUp], ai, winner: null, boss: boss ? newBoss(boss) : null, weather: null,
     captains: [commands[0] && newCaptain(commands[0], ahead.resolve), commands[1] && newCaptain(commands[1])], summons: [],
     ...(roundLimit ? { roundLimit } : {}), tiesFrom: ((seed >> 1) & 1) as Side,
   };
@@ -158,7 +159,7 @@ function aimedAt(state: BattleState, unit: Unit, id: string): Unit {
 const struckBy = (scene: Scene, unit: Unit, id: string) => blockerOf(scene, aimedAt(scene.state, unit, id));
 
 const rolls = (unit: Unit, action: TurnAction) => {
-  const move = action.type === 'skill' ? skillDef(unit, action.skillId) : action.type === 'ultimate' ? ultimateOf(unit) : undefined;
+  const move = action.type === 'skill' ? skillDef(unit, action.skillId) : action.type === 'ultimate' ? ultimateDef(unit) : undefined;
   return Boolean(move?.effects.some(({ kind }) => kind === 'roll'));
 };
 const humFor = (state: BattleState, unit: Unit) => Math.max(0, ...mates(state, unit).map((mate) => rulesOf(mate).hums ?? 0));
@@ -195,9 +196,10 @@ function perform(scene: Scene, unit: Unit, action: TurnAction) {
   settle(scene);
   quirksAct(scene, unit, action);
 }
-function act(scene: Scene, user: Unit, target: Unit, { element = elementOf(user), boost = 1, skilled = false, name, id }: Pick<Cast, 'name' | 'id'> & { element?: Element; boost?: number; skilled?: boolean }, effects: SkillEffect[]) {
+// Its numbers are those of its rank already
+function act(scene: Scene, user: Unit, target: Unit, { element = elementOf(user), skilled = false, name, id }: Pick<Cast, 'name' | 'id'> & { element?: Element; skilled?: boolean }, effects: SkillEffect[]) {
   const { status } = target;
-  runEffects({ scene, user, target, element, boost, name, skilled, dodged: false, ...(id && { id }) }, branded(user, target, effects));
+  runEffects({ scene, user, target, element, boost: 1, name, skilled, dodged: false, ...(id && { id }) }, branded(user, target, effects));
   if (target.status !== status && target.status?.kind === rulesOf(user).brands?.status) traitWorks(scene, user);
 }
 
@@ -211,24 +213,25 @@ function useSkill(scene: Scene, unit: Unit, action: { skillId: string; target: s
   const target = def.anyone ? chosen(scene.state.units) : def.target === 'enemy' ? struckBy(scene, unit, action.target)
     : def.target === 'ally' ? chosen(alive(scene.state, unit.side)) : unit;
   if (!target) throw new IllegalAction(def.anyone ? 'Pick somebody who still stands' : 'Pick a standing teammate');
-  slot.cooldown = def.cooldown + 1;
+  const early = unit.perks?.radiant && def.slot === 'signature' && !slot.shown ? 1 : 0;
+  slot.cooldown = def.cooldown + 1 - early;
   slot.shown = true;
   unit.lastSkill = def.id;
   const aimed = def.target === 'enemy' || def.target === 'ally';
   scene.events.push({ t: 'move', unit: unit.id, id: def.id, name: def.name, target: aimed ? target.id : null, style: def.style, element: def.element });
   addMomentum(scene, unit.side, humFor(scene.state, unit));
-  act(scene, unit, target, { id: def.id, name: def.name, element: def.element ?? undefined, boost: 1 + (slot.rank - 1) * RANK_BONUS, skilled: true }, def.effects);
+  act(scene, unit, target, { id: def.id, name: def.name, element: def.element ?? undefined, skilled: true }, def.effects);
 }
 
 function useUltimate(scene: Scene, unit: Unit, targetId: string) {
   const { state, events } = scene;
   if (state.momentum[unit.side] < ULTIMATE_COST) throw new IllegalAction('Momentum is not full');
-  const { id, name, element, target: aim, effects } = ultimateOf(unit);
+  const { id, name, element, target: aim, effects } = ultimateDef(unit);
   const target = aim === 'enemy' ? struckBy(scene, unit, targetId) : unit;
   state.momentum[unit.side] = 0;
   events.push(
     { t: 'momentum', side: unit.side, value: 0 },
     { t: 'move', unit: unit.id, id, name, target: target === unit ? null : target.id, style: 'ultimate', element },
   );
-  act(scene, unit, target, { id, name, element: element ?? undefined, boost: trainingOf(unit.skills), skilled: true }, effects);
+  act(scene, unit, target, { id, name, element: element ?? undefined, skilled: true }, effects);
 }

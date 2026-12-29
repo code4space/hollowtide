@@ -3,7 +3,7 @@ import { natureOf } from '../content/companions.js';
 import { CONDITIONS } from '../content/conditions.js';
 import { defenceProfile } from '../content/elements.js';
 import { explain } from '../content/facts.js';
-import { PASSIVES, trainingOf, ultimateOf } from '../content/skills.js';
+import { passiveOf, trainingOf } from '../content/skills.js';
 import { getSpecies, spriteOf } from '../content/species.js';
 import { traitOf } from '../content/traits.js';
 import { bossView } from './bosses.js';
@@ -14,7 +14,7 @@ import { forecastFor } from './forecast.js';
 import { intentView } from './intents.js';
 import { nextRound } from './order.js';
 import { quirkView } from './quirks/read.js';
-import { activeUnit, leads, pressureOf, skillDef, standing } from './rules.js';
+import { activeUnit, leads, pressureOf, skillDef, standing, ultimateDef } from './rules.js';
 import { shelterFor } from './shelter.js';
 import { isScripted, movesOf, returnsIn, sleeperView } from './sleepers/index.js';
 import { summonView } from './summons.js';
@@ -36,9 +36,9 @@ function nextHitText({ power, crit, guard, hits, burns, seeks }: NextHit): strin
   return parts.length ? `Next hit: ${parts.join(', ')}` : null;
 }
 
-export function ultimateView(unit: Pick<Unit, 'kit'>, skills: { rank: number }[] = []): UltimateView {
-  const { id, name, description, target, element, effects } = ultimateOf(unit);
-  return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(skills) - 1) * 100) };
+export function ultimateView(unit: Parameters<typeof ultimateDef>[0]): UltimateView {
+  const { id, name, description, target, element, effects } = ultimateDef(unit);
+  return { id, name, description, target, element, facts: explain(effects), training: Math.round((trainingOf(unit.skills) - 1) * 100) };
 }
 function backIn(state: BattleState, unit: Unit): Pick<UnitView, 'backIn'> {
   const rounds = returnsIn(state, unit);
@@ -60,14 +60,14 @@ function unitView(state: BattleState, unit: Unit, viewer: Side): UnitView {
       hidden: unit.hidden, coveredBy: covererOf(state, unit)?.id ?? null, nextHit: unit.next && !veiled ? nextHitText(unit.next) : null,
       chain: chainOn(state, unit)?.links ?? 0,
     },
-    trait: veiled && !unit.traitShown ? null : traitOf(unit), passive: PASSIVES[unit.role],
+    trait: veiled && !unit.traitShown ? null : traitOf(unit), passive: passiveOf(unit.role, unit.perks?.passive),
     skills: isScripted(unit) ? movesOf(state, unit).map(({ id, name, description, target, element, effects }) => (
       { id, name, description, target, element, slot: 'knack', signature: false, cooldown: 0, cooldownLeft: 0, facts: explain(effects) }
     )) : unit.skills.filter(({ shown }) => shown || !veiled).map((owned) => {
       const { id, name, description, target, element, cooldown, slot, anyone, effects } = skillDef(unit, owned.id)!;
       return { id, name, description, target, element, slot, signature: slot === 'signature', cooldown, cooldownLeft: owned.cooldown, facts: explain(effects), ...(anyone && { anyone }) };
     }),
-    ultimate: veiled ? null : ultimateView(unit, unit.skills),
+    ultimate: veiled ? null : ultimateView(unit),
     intent: intentView(state, unit), ...(unit.quirk && { quirk: quirkView(state, unit) }),
   };
 }

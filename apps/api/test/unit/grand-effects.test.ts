@@ -111,7 +111,9 @@ describe('an encore', () => {
       unit(state, 'a1').lastSkill = brand;
       return dealt(state, unleash('a0'));
     };
-    expect(at(5) / at(1)).toBeCloseTo(1.32, 1);
+    // Rank 5 also cuts through defence
+    expect(at(4) / at(1)).toBeCloseTo(1.24, 1);
+    expect(at(5)).toBeGreaterThan(at(4) * 1.1);
   });
   it('costs the teammate neither its turn nor its cooldown', () => {
     const state = singer([partner()], [dummy(1)]);

@@ -1,3 +1,4 @@
+import { passiveShare } from '../content/skills.js';
 import { ageConditions, cure, endConditions, endPromises, tickAmount } from './ailments.js';
 import { runEffects } from './effects/index.js';
 import { bossRound, poisonTicked, slowestFirst } from './bosses.js';
@@ -18,7 +19,7 @@ import { addBarrier, heal, loseHealth, stand } from './vitals.js';
 import { ageWeather } from './weather.js';
 
 export const ROUND_LIMIT = 30;
-const SELF_RECOVER = 0.05;
+
 // What teammates get from a stove
 const WARMTH = 0.5;
 
@@ -62,7 +63,7 @@ export function startRound(scene: Scene): boolean {
 function recover(scene: Scene, unit: Unit) {
   const { state } = scene;
   const regrowth = conditionOf(unit, 'regen');
-  if (unit.role === 'Support' && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * SELF_RECOVER);
+  if (unit.role === 'Support' && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * passiveShare('Support', unit.perks?.passive));
   if (regrowth && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * regrowth.amount, unitOf(state, regrowth.by) ?? unit);
   const { springs = 0, sings } = rulesOf(unit);
   const share = springs + (sings ? heldShare(unit, sings) : 0);

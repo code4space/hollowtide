@@ -51,7 +51,7 @@ describe('evolving', () => {
   it.each(CASES)('waits for %s, then keeps everything that is not the form', async (_, { from, to, level, great, cost, finish }) => {
     const p = await game.join(false);
     if (great) await hear(p, great, 4);
-    const row = await game.give(p.id, from, { ...(great && { ...GROWN, trials: passed(to) }), level, star: 2, exp: 11, roleSkillRank: 2, elementSkillRank: 3 });
+    const row = await game.give(p.id, from, { ...(great && { ...GROWN, trials: passed(to) }), level, star: 4, exp: 11, roleSkillRank: 2, elementSkillRank: 3 });
     await game.stock(p.id, { wick: 2 });
     const before = await purseOf(p);
     await game.stock(p.id, cost);
@@ -66,9 +66,10 @@ describe('evolving', () => {
     expect(response.status).toBe(200);
     const { creature, from: past, balances: left }: EvolveResult = response.body;
     expect(past).toEqual({ species: old.species, stats: old.stats, power: old.power });
-    expect(creature).toMatchObject({ id: row.id, level: old.level, star: 2, exp: 11, temperament: old.temperament, wins: old.wins, species, stats: changes!.stats, trait: changes!.trait, passive: changes!.passive });
+    expect(creature).toMatchObject({ id: row.id, level: old.level, star: 4, exp: 11, temperament: old.temperament, wins: old.wins, species, stats: changes!.stats, trait: changes!.trait, passive: changes!.passive });
     expect(creature.skills.map(({ rank }) => rank)).toEqual(old.skills.map(({ rank }) => rank));
     expect(creature.skills).toMatchObject([changes!.knack, changes!.element, changes!.signature]);
+    expect(creature.ultimate).toMatchObject(changes!.ultimate);
     expect(creature.species.role).toBe(changes!.role);
     expect(left).toEqual(before);
     expect(await purseOf(p)).toEqual(before);

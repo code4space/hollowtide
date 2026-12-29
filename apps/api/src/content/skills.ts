@@ -44,11 +44,18 @@ export function elementSkill(element: Element, role: Role): Skill {
 export const statusOfElement = (element: Element): StatusKind | undefined =>
   ELEMENT_SKILLS[element].effects.flatMap((effect) => (effect.kind === 'status' ? [effect.status] : []))[0];
 
-export const PASSIVES: Record<Role, { name: string; description: string }> = {
-  Tanker: { name: 'Hard Skin', description: 'Takes 25% less damage' },
-  Combat: { name: 'Critical', description: 'Weakness hits deal 15% more damage' },
-  Support: { name: 'Self Recover', description: 'Restores 5% HP at the start of its turn' },
+const PASSIVE_RULES: Record<Role, { name: string; share: number; describe: (percent: string) => string }> = {
+  Tanker: { name: 'Hard Skin', share: 0.25, describe: (n) => `Takes ${n} less damage` },
+  Combat: { name: 'Critical', share: 0.15, describe: (n) => `Weakness hits deal ${n} more damage` },
+  Support: { name: 'Self Recover', share: 0.05, describe: (n) => `Restores ${n} HP at the start of its turn` },
 };
+// Stronger is what stars and mastery add, as a share of it
+export const passiveShare = (role: Role, stronger = 0) => PASSIVE_RULES[role].share * (1 + stronger);
+export function passiveOf(role: Role, stronger = 0): { name: string; description: string } {
+  const { name, describe } = PASSIVE_RULES[role];
+  return { name, description: describe(`${Math.round(passiveShare(role, stronger) * 1000) / 10}%`) };
+}
+export const PASSIVES: Record<Role, { name: string; description: string }> = { Tanker: passiveOf('Tanker'), Combat: passiveOf('Combat'), Support: passiveOf('Support') };
 
 export interface Skilled { role: Role; elements: Element[]; kit: KitId; grown: boolean }
 // Alike in everything its abilities depend on

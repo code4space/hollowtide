@@ -1,6 +1,5 @@
 import type { QuirkDeed, QuirkId } from '@hollowtide/contracts';
 import { COPYCAT, COWARD, HOARDER, HOTHEAD } from '../../content/quirks.js';
-import { RANK_BONUS } from '../../content/skills.js';
 import { settle } from '../aftermath.js';
 import { runEffects } from '../effects/index.js';
 import { alive, conditionOf, elementOf, foeOf, foesOf, mates, weakestOf } from '../rules.js';
@@ -35,15 +34,14 @@ function repeat(scene: Scene, unit: Unit, quirk: Quirk) {
   const last = overheard(state, quirk);
   quirk.heard = null;
   if (!last || !isAwake(unit) || conditionOf(unit, 'muffled')) return;
-  const { by, skill, rank } = last;
+  const { by, skill } = last;
   const open = targetsFor(state, unit);
   const aimed = skill.target === 'enemy' ? open.find((foe) => foe === by) ?? open[0] : skill.target === 'ally' ? weakestOf(alive(state, unit.side)) : unit;
   if (!aimed) return;
   const target = skill.target === 'enemy' ? covererOf(state, aimed) ?? aimed : aimed;
   show(scene, unit, 'copies', `Repeats ${skill.name}`, by);
   scene.events.push({ t: 'move', unit: unit.id, id: skill.id, name: skill.name, target: target === unit ? null : target.id, style: skill.style, element: skill.element });
-  const boost = COPYCAT.share * (1 + (rank - 1) * RANK_BONUS);
-  runEffects({ scene, user: unit, target, element: skill.element ?? elementOf(unit), boost, name: skill.name, id: skill.id, dodged: false, skilled: false }, skill.effects);
+  runEffects({ scene, user: unit, target, element: skill.element ?? elementOf(unit), boost: COPYCAT.share, name: skill.name, id: skill.id, dodged: false, skilled: false }, skill.effects);
 }
 
 const HABITS: Record<QuirkId, Habit> = {

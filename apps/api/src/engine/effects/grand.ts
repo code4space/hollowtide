@@ -1,6 +1,5 @@
 import { RIPENS } from '../../content/conditions.js';
 import { SUMMONS } from '../../content/summons.js';
-import { RANK_BONUS } from '../../content/skills.js';
 import { applyCondition, cure, endConditions, isBoon, isBurden, takeBoon, tickAmount } from '../ailments.js';
 import { weaknessHit } from '../bosses.js';
 import { addLink } from '../chain.js';
@@ -65,10 +64,10 @@ export const volleyRule: Rule<'volley'> = {
 };
 
 export const summonRule: Rule<'summon'> = {
-  apply: ({ scene, user, boost }, { id, rounds }) => summon(scene, user, id, rounds, boost),
-  worth: (plan, { id, rounds }) => {
+  apply: ({ scene, user, boost }, { id, rounds, boost: training = 1 }) => summon(scene, user, id, rounds, boost * training),
+  worth: (plan, { id, rounds, boost: training = 1 }) => {
     const already = (plan.state.summons ?? []).some(({ by, kind }) => by === plan.user.id && kind === id);
-    const each = judge({ ...plan, target: plan.user, element: SUMMONS[id].element, skilled: false }, SUMMONS[id].effects).score;
+    const each = judge({ ...plan, boost: plan.boost * training, target: plan.user, element: SUMMONS[id].element, skilled: false }, SUMMONS[id].effects).score;
     return each * Math.min(rounds, 2.4) * 0.8 * (already ? 0.2 : 1);
   },
 };
@@ -80,7 +79,6 @@ function aimOf(state: BattleState, mate: Unit, id: string): Unit | undefined {
   return def.target === 'ally' ? weakestOf(alive(state, mate.side)) : mate;
 }
 const ready = (unit: Unit) => unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep' && !conditionOf(unit, 'muffled') && !conditionOf(unit, 'tipped') && unit.lastSkill !== undefined && skillDef(unit, unit.lastSkill) !== undefined;
-const strengthOf = (mate: Unit) => 1 + ((mate.skills.find(({ id }) => id === mate.lastSkill)?.rank ?? 1) - 1) * RANK_BONUS;
 export const encoreRule: Rule<'encore'> = {
   apply: ({ scene, user, boost }, { share }) => {
     for (const mate of mates(scene.state, user).filter(ready)) {
@@ -88,13 +86,13 @@ export const encoreRule: Rule<'encore'> = {
       const target = aimOf(scene.state, mate, def.id);
       if (!target || !foesOf(scene.state, user).length) continue;
       scene.events.push({ t: 'move', unit: mate.id, id: def.id, name: def.name, target: def.target === 'enemy' || def.target === 'ally' ? target.id : null, style: def.style, element: def.element });
-      runEffects({ scene, user: mate, target, element: def.element ?? elementOf(mate), boost: boost * share * strengthOf(mate), name: def.name, id: def.id, dodged: false, skilled: true }, def.effects);
+      runEffects({ scene, user: mate, target, element: def.element ?? elementOf(mate), boost: boost * share, name: def.name, id: def.id, dodged: false, skilled: true }, def.effects);
     }
   },
   worth: (plan, { share }) => sum(mates(plan.state, plan.user).filter(ready), (mate) => {
     const def = skillDef(mate, mate.lastSkill!)!;
     const target = aimOf(plan.state, mate, def.id);
-    return target ? judge({ ...plan, user: mate, target, element: def.element ?? elementOf(mate), boost: plan.boost * share * strengthOf(mate) }, def.effects).score : 0;
+    return target ? judge({ ...plan, user: mate, target, element: def.element ?? elementOf(mate), boost: plan.boost * share }, def.effects).score : 0;
   }),
 };
 
@@ -133,9 +131,9 @@ export const feastRule: Rule<'feast'> = {
 
 const ripe = (state: BattleState, unit: Unit, status: 'poison' | 'burn') => (unit.status?.kind === status ? Math.min(RIPENS, unit.status.turns) * tickAmount(state, unit, status) : 0);
 export const ripenRule: Rule<'ripen'> = {
-  apply: ({ scene, user, boost }, { status }) => {
+  apply: ({ scene, user, boost }, { status, boost: training = 1 }) => {
     for (const foe of foesOf(scene.state, user)) {
-      const amount = ripe(scene.state, foe, status) * boost;
+      const amount = ripe(scene.state, foe, status) * boost * training;
       if (!amount) continue;
       foe.status!.turns -= RIPENS;
       loseHealth(scene, foe, amount, { source: 'reaction', by: user, piercing: true });
@@ -143,7 +141,7 @@ export const ripenRule: Rule<'ripen'> = {
     }
   },
   // The poison before it is judged as if it were there
-  worth: ({ state, user, boost, sight }, { status }) => sum(foesOf(state, user), (foe) => sight.share(foe, (ripe(state, foe, status) || RIPENS * tickAmount(state, foe, status)) * boost)),
+  worth: ({ state, user, boost, sight }, { status, boost: training = 1 }) => sum(foesOf(state, user), (foe) => sight.share(foe, (ripe(state, foe, status) || RIPENS * tickAmount(state, foe, status)) * boost * training)),
 };
 
 export const againRule: Rule<'again'> = {

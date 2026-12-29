@@ -6,7 +6,10 @@ import { findNamed } from '../../content/finds.js';
 import type { Facts } from '../../content/goals.js';
 import { findIsland } from '../../content/islands.js';
 import { MEMORY_TEXT } from '../../content/memories.js';
-import { PASSIVES, skillsFor, ultimateOf, type SkillDef } from '../../content/skills.js';
+import { masteryRank } from '../../content/mastery.js';
+import { passiveGrowth, perksOf } from '../../content/perks.js';
+import { trained } from '../../content/ranks.js';
+import { passiveOf, skillsFor, type SkillDef } from '../../content/skills.js';
 import { getSpecies, speciesNamed, speciesView, youngest } from '../../content/species.js';
 import { traitOf } from '../../content/traits.js';
 import type { Db, Tx } from '../../db/client.js';
@@ -15,6 +18,7 @@ import { loadMarks, type Marks } from './mastery.js';
 import { loadAway, type Away } from '../mill/away.js';
 import { readBalances, type Amounts } from '../../economy/ledger.js';
 import { creatureStats } from '../../engine/stats.js';
+import { ultimateView } from '../../engine/view.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 import { hasPassed, trialView } from './trial-view.js';
 
@@ -120,11 +124,15 @@ const needView = (step: Step): EvolutionNeedView => {
 };
 
 const gift = ({ name, description }: Pick<SkillDef, 'name' | 'description'>): PassiveView => ({ name, description });
-function changesOf({ to }: EvolutionPath, row: CreatureRow): EvolutionPathView['changes'] {
-  const [knack, element, signature] = skillsFor(to);
+// Ranks, stars and mastery stay with it
+function changesOf({ to }: EvolutionPath, row: CreatureRow, marks: Marks): EvolutionPathView['changes'] {
+  const ranks = [row.roleSkillRank, row.elementSkillRank, row.signatureSkillRank];
+  const skills = skillsFor(to).map((skill, i) => ({ ...trained(skill, ranks[i]!), rank: ranks[i]! }));
+  const [knack, element, signature] = skills.map(gift) as [PassiveView, PassiveView, PassiveView];
   return {
-    stats: creatureStats(to, row.level, row.star, row.temperament), role: to.role, trait: traitOf(to), passive: PASSIVES[to.role],
-    knack: gift(knack), element: gift(element), signature: gift(signature), ultimate: gift(ultimateOf(to)),
+    stats: creatureStats(to, row.level, row.star, row.temperament), role: to.role, trait: traitOf(to),
+    passive: passiveOf(to.role, passiveGrowth(row.star, masteryRank(marks(youngest(to).id)))),
+    knack, element, signature, ultimate: gift(ultimateView({ ...to, skills, perks: perksOf(row.star) })),
   };
 }
 
@@ -134,6 +142,6 @@ export const evolutionViews = (row: CreatureRow, deeds: Deeds): EvolutionPathVie
   const shown = ready || deeds.met.has(path.to.id);
   return {
     speciesId: path.to.id, species: shown ? speciesView(path.to) : null, whisper: path.whisper, needs: steps.map(needView), ready, trial: trialView(path, row),
-    changes: shown ? changesOf(path, row) : null,
+    changes: shown ? changesOf(path, row, deeds.marks) : null,
   };
 });
