@@ -109,6 +109,8 @@ const WEAK: Record<AxisId, string> = {
 // Worse than not being quick is falling down
 const SORE: AxisId[] = ['staying', 'burst', 'tempo', 'momentum', 'control', 'reach'];
 const ALONE = 0.2;
+const NEEDS_NONE: Partial<Record<AxisId, Sense>> = { control: 'hold', reach: 'sweep' };
+const isTrue = (axis: AxisId, team: Candidate[]) => { const sense = NEEDS_NONE[axis]; return !sense || !team.some(({ reading }) => reading.each[sense] > 0 || (reading.ultimate.worth[sense] ?? 0) > 0); };
 export function weaknessesOf({ strategy, jobs, shape: { team } }: Chosen, { fit }: Pick<Crew, 'fit'>, axes: Record<AxisId, number>, foes: Foes): string[] {
   const { worries } = reportOf(team.map(({ scouted }) => scouted), foes);
   const has = (id: string) => worries.some((worry) => worry.id === id);
@@ -117,7 +119,7 @@ export function weaknessesOf({ strategy, jobs, shape: { team } }: Chosen, { fit 
   const depends = key && others.length > 0 && others.every(({ member }) => fit(key.job, member) < ALONE);
   return [
     ...told.map(({ id, name, text }) => (id.startsWith('no') && id !== 'noHealer' && id !== 'noCover' ? text! : `${name}. ${text}`)).slice(0, 2),
-    ...SORE.filter((axis) => axes[axis] <= HARDLY && !(axis === 'staying' && has('noHealer'))).map((axis) => WEAK[axis]).slice(0, 1),
+    ...SORE.filter((axis) => axes[axis] <= HARDLY && isTrue(axis, team) && !(axis === 'staying' && has('noHealer'))).map((axis) => WEAK[axis]).slice(0, 1),
     ...(depends ? [`It hangs on ${nameOf(key.member)}. If that one falls, the idea falls with it.`] : []),
     strategy.price,
   ].slice(0, SHOWN.weaknesses);

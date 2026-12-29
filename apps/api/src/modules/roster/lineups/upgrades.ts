@@ -13,7 +13,7 @@ import { foundIn, nameOf, synergyOf } from './together.js';
 const BETTER: Record<JobId, string> = {
   front: 'takes more in front', healer: 'mends more', hitter: 'hits harder', opener: 'hits harder at the start', helper: 'does more for the others', grinder: 'wears them down faster', starter: 'leaves more behind',
   closer: 'makes more of what is left there', caller: 'turns the sky just as well', lover: 'gets more out of the weather', jailer: 'takes more turns away', weakener: 'weakens them more', drummer: 'fills the bar faster',
-  soloist: 'has the better use for a full bar', keeper: 'keeps the others up longer', breaker: 'is better at breaking a Guard',
+  soloist: 'makes more of a full bar', keeper: 'keeps the others up longer', breaker: 'breaks a Guard faster',
 };
 
 interface Swap { place: number; joins: Candidate; team: Candidate[]; gain: number; isBetterAtIt: boolean }
@@ -24,9 +24,8 @@ const COST = 0.05;
 const GAIN = 0.02;
 function swapsWith(chosen: Chosen, joins: Candidate, judged: Judged): Swap[] {
   const team = chosen.jobs.map(({ member }) => member);
+  if (team.some(({ reading }) => reading.setup.speciesId === joins.reading.setup.speciesId)) return [];
   return chosen.jobs.flatMap(({ member, job }, place): Swap[] => {
-    const isTwin = team.some((other, at) => at !== place && other.reading.setup.speciesId === joins.reading.setup.speciesId);
-    if (isTwin || joins === member) return [];
     const next = team.map((each, at) => (at === place ? joins : each));
     const gain = judged(shapeOf(next)).score - chosen.score;
     const isBetterAtIt = canDo(job, joins) && measureOf(job, joins) > measureOf(job, member) * CLEARLY;
@@ -35,7 +34,8 @@ function swapsWith(chosen: Chosen, joins: Candidate, judged: Judged): Swap[] {
 }
 
 const bonusesOf = (team: Candidate[]) => teamBonuses(team.map(({ reading }) => reading.setup)).labels.map((label) => label.split(': ')[0]!);
-function reasonFor({ jobs, found, shape }: Chosen, { place, joins, team, isBetterAtIt }: Swap, isLater: boolean): string {
+function reasonFor({ jobs, found, shape }: Chosen, { place, joins, team, isBetterAtIt }: Swap, growth: Growth | null): string {
+  const isLater = growth !== null;
   const { member, job } = jobs[place]!;
   const [before, after] = [bonusesOf(shape.team), bonusesOf(team)];
   const links = foundIn(team).map(synergyOf);
@@ -43,16 +43,17 @@ function reasonFor({ jobs, found, shape }: Chosen, { place, joins, team, isBette
   const link = links.find(({ name, who }) => who.length > 1 && who.includes(joins.id) && !known.includes(name));
   const [gained, lost] = [after.filter((name) => !before.includes(name)), before.filter((name) => !after.includes(name))];
   const told = [
+    ...(growth?.kind === 'evolution' ? [`${growth.from.setup.name} can become ${nameOf(joins)}.`] : []),
     ...(isBetterAtIt ? [`${nameOf(joins)} ${isLater ? `then ${BETTER[job]}` : BETTER[job]} than ${nameOf(member)}.`] : []),
     ...(link ? [`${link.name}: ${link.text}`] : gained.length ? [`Together they get ${listed(gained)}.`] : []),
   ];
-  return [...(told.length ? told : [`${nameOf(joins)} ${isLater ? 'would then be' : 'is'} simply stronger than ${nameOf(member)}.`]), ...(lost.length ? [`It costs you ${listed(lost)}.`] : [])].join(' ');
+  return [...(told.length > Number(growth?.kind === 'evolution') ? told : [...told, `${nameOf(joins)} ${isLater ? 'would then be' : 'is'} simply stronger than ${nameOf(member)}.`]), ...(lost.length ? [`It costs you ${listed(lost)}.`] : [])].join(' ');
 }
 const viewOf = (chosen: Chosen, swap: Swap, growth: Growth | null): UpgradeView => {
   const { member } = chosen.jobs[swap.place]!;
   return {
     place: swap.place, leaves: { id: member.id, name: nameOf(member) }, joins: { id: swap.joins.id, species: speciesView(getSpecies(swap.joins.reading.setup.speciesId)) },
-    when: growth ? 'grow' : 'now', why: reasonFor(chosen, swap, growth !== null), needs: growth?.needs ?? null,
+    when: growth ? 'grow' : 'now', why: reasonFor(chosen, swap, growth), needs: growth?.needs ?? null,
   };
 };
 

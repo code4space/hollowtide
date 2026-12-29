@@ -25,14 +25,13 @@ function levelled(row: CreatureRow, target: number): { row: CreatureRow; needs: 
   if (level - row.level < BEHIND) return null;
   return { row: { ...row, level, star }, needs: `${star > row.star ? `Reach ${star} stars, then level` : 'Reach level'} ${level} (now ${row.level})` };
 }
-// Forms nobody has met stay a secret
-function evolved(row: CreatureRow, deeds: Deeds): { row: CreatureRow; needs: string }[] {
+// Forms nobody has met stay a secret. Compared as if it had kept up with the others
+function evolved(row: CreatureRow, target: number, deeds: Deeds): { row: CreatureRow; needs: string }[] {
   return pathsOf(row.speciesId).flatMap((path) => {
     if (!deeds.met.has(path.to.id)) return [];
     const missing = stepsOf(path, row, deeds).filter(({ met }) => !met);
-    const level = Math.max(row.level, ...path.needs.flatMap(({ kind, target }) => (kind === 'level' ? [target] : [])));
     const told = missing.map((step) => `${stepText(step).replace(/\.$/, '')}${step.need.kind === 'level' ? ` (now ${row.level})` : ''}`).join(', ');
-    return [{ row: { ...row, speciesId: path.to.id, level }, needs: missing.length ? told : `Ready to become ${path.to.name}` }];
+    return [{ row: { ...row, speciesId: path.to.id, level: Math.max(row.level, target) }, needs: missing.length ? told : `Ready to become ${path.to.name}` }];
   });
 }
 const liftedPower = ({ row }: Scouted, level: number) => powerRating(creatureStats(getSpecies(row.speciesId), level, row.star, row.temperament));
@@ -45,7 +44,7 @@ export function growthsOf(free: Scouted[], { scale, foes }: Pick<Crew, 'scale' |
     const next = levelled(from.row, scale.level);
     return [
       ...(next ? [{ from, grown: as(next.row), needs: next.needs, kind: 'level' as const }] : []),
-      ...evolved(from.row, deeds).map(({ row, needs }) => ({ from, grown: as(row), needs, kind: 'evolution' as const })),
+      ...evolved(from.row, scale.level, deeds).map(({ row, needs }) => ({ from, grown: as(row), needs, kind: 'evolution' as const })),
     ];
   });
 }

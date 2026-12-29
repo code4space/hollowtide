@@ -3,6 +3,7 @@ import { ELEMENTS } from '../../../content/elements.js';
 import type { Foes } from '../scout.js';
 import { listed } from '../team.js';
 import type { Chosen } from './choose.js';
+import { capital } from './deeds.js';
 import { covers, fears, type Candidate } from './shape.js';
 import { nameOf } from './together.js';
 
@@ -17,15 +18,16 @@ const shareOf = (odds: number) => Math.round(100 / (1 + Math.exp(-odds * STEEPNE
 
 const VERDICTS: [from: number, text: string][] = [[75, 'This should go well.'], [58, 'Good odds, if you play it with care.'], [42, 'It could go either way.'], [25, 'This will be hard.'], [0, 'Better not, for now.']];
 const BIG_GAP = 4;
+const TOLD = 2;
 function reasonsOf(team: Candidate[], { foes, level }: Asked): string[] {
   const coming = ELEMENTS.filter((element) => foes.some((foe) => foe.includes(element)));
   const hard = team.filter((member) => foes.some((foe) => foe.some((element) => covers(member, element))));
-  const afraid = team.filter((member) => coming.some((element) => fears(member, element)));
+  const harm = coming.map((element) => ({ element, names: team.filter((member) => fears(member, element)).map(nameOf) })).filter(({ names }) => names.length > 0).sort((a, b) => b.names.length - a.names.length);
   const above = Math.round(levelsAbove(team, level));
   return [
     ...(above <= -BIG_GAP ? [`They are about ${-above} levels ahead of you.`] : above >= BIG_GAP ? [`You are about ${above} levels ahead of them.`] : []),
-    hard.length ? `${listed(hard.map(nameOf))} ${hard.length === 1 ? 'finds' : 'find'} a weak spot here${afraid.length ? '' : ', and nobody has much to fear'}.` : 'Nobody finds a weak spot here.',
-    ...(afraid.length ? [`${listed(afraid.map(nameOf))} should mind ${listed(coming.filter((element) => afraid.some((member) => fears(member, element))))}.`] : []),
+    hard.length ? `${listed(hard.map(nameOf))} ${hard.length === 1 ? 'finds' : 'find'} a weak spot here${harm.length ? '' : ', and nobody has much to fear'}.` : 'Nobody finds a weak spot here.',
+    ...harm.slice(0, TOLD).map(({ element, names }) => `${capital(element)} hurts ${listed(names)}.`),
   ];
 }
 export function againstOf(chosen: Chosen, asked: Asked): LineupView['against'] {

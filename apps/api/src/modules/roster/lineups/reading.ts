@@ -2,7 +2,8 @@ import type { Element, SkillTarget, WeatherId } from '@hollowtide/contracts';
 import { unfolded, type Receiver, type SkillEffect } from '../../../content/effects.js';
 import { effectiveness } from '../../../content/elements.js';
 import { leaves, type Cue } from '../../../content/set-up.js';
-import { knownSkills, RANK_BONUS, trainingOf, ultimateOf } from '../../../content/skills.js';
+import { boostAt } from '../../../content/ranks.js';
+import { knownSkills, trainingOf, ultimateOf } from '../../../content/skills.js';
 import { SPECIES, speciesNamed, type Species } from '../../../content/species.js';
 import { SUMMONS } from '../../../content/summons.js';
 import { TRAITS } from '../../../content/traits.js';
@@ -161,7 +162,7 @@ function knownOf(seat: Seat): { moves: Move[]; ultimate: Move } {
   const rankOf = (id: string) => unit.skills.find((skill) => skill.id === id)?.rank ?? 1;
   return {
     moves: [
-      ...knownSkills(unit).map((skill) => move(skill, 1 + (rankOf(skill.id) - 1) * RANK_BONUS)),
+      ...knownSkills(unit).map((skill) => move(skill, boostAt(rankOf(skill.id)))),
       move({ name: 'Attack', effects: [{ kind: 'hit', power: 1 }], target: 'enemy', element: null, cooldown: 0 }, 1, false),
     ],
     ultimate: move(ultimateOf(unit), trainingOf(unit.skills)),
