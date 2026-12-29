@@ -233,6 +233,18 @@ describe('somebody who leaves', () => {
 })
 
 describe('leaving', () => {
+  it('lets nothing ring on, however short', () => {
+    reveal(3)
+    pass(20)
+    expect(now().act.kind).toBe('rest')
+    expect(stopped).not.toContain('boardWood')
+    director.leave()
+    expect(stopped).toContain('boardWood')
+    director.call(null)
+    director.leave()
+    expect(stopped).toContain('summon')
+  })
+
   it('ends every long sound and gives the music back', () => {
     director.call(null)
     pass(1.5)
