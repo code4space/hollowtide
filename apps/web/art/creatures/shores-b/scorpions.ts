@@ -17,24 +17,25 @@ const cheek = paint('#f49a7c')
 const humming = paint('#fff0a0', { glow: true })
 const song = paint('#7ff0d8', { glow: true })
 
-const striped = (base: Material, stripe: Material) => paint(base.color, base.look, ([x]) => (share(x * 2.4 + 0.25) < 0.3 ? stripe : null))
-const [linen, linenBlue, linenRose, linenGold] = [paint('#fffaf0'), paint('#7fb2ea'), paint('#ff8f86'), paint('#ffcf62')]
-const peg = paint('#c98f58')
-type Garment = 'shirt' | 'sock' | 'cloth'
-const CUTS: Record<Garment, V2[]> = {
-  shirt: [[-0.16, 0], [0.16, 0], [0.3, -0.06], [0.44, -0.26], [0.32, -0.34], [0.24, -0.24], [0.24, -0.66], [-0.24, -0.66], [-0.24, -0.24], [-0.32, -0.34], [-0.44, -0.26], [-0.3, -0.06]],
-  sock: [[-0.1, 0], [0.1, 0], [0.1, -0.32], [0.32, -0.44], [0.32, -0.58], [0.02, -0.6], [-0.1, -0.5]],
-  cloth: [[-0.24, 0], [0.24, 0], [0.25, -0.5], [-0.23, -0.54]],
-}
-interface Hung { at: V3; cut: Garment; look: Material; size?: number }
-// Drying, and in no hurry
-const washing = (k: Rig, p: Pose, hung: Hung[]) => hung.forEach(({ at, cut, look, size = 1 }, i) => k.at({ pos: at, rot: [0, TO_VIEWER, wave(p, 8, i * 0.21) + p.strike * 16 - p.hurt * 14], scale: size }, () => {
-  k.plate(CUTS[cut], 0.05, look, { round: 0.02 })
-  for (const x of [-0.08, 0.08]) k.box([x, 0.02, 0], [0.03, 0.09, 0.07], 0.01, peg)
-}))
-const SHIRT = striped(linen, linenBlue)
-const SOCK = paint(linenRose.color, {}, ([, y]) => (y < -0.44 || y > -0.08 ? linen : null))
-const CLOTH = paint(linenGold.color, {}, ([x, y]) => (share(x * 4) < 0.5 !== share(y * 4) < 0.5 ? linen : null))
+const gilt = paint('#f0c04e', { gloss: 0.7, shade: '#7a2c40' })
+const LAMPS = ['#ff6a5a', '#ffd658', '#6fe08a', '#62b8ff', '#ff9ad0'].map((color) => paint(color, { glow: true }))
+const mirror = paint('#cfe8f4', { gloss: 0.8, shade: '#5a7ab8' }, ([x, y]) => (Math.abs(x - y * 0.6 + 0.2) < 0.16 ? mirrorGlint : null))
+const mirrorGlint = paint('#ffffff', { glow: true })
+const roundMirror = (k: Rig, at: V3, radius: number, rot: V3 = [0, 0, 0]) => k.at({ pos: at, rot, scale: radius }, () => {
+  k.ball([0, 0, 0], [1, 1, 0.35], mirror)
+  k.ring([0, 0, 0], 1.04, 0.2, gilt, [90, 0, 0])
+})
+const SCROLL = count(13).map((i): V3 => [Math.cos(i * 0.62) * (1 - i / 15), Math.sin(i * 0.62) * (1 - i / 15), 0])
+const scroll = (k: Rig, at: V3, rot: V3, size: number) => k.at({ pos: at, rot, scale: size }, () => {
+  k.tube(SCROLL, 0.2, 0.13, gilt)
+  k.tube([SCROLL[0]!, [1.1, -0.6, 0], [0.7, -1.3, 0]], 0.2, 0.08, gilt)
+})
+// Plays whatever it is thinking of
+const backPipes = (k: Rig, at: V3, heights: readonly number[], radius: number) => heights.forEach((tall, i) => {
+  const x = at[0] + (i - (heights.length - 1) / 2) * radius * 2.15
+  k.limb([x, at[1], at[2]], [x, at[1] + tall, at[2]], radius * 0.9, radius, gilt)
+  k.ball([x, at[1] + tall + radius * 0.7, at[2]], [radius * 0.72, radius * 0.4, radius * 0.72], hollowWood)
+})
 
 // Sound that can be seen, on both sides of a prong
 const hums = (k: Rig, wide: number, strength: number) => {
@@ -59,24 +60,16 @@ function tuningFork(k: Rig, p: Pose, loud: number) {
   })
   k.tube(curve, 0.075, 0.075, steel)
   for (const side of [-1, 1]) k.limb([side * wide, 0.48, 0], [side * (wide + shiver), tall + 0.12, 0], 0.08, 0.085, steel)
-  if (!k.skin) return k.at({ pos: [0, tall - 0.12, 0] }, () => hums(k, wide, loud))
-  k.tube(sagging([-wide, tall - 0.02, 0], [wide, tall - 0.02, 0], 0.06), 0.025, 0.025, linen)
-  k.at({ rot: [0, -TO_VIEWER, 0] }, () => washing(k, p, [{ at: [0, tall - 0.08, 0.04], cut: 'sock', look: SOCK, size: 0.95 }]))
+  k.at({ pos: [0, tall - 0.12, 0] }, () => hums(k, wide, loud))
 }
 
-// A clothes peg does the same job, without the music
-const PEG: V2[] = [[0.02, -0.32], [0.17, -0.32], [0.11, 0.02], [0.13, 0.34], [0.02, 0.36], [0.05, 0.16]]
-const clothesPeg = (k: Rig, open: number) => k.at({ rot: [0, TO_VIEWER, 0], scale: 1.12 }, () => {
-  for (const side of [-1, 1]) k.at({ rot: [0, 0, -side * open * 0.7] }, () => k.plate(PEG.map(([x, y]): V2 => [x * side * 1.15, y]), 0.13, rosewood, { round: 0.03 }))
-  k.ring([0, 0, 0.02], 0.09, 0.04, tealDeep, [90, 0, 0])
-})
 // Two shells on a cord, open and shut
 function castanet(k: Rig, open: number) {
-  if (k.skin) return clothesPeg(k, open)
   k.at({ pos: [0, -0.22, 0] }, () => {
     for (const side of [-1, 1]) k.at({ rot: [0, 0, -side * open] }, () => {
       k.ball([side * 0.08, 0.27, 0], [0.1, 0.28, 0.29], rosewood)
       k.ball([side * 0.02, 0.29, 0], [0.06, 0.19, 0.2], hollowWood)
+      if (k.skin) roundMirror(k, [side * 0.13, 0.29, 0.2], 0.12, [0, side * 24, 0])
     })
     k.ball([0, 0.02, 0], [0.12, 0.07, 0.1], cord)
     k.tube([[0.04, 0, 0.05], [0.12, -0.12, 0.09], [0.08, -0.22, 0.08]], 0.03, 0.045, cord)
@@ -121,7 +114,9 @@ const stingalong: Creature = {
           k.eye([0.22, 0.66, 0.63], [0.36, 0.08, 1], [0.16, 0.19], { style: p.sad || p.rest ? 'calm' : 'bold', iris: '#e8843c', dark: '#1a1f3c', look: [0, p.sad * -0.6] })
           k.eye([0.4, 0.88, 0.42], [0.7, 0.5, 1], [0.05, 0.055], { style: 'dot', dark: '#1a1f3c' })
           k.ball([0.4, 0.46, 0.56], [0.09, 0.055, 0.05], cheek)
+          if (k.skin) scroll(k, [0.5, 0.72, 0.06], [0, 74, 8], 0.13)
         })
+        if (k.skin) backPipes(k, [0, 0.92, -0.3], [0.16, 0.26, 0.34, 0.26, 0.16], 0.062)
         const sings = p.sleep ? 0.3 : p.sad ? 0 : p.eat ? 0.6 : 0.55 + Math.abs(wave(p, 0.45, 0.1)) + p.cast * 0.5 + p.joy * 0.4 + stands * 0.6
         if (sings) {
           k.ball([0, 0.4, 0.65], [0.1, 0.09 * sings, 0.05], maw)
@@ -133,11 +128,15 @@ const stingalong: Creature = {
           k.tube([[0.44, 0.54, 0.42], [hand[0] * 0.7 + 0.3, (hand[1] + 0.5) / 2, hand[2] * 0.6 + 0.18], hand], 0.085, 0.075, teal)
           k.at({ pos: hand, rot: [0, 0, -14] }, () => castanet(k, 5 + clap * (1 - lying)))
         })
-        k.wear([0, 0.6, 0.2], [0.5, 0.42, 0.44])
         const sway = wave(p, 0.06, 0.15)
         const path = along(TAIL_UP, [p.sleep, TAIL_ASLEEP], [stands, TAIL_DOWN]).map(([x, y, z], i): V3 =>
           [x + (sway + p.hurt * 0.08) * i * (1 - stands), y - (p.sad * 0.14 + p.rest * 0.05) * i, z + (p.strike * 0.26 - p.wind * 0.08 - p.sad * 0.1) * i])
-        path.forEach((point, i) => k.ball(point, 0.22 - i * 0.02, i % 2 ? teal : lime))
+        path.forEach((point, i) => {
+          const wide = 0.22 - i * 0.02
+          k.ball(point, wide, i % 2 ? teal : lime)
+          if (k.skin) for (const side of [-1, 1]) k.ball([point[0] + side * wide * 0.9, point[1], point[2] + wide * 0.4], 0.07, LAMPS[(i + (side > 0 ? 0 : 2)) % 5]!)
+          if (i % 4) k.wear([point[0] + (i % 2 ? 1 : -1) * wide * 0.8, point[1] + wide * 0.4, point[2] + (i % 2 ? 0 : wide * 0.7)], 0.38)
+        })
         const tip = path.at(-1)!
         const tilt = p.strike * 62 - p.wind * 18 + p.sleep * 76 - p.sad * 74 + stands * 172 + taps * 24 + wave(p, 4, 0.2)
         k.at({ pos: tip, rot: [0, stands ? TO_VIEWER : 0, 0] }, () => k.at({ rot: [tilt, p.sleep ? 0 : TO_VIEWER * (1 - stands), p.hurt * 16 - wave(p, 5, 0.1)] }, () => tuningFork(k, p, loud + taps)))
@@ -185,7 +184,11 @@ function lattice(k: Rig, from: V3, to: V3, narrow: number, wide: number, side: n
   k.limb(rail(1, -1.25), rail(1, 1.25), 0.045, 0.045, tealDeep)
 }
 
-const insulator = (k: Rig, at: V3, rot: V3, size: number, lit: boolean) => k.at({ pos: at, rot, scale: size }, () => {
+const insulator = (k: Rig, at: V3, rot: V3, size: number, lit: boolean, i = 0) => k.at({ pos: at, rot, scale: size }, () => {
+  if (k.skin) {
+    k.ball([0, 0.05, 0], [0.13, 0.06, 0.13], gilt)
+    return k.ball([0, 0.19, 0], [0.13, 0.15, 0.13], lit ? glassLit : LAMPS[i % 5]!)
+  }
   const look = lit ? glassLit : glass
   k.ball([0, 0.06, 0], [0.15, 0.07, 0.15], look)
   k.ball([0, 0.16, 0], [0.12, 0.06, 0.12], look)
@@ -205,16 +208,10 @@ function mastLegs(k: Rig, p: Pose, low: number, lit: boolean) {
       const foot: V3 = [1.3 + low * 0.14 + p.hurt * 0.06, 0.06 + lift * 0.22, z * 1.95 + swing * 0.24]
       k.limb([0.34, 0.94 - low, z * 0.72], knee, 0.09, 0.065, i % 2 ? iron : ironPale)
       lattice(k, knee, foot, 0.05, 0.15, side, i % 2 ? iron : ironPale)
-      insulator(k, knee, [0, 0, -10], 0.95, lit)
+      insulator(k, knee, [0, 0, -10], 0.95, lit, i + 1)
       return [knee[0] + 0.03, knee[1] + 0.2, knee[2]]
     })
     knees.slice(1).forEach((knee, i) => wire(k, knees[i]!, knee, 0.16, lit))
-    if (!k.skin) return
-    const [front, middle, rear] = knees as [V3, V3, V3]
-    washing(k, p, [
-      { at: [mix(front[0], middle[0], 0.5), mix(front[1], middle[1], 0.5) - 0.14, mix(front[2], middle[2], 0.5)], cut: side > 0 ? 'shirt' : 'cloth', look: side > 0 ? SHIRT : CLOTH, size: 1.1 },
-      { at: [mix(middle[0], rear[0], 0.5), mix(middle[1], rear[1], 0.5) - 0.14, mix(middle[2], rear[2], 0.5)], cut: side > 0 ? 'sock' : 'shirt', look: side > 0 ? SOCK : SHIRT, size: 1.1 },
-    ])
   })
 }
 
@@ -234,7 +231,7 @@ function mastTail(k: Rig, path: V3[], lit: boolean) {
     k.at({ pos: point, rot: [tilt, 0, 0] }, () => k.box([0, 0, 0], [half, 0.045, 0.045], 0.02, timberDark))
     // Glass stands on the outside of the bend
     const [out, back] = [Math.cos((tilt * TAU) / 360), Math.sin((tilt * TAU) / 360)]
-    for (const side of [-1, 1]) insulator(k, [point[0] + side * (half - 0.06), point[1], point[2]], [tilt - 90, 0, 0], 0.8, lit)
+    for (const side of [-1, 1]) insulator(k, [point[0] + side * (half - 0.06), point[1], point[2]], [tilt - 90, 0, 0], 0.8, lit, i + (side > 0 ? 0 : 2))
     const tip = (side: number): V3 => [point[0] + side * (half - 0.06), point[1] + back * 0.2, point[2] - out * 0.2]
     return [tip(1), tip(-1)]
   })
@@ -276,7 +273,8 @@ const pincer = (k: Rig, open: number, lit: boolean) => k.at({ rot: [0, TO_VIEWER
   k.ball([0, 0.02, 0], [0.23, 0.2, 0.17], lime)
   k.at({ pos: [0.06, 0.12, 0], rot: [0, 0, -open] }, () => k.plate(JAW, 0.13, toolSteel, { round: 0.04 }))
   k.at({ pos: [-0.06, 0.12, 0], rot: [0, 0, open] }, () => k.plate(JAW.map(([x, y]): V2 => [-x * 0.9, y * 0.86]), 0.13, toolSteel, { round: 0.04 }))
-  k.ball([0, 0.1, 0.16], [0.08, 0.08, 0.06], lit ? glassLit : glass)
+  if (k.skin) roundMirror(k, [0, 0.05, 0.17], 0.15)
+  else k.ball([0, 0.1, 0.16], [0.08, 0.08, 0.06], lit ? glassLit : glass)
 })
 
 // A line of telegraph masts that got up and went for a walk
@@ -292,6 +290,10 @@ const scorpylon: Creature = {
       k.ball([0, 1.0, -0.68], [0.28, 0.23, 0.22], ironBand)
       k.ball([0, 1.0, -0.42], [0.38, 0.29, 0.26], paleBand)
       k.ball([0, 1.0, -0.1], [0.46, 0.33, 0.3], ironBand)
+      if (k.skin) {
+        backPipes(k, [0, 1.24, -0.1], [0.2, 0.32, 0.46, 0.56, 0.46, 0.32, 0.2], 0.066)
+        k.box([0, 1.36, -0.02], [0.5, 0.045, 0.05], 0.03, gilt)
+      }
       k.at({ pos: [0, 1.02, 0.32], rot: [p.eat * 14 + p.sad * 10 - p.joy * 10 - p.cast * 8 + p.sleep * 8, p.view === 'front' ? 10 : 0, p.rest * 6], scale: 1.18 }, () => {
         k.ball([0, 0, 0], [0.52, 0.36, 0.46], mask)
         k.both(() => {
@@ -302,7 +304,7 @@ const scorpylon: Creature = {
         const sings = p.sleep || p.sad || p.wind ? 0 : 0.5 + Math.abs(wave(p, 0.5, 0.1)) + p.cast * 0.6 + p.joy * 0.4 + chorus * 0.7
         if (sings) k.ball([0, -0.12, 0.44], [0.12, 0.07 * sings, 0.05], maw)
         else k.line([[-0.1, -0.12, 0.45], [0, -0.09 - p.sad * 0.02, 0.47], [0.1, -0.12, 0.45]], '#1a1f3c')
-        k.wear([0, 0.04, 0], [0.5, 0.38, 0.45])
+        if (k.skin) k.both(() => scroll(k, [0.42, 0.06, 0.2], [0, 66, 10], 0.13))
       })
       k.both((side) => {
         const hand = toward([1.2, 0.8 + wave(p, 0.05, side * 0.14), 1.3], [p.wind, [1.1, 1.3, 0.86]], [p.strike, [0.6, 0.86, 1.44]], [p.cast, [1.04, 1.5, 0.86]], [p.hurt, [0.7, 1.3, 1.0]],
@@ -316,10 +318,7 @@ const scorpylon: Creature = {
       })
       const path = along(MAST_TAIL, [p.strike, MAST_STRIKE], [p.wind, MAST_WOUND], [p.sleep, MAST_ASLEEP], [p.sad, MAST_SAD]).map(([x, y, z], i): V3 => [x + (wave(p, 0.02, 0.15) + p.hurt * 0.05 + p.joy * wave(p, 0.03, 0.1)) * i, y - p.rest * 0.03 * i, z])
       mastTail(k, path, lit)
-      if (k.skin) washing(k, p, [
-        { at: [path[4]![0] + 0.42, path[4]![1] - 0.06, path[4]![2]], cut: 'cloth', look: CLOTH, size: 1.2 }, { at: [path[3]![0] + 0.5, path[3]![1] - 0.06, path[3]![2]], cut: 'shirt', look: SHIRT, size: 1.2 },
-        { at: [path[2]![0] - 0.52, path[2]![1] - 0.06, path[2]![2]], cut: 'sock', look: SOCK, size: 1.2 },
-      ])
+      for (const [i, side] of [[2, 1], [3, 0.9], [5, -0.7]] as const) k.wear([path[i]![0] + side * 0.36, path[i]![1] + 0.08, path[i]![2]], 0.56)
       if (settles || chorus) {
         const seats: [V3, number][] = [[[path[5]![0] + 0.02, path[5]![1] + 0.04, path[5]![2]], -50], [[path[4]![0] + 0.26, path[4]![1] + 0.24, path[4]![2] - 0.1], 120], [[-1.0, 1.52, 0.34], -60], [[1.02, 1.5, -0.6], 110], [[-1.0, 1.5, -0.5], 130]]
         for (const [at, turn] of seats.slice(0, chorus ? 5 : 2)) bird(k, at, turn, chorus > 0)

@@ -20,19 +20,14 @@ const engraved = (base: Material) => paint(base.color, base.look, ([x, y, z]) =>
   return Math.abs(z) < 0.035 && around < 0.4 ? dark : null
 })
 
-const [ruby, honey, jade, azure] = [paint('#ff5a7a'), paint('#ffc23c'), paint('#2fc49a'), paint('#4a8cf0')]
-const PRISM = [ruby, honey, jade, azure]
+// Clouds, roses and gold, as on the ceiling of a theatre
+const FRESCO = [paint('#7ab2ee'), paint('#f08fa4'), paint('#ffd070'), paint('#9c86e4')]
 interface Pelts { coat: Material; small: Material; calf: Material }
 const peltsOf = (patches: Material[]): Pelts => ({ coat: charted(cream, patches, starDot, 3, 0.95, 0.2), small: charted(cream, patches, starDot, 4, 2.2, 0.18), calf: charted(cream, patches, starDot, 3, 1.05, 0.34) })
-const [NIGHT_PELTS, PRISM_PELTS] = [peltsOf([night]), peltsOf(PRISM)]
-const pelts = (k: Rig) => (k.skin ? PRISM_PELTS : NIGHT_PELTS)
-// Paper from the toy maker, all lozenges
-const printed = (turn: number) => paint('#fff0c8', { gloss: 0.3 }, ([x, y, z]) => {
-  const around = (Math.atan2(x, y) / TAU) * 8
-  const [right, left] = [share(around + z * 5) < 0.5, share(around - z * 5) < 0.5]
-  return right === left ? PRISM[(turn + (right ? 0 : 1)) % 4]! : null
-})
-const PRINTS = count(4).map(printed)
+const [NIGHT_PELTS, OPERA_PELTS] = [peltsOf([night]), peltsOf(FRESCO)]
+const pelts = (k: Rig) => (k.skin ? OPERA_PELTS : NIGHT_PELTS)
+const velvetFold = paint('#8a1838')
+const pleated = paint('#c42c46', {}, ([x, y]) => (share((Math.atan2(x, y) / TAU) * 13) < 0.36 ? velvetFold : null))
 const legPelt = paint(cream.color, {}, ([, y]) => (y < 0.3 ? night : null))
 
 interface Draw { radius: number; look: Material; least: number; most: number }
@@ -42,7 +37,7 @@ function spyglass(k: Rig, p: Pose, draws: Draw[], reach: number, kink: number, h
     const draw = draws[i]
     if (!draw) return head()
     const out = mix(draw.least, draw.most, reach) + wave(p, 0.022, i * 0.16)
-    drum(k, -0.08, out, draw.radius, k.skin ? PRINTS[i % 4]! : draw.look)
+    drum(k, -0.08, out, draw.radius, !k.skin ? draw.look : i || !streams ? pleated : OPERA_PELTS.small)
     drum(k, out - 0.045, out + 0.045, draw.radius + 0.04, brassRim)
     if (streams) lock(k, p, [0, out - 0.02, -draw.radius + 0.06], i, reach)
     k.at({ pos: [0, out, 0], rot: [kink * (i % 2 ? -7 : 4), 0, kink * (i % 2 ? 9 : -9)] }, () => section(i + 1))
@@ -91,18 +86,19 @@ const inTheSky = (x: number, y: number) => {
   if (CALF.some(([a, b], i) => Math.abs(x - a) ** 0.7 + Math.abs(y - b) ** 0.7 < (i % 3 ? 0.34 : 0.42))) return starDot
   return CALF.slice(1).some((to, i) => besides(x, y, CALF[i]!, to)[0] < 0.05) ? irisPale : null
 }
-const SHARDS = ['#ff6a8a', '#ffd84f', '#46dcae', '#62a6ff', '#fff6e0'].map((color) => paint(color, { glow: true }))
-// The same three shards, six times over
-const tumbled = (x: number, y: number, t: number) => {
-  const wedge = Math.abs(share((Math.atan2(x, y) / TAU) * 6 + t) - 0.5)
-  return SHARDS[Math.floor(Math.hypot(x, y) * 6 + wedge * 5) % SHARDS.length]!
-}
-const SHARD: V2[] = [[-0.12, 0], [0.12, 0], [0, 0.22]]
-const crownOfShards = (k: Rig, radius: number, at: V3) => k.at({ pos: at }, () => {
-  for (const i of count(12)) k.at({ rot: [0, 0, i * 30] }, () => k.plate(SHARD, 0.07, PRISM[i % 4]!, { pos: [0, radius, 0], round: 0.02 }))
+const DRAPE: V2[] = smooth([[-0.04, 1.26], [0.5, 1.24], [1.0, 0.92], [1.26, 0.34], [1.34, -0.42], [1.42, -0.86], [1.06, -0.84], [1.12, -0.36], [1.0, 0.1], [0.78, 0.56], [0.4, 0.86], [-0.04, 0.9]], 2)
+const draped = paint('#c42c46', {}, ([x, y]) => (share((Math.atan2(x, y) / TAU) * 15) < 0.34 ? velvetFold : null))
+// The lens has a stage of its own
+const curtains = (k: Rig, radius: number, at: V3) => k.at({ pos: at, scale: radius }, () => {
+  k.both(() => {
+    k.plate(DRAPE, 0.16, draped, { round: 0.05 })
+    k.ball([1.2, -0.44, 0.1], [0.2, 0.1, 0.12], brassRim)
+    k.ball([1.24, -0.9, 0.02], [0.22, 0.07, 0.1], brassRim)
+  })
+  k.ball([0, 1.16, 0.12], [0.2, 0.16, 0.12], brassRim)
 })
 // Blades closed, a great clear eye, or the night it is looking at
-const glassOf = (p: Pose, [lookX, lookY]: V2, stop: number, prism: boolean) => paint('#1f2a63', { gloss: 0.5 }, ([x, y]) => {
+const glassOf = (p: Pose, [lookX, lookY]: V2, stop: number) => paint('#1f2a63', { gloss: 0.5 }, ([x, y]) => {
   const reach = Math.hypot(x, y)
   if (reach > 0.95) return dark
   if (p.special === 1) return inTheSky(x, y)
@@ -112,7 +108,6 @@ const glassOf = (p: Pose, [lookX, lookY]: V2, stop: number, prism: boolean) => p
   const eye = Math.hypot(u, v)
   if (eye < stop) return dark
   if (eye < stop + 0.09) return irisGold
-  if (prism) return tumbled(u, v, p.t)
   if (eye < 0.74) return share((Math.atan2(u, v) / TAU) * 9 + p.t) < 0.28 && eye > stop + 0.2 ? irisPale : iris
   return null
 })
@@ -151,8 +146,8 @@ function lensHead(k: Rig, p: Pose) {
     turned(k, [[0.26, 0.37], [0.36, 0.43], [0.46, 0.5]], brass)
     k.ring([0, 0.48, 0], 0.47, 0.055, brassRim)
   })
-  k.ball([0, 0, 0.42], [0.45, 0.45, 0.12], glassOf(p, look, stop, k.skin))
-  if (k.skin) crownOfShards(k, 0.49, [0, 0, 0.44])
+  k.ball([0, 0, 0.42], [0.45, 0.45, 0.12], glassOf(p, look, stop))
+  if (k.skin) curtains(k, 0.5, [0, 0, 0.42])
   if (lid < 0.42 && !p.blink) k.at({ pos: [0, 0, 0.53], rot: [0, 0, -tilt] }, () => k.plate(LID(lid), 0.05, brassDeep, { round: 0.02 }))
   k.soft(0.1, () => {
     k.ball([0, -0.4, 0.12], [0.22, 0.16, 0.26], cream)
@@ -165,7 +160,7 @@ function lensHead(k: Rig, p: Pose) {
     k.ball([0.185, 0.6, -0.185], 0.085, p.sleep ? brass : starDot)
   })
   k.line([[-0.09, -0.51, 0.51], [0, -0.53, 0.53], [0.1, -0.5, 0.5]], '#5a3550')
-  k.wear([0, 0.02, -0.08], [0.4, 0.38, 0.38])
+  k.wear([0, 0, 0.42], 0.5)
 }
 
 const dial = paint('#fff4d8', { gloss: 0.3 }, ([x, y]) => {
@@ -252,15 +247,14 @@ const FOLDED: Draw[] = [
 ]
 const glassPane = paint('#d8f3f0', { gloss: 0.5 }, ([x, y]) => (Math.hypot(x, y) > 0.93 ? iris : Math.abs(x * 0.7 - y * 0.7 + 0.95) < 0.12 ? glint : null))
 
-const mosaicPane = (p: Pose) => paint('#fff6e0', { gloss: 0.5 }, ([x, y]) => (Math.hypot(x, y) > 0.66 ? tumbled(x, y, p.t) : null))
-
 // Bigger than its face, and held with great care
 function monocle(k: Rig, p: Pose, near: number) {
   k.at({ pos: [-0.17, 0.12 - p.hurt * 0.1 - p.sad * 0.16, 0.62 + near], rot: [0, -6, p.hurt * -24] }, () => {
     k.ring([0, 0, 0], 0.46, 0.065, brassRim, [90, 0, 0])
-    k.ball([0, 0, 0], [0.45, 0.45, 0.07], k.skin ? mosaicPane(p) : glassPane)
-    if (k.skin) crownOfShards(k, 0.47, [0, 0, -0.02])
-    k.eye([0, 0, 0.09], [0, 0, 1], [0.3, 0.33], { style: p.rest ? 'sleepy' : 'bold', iris: k.skin ? '#b04fd8' : '#36b8d8', look: [wave(p, 0.12, 0.2), -p.sad * 0.9] })
+    k.ball([0, 0, 0], [0.45, 0.45, 0.07], glassPane)
+    if (k.skin) curtains(k, 0.49, [0, 0, 0])
+    k.wear([0, 0, 0.02], 0.5)
+    k.eye([0, 0, 0.09], [0, 0, 1], [0.3, 0.33], { style: p.rest ? 'sleepy' : 'bold', iris: k.skin ? '#8f7ff0' : '#36b8d8', look: [wave(p, 0.12, 0.2), -p.sad * 0.9] })
     k.tube([[0.08, -0.48, 0], [0.16, -0.62, -0.22], [0.17, -0.5, -0.56]], 0.055, 0.055, brassDeep)
     k.ball([0.08, -0.5, 0], 0.09, brass)
   })
@@ -277,7 +271,6 @@ function calfHead(k: Rig, p: Pose) {
     k.ball([0.165, 0.5, -0.085], 0.085, night)
   })
   k.eye([0.2, 0.08, 0.27], [0.7, 0, 1], [0.075, 0.09], { style: 'dot', dark: '#1a1838' })
-  k.wear([0, 0.08, 0], [0.33, 0.32, 0.34])
   monocle(k, p, wave(p, 0.05, 0.1) + p.wind * -0.08 + p.strike * 0.16 + p.cast * 0.1)
 }
 

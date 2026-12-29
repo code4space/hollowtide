@@ -133,6 +133,14 @@ export const HABITS: Record<string, Habit> = {
   pufferglass: habit('shade net edge', 1, 'few', 'glide', ['any', 'puff', 'Checking the quay for draughts'], ['Tick, it says, cooling down', 'gleam'], warm),
   reelectric: habit('net plank open', 5, 'crowd', 'trot', ['any', 'spin', 'Following its own tail round, twice'], ['Now you have the loose end', 'spark'], cold),
   tortock: habit('stone shade pool', 1, 'few', 'heavy', ['any', 'still', 'Lifting one foot. Thinking again.'], ['A quarter past, it says, kindly', 'leaf'], warm),
+
+  chimlet: habit('fire kettle log', 3, 'few', 'hop', ['any', 'watch', 'Two eyes in a pot, following you'], ['Went in. Came out for more.', 'puff'], warm),
+  fumigator: habit('fire open plank', 1, 'crowd', 'heavy', ['any', 'puff', 'Smoking in five colours, politely'], ['Lifted its chimney pot to you', 'steam'], warm),
+  stingalong: habit('kettle plank fire', 4, 'crowd', 'hop', ['any', 'sing', 'Giving everybody the same note'], ['It hums in your teeth now', 'note']),
+  scorpylon: habit('open edge stone', 1, 'few', 'heavy', ['open', 'still', 'Holding still for two swallows'], ['Somebody far away says hello', 'spark'], { ...warm, ...nightly }),
+  egretful: habit('pool edge shade', 2, 'none', 'heavy', ['pool', 'bow', 'Practising. The pool is ahead.'], ['Hid its beak. The pool did not.', 'drop']),
+  monocalf: habit('log plank open', 4, 'crowd', 'trot', ['any', 'watch', 'An hour with one crumb, so far'], ['Finds your nose enormous', 'heart']),
+  telescopard: habit('open edge stone', 2, 'few', 'heavy', ['open', 'watch', 'Looking for a star it lost'], ['Let you look. It was still there.', 'gleam'], { ...warm, ...nightly }),
 }
 
 const STRANGER = habit('open fire stone', 3, 'few', 'hop', ['any', 'watch', 'Getting used to the place'], ['Not sure about you yet', 'heart'])
