@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { CreatureView } from '@hollowtide/contracts'
 import { fromApi } from '../../../test/realFights'
 
-const NOBODY = { kin: [], owned: [], towerBest: 0, secrets: 0, finished: () => false, found: () => false, balances: { dust: 0, bell: 0 } }
+const NOBODY = { kin: [], owned: [], towerBest: 0, secrets: 0, finished: () => false, found: () => false, marks: () => ({ echoes: 0, earned: 0 }), away: new Map(), balances: { dust: 0, bell: 0, amber: 0 } }
 
 // Run with -u after a change of the rules
 it('shows the same creatures as the server would', async () => {

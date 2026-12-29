@@ -23,6 +23,10 @@
     "spd": 34
    },
    "source": "wild",
+   "stage": {
+    "at": 1,
+    "of": 3
+   },
    "weakTo": [
     "frost",
     "venom"
@@ -39,6 +43,36 @@
   "star": 1,
   "maxStar": 5,
   "starUpCost": 20,
+  "starNext": {
+   "star": 2,
+   "shards": 20,
+   "levelCap": {
+    "from": 30,
+    "to": 60
+   },
+   "stats": {
+    "from": {
+     "hp": 318,
+     "atk": 111,
+     "def": 125,
+     "spd": 100
+    },
+    "to": {
+     "hp": 331,
+     "atk": 115,
+     "def": 129,
+     "spd": 104
+    }
+   },
+   "opens": null
+  },
+  "starRungs": [],
+  "mastery": {
+   "family": 2101,
+   "rank": 0,
+   "echoes": 0
+  },
+  "awayUntil": null,
   "temperament": {
    "id": "even",
    "name": "Even",
@@ -81,6 +115,21 @@
     "rank": 1,
     "maxRank": 5,
     "upgradeCost": 40,
+    "next": {
+     "rank": 2,
+     "dust": 40,
+     "echoes": 0,
+     "grows": [
+      {
+       "icon": "special",
+       "label": "Strength",
+       "from": "100%",
+       "to": "108%"
+      }
+     ],
+     "opens": null
+    },
+    "rungs": [],
     "unlocksAt": null
    },
    {
@@ -111,6 +160,21 @@
     "rank": 1,
     "maxRank": 5,
     "upgradeCost": 40,
+    "next": {
+     "rank": 2,
+     "dust": 40,
+     "echoes": 0,
+     "grows": [
+      {
+       "icon": "special",
+       "label": "Strength",
+       "from": "100%",
+       "to": "108%"
+      }
+     ],
+     "opens": null
+    },
+    "rungs": [],
     "unlocksAt": null
    },
    {
@@ -137,6 +201,21 @@
     "rank": 1,
     "maxRank": 5,
     "upgradeCost": 40,
+    "next": {
+     "rank": 2,
+     "dust": 40,
+     "echoes": 0,
+     "grows": [
+      {
+       "icon": "special",
+       "label": "Strength",
+       "from": "100%",
+       "to": "108%"
+      }
+     ],
+     "opens": null
+    },
+    "rungs": [],
     "unlocksAt": null
    }
   ],
@@ -193,6 +272,10 @@
       "spd": 46
      },
      "source": "wild",
+     "stage": {
+      "at": 2,
+      "of": 3
+     },
      "weakTo": [
       "frost",
       "venom"
@@ -233,6 +316,7 @@
      }
     ],
     "ready": false,
+    "trial": null,
     "changes": {
      "stats": {
       "hp": 355,
@@ -308,6 +392,10 @@
     "spd": 46
    },
    "source": "wild",
+   "stage": {
+    "at": 2,
+    "of": 3
+   },
    "weakTo": [
     "frost",
     "venom"
@@ -324,6 +412,36 @@
   "star": 2,
   "maxStar": 5,
   "starUpCost": 50,
+  "starNext": {
+   "star": 3,
+   "shards": 50,
+   "levelCap": {
+    "from": 60,
+    "to": 90
+   },
+   "stats": {
+    "from": {
+     "hp": 519,
+     "atk": 191,
+     "def": 216,
+     "spd": 168
+    },
+    "to": {
+     "hp": 537,
+     "atk": 197,
+     "def": 223,
+     "spd": 173
+    }
+   },
+   "opens": null
+  },
+  "starRungs": [],
+  "mastery": {
+   "family": 2101,
+   "rank": 0,
+   "echoes": 0
+  },
+  "awayUntil": null,
   "temperament": {
    "id": "even",
    "name": "Even",
@@ -366,6 +484,21 @@
     "rank": 1,
     "maxRank": 5,
     "upgradeCost": 40,
+    "next": {
+     "rank": 2,
+     "dust": 40,
+     "echoes": 0,
+     "grows": [
+      {
+       "icon": "special",
+       "label": "Strength",
+       "from": "100%",
+       "to": "108%"
+      }
+     ],
+     "opens": null
+    },
+    "rungs": [],
     "unlocksAt": null
    },
    {
@@ -396,6 +529,21 @@
     "rank": 1,
     "maxRank": 5,
     "upgradeCost": 40,
+    "next": {
+     "rank": 2,
+     "dust": 40,
+     "echoes": 0,
+     "grows": [
+      {
+       "icon": "special",
+       "label": "Strength",
+       "from": "100%",
+       "to": "108%"
+      }
+     ],
+     "opens": null
+    },
+    "rungs": [],
     "unlocksAt": null
    },
    {
@@ -422,6 +570,21 @@
     "rank": 1,
     "maxRank": 5,
     "upgradeCost": 40,
+    "next": {
+     "rank": 2,
+     "dust": 40,
+     "echoes": 0,
+     "grows": [
+      {
+       "icon": "special",
+       "label": "Strength",
+       "from": "100%",
+       "to": "108%"
+      }
+     ],
+     "opens": null
+    },
+    "rungs": [],
     "unlocksAt": null
    }
   ],
@@ -479,6 +642,10 @@
       "spd": 57
      },
      "source": "wild",
+     "stage": {
+      "at": 3,
+      "of": 3
+     },
      "weakTo": [
       "bloom",
       "frost",
@@ -512,6 +679,7 @@
      }
     ],
     "ready": false,
+    "trial": null,
     "changes": {
      "stats": {
       "hp": 566,
@@ -565,6 +733,10 @@
       "spd": 110
      },
      "source": "branch",
+     "stage": {
+      "at": 3,
+      "of": 3
+     },
      "weakTo": [
       "frost",
       "venom"
@@ -606,6 +778,7 @@
      }
     ],
     "ready": false,
+    "trial": null,
     "changes": {
      "stats": {
       "hp": 500,
