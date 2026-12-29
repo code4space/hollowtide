@@ -2,7 +2,7 @@ import type { BossRuleId } from '../content/bosses.js';
 import type { SkillEffect } from '../content/effects.js';
 import type { KitId } from '../content/roster.js';
 import type { SetUp } from '../content/set-up.js';
-import type { AffinityRank, BattleAction, BattleEvent, BossPhase, CommandId, ConditionId, Depth, DrillResult, Element, Look, MoveStyle, PracticeId, QuirkId, Role, SleeperId, StatusKind, Stats, SummonId, Tier, TwistId, WeatherId } from '@hollowtide/contracts';
+import type { AffinityRank, BattleAction, BattleEvent, BossPhase, CommandId, ConditionId, Depth, DrillResult, Element, Look, MoveStyle, PracticeId, QuirkId, Role, SleeperId, StatusKind, Stats, SummonId, Tier, TwistId, VowId, WeatherId } from '@hollowtide/contracts';
 
 export type Side = 0 | 1;
 export type Grade = 'wild' | 'trainer' | 'elite' | 'boss';
@@ -108,6 +108,8 @@ export interface DrillState {
   // The goal of the free turns: reached, how often it was let go, and whether to help now
   done?: boolean; misses?: number; nudged?: boolean;
 }
+// Last is who struck down the latest foe
+export interface Vow { id: VowId; keeper: string; round: number; count: number; last: string | null; marked: string[]; broken: string | null }
 export interface BattleState {
   rng: number; round: number; order: string[]; turn: number; turnStarted: boolean; units: Unit[];
   momentum: [number, number]; bonuses: [string[], string[]]; ai: [Grade | null, Grade | null]; winner: Side | null;
@@ -118,7 +120,7 @@ export interface BattleState {
   captains?: [Captain | null, Captain | null]; summons?: Summon[];
   // Drawn by lot, going second in a tie pays a little
   tiesFrom?: Side;
-  drill?: DrillState; luck?: number;
+  drill?: DrillState; luck?: number; vow?: Vow;
 }
 export interface Scene {
   state: BattleState; events: BattleEvent[];

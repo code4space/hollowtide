@@ -129,7 +129,7 @@ export const DRYBELL: Island = {
         grade: 'boss', level: 9, strength: 1, guard: 3, skillRank: 2, foes: [{ species: 'Tollgrim' }, { species: 'Cairnlet' }, { species: 'Dewmote' }],
         boss: { rule: 'tollingBell', bulk: 0.78, guard: 5 },
       },
-      first: { draw: 4, moon: 1, shell: 3, pearl: 2, dust: 60, shard: 20 }, repeat: { dust: 25, shard: 2 },
+      first: { draw: 4, moon: 1, amber: 1, log: 1, shell: 3, pearl: 2, dust: 60, shard: 20 }, repeat: { dust: 25, shard: 2, notes: 1 },
     },
   ],
 };

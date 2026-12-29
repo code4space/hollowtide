@@ -55,6 +55,8 @@ export interface CareLog {
   // Where its errand began to count
   errand?: { from: number; done?: boolean };
   fight?: { at: number; won: boolean };
+  // Ranks that have left their echo
+  echoed?: AffinityRank;
 }
 
 export const WISH_HINTS: Record<CareAct, string> = {

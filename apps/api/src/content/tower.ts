@@ -117,6 +117,12 @@ const EACH_WEEK: Record<FloorKind, Amounts> = {
 };
 export const firstClear = (floor: number, kind: FloorKind): Amounts => ({ ...FIRST[kind], dust: 5 + Math.floor(floor / 5) });
 export const seasonClear = (kind: FloorKind): Amounts => ({ ...EACH_WEEK[kind] });
+// Lies on the landings
+const FOUND: Record<FloorKind, { first: Amounts; weekly: Amounts }> = {
+  normal: { first: {}, weekly: {} }, elite: { first: { notes: 1 }, weekly: { notes: 1 } }, boss: { first: { amber: 1, log: 1 }, weekly: { notes: 2 } },
+};
+export const foundFirst = (kind: FloorKind): Amounts => FOUND[kind].first;
+export const foundWeekly = (kind: FloorKind): Amounts => FOUND[kind].weekly;
 
 export const MILESTONES: { floor: number; reward: Amounts; story: StoryLine }[] = [
   { floor: 10, reward: { draw: 5, shell: 4, moon: 1, shard: 10 }, story: say('moth', 'Ten. Most people stop at ten and tell me about their knees.') },

@@ -176,7 +176,7 @@ export const STILLWATER: Island = {
         grade: 'boss', level: 50, strength: 0.92, guard: 3, skillRank: 4, foes: [{ species: 'Thalassar' }, { species: 'Requimoth' }, { species: 'Pharoclaw' }],
         boss: { rule: 'heldTide', bulk: 4.2, guard: 5 },
       },
-      first: { draw: 4, moon: 1, shell: 4, pearl: 3, dust: 90, shard: 21 }, repeat: { dust: 40, shard: 3 },
+      first: { draw: 4, moon: 1, amber: 1, log: 1, shell: 4, pearl: 3, dust: 90, shard: 21 }, repeat: { dust: 40, shard: 3, notes: 1 },
     },
     {
       id: 'lowtide', name: 'Low Tide', kind: 'hidden', x: 84, y: 51, exits: ['kettle'], epilogue: true,

@@ -58,19 +58,19 @@ export const DAILY = every('daily', [
   },
 ]);
 
-// One a week, with a Moon Charm
+// One a week, with Moon Charm and Amber
 export const WEEKLY_BIG = every('weekly', [
   {
     id: 'weekly-wins', topic: 'combat', title: 'A Busy Week at the Harbour', measure: 'battlesWon', target: 15,
-    text: 'Win 15 battles this week, anywhere you like.', reward: { draw: 4, shell: 3, pearl: 1, moon: 1, dust: 60, shard: 10 },
+    text: 'Win 15 battles this week, anywhere you like.', reward: { draw: 3, shell: 1, moon: 1, amber: 1, log: 1, dust: 30 },
   },
   {
     id: 'weekly-places', topic: 'explore', title: 'The Long Way Round', measure: 'placesCleared', target: 15,
-    text: 'Clear 15 places on the islands this week. Old ground counts.', reward: { draw: 4, reed: 4, shell: 3, moon: 1, dust: 50, shard: 12 },
+    text: 'Clear 15 places on the islands this week. Old ground counts.', reward: { draw: 3, reed: 2, moon: 1, amber: 1, log: 1, dust: 25 },
   },
   {
     id: 'weekly-friends', topic: 'collect', title: 'Set More Places', measure: 'befriended', target: 8,
-    text: 'Befriend 8 driftkin this week. Ones you already know count.', reward: { draw: 5, reed: 4, shell: 3, moon: 1, dust: 60 },
+    text: 'Befriend 8 driftkin this week. Ones you already know count.', reward: { draw: 3, reed: 3, moon: 1, amber: 1, log: 1, dust: 15 },
   },
 ]);
 // Two a week

@@ -13,7 +13,7 @@ import { advance, journeyView } from '../guide/progress.js';
 import { goalsReady } from '../journal/service.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 import { addCreature } from '../roster/join.js';
-import { ownedTeam, viewOf } from '../roster/service.js';
+import { teamAtHome, viewOf } from '../roster/service.js';
 
 const ROLES: Role[] = ['Tanker', 'Combat', 'Support'];
 const LAST_ISLAND = ISLANDS.at(-1)!.id;
@@ -54,7 +54,7 @@ export const chooseStarter = (db: Db, playerId: string, speciesId: number) => wi
 });
 
 export const saveLoadout = (db: Db, playerId: string, ids: string[]) => withPlayer(db, playerId, async (tx) => {
-  await ownedTeam(tx, playerId, ids);
+  await teamAtHome(tx, playerId, ids);
   await tx.update(players).set({ loadout: ids }).where(eq(players.id, playerId));
   return playerView(tx, playerId);
 });

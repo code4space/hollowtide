@@ -54,9 +54,9 @@ export const AXOLULLABY: SleeperDef = {
   },
   endText: 'One by one it puts its own lamps out, and is asleep before the last.',
   depths: {
-    1: { name: 'Ankle Deep', level: 20, strength: 1.7, bulk: 4.2, guard: 6, reward: { draw: 5, pearl: 2, moon: 1, shard: 24, dust: 80 }, again: { dust: 28, shard: 1 }, title: 'up-past-bedtime' },
-    2: { name: 'Over Your Head', level: 34, strength: 1.85, bulk: 4.2, guard: 7, reward: { draw: 6, pearl: 3, moon: 1, shard: 40, dust: 105 }, again: { dust: 42, shard: 2 }, title: 'counts-the-lamps' },
-    3: { name: 'No Bottom', level: 49, strength: 2, bulk: 4.3, guard: 8, reward: { draw: 8, pearl: 4, moon: 2, shard: 64, dust: 150 }, again: { dust: 58, shard: 3 }, title: 'the-mires-lullaby' },
+    1: { name: 'Ankle Deep', level: 20, strength: 1.7, bulk: 4.2, guard: 6, reward: { draw: 5, amber: 1, log: 1, pearl: 2, moon: 1, shard: 24, dust: 80 }, again: { notes: 1, dust: 28, shard: 1 }, title: 'up-past-bedtime' },
+    2: { name: 'Over Your Head', level: 34, strength: 1.85, bulk: 4.2, guard: 7, reward: { draw: 6, amber: 1, log: 2, pearl: 3, moon: 1, shard: 40, dust: 105 }, again: { notes: 2, dust: 42, shard: 2 }, title: 'counts-the-lamps' },
+    3: { name: 'No Bottom', level: 49, strength: 2, bulk: 4.3, guard: 8, reward: { draw: 8, amber: 1, log: 2, memoir: 1, pearl: 4, moon: 2, shard: 64, dust: 150 }, again: { log: 1, dust: 58, shard: 3 }, title: 'the-mires-lullaby' },
   },
   feats: [
     { id: 'axolullaby-awake', name: 'Nobody Nods Off', text: 'Win without ever being told good night', reward: { shard: 10, dust: 40 }, met: neverLanded('goodNight') },

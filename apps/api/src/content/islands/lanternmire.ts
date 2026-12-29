@@ -165,7 +165,7 @@ export const LANTERNMIRE: Island = {
         grade: 'boss', level: 18, strength: 0.92, guard: 3, skillRank: 2, foes: [{ species: 'Murkmother' }, { species: 'Lurelet' }, { species: 'Toadstork' }],
         boss: { rule: 'creepingSpores', bulk: 3, guard: 5 },
       },
-      first: { draw: 4, moon: 1, shell: 3, pearl: 2, dust: 60, shard: 21 }, repeat: { dust: 28, shard: 2 },
+      first: { draw: 4, moon: 1, amber: 1, log: 1, shell: 3, pearl: 2, dust: 60, shard: 21 }, repeat: { dust: 28, shard: 2, notes: 1 },
     },
   ],
 };

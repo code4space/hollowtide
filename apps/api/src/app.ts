@@ -7,8 +7,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, callSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, idParam, inviteToDuelSchema, joinDuelSchema, landmarkSchema, lensSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, placeSchema, rehearsalQuerySchema, practiceParam, registerSchema,
-  rosterQuerySchema, sceneSchema, scoutQuerySchema, shadowSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, joinExpeditionSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, upgradeSkillSchema,
+  addFriendSchema, approachSchema, battleActionSchema, callSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, forecastSchema, idParam, inviteToDuelSchema, joinDuelSchema, joinExpeditionSchema, landmarkSchema, lensSchema, loadoutSchema, loginSchema, lookSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, placeSchema, practiceParam, readSchema, registerSchema, rehearsalQuerySchema, rosterQuerySchema, sceneSchema, scoutQuerySchema, shadowSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startShiftSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, trialSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
@@ -29,9 +28,12 @@ import * as gacha from './modules/gacha/service.js';
 import * as guide from './modules/guide/service.js';
 import * as almanac from './modules/journal/almanac.js';
 import * as journal from './modules/journal/service.js';
+import * as mill from './modules/mill/service.js';
 import * as player from './modules/player/service.js';
 import * as practice from './modules/practice/service.js';
+import { readTo } from './modules/roster/reading.js';
 import * as roster from './modules/roster/service.js';
+import { startTrial } from './modules/roster/trials.js';
 import * as deep from './modules/deep/service.js';
 import * as tower from './modules/tower/service.js';
 
@@ -128,6 +130,8 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));
   routes.get('/roster/:id/rehearsal', async (request, response) => void response.json(await practice.rehearseMove(db, playerIdOf(request), id(request.params), parse(rehearsalQuerySchema, request.query).skill)));
   routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));
+  routes.post('/roster/:id/trial', async (request, response) => void response.status(201).json(await startTrial(db, random, playerIdOf(request), id(request.params), parse(trialSchema, request.body))));
+  routes.post('/roster/:id/read', async (request, response) => void response.json(await readTo(db, random, playerIdOf(request), id(request.params), parse(readSchema, request.body))));
   routes.post('/roster/:id/star', async (request, response) => void response.json(await roster.starUp(db, playerIdOf(request), id(request.params))));
   routes.post('/roster/:id/skill', async (request, response) => void response.json(await roster.upgradeSkill(db, playerIdOf(request), id(request.params), parse(upgradeSkillSchema, request.body).skillId)));
 
@@ -164,6 +168,12 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/almanac', async (request, response) => void response.json(await almanac.almanacView(db, playerIdOf(request))));
   routes.get('/almanac/:speciesId', async (request, response) => void response.json(await almanac.almanacPage(db, playerIdOf(request), parse(speciesParam, request.params).speciesId)));
   routes.post('/almanac/milestones', async (request, response) => void response.json(await almanac.claimMilestone(db, playerIdOf(request), parse(milestoneSchema, request.body).at)));
+
+  routes.get('/mill', async (request, response) => void response.json(await mill.millView(db, playerIdOf(request))));
+  routes.get('/mill/forecast', async (request, response) => void response.json(await mill.forecast(db, playerIdOf(request), parse(forecastSchema, request.query))));
+  routes.post('/mill/shifts', async (request, response) => void response.status(201).json(await mill.startShift(db, playerIdOf(request), parse(startShiftSchema, request.body))));
+  routes.post('/mill/shifts/:id/home', async (request, response) => void response.json(await mill.callHome(db, random, playerIdOf(request), id(request.params))));
+  routes.post('/mill/upgrade', async (request, response) => void response.json(await mill.upgradeMill(db, playerIdOf(request))));
 
   routes.get('/deep', async (request, response) => void response.json(await deep.deepView(db, playerIdOf(request))));
   routes.post('/deep/fights', async (request, response) => void response.status(201).json(await deep.startSleeper(db, random, playerIdOf(request), parse(startSleeperSchema, request.body))));

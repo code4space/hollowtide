@@ -3,6 +3,7 @@ import type { Fight, FoeSlot } from '../content/islands.js';
 import { IDEAS } from '../content/crews.js';
 import { RIVAL_SPECIES, speciesNamed, WILD_SPECIES, type Species } from '../content/species.js';
 import { TEMPERAMENT_IDS } from '../content/temperaments.js';
+import type { TrialDef } from '../content/trials.js';
 import { getSleeper, getTwist } from '../content/sleepers.js';
 import { drawQuirks, mostQuirks, withQuirks } from './quirks/assign.js';
 import { pick, roll, type RngHolder } from './rng.js';
@@ -81,6 +82,17 @@ export function buildSleeper({ id, depth, twist }: SleeperPlan): UnitSetup[] {
     return unitSetup(kind, level, { hp: Math.round(base.hp * body * share), atk: Math.round(own.atk * power), def: Math.round(own.def * strength), spd: own.spd }, 1, { maxGuard, part });
   };
   return [member(species, LEAD, 1, guard), ...parts.map((part) => member(part.species, part.key, part.bulk, part.guard))];
+}
+
+const REFLECTION = { guard: 4, skillRank: 2, beside: { share: 0.62, guard: 3 } };
+// What it could become, and two who came along
+export function buildReflection({ into, beside, level, might, bulk }: TrialDef): UnitSetup[] {
+  const member = (species: Species, share: number, maxGuard: number) => {
+    const own = creatureStats(species, level, 1, 'even');
+    return unitSetup(species, level, { hp: Math.round(own.hp * bulk * share), atk: Math.round(own.atk * might * share), def: own.def, spd: own.spd }, REFLECTION.skillRank, { maxGuard });
+  };
+  const { share, guard } = REFLECTION.beside;
+  return [member(into, 1, REFLECTION.guard), ...beside.map((species) => member(species, share, guard))];
 }
 
 export const poolFor = ({ elements, tiers: [low, high] }: Extract<FoeSlot, { elements: unknown }>) =>

@@ -18,6 +18,7 @@ import { targetsFor } from './targets.js';
 import { bearer, branded, PLAIN_ATTACK, rulesOf, traitWorks } from './traits.js';
 import { beginTurn, endTurn, openWith, startRound } from './turns.js';
 import { IllegalAction, type BattleState, type Grade, type Scene, type Side, type TurnAction, type Unit, type UnitSetup } from './types.js';
+import { hearVow, newVow, type VowPlan } from './vow.js';
 import { addBarrier, addMomentum, FIRST_SWELL, heal, MOMENTUM, restoreGuard } from './vitals.js';
 import { setWeather } from './weather.js';
 
@@ -27,9 +28,9 @@ export { ROUND_LIMIT } from './turns.js';
 export interface Outcome { state: BattleState; events: BattleEvent[] }
 // For the first side
 export interface HeadStart { resolve?: number; momentum?: number }
-export interface BattlePlan { seed: number; teams: [UnitSetup[], UnitSetup[]]; ai: [Grade | null, Grade | null]; boss?: BossRuleId | null; sleeper?: SleeperPlan | null; roundLimit?: number; weather?: WeatherId | null; commands?: [CommandId[] | null, CommandId[] | null]; ahead?: HeadStart; prepare?: (state: BattleState) => void }
+export interface BattlePlan { seed: number; teams: [UnitSetup[], UnitSetup[]]; ai: [Grade | null, Grade | null]; boss?: BossRuleId | null; sleeper?: SleeperPlan | null; roundLimit?: number; weather?: WeatherId | null; commands?: [CommandId[] | null, CommandId[] | null]; ahead?: HeadStart; vow?: VowPlan; prepare?: (state: BattleState) => void }
 
-export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weather, commands = [null, null], ahead = {}, prepare }: BattlePlan): Outcome & { opening: BattleState } {
+export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weather, commands = [null, null], ahead = {}, vow, prepare }: BattlePlan): Outcome & { opening: BattleState } {
   const bonuses = [teamBonuses(teams[0]), sleeper ? NO_BONUS : teamBonuses(teams[1])] as const;
   const state: BattleState = {
     rng: seed | 0, round: 0, order: [], turn: 0, turnStarted: false,
@@ -39,6 +40,7 @@ export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weath
     ...(roundLimit ? { roundLimit } : {}), tiesFrom: ((seed >> 1) & 1) as Side,
   };
   if (sleeper) wake(state, sleeper);
+  if (vow) state.vow = newVow(state, vow);
   for (const side of [0, 1] as Side[]) {
     const early = bearer(state, side, 'swift');
     if (!early) continue;
@@ -52,6 +54,7 @@ export function createBattle({ seed, teams, ai, boss, sleeper, roundLimit, weath
   if (weather) setWeather(scene, weather);
   openWith(scene);
   advance(scene);
+  hearVow(state, scene.events);
   return { state, events: scene.events, opening };
 }
 
@@ -95,6 +98,7 @@ export function applyAction(previous: BattleState, side: Side, action: BattleAct
     finishTurn(scene, unit);
   }
   advance(scene);
+  hearVow(state, scene.events);
   return { state, events: scene.events };
 }
 

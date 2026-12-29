@@ -8,7 +8,7 @@ import { openBattle } from '../battle/service.js';
 import type { Random } from '../gacha/odds.js';
 import { companions, rested } from '../journey/team.js';
 import { battleSetup } from '../roster/creature.js';
-import { ownedTeam } from '../roster/service.js';
+import { teamAtHome } from '../roster/service.js';
 import { blessed, hindered, rollOffers, takeBoon, totalOf } from './boons.js';
 import { floorFoes, floorPlan, GRADES, seeded } from './floors.js';
 import { currentRun, thisSeason, updateRun, type CurrentRun } from './run.js';
@@ -29,7 +29,7 @@ function startOffers({ season, startFloor, boons, team }: Climb): string[] {
 export const startTower = (db: Db, playerId: string, { creatureIds, floor }: StartTowerBody) => withPlayer(db, playerId, async (tx, player) => {
   if (await currentRun(tx, playerId)) throw conflict('run_active', 'You are already climbing the Spire');
   if (!checkpointsOf(player.towerBest).includes(floor)) throw rejected('checkpoint_not_reached', 'You have not opened that landing yet');
-  await ownedTeam(tx, playerId, creatureIds);
+  await teamAtHome(tx, playerId, creatureIds);
   await tx.update(towerRuns).set({ status: 'ended' }).where(and(eq(towerRuns.playerId, playerId), eq(towerRuns.status, 'active')));
   const climb: Climb = { season: thisSeason().id, startFloor: floor, boons: startKit(floor), team: creatureIds.map(rested) };
   await tx.insert(towerRuns).values({ ...climb, playerId, floor, rounds: (floor - 1) * SKIPPED_FLOOR_ROUNDS, offers: startOffers(climb) });

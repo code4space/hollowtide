@@ -2,11 +2,11 @@ import type { WeatherId } from '@hollowtide/contracts';
 
 export type MemoryKey =
   | 'wins' | 'knockouts' | 'guards' | 'healed' | 'struck' | 'poisoned' | 'slept' | 'chilled' | 'reactions'
-  | 'lastStanding' | 'rains' | 'heats' | 'storms' | 'long';
+  | 'lastStanding' | 'rains' | 'heats' | 'storms' | 'dusks' | 'long';
 export type Memories = Partial<Record<MemoryKey, number>>;
 
 export const LONG_BATTLE = 8;
-export const WEATHER_MEMORY: Partial<Record<WeatherId, MemoryKey>> = { springTide: 'rains', kilnHeat: 'heats', thunderhead: 'storms' };
+export const WEATHER_MEMORY: Partial<Record<WeatherId, MemoryKey>> = { springTide: 'rains', kilnHeat: 'heats', thunderhead: 'storms', longDusk: 'dusks' };
 
 export const MEMORY_TEXT: Record<MemoryKey, (amount: string) => string> = {
   wins: (n) => `Win ${n} battles together`,
@@ -22,5 +22,6 @@ export const MEMORY_TEXT: Record<MemoryKey, (amount: string) => string> = {
   rains: (n) => `Win ${n} battles in Spring Tide`,
   heats: (n) => `Win ${n} battles in Kiln Heat`,
   storms: (n) => `Win ${n} battles in a Thunderhead`,
+  dusks: (n) => `Win ${n} battles in Long Dusk`,
   long: (n) => `Win ${n} battles that reach round ${LONG_BATTLE}`,
 };
