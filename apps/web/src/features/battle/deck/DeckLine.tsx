@@ -16,6 +16,8 @@ interface Props {
   message: string
   waiting: string
   status?: ReactNode
+  // Stands at its end, whoever is up
+  tool?: ReactNode
   onSkip?: () => void
 }
 
@@ -39,7 +41,7 @@ function DeckDetail({ line: { aim, facts, short, ...full } }: { line: Line }) {
   )
 }
 
-export function DeckLine({ battle, deck, playing, message, waiting, status, onSkip }: Props) {
+export function DeckLine({ battle, deck, playing, message, waiting, status, tool, onSkip }: Props) {
   const { live, card, state, calling, spread } = deck
   if (!live) {
     return (
@@ -47,6 +49,7 @@ export function DeckLine({ battle, deck, playing, message, waiting, status, onSk
         <p className="deck-news" data-testid="battle-waiting">{(playing && message) || waiting}</p>
         {status}
         {playing && <Button tone="dark" size="small" onClick={onSkip} data-testid="skip-ahead">Skip</Button>}
+        {tool}
       </div>
     )
   }
@@ -61,6 +64,7 @@ export function DeckLine({ battle, deck, playing, message, waiting, status, onSk
           <span className="deck-back-text">Back</span> <KeyHint name="Escape" />
         </Button>
       )}
+      {tool}
     </div>
   )
 }

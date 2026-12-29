@@ -55,8 +55,8 @@ function onWeakness(team: UnitView[], foes: UnitView[]): Lesson | null {
 
 // One plain fact to try next time
 export function lessonOf(battle: BattleView): Lesson | null {
-  // A Sleeper says itself what hurt most
-  if (battle.winner !== 1 || battle.mode === 'deep') return null
+  // A Sleeper says itself what hurt most, and so does the water
+  if (battle.winner !== 1 || battle.mode === 'deep' || battle.rewards?.trial) return null
   const team = battle.units.filter(({ side }) => side === 0)
   const standing = battle.units.filter(({ side, hp }) => side === 1 && hp > 0)
   return onWarden(battle) ?? onFullWave(battle) ?? onMissingElement(team, standing) ?? onSilence(battle) ?? onBurden(team, battle) ?? onCare(team, battle) ?? onWeakness(team, standing)

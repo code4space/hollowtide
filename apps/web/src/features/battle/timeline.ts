@@ -7,6 +7,7 @@ import type { Action, Beat, Frame } from './frame'
 import { actionOf, moveBeats } from './move'
 import { applyEvent } from './state'
 import { ultimateHit, underLights } from './ultimateBeats'
+import { vowAt } from './vow/vowAt'
 
 export type { Frame, PopupTone } from './frame'
 export { applyEvent, CONDITION_NAMES, unitName } from './state'
@@ -79,7 +80,7 @@ function quietly(all: BattleEvent[]) {
 export function buildFrames(start: BattleView, all: BattleEvent[], final?: BattleView): Frame[] {
   const { events, stages } = quietly(all)
   const apply = (before: BattleView, event: BattleEvent, by?: string | null): BattleView => {
-    const next = applyEvent(before, event, by)
+    const next = { ...applyEvent(before, event, by), vow: vowAt(event, before, final) }
     const boss = stages.get(event)
     return followed(before, event, boss ? { ...next, boss } : next)
   }

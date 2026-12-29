@@ -72,6 +72,10 @@ describe('pickCall', () => {
     expect(pickCall({ player, battle: makeBattle({ mode: 'deep' }) })).toMatchObject({ place: 'deep', kicker: 'The Undertow' })
   })
 
+  it('leads back to a trial that is not over', () => {
+    expect(pickCall({ player, battle: makeBattle({ mode: 'trial' }) })).toMatchObject({ picture: 'battle/stillwater', kicker: 'The Reflection', testId: 'resume-battle' })
+  })
+
   it('still knows the way when the islands did not load', () => {
     expect(pickCall({ player })).toMatchObject({ to: '/adventure', title: 'The islands' })
   })

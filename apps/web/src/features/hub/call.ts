@@ -34,6 +34,7 @@ const pictureOf = (islandId: string | null | undefined) => `battle/${islandId &&
 
 function sceneOf({ mode, islandId }: BattleView): Pick<Call, 'place' | 'picture'> {
   if (mode === 'deep') return { place: 'deep', picture: 'battle/undertow' }
+  if (mode === 'trial') return { place: null, picture: 'battle/stillwater' }
   if (islandId) return { place: 'adventure', picture: pictureOf(islandId) }
   return mode === 'tower' ? { place: 'tower', picture: 'battle/tower' } : { place: 'arena', picture: 'battle/arena' }
 }
@@ -104,7 +105,7 @@ export function pickCall({ player, battle = null, run = null, duel = null, adven
   if (battle) {
     return {
       to: '/battle', ...sceneOf(battle), testId: 'resume-battle',
-      kicker: battle.mode === 'deep' ? MODE_NAMES.deep : `${MODE_NAMES[battle.mode]} battle`, title: 'Unfinished fight', text: `Round ${battle.round}, and nobody has blinked`, action: 'Resume',
+      kicker: battle.mode === 'deep' || battle.mode === 'trial' ? MODE_NAMES[battle.mode] : `${MODE_NAMES[battle.mode]} battle`, title: 'Unfinished fight', text: `Round ${battle.round}, and nobody has blinked`, action: 'Resume',
     }
   }
   if (run) {

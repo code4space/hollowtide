@@ -476,6 +476,8 @@ export interface TeamReport extends TeamView {
   talents: { id: TalentId; names: string[] }[];
   // Of all together, and on average
   power: number; speed: number;
+  // Its shape on the scale of a lineup, missing without a team
+  axes?: Record<AxisId, number>;
 }
 // What comes of it when somebody joins, or of a member who leaves. Place counts from 0
 export interface SwapView {

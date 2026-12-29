@@ -41,7 +41,7 @@ interface Props {
 
 // What to mind about the team as it stands
 export function Readiness({ onSeek, brief = false, blocked }: Props) {
-  const { lineup: { team, open, incoming, note, send }, members, scouting: { report, failed, stale } } = useCrew()
+  const { lineup: { team, open, incoming, note, send }, members, scouting: { report, failed, stale }, shape: { shift } } = useCrew()
   const newcomer = useGetCreatureQuery(incoming ?? skipToken).currentData
   const leaving = open === null ? undefined : members[open]
   const worries = report?.worries ?? []
@@ -71,6 +71,7 @@ export function Readiness({ onSeek, brief = false, blocked }: Props) {
     }
     if (failed) return <p className="roost-ready-line">Could not check how they fit together. You can still go.</p>
     if (!report) return <p className="roost-ready-line">Looking them over...</p>
+    if (!worries.length && brief && shift) return <p className="roost-ready-line"><Icon src={uiIcon('check')} /><span>{shift}</span></p>
     if (!worries.length) return <Sound covers={report.covers} />
     return list
   }

@@ -11,6 +11,7 @@ import { twinIn } from '../team/useTeam'
 import { tileLabel } from '../tileLabel'
 import { figuresOf, useCrew } from './crewContext'
 import { useIsPinned, useIsSeen } from './gaze'
+import { obstacleOf } from './outlook'
 import './crewTile.css'
 
 // A few words for those who listen, the dossier has the rest
@@ -27,7 +28,7 @@ export function CrewTile({ creature, first }: { creature: CreatureView; first: b
   // The last thing that touched it
   const hand = useRef('')
   const place = placeOf(team, id)
-  const obstacle = place === null ? unavailable.get(id) : undefined
+  const obstacle = place === null ? obstacleOf(unavailable, creature) : undefined
   const twin = twinIn(members, creature)
   const look = scouting.lookFor(id)
   const { level, power } = figuresOf(scouting, creature)

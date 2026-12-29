@@ -17,7 +17,7 @@ const SHOW = 3200
 
 // Whoever came up from the deep is met before any number
 export function ResultView({ battle, children }: { battle: BattleView; children?: ReactNode }) {
-  const won = battle.winner === 0
+  const won = battle.rewards?.trial?.passed ?? battle.winner === 0
   const companion = battle.rewards?.deep?.familiar ?? null
   const [met, setMet] = useState(!companion)
   const { settled, settle } = useSettled(SHOW, met)

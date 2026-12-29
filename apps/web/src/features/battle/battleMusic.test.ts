@@ -21,6 +21,7 @@ describe('the music of a Sleeper', () => {
 
   it('leaves everybody else as they were', () => {
     expect(trackFor(makeBattle(), false)).toBe('battle')
+    expect(trackFor(makeBattle({ mode: 'trial' }), false)).toBe('rival')
     expect(intensityOf(makeBattle())).toBe(0)
   })
 })

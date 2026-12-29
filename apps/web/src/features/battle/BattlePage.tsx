@@ -10,7 +10,7 @@ import { useBattle } from './useBattle'
 import { useBattleMusic } from './useBattleMusic'
 
 export default function BattlePage() {
-  const { shown, final, frame, sheets, playing, log, busy, notice, error, active, loading, act, forfeit, skipAhead } = useBattle()
+  const { shown, final, frame, sheets, playing, log, busy, notice, error, active, loading, act, lead, forfeit, skipAhead } = useBattle()
   const lesson = useDrill({ battle: final, busy, act })
   useBattleMusic(shown, frame)
 
@@ -48,6 +48,7 @@ export default function BattlePage() {
         waiting={lesson.speech ? '' : undefined}
         lead={lesson.drill && { gate: lesson.gate, speaks: lesson.speech !== null, strip: <DrillStrip lesson={lesson} /> }}
         act={lesson.act}
+        sendLead={lead}
         forfeit={forfeit}
         skipAhead={skipAhead}
         status={

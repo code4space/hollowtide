@@ -1,10 +1,11 @@
 import { createContext, use } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
 import { TEAM_SIZE } from '../../../lib/game'
+import type { OwnShape } from '../lineups/useOwnShape'
 import type { Lineup } from '../team/useLineup'
 import { twinIn, type Member } from '../team/useTeam'
 import type { Gaze } from './gaze'
-import type { Foes, Obstacle, Unavailable } from './outlook'
+import { obstacleOf, type Foes, type Obstacle, type Unavailable } from './outlook'
 import type { Scouting } from './useScout'
 
 export type Fit = 'wide' | 'middle' | 'narrow'
@@ -13,6 +14,7 @@ export interface CrewModel {
   lineup: Lineup
   members: Member[]
   scouting: Scouting
+  shape: OwnShape
   gaze: Gaze
   unavailable: Unavailable
   foes?: Foes
@@ -44,7 +46,7 @@ export function planFor({ lineup, members, scouting, unavailable }: CrewModel, c
   const { id } = creature
   const nameAt = (index: number) => members[index]?.data?.species.name ?? 'it'
   const twin = twinIn(members, creature)
-  const obstacle = team.includes(id) ? undefined : unavailable.get(id)
+  const obstacle = team.includes(id) ? undefined : obstacleOf(unavailable, creature)
   const plain = (label: string): Plan => ({ label, run: () => send({ type: 'tile', id, twin }), obstacle, twin })
   if (obstacle) return { label: 'Cannot come', run: () => undefined, obstacle }
   if (open !== null && open < team.length) return team[open] === id ? plain('Let it stay') : plain(team.includes(id) ? `Trade places with ${nameAt(open)}` : `Bring it for ${nameAt(open)}`)
