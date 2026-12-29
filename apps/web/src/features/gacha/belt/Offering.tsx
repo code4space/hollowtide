@@ -10,6 +10,8 @@ import { Recipe } from './Recipe'
 interface Props {
   guest: EncounterView
   plain: boolean
+  // Everybody stays for one more attempt here
+  patient: boolean
   balances: Balances
   odds: OddsResponse | undefined
   lead: string | null
@@ -22,7 +24,7 @@ interface Props {
 }
 
 // Everything that speaks for the player: a friend, a sum, four baits
-export function Offering({ guest, plain, balances, odds, lead, active, laid, last, onBait, onEntrust, onRecipe }: Props) {
+export function Offering({ guest, plain, patient, balances, odds, lead, active, laid, last, onBait, onEntrust, onRecipe }: Props) {
   const advice = adviceFor(guest, balances)
   const steady = guest.meeting === 'crew' && lead ? advice : null
   useShortcuts({
@@ -40,8 +42,8 @@ export function Offering({ guest, plain, balances, odds, lead, active, laid, las
         )}
         {!plain && <Recipe guest={guest} onOpen={onRecipe} />}
         <p className="tries" data-last={isLastTry(guest) || undefined} data-testid="tries">
-          {Array.from({ length: guest.attempts }, (_, i) => <i key={i} data-used={i < guest.refusals || undefined} aria-hidden />)}
-          <span>{triesLeft(guest)}</span>
+          {Array.from({ length: guest.attempts }, (_, i) => <i key={i} data-used={i < guest.refusals || undefined} data-patience={(patient && i === guest.attempts - 1) || undefined} aria-hidden />)}
+          <span>{triesLeft(guest)}{patient && !plain && <small>one from patience</small>}</span>
         </p>
       </div>
       <Baits guest={guest} balances={balances} advice={advice} laid={laid} last={last} rules={odds?.charms} onChoose={onBait} />

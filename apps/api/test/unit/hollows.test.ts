@@ -3,7 +3,7 @@ import type { Element, PlaceId, Tier } from '@hollowtide/contracts';
 import { FAVOURED_FACTOR, KINDS_NEEDED, RARE_GUARANTEE, RARE_TIER, TIERS } from '../../src/content/capture.js';
 import { loreOf } from '../../src/content/lore.js';
 import {
-  foundLine, FRESH_FACTOR, GROWN_LEVEL, grownLevelOf, grownOf, LAST_FORM_SHARE, LENS_FACTOR, onlyIn, passersOf, PASSING_FACTOR, passingAt, placeNamed, PLACE_IDS, PLACES, placesOf, poolByTier, poolOf,
+  foundLine, FRESH_FACTOR, GROWN_LEVEL, grownLevelOf, grownOf, homesOf, LAST_FORM_SHARE, LENS_FACTOR, onlyIn, passersOf, PASSING_FACTOR, passingAt, placeNamed, PLACE_IDS, PLACES, placesOf, poolByTier, poolOf,
 } from '../../src/content/places.js';
 import { SPECIES, speciesNamed, youngest, type Species } from '../../src/content/species.js';
 import { HOLLOW_TALES } from '../../src/content/tales/hollows.js';
@@ -35,6 +35,10 @@ describe('the pools', () => {
     expect(placesOf(speciesNamed('Maelshield'))).toEqual(['glade', 'stair']);
     expect(placesOf(speciesNamed('Nyumbra'))).toEqual(['stair']);
     for (const species of SPECIES.filter(({ source }) => source === 'mission')) expect(placesOf(species)).toEqual([]);
+  });
+  it('tell the first mate where this very form can be hoped for', () => {
+    expect(homesOf(speciesNamed('Prismite'))).toEqual(['glade', 'orrery']);
+    expect(homesOf(speciesNamed('Maelshield'))).toEqual([]);
   });
   it('say on every page where to look, and who is only ever raised', () => {
     expect(foundLine(speciesNamed('Borealynx'))).toBe('Lives at the Sunken Stair, and nowhere else.');

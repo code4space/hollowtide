@@ -106,7 +106,7 @@ export function Belt({ state, plain, guest, answer, odds, lead, trouble, rests, 
     if (open) return <BaitOut guest={open} unheard={trouble.unheard} lead={lead} onGoOn={() => onBait(open, open.approach!.charm)} onAsk={onRetry} onEntrust={letsDo} />
     return (
       <>
-        <Offering guest={guest!} plain={plain} balances={balances} odds={odds} lead={lead} active={active} laid={laid} last={last} onBait={(charm) => onBait(guest!, charm)} onEntrust={(charm) => onEntrust(guest!, charm)} onRecipe={onRecipe} />
+        <Offering guest={guest!} plain={plain} patient={state.places.some(({ id, habit }) => id === guest!.place && habit.id === 'patience')} balances={balances} odds={odds} lead={lead} active={active} laid={laid} last={last} onBait={(charm) => onBait(guest!, charm)} onEntrust={(charm) => onEntrust(guest!, charm)} onRecipe={onRecipe} />
         {side}
       </>
     )

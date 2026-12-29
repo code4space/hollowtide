@@ -1,16 +1,18 @@
 import type { CSSProperties } from 'react'
 import type { GachaState } from '@hollowtide/contracts'
+import { placeIcon } from '../../lib/art'
 import { formatChance } from '../../lib/game'
 import { Button } from '../../ui/Button'
+import { Icon } from '../../ui/Icon'
 import type { Chapter } from './book/OddsBook'
 import { drawsLeft, LANTERNS, lanternStates } from './lanterns'
 
-interface Props { state: Pick<GachaState, 'pity' | 'standing'>; low: boolean; onOpen: (chapter: Chapter) => void }
+interface Props { state: Pick<GachaState, 'pity' | 'standing' | 'place'>; low: boolean; onOpen: (chapter: Chapter) => void; onTravel: () => void }
 
 const Sign = ({ name }: { name: 'book' | 'scales' }) => <i className="glade-sign" data-name={name} aria-hidden />
 const SEAL_STATES = 3
 
-function promiseOf({ pity, standing }: Props['state']): string {
+function promiseOf({ pity, standing }: Pick<GachaState, 'pity' | 'standing'>): string {
   const { rareTier, chance } = pity
   const left = drawsLeft(pity)
   // The rare wait for a captain with friends
@@ -20,7 +22,7 @@ function promiseOf({ pity, standing }: Props['state']): string {
 }
 
 // One more lantern share with every search, the starred one is sure
-export function PityRow({ state, low, onOpen }: Props) {
+export function PityRow({ state, low, onOpen, onTravel }: Props) {
   const { pity } = state
   const { drawsSinceRare, guaranteedAt } = pity
   const seal = drawsLeft(pity) === 1 ? SEAL_STATES : Math.min(SEAL_STATES - 1, Math.floor((drawsSinceRare / guaranteedAt) * SEAL_STATES))
@@ -32,6 +34,9 @@ export function PityRow({ state, low, onOpen }: Props) {
         ))}
       </div>
       <div className="pity-note">
+        <Button size="small" tone="dark" hint="t" className="to-chart" onClick={onTravel} aria-label="Travel to another hollow" data-testid="open-travel">
+          <Icon src={placeIcon(state.place)} size={24} /><span className="sign-word">Travel</span>
+        </Button>
         <p className="pill" data-testid="pity-count">
           <i className="pity-seal" style={{ '--state': seal } as CSSProperties} aria-hidden />
           <span className="pity-words">{promiseOf(state)}</span>

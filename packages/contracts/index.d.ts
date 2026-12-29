@@ -888,6 +888,8 @@ export interface AlmanacEntry {
   id: number; chapter: AlmanacChapterId; family: number; state: 'unknown' | 'met' | 'befriended'; species: SpeciesView | null;
   knowledge: KnowledgeLevel; epithet: string | null; rumour: string;
   source: SpeciesSource;
+  // Hollows where it comes young, told once it has been met
+  places?: PlaceId[];
 }
 // Branches are only reached by evolving, mission kinds only by their story
 // Parts only exist on the stage

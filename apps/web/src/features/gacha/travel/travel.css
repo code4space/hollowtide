@@ -1,0 +1,130 @@
+/* Three hollows on one sheet of vellum */
+.travel { display: grid; gap: var(--space-3); }
+.travel-error { padding: var(--space-2) var(--space-3); background: var(--c-paper-shade); color: var(--c-coral); font-weight: 700; }
+.hollow-chart {
+  --chart-dot: 2px;
+  position: relative;
+  height: 268px;
+  background: url('/chart/vellum.png') 0 0 / 256px;
+  box-shadow: inset 0 0 0 var(--u) var(--c-paper-line);
+  image-rendering: pixelated;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hollow-chart::before { content: ''; position: absolute; inset: 0; background: url('/chart/rhumbs.png') 50% 50% / 1200px 800px; opacity: 0.6; }
+.hollow-courses { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hollow-courses polyline { fill: none; stroke: #3a2740; stroke-width: 3px; stroke-dasharray: 3 9; vector-effect: non-scaling-stroke; }
+.chart-pin {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  cursor: pointer;
+}
+.pin-land { width: calc(var(--wide) * var(--chart-dot)); height: calc(var(--high) * var(--chart-dot)); image-rendering: pixelated; transition: transform var(--motion-fast) steps(3); }
+.chart-pin:is(:hover, :focus-visible) .pin-land { transform: translateY(calc(-1 * var(--u))); }
+.chart-pin[data-open='false'] .pin-land { opacity: 0.7; }
+.pin-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: calc(-3 * var(--u));
+  padding: 2px 8px 3px 4px;
+  background: var(--c-paper);
+  box-shadow: 0 0 0 var(--u) var(--c-ink);
+  font: 400 var(--pixel-sm) / 1 var(--font-pixel);
+  white-space: nowrap;
+}
+.chart-pin[aria-pressed='true'] .pin-name { background: var(--c-brass); }
+.chart-pin:focus-visible { outline: none; }
+.chart-pin:focus-visible .pin-name { outline: 3px solid var(--c-focus); outline-offset: calc(var(--u) + 1px); }
+.pin-ferry { position: absolute; right: calc(-8 * var(--chart-dot)); bottom: calc(6 * var(--u)); width: calc(34 * var(--chart-dot)); height: calc(34 * var(--chart-dot)); image-rendering: pixelated; animation: pin-bob 2.4s steps(1) infinite; }
+@keyframes pin-bob { 50% { transform: translateY(var(--u)); } }
+.pin-glint { position: absolute; left: 18%; top: 30%; width: 18px; height: 18px; background: url('/chart/glint.png') 0 0 / 72px 18px; image-rendering: pixelated; animation: glint-turn 1.6s steps(4) infinite; }
+@keyframes glint-turn { to { background-position-x: -72px; } }
+
+.place-card { display: grid; gap: var(--space-3); }
+.place-card > header { display: flex; align-items: center; gap: var(--space-3); }
+.place-card > header img { flex: none; image-rendering: pixelated; }
+.place-card h3 { font: 400 var(--pixel-lg) / 1 var(--font-pixel); }
+.place-where { color: var(--c-muted); font-size: var(--text-sm); font-weight: 700; }
+.place-tagline { font-style: italic; }
+.place-go { display: grid; justify-items: start; }
+.place-go .btn { min-width: 200px; }
+.place-now,
+.place-shut { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; }
+.place-held { display: grid; gap: var(--space-2); width: 100%; padding: var(--space-3); background: var(--c-paper-shade); }
+.place-held .btn { justify-self: start; }
+.place-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); }
+.place-facts section { display: grid; align-content: start; gap: var(--space-1); }
+.place-facts h4 { font: 400 var(--pixel-sm) / 1.1 var(--font-pixel); color: var(--c-tide); }
+.place-habit { grid-column: 1 / -1; }
+.place-elements { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.dwellers { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px; }
+.dweller { width: 48px; height: 48px; display: grid; place-items: center; }
+.dweller img { image-rendering: pixelated; }
+.dweller[data-state='met'] img { filter: brightness(0) opacity(0.45); }
+.dweller[data-state='unknown'] > span:first-child { width: 32px; height: 32px; display: grid; place-items: center; background: var(--c-paper-shade); color: var(--c-muted); font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.place-chances { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.place-chances li { display: flex; align-items: center; gap: var(--space-2); }
+.place-chances .crest, .place-chances .icon { flex: none; width: 24px; }
+.place-chances .num { margin-left: auto; }
+.place-line { display: flex; align-items: center; gap: var(--space-2); }
+.place-line img { flex: none; image-rendering: pixelated; }
+.place-until { color: var(--c-muted); white-space: nowrap; }
+.place-find { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; }
+.place-find i { flex: none; width: 18px; height: 18px; background: url('/chart/glint.png') 0 0 / 72px 18px; image-rendering: pixelated; }
+.place-find[data-there='false'] { color: var(--c-muted); }
+.place-find[data-there='false'] i { display: none; }
+
+/* Dark water between two places. The page changes behind it */
+.crossing {
+  position: fixed;
+  z-index: calc(var(--z-bar) + 2);
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  background: var(--c-night);
+  color: var(--c-night-text);
+  animation: crossing-in var(--motion-page) steps(5);
+}
+@keyframes crossing-in { from { opacity: 0; } }
+.crossing p { text-align: center; }
+.crossing-word { display: block; color: var(--c-night-muted); font-weight: 700; }
+.crossing strong { font: 400 var(--pixel-xl) / 1 var(--font-pixel); color: var(--c-brass); }
+.crossing-sea { position: relative; width: min(520px, 84vw); height: 110px; border-bottom: var(--u) solid #4a4478; }
+.crossing-sea img { image-rendering: pixelated; }
+:is(.crossing-from, .crossing-to) { position: absolute; bottom: 0; width: 96px; height: 96px; }
+.crossing-from { left: 0; }
+.crossing-to { right: 0; }
+.crossing-ferry { position: absolute; left: 0; bottom: -6px; width: 100%; animation: crossing-over var(--lasts) steps(28) both; }
+.crossing-ferry img { display: block; width: 68px; height: 68px; }
+@keyframes crossing-over { from { transform: translateX(70px); } to { transform: translateX(calc(100% - 140px)); } }
+.crossing[data-heading='west'] .crossing-sea { scale: -1 1; }
+
+.arrival { width: 100%; max-width: 700px; padding: calc(8 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u)); image-rendering: pixelated; border-image: url('/scenes/glade/belt.png') 12 14 13 fill / calc(12 * var(--u)) calc(14 * var(--u)) calc(13 * var(--u)) repeat; color: var(--c-night-text); font-size: var(--text-md); }
+.arrival .reader-line strong { color: var(--c-brass); }
+
+@media (max-width: 599px) {
+  .hollow-chart { --chart-dot: 1px; height: 178px; }
+  .chart-pin { width: 96px; min-height: 60px; align-content: center; }
+  /* Two short lines, so that no name leaves the sheet */
+  .pin-name { max-width: 88px; padding: 2px 5px 3px; font-size: var(--pixel-xs); white-space: normal; }
+  .chart-pin[data-open='true'] .pin-name .icon { display: none; }
+  .pin-name .icon { width: 16px; height: 16px; }
+  .place-card > header img { width: 48px; height: 48px; }
+  .place-facts { grid-template-columns: minmax(0, 1fr); }
+  .place-go .btn { width: calc(100% - 2 * var(--u)); }
+}
+@media (max-height: 480px) { .hollow-chart { --chart-dot: 1px; height: 130px; } }
+@media (prefers-reduced-motion: reduce) { .crossing-ferry { animation: none; transform: translateX(calc(50% - 34px)); } :is(.pin-ferry, .pin-glint) { animation: none; } }
+:root[data-motion='reduced'] .crossing-ferry { animation: none; transform: translateX(calc(50% - 34px)); }
+:root[data-motion='reduced'] :is(.pin-ferry, .pin-glint) { animation: none; }
