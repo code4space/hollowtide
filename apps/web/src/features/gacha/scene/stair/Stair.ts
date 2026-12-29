@@ -44,6 +44,8 @@ const HEIGHTS: Record<Grade, number> = { 1: 1.2, 2: 2, 3: 3, 4: 4, 5: 5, 6: 5 }
 const POWERS: Record<Grade, number> = { 1: 0.35, 2: 0.5, 3: 0.7, 4: 0.85, 5: 1, 6: 1 }
 const NO_LIGHT: Climb = { color: GLASS, height: 0, power: 0 }
 const FAR = 150
+// Seconds in which the shape makes room for whoever it was
+const FADES = 0.3
 // Before anything is told, the water moves without a reason
 const STIRS = [0.1, 0.4, 0.68] as const
 
@@ -310,8 +312,9 @@ export class Stair extends BaseHollow {
     this.surface.drawRings(ctx, x, y)
     this.drawFinding(ctx, x, y)
     this.bubbles.draw(ctx, x, y)
-    this.drawStone(ctx, x, y)
+    // The stone rises through the reflection
     this.drawReflection(ctx, x + GX, y + GY)
+    this.drawStone(ctx, x, y)
     this.bait.drawLight(ctx, act, t, x, y + FEET)
     this.drawTrust(ctx, x, y + FEET)
     this.company.drawOutside(ctx, x, y + FEET, view)
@@ -373,7 +376,7 @@ export class Stair extends BaseHollow {
     const { told, entrance: { leap, land } } = script
     const fallen = script.grade === 6 ? script.turned : told
     const near = glide(during(t, fallen, leap))
-    const goes = during(t, leap, leap + (land - leap) * 0.22)
+    const goes = during(t, leap, leap + Math.min(FADES, (land - leap) * 0.22))
     if (t < fallen || goes >= 1) return
     const angle = near * Math.PI * 1.5
     const far = 34 * (1 - near)

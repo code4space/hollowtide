@@ -20,7 +20,10 @@ const { max } = Math
 
 // Plays every part of a visit, without a server
 export class Troupe {
-  readonly director = new Director(MUTE, prefersReducedMotion)
+  // Whoever leaves is gone as soon as that has been told
+  readonly director = new Director(MUTE, prefersReducedMotion, (act) => {
+    if (act.kind === 'answer' && act.result.escaped) this.scene!.host(null)
+  })
 
   constructor(private readonly place: PlaceId) {}
   scene: HollowScene | null = null
@@ -88,7 +91,6 @@ export class Troupe {
   answer(who: Who, charm: Charm, result: 'joins' | 'refuses' | 'leaves') {
     const guest = this.guest(who)
     this.director.answer(guest, charm, makeAnswer(result === 'joins', nobody, { escaped: result === 'leaves' }))
-    if (result === 'leaves') this.scene!.host(null)
   }
 
   // Milliseconds of a frame, on the clock of the wall
