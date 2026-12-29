@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { AlmanacPage, CreatureView } from '@hollowtide/contracts'
 import { mockApi, player, signedInHandlers } from '../../../test/fixtures'
 import { renderApp } from '../../../test/renderApp'
+import { makeMill } from '../../mill/tests/millView'
 import { abilityAt, atStar, briefOf, CAIRNOX, familyAt, makeKin } from '../testing'
 import { backIn } from './away'
 
@@ -106,7 +107,25 @@ describe('where it comes from', () => {
     await click('open-family')
     expect((await screen.findByTestId('family-echoes')).textContent).toBe('1')
     expect(screen.getByTestId('family-earned').textContent).toBe('7')
-    expect(screen.getByText('Old Tricks')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Old Tricks' })).toBeTruthy()
+  })
+  it('names a family after its first form', async () => {
+    const family = [{ from: null, species: { ...CAIRNOX, name: 'Cairnlet' } }, { from: 2501, species: CAIRNOX }]
+    open(makeKin(), { [`GET almanac/${CAIRNOX.id}`]: () => ({ body: { ...page(7), family } }) })
+    await click('open-family')
+    expect(await screen.findByRole('dialog', { name: 'The Cairnlet family' })).toBeTruthy()
+  })
+})
+
+describe('the books of the mill', () => {
+  it('are read from beside the level', async () => {
+    open(makeKin(), { 'GET mill': () => ({ body: makeMill({ owned: { notes: 2 } }) }) })
+    await click('read-to-it')
+    expect(await screen.findByRole('dialog', { name: `Read to ${CAIRNOX.name}` })).toBeTruthy()
+  })
+  it('wait until it is home', async () => {
+    open(makeKin({ awayUntil: '2030-01-01T00:00:00.000Z' }), { 'GET mill': () => ({ body: makeMill({ owned: { notes: 2 } }) }) })
+    expect(await screen.findByTestId('read-to-it')).toHaveProperty('disabled', true)
   })
 })
 

@@ -1,9 +1,10 @@
 import type { Element, TrialView } from '@hollowtide/contracts'
-import { effectOf } from '../../../../lib/elements'
+import { beats } from '../../../../lib/elements'
 import { ELEMENTS } from '../../../../lib/game'
 
-// What hits the reflection hard
-export const weaknessesOf = (elements: readonly Element[]): Element[] => ELEMENTS.filter((element) => effectOf(element, elements) === 'weak')
+// Nobody knows who has which element, so only what helps against one and hurts against none
+export const strongAgainst = (elements: readonly Element[]): Element[] =>
+  ELEMENTS.filter((element) => elements.some((other) => beats(element, other)) && !elements.some((other) => beats(other, element)))
 
 const CLOSE = 3
 export type Footing = 'fine' | 'hard' | 'steep'

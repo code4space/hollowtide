@@ -41,15 +41,16 @@ export const abilityAt = (rank: number, patch: Partial<SkillView> = {}): SkillVi
 })
 
 const GIFTS = [
-  ['Familiar Face', 2, 'The rings are 10% wider when you meet its kind'], ['Old Tricks', 5, 'Ability ranks cost a fifth less dust'],
-  ['Second Nature', 9, 'What its role does for it works a fifth better'], ['Quick Study', 14, 'Learns a quarter faster'],
-  ['House Crest', 20, 'A crest on its card, and 10 Momentum at the start of a fight'],
+  ['Familiar Face', 2, 'Rings of this family glow 10% wider'], ['Old Tricks', 5, 'Ability ranks cost a fifth less dust'],
+  ['Second Nature', 9, 'Its role passive is a fifth stronger'], ['Quick Study', 14, 'Learns 25% faster everywhere'],
+  ['House Crest', 20, 'A crest on its card, and 10 Momentum at the start of a fight, once for each team'],
 ] as const
 export const SOURCES = ['Meet and befriend its kind again', 'Raise it to its next form', 'Pass its trial', 'Grow closer to it, one for each affinity rank', 'Let it sing the Old Songs at the Tide Mill']
-export function familyAt(earned: number, echoes: number, name = 'Cairnlet'): MasteryView {
+// Named by its crest, like on the server
+export function familyAt(earned: number, echoes: number): MasteryView {
   const rank = GIFTS.filter(([, at]) => at <= earned).length as MasteryRank
   return {
-    family: 2501, name, rank, echoes, earned, next: GIFTS.find(([, at]) => at > earned)?.[1] ?? null, sources: SOURCES,
+    family: 2501, name: GIFTS[rank - 1]?.[0] ?? 'Stranger', rank, echoes, earned, next: GIFTS.find(([, at]) => at > earned)?.[1] ?? null, sources: SOURCES,
     gifts: GIFTS.map(([gift, at, text], index) => ({ rank: (index + 1) as MasteryRank, name: gift, text, at, reached: at <= earned })),
   }
 }
@@ -63,8 +64,8 @@ export const need = (need: Partial<EvolutionNeedView> & Pick<EvolutionNeedView, 
 export const trial = (patch: Partial<TrialView> = {}): TrialView => ({
   name: 'The Ring of Standing Stones',
   text: 'Eleven stones stand around the pool. It counts twelve in the water. The twelfth looks back.',
-  vow: { id: 'nobodyFalls', name: 'Nobody falls', text: 'All three of you stand when the fight ends' },
-  level: 36, foes: { count: 1, elements: ['stone', 'gloom'] }, tries: 0, passed: false, opensWith: null, ...patch,
+  vow: { id: 'nobodyFalls', name: 'Nobody falls', text: 'Win, and nobody on your side goes down on the way' },
+  level: 36, foes: { count: 3, elements: ['stone', 'gloom'] }, tries: 0, passed: false, opensWith: null, ...patch,
 })
 
 export function stats(level: number, tier: number) {
@@ -91,9 +92,9 @@ export function greatPath(stage: 'begun' | 'nearly' | 'ready', patch: Partial<Ev
       need({ kind: 'memory', text: 'Take 30 blows for a friend', progress: near ? 30 : 22, target: 30 }),
       need({ kind: 'amber', text: '1 Deep Amber', progress: near ? 1 : 0, target: 1, cost: 'amber' }),
       need({ kind: 'echoes', text: '3 echoes of its family', progress: near ? 3 : 1, target: 3, cost: 'echoes' }),
-      need({ kind: 'trial', text: 'Pass its trial', progress: done ? 1 : 0, target: 1 }),
+      need({ kind: 'trial', text: 'Pass its trial, with the vow kept', progress: done ? 1 : 0, target: 1 }),
     ],
-    trial: trial({ passed: done, tries: near ? 2 : 0, opensWith: near ? null : 'Opens at level 34' }),
+    trial: trial({ passed: done, tries: near ? 2 : 0, opensWith: near ? null : 'Reach level 34' }),
     changes: changes(DOLMENACE), ...patch,
   }
 }
@@ -103,9 +104,9 @@ export const hiddenPath: EvolutionPathView = {
     need({ kind: 'level', text: 'Reach level 36', progress: 31, target: 36 }),
     need({ kind: 'fed', text: 'It wants to be left alone for a while.', known: false, target: 0 }),
     need({ kind: 'echoes', text: '3 echoes of its family', progress: 1, target: 3, cost: 'echoes' }),
-    need({ kind: 'trial', text: 'Pass its trial', target: 1 }),
+    need({ kind: 'trial', text: 'Pass its trial, with the vow kept', target: 1 }),
   ],
-  trial: trial({ name: 'The Green Pool', text: 'The moss grows towards the middle. So does the reflection.', vow: { id: 'everybodyWhole', name: 'Everybody whole', text: 'Your team ends with more than half of its health' }, opensWith: 'Opens at level 34' }),
+  trial: trial({ name: 'The Green Pool', text: 'The moss grows towards the middle. So does the reflection.', vow: { id: 'everybodyWhole', name: 'Everybody whole', text: 'Win while your team still has more than half of all its HP' }, opensWith: 'Reach level 34' }),
 }
 
 export const makeKin = (patch: Partial<CreatureView> = {}): CreatureView => ({

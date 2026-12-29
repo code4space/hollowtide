@@ -144,7 +144,7 @@ describe('a page of the book', () => {
 
 describe('where to find it, and how well its family is known', () => {
   it('names the hollows and shows the ladder', async () => {
-    open('/almanac/2201', [makePage(cinderkid!, { found: { places: [{ id: 'glade', name: 'Lantern Glade' }], text: 'It comes to the lanterns when nobody hurries.' }, mastery: familyAt(7, 2, 'Cinderkid') })])
+    open('/almanac/2201', [makePage(cinderkid!, { found: { places: [{ id: 'glade', name: 'Lantern Glade' }], text: 'It comes to the lanterns when nobody hurries.' }, mastery: familyAt(7, 2) })])
     const found = within(await screen.findByTestId('almanac-found'))
     expect(found.getByText('Lantern Glade')).toBeTruthy()
     const family = within(screen.getByTestId('almanac-mastery'))

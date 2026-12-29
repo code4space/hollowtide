@@ -6,7 +6,7 @@ import { renderApp } from '../../../../test/renderApp'
 import { DOLMENACE, greatPath, hiddenPath, makeKin, need, trial } from '../../testing'
 import { clarityOf, sightOf } from './clarity'
 import { inOrder, waysTo } from './order'
-import { footingOf, triesText, warningOf, weaknessesOf } from './trialWords'
+import { footingOf, strongAgainst, triesText, warningOf } from './trialWords'
 
 describe('the shape in the water', () => {
   it('clears with every need, and only then', () => {
@@ -48,8 +48,11 @@ describe('the words of a trial', () => {
   it('counts tries without blame', () => {
     expect([0, 1, 4].map((tries) => triesText({ tries }))).toEqual(['You have not tried it yet.', 'Tried once.', 'Tried 4 times.'])
   })
-  it('knows what the reflection fears', () => {
-    expect(weaknessesOf(['stone']).length).toBeGreaterThan(0)
+  it('only names what helps against one of them and hurts against none', () => {
+    expect(strongAgainst(['stone', 'gloom'])).toEqual(['bloom', 'gale', 'frost'])
+    // Stone stops spark, though spark beats gloom
+    expect(strongAgainst(['stone', 'gloom'])).not.toContain('spark')
+    expect(strongAgainst([])).toEqual([])
   })
 })
 
@@ -74,7 +77,7 @@ describe('the page of a great change', () => {
     open(makeKin({ evolutions: [greatPath('begun')] }))
     const card = within(await screen.findByTestId('trial'))
     expect(card.getByText('Nobody falls')).toBeTruthy()
-    expect(card.getByTestId('trial-closed').textContent).toBe('Opens at level 34')
+    expect(card.getByTestId('trial-closed').textContent).toContain('Reach level 34.')
     expect(card.queryByTestId('start-trial')).toBeNull()
   })
 

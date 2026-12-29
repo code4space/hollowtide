@@ -6,5 +6,7 @@ export function useFamily({ species, mastery }: Pick<CreatureView, 'species' | '
   const query = useGetAlmanacPageQuery(species.id, { refetchOnMountOrArgChange: true })
   const known = query.data?.mastery
   const family: MasteryView | null = known ? { ...known, echoes: mastery.echoes } : null
-  return { family, query }
+  // Its first form gives a family its name
+  const root = query.data?.family.find(({ from }) => from === null)?.species?.name ?? null
+  return { family, root, query }
 }

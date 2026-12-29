@@ -23,7 +23,7 @@ function Step({ need, balances, next, trial }: StepProps) {
         <p><span className="sr-only">{known ? 'Still to do: ' : 'A hint: '}</span>{text}</p>
         {counts && <div className="evo-step-count"><Bar label={text} value={progress} max={target} size="small" ticks={0} /><span>{progress} of {target}</span></div>}
         {cost && !counts && <p className="evo-step-owned">You have {ownedOf(need, balances)}</p>}
-        {kind === 'trial' && <p className="evo-step-owned">{trial?.opensWith ?? 'You can go now.'}</p>}
+        {kind === 'trial' && <p className="evo-step-owned">{trial?.opensWith ? `${trial.opensWith} first.` : 'You can go now.'}</p>}
         {known && (
           <p className="evo-step-ways">
             {waysTo(kind, open).map(({ label, to }) => <Link key={label} to={to} replace={to.startsWith('?')} preventScrollReset={to.startsWith('?')}>{label}</Link>)}

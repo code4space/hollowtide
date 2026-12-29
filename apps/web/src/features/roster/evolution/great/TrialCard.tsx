@@ -16,7 +16,7 @@ import { listed } from '../../dossier/shiftArt'
 import { useTeam } from '../../team/useTeam'
 import { Companions } from './Companions'
 import { useTrial } from './useTrial'
-import { triesText, warningOf, weaknessesOf } from './trialWords'
+import { strongAgainst, triesText, warningOf } from './trialWords'
 import './trialCard.css'
 
 interface Props { creature: CreatureView; speciesId: number; trial: TrialView }
@@ -57,7 +57,7 @@ function Going({ creature, speciesId, trial }: Props) {
         <CrewSheet
           title="Who comes along?"
           team={party.map(({ id }) => id)}
-          foes={{ title: trial.name, kinds: Array.from({ length: trial.foes.count }, () => trial.foes.elements), level: trial.level }}
+          foes={{ title: trial.name, kinds: trial.foes.elements.map((element) => [element]), level: trial.level }}
           hint={`${creature.species.name} has to be there. Two friends may come with it.`}
           onDone={(team) => setChosen(withLeader(creature.id, team))}
           onClose={() => setChoosing(false)}
@@ -70,6 +70,7 @@ function Going({ creature, speciesId, trial }: Props) {
 // Who waits in the water, the promise to keep, and who goes there
 export function TrialCard({ creature, speciesId, trial }: Props) {
   const { name, text, vow, level, foes: { elements, count, quirks }, passed, opensWith } = trial
+  const [alone, answers] = [count === 1, strongAgainst(elements)]
   return (
     <section className="evo-trial" data-passed={passed} aria-labelledby={`trial-${speciesId}`} data-testid="trial">
       <header>
@@ -90,13 +91,13 @@ export function TrialCard({ creature, speciesId, trial }: Props) {
         <>
           <div className="evo-trial-foe">
             <Medal value={level} label={`The reflection is level ${level}`} />
-            <p>{count > 1 ? `Its reflection comes with ${count - 1 === 1 ? 'one other' : `${count - 1} others`}.` : 'Its reflection comes alone, and grown strong.'} {triesText(trial)}</p>
-            <TypeList elements={elements} label="It is" />
-            <TypeList elements={weaknessesOf(elements)} label="It fears" />
+            <p>{!alone ? `Its reflection comes with ${count === 2 ? 'one other' : `${count - 1} others`}.` : 'Its reflection comes alone, and grown strong.'} {triesText(trial)}</p>
+            <TypeList elements={elements} label={alone ? 'It is' : 'They are'} />
+            {answers.length > 0 && <TypeList elements={answers} label={alone ? 'It fears' : 'They fear'} />}
           </div>
           {quirks?.map(({ id, name: quirk, answer }) => <p key={id} className="evo-trial-quirk"><b>{quirk}.</b> {answer}</p>)}
           {opensWith
-            ? <p className="evo-trial-closed" data-testid="trial-closed"><Icon src={uiIcon('lock')} />{opensWith}</p>
+            ? <p className="evo-trial-closed" data-testid="trial-closed"><Icon src={uiIcon('lock')} />The water is not still yet. {opensWith}.</p>
             : <Going creature={creature} speciesId={speciesId} trial={trial} />}
         </>
       )}

@@ -28,7 +28,8 @@ export function FamilyLadder({ family }: { family: MasteryView }) {
       <header className="roost-family-head">
         <Icon src={masteryIcon(rank)} size={72} />
         <div>
-          <p className="roost-family-line">The better you know the {name} family, the more it gives to everybody in it.</p>
+          <h3>{name}</h3>
+          <p className="roost-family-line">The better you know this family, the more it gives to everybody in it.</p>
           <dl className="roost-family-counts">
             <div><dt>Echoes to spend</dt><dd data-testid="family-echoes"><Icon src={treasureIcon('echoes')} />{family.echoes}</dd></div>
             <div><dt>Heard in all</dt><dd data-testid="family-earned">{earned}</dd></div>

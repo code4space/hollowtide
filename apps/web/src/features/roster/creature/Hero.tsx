@@ -7,6 +7,7 @@ import { Icon } from '../../../ui/Icon'
 import { Medal } from '../../../ui/Medal'
 import { TypeBadge } from '../../../ui/TypeBadge'
 import { Diorama } from '../../diorama'
+import { ReadButton } from '../../mill'
 import { StirringMark } from '../evolution/StirringMark'
 import type { Prompt } from '../../../life/Familiar'
 import type { Reactions } from '../../../life/reactions'
@@ -31,7 +32,8 @@ interface Props {
   onStir: (() => void) | null
 }
 
-function Growth({ creature: { exp, expToNext, level, levelCap } }: { creature: CreatureView }) {
+function Growth({ creature }: { creature: CreatureView }) {
+  const { exp, expToNext, level, levelCap } = creature
   return (
     <div className="roost-kin-growth">
       <div>
@@ -44,7 +46,7 @@ function Growth({ creature: { exp, expToNext, level, levelCap } }: { creature: C
               </>
             )}
       </div>
-      {/* "Read to it" stands here, beside the level */}
+      <ReadButton creature={creature} />
     </div>
   )
 }
