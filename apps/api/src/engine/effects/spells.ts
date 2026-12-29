@@ -2,11 +2,11 @@ import { COATS, CONDITIONS, FUSE_GROWS } from '../../content/conditions.js';
 import type { ConditionEffect } from '../../content/effects.js';
 import { applyCondition, cure, endConditions, isBoon, isBurden, takeBoon } from '../ailments.js';
 import { averageDamage } from '../damage.js';
-import { alive, conditionOf, elementOf, foesOf, stockOf } from '../rules.js';
+import { alive, conditionOf, elementOf, foesOf, stockOf, weakestOf } from '../rules.js';
 import { PER_MOMENTUM } from '../foresight.js';
 import { resists, rulesOf } from '../traits.js';
 import type { Condition, Unit } from '../types.js';
-import { dropBarrier, heal, raiseBarrier } from '../vitals.js';
+import { dropBarrier, heal, isClosed, raiseBarrier } from '../vitals.js';
 import { missing, reached, receivers, sum, type Plan, type Rule } from './kinds.js';
 
 const LONGEST = 2.5;
@@ -42,6 +42,9 @@ function size(plan: Plan, unit: Unit, { id, turns, amount = CONDITIONS[id].amoun
     case 'smitten': return sight.output(unit) * power * span * (unit.luredTo === user.id ? 0.8 : 0.4);
     // Caught now, and handed back later
     case 'threads': return sight.threat(unit) * power * span * 1.7;
+    case 'tucked': return Math.min(missing(unit) + sight.threat(unit), power) * 0.8;
+    // Weighs more where somebody could have helped
+    case 'closed': return 0.02 + 0.06 * Number(unit.role === 'Support') + 0.03 * Number(unit.role === 'Tanker') + missing(unit) * 0.05;
     case 'withered': return 0.02 + 0.04 * foesOf(state, user).filter(({ role }) => role === 'Support').length;
     default: return 0;
   }
@@ -51,7 +54,9 @@ export const conditionRule: Rule<'condition'> = {
   apply: (cast, effect) => { for (const unit of reached(cast, effect.to)) applyCondition(cast.scene, unit, effect, cast.user, cast.boost); },
   worth: (plan, effect) => sum(receivers(plan.state, plan, effect.to), (unit) => {
     if (effect.id === 'muffled' && resists(plan.state, unit, 'muffled')) return 0;
-    const helps = CONDITIONS[effect.id].good === (unit.side === plan.user.side);
+    const { good, bound } = CONDITIONS[effect.id];
+    if (good && !bound && isClosed(unit)) return 0;
+    const helps = good === (unit.side === plan.user.side);
     return size(plan, unit, effect) * (conditionOf(unit, effect.id) ? 0.15 : 1) * (helps ? 1 : -0.7);
   }),
 };
@@ -80,20 +85,25 @@ function morselOf(user: Unit, target: Unit): 'status' | Condition | null {
   return (target.side === user.side ? status ?? burden ?? boon : boon ?? status ?? burden) ?? null;
 }
 const PER_ECHO = 0.07;
+const mostKept = (user: Unit) => rulesOf(user).darkens?.stars ?? Infinity;
 export const swallowRule: Rule<'swallow'> = {
-  apply: ({ scene, user, target }) => {
+  apply: ({ scene, user, target }, { hands }) => {
     const morsel = morselOf(user, target);
     if (!morsel) return;
     if (morsel === 'status') cure(scene, target);
     else endConditions(scene, target, (condition) => condition === morsel);
-    applyCondition(scene, user, { id: 'echoes', turns: 0, stock: stockOf(user, 'echoes') + 1 }, user);
+    applyCondition(scene, user, { id: 'echoes', turns: 0, stock: Math.min(mostKept(user), stockOf(user, 'echoes') + 1) }, user);
+    if (!hands || morsel === 'status' || !isBoon(morsel) || target.side === user.side) return;
+    const friend = weakestOf(alive(scene.state, user.side))!;
+    applyCondition(scene, friend, { ...morsel, stock: 0, turns: Math.max(1, morsel.turns) }, user);
   },
-  worth: ({ user, target, sight }) => {
+  worth: ({ user, target, sight }, { hands }) => {
     const morsel = morselOf(user, target);
     if (!morsel) return 0;
     const kept = target.side === user.side ? 1 : -1;
-    if (morsel === 'status') return PER_ECHO + kept * sight.statusWorth(target, target.status!.kind) * 0.7;
-    return PER_ECHO + kept * (isBurden(morsel) ? 0.1 : -0.12);
+    const star = stockOf(user, 'echoes') < mostKept(user) ? PER_ECHO : 0;
+    if (morsel === 'status') return star + kept * sight.statusWorth(target, target.status!.kind) * 0.7;
+    return star + kept * (isBurden(morsel) ? 0.1 : -0.12) + (hands && isBoon(morsel) && kept < 0 ? 0.08 : 0);
   },
 };
 export const releaseRule: Rule<'release'> = {

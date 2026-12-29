@@ -11,9 +11,10 @@ import { blockerOf, quirksRound } from './quirks/habits.js';
 import { chance } from './rng.js';
 import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
+import { gather } from './stacks.js';
 import { floorOf, isScripted, scriptIntent, sleeperOrder, sleeperTurn } from './sleepers/index.js';
 import { summonsAct } from './summons.js';
-import { bearer, heldShare, rulesOf, traitWorks } from './traits.js';
+import { bearer, heldShare, isOut, rulesOf, traitWorks } from './traits.js';
 import type { LateMove, Scene, Side, Unit } from './types.js';
 import { addBarrier, heal, loseHealth, stand } from './vitals.js';
 import { ageWeather } from './weather.js';
@@ -30,6 +31,20 @@ function timeIsUp({ state, events }: Scene) {
   const wardenHolds = lead !== null && standing(state, lead);
   state.winner = !wardenHolds && share(0) >= share(1) ? 0 : 1;
   events.push({ t: 'end', winner: state.winner });
+}
+// A reader of the sky warns whoever the foes are after
+const FEARED = { low: 1, medium: 2, high: 3 };
+function foretell(scene: Scene) {
+  const { state } = scene;
+  for (const side of [0, 1] as Side[]) {
+    const seer = bearer(state, side, 'foresees');
+    if (!seer) continue;
+    const aimedAt = (unit: Unit) => foesOf(state, unit).reduce((sum, { intent }) => sum + (intent && 'target' in intent.action && intent.action.target === unit.id ? FEARED[intent.danger] : 0), 0);
+    const team = alive(state, side);
+    const most = Math.max(...team.map(aimedAt));
+    traitWorks(scene, seer);
+    addBarrier(scene, weakestOf(team.filter((unit) => aimedAt(unit) === most))!, rulesOf(seer).foresees!, seer);
+  }
 }
 // What starts here counts the first turn
 const BEFORE_TURNS = -1;
@@ -53,10 +68,11 @@ export function startRound(scene: Scene): boolean {
   for (const unit of state.units) {
     if (unit.sleepWard > 0) unit.sleepWard -= 1;
     const grade = state.ai[unit.side];
-    const willAct = unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep';
+    const willAct = unit.hp > 0 && !unit.broken && !isOut(unit);
     unit.intent = !grade || !willAct ? null : isScripted(unit) ? scriptIntent(state, unit) : plannedIntent(state, unit) ?? planFor(state, unit, grade);
   }
   sleeperOrder(scene);
+  foretell(scene);
   return true;
 }
 
@@ -65,11 +81,20 @@ function recover(scene: Scene, unit: Unit) {
   const regrowth = conditionOf(unit, 'regen');
   if (unit.role === 'Support' && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * passiveShare('Support', unit.perks?.passive));
   if (regrowth && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * regrowth.amount, unitOf(state, regrowth.by) ?? unit);
-  const { springs = 0, sings } = rulesOf(unit);
+  const { springs = 0, sings, hoards } = rulesOf(unit);
+  if (hoards) gather(scene, unit, 'battery', hoards.each, hoards.upTo);
   const share = springs + (sings ? heldShare(unit, sings) : 0);
   if (!share || !alive(state, unit.side).some((mate) => mate.hp < mate.maxHp)) return;
   traitWorks(scene, unit);
   for (const mate of alive(state, unit.side)) if (mate.hp < mate.maxHp) heal(scene, mate, mate.maxHp * share, unit);
+}
+// It slept on purpose, and is up in time
+function wakeUp(scene: Scene, unit: Unit) {
+  const { soundSleep } = rulesOf(unit);
+  if (!soundSleep || unit.status?.kind !== 'sleep' || unit.hp <= 0) return;
+  cure(scene, unit);
+  traitWorks(scene, unit);
+  if (unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * soundSleep.heals);
 }
 function rightItself(scene: Scene, unit: Unit) {
   if (!conditionOf(unit, 'tipped') || unit.hp <= 0) return;
@@ -152,6 +177,7 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   if (unit.barrierRound < state.round) unit.barrier = Math.min(unit.barrier, Math.round(unit.maxHp * (rulesOf(unit).keepsBarrier ?? 0)));
   rightItself(scene, unit);
   for (const skill of unit.skills) if (skill.cooldown > 0) skill.cooldown -= 1;
+  wakeUp(scene, unit);
   recover(scene, unit);
   wither(scene, unit);
 
@@ -167,6 +193,8 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   if (unit.status && unit.hp > 0) {
     const { kind } = unit.status;
     if (kind === 'burn' || kind === 'poison') burn(scene, unit);
+    // Poison in cold blood works twice as hard
+    if (unit.status.cold && unit.hp > 0) burn(scene, unit);
     if (kind === 'sleep') blocked ??= 'sleep';
     if (kind === 'shock' && chance(state, 0.25)) blocked ??= 'shock';
     if (--unit.status.turns <= 0) cure(scene, unit);
@@ -174,7 +202,7 @@ export function beginTurn(scene: Scene, unit: Unit): boolean {
   unit.anchored = false;
   goOff(scene, unit);
   if (blocked) {
-    endConditions(scene, unit, ({ id }) => id === 'rolling');
+    endConditions(scene, unit, ({ id }) => id === 'rolling' || id === 'tune');
     if (unit.hp > 0) events.push({ t: 'skip', unit: unit.id, reason: blocked });
   } else lightning(scene, unit);
   return !blocked;
@@ -199,9 +227,10 @@ export function endTurn(scene: Scene, unit: Unit) {
 }
 export function openWith(scene: Scene) {
   for (const unit of scene.state.units) {
-    const { opensWith, steadfast, swift } = rulesOf(unit);
+    const { opensWith, steadfast, swift, lateStart } = rulesOf(unit);
     // Extra Guard and speed are plain to see
-    if (steadfast || swift) traitWorks(scene, unit);
+    if (steadfast || swift || lateStart) traitWorks(scene, unit);
+    if (lateStart) unit.place = 'last';
     if (!opensWith) continue;
     traitWorks(scene, unit);
     for (const each of alive(scene.state, unit.side)) addBarrier(scene, each, opensWith, unit);

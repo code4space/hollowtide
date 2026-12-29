@@ -28,7 +28,7 @@ const status = (cue: Cue): Test => leaves(cue);
 const TALENTS: Record<TalentId, TalentDef> = {
   heals: {
     name: 'Heals', does: 'heals the others', words: 'healing healer mends restores health regrowth',
-    test: any((effect, target) => (effect.kind === 'heal' || effect.kind === 'restore') && friends(effect.to, target), gives('regen')),
+    test: any((effect, target) => (effect.kind === 'heal' || effect.kind === 'restore') && friends(effect.to, target), gives('regen', 'tucked')),
   },
   shields: {
     name: 'Shields', does: 'shields the team', words: 'barriers barrier protects guards',
@@ -36,7 +36,7 @@ const TALENTS: Record<TalentId, TalentDef> = {
   },
   taunts: { name: 'Draws hits', does: 'draws the hits to itself', words: 'taunts taunting lures covers protects tanks', test: kinds('taunt', 'lure', 'cover') },
   revives: { name: 'Revives', does: 'lifts up the fallen', words: 'revival raises fallen', test: kinds('revive') },
-  cures: { name: 'Cures', does: 'cures what is bad', words: 'curing cleanses statuses', test: (effect, target) => effect.kind === 'pass' || (effect.kind === 'cure' && friends(effect.to, target)) },
+  cures: { name: 'Cures', does: 'cures what is bad', words: 'curing cleanses statuses', test: (effect, target) => effect.kind === 'pass' || ((effect.kind === 'cure' || effect.kind === 'bury') && friends(effect.to, target)) },
   strengthens: {
     name: 'Strengthens', does: 'makes the others stronger', words: 'buffs attack defence stronger helps',
     test: any((effect) => effect.kind === 'ready' && Boolean(effect.to), gives('atkUp', 'defUp', 'evasion', 'thorns', 'counter', 'mirror')),
@@ -45,14 +45,14 @@ const TALENTS: Record<TalentId, TalentDef> = {
     name: 'Quickens', does: 'gives the others their turn sooner', words: 'speeds faster speed turns cooldowns hurries hastens',
     test: any((effect) => effect.kind === 'hurry' && effect.to !== 'self', (effect, target) => effect.kind === 'refresh' && friends(effect.to, target), gives('spdUp')),
   },
-  momentum: { name: 'Momentum', does: 'fills the bar for ultimates', words: 'ultimates bar', test: kinds('momentum', 'sap') },
+  momentum: { name: 'Momentum', does: 'fills the bar for ultimates', words: 'ultimates bar battery', test: any(kinds('momentum', 'sap', 'discharge'), (effect) => effect.kind === 'gather' && effect.id === 'battery') },
   sweeps: {
     name: 'Hits all', does: 'hits every foe', words: 'sweeps area everyone splash all foes',
     test: (effect) => effect.kind === 'volley' || (effect.kind === 'hit' && (effect.to === 'foes' || Boolean(effect.splash))),
   },
   breaks: { name: 'Breaks Guard', does: 'breaks Guard fast', words: 'chips cracks guards reeling broken', test: (effect) => effect.kind === 'chip' || (effect.kind === 'hit' && Boolean(effect.guardDamage)) },
   strips: { name: 'Washes off', does: 'washes off barriers', words: 'strips steals removes barriers buffs', test: kinds('strip', 'steal', 'devour', 'feast') },
-  weakens: { name: 'Weakens', does: 'makes foes weaker', words: 'debuffs attack defence down muffles withers', test: burdens('atkDown', 'defDown', 'withered', 'muffled', 'smitten') },
+  weakens: { name: 'Weakens', does: 'makes foes weaker', words: 'debuffs attack defence down muffles withers', test: burdens('atkDown', 'defDown', 'withered', 'muffled', 'smitten', 'closed') },
   slows: { name: 'Slows', does: 'makes foes wait', words: 'delays slower speed', test: any(kinds('delay'), burdens('spdDown')) },
   burn: { name: 'Burns', does: 'burns foes', words: 'burning burn fire', test: status('burn') },
   chill: { name: 'Chills', does: 'chills foes', words: 'chilling chill freezes ice', test: status('chill') },

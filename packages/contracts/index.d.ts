@@ -21,7 +21,8 @@ export type ConditionId =
   | 'atkUp' | 'atkDown' | 'defUp' | 'defDown' | 'spdUp' | 'spdDown'
   | 'regen' | 'thorns' | 'cinders' | 'static' | 'cloak' | 'toxin' | 'glare' | 'marked'
   | 'evasion' | 'guarded' | 'mirror' | 'counter' | 'seeded' | 'fuse' | 'muffled' | 'withered' | 'linked'
-  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped' | 'pressed' | 'braced' | 'held';
+  | 'heartstring' | 'smitten' | 'threads' | 'glass' | 'rolling' | 'echoes' | 'lit' | 'storm' | 'tipped' | 'pressed' | 'braced' | 'held'
+  | 'rise' | 'clover' | 'tucked' | 'tune' | 'battery' | 'closed';
 export type WeatherId = 'springTide' | 'kilnHeat' | 'thunderhead' | 'overgrowth' | 'longDusk';
 export type ReactionId = 'wildfire' | 'shatter' | 'conduct' | 'flashpoint' | 'rudeAwakening';
 // What the player calls out as captain
@@ -392,7 +393,8 @@ export interface UnitView {
   hp: number; maxHp: number; barrier: number; guard: number; maxGuard: number;
   broken: boolean; stats: Omit<Stats, 'hp'>; weakTo: Element[]; resists: Element[];
   status: { kind: StatusKind; turns: number } | null;
-  conditions: { id: ConditionId; name: string; description: string; turns: number; good: boolean }[];
+  // Stock: how many stars, clovers, notes or Momentum it holds
+  conditions: { id: ConditionId; name: string; description: string; turns: number; good: boolean; stock?: number }[];
   effects: {
     taunting: boolean; anchored: boolean; extraTurn: boolean; hidden: boolean;
     // Id of the teammate who takes its hits

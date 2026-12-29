@@ -4,11 +4,12 @@ import { rightAfter } from './battle.js';
 import { blockedBy, captainOf } from './captain.js';
 import { intentView } from './intents.js';
 import { alive, foeOf } from './rules.js';
+import { isOut } from './traits.js';
 import type { BattleState, Side, Unit } from './types.js';
 
 // What all announced blows together would do to each of one side, or those of a single foe
 export function threatsTo(state: BattleState, side: Side, by?: string): ThreatView[] {
-  const awake = alive(state, foeOf(side)).filter(({ id, status }) => status?.kind !== 'sleep' && (!by || by === id));
+  const awake = alive(state, foeOf(side)).filter((foe) => !isOut(foe) && (!by || by === foe.id));
   const hits = awake.flatMap((foe) => intentView(state, foe)?.hits ?? []);
   return alive(state, side).filter(({ id }) => hits.some((hit) => hit.id === id)).map(({ id, hp, barrier, anchored }) => {
     const total = hits.reduce((sum, hit) => sum + (hit.id === id ? hit.damage : 0), 0);

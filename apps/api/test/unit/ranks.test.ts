@@ -83,7 +83,7 @@ describe('a rank', () => {
 // Every ability anybody can have, in each of its shapes
 const ABILITIES: { of: Species; skill: SkillDef }[] = [...new Map(ROSTER.flatMap((of) => skillsFor(of).map((skill) => [`${skill.id}:${of.role}:${of.grown}`, { of, skill }] as const))).values()];
 const RANKS = [1, 2, 3, 4, 5, 6, 7, 8];
-const inside = (effects: SkillEffect[]): SkillEffect[] => effects.flatMap((effect) => [effect, ...inside(effect.kind === 'later' ? effect.effects : effect.kind === 'snuff' ? effect.gives : effect.kind === 'revive' ? effect.otherwise : [])]);
+const inside = (effects: SkillEffect[]): SkillEffect[] => effects.flatMap((effect) => [effect, ...inside(effect.kind === 'later' ? effect.effects : effect.kind === 'snuff' ? effect.gives : effect.kind === 'revive' ? effect.otherwise : effect.kind === 'mishap' ? effect.ways : [])]);
 // All numbers an ability works with, the ones in objects as well
 const numbersOf = (value: object): number[] => Object.values(value).flatMap((each: unknown) => (typeof each === 'number' ? [each] : each && typeof each === 'object' ? numbersOf(each) : []));
 const found = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map(([, number]) => Number(number));
@@ -162,6 +162,7 @@ describe('an ability at a rank', () => {
     for (const { of, skill } of hitters) {
       const [plain, better] = [1, 4].map((rank) => {
         const state = battle([fighter(of, { ...strong(900), skillRanks: { [skill.id]: rank } })], [dummy(1, strong(1))], { seed: 5 });
+        state.order = ['a0', ...state.order.filter((id) => id !== 'a0')];
         return hitsOn(act(state, cast(skill.id)).events, 'b0')[0];
       });
       if (!plain || !better || plain.crit !== better.crit || plain.amount < 40) continue;

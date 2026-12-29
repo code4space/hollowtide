@@ -47,7 +47,7 @@ describe('Never Stays Down', () => {
     expect(unit(act(state, attack('a0')).state, 'a0').fainted).toBe(true);
   });
   it('is not finished by the same area hit that tipped it over', () => {
-    const { state: after, events } = act(against([fighter('Nyumbra', { spd: 900 }), fighter('Nyumbra', { spd: 800 })], 1, [dummy(4)]), cast('nyut', 'a0'));
+    const { state: after, events } = act(against([fighter('Nyaminyut', { spd: 900 }), fighter('Nyaminyut', { spd: 800 })], 1, [dummy(4)]), cast('nyut', 'a0'));
     expect(hitsOn(events, 'a0')).toHaveLength(1);
     expect(hitsOn(events, 'a1')).toHaveLength(1);
     expect(unit(after, 'a0')).toMatchObject({ hp: 1, fainted: false });

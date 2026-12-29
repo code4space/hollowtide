@@ -7,6 +7,10 @@ interface ConditionDef { name: string; good: boolean; amount: number; describe: 
 export const FUSE_GROWS = 0.4;
 // Turns of a status that ripen at once, more would melt anyone
 export const RIPENS = 2;
+// Troubles that fit into one mound
+export const MOST_CLOVER = 5;
+// How one of them is called on a card
+export const STACKS: Partial<Record<ConditionId, string>> = { rise: 'time it has risen', clover: 'clover on its mound' };
 // What attackers may get from them
 export const COATS: Partial<Record<ConditionId, StatusKind>> = { cinders: 'burn', static: 'shock', cloak: 'chill', toxin: 'poison' };
 
@@ -46,5 +50,11 @@ export const CONDITIONS: Record<ConditionId, ConditionDef> = {
   pressed: { name: 'Pressing', good: true, amount: 0.25, bound: true, prompt: true, describe: (n) => `Hits ${n}% harder on the captain's word` },
   braced: { name: 'Bracing', good: true, amount: 0.35, bound: true, describe: (n) => `Takes ${n}% less damage on the captain's word` },
   held: { name: 'Held', good: false, amount: 0, bound: true, lasts: true, describe: () => 'Cannot act until whatever holds it lets go' },
+  rise: { name: 'Risen', good: true, amount: 0.06, bound: true, lasts: true, describe: (n, times) => `Has risen ${times} ${times === 1 ? 'time' : 'times'}. Takes ${n}% less damage for each` },
+  clover: { name: 'Clover', good: true, amount: 0, bound: true, lasts: true, describe: (_, grown) => `${grown} clover on its mound, one for each trouble it buried. Its healing grows with them` },
+  tucked: { name: 'Tucked In', good: true, amount: 0.15, describe: (n) => `Restores ${n}% HP when it ends` },
+  tune: { name: 'Tune', good: true, amount: 0.05, bound: true, lasts: true, describe: (n, notes) => `${notes} ${notes === 1 ? 'note' : 'notes'} into its tune. Each makes its hits ${n}% stronger, until somebody hits it` },
+  battery: { name: 'Battery', good: true, amount: 0, bound: true, lasts: true, describe: (_, held) => `Holds ${held} Momentum for later` },
+  closed: { name: 'Closed', good: false, amount: 0, describe: () => 'Cannot gain HP, barriers or helpful effects' },
   tipped: { name: 'Tipped Over', good: false, amount: 0, bound: true, lasts: true, describe: () => 'Comes back up on its next turn, unless somebody finishes it first' },
 };

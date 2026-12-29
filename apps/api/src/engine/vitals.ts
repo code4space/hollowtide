@@ -1,7 +1,8 @@
 import type { BattleEvent } from '@hollowtide/contracts';
 import { RAINS } from '../content/weather.js';
 import { amountOf, barrierFor, conditionOf, ULTIMATE_COST, stampOf, underWeather, unitOf } from './rules.js';
-import { healingFactor, rulesOf } from './traits.js';
+import { gather } from './stacks.js';
+import { bearer, healingFactor, rulesOf, traitWorks } from './traits.js';
 import { floorOf, healingLeft, sleeperHurt } from './sleepers/index.js';
 import type { BattleState, Scene, Side, Unit } from './types.js';
 
@@ -27,11 +28,15 @@ export function loseHealth(scene: Scene, target: Unit, dealt: number, { effect =
   if (by) target.hurtBy = by.id;
   events.push({ t: 'damage', unit: target.id, amount, absorbed, hp: target.hp, barrier: target.barrier, crit, effect, source, ...byOf(by) });
   if (endures) events.push({ t: 'effect', unit: target.id, name: 'endured' });
+  const { soundSleep } = rulesOf(target);
+  if (soundSleep && target.status?.kind === 'sleep' && target.hp > 0) store(scene, target, { carries: Math.round(amount * soundSleep.keeps) }, true);
   sleeperHurt(scene, target, before - target.hp, by);
 }
 
+// Nothing good reaches it for now
+export const isClosed = (unit: Unit) => conditionOf(unit, 'closed') !== undefined;
 export const healAmount = (state: BattleState, unit: Unit, amount: number, by: Unit = unit) =>
-  amount * healingFactor(state, by, unit) * (1 - amountOf(unit, 'withered')) * (underWeather(state, 'overgrowth') ? RAINS.growth : 1) * healingLeft(state);
+  isClosed(unit) ? 0 : amount * healingFactor(state, by, unit) * (1 - amountOf(unit, 'withered')) * (underWeather(state, 'overgrowth') ? RAINS.growth : 1) * healingLeft(state);
 type Heal = Extract<BattleEvent, { t: 'heal' }>;
 function restore({ events }: Scene, unit: Unit, full: number, by: Unit, via?: Heal['via']): number {
   const restored = Math.min(unit.maxHp - unit.hp, full);
@@ -43,12 +48,12 @@ function restore({ events }: Scene, unit: Unit, full: number, by: Unit, via?: He
 function passAlong(scene: Scene, unit: Unit, full: number, by: Unit) {
   const string = conditionOf(unit, 'heartstring');
   const friend = unitOf(scene.state, string?.tied);
-  if (!string || !friend || friend.hp <= 0 || friend.hp >= friend.maxHp) return;
+  if (!string || !friend || friend.hp <= 0 || friend.hp >= friend.maxHp || isClosed(friend)) return;
   restore(scene, friend, Math.round(full * string.amount * (1 - amountOf(friend, 'withered'))), unitOf(scene.state, string.by) ?? by, 'heartstring');
 }
 // Returns what did not fit
 export function heal(scene: Scene, unit: Unit, amount: number, by: Unit = unit, via?: Heal['via']): number {
-  if (unit.hp <= 0) return 0;
+  if (unit.hp <= 0 || isClosed(unit)) return 0;
   const full = Math.round(healAmount(scene.state, unit, amount, by));
   const over = restore(scene, unit, full, by, via);
   passAlong(scene, unit, full, by);
@@ -57,7 +62,7 @@ export function heal(scene: Scene, unit: Unit, amount: number, by: Unit = unit, 
 
 export function raiseBarrier({ state, events }: Scene, unit: Unit, amount: number, by: Unit = unit) {
   const gained = Math.round(amount);
-  if (unit.hp <= 0 || gained <= 0) return;
+  if (unit.hp <= 0 || gained <= 0 || isClosed(unit)) return;
   unit.barrier += gained;
   unit.barrierRound = Math.max(1, state.round) + (rulesOf(unit).barrierLonger ?? 0);
   events.push({ t: 'barrier', unit: unit.id, amount: gained, barrier: unit.barrier, by: by.id });
@@ -80,7 +85,15 @@ export function stand(scene: Scene, unit: Unit) {
   scene.events.push({ t: 'recover', unit: unit.id });
 }
 
-export function addMomentum({ state, events }: Scene, side: Side, amount: number) {
+// Whatever a full bar cannot hold
+function hoard(scene: Scene, side: Side, spare: number) {
+  const keeper = bearer(scene.state, side, 'hoards');
+  if (keeper && gather(scene, keeper, 'battery', spare, rulesOf(keeper).hoards!.upTo)) traitWorks(scene, keeper);
+}
+export function addMomentum(scene: Scene, side: Side, amount: number) {
+  const { state, events } = scene;
+  const spare = state.momentum[side] + Math.round(amount) - ULTIMATE_COST;
+  if (spare > 0) hoard(scene, side, spare);
   const value = Math.max(0, Math.min(ULTIMATE_COST, state.momentum[side] + Math.round(amount)));
   if (value === state.momentum[side]) return;
   state.momentum[side] = value;
@@ -89,10 +102,10 @@ export function addMomentum({ state, events }: Scene, side: Side, amount: number
 
 // Only the first strike gets these
 export function spendOpening({ next }: Unit) {
-  if (next) Object.assign(next, { crit: false, guard: 0, seeks: false });
+  if (next) Object.assign(next, { crit: false, guard: 0, seeks: false, carries: 0 });
 }
-export function store({ events }: Scene, unit: Unit, { power = 0, crit = false, guard = 0, hits = 0, burns = false, seeks = false }: Partial<NonNullable<Unit['next']>>, quiet = false) {
+export function store({ events }: Scene, unit: Unit, { power = 0, crit = false, guard = 0, hits = 0, burns = false, seeks = false, carries = 0 }: Partial<NonNullable<Unit['next']>>, quiet = false) {
   const old = unit.next ?? { power: 0, crit: false, guard: 0, hits: 0 };
-  unit.next = { power: old.power + power, crit: old.crit || crit, guard: old.guard + guard, hits: old.hits + hits, ...((old.burns || burns) && { burns: true }), ...((old.seeks || seeks) && { seeks: true }) };
+  unit.next = { power: old.power + power, crit: old.crit || crit, guard: old.guard + guard, hits: old.hits + hits, ...((old.burns || burns) && { burns: true }), ...((old.seeks || seeks) && { seeks: true }), ...((old.carries || carries) && { carries: (old.carries ?? 0) + carries }) };
   if (!quiet) events.push({ t: 'effect', unit: unit.id, name: 'focus' });
 }

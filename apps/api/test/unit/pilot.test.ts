@@ -104,7 +104,7 @@ describe('the four orders', () => {
   it('press on is quicker, hold the line keeps more health', () => {
     const totals = (stance: Stance) => {
       let [rounds, left] = [0, 0];
-      for (let seed = 1; seed <= 24; seed++) {
+      for (let seed = 1; seed <= 72; seed++) {
         const end = playOut(arena(seed, GROWTH[seed % 4]!), stance);
         rounds += end.round;
         left += end.units.reduce((sum, { side, hp, maxHp }) => sum + (side === 0 ? hp / maxHp : 0), 0);
