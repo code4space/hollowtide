@@ -32,7 +32,7 @@ export const leap: Rising = {
   body(way, seat, narrow, tall, room) {
     if (way < 0.2) return hidden
     const { fly, x, y, lift } = jumpAt(way, seat, narrow, tall, room)
-    return { x, y, lift, afloat: fly < 0.6, sink: (1 - during(way, 0.2, 0.36)) * UNDER, lean: cos(fly * PI) * 0.34, frame: fly < 0.9 ? 9 : 0, flip: true }
+    return { x, y, lift, afloat: fly < 0.6, sink: (1 - during(way, 0.2, 0.36)) * UNDER, lean: cos(fly * PI) * 0.34 * (1 - during(way, 0.92, 1)), frame: fly < 0.9 ? 9 : 0, flip: true }
   },
   behind({ ctx, x, y, way, seat, narrow }) {
     const from = narrow ? FROM.narrow : FROM.wide
@@ -86,17 +86,18 @@ export const peek: Rising = {
 }
 
 // Up as if somebody had woken it, inside a drop as large as itself
+const FLOATS = 34
 export const bubble: Rising = {
   alone: true, stone: [0.56, 0.84],
-  body(way, seat) {
+  body(way, seat, _, tall, room) {
     const up = glide(during(way, 0.06, 0.5))
     const down = glide(during(way, 0.66, 1))
-    return standsAt(seat, { sink: (1 - up) * UNDER, lift: up * 34 * (1 - down) + (way < 0.66 ? sin(way * 19) * 2 : 0), lean: sin(way * 11) * 0.05 * (1 - down), lit: { ink: '#8fe0e8', share: 0.42 * (1 - during(way, 0.62, 0.76)) } })
+    return standsAt(seat, { sink: (1 - up) * UNDER, lift: up * upTo(FLOATS, tall, room) * (1 - down) + (way < 0.66 ? sin(way * 19) * 2 : 0), lean: sin(way * 11) * 0.05 * (1 - down), lit: { ink: '#8fe0e8', share: 0.42 * (1 - during(way, 0.62, 0.76)) } })
   },
-  before({ ctx, x, y, way, half, tall, seat, time }) {
+  before({ ctx, x, y, way, half, tall, seat, time, room }) {
     const up = glide(during(way, 0.06, 0.5))
     const reach = round(max(half, tall / 2) + 13)
-    const [cx, cy] = [round(x + seat[0]), round(y + seat[1] - tall / 2 - up * 34 + (1 - up) * reach * 2.1)]
+    const [cx, cy] = [round(x + seat[0]), round(y + seat[1] - tall / 2 - up * upTo(FLOATS, tall, room) + (1 - up) * reach * 2.1)]
     const line = y + seat[1]
     if (way < 0.66) {
       const sway = 1 + sin(time * 7) * 0.03
