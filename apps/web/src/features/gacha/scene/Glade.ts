@@ -39,6 +39,7 @@ const WATER = 13
 // How far its prints reach into the grass
 const FAR = 170
 const TAKES_NOTICE = 0.5
+const NOOK: Spot = [62, 20]
 // The grass inside the hollow, around the feet of the tree
 const INSIDE = { left: 72, up: 72, wide: 144, high: 88 }
 
@@ -46,6 +47,8 @@ type Slide = (depth: number) => number
 
 // The Reed Hollow: a tree by the shore, and everything that answers from the grass
 export class Glade extends BaseHollow {
+  // Between the roots, where the light reaches
+  protected override get nook(): Spot { return NOOK }
   protected readonly focus = { door: [HOLLOW[0], -46], landing: [0, -20] } as const
   private readonly grass: Grass
   private readonly hangings: Hangings
@@ -304,11 +307,13 @@ export class Glade extends BaseHollow {
     this.bait.drawLight(ctx, act, t, x, y + FEET)
     if (mood.flood < 0.5) this.stir.drawRings(ctx, x, y + FEET)
     this.prints.draw(ctx, x, y + FEET)
+    this.drawFinding(ctx, x, y)
     if (act.kind === 'reveal') drawHint(ctx, act.script, t, x, y, this.layout.pool)
     this.drawTrust(ctx, x, y + FEET)
     this.company.drawOutside(ctx, x, y + FEET, view)
     this.bait.draw(ctx, act, t, x, y + FEET)
     drawMirror(ctx, glass, view, y + WATER, mood.flood, time)
+    this.drawReflection(ctx, x + SEAT[0], y + FEET + SEAT[1])
     if (mood.flood >= 0.5) this.stir.drawRings(ctx, x, y + FEET)
     this.veil.draw(ctx, veil, (pen) => this.drawNear(pen, x, y, 1 - mood.flood))
     this.stir.drawMotes(ctx, x, y + FEET)

@@ -71,6 +71,24 @@ describe('the sounds of a reveal', () => {
   })
 })
 
+describe('every place', () => {
+  it('sounds like itself while somebody searches, and lasts for a slow server', () => {
+    const [glade, stair] = [callCues(null, 'glade'), callCues(null, 'stair')]
+    expect(named(stair)).not.toEqual(named(glade))
+    expect(named(stair)).not.toContain('reeds')
+    for (const cues of [glade, stair]) expect(cues.at(-1)!.at).toBeGreaterThan(7)
+  })
+  it('holds its breath for somebody grown, and only then', () => {
+    const hushes = (grown: EncounterView['grown']) => {
+      const guest = makeGuest(3, { grown })
+      const script = scriptFor({ tier: 3, fresh: true, grown: grown !== null })
+      return revealCues(script, guest).flatMap((cue) => ('hush' in cue ? [cue.hush] : []))
+    }
+    expect(hushes({ level: 24 })).toContain(0)
+    expect(hushes(null)).not.toContain(0)
+  })
+})
+
 describe('bait and answers', () => {
   const cuesOf = (tier: Tier, patch: Partial<OfferResult>) => {
     const result = { ...makeAnswer(true, makeGlade(null)), ...patch }

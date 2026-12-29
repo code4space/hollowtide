@@ -6,12 +6,16 @@ import { iceBlock } from '../../../stage/looks/frost'
 import { jag } from '../../../stage/looks/spark'
 import { chance, dot, hoop } from '../../../stage/strokes'
 
-export interface Body extends Look { x: number; y: number; lift: number; show: boolean }
+export interface Body extends Look {
+  x: number; y: number; lift: number; show: boolean
+  // Nothing below it could catch its shadow
+  afloat?: boolean
+}
 export interface Trace { ctx: Ctx; x: number; y: number; half: number; tall: number; way: number; time: number; seat: Spot; narrow: boolean }
 
 // How an element comes out of the hollow, way runs from 0 to 1
 export interface Way {
-  body: (way: number, seat: Spot, narrow: boolean) => Partial<Body>
+  body: (way: number, seat: Spot, narrow: boolean, tall: number) => Partial<Body>
   behind?: (trace: Trace) => void
   before?: (trace: Trace) => void
 }

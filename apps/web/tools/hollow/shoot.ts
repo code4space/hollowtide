@@ -1,6 +1,6 @@
 // Contact sheets of a hollow, moment by moment
 // Usage: node tools/hollow/shoot.ts <folder> <place> <films> [wide|phone|low|large|tablet|small]
-// Films: wait, call, call=reed, reveal:Borealynx, reveal:Dewmote:known, guest:Hollowulf, rings:Lurelet, decide:Hollowulf, refuse:Dewmote, leave:Dewmote:shy, join:Borealynx, cost:Borealynx
+// Films: wait, shadows:Floeling+Lurelet:3, shadows:Floeling+Lurelet:3:called, call, call=reed, reveal:Borealynx, reveal:Dewmote:known, guest:Hollowulf, rings:Lurelet, decide:Hollowulf, refuse:Dewmote, leave:Dewmote:shy, join:Borealynx, cost:Borealynx
 // CALM=1 asks for reduced motion. EACH=1 saves every picture as a file of its own. PRINTS=1 writes what every dot was, to compare two states of the code
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -21,25 +21,32 @@ interface Film { names: string[]; orders: { at: number; order: Order }[]; shots:
 const even = (from: number, to: number, count: number) => Array.from({ length: count }, (_, i) => from + ((to - from) * i) / Math.max(1, count - 1))
 
 const ENTERS = 0.6
-const lengthOf = (page: Page, tier: number, known: boolean) => page.evaluate(async ([tier, known]) => {
+const lengthOf = (page: Page, tier: number, known: boolean, grown: boolean) => page.evaluate(async ([tier, known, grown]) => {
   const { scriptFor } = await import('/src/features/gacha/show/script.ts' as string)
-  return scriptFor({ tier, fresh: !known })
-}, [tier, known] as const)
+  return scriptFor({ tier, fresh: !known, grown })
+}, [tier, known, grown] as const)
 
 async function filmOf(page: Page, film: string): Promise<Film> {
   const [head = '', name = '', ...marks] = film.split(':')
   const [what, lure = null] = head.split('=')
   const who = { name, known: marks.includes('known'), trail: marks.includes('trail'), nature: marks.find((mark) => NATURES.includes(mark)), grown: marks.includes('grown') ? 24 : undefined }
-  const names = name ? [name] : []
+  const names = name ? name.split('+') : []
+  // Both circle, then the first one is called
+  if (what === 'shadows') {
+    const tier = Number(marks[0] ?? 3)
+    const shows: Order = ['shadows', names, tier]
+    const waits = { names, orders: [{ at: 0, order: ['host', null] as Order }, { at: 0.2, order: shows }], shots: even(0.7, 5.2, COLUMNS * 2) }
+    return marks.includes('called') ? { ...waits, orders: [...waits.orders, { at: 3, order: ['reveal', { name: names[0] }] }], shots: even(2.9, 6, COLUMNS * 3) } : waits
+  }
   const here = { at: 0, order: ['host', who] as Order }
   const charm = 'reed'
-  if (what === 'wait') return { names, orders: [{ at: 0, order: ['host', null] }], shots: even(1, 9, COLUMNS) }
+  if (what === 'wait') return { names, orders: [{ at: 0, order: ['host', null] }, { at: 0, order: ['finding', true] }, ...even(4, 5, 30).map((at, i) => ({ at, order: ['point', [width * (0.24 + i * 0.012), height * 0.7]] as Order }))], shots: even(1, 9, COLUMNS * 2) }
   if (what === 'call') return { names, orders: [{ at: 0, order: ['host', name ? who : null] }, { at: 1, order: ['call', lure] }], shots: even(1.1, 3.4, COLUMNS * 2) }
   if (what === 'guest') return { names, orders: [here], shots: even(1, 4, COLUMNS) }
   if (what === 'reveal') {
     const tier = await page.evaluate((name) => window.troupe.guest({ name }).species.tier, name)
-    const { hint, told, turned, entrance: { leap, land }, named, end } = await lengthOf(page, tier, who.known)
-    const moments = [told * 0.35, hint + 0.05, told + 0.02, ...even(told, turned, tier > 7 ? 9 : tier > 6 ? 5 : 3).slice(1), (turned + leap) / 2, ...even(leap, land, tier > 5 ? 9 : 6), land + 0.12, named + 0.1, end + 0.6, end + 3]
+    const { hint, told, turned, mirror, entrance: { shape, leap, land }, named, end } = await lengthOf(page, tier, who.known, who.grown !== undefined)
+    const moments = [told * 0.35, hint + 0.05, told + 0.02, ...even(told, turned, tier > 7 ? 9 : tier > 6 ? 5 : 3).slice(1), ...(mirror === null ? [] : even(mirror + 0.2, shape, 5)), (shape + leap) / 2, ...even(leap, land, tier > 5 ? 9 : 6), land + 0.12, named + 0.1, end + 0.6, end + 3]
     return { names, orders: [{ at: 0, order: ['call', null] }, { at: ENTERS, order: ['reveal', who] }], shots: moments.map((at) => ENTERS + at) }
   }
   if (what === 'bait') return { names, orders: [here, { at: 0.5, order: ['bait', who, charm] }], shots: even(0.6, 1.4, COLUMNS) }

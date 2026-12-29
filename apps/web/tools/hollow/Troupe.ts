@@ -1,4 +1,4 @@
-import type { Charm, Element, EncounterView, GachaState, NatureId, Tier, Touch } from '@hollowtide/contracts'
+import type { Charm, Element, EncounterView, GachaState, NatureId, PlaceId, ShadowView, Tier, Touch } from '@hollowtide/contracts'
 import { speciesNamed, speciesView } from '../../../api/src/content/species.ts'
 import { Playing } from '../../src/features/gacha/approach/Playing'
 import { BREATH } from '../../src/features/gacha/approach/Round'
@@ -21,6 +21,8 @@ const { max } = Math
 // Plays every part of a visit, without a server
 export class Troupe {
   readonly director = new Director(MUTE, prefersReducedMotion)
+
+  constructor(private readonly place: PlaceId) {}
   scene: HollowScene | null = null
 
   enter(scene: HollowScene) {
@@ -29,7 +31,7 @@ export class Troupe {
 
   guest({ name, nature = 'curious', known, trail = false, grown }: Who): EncounterView {
     const species = speciesView(speciesNamed(name))
-    return makeGuest(species.tier, { id: `guest-${name}`, species, nature, trail, meeting: known ? 'crew' : 'new', grown: grown ? { level: grown } : null })
+    return makeGuest(species.tier, { id: `guest-${name}`, species, nature, trail, meeting: known ? 'crew' : 'new', place: this.place, grown: grown ? { level: grown } : null })
   }
   // Every picture is there before the play begins
   async ready(names: readonly string[]) {
@@ -37,12 +39,22 @@ export class Troupe {
   }
 
   host(who: Who | null) { this.scene!.host(who && this.guest(who)) }
-  call(lure: Charm | null) { this.director.call(lure) }
+  call(lure: Charm | null) { this.director.call(lure, this.place) }
   reveal(who: Who, lowest?: Tier) {
     const guest = this.guest(who)
     this.director.reveal(guest, lowest)
     this.scene!.host(guest)
   }
+  // Two of the same tier wait, and nobody stands there
+  shadows(names: readonly [string, string] | null, tier: Tier = 3) {
+    this.scene!.shadows?.(names && names.map((name, i): ShadowView => {
+      const { sprite, elements } = speciesView(speciesNamed(name))
+      return { index: i ? 1 : 0, sprite, elements, meeting: 'new', hint: '' }
+    }), tier)
+  }
+  finding(there: boolean) { this.scene!.finding?.(there) }
+  spots() { return { shadows: this.scene!.shadowSpots?.() ?? [], finding: this.scene!.findingSpot?.() ?? null } }
+  point(at: readonly [number, number] | null) { this.scene!.point(at) }
   bait(who: Who, charm: Charm) { this.director.bait(this.guest(who), charm) }
 
   // One ring for each verdict, touched as somebody would who gets it

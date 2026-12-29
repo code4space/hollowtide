@@ -14,5 +14,5 @@ import { Troupe } from './Troupe'
 declare global { interface Window { troupe: Troupe } }
 
 const place = (new URLSearchParams(location.search).get('place') ?? 'glade') as PlaceId
-window.troupe = new Troupe()
+window.troupe = new Troupe(place)
 createRoot(document.getElementById('root')!).render(<Stage troupe={window.troupe} place={place} />)

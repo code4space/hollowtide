@@ -13,7 +13,7 @@ export interface Arrival extends Way {
   // Sounds of its own, length is the seconds from the leap to the landing
   cues?: (length: number) => Cue[]
 }
-export type Comer = Pick<Guest, 'sprite' | 'elements' | 'role' | 'tier' | 'nature'>
+export type Comer = Pick<Guest, 'sprite' | 'elements' | 'role' | 'tier' | 'nature' | 'grown'>
 
 function throughReeds({ sprite, elements }: Comer): Arrival {
   const solo = soloOf(sprite)

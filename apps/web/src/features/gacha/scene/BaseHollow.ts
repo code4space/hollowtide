@@ -1,35 +1,41 @@
 import type { Element, EncounterView, Touch } from '@hollowtide/contracts'
 import type { Art } from '../../../stage/art'
-import { clamp, during, seeded, type Ctx, type RGB, type Spot } from '../../../stage/canvas'
+import { clamp, during, glide, seeded, type Ctx, type RGB, type Spot } from '../../../stage/canvas'
 import { drawGlow } from '../../../stage/glow'
-import type { Shot } from '../../../stage/useStage'
+import { seenThrough, type Shot } from '../../../stage/useStage'
 import type { View } from '../../../stage/view'
 import type { Playing } from '../approach/Playing'
 import type { Seen } from '../approach/ringStage'
 import { JoinScene } from '../join/JoinScene'
 import type { JoinScript } from '../join/joinScript'
+import type { Adorn } from '../approach/materials'
 import { quietAt, type Act, type Director } from '../show/Director'
 import { BREATH, closeUpOf, gradeOf, isGreatest, type Grade, type Script } from '../show/script'
 import { Company, type Guest } from './Company'
 import type { Door } from './door'
 import { Eye, type Moment } from './Eye'
+import { drawGlint } from './Glint'
 import type { HollowScene } from './hollow'
 import { SEAT, spotIn } from './layout'
 import { drifted, moodOf, verseMood, type Mood } from './mood'
 import { partingOf, TO_HARBOUR } from './partings'
+import { Reflection } from './Reflection'
 import { Shade } from './Shade'
 import { Veil } from './Veil'
 
 // From the landing to the last chord
 const CHORDS: Partial<Record<Grade, number>> = { 5: 3, 6: 4.3 }
 const WARMTH: RGB = [96, 70, 30]
+// The reflection of somebody grown promises more than anybody can keep
+const PROMISES = 1.6
+const REFLECTS = 1.2
 
 // Where the camera looks while somebody comes, from the ground before the door
 export interface Focus { door: Spot; landing: Spot }
 
 export type ActOf<Kind extends Act['kind']> = Extract<Act, { kind: Kind }>
 
-export const guestOf = ({ id, nature, species: { sprite, role, tier, elements } }: EncounterView): Guest => ({ id, sprite, role, tier, elements, nature })
+export const guestOf = ({ id, nature, grown, species: { sprite, role, tier, elements } }: EncounterView): Guest => ({ id, sprite, role, tier, elements, nature, grown: grown !== null })
 
 // What every hollow does the same way: it follows the director, looks after its guests,
 // the camera, the rings and the dark. A place brings its painting and its answers
@@ -56,9 +62,12 @@ export abstract class BaseHollow implements HollowScene, Moment {
   protected abstract readonly focus: Focus
 
   private readonly shade = new Shade(this)
+  private readonly reflection = new Reflection()
   private hosted: Guest | null = null
+  private found = false
   private pointer: Spot | null = null
-  private before = -1
+  // Seconds of the act at the end of the last frame
+  protected before = -1
   // Seconds until the theme ends
   private chord = 0
   // How many rings it has answered
@@ -93,6 +102,12 @@ export abstract class BaseHollow implements HollowScene, Moment {
   protected feel?(at: Spot | null, before: Spot | null): void
   // The place with everybody in it
   protected abstract paint(ctx: Ctx): void
+  // Where something small may lie, once a day
+  protected get nook(): Spot | null { return null }
+  // How great somebody is who waits out of reach. The place tells it in advance
+  protected get lurking(): Grade | null { return null }
+  // What the rings are made of here, instead of the element of the guest
+  protected readonly finish?: Adorn
   // What the greatest shows of itself before the light returns. True once it has painted
   protected dream?(ctx: Ctx, share: number): boolean
 
@@ -106,7 +121,9 @@ export abstract class BaseHollow implements HollowScene, Moment {
 
   // Stays until the next guest, so its light can fade
   attend(rings: Playing | null) {
-    if (rings) this.rings = rings
+    if (!rings) return
+    this.rings = rings
+    if (this.finish) rings.wear(this.finish)
   }
   seen(): Seen | null {
     const { act, verdicts } = this.director
@@ -121,6 +138,9 @@ export abstract class BaseHollow implements HollowScene, Moment {
     this.company.look(view.width)
     this.joining?.look(view)
   }
+
+  finding = (there: boolean) => { this.found = there }
+  findingSpot = () => (this.found && this.nook ? this.onPage(this.nook) : null)
 
   // Screen pixels, null when the pointer has left
   point(at: Spot | null) {
@@ -153,6 +173,13 @@ export abstract class BaseHollow implements HollowScene, Moment {
   // What the light is dyed with, the second verse is of the second element
   protected get element(): Element | null {
     return this.ruler?.elements[this.verse] ?? this.ruler?.elements[0] ?? null
+  }
+
+  // Pixels of the page for a dot counted from the ground before the door
+  protected onPage([dx, dy]: Spot): Spot {
+    const at: Spot = [this.spot[0] + dx, this.spot[1] + dy]
+    const { x, y } = seenThrough(this.camera() ?? { zoom: 1, at }, this.view, at)
+    return [x, y]
   }
 
   // ---- One frame ----
@@ -231,7 +258,7 @@ export abstract class BaseHollow implements HollowScene, Moment {
   }
   private get goal(): Mood {
     const { standing, verse, rings } = this
-    const mood = moodOf(this.act, this.t, standing ? gradeOf(standing.tier) : null)
+    const mood = moodOf(this.act, this.t, standing ? gradeOf(standing.tier) : this.lurking)
     return verse || rings?.pause != null ? verseMood(mood, verse, rings?.pause ?? null) : mood
   }
   private get verse(): 0 | 1 {
@@ -272,6 +299,22 @@ export abstract class BaseHollow implements HollowScene, Moment {
     drawGlow(ctx, at, y + SEAT[1], Math.round(34 + trust * 44), WARMTH, warm)
     drawGlow(ctx, at, y + middle.y, Math.round(16 + trust * 26), WARMTH, warm * (0.8 + Math.sin(this.time * 5) * 0.2))
     rings?.under(ctx, { x: at, y: y + middle.y, glow: middle.glow, far: this.eye.farRing })
+  }
+
+  // Somebody grown is seen in the water before it stands above it. The line is where its feet are
+  protected drawReflection(ctx: Ctx, x: number, line: number) {
+    const { script, t, time, company: { art } } = this
+    if (!art || !script || script.mirror === null) return
+    const { mirror, entrance: { shape, leap, land } } = script
+    if (t < mirror || t >= land + REFLECTS) return
+    const size = PROMISES + (1 - PROMISES) * glide(during(t, shape, land))
+    const power = during(t, mirror, mirror + 0.8) * (1 - during(t, land, land + REFLECTS))
+    const clear = during(t, mirror + (shape - mirror) * 0.5, leap)
+    this.reflection.draw(ctx, art, { x, y: line, size, room: this.view.height - line - 3, power, clear, sway: 2 + 3 * during(t, leap, land), time })
+  }
+
+  protected drawFinding(ctx: Ctx, x: number, y: number) {
+    if (this.found && this.nook) drawGlint(ctx, x + this.nook[0], y + this.nook[1], this.time)
   }
 
   // Only once in a very long while

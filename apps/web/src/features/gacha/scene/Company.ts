@@ -18,7 +18,7 @@ import { NARROW, SEAT } from './layout'
 import { LOOKS_BACK, type Parting } from './partings'
 import { STILL, type Body, type Trace } from './ways'
 
-export interface Guest { id: string; sprite: string; role: Role; tier: Tier; elements: readonly Element[]; nature: NatureId | null }
+export interface Guest { id: string; sprite: string; role: Role; tier: Tier; elements: readonly Element[]; nature: NatureId | null; grown?: boolean }
 
 interface Room { width: number; height: number; tall: boolean }
 interface Member { guest: Guest; performer: Performer; arrival: Arrival }
@@ -48,6 +48,8 @@ const SOONER = 0.72
 const PEEKS = 3.4
 // Where it waits during an approach, and how far the bait can bring it
 const [SHYEST, BRAVEST] = [13, -11]
+
+const PLAIN_TALL = 68
 
 const NOWHERE: Body = { ...STILL, show: false }
 
@@ -128,11 +130,14 @@ export class Company {
 
   // Whom the rings close in on, from the ground where it stands
   get middle() {
-    const { glow, chest } = reachOf(this.member?.performer.art ?? null)
+    const { glow, chest } = reachOf(this.art)
     return { x: SEAT[0] + this.shift, y: SEAT[1] - chest, glow }
   }
 
   get trust() { return trustIn(this.act, this.verdicts) }
+
+  // Null while its picture is on the way
+  get art() { return this.member?.performer.art ?? null }
 
   // Steps away from its place, towards the bait
   private get nearness() {
@@ -204,11 +209,11 @@ export class Company {
     return { ...this.standing, tall: 1 - squash * 0.13, wide: 1 + squash * 0.09 }
   }
 
-  private entering({ arrival }: Member, { shape, leap, land, grade }: Entrance): Body {
+  private entering({ arrival, performer: { art } }: Member, { shape, leap, land, grade }: Entrance): Body {
     const { t, door: { outline } } = this
     if (t < leap) return outline && grade < 6 && t > shape + (leap - shape) * 0.3 ? outline : NOWHERE
     if (t >= land) return this.landing(t - land)
-    return { ...STILL, frame: 0, ...arrival.body((t - leap) / (land - leap), SEAT, this.narrow) }
+    return { ...STILL, frame: 0, ...arrival.body((t - leap) / (land - leap), SEAT, this.narrow, art?.tall ?? PLAIN_TALL) }
   }
 
   // The charm hangs around its neck, and its element answers
@@ -295,7 +300,7 @@ export class Company {
     const paint = () => {
       if (!body.show || this.isInside(body)) return
       const [dx, lift] = body.frame === undefined ? [shown.dx, shown.lift] : [0, 0]
-      if (!body.sink) drawShadow(ctx, x + body.x + dx + 3, y + body.y - 3, Math.max(12, (art.half * 0.86) * (body.wide ?? 1) - (body.lift + lift) * 0.12), 5, '#0a1a28', 0.46)
+      if (!body.sink && !body.afloat) drawShadow(ctx, x + body.x + dx + 3, y + body.y - 3, Math.max(12, (art.half * 0.86) * (body.wide ?? 1) - (body.lift + lift) * 0.12), 5, '#0a1a28', 0.46)
       this.paint(ctx, member, body, x, y)
     }
     if (entrance && this.t >= entrance.shape && this.t < entrance.land + AFTERGLOW) this.drawArrival(ctx, member, entrance, x, y, view, paint)
