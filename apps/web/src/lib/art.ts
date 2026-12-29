@@ -1,5 +1,5 @@
 import type {
-  AffinityRank, BondGiftKind, BossMark, CareAct, CommandId, ConditionId, Element, FactIcon, Feature, Keepsake, MoodId, NatureId, NodeKind, QuirkId, ReactionId, Resource, Role, StatusKind, SummonId, TideId, UnitView, WeatherId,
+  AffinityRank, BondGiftKind, BossMark, CareAct, CommandId, ConditionId, Element, FactIcon, Feature, Keepsake, MasteryRank, MoodId, NatureId, NodeKind, Origin, PlaceId, ProgramId, QuirkId, ReactionId, Resource, Role, Stance, StatusKind, StrategyId, SummonId, TideId, UnitView, VowId, WeatherId,
 } from '@hollowtide/contracts'
 import { CHARMS, isKeepsake, isTreat } from './game'
 
@@ -42,6 +42,19 @@ export const natureIcon = (nature: NatureId) => file(`icons/nature/${nature}`)
 export const moodIcon = (mood: MoodId) => file(`icons/mood/${mood}`)
 export const rankIcon = (rank: AffinityRank) => file(`icons/rank/${rank}`)
 export const tideIcon = (id: TideId) => file(`icons/tide/${id}`)
+// Shields with a paw, never the hearts of a rank
+export const masteryIcon = (rank: MasteryRank) => file(`icons/mastery/${rank}`)
+export const originIcon = (origin: Origin) => file(`icons/origin/${origin}`)
+export const vowIcon = (id: VowId) => file(`icons/vow/${id}`)
+export const programIcon = (id: ProgramId) => file(`icons/program/${id}`)
+export const strategyIcon = (id: StrategyId) => file(`icons/strategy/${id}`)
+// Mate is the first mate itself, for a button or a name
+export const stanceIcon = (id: Stance | 'mate') => file(`icons/stance/${id}`)
+// Touch and mastery are for ability ranks 3 and 5, the others for stars 3 to 5
+export type Rung = 'touch' | 'mastery' | 'steady' | 'practised' | 'radiant'
+export const rungIcon = (id: Rung) => file(`icons/rung/${id}`)
+export type Zone = 'perfect' | 'good' | 'wait'
+export const zoneIcon = (zone: Zone) => file(`icons/zone/${zone}`)
 export const bondIcon = (kind: BondGiftKind) => (kind === 'talk' ? careIcon('talk') : file(`icons/bond/${kind}`))
 
 const ON_THE_MENU: readonly Feature[] = ['adventure', 'encounter', 'collection', 'almanac', 'journal', 'arena', 'tower', 'duels']
@@ -50,7 +63,7 @@ export function featureIcon(feature: Feature) {
   return ON_THE_MENU.includes(feature) ? menuIcon(feature) : file(`icons/feature/${feature}`)
 }
 
-export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'deep' | 'encounter' | 'collection' | 'almanac' | 'journal'
+export type Place = 'adventure' | 'arena' | 'duels' | 'tower' | 'deep' | 'encounter' | 'collection' | 'almanac' | 'journal' | 'mill'
 // 32 pixel portholes, drawn at the size of --u
 export const emblemOf = (place: Place, lit = false) => file(`icons/emblem/${place}${lit ? '-lit' : ''}`)
 // Four poses side by side, the first is the still one
@@ -60,6 +73,9 @@ export const weatherIcon = (id: WeatherId) => file(`icons/weather/${id}`)
 export const reactionIcon = (id: ReactionId) => file(`icons/reaction/${id}`)
 // 24 pixels, or 48 as a treasure
 export const keepsakeIcon = (id: Keepsake, large = false) => file(`icons/keepsake/${id}${large ? '-large' : ''}`)
+// Echoes are no resource, they belong to a family
+export const treasureIcon = (id: 'amber' | 'echoes', large = false) => file(`icons/resource/${id}${large ? '-large' : ''}`)
+export const placeIcon = (id: PlaceId, large = false) => file(`icons/place/${id}${large ? '-large' : ''}`)
 export const uiArt = (name: string) => file(`ui/${name}`)
 
 // Still lifes of 80 by 56 pixels for empty and broken screens
