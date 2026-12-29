@@ -318,7 +318,7 @@ export const api = createApi({
     battleAction: build.mutation<BattleStep, BattleActionBody & { battleId: string }>({
       query: ({ battleId, ...body }) => ({ url: `battles/${battleId}/actions`, method: 'POST', body }),
     }),
-    // The first mate takes turns until a round is over
+    // One decision for whoever is up
     leadBattle: build.mutation<BattleStep, MateBody & { battleId: string }>({
       query: ({ battleId, ...body }) => ({ url: `battles/${battleId}/mate`, method: 'POST', body }),
     }),
