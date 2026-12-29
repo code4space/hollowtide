@@ -6,6 +6,7 @@ import { ISLANDS } from '../../src/content/islands.js';
 import { JOURNEY } from '../../src/content/journey.js';
 import { MASTERY_AT } from '../../src/content/mastery.js';
 import { MILL_LEVELS } from '../../src/content/mill.js';
+import { GROWN_LEVEL } from '../../src/content/places.js';
 import { SLEEPERS } from '../../src/content/sleepers.js';
 import { SPECIES, speciesNamed, WILD_SPECIES, youngest } from '../../src/content/species.js';
 import { trialOf, VOWS } from '../../src/content/trials.js';
@@ -96,9 +97,10 @@ export const ACCOUNTS: Scene[] = [
       await openWorld(tx, playerId);
       // One family at each rank of mastery
       for (const [i, [, at]] of MASTERY_AT.entries()) await gainEchoes(tx, playerId, youngest(known[i]!).id, at);
-      const [lost, stranger] = WILD_SPECIES.filter((species) => !known.includes(species));
-      await tx.insert(trails).values({ playerId, speciesId: lost!.id, escapes: 2 });
-      const guests = [{ speciesId: speciesNamed('Brinehelm').id, grownLevel: 30 }, { speciesId: known[0]!.id }, { speciesId: stranger!.id }];
+      // All of them live at the Reed Hollow, only the second is owned
+      const [grown, twin, stranger, lost] = ['Nudibrute', 'Kettlewren', 'Capybarrow', 'Glasshush'].map((name) => speciesNamed(name).id);
+      await tx.insert(trails).values({ playerId, speciesId: lost!, escapes: 2 });
+      const guests = [{ speciesId: grown!, grownLevel: GROWN_LEVEL }, { speciesId: twin! }, { speciesId: stranger! }];
       const now = Date.now();
       await tx.insert(encounters).values(guests.map((guest, i) => ({ ...guest, playerId, place: 'glade' as const, status: i ? 'waiting' as const : 'open' as const, createdAt: new Date(now + i) })));
       await count(tx, playerId, Object.fromEntries(guests.map(({ speciesId }) => [seenKey(speciesId), 1])));

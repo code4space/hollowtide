@@ -1,18 +1,25 @@
-import type { SkillView, UltimateView } from '@hollowtide/contracts'
-import { elementIcon, resourceIcon, uiIcon } from '../../../lib/art'
+import type { Balances, CreatureView, RankUpView, SkillView, UltimateView } from '@hollowtide/contracts'
+import { elementIcon, uiIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
 import { Facts } from '../../../ui/Facts'
 import { Icon } from '../../../ui/Icon'
 import { Explained } from '../dossier/Explained'
 import { aimOf, restOf, SLOTS, TARGETS } from '../dossier/moveWords'
+import { Pips } from './upgrade/Pips'
+import { RankUp } from './upgrade/RankUp'
+import { iconOfRank } from './upgrade/ranks'
 import './ability.css'
 
 interface Props {
+  creature: CreatureView
   skill: SkillView
-  dust: number | undefined
-  busy: boolean
-  raised: boolean
-  onRaise: () => void
+  balances: Balances | undefined
+  open: boolean
+  // The rank that is being struck right now
+  struck: RankUpView | null
+  onOpen: () => void
+  onRaise: () => Promise<unknown>
+  onStruck: () => void
   onWatch: () => void
 }
 
@@ -20,37 +27,33 @@ const WatchButton = ({ name, onWatch }: { name: string; onWatch: () => void }) =
   <Button tone="dark" size="small" className="roost-watch" aria-label={`Watch ${name}`} onClick={onWatch} data-testid="watch-move">Watch</Button>
 )
 
-const Rank = ({ rank, max }: { rank: number; max: number }) => (
-  <span className="roost-ability-rank" role="img" aria-label={`Rank ${rank} of ${max}`}>
-    {Array.from({ length: max }, (_, index) => <i key={index} data-on={index < rank} />)}
-  </span>
-)
+// What its ranks have opened already
+const Kept = ({ rungs }: Pick<SkillView, 'rungs'>) => {
+  const kept = rungs.filter(({ reached }) => reached)
+  return kept.length > 0 && (
+    <ul className="roost-ability-kept" aria-label="Opened by its ranks">
+      {kept.map(({ rank, name, text }) => <li key={rank}><Icon src={iconOfRank(rank, rungs)} /><span><b>{name}</b> {text}.</span></li>)}
+    </ul>
+  )
+}
 
-export function AbilityCard({ skill, dust, busy, raised, onRaise, onWatch }: Props) {
-  const { id, name, slot, element, description, cooldown, rank, maxRank, rankBonus, unlocksAt, grows, upgradeCost, facts } = skill
-  const short = upgradeCost !== null && dust !== undefined && dust < upgradeCost
+export function AbilityCard({ creature, skill, balances, open, struck, onOpen, onRaise, onStruck, onWatch }: Props) {
+  const { name, slot, element, description, cooldown, rank, maxRank, rungs, next, unlocksAt, grows, facts } = skill
+  const locked = unlocksAt !== null
   return (
-    <li className="roost-ability" data-locked={unlocksAt !== null} data-raised={raised} data-slot={slot}>
-      <span className="roost-ability-tag"><Icon src={unlocksAt !== null ? uiIcon('lock') : element ? elementIcon(element) : uiIcon('paw')} />{SLOTS[slot]}</span>
+    <li className="roost-ability" data-locked={locked} data-struck={struck !== null} data-slot={slot}>
+      <span className="roost-ability-tag"><Icon src={locked ? uiIcon('lock') : element ? elementIcon(element) : uiIcon('paw')} />{SLOTS[slot]}<Pips rank={rank} max={maxRank} rungs={rungs} fresh={struck !== null} /></span>
       <div className="roost-ability-head">
         <h3>{name}</h3>
-        <Rank rank={rank} max={maxRank} />
         <WatchButton name={name} onWatch={onWatch} />
       </div>
       <p>{description}.</p>
       <Facts facts={facts} as={Explained} />
-      <p className="roost-ability-facts">{unlocksAt !== null ? `Wakes at level ${unlocksAt}` : `${restOf(cooldown)}, for ${aimOf(skill)}`}</p>
+      <p className="roost-ability-facts">{locked ? `Wakes at level ${unlocksAt}` : `${restOf(cooldown)}, for ${aimOf(skill)}`}</p>
+      <Kept rungs={rungs} />
       {grows && <p className="roost-ability-grown"><Icon src={uiIcon('turn')} /><span><strong>Once it has grown:</strong> {grows.charAt(0).toLowerCase() + grows.slice(1)}.</span></p>}
-      {upgradeCost !== null && (
-        <div className="roost-ability-next">
-          <p><strong>Rank {rank + 1}</strong> makes all of it {rankBonus}% stronger.{short && ` You are ${upgradeCost - dust} dust short.`}</p>
-          <Button tone="blue" disabled={busy || short} onClick={onRaise} data-testid={`upgrade-skill-${id}`}>
-            Rank up
-            <span className="roost-price"><Icon src={resourceIcon('dust')} /> {upgradeCost}</span>
-          </Button>
-        </div>
-      )}
-      {unlocksAt === null && upgradeCost === null && <p className="roost-ability-facts">It knows this by heart.</p>}
+      <RankUp creature={creature} skill={skill} balances={balances} open={open} struck={struck} onOpen={onOpen} onRaise={onRaise} onStruck={onStruck} />
+      {!locked && !next && <p className="roost-ability-facts">It knows this by heart.</p>}
     </li>
   )
 }

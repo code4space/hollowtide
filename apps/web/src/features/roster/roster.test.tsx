@@ -76,6 +76,7 @@ describe('the page of a driftkin', () => {
 
   it('raises an ability through the server', async () => {
     const calls = open('/collection/c1?page=abilities', { 'POST roster/c1/skill': () => ({ body: { ...ready, skills: ready.skills.map((skill) => ({ ...skill, rank: 2 })) } }) })
+    await click('open-rank-kindle')
     await click('upgrade-skill-kindle')
     await waitFor(() => expect(calls.find(({ key }) => key === 'POST roster/c1/skill')?.body).toEqual({ skillId: 'kindle' }))
   })

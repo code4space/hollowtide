@@ -20,7 +20,7 @@ export const ARRIVAL_MASTERIES: Record<string, Mastery> = {
   tightCoil: { name: 'One Turn Tighter', text: 'Moves the target to the end of the round', add: [{ kind: 'delay' }] },
   sayItAgain: { name: 'Word for Word', text: 'Cures everything bad on it', add: [{ kind: 'cure', to: 'target' }] },
   betterReflection: { name: 'Better Than the First', text: 'Its next hit is 30% harder', add: [{ kind: 'ready', to: 'target', power: 0.3 }] },
-  lieDown: { name: 'Own Pillow', text: 'Raises a barrier', add: [{ kind: 'barrier', scale: 1, to: 'self' }] },
+  lieDown: { name: 'Own Pillow', text: 'Mends 2 of your Guard', add: [{ kind: 'mend', guard: 2, to: 'self' }] },
   fiveMoreMinutes: { name: 'And Five After That', text: 'Restores 8% HP', add: [{ kind: 'heal', share: 0.08, to: 'self' }] },
   tuckIn: { name: 'Second Blanket', text: 'It takes 15% less damage for 1 turn', add: [{ kind: 'condition', id: 'guarded', turns: 1, to: 'target', amount: 0.15 }] },
   bedtime: { name: 'No Discussion', text: 'Ready 1 turn sooner', sooner: 1 },

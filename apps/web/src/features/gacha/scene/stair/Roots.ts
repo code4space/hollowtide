@@ -1,6 +1,7 @@
 import type { Art } from '../../../../stage/art'
 import type { Ctx, Random, Spot } from '../../../../stage/canvas'
-import type { Hanging } from './layout'
+import { Dyed } from './Dyed'
+import type { Hanging, Near } from './layout'
 
 interface Root extends Hanging { tip: Spot; angle: number; speed: number; beat: number
   // Seconds until the next drop, and how far one has fallen
@@ -16,11 +17,17 @@ export class Roots {
   private roots: Root[] = []
   // The view ends this far above the ground
   private top = 0
+  // Before the eye, at the sides of the view
+  private near: readonly Near[] = []
+  private readonly pictures: Dyed
 
-  constructor(private readonly art: Art, private readonly random: Random, private readonly onDrop: (at: Spot) => void) {}
+  constructor(private readonly art: Art, private readonly random: Random, private readonly onDrop: (at: Spot) => void) {
+    this.pictures = new Dyed(art, 'roots')
+  }
 
-  look(hangings: readonly Hanging[], top: number) {
+  look({ roots: hangings, near }: { roots: readonly Hanging[]; near: readonly Near[] }, top: number) {
     this.top = top
+    this.near = near
     this.roots = hangings.map((hanging, i) => ({ ...hanging, tip: this.art.marks(hanging.name, 'tip')[0]!, angle: 0, speed: 0, beat: i * 1.7, wait: this.waits(), fall: null }))
   }
   private waits() { return SOONEST + this.random() * (LATEST - SOONEST) }
@@ -60,10 +67,10 @@ export class Roots {
     for (const root of this.roots) Object.assign(root, { angle: 0, speed: 0, fall: null })
   }
 
-  draw(ctx: Ctx, x: number, y: number) {
+  draw(ctx: Ctx, x: number, y: number, veil: string | null) {
+    const image = this.pictures.in(veil)
     for (const root of this.roots) {
-      const { sheet, at: [sx, sy, width, height], foot } = this.art.info(root.name)
-      const image = this.art.sheet(sheet)
+      const { at: [sx, sy, width, height], foot } = this.art.info(root.name)
       const [left, top] = [round(x + root.x) - foot[0], round(y - this.top - root.up)]
       let from = 0
       let shift = 0
@@ -74,6 +81,18 @@ export class Roots {
         from = row
         shift = next
       }
+    }
+  }
+  // Gaze runs from -1 to 1, what is near follows it most
+  drawNear(ctx: Ctx, across: number, gaze: number, veil: string | null) {
+    const image = this.pictures.in(veil)
+    for (const { name, in: inset, up, right } of this.near) {
+      const { at: [sx, sy, width, height] } = this.art.info(name)
+      ctx.save()
+      ctx.translate(right ? across - inset + round((1 - gaze) * 4) : inset - round((1 + gaze) * 4), -up)
+      if (right) ctx.scale(-1, 1)
+      ctx.drawImage(image, sx, sy, width, height, 0, 0, width, height)
+      ctx.restore()
     }
   }
   drawDrops(ctx: Ctx, x: number, y: number) {

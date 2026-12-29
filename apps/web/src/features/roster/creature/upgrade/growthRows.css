@@ -1,0 +1,16 @@
+/* One line for each number: what, now, after, and the difference */
+.roost-growth { display: grid; font-weight: 700; }
+/* A long name pushes its numbers below it */
+.roost-growth > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: 34px; padding-block: 4px 5px; box-shadow: inset 0 calc(-1 * var(--u)) 0 rgb(205 181 132 / 0.55); }
+.roost-growth > div:last-child { box-shadow: none; }
+.roost-growth dt { display: flex; align-items: center; gap: var(--space-2); line-height: 1.2; }
+.roost-growth dd { margin-left: auto; display: grid; grid-template-columns: minmax(44px, auto) 16px minmax(48px, auto) minmax(46px, auto); align-items: center; justify-items: end; gap: var(--space-2); font: 400 var(--pixel-md) / 1 var(--font-pixel); white-space: nowrap; }
+.roost-growth-now { color: var(--c-muted); font-size: var(--pixel-sm); }
+.roost-growth b { font-weight: 400; }
+.roost-growth em { min-width: 42px; padding: 1px 5px 2px; background: #d5e8b8; color: #1f5526; font-size: var(--pixel-sm); font-style: normal; text-align: center; }
+.night .roost-growth-now { color: var(--c-night-muted); }
+.night .roost-growth > div { box-shadow: inset 0 calc(-1 * var(--u)) 0 rgb(255 255 255 / 0.1); }
+.night .roost-growth > div:last-child { box-shadow: none; }
+.night .roost-growth em { background: #2f5a34; color: #c9f5b4; }
+.roost-growth[data-rolls='true'] em { animation: roost-growth-land var(--motion-med) steps(4) backwards; animation-delay: calc(var(--motion-long) + var(--motion-fast)); }
+@keyframes roost-growth-land { from { transform: translateY(calc(3 * var(--u))) scale(0.6); opacity: 0; } 60% { transform: translateY(calc(-1 * var(--u))) scale(1.15); opacity: 1; } }

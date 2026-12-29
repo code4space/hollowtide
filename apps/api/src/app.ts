@@ -7,7 +7,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, callSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, duelTeamSchema, evolveSchema, flagSchema, forecastSchema, idParam, inviteToDuelSchema, joinDuelSchema, joinExpeditionSchema, landmarkSchema, lensSchema, loadoutSchema, loginSchema, lookSchema, mateSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, placeSchema, practiceParam, readSchema, registerSchema, rehearsalQuerySchema, rosterQuerySchema, sceneSchema, scoutQuerySchema, shadowSchema, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startShiftSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, trialSchema, upgradeSkillSchema,
+  addFriendSchema, approachSchema, battleActionSchema, callSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, dryRunSchema, duelTeamSchema, evolveSchema, flagSchema, forecastSchema, idParam, inviteToDuelSchema, joinDuelSchema, joinExpeditionSchema, landmarkSchema, lensSchema, lineupsQuerySchema, loadoutSchema, loginSchema, lookSchema, mateSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, placeSchema, practiceParam, readSchema, registerSchema, rehearsalQuerySchema, rosterQuerySchema, saveLineupSchema, sceneSchema, scoutQuerySchema, shadowSchema, slotParam, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startShiftSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, trialSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
@@ -31,6 +31,8 @@ import * as journal from './modules/journal/service.js';
 import * as mill from './modules/mill/service.js';
 import * as player from './modules/player/service.js';
 import * as practice from './modules/practice/service.js';
+import * as savedLineups from './modules/roster/lineups/saved.js';
+import * as lineups from './modules/roster/lineups/service.js';
 import { readTo } from './modules/roster/reading.js';
 import * as roster from './modules/roster/service.js';
 import { startTrial } from './modules/roster/trials.js';
@@ -127,7 +129,12 @@ function gameRoutes(db: Db, random: Random) {
   routes.get('/roster', async (request, response) => void response.json(await roster.listRoster(db, playerIdOf(request), parse(rosterQuerySchema, request.query))));
   routes.get('/roster/scout', async (request, response) => void response.json(await roster.scout(db, playerIdOf(request), parse(scoutQuerySchema, request.query))));
   routes.get('/roster/suggestion', async (request, response) => void response.json(await roster.suggest(db, playerIdOf(request), parse(suggestQuerySchema, request.query))));
+  routes.get('/roster/lineups', async (request, response) => void response.json(await lineups.readLineups(db, playerIdOf(request), parse(lineupsQuerySchema, request.query))));
+  routes.post('/roster/dry-run', async (request, response) => void response.json(await lineups.dryRun(db, playerIdOf(request), parse(dryRunSchema, request.body))));
+  routes.put('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.saveLineup(db, playerIdOf(request), parse(slotParam, request.params).slot, parse(saveLineupSchema, request.body))));
+  routes.delete('/roster/saved-lineups/:slot', async (request, response) => void response.json(await savedLineups.dropLineup(db, playerIdOf(request), parse(slotParam, request.params).slot)));
   routes.get('/roster/:id', async (request, response) => void response.json(await roster.readCreature(db, playerIdOf(request), id(request.params))));
+  routes.get('/roster/:id/family', async (request, response) => void response.json(await roster.readFamily(db, playerIdOf(request), id(request.params))));
   routes.get('/roster/:id/rehearsal', async (request, response) => void response.json(await practice.rehearseMove(db, playerIdOf(request), id(request.params), parse(rehearsalQuerySchema, request.query).skill)));
   routes.post('/roster/:id/evolve', async (request, response) => void response.json(await roster.evolve(db, playerIdOf(request), id(request.params), parse(evolveSchema, request.body).targetSpeciesId)));
   routes.post('/roster/:id/trial', async (request, response) => void response.status(201).json(await startTrial(db, random, playerIdOf(request), id(request.params), parse(trialSchema, request.body))));

@@ -23,6 +23,7 @@ export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['*', /^\/roster\/[^/]+\/(bond|care|look|scenes)$/, 'care'],
   ['POST', /^\/roster\/[^/]+\/(evolve|trial)$/, 'evolution'],
   ['POST', /^\/roster\/[^/]+\/(star|skill|read)$/, 'collection'],
+  ['*', /^\/roster\/(dry-run|saved-lineups\/[^/]+)$/, 'care'],
   // Teams are chosen before the collection opens
   ['GET', /^\/roster(\/|$)/, 'care'],
 

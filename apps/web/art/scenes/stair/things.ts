@@ -99,13 +99,15 @@ function hangingRoot(seed: string, long: number, wide: number): Piece {
 const roots = ([['a', 86, 4.6], ['b', 58, 3.4], ['c', 122, 5.4], ['d', 40, 2.6], ['e', 150, 6]] as const).map(([seed, long, wide]) => hangingRoot(seed, long, wide))
 
 // Black before the eye, at both sides of the view
+const HIGHEST = 440
 const NEAR: readonly { name: string; paths: readonly { path: readonly Point[]; girth: readonly number[] }[] }[] = [
-  { name: 'near-a', paths: [{ path: [[26, -6], [38, 60], [22, 130], [34, 210], [20, 300]], girth: [22, 15, 13, 15, 24] }, { path: [[44, -6], [62, 40], [54, 96], [70, 150]], girth: [10, 6, 4, 1] }, { path: [[30, 190], [58, 236], [96, 262], [128, 300]], girth: [9, 8, 6, 3] }] },
+  { name: 'near-a', paths: [{ path: [[26, -6], [38, 60], [22, 130], [34, 210], [20, 300], [32, 376], [14, 450]], girth: [22, 15, 13, 15, 19, 17, 27] }, { path: [[44, -6], [62, 40], [54, 96], [70, 150]], girth: [10, 6, 4, 1] }, { path: [[30, 190], [58, 236], [92, 260], [112, 296], [134, 312]], girth: [9, 8, 6, 3, 0.8] }] },
   { name: 'near-b', paths: [{ path: [[14, -6], [26, 40], [18, 88], [30, 126]], girth: [12, 7, 4, 1] }, { path: [[34, -6], [44, 26], [40, 62]], girth: [6, 3, 1] }, { path: [[4, -6], [8, 60], [2, 140], [10, 190]], girth: [9, 7, 5, 1] }] },
 ]
-const near = NEAR.map(({ name, paths }) => piece(name, 140, 300, [0, 0], (layer) => {
+const near = NEAR.map(({ name, paths }) => piece(name, 140, HIGHEST, [0, 0], (layer) => {
   for (const [i, { path, girth }] of paths.entries()) strand(layer, { path, girth, seed: i + 60, shade: 0.24, moss: 0.1 }, ROOT, MOSS)
   layer.each((color, x, y) => mix(color, INK, 0.5 + (bayer(x, y) - 0.5) * 0.06))
 }))
 
-export const THINGS: readonly Piece[] = [...lamps, float, drum, ...roots, ...near]
+export const THINGS: readonly Piece[] = [...lamps, float, drum]
+export const ROOTS: readonly Piece[] = [...roots, ...near]

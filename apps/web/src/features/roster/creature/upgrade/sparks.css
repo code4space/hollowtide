@@ -1,0 +1,9 @@
+.roost-sparks { position: absolute; top: 50%; left: 50%; pointer-events: none; }
+.roost-sparks i { position: absolute; width: calc(2 * var(--u)); height: calc(2 * var(--u)); margin: calc(-1 * var(--u)); background: #fff1b8; opacity: 0; animation: roost-spark var(--motion-long) steps(9) both; animation-delay: var(--motion-fast); }
+.roost-sparks i:nth-child(3n) { background: var(--c-brass); }
+.roost-sparks i:nth-child(3n + 1) { width: var(--u); height: var(--u); }
+@keyframes roost-spark {
+  from { transform: rotate(var(--turn)) translateX(calc(10 * var(--u))); opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: rotate(var(--turn)) translateX(calc(var(--far) * 64 * var(--u))); opacity: 0; }
+}

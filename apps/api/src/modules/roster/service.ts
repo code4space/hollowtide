@@ -1,12 +1,12 @@
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { CreatureView, EvolveResult, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
+import type { CreatureView, EvolveResult, FamilyView, RosterPage, RosterSort, ScoutView, SuggestionView } from '@hollowtide/contracts';
 import type { rosterQuerySchema, scoutQuerySchema, suggestQuerySchema } from '../../contracts/schemas.js';
 import { starUpCost } from '../../content/economy.js';
 import { ELEMENTS } from '../../content/elements.js';
 import { MAX_SKILL_RANK, SIGNATURE_LEVEL } from '../../content/skills.js';
 import { pathsOf } from '../../content/evolutions.js';
-import { ECHOES, masteryRank } from '../../content/mastery.js';
+import { ECHOES, masteryRank, masteryView } from '../../content/mastery.js';
 import { ranksCheaperBy } from '../../content/perks.js';
 import { rankPrice } from '../../content/ranks.js';
 import { getSpecies } from '../../content/species.js';
@@ -21,6 +21,7 @@ import { loadAway, requireHome } from '../mill/away.js';
 import { isClimbing } from '../tower/run.js';
 import { creatureView, rankFieldOf } from './creature.js';
 import { echoesOf, familyOf, isPrice, loadDeeds, missingFrom, priceOf, stepsOf, stepText } from './evolution.js';
+import { axesFor } from './lineups/scale.js';
 import { gainEchoes, loadMarks, spendEchoes } from './mastery.js';
 import { fittingIds, isStrong, preview, scouted, scoutLooks, suggestTeam } from './scout.js';
 
@@ -76,7 +77,8 @@ export async function scout(db: Db, playerId: string, { team, looks, foes, rule,
   const roster = rows.map((row) => scouted(row, rule));
   const members = (await ownedTeam(db, playerId, team)).map((row) => roster.find(({ id }) => id === row.id)!);
   const asked = looks.flatMap((id) => roster.find((each) => each.id === id) ?? []);
-  return { team: preview(members, foes, { level: rule ? undefined : level, roster }), looks: scoutLooks(asked, { team: members, roster, foes, rule }) };
+  const report = preview(members, foes, { level: rule ? undefined : level, roster });
+  return { team: { ...report, axes: axesFor(members, roster) }, looks: scoutLooks(asked, { team: members, roster, foes, rule }) };
 }
 
 export async function suggest(db: Db, playerId: string, { foes, rule, without }: z.output<typeof suggestQuerySchema>): Promise<SuggestionView> {
@@ -102,6 +104,12 @@ export async function bondedCrew(db: Db | Tx, playerId: string, room: number): P
 
 export const viewOf = async (db: Db | Tx, row: CreatureRow) => creatureView(row, await loadDeeds(db, row.playerId));
 export const readCreature = async (db: Db, playerId: string, id: string): Promise<CreatureView> => viewOf(db, await ownedCreature(db, playerId, id));
+
+export async function readFamily(db: Db, playerId: string, id: string): Promise<FamilyView> {
+  const family = familyOf(await ownedCreature(db, playerId, id));
+  const { met, marks } = await loadDeeds(db, playerId);
+  return { root: met.has(family) ? getSpecies(family).name : null, mastery: masteryView(family, marks(family)) };
+}
 
 export async function ownedTeam(db: Db | Tx, playerId: string, ids: string[]): Promise<CreatureRow[]> {
   if (!ids.length) return [];

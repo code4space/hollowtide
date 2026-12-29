@@ -1,0 +1,10 @@
+.roost-rungs { display: grid; gap: var(--space-1); }
+.roost-rungs > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-1) var(--space-2); font-size: var(--text-sm); line-height: 1.35; }
+.roost-rungs b { font: 400 var(--pixel-sm) / 1.1 var(--font-pixel); }
+.roost-rungs b + span { display: block; }
+.roost-rungs small { font: 400 var(--pixel-sm) / 1 var(--font-pixel); white-space: nowrap; }
+.roost-rungs [data-reached='true'] { background: rgb(255 246 214 / 0.75); }
+.roost-rungs [data-reached='false'] { color: var(--c-muted); }
+.roost-rungs [data-reached='false'] > .icon { filter: grayscale(1) brightness(0.9); opacity: 0.6; }
+.roost-rungs [data-next='true'] { color: var(--c-ink); box-shadow: inset 0 0 0 var(--u) var(--c-brass); }
+.roost-rungs [data-next='true'] > .icon { filter: none; opacity: 1; }
