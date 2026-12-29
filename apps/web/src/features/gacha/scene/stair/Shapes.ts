@@ -21,6 +21,13 @@ const INK = '#020812'
 const SQUASHED = 0.6
 const { sin, cos, round, PI, floor, max } = Math
 
+// One ink wherever something is drawn
+function fill({ canvas, ctx }: Sheet, ink: string) {
+  ctx.globalCompositeOperation = 'source-in'
+  ctx.fillStyle = ink
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+}
+
 class Shape {
   readonly body: Sheet = makeSheet(FRAME, FRAME)
   readonly halo: Sheet = makeSheet(FRAME, FRAME)
@@ -29,8 +36,14 @@ class Shape {
   constructor(art: CreatureArt, elements: readonly Element[]) {
     const [first, second = first] = elements
     // The halo shows two elements, one on each side
-    for (const [side, element] of [[-1, first!], [1, second!]] as const) for (const [dx, dy] of [[1, -1], [2, 0], [1, 1], [3, 0]] as const) art.draw(this.halo.ctx, FRAME / 2 + side * dx, FRAME - 1 + dy, { frame: 0, lit: { ink: css(LOOKS[element].glow.edge), share: 1 } })
-    art.draw(this.body.ctx, FRAME / 2, FRAME - 1, { frame: 0, lit: { ink: INK, share: 1 } })
+    for (const [side, element] of [[-1, first!], [1, second!]] as const) {
+      const edge = makeSheet(FRAME, FRAME)
+      for (const [dx, dy] of [[1, -1], [2, 0], [1, 1], [3, 0]] as const) art.draw(edge.ctx, FRAME / 2 + side * dx, FRAME - 1 + dy, { frame: 0 })
+      fill(edge, css(LOOKS[element].glow.edge))
+      this.halo.ctx.drawImage(edge.canvas, 0, 0)
+    }
+    art.draw(this.body.ctx, FRAME / 2, FRAME - 1, { frame: 0 })
+    fill(this.body, INK)
     art.drawEyes(this.eyes.ctx, FRAME / 2, FRAME - 1)
   }
 }
@@ -48,8 +61,9 @@ export function drawUnder(ctx: Ctx, art: CreatureArt, elements: readonly Element
   const { body, halo, eyes } = shapeOf(art, elements)
   const [first, second = first] = elements
   const half = art.half * size
-  drawPool(ctx, x - half * 0.3, y, half * 2.3, half * 1.1, dimmed(LOOKS[first!].halo, 0.8), power * (0.85 + sin(time * 1.7) * 0.15))
-  drawPool(ctx, x + half * 0.5, y + 2, half * 1.8, half * 0.86, dimmed(LOOKS[second!].halo, 0.7), power * (0.85 + cos(time * 1.3) * 0.15))
+  const grain = max(1, round(size))
+  drawPool(ctx, x - half * 0.3, y, half * 2.3, half * 1.1, dimmed(LOOKS[first!].halo, 0.8), power * (0.85 + sin(time * 1.7) * 0.15), grain)
+  drawPool(ctx, x + half * 0.5, y + 2, half * 1.8, half * 0.86, dimmed(LOOKS[second!].halo, 0.7), power * (0.85 + cos(time * 1.3) * 0.15), grain)
   const [wide, rows] = [max(2, round(FRAME * size)), max(2, round(FRAME * size * flat))]
   // The body fills the lower part of its frame
   const top = round(y - rows * (1 - art.tall / FRAME / 2))
