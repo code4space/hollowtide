@@ -8,14 +8,14 @@ const theShot = (power: number, piercing?: true): SkillEffect[] =>
 export const ARRIVAL_KITS = {
   crumbino: {
     knack: skill('restTheDough', 'Rest the Dough', 'Foes must target you until your next turn. Raise a barrier and rise once', ['self', 'guard', 1], 'ember',
-      { kind: 'taunt' }, { kind: 'barrier', scale: 1.9, to: 'self' }, { kind: 'gather', id: 'rise', by: 1, upTo: RISES }),
-    signature: becomes(skill('breakBread', 'Break Bread', 'Share all you have risen: the team restores 10% HP, and 5% more for each time', ['team', 'support', 3], 'bloom',
-      { kind: 'heal', share: 0.1, to: 'team', perStack: { of: 'rise', by: 0.05 } }, { kind: 'spend', id: 'rise' }),
-    'Every piece is a barrier too', 'Share all you have risen: the team restores 10% HP, 5% more for each time, and gets a barrier, 30% thicker for each',
-    [{ kind: 'heal', share: 0.1, to: 'team', perStack: { of: 'rise', by: 0.05 } }, { kind: 'barrier', scale: 1.2, to: 'team', perStack: { of: 'rise', by: 0.3 } }, { kind: 'spend', id: 'rise' }]),
-    ultimate: ultimate('outOfTheOven', 'Out of the Oven', 'Rise as far as you can. Then hit every foe for 100%, 10% more for each time, with a 60% chance to burn. The team gets a barrier', 'foes', 'ember',
-      { kind: 'gather', id: 'rise', by: RISES, upTo: RISES }, { kind: 'hit', power: 1, to: 'foes', perStack: { of: 'rise', by: 0.1 } }, { kind: 'status', status: 'burn', chance: 0.6, to: 'foes' },
-      { kind: 'barrier', scale: 1, to: 'team' }),
+      { kind: 'taunt' }, { kind: 'barrier', scale: 2.2, to: 'self' }, { kind: 'gather', id: 'rise', by: 1, upTo: RISES }),
+    signature: becomes(skill('breakBread', 'Break Bread', 'Share all you have risen: the team restores 10% HP, and 6% more for each time', ['team', 'support', 3], 'bloom',
+      { kind: 'heal', share: 0.1, to: 'team', perStack: { of: 'rise', by: 0.06 } }, { kind: 'spend', id: 'rise' }),
+    'Every piece is a barrier too', 'Share all you have risen: the team restores 10% HP, 6% more for each time, and gets a barrier, 30% thicker for each',
+    [{ kind: 'heal', share: 0.1, to: 'team', perStack: { of: 'rise', by: 0.06 } }, { kind: 'barrier', scale: 1.7, to: 'team', perStack: { of: 'rise', by: 0.3 } }, { kind: 'spend', id: 'rise' }]),
+    ultimate: ultimate('outOfTheOven', 'Out of the Oven', 'Rise as far as you can. Then hit every foe for 100%, 10% more for each time, with an 80% chance to burn. The team gets a barrier', 'foes', 'ember',
+      { kind: 'gather', id: 'rise', by: RISES, upTo: RISES }, { kind: 'hit', power: 1, to: 'foes', perStack: { of: 'rise', by: 0.1 } }, { kind: 'status', status: 'burn', chance: 0.8, to: 'foes' },
+      { kind: 'barrier', scale: 1.2, to: 'team' }),
   },
   chimlet: {
     knack: skill('colouredSmoke', 'Coloured Smoke', 'Lay smoke over every foe: a 45% hit with an 80% chance to poison', ['foes', 'area', 2], 'venom',
