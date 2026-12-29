@@ -36,13 +36,16 @@ function cloth(b: Brush, { x, y }: Point, half: number, tall: number, alpha: num
 // What a warm loaf sends out to everybody's nose
 function scent(s: Kit, from: Point, foe: Body, start: number) {
   const nose = { x: foe.x - s.ahead * foe.w * 0.4, y: foe.top + foe.h * 0.3 }
+  const long = Math.max(1, Math.hypot(nose.x - from.x, nose.y - from.y))
+  const [acrossX, acrossY] = [(from.y - nose.y) / long, (nose.x - from.x) / long]
   s.paint(start, 0.6, (b, k, t) => {
     const [head, tail] = [ease.out(span(k, 0, 0.6)), ease.in(span(k, 0.45, 1))]
     if (head - tail < 0.04) return
     const path = range(17).map((i) => {
       const share = mix(tail, head, i / 16)
       const { x, y } = between(from, nose, share, 26)
-      return { x, y: y + Math.sin(share * 17 - t * 9) * 6 }
+      const sway = Math.sin((share * long) / 13 - t * 9) * 6
+      return { x: x + acrossX * sway, y: y + acrossY * sway }
     })
     b.stroke(path, '#d98a3a', 2, 6, 0.55)
     b.stroke(path, '#fff3d6', 1, 3, 0.95)

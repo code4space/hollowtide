@@ -280,3 +280,19 @@ export function zed(b: Brush, x: number, y: number, size: number, color: string,
     b.rect(x - size / 2 - grow / 2, y + size / 2 - thick - grow / 2, size + grow, thick + grow, ink, alpha)
   }
 }
+
+// How full the battery is
+export function gauge(b: Brush, { x, y }: Point, bars: number, size: number, alpha = 1) {
+  const [w, h] = [Math.round(11 * size), Math.round(16 * size)]
+  if (w < 4) return
+  b.rect(x - 5, y - h - 6, 10, 6, DARK, alpha)
+  b.rect(x - 3, y - h - 4, 6, 4, '#c98a1a', alpha)
+  b.rect(x - w - 2, y - h - 2, w * 2 + 4, h * 2 + 4, DARK, alpha)
+  b.rect(x - w, y - h, w * 2, h * 2, '#41345a', alpha)
+  const tall = Math.floor((h * 2 - 4) / 3)
+  range(bars).forEach((i) => {
+    b.rect(x - w + 2, y + h - 2 - (i + 1) * tall + 1, w * 2 - 4, tall - 1, '#ffcf2e', alpha)
+    b.rect(x - w + 2, y + h - 2 - (i + 1) * tall + 1, w * 2 - 4, 2, '#fff6a8', alpha)
+  })
+  b.rect(x - w + 2, y - h + 2, 2, h * 2 - 4, '#ffffff', alpha * 0.6)
+}
