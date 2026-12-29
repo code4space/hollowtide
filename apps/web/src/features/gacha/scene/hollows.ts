@@ -1,5 +1,6 @@
 import { Glade } from './Glade'
 import type { Hollows } from './hollow'
+import { Stair } from './stair/Stair'
 
-// STAND-IN: the stair and the orrery are still being painted
-export const HOLLOWS: Hollows = { glade: Glade.open, stair: Glade.open, orrery: Glade.open }
+// STAND-IN: the orrery is still being painted
+export const HOLLOWS: Hollows = { glade: Glade.open, stair: Stair.open, orrery: Glade.open }

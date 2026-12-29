@@ -47,6 +47,14 @@ function unrolled(build: Build) {
 }
 type Wall = ReturnType<typeof unrolled>
 
+// The great spiral, along the wall and up
+const GREAT = { up: 52, reach: 27, rounds: 3.2, turn: 1.2 }
+const onGreat = (t: number) => {
+  const angle = GREAT.turn + t * GREAT.rounds * PI * 2
+  const r = GREAT.reach * t ** 0.86
+  return [cos(angle) * r, GREAT.up + sin(angle) * r] as const
+}
+
 // Everything that was once cut into the wall, 0 to 1 deep
 function carved(build: Build, layer: Layer, cx: number, cy: number, wall: Wall) {
   const depth = new Float32Array(layer.width * layer.height)
@@ -73,7 +81,7 @@ function carved(build: Build, layer: Layer, cx: number, cy: number, wall: Wall) 
   }
   for (const up of [4, 23]) for (let along = -reach; along < reach; along += 0.6) if (abs(along) > 50) cut(along, up, 0.9)
   // The great spiral, and the rings around it
-  spiral(0, 52, 27, 3.2, 1.2, 1, 2)
+  spiral(0, GREAT.up, GREAT.reach, GREAT.rounds, GREAT.turn, 1, 2)
   for (const r of [32, 35]) for (let a = 0; a < PI * 2; a += 0.012) cut(cos(a) * r, 52 + sin(a) * r, r === 32 ? 0.9 : 0.5)
   for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; for (let k = 0; k < 4; k++) cut(cos(a) * (38 + k), 52 + sin(a) * (38 + k), 0.7, i % 4 ? 1 : 2) }
   return (x: number, y: number) => depth[y * layer.width + x] ?? 0
@@ -147,8 +155,47 @@ function flightInk(px: number, py: number, inStep: number, below: number, light:
   return mix(pick(STONE, clamp(tone)), wet, 0.26 * light)
 }
 
-export const WALLS = (['wide', 'tall'] as const).map((build): Piece => {
+type Spot = readonly [number, number]
+const rounded = ([x, y]: Spot): Spot => [round(x), round(y)]
+
+// Where the scene puts its lamps, and the line that lights up
+function marksOf(build: Build) {
+  const wall = unrolled(build)
+  const { niches, flight } = BUILDS[build]
+  const great: Spot[] = []
+  for (let t = 0; t <= 1; t += 0.002) {
+    const at = rounded(wall.seen(...onGreat(t)))
+    const last = great.at(-1)
+    if (!last || last[0] !== at[0] || last[1] !== at[1]) great.push(at)
+  }
+  return {
+    great,
+    niches: niches.map((along) => rounded(wall.seen(along, NICHE.foot))),
+    steps: Array.from({ length: 9 }, (_, i) => rounded(wall.seen(flight + (i + 0.5) * STEP.long, (i + 1) * STEP.high))),
+  }
+}
+
+// Light that the water throws up, in dots that are added. Three nets, one fades into the next
+const SHINES = 3
+const NETS: readonly RGB[] = [[4, 20, 30], [8, 34, 46], [16, 56, 66]]
+function drawShine(layer: Layer, build: Build, cx: number, cy: number, net: number) {
+  const wall = unrolled(build)
+  layer.fill(0, cy - 110, layer.width - 1, layer.height - 1, (px, py) => {
+    const { along, up } = wall.at(px - cx, py - cy)
+    if (up < 1 || up > 96) return undefined
+    const bent = along + (noise(along / 14, up / 11, 51 + net) - 0.5) * 22
+    const ridge = 1 - abs(noise(bent / 17 + net * 40, up / 8 + net * 9, 61 + net) - 0.5) * 2
+    const power = (ridge - 0.86) * 9 * exp(-up / 34) + (bayer(px, py) - 0.5) * 0.25
+    return power > 0.28 ? NETS[Math.min(2, floor(power * 2.6))] : undefined
+  })
+}
+
+const pieceOf = (name: string, build: Build, draw: (layer: Layer, cx: number, cy: number) => void, marks?: ReturnType<typeof marksOf>): Piece => {
   const { width } = BUILDS[build]
   const foot = [width / 2, HIGH] as const
-  return piece(`wall-${build}`, width, HIGH + MIDDLE + 40, foot, (layer) => drawWall(layer, build, ...foot))
-})
+  return piece(`${name}-${build}`, width, HIGH + MIDDLE + 40, foot, (layer) => draw(layer, ...foot), marks)
+}
+const wallsOf = (build: Build) => pieceOf('wall', build, (layer, cx, cy) => drawWall(layer, build, cx, cy), marksOf(build))
+const shinesOf = (build: Build) => Array.from({ length: SHINES }, (_, net) => pieceOf(`shine${net}`, build, (layer, cx, cy) => drawShine(layer, build, cx, cy, net)))
+export const WALLS = { wide: wallsOf('wide'), tall: wallsOf('tall') }
+export const SHINE = { wide: shinesOf('wide'), tall: shinesOf('tall') }

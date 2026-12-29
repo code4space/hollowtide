@@ -78,6 +78,10 @@ describe('every place', () => {
     expect(named(stair)).not.toContain('reeds')
     for (const cues of [glade, stair]) expect(cues.at(-1)!.at).toBeGreaterThan(7)
   })
+  it('lets the same guest arrive in another way', () => {
+    const heard = (place: 'glade' | 'stair') => named(cuesFor(6, ['tide'], { place }).cues)
+    expect(heard('stair')).not.toEqual(heard('glade'))
+  })
   it('holds its breath for somebody grown, and only then', () => {
     const hushes = (grown: EncounterView['grown']) => {
       const guest = makeGuest(3, { grown })

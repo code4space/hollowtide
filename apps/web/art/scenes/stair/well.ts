@@ -29,7 +29,7 @@ function stepAt(build: Build, x: number, y: number): Step {
 }
 
 // Light falls off with every round, the first ones still belong to the surface
-const lightAt = (rounds: number) => 0.6 * 0.7 ** rounds
+const lightAt = (rounds: number) => 0.55 * 0.72 ** rounds
 
 function toneAt({ rounds, across, own, along, nose }: Step, x: number, y: number): number {
   const light = lightAt(rounds)

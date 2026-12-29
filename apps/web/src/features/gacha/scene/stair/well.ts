@@ -3,7 +3,7 @@
 export type Dot = readonly [number, number]
 export type Build = 'wide' | 'tall'
 
-interface Shape {
+export interface Shape {
   // Half of the water across and down, and how much larger near things are
   rx: number
   ry: number
@@ -17,7 +17,7 @@ export const SHAPES: Record<Build, Shape> = {
 }
 export const MIDDLE = 14
 // Every round of the stair looks this much smaller than the one above
-const SHRINK = 0.62
+export const SHRINK = 0.62
 // Where the steps end towards the shaft
 const INNER = 0.56
 export const ROUNDS = 5
@@ -64,3 +64,17 @@ export function onStair(shape: Shape, rounds: number, across: number): Dot {
 const APART = 4 / STEPS
 export const LAMPS = Array.from({ length: Math.floor((ROUNDS - 0.6) / APART) }, (_, i) => 0.06 + i * APART)
 export const LAMP_ACROSS = 0.66
+
+export interface Oval { y: number; rx: number; ry: number }
+// How a circle around the shaft looks from here, 1 is the wall
+export function ovalAt({ rx, ry, near }: Shape, reach: number): Oval {
+  const lean = 1 - (near * reach) ** 2
+  return { y: MIDDLE + (ry * near * reach * reach) / lean, rx: (rx * reach) / Math.sqrt(lean), ry: (ry * reach) / lean }
+}
+// The same for a depth, counted in rounds
+export const reachAt = (rounds: number) => Math.min(1, INNER * sizeAt(rounds - 1))
+// The row in which the water meets the wall behind it
+export function edgeOf(shape: Shape, x: number): number {
+  const { y, rx, ry } = ovalAt(shape, 1)
+  return y - ry * Math.sqrt(Math.max(0, 1 - (x / rx) ** 2))
+}
