@@ -42,7 +42,7 @@ Up to 3v3. The aim is that a team is chosen for what its members do **for each o
 | Ultimate | Every family line has its own, 57 in all, with its own scene and music |
 | Gift | One rule that is always on, such as "Hits 45% harder while it is the fastest on the field". Every line has its own, and some evolutions change it |
 
-45 gifts, each used by one line or one form. They all say when they work, so a player can build around them. All numbers of an ability grow 8% with each rank, durations and Guard do not.
+45 gifts, each used by one line or one form. They all say when they work, so a player can build around them. All numbers of an ability grow 8% with each rank. Durations and Guard only change where the touch of rank 3 or the mastery of rank 5 says so.
 
 ### Reactions
 
@@ -99,7 +99,8 @@ Before a fight the server tells the player what the chosen team does together, f
 - Level cap is star x 30, five stars.
 - Arena enemies follow the stars and skill ranks of your team. Without that, a grown team won every arena fight in four rounds.
 - Duplicates give the first two extra stars, then shards. The last two stars cost 120 and 240 shards.
-- Dust upgrades skills (40, 120, 240, 400) and pays for some evolutions. Each rank makes everything an ability does 8% stronger.
+- Dust upgrades skills (40, 120, 240, 400) and pays for some evolutions. Each rank makes everything an ability does 8% stronger. Rank 3 opens a small touch by kind of ability, rank 5 a mastery written for that ability. Ranks 4 and 5 also take echoes.
+- The third star makes the role passive a tenth stronger, the fourth the ultimate 6%, the fifth shortens the first wait for the signature by a round. None of it counts in duels.
 - Eight temperaments shift one stat up and one down by 10%.
 
 ## Evolution
