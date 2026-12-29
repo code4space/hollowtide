@@ -17,7 +17,7 @@ function hitIn(effects: SkillEffect[], foes: number): HitEffect | undefined {
   }
 }
 
-const PREPARES: SkillEffect['kind'][] = ['ready', 'condition', 'weather', 'roll'];
+const PREPARES: SkillEffect['kind'][] = ['ready', 'condition', 'weather', 'roll', 'gather'];
 interface Aim { state: BattleState; unit: Unit; target: Unit }
 // The field as the hit will find it
 function prepared(aim: Aim, effects: SkillEffect[], element: Element, boost = 1): Aim {

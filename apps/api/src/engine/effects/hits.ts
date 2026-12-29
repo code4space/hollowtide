@@ -4,8 +4,8 @@ import { canSuffer, cure, tickAmount } from '../ailments.js';
 import { averageDamage, averageOf, blowOf, chipOf, isWeak, reactionFor, sharedBy, slipChance, strikesOf, type Blow } from '../damage.js';
 import { weaknessHit } from '../bosses.js';
 import { addLink } from '../chain.js';
-import { amountOf, conditionOf, elementOf, foesOf, leads, mates } from '../rules.js';
-import { bearer, canTip } from '../traits.js';
+import { alive, amountOf, conditionOf, elementOf, foesOf, leads, lostSince, mates } from '../rules.js';
+import { bearer, canTip, rulesOf } from '../traits.js';
 import { counter, strike } from '../strike.js';
 import { PER_MOMENTUM } from '../foresight.js';
 import { quirkGain } from '../quirks/worth.js';
@@ -44,6 +44,7 @@ function land(cast: Cast, effect: HitEffect) {
 }
 
 const PER_CHIP = 0.04;
+const FEEDS_A_DREAM = 0.08;
 // Everything one hit is good for, beside its damage
 export function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: number, strikes = 1): number {
   const others = foesOf(state, user).filter((other) => other !== foe);
@@ -63,7 +64,7 @@ export function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, d
   const { cues, chance } = state.setUps?.[user.side] ?? { cues: [], chance: 0 };
   for (const cue of cues) score += (chance / cues.length) * (cue === 'marked' ? sight.markWorth(foe) : canSuffer(state, foe, cue) ? sight.statusWorth(foe, cue) : 0);
   // Better let it sleep
-  if (foe.status?.kind === 'sleep' && !bearer(state, user.side, 'deepSleep')) score -= sight.output(foe) * 0.9;
+  if (foe.status?.kind === 'sleep' && !bearer(state, user.side, 'deepSleep')) score -= rulesOf(foe).soundSleep ? FEEDS_A_DREAM : sight.output(foe) * 0.9;
   return score;
 }
 type Unit = Plan['user'];
@@ -128,5 +129,19 @@ export const douseRule: Rule<'douse'> = {
     const bearers = foesOf(state, user).filter((foe) => foe.status?.kind === status);
     const damage = sum(bearers, (foe) => averageDamage(state, user, foe, { element, power: power * boost }));
     return { damage, score: sum(bearers, (foe) => sight.share(foe, Math.min(foe.hp, averageDamage(state, user, foe, { element, power: power * boost }))) - 0.05) };
+  },
+};
+// What was done to the team, shared out among those who did it
+const owed = (state: Plan['state'], user: Unit) => sum(alive(state, user.side), (unit) => lostSince(unit, user.actedAt));
+export const repayRule: Rule<'repay'> = {
+  apply: ({ scene, user, boost }, { share }) => {
+    const debt = owed(scene.state, user) * share * boost;
+    const foes = foesOf(scene.state, user);
+    if (debt >= 1) for (const foe of foes) loseHealth(scene, foe, debt / foes.length, { source: 'link', by: user });
+  },
+  worth: ({ state, user, boost, sight }, { share }) => {
+    const damage = owed(state, user) * share * boost;
+    const foes = foesOf(state, user);
+    return { damage, score: sum(foes, (foe) => sight.share(foe, Math.min(foe.hp, damage / foes.length))) };
   },
 };

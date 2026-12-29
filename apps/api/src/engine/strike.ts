@@ -10,7 +10,8 @@ import { activeUnit, conditionOf, elementOf, foesOf, unitOf } from './rules.js';
 import { quirkStops, quirkStruck } from './quirks/habits.js';
 import { breakGlass, catchParts } from './screens.js';
 import { keepShown } from './sleepers/index.js';
-import { bearer, critDamageOf, hitChanges, isCurled, rulesOf, tipsNow, traitWorks } from './traits.js';
+import { gather, spend } from './stacks.js';
+import { bearer, critDamageOf, hitChanges, isCurled, rulesOf, staysUp, traitWorks, wiredTo } from './traits.js';
 import type { Scene, Unit } from './types.js';
 import { addBarrier, addMomentum, heal, loseHealth, MOMENTUM, store } from './vitals.js';
 
@@ -32,6 +33,7 @@ export function strike(scene: Scene, attacker: Unit, target: Unit, blow: Blow, {
   const chip = fullChipOf(state, attacker, target, blow);
   const damage = Math.max(1, Math.round(expectedDamage(state, attacker, target, blow) * (crit ? critDamageOf(attacker) : 1) * between(state, 0.93, 1.07)));
   for (const { unit } of hitChanges(state, attacker, target)) if (!unit.traitShown) traitWorks(scene, unit);
+  const wire = wiredTo(state, target);
   const poisonLeft = target.status?.kind === 'poison' ? target.status.turns * tickAmount(state, target, 'poison') : 0;
   if (reaction) react(scene, attacker, target, reaction);
 
@@ -40,6 +42,8 @@ export function strike(scene: Scene, attacker: Unit, target: Unit, blow: Blow, {
   const { group, share } = sharedBy(state, target);
   for (const unit of group) loseHealth(scene, unit, damage * share, unit === target ? { effect: weak ? 'weak' : effect < 0.95 ? 'resist' : 'normal', crit, source, by: attacker, piercing: blow.piercing } : { source: 'link', by: attacker });
   target.hitIn = state.round;
+  if (wire) loseHealth(scene, wire, (damage / (1 - rulesOf(target).wire!)) * rulesOf(target).wire!, { source: 'link', by: target });
+  keepCount(scene, attacker, target, blow);
   quirkStruck(scene, target);
   if (broken) breakGlass(scene, broken);
   if (reaction) afterReaction(scene, attacker, target, reaction, damage, poisonLeft);
@@ -53,6 +57,15 @@ export function strike(scene: Scene, attacker: Unit, target: Unit, blow: Blow, {
   if (target.hp > 0) chipGuard(scene, attacker, target, chip);
   afterwards(scene, attacker, target, crit);
   return { damage, weak, crit };
+}
+
+// Each hit is a note for one, and an interruption or a rise for the other
+function keepCount(scene: Scene, attacker: Unit, target: Unit, { borrowed }: Blow) {
+  const { tune } = rulesOf(attacker);
+  const { rises } = rulesOf(target);
+  if (tune && !borrowed) gather(scene, attacker, 'tune', 1, tune.upTo, true);
+  if (rulesOf(target).tune) spend(scene, target, 'tune');
+  if (rises && target.hp > 0) gather(scene, target, 'rise', 1, rises);
 }
 
 function slip(scene: Scene, target: Unit) {
@@ -74,6 +87,8 @@ function afterReaction(scene: Scene, attacker: Unit, target: Unit, { id }: React
   if (id === 'wildfire') for (const foe of others) inflict(scene, foe, 'burn', attacker);
   if (id === 'conduct') for (const foe of others) loseHealth(scene, foe, damage * SPLASH_OF_CONDUCT, { source: 'reaction', by: attacker });
   if (id === 'flashpoint' && target.hp > 0) loseHealth(scene, target, poisonLeft, { source: 'reaction', by: attacker });
+  // Smoke that was lit keeps on burning
+  if (id === 'flashpoint' && bearer(scene.state, attacker.side, 'lights')) inflict(scene, target, 'burn', attacker);
   if (id === 'rudeAwakening') applyCondition(scene, target, { id: 'marked', turns: 2 }, attacker);
 }
 function setUp(scene: Scene, attacker: Unit, target: Unit) {
@@ -84,6 +99,7 @@ function setUp(scene: Scene, attacker: Unit, target: Unit) {
   else inflict(scene, target, cue, attacker, SET_UP.turns);
 }
 function wake(scene: Scene, attacker: Unit, target: Unit) {
+  if (rulesOf(target).soundSleep) return;
   const sandman = bearer(scene.state, attacker.side, 'deepSleep');
   if (!sandman || target.status!.stirred) return cure(scene, target);
   target.status!.stirred = true;
@@ -156,7 +172,7 @@ export function chipGuard(scene: Scene, attacker: Unit, target: Unit, amount: nu
 function afterwards(scene: Scene, attacker: Unit, target: Unit, crit: boolean) {
   const { critHeals, anotherTurn } = rulesOf(attacker);
   if (critHeals && crit && attacker.hp > 0) { traitWorks(scene, attacker); heal(scene, attacker, attacker.maxHp * critHeals); }
-  if (!anotherTurn || target.hp > 0 || tipsNow(target) || attacker.hp <= 0 || attacker.spent.includes('anotherTurn') || activeUnit(scene.state) !== attacker) return;
+  if (!anotherTurn || target.hp > 0 || staysUp(scene.state, target) || attacker.hp <= 0 || attacker.spent.includes('anotherTurn') || activeUnit(scene.state) !== attacker) return;
   attacker.spent.push('anotherTurn');
   attacker.extraTurn = true;
   traitWorks(scene, attacker);

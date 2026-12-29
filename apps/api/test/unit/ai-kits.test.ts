@@ -10,7 +10,8 @@ import type { BattleState, Grade, Unit, UnitSetup } from '../../src/engine/types
 import { act, battle, condition, lastOf, slotOf, unit } from './combat-kit.js';
 
 const GRADES: Grade[] = ['wild', 'trainer', 'elite', 'boss'];
-const NEW: KitId[] = ['cupidkodok', 'tboy', 'nyaminyut', 'nyamelody', 'snuffox', 'floeling', 'fizzard', 'threadle', 'trumpetal', 'parasquall', 'glasshush', 'tumbleslate'];
+const NEW: KitId[] = ['cupidkodok', 'tboy', 'nyaminyut', 'nyamelody', 'snuffox', 'floeling', 'fizzard', 'threadle', 'trumpetal', 'parasquall', 'glasshush', 'tumbleslate',
+  'nyumbra', 'crumbino', 'chimlet', 'capybarrow', 'aspicle', 'egretful', 'hibernaut', 'chinchillow', 'stingalong', 'monocalf', 'dragonflute', 'astrolabrador', 'waddlet', 'jouley'];
 // Rare abilities show in every fifth fight
 const FIGHTS = 24;
 const wear = (of: Unit, ...worn: Unit['conditions']) => { of.conditions.push(...worn); };
@@ -43,7 +44,7 @@ describe('every grade', () => {
 
 describe('the best grade', () => {
   it('swallows where there is something to swallow', () => {
-    const state = start('Nyumbra');
+    const state = start('Nyaminyut');
     wear(unit(state, 'b1'), condition('atkUp', 0.3, 3, 'b1'));
     expect(worth(state, 'nyam b1')).toBeGreaterThan(worth(state, 'nyam b0'));
     unit(state, 'a1').status = { kind: 'burn', turns: 3 };
@@ -53,8 +54,8 @@ describe('the best grade', () => {
     expect(worth(state, 'nyam b0')).toBeLessThan(worth(state, 'nyam a2'));
   });
   it('waits with Nyut until it has a belly full', () => {
-    const empty = start('Nyumbra');
-    const full = start('Nyumbra');
+    const empty = start('Nyaminyut');
+    const full = start('Nyaminyut');
     wear(unit(full, 'a0'), { ...condition('echoes', 0), stock: 3 });
     expect(worth(full, 'nyut')).toBeGreaterThan(worth(empty, 'nyut') * 1.25);
   });

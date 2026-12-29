@@ -23,7 +23,8 @@ const GROWS: { [K in EffectKind]: (effect: EffectOf<K>, by: number) => EffectOf<
   ripen: (effect, by) => ({ ...effect, boost: (effect.boost ?? 1) * by }),
   status: (effect, by) => ({ ...effect, chance: sure(effect.chance * by) }),
   condition: (effect, by) => ({ ...effect, amount: Math.min(MOST[effect.id] ?? Infinity, (effect.amount ?? CONDITIONS[effect.id].amount) * by) }),
-  heal: (effect, by) => ({ ...effect, share: effect.share * by, ...each(effect.perFoe, by), ...(effect.perHeld && { perHeld: effect.perHeld * by }) }),
+  heal: (effect, by) => ({ ...effect, share: effect.share * by, ...each(effect.perFoe, by), ...(effect.perHeld && { perHeld: effect.perHeld * by }), ...(effect.perStack && { perStack: { ...effect.perStack, by: effect.perStack.by * by } }) }),
+  repay: (effect, by) => ({ ...effect, share: effect.share * by }),
   restore: (effect, by) => ({ ...effect, share: effect.share * by }),
   revive: (effect, by) => ({ ...effect, share: sure(effect.share * by), otherwise: strengthened(effect.otherwise, by) }),
   barrier: (effect, by) => ({ ...effect, scale: effect.scale * by }),
@@ -33,10 +34,14 @@ const GROWS: { [K in EffectKind]: (effect: EffectOf<K>, by: number) => EffectOf<
   ready: (effect, by) => ({ ...effect, power: (1 + (effect.power ?? 0)) * by - 1 }),
   momentum: (effect, by) => ({ ...effect, amount: Math.round(effect.amount * by) }),
   sap: (effect, by) => ({ ...effect, amount: Math.round(effect.amount * by) }),
+  // Stored Momentum grows, counted things do not
+  gather: (effect, by) => (effect.id === 'battery' ? { ...effect, by: Math.round(effect.by * by) } : effect),
   summon: (effect, by) => ({ ...effect, boost: (effect.boost ?? 1) * by }),
   encore: (effect, by) => ({ ...effect, share: effect.share * by }),
   later: (effect, by) => ({ ...effect, effects: strengthened(effect.effects, by) }),
   snuff: (effect, by) => ({ ...effect, gives: strengthened(effect.gives, by) }),
+  mishap: (effect, by) => ({ ...effect, ways: strengthened(effect.ways, by) }),
+  spend: asIs, bury: asIs, nap: asIs, discharge: asIs,
   recoil: asIs, spread: asIs, pass: asIs, tie: asIs, mend: asIs, cure: asIs, strip: asIs, steal: asIs, devour: asIs, swallow: asIs, release: asIs, roll: asIs,
   refresh: asIs, hurry: asIs, delay: asIs, weather: asIs, taunt: asIs, lure: asIs, hide: asIs, cover: asIs, feast: asIs, again: asIs, chip: asIs, anchor: asIs,
 };
@@ -52,7 +57,7 @@ type Told = [was: number, now: number];
 interface Numbers { shares: Told[]; amounts: Told[]; turns: Told[] }
 // The same number on both sides, in the order the effects have
 function pairs(before: object, after: object, numbers: Numbers): Numbers {
-  const plain = 'kind' in before && (before.kind === 'momentum' || before.kind === 'sap');
+  const plain = 'kind' in before && ['momentum', 'sap', 'gather'].includes(String(before.kind));
   for (const [key, was] of Object.entries(before)) {
     const now: unknown = (after as Record<string, unknown>)[key];
     if (typeof was === 'number' && typeof now === 'number') numbers[key === 'turns' ? 'turns' : plain ? 'amounts' : 'shares'].push([was, now]);

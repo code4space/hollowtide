@@ -1,5 +1,6 @@
 import { hash, random } from '../engine/dsp.ts'
 import type { Call, Form } from '../names.ts'
+import { ARRIVALS } from './forms/arrivals.ts'
 import { BLOOM } from './forms/bloom.ts'
 import { DREAMS } from './forms/dreams.ts'
 import { EMBER } from './forms/ember.ts'
@@ -15,7 +16,7 @@ import { VENOM } from './forms/venom.ts'
 import { renderCall } from './render.ts'
 import { retake, type Family, type Take, type Voice } from './voice.ts'
 
-const FAMILIES: Family[] = [...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...DREAMS, ...SLEEPERS]
+const FAMILIES: Family[] = [...TIDE, ...EMBER, ...BLOOM, ...GALE, ...STONE, ...SPARK, ...FROST, ...VENOM, ...GLOOM, ...LUMEN, ...DREAMS, ...ARRIVALS, ...SLEEPERS]
 
 export const VOICES = Object.assign({}, ...FAMILIES.map(({ forms }) => forms)) as Record<Form, Voice>
 

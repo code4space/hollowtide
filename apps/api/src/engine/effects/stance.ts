@@ -1,4 +1,5 @@
-import { mates, skillDef } from '../rules.js';
+import { cure } from '../ailments.js';
+import { foesOf, mates, skillDef } from '../rules.js';
 import { rulesOf } from '../traits.js';
 import type { Plan } from './kinds.js';
 import { missing, sum, type Rule } from './kinds.js';
@@ -32,4 +33,20 @@ export const coverRule: Rule<'cover'> = {
     scene.events.push({ t: 'effect', unit: target.id, name: 'cover' });
   },
   worth: ({ user, target, sight }) => (target === user ? -0.05 : sight.threat(target) * (0.9 + missing(target) * 2) * sturdy(user)),
+};
+// Whoever cannot wake in time loses the turn
+export const napRule: Rule<'nap'> = {
+  apply: ({ scene, user }) => {
+    cure(scene, user);
+    user.status = { kind: 'sleep', turns: 1, by: user.id };
+    scene.events.push({ t: 'status', unit: user.id, kind: 'sleep', turns: 1, by: user.id });
+  },
+  worth: ({ state, user, sight }) => {
+    const { soundSleep } = rulesOf(user);
+    if (!soundSleep) return -sight.output(user);
+    const { less, heals, keeps } = soundSleep;
+    const threat = sight.threat(user);
+    const startled = foesOf(state, user).some(({ elements }) => elements.includes('lumen')) ? 0.5 : 1;
+    return (threat * less + Math.min(missing(user) + threat, heals) * 0.75 + sight.share(user, threat * user.maxHp) * (1 - less) * keeps * 0.8) * startled;
+  },
 };

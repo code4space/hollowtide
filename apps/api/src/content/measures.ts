@@ -1,6 +1,6 @@
 import type { FactIcon } from '@hollowtide/contracts';
-import { CONDITIONS, FUSE_GROWS } from './conditions.js';
-import type { EffectKind, HitEffect, Receiver, Skill, SkillEffect } from './effects.js';
+import { CONDITIONS, FUSE_GROWS, STACKS } from './conditions.js';
+import type { EffectKind, HitEffect, PerStack, Receiver, Skill, SkillEffect } from './effects.js';
 import type { EffectOf } from './strength.js';
 import { SUMMONS } from './summons.js';
 import { WEATHERS } from './weather.js';
@@ -16,11 +16,14 @@ const WHO: Record<Receiver, string> = { target: '', self: ' for itself', team: '
 const measure = (icon: FactIcon, label: string, value: string): Measure => ({ icon, label, value });
 const when = (condition: unknown, ...measures: Measure[]) => (condition ? measures : []);
 
-const hitMeasures = ({ power, hits = 1, bonus, perFoe, perHeld, critBonus, guardDamage, ignoreDefence, drain, splash, roll }: HitEffect): Measure[] => [
+const perStackOf = (icon: FactIcon, what: string, perStack?: PerStack) => (perStack ? [measure(icon, `${what} for each ${STACKS[perStack.of]}`, `+${percent(perStack.by)}`)] : []);
+
+const hitMeasures = ({ power, hits = 1, bonus, perFoe, perHeld, perStack, critBonus, guardDamage, ignoreDefence, drain, splash, roll }: HitEffect): Measure[] => [
   measure('damage', 'Damage', `${hits > 1 ? `${hits} x ` : ''}${percent(power)}`),
   ...when(bonus, measure('damage', `Bonus damage${bonus?.when === 'wounded' ? ' below half HP' : ''}`, percent(bonus?.by ?? 0))),
   ...when(perFoe, measure('damage', `More for each foe with ${perFoe?.status}`, percent(perFoe?.by ?? 0))),
   ...when(perHeld, measure('damage', 'More for each effect held', percent(perHeld ?? 0))),
+  ...perStackOf('damage', 'Damage', perStack),
   ...when(roll, measure('damage', 'Its roll counts', `${roll} x`)),
   ...when(critBonus, measure('damage', 'Critical chance', `+${percent(critBonus ?? 0)}`)),
   ...when(ignoreDefence, measure('damage', 'Defence ignored', percent(ignoreDefence ?? 0))),
@@ -32,7 +35,7 @@ const hitMeasures = ({ power, hits = 1, bonus, perFoe, perHeld, critBonus, guard
 type Measures = { [K in EffectKind]: (effect: EffectOf<K>) => Measure[] };
 const MEASURES: Measures = {
   hit: hitMeasures,
-  volley: ({ power, shots, critBonus }) => [measure('damage', 'Damage', `${shots} x ${percent(power)}`), ...when(critBonus, measure('damage', 'Critical chance', `+${percent(critBonus ?? 0)}`))],
+  volley: ({ power, shots, critBonus, strays }) => [measure('damage', 'Damage', `${shots} x ${percent(power)}`), ...when(critBonus, measure('damage', 'Critical chance', `+${percent(critBonus ?? 0)}`)), ...when(strays, measure('damage', 'Lands on another foe', YES))],
   assist: ({ power, ifMarked }) => [measure('damage', 'Each teammate', percent(power)), measure('damage', 'Each teammate, if Marked', percent(ifMarked))],
   muster: ({ power }) => [measure('damage', 'Each of the team', percent(power))],
   douse: ({ status, power }) => [measure('damage', `For each ${status} put out`, percent(power))],
@@ -50,14 +53,14 @@ const MEASURES: Measures = {
       ...when(readies, measure('buff', 'Critical hit after a slip', YES)), ...when(keen, measure('debuff', 'Sees through slips and hiding', YES)), ...when(slows, measure('debuff', 'Slows attackers', YES)),
     ];
   },
-  heal: ({ share, to, perFoe, perHeld }) => [
+  heal: ({ share, to, perFoe, perHeld, perStack }) => [
     ...when(share, measure('heal', `Healing${WHO[to]}`, percent(share))), ...when(perFoe, measure('heal', `Healing for each foe with ${perFoe?.status}`, percent(perFoe?.by ?? 0))),
-    ...when(perHeld, measure('heal', 'Healing for each effect held', percent(perHeld ?? 0))),
+    ...when(perHeld, measure('heal', 'Healing for each effect held', percent(perHeld ?? 0))), ...perStackOf('heal', 'Healing', perStack),
   ],
   tie: ({ share, turns }) => [measure('buff', 'Shared healing', percent(share)), measure('buff', 'The string holds', turnsText(turns))],
   restore: ({ share, to }) => [measure('heal', `Lost HP given back${WHO[to]}`, percent(share))],
   revive: ({ share, otherwise }) => [measure('special', 'HP of whoever stands up', percent(share)), ...measuresIn(otherwise)],
-  barrier: ({ scale, to, perFoe }) => [measure('barrier', `Barrier${WHO[to]}`, percent(scale)), ...when(perFoe, measure('barrier', `Barrier for each foe with ${perFoe?.status}`, `+${percent(perFoe?.by ?? 0)}`))],
+  barrier: ({ scale, to, perFoe, perStack }) => [measure('barrier', `Barrier${WHO[to]}`, percent(scale)), ...when(perFoe, measure('barrier', `Barrier for each foe with ${perFoe?.status}`, `+${percent(perFoe?.by ?? 0)}`)), ...perStackOf('barrier', 'Barrier', perStack)],
   give: ({ scale }) => [measure('barrier', 'Barrier to give', percent(scale))],
   glass: ({ share, scale, turns }) => [measure('barrier', 'Caught by its glass', percent(share)), measure('barrier', 'Glass holds, of its HP', percent(scale)), measure('barrier', 'Glass lasts', turnsText(turns))],
   mend: ({ guard, to }) => [measure('guard', `Guard mended${WHO[to]}`, String(guard))],
@@ -83,7 +86,14 @@ const MEASURES: Measures = {
   steal: ({ what }) => [measure('special', what === 'barrier' ? 'Takes over the barrier' : 'Takes over one buff', YES)],
   pass: () => [measure('special', 'Hands on all that is bad', YES)],
   devour: () => [measure('heal', 'Eats the barrier', YES)],
-  swallow: () => [measure('special', 'Swallows one effect', YES)],
+  swallow: ({ hands }) => [measure('special', 'Swallows one effect', YES), ...when(hands, measure('buff', 'Hands on what helped a foe', YES))],
+  gather: ({ id, by }) => [id === 'battery' ? measure('momentum', 'Momentum stored', String(by)) : measure('buff', id === 'clover' ? 'Clover grown' : 'Rises', id === 'clover' ? String(by) : count(by, 'time'))],
+  spend: ({ id }) => [measure('special', `Uses up every ${STACKS[id]}`, YES)],
+  bury: ({ to }) => [measure('special', `Buries everything bad${WHO[to]}`, YES)],
+  nap: () => [measure('stance', 'Asleep until its next turn', YES)],
+  repay: ({ share }) => [measure('damage', 'Of the lost HP falls on the foes', percent(share))],
+  mishap: ({ ways }) => measuresIn(ways).map(({ icon, label, value }) => ({ icon, label: `Perhaps: ${label.toLowerCase()}`, value })),
+  discharge: () => [measure('momentum', 'Gives out all it stored', YES)],
   release: () => [], feast: () => [measure('special', 'Swallows all it can find', YES)],
   taunt: () => [measure('stance', 'Foes must target it', YES)],
   lure: () => [measure('stance', 'The target must aim at it', YES)],

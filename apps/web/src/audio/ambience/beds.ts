@@ -77,6 +77,11 @@ export const beds: Record<Scene, readonly [Bed, Bed]> = {
     { seconds: 14, airs: [air([70, 170], 1.2, { mode: 'low', cycles: [1, 2], depth: 0.5 })], drones: [drone([55, 82.4], 0.08, { wave: 'triangle', cycles: [1] })], grains: [grains(5, 0.12, water)] },
     { seconds: 9.3, airs: [air([190, 420], 0.35, { q: 2.2, cycles: [1, 2], depth: 0.8 })], drones: [drone([110, 164.8], 0.03, { depth: 0.9 })] },
   ],
+  // Water that has to go through the race
+  mill: [
+    { seconds: 13, airs: [air([210, 640], 0.8, { mode: 'low', cycles: [1, 2], depth: 0.4 })], grains: [grains(30, 0.35, lap), grains(9, 0.16, water)] },
+    { seconds: 9.6, airs: [air([480, 950], 0.3, { q: 1.1, cycles: [1, 3], depth: 0.6 })], grains: [grains(11, 0.2, water), grains(5, 0.07, rustle)] },
+  ],
 
   lanternNight: [
     { seconds: 12, drones: [drone([196, 293.7, 392], 0.045, { depth: 0.8, cycles: [1, 2] })], grains: [grains(20, 0.04, cricket)] },

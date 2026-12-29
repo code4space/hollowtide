@@ -31,7 +31,7 @@ function stage(kit: KitId, seed: number): BattleState {
   return state;
 }
 
-const MANY = 57 + 2 * SLEEPERS.length;
+const MANY = 71 + 2 * SLEEPERS.length;
 describe('the ultimates', () => {
   it('are one for each line and each great beast, and nobody shares one', () => {
     expect(ALL).toHaveLength(MANY);
@@ -59,7 +59,7 @@ describe('the ultimates', () => {
   });
 });
 
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const says = (description: string, count: number, what: string) => new RegExp(`\\b(${count}|${WORDS[count]})( more)? ${what}`, 'i').test(description);
 const turnsIn = (effects: SkillEffect[]) => unfolded(effects).flatMap((effect) => ('turns' in effect ? [effect.turns] : effect.kind === 'ripen' ? [RIPENS] : []));
 describe('what the player reads', () => {

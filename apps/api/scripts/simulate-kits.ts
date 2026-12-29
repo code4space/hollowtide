@@ -13,7 +13,7 @@ import type { BattleState, Side, UnitSetup } from '../src/engine/types.js';
 import { ARCHETYPES, type Archetype } from './archetypes.js';
 import { sharded } from './shards.js';
 
-// npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [battles for each row] [names, with commas]
+// npm run sim -- [lines|forms|abilities|leanings|synergy|company|weather] [battles for each row] [names of kinds, or of ideas, with commas]
 const [scope = 'lines', amount, ...rest] = process.argv.slice(2);
 const DEFAULTS: Record<string, number> = { lines: 400, forms: 600, abilities: 600, leanings: 600, synergy: 1200, company: 600, weather: 600 };
 const RUNS = Number(amount ?? DEFAULTS[scope]);
@@ -192,29 +192,29 @@ async function main() {
       const { role, name } = lineOf(kit);
       const skills = skillsFor(lineOf(kit));
       const uses = SLOTS.map((_, slot) => `${skills[slot]!.name} ${share(used[slot]!, ready[slot]!)}`.padEnd(24)).join('');
-      console.log(name.padEnd(12), role.padEnd(8), share(wins, RUNS).padEnd(5), `${(rounds / RUNS).toFixed(1)}r`.padEnd(6), `late ${share(late, RUNS)}`.padEnd(9), `plain ${share(turns - used.reduce((a, b) => a + b, 0), turns)}`.padEnd(10), uses);
+      console.log(name.padEnd(14), role.padEnd(8), share(wins, RUNS).padEnd(5), `${(rounds / RUNS).toFixed(1)}r`.padEnd(6), `late ${share(late, RUNS)}`.padEnd(9), `plain ${share(turns - used.reduce((a, b) => a + b, 0), turns)}`.padEnd(10), uses);
     }
   } else if (scope === 'forms') {
     const rows = await sharded(args, part, (shard) => forms(mine(FORMS)(shard)));
     const order = ({ name }: FormRow) => FORMS.findIndex((form) => form.name === name);
-    for (const { name, first, field, late, duel } of rows?.sort((a, b) => order(a) - order(b)) ?? []) console.log(name.padEnd(12), `other families ${share(field, RUNS)}`.padEnd(22), `late ${share(late, RUNS)}`.padEnd(10), duel === null ? '' : `${first} ${share(duel, RUNS)}`);
+    for (const { name, first, field, late, duel } of rows?.sort((a, b) => order(a) - order(b)) ?? []) console.log(name.padEnd(14), `other families ${share(field, RUNS)}`.padEnd(22), `late ${share(late, RUNS)}`.padEnd(10), duel === null ? '' : `${first} ${share(duel, RUNS)}`);
   } else if (scope === 'abilities') {
     const rows = await sharded(args, part, (shard) => abilities(mine(named(LINES))(shard)));
-    for (const { kit, without } of rows ?? []) console.log(lineOf(kit).name.padEnd(12), [...SLOTS, 'trait'].map((slot, i) => `without ${slot} ${share(without[i]!, RUNS)}`.padEnd(26)).join(''));
+    for (const { kit, without } of rows ?? []) console.log(lineOf(kit).name.padEnd(14), [...SLOTS, 'trait'].map((slot, i) => `without ${slot} ${share(without[i]!, RUNS)}`.padEnd(26)).join(''));
   } else if (scope === 'leanings') {
     const rows = await sharded(args, part, (shard) => leanings(mine(named(LINES))(shard)));
     for (const { kit, without } of rows ?? []) {
       const [knack, , signature] = skillsFor(lineOf(kit));
-      console.log(lineOf(kit).name.padEnd(12), [knack, signature].map(({ name }, i) => `${name}: more ${share(without[i * 2]!, RUNS)}, less ${share(without[i * 2 + 1]!, RUNS)}`.padEnd(46)).join(''));
+      console.log(lineOf(kit).name.padEnd(14), [knack, signature].map(({ name }, i) => `${name}: more ${share(without[i * 2]!, RUNS)}, less ${share(without[i * 2 + 1]!, RUNS)}`.padEnd(46)).join(''));
     }
   } else if (scope === 'weather') {
     const rows = await sharded(args, part, (shard) => skies(mine(Object.keys(WEATHERS) as WeatherId[])(shard)));
-    for (const { id, under, clear, count } of rows ?? []) console.log(WEATHERS[id].name.padEnd(12), `wins under it ${share(under, count)}`.padEnd(20), `under a clear sky ${share(clear, count)}`);
+    for (const { id, under, clear, count } of rows ?? []) console.log(WEATHERS[id].name.padEnd(14), `wins under it ${share(under, count)}`.padEnd(20), `under a clear sky ${share(clear, count)}`);
   } else if (scope === 'company') {
     const rows = await sharded(args, part, (shard) => company(mine(named(LINES))(shard)));
-    for (const { name, beside, against, count } of rows ?? []) console.log(name.padEnd(12), `team with it ${share(beside, count)}`.padEnd(20), `same team without it ${share(against, count)}`);
+    for (const { name, beside, against, count } of rows ?? []) console.log(name.padEnd(14), `team with it ${share(beside, count)}`.padEnd(20), `same team without it ${share(against, count)}`);
   } else {
-    const rows = await sharded(args, part, (shard) => synergy(mine(ARCHETYPES)(shard)));
+    const rows = await sharded(args, part, (shard) => synergy(mine(ARCHETYPES.filter(({ name }) => !NAMED || NAMED.some((text) => name.toLowerCase().includes(text))))(shard)));
     for (const { name, wins, count, late, reactions: seen } of rows ?? []) console.log(name.padEnd(42), `wins ${share(wins, count)}`.padEnd(10), `late ${share(late, count)}`.padEnd(9), `reactions ${(seen / count).toFixed(1)}`);
   }
 }
