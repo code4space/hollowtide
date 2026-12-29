@@ -1,9 +1,10 @@
-import type { AlmanacPage, Balances, CreatureView, EvolveResult, PlayerView, SkillView, TrialBody } from '@hollowtide/contracts'
+import type { AlmanacPage, Balances, CoverView, CreatureView, EvolveResult, PlayerView, SkillView, TrialBody } from '@hollowtide/contracts'
 import { EVERY_FEATURE } from '../../src/features/guide/features'
 import { RESOURCE_NAMES } from '../../src/lib/game'
 import { rehearse } from '../../../api/src/modules/practice/rehearsal.ts'
 import { skillsFor } from '../../../api/src/content/skills.ts'
 import { speciesNamed } from '../../../api/src/content/species.ts'
+import { weaknessesOf } from '../../src/features/roster/evolution/great/trialWords'
 import { abilityAt, atStar, briefOf, CAIRNOX, familyAt, stats } from '../../src/features/roster/testing'
 import { SCENES } from './scenes'
 
@@ -12,6 +13,12 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const refusal = (message: string) => json({ error: { code: 'NOT_NOW', message } }, 409)
 
 const friend = (id: string, name: string, level: number): CreatureView => ({ ...SCENES.young!().kin, id, level, species: { ...CAIRNOX, id: speciesNamed(name).id, name, sprite: name.toLowerCase(), elements: speciesNamed(name).elements, role: speciesNamed(name).role }, evolutions: [], stats: stats(level, 4), power: level * 38 })
+
+const coversOf = (foes: string | null, crew: readonly CreatureView[]): CoverView[] => (foes ? foes.split(',') : []).map((foe) => {
+  const elements = foe.split('.') as CoverView['foe']
+  const weakTo = weaknessesOf(elements)
+  return { foe: elements, weakTo, by: crew.filter(({ species }) => species.elements.some((element) => weakTo.includes(element))).map(({ species }) => species.name) }
+})
 
 // Plays the server for one page: it takes the price, and gives what was shown
 export function serve(state: string) {
@@ -40,7 +47,7 @@ export function serve(state: string) {
     'GET battles/active': () => json({ battle: null }),
     'GET roster/c1': () => json(kin),
     'GET roster': () => json({ creatures: [kin, ...crew], total: 6, page: 1, pageCount: 1 }),
-    'GET roster/scout': (_, params) => json({ team: { bonuses: [], bonds: [], gap: null, covers: [], fears: [], worries: [], talents: [], power: 900, speed: 70 }, looks: (params.get('looks') ?? '').split(',').filter(Boolean).map((id) => lookOf(id)) }),
+    'GET roster/scout': (_, params) => json({ team: { bonuses: [], bonds: [], gap: null, covers: coversOf(params.get('foes'), crew), fears: [], worries: [], talents: [], power: 900, speed: 70 }, looks: (params.get('looks') ?? '').split(',').filter(Boolean).map((id) => lookOf(id)) }),
     'GET teams': () => json({ teams: [] }),
     'GET almanac': () => json({ befriended: 1, met: 1, total: 1, entries: [page(kin.species.id).entry], milestones: [] }),
     'POST roster/c1/skill': ({ skillId }: { skillId: string }) => {
