@@ -14,7 +14,7 @@ import { openBattle } from '../battle/service.js';
 import type { Random } from '../gacha/odds.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 import { battleSetup } from '../roster/creature.js';
-import { ownedTeam } from '../roster/service.js';
+import { teamAtHome } from '../roster/service.js';
 import { FLAG_FROM, flagOf, GILDED_FROM, isLearned, progressOf, RESTLESS_KEY, RESTLESS_REWARD, restlessOf, type Progress, type Restless } from './progress.js';
 
 const DEPTHS: Depth[] = [1, 2, 3];
@@ -68,7 +68,7 @@ export const startSleeper = (db: Db, random: Random, playerId: string, { sleeper
   if (depth > of(sleeperId).depth + 1) throw rejected('depth_locked', 'Put it to sleep where it is less deep first');
   const turning = restless ? restlessOf(of) : null;
   if (restless && (turning?.id !== sleeperId || turning.depth !== depth)) throw rejected('not_restless', 'That one lies still this week');
-  const team = await ownedTeam(tx, playerId, creatureIds);
+  const team = await teamAtHome(tx, playerId, creatureIds);
   await tx.update(players).set({ loadout: creatureIds }).where(eq(players.id, playerId));
   const plan = { id: sleeperId, depth, twist: turning?.twist.id ?? null };
   return openBattle(tx, random, player, { mode: 'deep', team: team.map((row) => battleSetup(row)), foes: buildSleeper(plan), grade: 'boss', dive: { ...plan, restless: turning?.week.id ?? null } });
