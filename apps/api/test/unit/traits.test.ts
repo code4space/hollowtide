@@ -204,7 +204,7 @@ describe('traits for the team', () => {
     expect(calm.state.momentum[0] - mossy.state.momentum[0]).toBe(TRAITS.filabee.rules.hums);
     const own = until(calm.state, 'a2').state;
     expect(act(own, cast('royalJelly', 'a0')).state.momentum[0]).toBe(own.momentum[0]);
-    expect(only(next.events, 'heal').filter((event) => event.unit === 'a0')).toMatchObject([{ amount: 320, by: 'a0' }]);
+    expect(only(next.events, 'heal').filter((event) => event.unit === 'a0')).toMatchObject([{ amount: 240, by: 'a0' }]);
     unit(mossy.state, 'a2').hp = 1000;
     expect(only(act(mossy.state, attack()).events, 'heal').filter((event) => event.unit === 'a2')).toContainEqual(expect.objectContaining({ amount: 160, by: 'a0' }));
   });

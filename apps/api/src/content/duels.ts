@@ -40,7 +40,7 @@ export const FORM_HELP: Record<string, number> = {
   Jouley: 1.07, Aspicle: 1.09,
   Cumulamb: 1.09, Mopewing: 1.06, Nudibrat: 1.07, Brinepup: 1.05, Brinehelm: 1.05, Erminkle: 1.08, Erminence: 1.08, Slagbuck: 1.09,
   Cinderkid: 1.11, Floeling: 1.12, Lampinch: 1.13,
-  Lampincer: 1.15, Thimbloom: 1.19, Brambloom: 1.15, Yaklet: 1.25,
+  Lampincer: 1.15, Thimbloom: 1.19, Brambloom: 1.17, Yaklet: 1.25,
 };
 export const helpFor = ({ name, evolvesTo }: Species) => FORM_HELP[name] ?? (evolvesTo.length ? EARLY_FORM_HELP : 1);
 

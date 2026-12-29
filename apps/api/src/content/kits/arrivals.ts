@@ -35,8 +35,8 @@ export const ARRIVAL_KITS = {
       { kind: 'bury', to: 'team' }, { kind: 'heal', share: 0.14, to: 'team', perStack: { of: 'clover', by: 0.03 } }, { kind: 'condition', id: 'atkDown', turns: 2, to: 'foes', amount: 0.25 }),
   },
   aspicle: {
-    knack: skill('brrr', 'Brrr', 'A 135% hit that slows for 2 turns and has a 90% chance to chill', ['enemy', 'ranged', 2], 'frost',
-      { kind: 'hit', power: 1.35 }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }, { kind: 'status', status: 'chill', chance: 0.9, to: 'target' }),
+    knack: skill('brrr', 'Brrr', 'A 150% hit that slows for 2 turns and has a 90% chance to chill', ['enemy', 'ranged', 2], 'frost',
+      { kind: 'hit', power: 1.5 }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }, { kind: 'status', status: 'chill', chance: 0.9, to: 'target' }),
     signature: grows(skill('tightCoil', 'Tight Coil', 'A 200% hit, 50% harder on poisoned foes, that slows for 2 turns', ['enemy', 'melee', 3], 'venom',
       { kind: 'hit', power: 2, bonus: { when: 'poison', by: 0.5 } }, { kind: 'condition', id: 'spdDown', turns: 2, to: 'target' }), 'The other foes have a 50% chance to be chilled',
     { kind: 'status', status: 'chill', chance: 0.5, to: 'others' }),

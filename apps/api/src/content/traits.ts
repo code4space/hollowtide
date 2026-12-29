@@ -56,7 +56,7 @@ export const TRAITS: Record<KitId, TraitDef> = {
   cinderkid: trait('Fever', '12% more attack for each quarter of its HP that is missing', { rage: 0.12 }),
   blazehart: trait('Fleet Fire', 'Once per battle, a knockout gives it another turn', { anotherTurn: true }),
   kettlewren: trait('Rolling Boil', 'Its healing grows 8% each round, up to 40%', { healsGrow: { by: 0.08, upTo: 0.4 } }),
-  kilnadillo: trait('Heat Sink', 'Whenever a burn hurts anyone, it restores 8% HP and its teammates 4%', { feedsOnBurns: 0.08 }),
+  kilnadillo: trait('Heat Sink', 'Whenever a burn hurts anyone, it restores 6% HP and its teammates 3%', { feedsOnBurns: 0.06 }),
 
   thimbloom: trait('Evergreen', 'Statuses on the team last 1 turn less', { statusShorter: 1 }),
   briarmour: trait('Barbed', '30% chance to poison anyone who strikes it', { answers: { chance: 0.3, status: 'poison' } }),
