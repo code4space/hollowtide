@@ -61,12 +61,19 @@ details.plan-part > div { display: grid; gap: var(--space-2); padding-bottom: va
 .plan-foot > p { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 800; }
 
 @media (min-width: 900px) {
-  .plan-parts { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .plan-parts { display: block; columns: 2; column-gap: var(--space-3); }
+  .plan-part { break-inside: avoid; margin-bottom: var(--space-3); }
 }
 @media (min-width: 1300px) {
-  .plan-parts { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .plan-parts { columns: 3; }
 }
 @media (max-width: 600px) {
-  .plan-foot { bottom: calc(-1 * (var(--space-5) + env(safe-area-inset-bottom))); display: grid; grid-template-columns: 1fr 1fr; padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); }
-  .plan-foot > p, .plan-foot > .btn:nth-of-type(-n + 2) { grid-column: 1 / -1; }
+  .plan-foot { bottom: calc(-1 * (var(--space-5) + env(safe-area-inset-bottom))); display: grid; grid-template-columns: repeat(3, auto); padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); }
+  .plan-foot > p, .plan-foot > .btn:first-of-type { grid-column: 1 / -1; }
+  .plan-foot > .btn { padding-inline: var(--space-2); }
+  .plan-long { display: none; }
+}
+@media (max-height: 480px) {
+  .plan-foot { gap: var(--space-2); padding-block: 4px; }
+  .plan-long { display: none; }
 }

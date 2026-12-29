@@ -1,8 +1,12 @@
 .ideas-lead { font-size: var(--text-sm); }
+/* An open plan needs the room */
+.ideas-lead:has(~ .ideas[data-plan='true']) { display: none; }
+.ideas > [role='tabpanel'] { padding-top: var(--space-1); }
 .ideas { display: grid; gap: var(--space-3); min-width: 0; }
 .ideas-board { display: grid; gap: var(--space-4); }
 .ideas-board section { display: grid; gap: var(--space-3); }
 .ideas-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: calc(3 * var(--u)); padding: var(--u); }
+.ideas-board > section:first-child:not(:last-child) .ideas-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 .ideas-cards > li { display: grid; }
 .ideas-card { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-3); border: 0; font: inherit; color: var(--c-ink); text-align: left; transition: transform var(--motion-fast) steps(3); }
 .ideas-card:is(:hover, :focus-visible) { transform: translateY(calc(-1 * var(--u))); }
@@ -20,4 +24,3 @@
 .ideas-stand i { width: 8px; height: 14px; box-shadow: inset 0 0 0 2px var(--c-ink-soft); }
 .ideas-stand i[data-on='true'] { background: var(--c-ink-soft); }
 .ideas-yours { display: flex; align-items: center; gap: 6px; font: 400 var(--pixel-xs) / 1 var(--font-pixel); }
-.ideas-way { display: flex; }

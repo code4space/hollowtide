@@ -11,7 +11,7 @@ interface Props {
 const PLAIN = { title: 'Forfeit?', text: 'Forfeiting counts as a loss.', stay: 'Fight on', leave: 'Forfeit battle' }
 const WORDS: Partial<Record<BattleMode, typeof PLAIN>> = {
   practice: { title: 'Leave the lesson?', text: 'Nothing is lost. Next time it starts from the beginning.', stay: 'Stay', leave: 'Leave' },
-  trial: { title: 'Step back from the water?', text: 'Nothing is lost. The reflection waits, and you can try again at once.', stay: 'Fight on', leave: 'Step back' },
+  trial: { title: 'Step back?', text: 'Nothing is lost. The reflection waits, and you can try again at once.', stay: 'Fight on', leave: 'Step back' },
 }
 
 export function ForfeitSheet({ mode, onConfirm, onClose }: Props) {

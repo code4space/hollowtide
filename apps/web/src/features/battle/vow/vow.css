@@ -26,3 +26,5 @@
 .vow-news b { display: block; padding: 5px 10px 6px; background: var(--c-paper); box-shadow: 0 0 0 var(--u) #0f0c22; color: var(--c-ink); font: 400 var(--pixel-sm) / 1.15 var(--font-pixel); animation: vow-news-in var(--motion-med) steps(5); }
 @keyframes vow-news-in { from { opacity: 0; transform: translateY(-10px); } }
 .boss-corner > .vow { z-index: 1; }
+/* Low screens have room beside it, not below */
+@media (min-width: 700px) and (max-height: 559px) { .vow-news { top: 0; left: calc(100% + 4 * var(--u)); max-width: 260px; } }

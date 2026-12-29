@@ -95,7 +95,6 @@ export function useBattle() {
     run(() => sendAction({ battleId: final!.id, version: final!.version, action }))
   const forfeit = () => run(() => sendForfeit(final!.id))
 
-
   // A move may count although its answer got lost
   async function catchUp(): Promise<Led> {
     const { data } = await active.refetch()

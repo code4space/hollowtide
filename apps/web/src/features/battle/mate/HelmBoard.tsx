@@ -47,7 +47,7 @@ export function HelmBoard({ helm: { on, stance, stances, blocked, keeps, call, k
           </button>
         ))}
       </div>
-      {!blocked && <Switch label="Ready in every ordinary fight" note="Until you close the game" checked={keeps} onChange={keep} testId="mate-keeps" />}
+      {!blocked && <Switch label="Start by itself in ordinary fights" note="Until you close the game" checked={keeps} onChange={keep} testId="mate-keeps" />}
     </div>
   )
 }

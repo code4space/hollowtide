@@ -78,7 +78,8 @@ export function CommandDeck({ battle, deck, playing, message, waiting, status, i
       aria-label="Commands"
       onPointerUp={release}
       onPointerCancel={release}
-      onClick={() => playing && !boarded && onSkip?.()}
+      // A card takes the wheel, it does not hurry the mate
+      onClick={() => playing && !boarded && !deck.steered && onSkip?.()}
     >
       {helm && (boarded || helm.on)
         ? <HelmLine helm={helm} boarded={boarded} status={status} onBoard={() => setPicking(!picking)} />

@@ -10,7 +10,10 @@ export function nextStep({ mode, boss, rewards }: Pick<BattleView, 'mode' | 'bos
   if (mode === 'adventure') return { to: '/adventure', label: 'Back to the map', testId: 'result-map' }
   if (mode === 'tower') return { to: '/tower', label: 'Back to the tower', testId: 'result-tower' }
   if (mode === 'duel') return { to: '/duel', label: 'Back to the duels', testId: 'result-duels' }
-  if (mode === 'trial') return { to: rewards?.trial ? `/collection/${rewards.trial.creatureId}` : '/collection', label: 'Back', testId: 'result-trial' }
+  if (mode === 'trial') {
+    const trial = rewards?.trial
+    return { to: trial ? `/collection/${trial.creatureId}` : '/collection', label: trial?.passed ? `To ${trial.name}` : 'Back', testId: 'result-trial' }
+  }
   if (mode === 'deep') return { ...below(boss?.sleeper, won), testId: 'result-deep' }
   return { to: '/prepare', label: won ? 'Battle again' : 'Change team', testId: 'result-again' }
 }

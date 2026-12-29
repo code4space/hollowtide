@@ -28,7 +28,7 @@ function Fold({ title, teaser, open = false, area, children }: FoldProps) {
   )
 }
 
-const MARKS = { good: 'check', fears: 'skull', beaten: 'shadow' } as const
+const MARKS = { good: 'check', fears: 'skull', beaten: 'target' } as const
 const Points = ({ kind, title, points }: { kind: keyof typeof MARKS; title: string; points: string[] }) => points.length > 0 && (
   <div className="plan-points" data-kind={kind}>
     <h4>{title}</h4>
@@ -41,13 +41,14 @@ const counted = (count: number, one: string, more: string) => (count === 1 ? `On
 interface Props {
   lineup: LineupView
   isYours: boolean
+  onBack: () => void
   onTake: (ids: string[], note: string) => void
   onTry: () => void
   onCompare: () => void
   onKeep: () => void
 }
 
-export function Plan({ lineup, isYours, onTake, onTry, onCompare, onKeep }: Props) {
+export function Plan({ lineup, isYours, onBack, onTake, onTry, onCompare, onKeep }: Props) {
   const { strategy, name, idea, plan, members, strengths, weaknesses, counters, axes, commands, against, upgrades, lacks } = lineup
   const ids = members.map(({ creatureId }) => creatureId)
   const { members: crew, comers, missing } = useComers(ids)
@@ -56,6 +57,7 @@ export function Plan({ lineup, isYours, onTake, onTry, onCompare, onKeep }: Prop
   return (
     <article className="plan" data-testid="plan">
       <header className="plan-head">
+        <Button size="small" tone="dark" icon={uiIcon('chevronLeft')} onClick={onBack} data-testid="ideas-back">All ideas</Button>
         <Icon src={strategyIcon(strategy)} size={48} />
         <div><h2>{name}</h2><p>{idea}</p></div>
         {against && <Against against={against} />}
@@ -85,7 +87,7 @@ export function Plan({ lineup, isYours, onTake, onTry, onCompare, onKeep }: Prop
       <footer className="plan-foot">
         {missing && <p role="note"><Icon src={uiIcon('lock')} size={16} />{missing}</p>}
         <Button weight="primary" disabled={comers.length < ids.length} onClick={() => onTake(ids, `${name}. ${plan[0] ?? idea}`)} data-focus-first data-testid="take-lineup">{isYours ? 'Stay with this team' : 'Take this team'}</Button>
-        <Button icon={uiIcon('coinflip')} onClick={onTry} data-testid="try-lineup">Try it out a dozen times</Button>
+        <Button icon={uiIcon('coinflip')} onClick={onTry} data-testid="try-lineup">Try it out<span className="plan-long"> a dozen times</span></Button>
         <Button tone="dark" onClick={onCompare} data-testid="compare-lineup">Compare</Button>
         <Button tone="dark" icon={uiIcon('bookmark')} onClick={onKeep} data-testid="keep-lineup">Keep</Button>
       </footer>

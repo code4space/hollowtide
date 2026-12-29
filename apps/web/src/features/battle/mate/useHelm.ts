@@ -33,6 +33,8 @@ export function useHelm({ battle, busy, paused, send }: Options) {
   const [hand, setHand] = useState<{ battle: string; on: boolean } | null>(null)
   const [order, setOrder] = useState<Order | null>(null)
   const [asking, setAsking] = useState(false)
+  // An instant refusal changes nothing else
+  const [asked, setAsked] = useState(0)
   // Grows whenever the player gets the wheel back
   const [grip, setGrip] = useState(0)
   const misses = useRef(0)
@@ -41,6 +43,8 @@ export function useHelm({ battle, busy, paused, send }: Options) {
   const blocked = mate?.blocked ?? null
   const byItself = keeps && !battle.boss && offFor !== battle.id
   const on = Boolean(mate && send) && !blocked && (hand?.battle === battle.id ? hand.on : byItself)
+  // Its last word ends with its last move
+  if (order && !on && !busy && !asking) setOrder(null)
   const steers = on && !paused && !busy && !asking && isOurTurn(battle)
 
   // Also asked by a move that comes home late
@@ -64,6 +68,7 @@ export function useHelm({ battle, busy, paused, send }: Options) {
     setAsking(true)
     const led = await send(stance)
     setAsking(false)
+    setAsked((times) => times + 1)
     misses.current = led.way === 'missed' ? misses.current + 1 : 0
     if (led.way === 'played') return setOrder(led.note ? { ...led.note, stance, unit: battle.activeUnit } : null)
     if (led.way === 'stopped' || misses.current >= MISSES) release()
@@ -77,9 +82,9 @@ export function useHelm({ battle, busy, paused, send }: Options) {
     if (!steers) return
     const timer = setTimeout(() => void latest.current(), BREATH_MS[speed])
     return () => clearTimeout(timer)
-  }, [steers, battle.version, speed])
+  }, [steers, asked, battle.version, speed])
 
   if (!mate || !send) return null
-  return { on, grip, stance, keeps, blocked, stances: mate.stances, order: on || busy ? order : null, call, release, keep: (next: boolean) => dispatch(mateTold({ keeps: next })) }
+  return { on, grip, stance, keeps, blocked, stances: mate.stances, order, call, release, keep: (next: boolean) => dispatch(mateTold({ keeps: next })) }
 }
 export type Helm = NonNullable<ReturnType<typeof useHelm>>

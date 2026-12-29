@@ -113,7 +113,7 @@ export function Saved({ saved, slots, team, keeping, onKept, onTake, onCompare }
   }
   return (
     <div className="keep" data-testid="saved-lineups">
-      {keeping ? <p role="status"><b>Every place is taken.</b> Which one makes room for {keeping.name}?</p> : <p>Lineups you want to find again. They hold names, not Familiars, so one may stand in several.</p>}
+      {keeping ? <p role="status"><b>Every place is taken.</b> Which one makes room for {keeping.name}?</p> : <p>Lineups you want to find again. The same friend may stand in several of them.</p>}
       <ErrorAlert error={saving.error ?? forgetting.error} />
       <ol className="keep-places">
         {Array.from({ length: slots }, (_, at) => at + 1).map((slot) => {

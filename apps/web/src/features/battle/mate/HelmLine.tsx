@@ -7,9 +7,9 @@ import type { Helm } from './useHelm'
 import './helm.css'
 
 export const HelmButton = ({ blocked, onPress }: { blocked: boolean; onPress: () => void }) => (
-  <button type="button" className="helm-button" data-blocked={blocked} aria-keyshortcuts="H" aria-haspopup="true" title="First mate" onClick={(event) => { event.stopPropagation(); onPress() }} data-testid="mate-button">
+  <button type="button" className="helm-button" data-blocked={blocked} aria-keyshortcuts="H" aria-haspopup="true" aria-label="First mate" title="First mate" onClick={(event) => { event.stopPropagation(); onPress() }} data-testid="mate-button">
     <Icon src={stanceIcon('mate')} />
-    <span className="helm-button-text">First mate</span>
+    <span className="helm-wide">First mate</span><span className="helm-narrow">Mate</span>
     <KeyHint name="h" />
   </button>
 )

@@ -3,7 +3,6 @@ import type { LineupsView, StrategyId } from '@hollowtide/contracts'
 import { useGetLineupsQuery, type Outlook } from '../../../api/endpoints'
 import { uiIcon } from '../../../lib/art'
 import { useBack } from '../../../input'
-import { Button } from '../../../ui/Button'
 import { Modal } from '../../../ui/Modal'
 import { QueryState, Skeleton } from '../../../ui/states'
 import { TabPanel, Tabs, type TabItem } from '../../../ui/Tabs'
@@ -24,11 +23,17 @@ const TABS: TabItem<Tab>[] = [
   { id: 'saved', label: 'Kept', icon: uiIcon('bookmark') },
 ]
 
+// Somebody else than who already stands there
+function facingYours({ picks, lineups }: LineupsView, team: string[]): string {
+  const inOrder = [...picks.map(({ strategy }) => strategy), ...lineups.map(({ strategy }) => strategy)]
+  return inOrder.find((id) => lineups.some(({ strategy, members }) => strategy === id && !sameCrew(members.map(({ creatureId }) => creatureId), team))) ?? OWN
+}
+
 function Ideas({ view, outlook, onClose }: { view: LineupsView; outlook: Outlook; onClose: () => void }) {
   const { lineup: { team, send }, foes } = useCrew()
   const [tab, setTab] = useState<Tab>('ideas')
   const [opened, setOpened] = useState<StrategyId | null>(null)
-  const [pair, setPair] = useState<[string, string]>([OWN, view.picks[0]?.strategy ?? view.lineups[0]?.strategy ?? OWN])
+  const [pair, setPair] = useState<[string, string]>(() => [OWN, facingYours(view, team)])
   const [trying, setTrying] = useState<Keeping | null>(null)
   const [keeping, setKeeping] = useState<Keeping | null>(null)
   const keep = useKeep(view, (full) => { setKeeping(full); setTab('saved') })
@@ -53,14 +58,13 @@ function Ideas({ view, outlook, onClose }: { view: LineupsView; outlook: Outlook
   const ids = plan?.members.map(({ creatureId }) => creatureId) ?? []
   return (
     <div className="ideas" data-plan={plan !== undefined}>
-      {plan
-        ? <div className="ideas-way"><Button size="small" tone="dark" icon={uiIcon('chevronLeft')} onClick={() => setOpened(null)} data-testid="ideas-back">All ideas</Button></div>
-        : <Tabs label="Lineups" name="lineups" items={TABS} open={tab} onOpen={show} />}
+      {!plan && <Tabs label="Lineups" name="lineups" items={TABS} open={tab} onOpen={show} />}
       {plan && (
         <Plan
           key={plan.strategy}
           lineup={plan}
           isYours={sameCrew(ids, team)}
+          onBack={() => setOpened(null)}
           onTake={take}
           onTry={() => setTrying({ name: plan.name, ids })}
           onCompare={() => compare(plan.strategy)}

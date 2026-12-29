@@ -14,7 +14,7 @@ interface Axis {
 export const AXES: Record<AxisId, Axis> = {
   burst: { name: 'Hits hard', icon: factIcon('damage'), text: 'How much harm it does in the first rounds.', more: 'hits harder early', muchMore: 'hits far harder early' },
   staying: { name: 'Stays up', icon: factIcon('heal'), text: 'How long it stands: healing, shields and thick hides.', more: 'stands longer', muchMore: 'stands far longer' },
-  control: { name: 'Holds back', icon: conditionIcon('sleep'), text: 'How often foes lose a turn, or hit softer.', more: 'holds foes back more', muchMore: 'holds foes back far more' },
+  control: { name: 'Slows foes', icon: conditionIcon('sleep'), text: 'How often foes lose a turn, or hit softer.', more: 'holds foes back more', muchMore: 'holds foes back far more' },
   tempo: { name: 'Acts first', icon: factIcon('tempo'), text: 'How early and how often it gets to act.', more: 'acts sooner', muchMore: 'acts far sooner' },
   reach: { name: 'Hits many', icon: factIcon('special'), text: 'How well it gets at several foes at once.', more: 'gets at more foes at once', muchMore: 'gets at far more foes at once' },
   momentum: { name: 'Ultimates', icon: factIcon('momentum'), text: 'How soon the next ultimate is ready.', more: 'has ultimates ready sooner', muchMore: 'has ultimates ready far sooner' },

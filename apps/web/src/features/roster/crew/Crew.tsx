@@ -170,7 +170,7 @@ export function Crew({ lineup, start, look, least = 1, foes, rule, hint, unavail
             <div className="roost-crew-tools">
               <Button size="small" icon={strategyIcon('balanced')} hint="b" aria-haspopup="dialog" onClick={() => setAsking('ideas')} data-testid="open-ideas">Ideas</Button>
               <Button tone="dark" size="small" aria-disabled={suggestion.busy} onClick={() => void suggestion.suggest()} title="Fills the team with a good answer" data-testid="suggest-team">{suggestion.busy ? 'Looking...' : 'Quick pick'}</Button>
-              {!rule && team.length > 0 && <Button tone="dark" size="small" icon={uiIcon('coinflip')} aria-haspopup="dialog" onClick={() => setAsking('trying')} data-testid="try-team">Try it out</Button>}
+              {!rule && team.length > 0 && <Button tone="dark" size="small" aria-haspopup="dialog" onClick={() => setAsking('trying')} data-testid="try-team">Try it out</Button>}
               {!docked && <UndoButton undo={undo} canUndo={canUndo} />}
             </div>
             <OwnShape />
