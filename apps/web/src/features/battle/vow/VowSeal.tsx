@@ -8,7 +8,7 @@ import './vow.css'
 type State = VowStandView['state']
 const STATES: Record<Exclude<State, 'open'>, { word: string; icon: string; news: string }> = {
   kept: { word: 'Kept', icon: 'check', news: 'The vow is kept. Now finish it.' },
-  broken: { word: 'Broken', icon: 'close', news: 'The vow is broken. You can try again any time.' },
+  broken: { word: 'Broken', icon: 'close', news: 'The vow is broken. Try again any time.' },
 }
 const MOST_PIPS = 8
 const NEWS_MS = 4200
