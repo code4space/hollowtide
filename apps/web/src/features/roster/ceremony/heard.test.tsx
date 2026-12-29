@@ -1,8 +1,9 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, render, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SpeciesView } from '@hollowtide/contracts'
 import { listen } from '../../../test/heard'
 import { CAIRNOX, DOLMENACE, NYAMINYUT, NYUMBRA } from '../testing'
+import { LostPage } from './LostPage'
 import { CALM_PROLOGUE, PROLOGUE } from './prologue'
 import { BEATS, CALM, endOf, NAMED } from './timeline'
 import { useRite } from './useRite'
@@ -91,6 +92,14 @@ describe('what is heard of a change', () => {
     await pass(6)
     expect(sounds.names()).toEqual(['stillWater', 'evolvedGreat'])
     near('evolvedGreat', CALM_PROLOGUE + CALM.fade)
+  })
+
+  it('takes what a lost page still had to say with it', async () => {
+    const { unmount } = render(<LostPage species={NYUMBRA} />)
+    expect(sounds.names()).toEqual(['page', 'page', 'claim'])
+    await pass(0.4)
+    unmount()
+    expect(sounds.heard.every(({ stopped }) => stopped !== null)).toBe(true)
   })
 
   it('waits where it was while the tab sleeps', async () => {
