@@ -92,6 +92,18 @@ describe('the page of a great change', () => {
     expect(calls.some(({ key }) => key === 'POST roster/c1/trial')).toBe(false)
   })
 
+  it('leaves friends at home who are at the mill, and says who', async () => {
+    const friend = makeKin({ id: 'c2', species: { ...DOLMENACE, id: 9, name: 'Kettlewren', sprite: 'kettlewren' }, awayUntil: '2099-01-01T00:00:00Z' })
+    const paired = { ...player, loadout: ['c1', 'c2'] }
+    const calls = open(makeKin({ level: 36, evolutions: [greatPath('nearly')] }), {
+      'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: paired } }), 'GET player': () => ({ body: paired }), 'GET roster/c2': () => ({ body: friend }),
+      'POST roster/c1/trial': () => ({ body: { battle: makeBattle(), events: [] } }),
+    })
+    expect((await screen.findByTestId('trial-busy')).textContent).toContain('Kettlewren is at the mill')
+    await click('start-trial')
+    await waitFor(() => expect(calls.find(({ key }) => key === 'POST roster/c1/trial')?.body).toEqual({ targetSpeciesId: DOLMENACE.id, creatureIds: ['c1'] }))
+  })
+
   it('wears a seal when the trial is passed, and may evolve', async () => {
     open(makeKin({ level: 36, evolutions: [greatPath('ready')] }))
     expect(await screen.findByTestId('trial-passed')).toBeTruthy()

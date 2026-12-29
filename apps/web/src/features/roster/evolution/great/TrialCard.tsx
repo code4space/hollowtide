@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom'
 import type { CreatureView, TrialView } from '@hollowtide/contracts'
 import { useGetPlayerQuery } from '../../../../api/endpoints'
 import { audio } from '../../../../audio/AudioManager'
-import { uiIcon, vowIcon } from '../../../../lib/art'
+import { emblemOf, uiIcon, vowIcon } from '../../../../lib/art'
 import { TEAM_SIZE } from '../../../../lib/game'
 import { Button } from '../../../../ui/Button'
 import { Icon } from '../../../../ui/Icon'
 import { Medal } from '../../../../ui/Medal'
 import { ErrorAlert } from '../../../../ui/states'
 import { TypeList } from '../../../../ui/TypeBadge'
+import { isAway } from '../../creature/away'
 import { CrewSheet } from '../../crew'
+import { listed } from '../../dossier/shiftArt'
 import { useTeam } from '../../team/useTeam'
 import { Companions } from './Companions'
 import { useTrial } from './useTrial'
@@ -27,9 +29,10 @@ function Going({ creature, speciesId, trial }: Props) {
   const [choosing, setChoosing] = useState(false)
   const { run, isLoading, error, busyElsewhere } = useTrial(creature.id)
   const ids = withLeader(creature.id, chosen ?? loadout ?? [])
-  const friends = useTeam(ids.slice(1)).flatMap(({ data }) => data ?? []).filter(({ species }) => chosen !== null || species.id !== creature.species.id)
-  const party = [creature, ...friends]
-  const away = creature.awayUntil !== null
+  const invited = useTeam(ids.slice(1)).flatMap(({ data }) => data ?? []).filter(({ species }) => chosen !== null || species.id !== creature.species.id)
+  const party = [creature, ...invited.filter((friend) => !isAway(friend))]
+  const busy = invited.filter(isAway).map(({ species }) => species.name)
+  const away = isAway(creature)
   const warning = warningOf(party.map(({ level }) => level), trial)
 
   function go() {
@@ -39,6 +42,7 @@ function Going({ creature, speciesId, trial }: Props) {
   return (
     <div className="evo-trial-going">
       <Companions party={party} trial={trial} onChoose={() => setChoosing(true)} />
+      {busy.length > 0 && <p className="evo-trial-warning" data-testid="trial-busy"><Icon src={emblemOf('mill')} />{listed(busy)} {busy.length === 1 ? 'is' : 'are'} at the mill and cannot come.</p>}
       {warning && <p className="evo-trial-warning" data-testid="trial-warning"><Icon src={uiIcon('info')} />{warning}</p>}
       <div className="evo-trial-go">
         <Button weight="primary" aria-disabled={away || isLoading || undefined} onClick={() => { if (!away && !isLoading) go() }} data-testid="start-trial">
@@ -52,7 +56,7 @@ function Going({ creature, speciesId, trial }: Props) {
       {choosing && (
         <CrewSheet
           title="Who comes along?"
-          team={ids}
+          team={party.map(({ id }) => id)}
           foes={{ title: trial.name, kinds: Array.from({ length: trial.foes.count }, () => trial.foes.elements), level: trial.level }}
           hint={`${creature.species.name} has to be there. Two friends may come with it.`}
           onDone={(team) => setChosen(withLeader(creature.id, team))}
