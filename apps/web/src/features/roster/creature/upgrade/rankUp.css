@@ -1,0 +1,18 @@
+.roost-rankup { margin-top: var(--space-2); background: #fff6df; box-shadow: 0 0 0 var(--u) var(--c-paper-line); }
+.roost-rankup[data-open='true'] { box-shadow: 0 0 0 var(--u) var(--c-brass); }
+.roost-rankup-tab { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 48px; padding: var(--space-1) var(--space-3); border: 0; background: none; color: inherit; text-align: left; }
+.roost-rankup-tab:hover { background: #fffdf5; }
+.roost-rankup-tab > span:first-child { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); }
+.roost-rankup-tab strong { font: 400 var(--pixel-md) / 1.1 var(--font-pixel); }
+.roost-rankup-tab small { display: inline-flex; align-items: center; gap: 4px; color: var(--c-ink-soft); font-size: var(--text-sm); font-weight: 700; }
+.roost-rankup-tab > .icon { transition: translate var(--motion-fast) steps(2); }
+.roost-rankup-tab:hover > .icon { translate: 0 var(--u); }
+.roost-rankup-cost, .roost-rankup-cost > span { display: inline-flex; align-items: center; gap: 4px; }
+.roost-rankup-cost { flex-wrap: wrap; justify-content: end; gap: 0 var(--space-3); font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+/* The blow lies over the plan, so nothing jumps */
+.roost-rankup-body { display: grid; }
+.roost-rankup-body[hidden] { display: none; }
+.roost-rankup-body > * { grid-area: 1 / 1; min-width: 0; }
+.roost-rankup-plan { --from: calc(-2 * var(--u)); display: grid; align-content: start; gap: var(--space-3); padding: var(--space-1) var(--space-3) var(--space-3); animation: fade var(--motion-panel) steps(4); }
+.roost-rankup-plan > .btn { justify-self: stretch; }
+.roost-rankup-body[data-struck='true'] > .roost-rankup-plan { opacity: 0; }
