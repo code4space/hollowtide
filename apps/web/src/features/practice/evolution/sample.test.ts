@@ -13,7 +13,7 @@ it('shows the same creatures as the server would', async () => {
   const met = new Set(['Brinehelm', 'Maelshield', 'Buccanotter'].map((name) => speciesNamed(name).id))
   const creature = (name: string, level: number, star: number) => creatureView({
     id: `rehearsal-${name.toLowerCase()}`, speciesId: speciesNamed(name).id, level, star, exp: 0, temperament: 'even', affinity: 60,
-    roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, care: {}, look: {},
+    roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, care: {}, look: {}, trials: {},
   }, { ...NOBODY, met })
   const line = [creature('Brinepup', 16, 1), creature('Brinehelm', 34, 2)].map((one) => ({ ...one, bond: { ...one.bond, mood: 'content' } }))
   expect(line.every(({ evolutions }) => evolutions.every(({ changes, needs }) => changes && needs.every(({ known }) => known)))).toBe(true)

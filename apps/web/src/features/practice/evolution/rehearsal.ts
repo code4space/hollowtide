@@ -44,6 +44,7 @@ export const DEEDS: Partial<Record<EvolutionNeedKind, { label: string; react: Re
   dust: { label: 'Put dust aside', react: 'gifted' },
   memory: { label: 'Fight side by side', react: 'win' },
   keepsake: { label: 'Find a Bell Shard', react: 'liked' },
+  bond: { label: 'Spend time together', react: 'petted' },
   amber: { label: 'Bring up some amber', react: 'gifted' },
   echoes: { label: 'Listen for echoes', react: 'liked' },
   trial: { label: 'Meet its reflection', react: 'win' },

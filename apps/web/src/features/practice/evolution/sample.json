@@ -661,25 +661,71 @@
     "needs": [
      {
       "kind": "level",
-      "text": "Reach level 34",
+      "text": "Reach level 36",
       "known": true,
-      "met": true,
+      "met": false,
       "progress": 34,
-      "target": 34,
+      "target": 36,
       "cost": null
      },
      {
-      "kind": "dust",
-      "text": "150 dust",
+      "kind": "bond",
+      "text": "Become Friendly with it",
+      "known": true,
+      "met": true,
+      "progress": 2,
+      "target": 2,
+      "cost": null
+     },
+     {
+      "kind": "trial",
+      "text": "Pass its trial, with the vow kept",
       "known": true,
       "met": false,
       "progress": 0,
-      "target": 150,
-      "cost": "dust"
+      "target": 1,
+      "cost": null
+     },
+     {
+      "kind": "amber",
+      "text": "1 Deep Amber",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 1,
+      "cost": "amber"
+     },
+     {
+      "kind": "echoes",
+      "text": "3 echoes of its family",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 3,
+      "cost": "echoes"
      }
     ],
     "ready": false,
-    "trial": null,
+    "trial": {
+     "name": "A Gap in the Row",
+     "text": "A row of old otters is standing in the water, shoulder to shoulder, facing out to sea. There is one gap in it, as wide as a small shield. The nearest of them shifts its feet, and does not look round.",
+     "vow": {
+      "id": "nobodyFalls",
+      "name": "Nobody Falls",
+      "text": "Win, and nobody on your side goes down on the way"
+     },
+     "level": 36,
+     "foes": {
+      "count": 3,
+      "elements": [
+       "tide",
+       "stone"
+      ]
+     },
+     "tries": 0,
+     "passed": false,
+     "opensWith": null
+    },
     "changes": {
      "stats": {
       "hp": 566,
@@ -751,11 +797,11 @@
     "needs": [
      {
       "kind": "level",
-      "text": "Reach level 32",
+      "text": "Reach level 36",
       "known": true,
-      "met": true,
-      "progress": 32,
-      "target": 32,
+      "met": false,
+      "progress": 34,
+      "target": 36,
       "cost": null
      },
      {
@@ -775,10 +821,66 @@
       "progress": 0,
       "target": 25,
       "cost": null
+     },
+     {
+      "kind": "bond",
+      "text": "Become Friendly with it",
+      "known": true,
+      "met": true,
+      "progress": 2,
+      "target": 2,
+      "cost": null
+     },
+     {
+      "kind": "trial",
+      "text": "Pass its trial, with the vow kept",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 1,
+      "cost": null
+     },
+     {
+      "kind": "amber",
+      "text": "1 Deep Amber",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 1,
+      "cost": "amber"
+     },
+     {
+      "kind": "echoes",
+      "text": "3 echoes of its family",
+      "known": true,
+      "met": false,
+      "progress": 0,
+      "target": 3,
+      "cost": "echoes"
      }
     ],
     "ready": false,
-    "trial": null,
+    "trial": {
+     "name": "The Boat Past the Bell",
+     "text": "Far out in the water a very small boat is going over, and a bell is ringing. The one down there has a coat on, and no shield. It looks at the boat, and at the bell, and then it tips its hat to you.",
+     "vow": {
+      "id": "ownHands",
+      "name": "Its Own Hands",
+      "text": "The last foe standing has to fall by its own hand"
+     },
+     "level": 36,
+     "foes": {
+      "count": 3,
+      "elements": [
+       "tide",
+       "gale",
+       "bloom"
+      ]
+     },
+     "tries": 0,
+     "passed": false,
+     "opensWith": null
+    },
     "changes": {
      "stats": {
       "hp": 500,
