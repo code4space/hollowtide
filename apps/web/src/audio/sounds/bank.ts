@@ -9,10 +9,14 @@ import { controls } from './controls.ts'
 import { cook, type Recipe } from './cook.ts'
 import { defeats } from './defeats.ts'
 import { encounter } from './encounter.ts'
+import { growing, rites, trials } from './growth.ts'
+import { mate } from './mate.ts'
 import { mill } from './mill.ts'
+import { orrery } from './orrery.ts'
 import { shore } from './shore.ts'
 import { skills } from './skills.ts'
 import { sleepers } from './sleepers/index.ts'
+import { stair } from './stair.ts'
 import { grow } from './foley.ts'
 import { bubbles, harp, hiss, layers, path, reversed, run, scatter, sweep, thud } from './kit.ts'
 
@@ -63,6 +67,12 @@ function purr(next: Random) {
 export const bank: Record<SoundName, Recipe> = {
   ...encounter,
   ...catching,
+  ...stair,
+  ...orrery,
+  ...mate,
+  ...growing,
+  ...trials,
+  ...rites,
   ...mill,
   ...controls,
   ...captain,

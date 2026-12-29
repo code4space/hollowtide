@@ -70,10 +70,11 @@ const SLOW_OUT = 0.5
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const
 
 // places pick up where they stopped
-const PLACES = new Set<ScoreName>(['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower'])
+const PLACES = new Set<ScoreName>(['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower', 'stair', 'orrery'])
 
 const STILL: Loop = { pace: () => undefined, stop: () => undefined }
-const partOf = new Map<SoundName | JingleName, GamePart>((Object.keys(PARTS) as GamePart[]).flatMap((part) => PARTS[part].map((name) => [name, part] as const)))
+const partsWith = (name: SoundName | JingleName) => (Object.keys(PARTS) as GamePart[]).filter((part) => (PARTS[part] as readonly string[]).includes(name))
+const isEverywhere = (name: SoundName | JingleName) => partsWith(name).length === 0
 
 const taper = (percent: number) => Math.min(1, Math.max(0, percent / 100)) ** 1.5
 const supported = () => typeof window !== 'undefined' && typeof window.AudioContext === 'function' && typeof AudioBuffer === 'function'
@@ -243,7 +244,7 @@ export class AudioManager {
   play(name: SoundName, options: PlayOptions = {}): Voice {
     const { context, sfxBus } = this
     if (!context || !sfxBus || !this.hasSfx() || document.hidden) return SILENT
-    this.prepareFor(partOf.get(name))
+    this.prepareAround(name)
     return this.effects.play(context, sfxBus, name, options)
   }
 
@@ -256,7 +257,7 @@ export class AudioManager {
   loop(name: SoundName): Loop {
     const { context, sfxBus } = this
     if (!context || !sfxBus || !this.hasSfx() || document.hidden) return STILL
-    this.prepareFor(partOf.get(name))
+    this.prepareAround(name)
     return this.effects.loop(context, sfxBus, name)
   }
 
@@ -309,10 +310,16 @@ export class AudioManager {
   }
 
   /** Renders what is only heard in one part of the game. Call when its screen opens. */
-  prepareFor(part: GamePart | undefined) {
-    if (!part || this.parts.has(part)) return
+  prepareFor(part: GamePart) {
+    if (this.parts.has(part)) return
     this.parts.add(part)
     if (this.warm) this.warmUpPart(part)
+  }
+
+  // Some sounds are shared by two parts
+  private prepareAround(name: SoundName) {
+    const parts = partsWith(name)
+    if (parts[0] && !parts.some((part) => this.parts.has(part))) this.prepareFor(parts[0])
   }
 
   /** Renders the calls of everyone on screen ahead of time. */
@@ -433,9 +440,9 @@ export class AudioManager {
   private warmUp() {
     if (this.warm || this.muted) return
     this.warm = true
-    this.renderSounds(SOUNDS.filter((name) => !partOf.has(name)))
+    this.renderSounds(SOUNDS.filter(isEverywhere))
     if (this.wanted && this.hasMusic()) void this.load(this.wanted)
-    this.renderJingles(JINGLES.filter((name) => !partOf.has(name)))
+    this.renderJingles(JINGLES.filter(isEverywhere))
     for (const part of this.parts) this.warmUpPart(part)
   }
 
