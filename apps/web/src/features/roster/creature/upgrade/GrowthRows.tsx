@@ -22,7 +22,7 @@ export function GrowthRows({ rows, label, rolls = false }: Props) {
       {rows.map(({ icon, label: name, from, to }, index) => {
         const gain = gainOf({ from, to })
         return (
-          <div key={name}>
+          <div key={`${index} ${name}`}>
             <dt><Icon src={icon} size={16} />{name}</dt>
             <dd>
               <span className="roost-growth-now"><span className="sr-only">now </span>{from}</span>

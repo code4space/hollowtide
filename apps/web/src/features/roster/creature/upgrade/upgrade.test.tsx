@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { player } from '../../../../test/fixtures'
 import { abilityAt } from '../../testing'
 import { costsOf, isShort } from './costs'
-import { between, countIn, gainOf } from './gain'
+import { between, countsIn, gainOf } from './gain'
 import { PayButton } from './PayButton'
 import { shapeOf, spokenRank } from './ranks'
 
@@ -11,20 +11,26 @@ const mastery = { family: 1, rank: 1 as const, echoes: 1 }
 
 describe('before and after', () => {
   it('finds the number in a text', () => {
-    expect(countIn('150%')).toEqual({ value: 150, before: '', after: '%', decimals: 0 })
-    expect(countIn('None')).toBeNull()
+    expect(countsIn('150%')).toEqual([{ value: 150, before: '', after: '%', decimals: 0 }])
+    expect(countsIn('none')).toEqual([])
   })
   it('says the difference, and New where there was nothing', () => {
     expect(gainOf({ from: '150%', to: '170%' })).toBe('+20%')
     expect(gainOf({ from: '20', to: '25' })).toBe('+5')
     expect(gainOf({ from: '3 turns', to: '2 turns' })).toBe('\u22121')
     expect(gainOf({ from: 'None', to: '5%' })).toBe('New')
+    expect(gainOf({ from: 'none', to: 'yes' })).toBe('New')
     expect(gainOf({ from: '5%', to: '5%' })).toBeNull()
+    expect(gainOf({ from: '2 x 120%', to: '2 x 130%' })).toBe('+10%')
+    expect(gainOf({ from: '3 x 90%', to: '4 x 90%' })).toBe('+1')
+    // Longer, but it was there before
+    expect(gainOf({ from: 'until its next turn', to: '1 turn' })).toBeNull()
   })
   it('rolls from one to the other and ends exactly there', () => {
     expect(between('150%', '170%', 0.5)).toBe('160%')
     expect(between('1.5', '2', 0.5)).toBe('1.8')
     expect(between('150%', '170%', 1)).toBe('170%')
+    expect(between('2 x 120%', '2 x 130%', 0.5)).toBe('2 x 125%')
     expect(between('None', '5%', 0.4)).toBe('None')
   })
 })
