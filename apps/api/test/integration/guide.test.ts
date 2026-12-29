@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Express } from 'express';
 import type { BattleStep, CompanionView, Feature, GuideView, JournalView, PlayerView, PracticeId } from '@hollowtide/contracts';
-import { JOURNEY } from '../../src/content/journey.js';
+import { DEEDS, JOURNEY } from '../../src/content/journey.js';
 import { players } from '../../src/db/schema.js';
 import { gateOf } from '../../src/http/gates.js';
 import { startGame, type Game } from './harness.js';
@@ -149,6 +149,7 @@ describe('the way in', () => {
     const player: PlayerView = (await p.call('get', '/player')).body;
     expect(player.journey.step).toBeNull();
     expect((await guideOf(p)).lessons).toHaveLength(JOURNEY.length);
-    expect((await guideOf(p)).locks).toEqual([]);
+    // Deeds open the rest, not lessons
+    expect((await guideOf(p)).locks.map(({ feature }) => feature)).toEqual(DEEDS.map(({ feature }) => feature));
   });
 });
