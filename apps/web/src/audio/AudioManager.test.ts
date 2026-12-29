@@ -165,6 +165,17 @@ describe('AudioManager', () => {
     expect(rendered()).toHaveLength(1)
   })
 
+  it('renders a sound that two parts share only once', async () => {
+    const audio = await playing(null)
+    audio.prepareFor('mill')
+    await settle()
+    audio.play('echoIn')
+    await settle()
+    const rendered = (name: string) => fake.jobs.filter((job) => job.kind === 'sound' && job.name === name)
+    expect(rendered('echoIn')).toHaveLength(1)
+    expect(rendered('mastery')).toHaveLength(0)
+  })
+
   it('never starts a loop that was stopped before it was ready', async () => {
     const audio = await playing(null)
     audio.loop('millWheel').stop()
