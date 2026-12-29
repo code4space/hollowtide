@@ -6,7 +6,7 @@ import { RAINS } from '../content/weather.js';
 import type { Element } from '@hollowtide/contracts';
 import { CHAIN, linksBefore } from './chain.js';
 import { quirkFactor, quirkTakes } from './quirks/read.js';
-import { attackFactor, critAgainst, critDamageOf, hitChanges, isCurled, isDrawnAway, rulesOf } from './traits.js';
+import { attackFactor, critAgainst, critDamageOf, hitChanges, isCurled, isDrawnAway, isWatched, rulesOf } from './traits.js';
 import { amountOf, conditionOf, DAMAGE_SCALE, foesOf, pressureOf, speedOf, stockOf, underWeather, weatherFactor, WOUNDED_AT } from './rules.js';
 import { extraChipOf, takesOf } from './sleepers/index.js';
 import type { BattleState, Unit } from './types.js';
@@ -76,6 +76,7 @@ export function expectedDamage(state: BattleState, attacker: Unit, target: Unit,
   if (blow.skilled) damage *= 1 + CHAIN.each * linksBefore(state, attacker, target);
   if (blow.perFoe) damage *= 1 + blow.perFoe.by * countWith(foesOf(state, attacker), blow.perFoe.status);
   if (blow.perHeld) damage *= 1 + blow.perHeld * stockOf(attacker, 'echoes');
+  if (blow.perStack) damage *= 1 + blow.perStack.by * stockOf(attacker, blow.perStack.of);
   if (blow.roll) damage *= 1 + blow.roll * amountOf(attacker, 'rolling');
   damage *= 1 - fondness(attacker, target);
   damage *= 1 + (storedFor(attacker, blow)?.power ?? 0);
@@ -86,6 +87,7 @@ export function expectedDamage(state: BattleState, attacker: Unit, target: Unit,
   if (isWading(state, target)) damage *= 1 + RAINS.wading;
   for (const { factor } of hitChanges(state, attacker, target)) damage *= factor;
   if (blow.spendsBarrier) damage += attacker.barrier;
+  damage += storedFor(attacker, blow)?.carries ?? 0;
   if (blow.most) damage = Math.min(damage, mostOf(state, target, blow.most));
   if (!blow.inside) damage *= screensOf(state, target).lands;
   return damage * (forgeOf(state, attacker)?.deals ?? 1) * (forgeOf(state, target)?.takes ?? 1) * takesOf(state, attacker, target);
@@ -100,7 +102,7 @@ export const averageDamage = (state: BattleState, attacker: Unit, target: Unit, 
 
 export const seesThrough = (attacker: Unit, target: Unit) => target.conditions.some(({ keen, by }) => keen && by === attacker.id);
 export function slipChance(attacker: Unit, target: Unit): number {
-  if (seesThrough(attacker, target) || rulesOf(attacker).unerring) return 0;
+  if (seesThrough(attacker, target) || isWatched(attacker, target) || rulesOf(attacker).unerring) return 0;
   return Math.min(0.75, amountOf(target, 'evasion'));
 }
 export const chipOf = (state: BattleState, attacker: Unit, target: Unit, blow: Blow) => isCurled(target) ? 0 : fullChipOf(state, attacker, target, blow);
@@ -113,6 +115,13 @@ export function strikesOf(attacker: Unit, target: Unit, { hits = 1, hitsIfFaster
   return [...Array<number>(count).fill(power), ...Array<number>(attacker.next?.hits ?? 0).fill(SIDE_HIT)];
 }
 export const blowOf = ({ kind: _, to: _to, hits: _hits, hitsIfFaster: _faster, drain: _drain, splash: _splash, splashInWeather: _wide, ...blow }: HitEffect, element: Element, power: number, skilled = false): Blow => ({ ...blow, element, power, ...(skilled && { skilled, opens: true }) });
+// The tune goes on while the strikes land
+function nextNote(unit: Unit): Unit['conditions'] {
+  const { tune } = rulesOf(unit);
+  if (!tune) return unit.conditions;
+  const notes = Math.min(tune.upTo, stockOf(unit, 'tune') + 1);
+  return [...unit.conditions.filter(({ id }) => id !== 'tune'), { id: 'tune', turns: 0, amount: tune.by, since: 0, by: unit.id, stock: notes }];
+}
 // All strikes of one action, each a little different
 export function averageOf(state: BattleState, attacker: Unit, target: Unit, hit: HitEffect, element: Element, boost: number, skilled = false): number {
   let [striker, struck] = [attacker, target];
@@ -120,7 +129,7 @@ export function averageOf(state: BattleState, attacker: Unit, target: Unit, hit:
   for (const power of strikesOf(attacker, target, hit)) {
     total += averageDamage(state, striker, struck, blowOf(hit, element, power * boost, skilled));
     const { streak, next } = striker;
-    striker = { ...striker, next: next && { ...next, crit: false, guard: 0, seeks: false }, streak: { target: target.id, hits: streak?.target === target.id ? streak.hits + 1 : 1 } };
+    striker = { ...striker, conditions: nextNote(striker), next: next && { ...next, crit: false, guard: 0, seeks: false, carries: 0 }, streak: { target: target.id, hits: streak?.target === target.id ? streak.hits + 1 : 1 } };
     if (reactionFor(struck, element)) struck = { ...struck, status: null };
   }
   return total;

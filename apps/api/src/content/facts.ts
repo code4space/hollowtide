@@ -1,6 +1,6 @@
 import type { ConditionId, FactIcon, FactView, WeatherId } from '@hollowtide/contracts';
-import { CONDITIONS, FUSE_GROWS, RIPENS } from './conditions.js';
-import type { ConditionEffect, EffectKind, HitEffect, Receiver, SkillEffect } from './effects.js';
+import { CONDITIONS, FUSE_GROWS, MOST_CLOVER, RIPENS } from './conditions.js';
+import type { ConditionEffect, EffectKind, HitEffect, PerStack, Receiver, SkillEffect } from './effects.js';
 import { SUMMONS } from './summons.js';
 import { WEATHERS } from './weather.js';
 
@@ -12,13 +12,18 @@ const turnsText = (turns: number) => (turns ? `${turns} ${turns === 1 ? 'turn' :
 const fact = (icon: FactIcon, text: string): FactView => ({ icon, text });
 const BONUS = { wounded: 'below half HP', drawn: 'while a teammate holds the foes', risen: 'after tipping over', burn: 'on burning foes', poison: 'on poisoned foes', chill: 'on chilled foes', shock: 'on shocked foes', sleep: 'on sleeping foes' };
 
-function hitFacts({ power, to, hits = 1, bonus, perFoe, perHeld, roll, critBonus, guardDamage, ignoreDefence, ignoresIfDrawn, piercing, sureIfMarked, drain, splash, uses, hitsIfFaster, spendsBarrier }: HitEffect): FactView[] {
+// How one of them is called on a card
+const STACK: Partial<Record<ConditionId, string>> = { rise: 'time it has risen', clover: 'clover on its mound' };
+const forEach = ({ of, by }: PerStack) => `+${percent(by)} for each ${STACK[of]}`;
+
+function hitFacts({ power, to, hits = 1, bonus, perFoe, perHeld, perStack, roll, critBonus, guardDamage, ignoreDefence, ignoresIfDrawn, piercing, sureIfMarked, drain, splash, uses, hitsIfFaster, spendsBarrier }: HitEffect): FactView[] {
   return [
     fact('damage', `${hits > 1 ? `${hits} x ` : ''}${percent(power)} damage, ${to === 'foes' ? 'every foe' : 'one foe'}${uses === 'def' ? ', from defence' : ''}`),
     ...(hitsIfFaster ? [fact('damage', `${hitsIfFaster} more hits if faster`)] : []),
     ...(bonus ? [fact('damage', `+${percent(bonus.by)} ${BONUS[bonus.when]}`)] : []),
     ...(perFoe ? [fact('damage', `+${percent(perFoe.by)} for each foe with ${perFoe.status}`)] : []),
     ...(perHeld ? [fact('damage', `+${percent(perHeld)} for each effect held`)] : []),
+    ...(perStack ? [fact('damage', forEach(perStack))] : []),
     ...(roll ? [fact('damage', roll > 1 ? 'Its roll counts double' : 'Its roll adds to it')] : []),
     ...(spendsBarrier ? [fact('damage', 'Adds the whole own barrier')] : []),
     ...(critBonus ? [fact('damage', `+${percent(critBonus)} critical chance`)] : []),
@@ -45,7 +50,7 @@ type Explain = { [K in EffectKind]: (effect: Extract<SkillEffect, { kind: K }>) 
 const EXPLAIN: Explain = {
   hit: hitFacts,
   condition: conditionFacts,
-  volley: ({ power, shots, critBonus }) => [fact('damage', `${shots} ${shots === 1 ? 'shot' : 'shots'} of ${percent(power)}, random foes`), ...(critBonus ? [fact('damage', `+${percent(critBonus)} critical chance`)] : [])],
+  volley: ({ power, shots, critBonus, strays }) => [fact('damage', `${shots} ${shots === 1 ? 'shot' : 'shots'} of ${percent(power)}, ${strays ? 'another foe' : 'random foes'}`), ...(critBonus ? [fact('damage', `+${percent(critBonus)} critical chance`)] : [])],
   assist: ({ power, ifMarked }) => [fact('damage', `Each teammate strikes too: ${percent(power)}, or ${percent(ifMarked)} if Marked`)],
   muster: ({ power }) => [fact('damage', `Everyone strikes one foe: ${percent(power)} each`)],
   recoil: ({ share }) => [fact('special', `Costs ${percent(share)} of its own HP`)],
@@ -54,10 +59,11 @@ const EXPLAIN: Explain = {
   douse: ({ status, power }) => [fact('damage', `Puts out every ${status}: ${percent(power)} damage each`)],
   ripen: ({ status }) => [fact('damage', `${RIPENS} turns of ${status} hurt at once`)],
   pass: ({ to }) => [fact('special', `Everything bad on ${to ? 'the team' : 'the target'} goes to the healthiest foe`)],
-  heal: ({ share, to, spills, perFoe, perHeld }) => [
+  heal: ({ share, to, spills, perFoe, perHeld, perStack }) => [
     ...(share ? [fact('heal', `Restores ${percent(share)} HP, ${WHO[to]}`)] : []),
     ...(perFoe ? [fact('heal', `${share ? '+' : ''}${percent(perFoe.by)} HP for each foe with ${perFoe.status}`)] : []),
     ...(perHeld ? [fact('heal', `+${percent(perHeld)} for each effect held`)] : []),
+    ...(perStack ? [fact('heal', forEach(perStack))] : []),
     ...(spills ? [fact('barrier', 'What is not needed becomes a barrier')] : []),
   ],
   tie: ({ share, turns }) => [fact('buff', `Healing one heals the weakest other by ${percent(share)}, ${turnsText(turns)}`)],
@@ -66,7 +72,7 @@ const EXPLAIN: Explain = {
     fact('special', `A fallen teammate stands up with ${percent(share)} HP`),
     ...explain(otherwise).map(({ icon, text }) => fact(icon, `If nobody has fallen: ${text}`)),
   ],
-  barrier: ({ scale, to, perFoe }) => [fact('barrier', `${scale >= 2 ? 'Strong barrier' : scale < 1 ? 'Thin barrier' : 'Barrier'}, ${WHO[to]}${perFoe ? `, +${percent(perFoe.by)} for each foe with ${perFoe.status}` : ''}`)],
+  barrier: ({ scale, to, perFoe, perStack }) => [fact('barrier', `${scale >= 2 ? 'Strong barrier' : scale < 1 ? 'Thin barrier' : 'Barrier'}, ${WHO[to]}${perFoe ? `, +${percent(perFoe.by)} for each foe with ${perFoe.status}` : ''}${perStack ? `, ${forEach(perStack)}` : ''}`)],
   give: ({ to }) => [fact('barrier', `Raises a barrier and gives it to ${to === 'team' ? 'every teammate' : 'the target'}`)],
   glass: ({ share, scale, turns }) => [fact('barrier', `Its glass takes ${percent(share)} of every hit on the team, ${turnsText(turns)}, and breaks at ${percent(scale)} of its HP`)],
   crush: ({ share, to }) => [fact('damage', `${percent(share)} of max HP, ${to === 'foes' ? 'every foe' : 'one foe'}`)],
@@ -76,7 +82,18 @@ const EXPLAIN: Explain = {
   strip: ({ to }) => [fact('debuff', `Washes away the barrier and one buff, ${to ? 'every foe' : 'target'}`)],
   steal: ({ what }) => [fact('special', what === 'barrier' ? 'Takes over the barrier' : 'Takes over one buff')],
   devour: () => [fact('heal', 'Eats the barrier and heals by as much')],
-  swallow: () => [fact('special', 'Swallows one effect and holds it')],
+  swallow: ({ hands }) => [fact('special', 'Swallows one effect and holds it'), ...(hands ? [fact('buff', 'A helpful effect of a foe goes on to the weakest teammate')] : [])],
+  gather: ({ id, by, upTo }) => {
+    if (id === 'battery') return [fact('momentum', `Stores ${by} Momentum, up to ${upTo}`)];
+    if (id === 'clover') return [fact('buff', `Grows ${by} clover, up to ${upTo}`)];
+    return [fact('buff', by >= upTo ? `Rises as far as it can, ${upTo} times` : `Rises ${by === 1 ? 'once' : `${by} times`}, up to ${upTo}`)];
+  },
+  spend: ({ id }) => [fact('special', `Uses up every ${STACK[id]}`)],
+  bury: ({ to }) => [fact('special', `Buries everything bad, ${WHO[to]}: one clover for each, up to ${MOST_CLOVER}`)],
+  nap: () => [fact('stance', 'Falls asleep until its next turn')],
+  repay: ({ share }) => [fact('damage', `${percent(share)} of what the team lost since its last turn, shared among the foes`)],
+  mishap: ({ ways }) => explain(ways).map(({ icon, text }) => fact(icon, `Perhaps: ${text}`)),
+  discharge: () => [fact('momentum', 'Gives the team all Momentum it has stored')],
   feast: () => [fact('special', 'Swallows a buff of every foe and all that is bad on the team')],
   release: () => [fact('special', 'Lets out everything it holds')],
   roll: ({ by, upTo }) => [fact('buff', `Its roll grows by ${percent(by)}, up to ${percent(upTo)}`)],
@@ -101,7 +118,7 @@ const EXPLAIN: Explain = {
   hide: () => [fact('stance', 'Cannot be targeted until its next turn')],
   cover: () => [fact('stance', 'Takes every hit meant for the target until its next turn')],
   summon: ({ id, rounds }) => [fact('summon', `${SUMMONS[id].name}, ${rounds} rounds: ${SUMMONS[id].description}`)],
-  encore: ({ share }) => [fact('special', `Each teammate repeats its last skill at ${percent(share)}`)],
+  encore: ({ share, to }) => [fact('special', `${to ? 'The' : 'Each'} teammate repeats its last skill at ${percent(share)}`)],
   again: () => [fact('tempo', 'One more turn if the target falls')],
   anchor: ({ to }) => [fact('stance', `${to === 'team' ? 'Nobody on the team' : 'It'} can drop below 1 HP until their next turn`)],
 };

@@ -10,7 +10,7 @@ import { alive, conditionOf, elementOf, foesOf, mates, skillDef, stockOf, weakes
 import { counter, chipGuard, strike } from '../strike.js';
 import { summon } from '../summons.js';
 import { targetsFor } from '../targets.js';
-import { tipsNow } from '../traits.js';
+import { isOut, staysUp } from '../traits.js';
 import type { BattleState, Unit } from '../types.js';
 import { loseHealth, spendOpening } from '../vitals.js';
 import { sideWorth } from './hits.js';
@@ -23,6 +23,12 @@ function inSight(state: BattleState, user: Unit): Unit[] {
   const seen = foes.filter(({ hidden }) => !hidden);
   return seen.length ? seen : foes;
 }
+function shotAt(state: BattleState, user: Unit, target: Unit, { strays }: EffectOf<'volley'>): Unit[] {
+  const open = inSight(state, user);
+  const others = open.filter((foe) => foe !== target);
+  return strays && others.length ? others : open;
+}
+const isAimed = (user: Unit, target: Unit, { strays }: EffectOf<'volley'>) => target.side !== user.side && !strays;
 const shotOf = ({ element, boost, skilled, source }: Pick<Cast, 'element' | 'boost' | 'skilled' | 'source'>, { power, critBonus }: EffectOf<'volley'>): Blow =>
   ({ element, power: power * boost, ...(critBonus && { critBonus }), ...(skilled && { skilled }), ...(source && { borrowed: true }) });
 export const volleyRule: Rule<'volley'> = {
@@ -30,9 +36,9 @@ export const volleyRule: Rule<'volley'> = {
     const { scene, user, target, source, skilled } = cast;
     const struck = new Set<Unit>();
     for (let shot = 0; shot < effect.shots; shot++) {
-      const open = inSight(scene.state, user);
+      const open = shotAt(scene.state, user, target, effect);
       if (!open.length || user.hp <= 0) break;
-      const foe = shot === 0 && target.side !== user.side && target.hp > 0 ? target : pick(scene.state, open);
+      const foe = shot === 0 && isAimed(user, target, effect) && target.hp > 0 ? target : pick(scene.state, open);
       const result = strike(scene, user, foe, { ...shotOf(cast, effect), ...(skilled && !struck.has(foe) && { opens: true }) }, source ? { source, answered: false } : {});
       if (!source) spendOpening(user);
       if (!result) continue;
@@ -45,14 +51,15 @@ export const volleyRule: Rule<'volley'> = {
       counter(scene, user, foe);
     }
     user.next = null;
-    cast.dodged = target.side !== user.side && !struck.has(target);
+    if (isAimed(user, target, effect)) cast.dodged = !struck.has(target);
   },
   worth: (plan, effect) => {
     const { state, user, target, sight } = plan;
-    const open = inSight(state, user);
+    const open = shotAt(state, user, target, effect);
+    const first = Number(isAimed(user, target, effect));
     let [score, damage] = [0, 0];
     for (const foe of open) {
-      const aimed = foe === target ? 1 + (effect.shots - 1) / open.length : (effect.shots - Number(target.side !== user.side)) / open.length;
+      const aimed = (effect.shots - first) / open.length + (foe === target ? first : 0);
       const lands = aimed * (1 - slipChance(user, foe));
       const expected = averageDamage(state, user, foe, shotOf(plan, effect)) * lands;
       damage += expected;
@@ -79,11 +86,12 @@ function aimOf(state: BattleState, mate: Unit, id: string): Unit | undefined {
   if (def.target === 'enemy') return targetsFor(state, mate).reduce<Unit | undefined>((low, foe) => (!low || foe.hp < low.hp ? foe : low), undefined);
   return def.target === 'ally' ? weakestOf(alive(state, mate.side)) : mate;
 }
-const ready = (unit: Unit) => unit.hp > 0 && !unit.broken && unit.status?.kind !== 'sleep' && !conditionOf(unit, 'muffled') && !conditionOf(unit, 'tipped') && unit.lastSkill !== undefined && skillDef(unit, unit.lastSkill) !== undefined;
+const ready = (unit: Unit) => unit.hp > 0 && !unit.broken && !isOut(unit) && !conditionOf(unit, 'muffled') && !conditionOf(unit, 'tipped') && unit.lastSkill !== undefined && skillDef(unit, unit.lastSkill) !== undefined;
+const singers = (state: BattleState, user: Unit, target: Unit, to?: 'target') => mates(state, user).filter((mate) => ready(mate) && (!to || mate === target));
 const strengthOf = (mate: Unit) => 1 + ((mate.skills.find(({ id }) => id === mate.lastSkill)?.rank ?? 1) - 1) * RANK_BONUS;
 export const encoreRule: Rule<'encore'> = {
-  apply: ({ scene, user, boost }, { share }) => {
-    for (const mate of mates(scene.state, user).filter(ready)) {
+  apply: ({ scene, user, boost, target: singer }, { share, to }) => {
+    for (const mate of singers(scene.state, user, singer, to)) {
       const def = skillDef(mate, mate.lastSkill!)!;
       const target = aimOf(scene.state, mate, def.id);
       if (!target || !foesOf(scene.state, user).length) continue;
@@ -91,7 +99,7 @@ export const encoreRule: Rule<'encore'> = {
       runEffects({ scene, user: mate, target, element: def.element ?? elementOf(mate), boost: boost * share * strengthOf(mate), name: def.name, id: def.id, dodged: false, skilled: true }, def.effects);
     }
   },
-  worth: (plan, { share }) => sum(mates(plan.state, plan.user).filter(ready), (mate) => {
+  worth: (plan, { share, to }) => sum(singers(plan.state, plan.user, plan.target, to), (mate) => {
     const def = skillDef(mate, mate.lastSkill!)!;
     const target = aimOf(plan.state, mate, def.id);
     return target ? judge({ ...plan, user: mate, target, element: def.element ?? elementOf(mate), boost: plan.boost * share * strengthOf(mate) }, def.effects).score : 0;
@@ -148,7 +156,7 @@ export const ripenRule: Rule<'ripen'> = {
 
 export const againRule: Rule<'again'> = {
   apply: ({ scene, user, target }) => {
-    if (target.hp > 0 || tipsNow(target) || user.extraTurn) return;
+    if (target.hp > 0 || staysUp(scene.state, target) || user.extraTurn) return;
     user.extraTurn = true;
     scene.events.push({ t: 'effect', unit: user.id, name: 'extraTurn' });
   },

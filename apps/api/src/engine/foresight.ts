@@ -5,6 +5,7 @@ import type { Element, StatusKind } from '@hollowtide/contracts';
 import { tickAmount } from './ailments.js';
 import { averageDamage, slipChance } from './damage.js';
 import { auraOf } from './quirks/read.js';
+import { isOut, overlaid, rulesOf } from './traits.js';
 import { alive, conditionOf, elementOf, foeOf, foesOf, mates, skillDef, willAct } from './rules.js';
 import type { BattleState, Unit } from './types.js';
 
@@ -13,7 +14,7 @@ const SURE = { soon: 0.75, later: 0.45 };
 // A full bar is worth about half a health bar
 export const PER_MOMENTUM = 0.005;
 export const skillElement = ({ elements }: Pick<Unit, 'elements'>) => elements[1] ?? elements[0]!;
-const idle = (unit: Unit) => unit.broken || unit.status?.kind === 'sleep';
+const idle = (unit: Unit) => unit.broken || isOut(unit);
 
 // What the AI expects of the coming round, worked out once
 export class Foresight {
@@ -74,10 +75,13 @@ export class Foresight {
     return elementOf(unit) === trigger || skillElement(unit) === trigger;
   }
   statusWorth(target: Unit, kind: StatusKind): number {
+    if (kind === 'sleep' && rulesOf(target).soundSleep) return -0.05;
+    const layer = target.status ? overlaid(this.state, target, kind) : undefined;
+    const { lights = 0, coldBlood = false } = layer ? rulesOf(layer) : {};
     const tick = tickAmount(this.state, target, kind) / target.maxHp;
     const output = this.output(target);
     const stays = this.stays(target, 1.5);
-    const own = { burn: (tick * 3 + output * 0.4) * stays, poison: tick * 4 * stays, chill: 0.05, shock: output * 0.6 * stays, sleep: output * 1.2 }[kind];
+    const own = { burn: (tick * 3 + output * 0.4) * stays, poison: tick * (coldBlood ? 8 : 4) * stays, chill: 0.05, shock: output * 0.6 * stays, sleep: output * 1.2 }[kind] + (lights * tickAmount(this.state, target, 'poison')) / target.maxHp;
     if (!this.planning) return own;
     const { trigger, more } = REACTIONS[kind];
     const helpers = alive(this.state, foeOf(target.side)).filter((unit) => this.triggers(unit, kind) && !idle(unit));

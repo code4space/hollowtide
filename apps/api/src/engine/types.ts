@@ -36,15 +36,18 @@ export interface Condition {
   stock?: number;
   // The unit on the other end
   tied?: string;
+  // Whoever keeps an eye on it, and since which round
+  watch?: { by: string; round: number };
 }
 // A move that waits for the next turn of its user
 export interface LateMove { id?: string; name: string; style: MoveStyle; element: Element; boost: number; target: string; effects: SkillEffect[] }
 // Stored for one hit. Power is what it adds
 // Seeks finds a weakness whatever the element
-export interface NextHit { power: number; crit: boolean; guard: number; hits: number; burns?: boolean; seeks?: boolean }
+// Carries is damage on top, for the first strike only
+export interface NextHit { power: number; crit: boolean; guard: number; hits: number; burns?: boolean; seeks?: boolean; carries?: number }
 // Count and round mean what the habit needs, heard is the last skill of the other side
 export interface Quirk { id: QuirkId; count: number; round: number; heard?: { by: string; skill: string } | null }
-export interface Status { kind: StatusKind; turns: number; by?: string; stirred?: boolean }
+export interface Status { kind: StatusKind; turns: number; by?: string; stirred?: boolean; cold?: boolean }
 export interface Unit {
   id: string; side: Side; creatureId: string | null; speciesId: number; name: string; level: number; role: Role;
   elements: Element[]; tier: Tier; kit: KitId; grown: boolean; young: boolean; maxHp: number; hp: number; atk: number; def: number; spd: number;
@@ -67,6 +70,8 @@ export interface Unit {
   // Skills of one side that hit it this round, one after another
   chain?: { round: number; side: Side; links: number; last: string };
   lastSkill?: string;
+  // The round its mound last took something, and what went wrong last
+  buriedIn?: number; mishap?: number;
   quirk?: Quirk;
   skills: { id: string; rank: number; cooldown: number; shown?: boolean }[]; intent: Intent | null;
 }

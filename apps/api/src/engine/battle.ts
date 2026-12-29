@@ -14,6 +14,7 @@ import { buildUnit, NO_BONUS, teamBonuses } from './setup.js';
 import { blockerOf, quirksAct, runAway } from './quirks/habits.js';
 import { isScripted, newSleeper, putAway, scriptNow, sleeperActed, watch, type SleeperPlan } from './sleepers/index.js';
 import { playScript } from './sleepers/play.js';
+import { spend } from './stacks.js';
 import { targetsFor } from './targets.js';
 import { bearer, branded, PLAIN_ATTACK, rulesOf, traitWorks } from './traits.js';
 import { beginTurn, endTurn, openWith, startRound } from './turns.js';
@@ -227,4 +228,13 @@ function useUltimate(scene: Scene, unit: Unit, targetId: string) {
     { t: 'move', unit: unit.id, id, name, target: target === unit ? null : target.id, style: 'ultimate', element },
   );
   act(scene, unit, target, { id, name, element: element ?? undefined, boost: trainingOf(unit.skills), skilled: true }, effects);
+  giveBack(scene, unit.side);
+}
+// The next bar starts with what would have been lost
+function giveBack(scene: Scene, side: Side) {
+  const keeper = bearer(scene.state, side, 'hoards');
+  const kept = keeper ? spend(scene, keeper, 'battery') : 0;
+  if (!kept) return;
+  traitWorks(scene, keeper!);
+  addMomentum(scene, side, kept);
 }

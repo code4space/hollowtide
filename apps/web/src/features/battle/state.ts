@@ -8,8 +8,9 @@ export const CONDITION_NAMES: Record<ConditionId, string> = {
   marked: 'Marked', evasion: 'Evasion', guarded: 'Guarded', mirror: 'Mirror', counter: 'Counter', seeded: 'Seeded', fuse: 'Lit Fuse',
   muffled: 'Muffled', withered: 'Withered', linked: 'Linked', heartstring: 'Heartstring', smitten: 'Smitten', threads: 'Threads', glass: 'Under Glass',
   rolling: 'Rolling', echoes: 'Echoes', lit: 'Lit', storm: 'Storm Warning', tipped: 'Tipped Over', pressed: 'Pressing', braced: 'Braced', held: 'Held',
+  rise: 'Risen', clover: 'Clover', tucked: 'Tucked In', tune: 'Tune', battery: 'Battery', closed: 'Closed',
 }
-export const HARMFUL: ConditionId[] = ['atkDown', 'defDown', 'spdDown', 'marked', 'seeded', 'fuse', 'muffled', 'withered', 'smitten', 'tipped', 'held']
+export const HARMFUL: ConditionId[] = ['atkDown', 'defDown', 'spdDown', 'marked', 'seeded', 'fuse', 'muffled', 'withered', 'smitten', 'tipped', 'held', 'closed']
 
 export const EFFECT_TEXT: Record<EffectName, string> = {
   focus: 'gathers strength for its next hit',

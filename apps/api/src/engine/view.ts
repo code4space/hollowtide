@@ -26,11 +26,11 @@ import { weatherView } from './weather.js';
 const isVeiled = ({ ai }: BattleState, unit: Unit, viewer: Side) => unit.side !== viewer && ai[unit.side] === null;
 const relative = (side: Side, viewer: Side) => (side === viewer ? 0 : 1) as Side;
 
-function nextHitText({ power, crit, guard, hits, burns, seeks }: NextHit): string | null {
+function nextHitText({ power, crit, guard, hits, burns, seeks, carries }: NextHit): string | null {
   const parts = [
     ...(power > 0.005 ? [`+${Math.round(power * 100)}% damage`] : []), ...(crit ? ['certain to be critical'] : []),
     ...(guard ? [`chips ${guard} more Guard`] : []), ...(hits ? [`${hits} more hits`] : []), ...(burns ? ['burns'] : []),
-    ...(seeks ? ['finds a weakness'] : []),
+    ...(seeks ? ['finds a weakness'] : []), ...(carries ? [`${carries} damage on top`] : []),
   ];
   return parts.length ? `Next hit: ${parts.join(', ')}` : null;
 }
