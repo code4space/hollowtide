@@ -45,7 +45,7 @@ function Going({ creature, speciesId, trial }: Props) {
       {busy.length > 0 && <p className="evo-trial-warning" data-testid="trial-busy"><Icon src={emblemOf('mill')} />{listed(busy)} {busy.length === 1 ? 'is' : 'are'} at the mill and cannot come.</p>}
       {warning && <p className="evo-trial-warning" data-testid="trial-warning"><Icon src={uiIcon('info')} />{warning}</p>}
       <div className="evo-trial-go">
-        <Button weight="primary" aria-disabled={away || isLoading || undefined} onClick={() => { if (!away && !isLoading) go() }} data-testid="start-trial">
+        <Button weight={away ? undefined : 'primary'} aria-disabled={away || isLoading || undefined} onClick={() => { if (!away && !isLoading) go() }} data-testid="start-trial">
           {away ? 'It is at the mill' : isLoading ? 'The water goes still...' : 'Step to the water'}
         </Button>
         <p>{away ? 'Call it home first, then it can meet its reflection.' : 'It costs nothing, and you can try as often as you like.'}</p>

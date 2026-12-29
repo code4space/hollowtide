@@ -7,3 +7,10 @@
 .roost-strike-coin .medal { animation: roost-strike-fall var(--motion-med) var(--ease-out) backwards; }
 @keyframes roost-strike-fall { from { transform: translateY(calc(-22 * var(--u))) scale(1.7); opacity: 0; } 40% { opacity: 1; } 55% { transform: scale(1.18, 0.72); } 75% { transform: scale(0.95, 1.06); } }
 .roost-strike .familiar { --sprite-size: 96px; margin-block: -14px -6px; }
+/* The sprite is thin at its sides, so the three may stand closer */
+@media (max-width: 480px) {
+  .roost-strike-head { gap: var(--space-2); }
+  .roost-strike-head strong { font-size: var(--pixel-lg); }
+  .roost-strike-coin .medal { --coin: 66px; font-size: 1.625rem; }
+  .roost-strike .familiar { margin-inline: -14px; }
+}

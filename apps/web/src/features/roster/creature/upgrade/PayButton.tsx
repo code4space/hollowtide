@@ -9,7 +9,7 @@ export function PayButton({ costs, label, onPay, testId }: Props) {
   const short = isShort(costs)
   const { busy, press } = usePayment(onPay, !short)
   return (
-    <Button weight="primary" aria-disabled={busy || short || undefined} {...press} data-testid={testId}>
+    <Button weight={short ? undefined : 'primary'} aria-disabled={busy || short || undefined} {...press} data-testid={testId}>
       {short ? 'Not enough yet' : label}
     </Button>
   )

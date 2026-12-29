@@ -18,7 +18,7 @@ export function Marks({ creature: { origin, mastery: { rank, echoes } }, onFamil
       )}
       <button type="button" className="roost-mark" onClick={onFamily} data-testid="open-family">
         <Icon src={masteryIcon(rank)} size={48} />
-        <span><b>Its family</b><small>Crest {rank} of 5, {echoes} {echoes === 1 ? 'echo' : 'echoes'} left</small></span>
+        <span><b>Its family</b><small>{rank === 0 ? 'No crest yet' : `Crest ${rank} of 5`}, {echoes} {echoes === 1 ? 'echo' : 'echoes'} {rank === 0 ? 'heard' : 'left'}</small></span>
         <Icon src={uiIcon('chevronRight')} />
       </button>
     </div>
