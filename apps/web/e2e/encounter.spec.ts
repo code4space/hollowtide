@@ -184,7 +184,7 @@ const id = (name: string) => `[data-testid="${name}"]`
 
 test('nothing covers the search, the baits or the way back on any screen', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Sets its own sizes')
-  await inspect(page, [id('draw-next'), id('lure-reed'), id('lure-pearl'), id('open-odds'), id('notice'), '.topbar a'], [['.pity-note > *', '.topbar .btn'], [id('notice'), '.belt'], [id('notice'), '.pity-note > *']])
+  await inspect(page, [id('draw-next'), id('lure-reed'), id('lure-pearl'), id('open-travel'), id('open-odds'), id('notice'), '.topbar a'], [['.pity-note > *', '.topbar .btn'], [id('notice'), '.belt'], [id('notice'), '.pity-note > *']])
   await searchGlade(page)
   await inspect(page, ['.name-board h2', '.name-traits', id('bait-reed'), id('bait-moon'), id('draw-next'), id('scatter'), id('recipe'), id('open-odds'), '.topbar a'],
     [['.pity-note > *', '.name-board'], ['.pity-note > *', '.name-tier'], ['.pity-note > *', '.topbar .btn'], ['.name-place', '.belt'], ['.bait-count', '.bait strong'], ['.belt-main', '.belt-side']])
