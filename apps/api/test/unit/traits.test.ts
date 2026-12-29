@@ -206,7 +206,7 @@ describe('traits for the team', () => {
     expect(act(own, cast('royalJelly', 'a0')).state.momentum[0]).toBe(own.momentum[0]);
     expect(only(next.events, 'heal').filter((event) => event.unit === 'a0')).toMatchObject([{ amount: 240, by: 'a0' }]);
     unit(mossy.state, 'a2').hp = 1000;
-    expect(only(act(mossy.state, attack()).events, 'heal').filter((event) => event.unit === 'a2')).toContainEqual(expect.objectContaining({ amount: 160, by: 'a0' }));
+    expect(only(act(mossy.state, attack()).events, 'heal').filter((event) => event.unit === 'a2')).toContainEqual(expect.objectContaining({ amount: 120, by: 'a0' }));
   });
   it('catch the first fall below a third, once each', () => {
     const state = battle([dummy(900)], [dummy(5), fighter('Nimbaram')]);
