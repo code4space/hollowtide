@@ -1,5 +1,5 @@
 import type { V2, V3 } from '../kit/math.ts'
-import { paint, smooth, tint, wave, type Creature, type Material, type Rig } from '../kit/rig.ts'
+import { paint, smooth, tint, wave, type Creature, type Material, type Pose, type Rig } from '../kit/rig.ts'
 
 const TAU = Math.PI * 2
 const steps = (count: number) => Array.from({ length: count + 1 }, (_, i) => i / count)
@@ -550,102 +550,211 @@ const nyaminyut: Creature = {
   },
 }
 
-const VELVET = '#4a3a94'
-const velvetLook = { shade: '#150c33', gloss: 0.15 }
-const velvetFold = paint('#3a2c7a', velvetLook)
-const velvetDeep = paint('#2c2160', velvetLook)
-const hem = paint('#c3a6ff', { gloss: 0.2 })
+const VELVET = '#3b3486'
+const velvetLook = { shade: '#0f0828', light: '#c9b4ff', gloss: 0.12 }
+const velvetFold = paint('#2a2466', velvetLook)
+const hem = paint('#b99cf5', { gloss: 0.2, shade: '#3a2380' })
 const moonGold = paint('#f5bd4a', { gloss: 0.5 })
 const mote = paint('#fff0b8', { glow: true })
 const starlight = paint('#fff8dc', { glow: true })
 const farStar = paint('#8f7ff0', { glow: true })
-const starAt = (x: number, y: number, t: number, grid = 0.17) => {
+const nightGlove = paint('#e9deff', { shade: '#7a66c0' })
+// The cloth turns into the night it was cut from
+const starAt = (x: number, y: number, t: number, grid: number, many: number) => {
   const [column, row] = [Math.floor(x / grid), Math.floor(y / grid)]
   const chance = scatter(column, row)
-  if (chance < 0.45) return null
-  const [dx, dy] = [x / grid - column - 0.3 - chance * 0.4, y / grid - row - 0.3 - scatter(row, column) * 0.4]
-  const size = 0.13 + 0.12 * Math.abs(Math.sin((t + chance) * Math.PI))
-  return Math.hypot(dx, dy) < size ? (chance > 0.62 ? starlight : farStar) : null
+  if (chance > many) return null
+  const [dx, dy] = [x / grid - column - 0.5, y / grid - row - 0.5]
+  return Math.hypot(dx, dy) < 0.2 + 0.12 * Math.abs(Math.sin((t + chance * 9) * Math.PI)) ? (chance < many * 0.5 ? starlight : farStar) : null
 }
-const skyOf = (colours: string[], light: string, shade: string) => ({
-  deeps: colours.map((color) => paint(color, { glow: true, light, shade })), look: { glow: true, light, shade }, lining: colours[1]!,
+const cloakFold = (t: number, turn: number, from: number, to: number) => paint(turn % 2 ? '#2a2466' : VELVET, velvetLook, ([x, y, z]) => {
+  const down = from + (to - from) * y
+  return starAt(Math.atan2(x, z) + turn * 3, down * 3.4, t, 0.34, Math.max(0, down - 0.34) * 0.5) ?? (down > 0.6 + Math.sin(turn * 2.4) * 0.07 ? midnight : null)
 })
-const NIGHT = skyOf(['#120a2e', '#1e1247', '#3a2380', '#6a45c8'], '#7a5ae0', '#070318')
-const BROTH = skyOf(['#8a3f16', '#a8541c', '#d17f2a', '#f3b04a'], '#ffd98a', '#4a1c10')
-type Sky = typeof NIGHT
-const throatOfStars = (sky: Sky, t: number, wide: number) => paint(sky.deeps[0]!.color, sky.look, ([x, , z]) => {
-  const far = Math.hypot(x, z)
-  if (far < 0.13) return starlight
-  const arm = Math.sin(Math.atan2(x, z) * 2 + far * 7 - t * TAU)
-  return starAt(x * wide, z * wide, t) ?? sky.deeps[arm > 0.55 - (1 - far) * 0.5 ? (far < 0.5 ? 3 : 2) : far < 0.75 ? 1 : 0]!
+const midnight = paint('#1a1444', velvetLook)
+
+interface Sky { deeps: Material[]; trail: Material; lamps: Material[] }
+const skyOf = (colours: string[], light: string, shade: string, trail: string, lamps: string[]): Sky => ({
+  deeps: colours.map((color) => paint(color, { glow: true, light, shade })), trail: paint(trail, { glow: true, light: trail, shade }), lamps: lamps.map((color) => paint(color, { glow: true })),
 })
-const nightCloth = (sky: Sky, outside: string, t: number, shift: number) => {
-  const inside = paint(sky.lining, sky.look)
-  return paint(outside, velvetLook, ([x, y, z]) => (y > 0.6 ? hem : z < 0 ? starAt(x + shift, y, t) ?? inside : null))
+const NIGHT = skyOf(['#0d0726', '#1a1040', '#33207a'], '#5a3fc0', '#050212', '#4a37a8', ['#ffb52e', '#a8542a', '#fff3c0'])
+const BROTH = skyOf(['#a8541c', '#c4681f', '#e08a30'], '#ffd98a', '#4a1c10', '#f7c86a', ['#ffb02e', '#fff6e2', '#ffe08a'])
+// Lamps it swallowed. The two nearest look back
+const TRAILS = [[0.3, 4, 0.34], [0.48, 6, 0.46], [0.9, 9, 0.4]] as const
+const ORBIT = { reach: 0.72, lamps: 5 }
+const PAIR = [[-0.3, 0.0, 0.24], [0.3, 0.05, 0.2]] as const
+interface Gaze { t: number; bright: number; look: V2; mood: 'open' | 'glad' | 'shut' }
+function lanternAt([x, y]: V2, size: number, { mood }: Gaze, { lamps: [gold, shade, core] }: Sky): Material | null {
+  const [u, v] = [x / size, y / size]
+  if (mood === 'glad') return Math.abs(v - 0.3 + u * u * 1.1) < 0.24 && Math.abs(u) < 0.85 ? gold! : null
+  if (mood === 'shut') return Math.abs(v + 0.1) < 0.16 && Math.abs(u) < 0.7 ? shade! : null
+  if (v > 0.62 && v < 0.92 && Math.abs(u) < 0.62 - (v - 0.62) * 1.1) return shade!
+  if (v < -0.62 && v > -0.86 && Math.abs(u) < 0.46) return shade!
+  if (Math.abs(v) >= 0.62 || Math.abs(u) > 0.66 - v * v * 0.5) return null
+  return Math.hypot(u, v) < 0.36 ? core! : gold!
 }
+const wellOf = (sky: Sky, gaze: Gaze) => {
+  const { deeps, trail, lamps } = sky
+  const { t, bright, look } = gaze
+  return paint(deeps[0]!.color, deeps[0]!.look, ([x, y, z]) => {
+    if (z < 0) return deeps[1]!
+    for (const [cx, cy, size] of PAIR) {
+      const found = lanternAt([x - look[0] - cx, y - look[1] - cy], size * bright, gaze, sky)
+      if (found) return found
+    }
+    const [far, turn] = [Math.hypot(x, y), Math.atan2(x, y) / TAU + 1]
+    const slot = ((turn - t / ORBIT.lamps) * ORBIT.lamps) % 1
+    const near = Math.hypot((slot - 0.5) * (TAU / ORBIT.lamps) * ORBIT.reach, far - ORBIT.reach)
+    if (near < 0.045) return lamps[2]!
+    if (near < 0.085) return lamps[0]!
+    if (Math.abs(far - ORBIT.reach) < 0.022 && slot > 0.5 && slot < 0.95) return trail
+    if (TRAILS.some(([reach, arcs, share]) => Math.abs(far - reach) < 0.022 && ((turn - t / arcs) * arcs + reach * 7) % 1 < share)) return trail
+    return far > 0.95 ? deeps[2]! : far > 0.8 ? deeps[1]! : null
+  })
+}
+
 const fishcake = paint('#fff6ea', { gloss: 0.2 }, ([x, , z]) => {
   const far = Math.hypot(x, z)
   return Math.abs(((far * 1.7 - Math.atan2(x, z) / TAU + 2) % 1) - 0.5) < 0.17 && far < 0.8 ? fishcakeSwirl : null
 })
 const fishcakeSwirl = paint('#ff7f9c')
-const yolk = paint('#ffb02e', { gloss: 0.6 })
 const nori = paint('#1f4a3c', { grain: 0.12 })
-// What the bag had in mind around midnight
-const supper = (k: Rig, wide: number) => {
-  k.ball([wide * 0.62, 0.38, wide * 0.5], [0.2, 0.05, 0.2], fishcake)
-  k.ball([-wide * 0.7, 0.37, wide * 0.1], [0.19, 0.06, 0.16], letter)
-  k.ball([-wide * 0.7, 0.42, wide * 0.1], [0.09, 0.05, 0.08], yolk)
-  k.plate([[-0.2, 0], [0.2, 0], [0.22, 0.52], [-0.18, 0.5]], 0.04, nori, { pos: [wide + 0.16, 0.24, -0.12], rot: [-12, 50, -34] })
+const noodle = paint('#ffe9b8', { gloss: 0.3 })
+// What the cloak had in mind around midnight
+const supper = (k: Rig, wide: number, t: number) => {
+  k.ball([-wide * 0.56, -wide * 0.62, 0.12], [0.17, 0.05, 0.17], fishcake, [80, 0, 0])
+  k.plate([[-0.16, 0], [0.16, 0], [0.18, 0.5], [-0.14, 0.48]], 0.04, nori, { pos: [wide * 0.78, wide * 0.42, 0.02], rot: [-6, 0, -42] })
+  for (const [x, long, lag] of [[0.1, 0.5, 0], [0.22, 0.36, 0.2], [0.34, 0.46, 0.4]] as const) {
+    const swing = Math.sin((t - lag) * TAU) * 0.03
+    k.tube([[x * 0.8, -wide * 0.7, 0.12], [x, -wide * 1.02, 0.2], [x + swing, -wide * 1.04 - long * 0.5, 0.18], [x + swing * 2, -wide * 1.02 - long, 0.14]], 0.035, 0.03, noodle)
+  }
 }
 
-// Great dark bag with the night sky down its throat
+function strayLamp(k: Rig, at: V3, size: number) {
+  k.at({ pos: at, rot: [0, 34, 0], scale: size }, () => {
+    k.ball([0, 0, 0], [0.12, 0.14, 0.12], lanternLight)
+    k.cone([0, 0.1, 0], [0, 0.26, 0], 0.13, lanternCap)
+    k.ball([0, -0.14, 0], [0.09, 0.03, 0.09], lanternCap)
+  })
+}
+const lanternLight = paint('#ffc24a', { glow: true })
+const lanternCap = paint('#6a4a8c', { gloss: 0.3 })
+
+// Small, and very sure of their string
+function gloved(k: Rig, at: V3, turn: number, grip: number) {
+  k.at({ pos: at, rot: [0, 0, turn] }, () => {
+    k.ball([0, 0, 0], [0.13, 0.12, 0.11], nightGlove)
+    for (const lift of [-0.06, 0.01, 0.08]) k.limb([-0.05, lift, 0.06], [-0.13 + grip * 0.05, lift + 0.01, 0.1 - grip * 0.02], 0.042, 0.038, nightGlove)
+    k.limb([0.0, 0.08, 0.06], [-0.05, 0.16, 0.09], 0.045, 0.04, nightGlove)
+  })
+}
+
+// A cloak of night. Its throat is drawn with a string, and it looks out of there
 const nyumbra: Creature = {
-  id: 'nyumbra', size: 0.98, gait: 'drift', head: { at: [0, 1.35, 0.1], r: 1.15 },
+  id: 'nyumbra', size: 1, gait: 'drift', life: { nod: 0 }, head: { at: [0, 2.2, 0.55], r: 1.1 },
   build(k, p) {
-    const drawing = p.special === 0.5
-    const gaping = p.special === 1
-    const open = Math.max(-0.5, 0.45 + wave(p, 0.05) + p.strike * 0.55 + p.cast * 0.25 + p.joy * 0.2 + p.special * 0.6 + (p.eat && p.eat < 1 ? 0.4 : 0) - (p.eat === 1 ? 0.75 : 0) - p.sleep * 0.8 - p.sad * 0.4 - p.wind * 0.2)
-    const bend = 26 + wave(p, 3, 0.12) + p.strike * 34 - p.wind * 24 - p.hurt * 16 + p.sad * 30 + p.sleep * 34 + (gaping ? 20 : 0) - p.joy * 8
-    const plump = p.wind * 0.06 + (p.eat === 1 ? 0.08 : 0) + (drawing ? 0.05 : 0) + p.breath * 0.01
-    const strength = 0.32 + Math.max(0, wave(p, 1)) * 0.05 + p.cast * 0.14 + p.special * 0.12 - p.sad * 0.16 - p.sleep * 0.1
-    k.at({ pos: [0, 0.2 + wave(p, 0.04) - p.sleep * 0.16 - p.sad * 0.08 - (gaping ? 0.1 : 0), 0], scale: [1 + plump, 1 + plump * 0.5, 1 + plump] }, () => {
-      k.soft(0.16, () => {
-        k.ball([0, 0.72, 0], [0.86, 0.6, 0.78], echo(VELVET, velvetLook, [0.86, 0.6], p.t, strength, velvetDeep))
-        k.ball([0, 1.08, 0], [0.6, 0.48, 0.55], paint(VELVET, velvetLook, ([x, y, z]) => (y > 0.25 && Math.sin(Math.atan2(x, z) * 9) > 0.45 ? velvetFold : null)))
-      })
-      for (const turn of [40, 160, 280]) k.at({ rot: [0, turn, 0] }, () => {
-        const sway = wave(p, 0.09, turn / 400)
-        k.tube(curve([0, 0.42, 0.3], [0, 0.0, 0.42], [0.1 + sway, -0.2, 0.4], [0.36 + sway * 1.4, 0.02, 0.44]), 0.2, 0.02, velvetDeep)
-      })
-      k.at({ pos: [0.04, 0.82, -0.75], rot: [8, 180, 24], scale: 1.7 }, () => k.plate(CRESCENT, 0.06, hem))
-      if (p.strike < 1) k.both(() => k.eye([0.29, 1.0, 0.56], [0.4, 0.1, 1], [0.17, 0.17], { style: p.sad || p.rest ? 'calm' : 'sly', iris: '#ffb52e', white: '#fff3c4', dark: '#1a0f33', look: [0, p.sad * -0.5] }))
-      k.at({ pos: [0, 1.5 + (gaping ? 0.16 : 0), 0.02 - (gaping ? 0.1 : 0)], rot: [bend, 0, wave(p, 3, 0.2) + p.sleep * 24] }, () => {
-        const wide = 0.27 + Math.max(0, open) * 0.24
-        const sky = k.skin ? BROTH : NIGHT
-        k.limb([0, -0.2, 0], [0, -0.06, 0], 0.36, 0.26, velvetFold)
-        k.ring([0, 0.1, 0], wide + 0.05, 0.07, moonGold)
-        if (open > 0) k.ball([0, 0.3, 0], [wide + 0.12 + open * 0.13, 0.05, wide + 0.12 + open * 0.13], throatOfStars(sky, p.t, wide + 0.3))
-        frill(k, 9, wide, 14 + open * 36, 0.72, 1, [0, 1, 2].map((i) => nightCloth(sky, i === 1 ? '#3a2c7a' : VELVET, p.t, i * 0.31)))
-        k.both((side) => {
-          const lift = p.joy * 0.4 + p.cast * 0.3 + p.special * 0.3 + p.wind * 0.3 - p.sad * 0.2
-          const sway = wave(p, 0.07, 0.25 + side * 0.05)
-          const out = Math.max(0, open) * 0.16
-          const end: V3 = [0.96 + out + sway * 0.4, -0.5 + lift * 1.3 + sway - p.strike * 0.1, 0.2 + p.strike * 0.3]
-          k.tube(curve([wide + 0.06, 0.04, 0], [wide + 0.42, 0.1, 0.02], [1.1 + out, 0.12 + lift, 0.1], end), 0.045, 0.04, moonGold)
-          k.plate(CRESCENT, 0.06, mote, { pos: [end[0], end[1] - 0.15, end[2]], rot: [-bend, 34, side * 24 + sway * 120], round: 0.025 })
-        })
-        if (open > 0.3) for (let i = 0; i < 5; i++) {
-          const fall = (p.t + i / 5) % 1
-          const angle = i * 2.4 + fall * 3
-          const reach = (1 - fall) * (0.62 + p.special * 0.2)
-          k.ball([Math.sin(angle) * reach, 0.46 + (1 - fall) * (0.42 - p.joy * 0.2), Math.cos(angle) * reach], 0.022 + (1 - fall) * 0.022, mote)
-        }
-        if (k.skin && open > 0) supper(k, wide)
-        if (k.skin) chopsticks(k, { pos: [-0.12 - wide * 0.5, 0.62, 0.2], rot: [0, 28, -9] }, 0.56, 4)
-        k.wear([wide + 0.2, 0.34, -0.2], 0.46, [-16, 0, -48])
-      })
-    })
+    const [ties, spills] = [p.special === 0.5 ? 1 : 0, p.special === 1 ? 1 : 0]
+    const gulped = p.eat === 1 ? 1 : 0
+    const lunge = p.strike
+    const open = Math.max(0.2, 0.95 + wave(p, 0.03) + lunge * 0.2 + p.cast * 0.1 + p.joy * 0.05 + spills * 0.16 - p.wind * 0.56 - ties * 0.72 - gulped * 0.62 - p.sleep * 0.7 - p.sad * 0.2 - p.hurt * 0.12)
+    const bow = 16 + wave(p, 4, 0.1) + lunge * 14 - p.wind * 20 + p.sad * 26 + p.sleep * 30 + p.eat * 10 - p.joy * 12 - p.cast * 10 - p.hurt * 16 - spills * 16 + ties * 6
+    const high = wave(p, 0.04) - p.sleep * 0.34 - p.rest * 0.26 - p.sad * 0.16 - p.joy * 0.04 + p.cast * 0.06
+    const throat: V3 = [0, 1.3 + high - lunge * 0.1, lunge * 0.24 - p.wind * 0.1]
+    const gust = 0.16 + wave(p, 0.09, 0.15) + p.walk * 0.1 + p.joy * wave(p, 0.12) - p.hurt * 0.3 - (p.sleep + p.rest + p.sad) * 0.12
+    const wide = 0.72 + p.cast * 0.12 + spills * 0.1 + p.rest * 0.12 + p.sleep * 0.14 - p.wind * 0.12
+    cloak(k, p, throat, gust, wide)
+    k.at({ pos: throat, rot: [bow, p.view === 'front' ? 6 : -4, wave(p, 2, 0.3) + p.hurt * 10 + p.sleep * 12] }, () => hood(k, p, open, spills, gulped))
+    drawstring(k, p, throat, open)
+    if (spills) for (const [x, y, z, size] of [[-1.34, 2.5, 0.5, 1.6], [1.4, 2.6, 0.3, 1.4], [1.3, 1.5, 0.8, 1.7], [-1.3, 1.3, 0.8, 1.3], [0.86, 3.24, 0.1, 1.2]] as const) strayLamp(k, [x, y, z], size)
+    if (p.eat && !gulped) strayLamp(k, [0.02, 1.5, 1.24], 1.5)
   },
+}
+
+function cloak(k: Rig, p: Pose, [x, y, z]: V3, gust: number, wide: number) {
+  const folds = 12
+  const pooled = p.sleep + p.rest * 0.8
+  const tips: [from: V3, to: V3][] = []
+  k.soft(0.12, () => steps(folds).slice(0, -1).forEach((share, i) => {
+    const turn = share * TAU + 0.2
+    const [s, c] = [Math.sin(turn), Math.cos(turn)]
+    const out = wide * (i % 2 ? 1 : 0.86)
+    const flutter = wave(p, 0.04, share * 2)
+    const low = [0.34, 0.16, 0.44, 0.24][i % 4]! + flutter - pooled * 0.12
+    // Blown to one side, longest there
+    const blown = gust * (1 + Math.max(0, s) * 1.8 - c * 0.3)
+    const path: V3[] = [
+      [x + s * 0.13, y - 0.02, z + c * 0.12], [x * 0.7 + s * 0.4, y * 0.74, z * 0.7 + c * 0.36],
+      [x * 0.3 + s * out * 0.72 + blown * 0.35, y * 0.42, c * out * 0.64 + z * 0.3], [s * out + blown, low, c * out * 0.8 - 0.04],
+    ]
+    path.slice(1).forEach((to, n) => k.limb(path[n]!, to, [0.13, 0.17, 0.17][n]!, [0.17, 0.17, 0.12][n]!, cloakFold(p.t, i, n / 3, (n + 1) / 3)))
+    tips.push([path[3]!, [s * out * 1.08 + blown * 1.7 + 0.08, Math.max(0.02, low - 0.22 + Math.max(0, s) * 0.12), c * out * 0.86 - 0.1]])
+  }))
+  // Torn, and still going where the wind went
+  tips.forEach(([from, to], i) => k.cone(from, to, 0.125, i % 3 ? midnight : velvetFold))
+  for (const [s, c, high, size] of [[1.02, 0.0, 0.42, 0.075], [1.12, -0.4, 0.62, 0.05], [1.3, 0.1, 0.24, 0.045]] as const) {
+    k.ball([s * wide + gust * 2.4 + wave(p, 0.05, high), high + wave(p, 0.06, size * 9), c], size, size > 0.06 ? midnight : hem)
+  }
+}
+
+const RIM = 0.96
+// Cloth gathered at the string, wide where it looks out, with a tired peak
+function hood(k: Rig, p: Pose, open: number, spills: number, gulped: number) {
+  const reach = RIM * open
+  const [middle, ahead] = [0.16 + reach * 0.86, 0.42 - Math.max(0, 1 - open) * 0.2]
+  const rimAt = (turn: number, out: number, lift: number): V3 => {
+    const [s, c] = [Math.sin(turn), Math.cos(turn)]
+    const peak = Math.max(0, c) ** 5
+    return [s * reach * out, middle + c * reach * (out + peak * 0.16), ahead + lift + peak * 0.12]
+  }
+  const ribs = 14
+  k.soft(0.12, () => {
+    k.ball([0, middle * 0.8, 0.02], [reach * 0.72 + 0.1, reach * 0.74 + 0.1, 0.24 + reach * 0.16], nightBack(p.t))
+    steps(ribs).slice(0, -1).forEach((share, i) => {
+      const turn = share * TAU
+      const bulge: V3 = [Math.sin(turn) * reach * 0.74, middle * 0.86 + Math.cos(turn) * reach * 0.74, ahead * 0.3]
+      k.limb([Math.sin(turn) * 0.12, 0.02, Math.cos(turn) * 0.1], bulge, 0.12, 0.13 + open * 0.07, i % 2 ? velvetPlain : velvetFold)
+      k.limb(bulge, rimAt(turn, 0.98, -0.02), 0.13 + open * 0.07, 0.08 + open * 0.03, i % 2 ? velvetPlain : velvetFold)
+    })
+    const [tip, fold] = [rimAt(0, 0.96, -0.1), wave(p, 0.05, 0.4)]
+    k.tube([tip, [tip[0] + 0.08, tip[1] + 0.1 * open, tip[2] - 0.24], [tip[0] + 0.24 + fold, tip[1] + 0.06 * open - p.sad * 0.16, tip[2] - 0.56], [tip[0] + 0.42 + fold * 2, tip[1] - 0.22 - p.sad * 0.16, tip[2] - 0.7]], 0.25 * open + 0.05, 0.05, velvetPlain)
+  })
+  const ripples = 40
+  const lip = steps(ripples).map((share): V3 => {
+    const ruffle = Math.sin(share * TAU * 10 + p.t * TAU)
+    return rimAt(share * TAU, 1.04 + ruffle * 0.035, 0.06 + ruffle * 0.05)
+  })
+  k.tube(lip, 0.05 + open * 0.02, 0.05 + open * 0.02, hem)
+  if (gulped) k.ball([0, middle + 0.04, ahead + 0.02], [0.2, 0.2, 0.16], swallowedGlow)
+  k.at({ pos: [0, middle + reach * 0.03, ahead - 0.02] }, () => {
+    const mood = p.blink || p.sleep ? 'shut' : p.joy ? 'glad' : 'open'
+    const bright = 1.25 + p.cast * 0.25 + p.strike * 0.2 - p.sad * 0.25 - spills * 0.4
+    k.ball([0, 0, 0], [reach * 0.98, reach * 1.04, 0.07], wellOf(k.skin ? BROTH : NIGHT, { t: p.t + p.cast * 0.5 + p.strike * 0.4, bright, look: [wave(p, 0.04, 0.2), -0.02 - p.sad * 0.2 - p.rest * 0.08], mood }))
+    if (k.skin && open > 0.6) supper(k, reach, p.t)
+  })
+  if (open > 0.5) k.at({ pos: [-0.12, middle * 0.84, -0.26 - reach * 0.14], rot: [8, 180, -20], scale: 2.6 * reach }, () => k.plate(CRESCENT, 0.05, moonGold, { round: 0.02 }))
+  if (k.skin) chopsticks(k, { pos: [0.0, middle + reach * 0.5, -0.2], rot: [0, -20, 40] }, 0.86, 7)
+  k.wear([0.1, middle + reach * 0.96, ahead * 0.42], 0.24 + reach * 0.3, [-8, 0, -10])
+}
+const nightBack = (t: number) => paint(VELVET, velvetLook, ([x, y, z]) => (z > 0 ? null : starAt(x + 3, y + 3, t, 0.3, 0.3)))
+const velvetPlain = paint(VELVET, velvetLook)
+const swallowedGlow = paint('#ffc24a', { glow: true })
+
+function drawstring(k: Rig, p: Pose, [x, y, z]: V3, open: number) {
+  k.ring([x, y + 0.02, z], 0.235, 0.05, moonGold, [10, 0, 0])
+  const pull = Math.max(0, 0.9 - open)
+  k.both((side) => {
+    const lift = p.joy * 0.62 + p.cast * 0.42 + p.strike * 0.2 - p.sad * 0.1 - p.sleep * 0.12
+    const reach = p.eat && p.eat < 1 ? 1 : 0
+    const sway = wave(p, 0.03, 0.25 + side * 0.1)
+    const hand: V3 = [x + 0.4 + pull * 0.34 + p.joy * 0.3 + p.cast * 0.3 - reach * 0.24, y - 0.3 + lift - pull * 0.04 + sway + reach * 0.16, z + 0.48 + p.strike * 0.12 + reach * 0.34 - p.joy * 0.2]
+    k.limb([x + 0.24, y - 0.42, z + 0.16], [hand[0] + 0.05, hand[1] - 0.04, hand[2] - 0.08], 0.15, 0.13, velvetFold)
+    k.ball([hand[0] + 0.03, hand[1] - 0.02, hand[2] - 0.04], [0.13, 0.12, 0.12], hem)
+    gloved(k, hand, 14 + lift * 40, 1 - p.joy)
+    k.tube([[x + 0.12, y + 0.0, z + 0.2], [x + 0.2, y - 0.08 + lift * 0.3, z + 0.36], [hand[0] - 0.04, hand[1] + 0.02, hand[2] + 0.08]], 0.034, 0.034, moonGold)
+    const end: V3 = [hand[0] - 0.02 + sway, hand[1] - 0.42, hand[2] + 0.06]
+    k.tube([[hand[0] - 0.04, hand[1], hand[2] + 0.08], [hand[0] - 0.03, hand[1] - 0.2, hand[2] + 0.08], end], 0.034, 0.03, moonGold)
+    k.plate(CRESCENT, 0.06, mote, { pos: [end[0], end[1] - 0.1, end[2]], rot: [0, 34, side * 24 + sway * 200], round: 0.02 })
+  })
 }
 
 const PORCELAIN = '#fdeadf'
