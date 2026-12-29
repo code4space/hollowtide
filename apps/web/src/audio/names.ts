@@ -29,6 +29,8 @@ export const ORRERY = ['orreryCall', 'orreryGear', 'orreryRing', 'orreryRare', '
 export const MATE = ['mateTakes', 'mateGives', 'mateCalls', 'mateNotices'] as const
 export const GROWING = ['rankCoin', 'newTouch', 'mastery', 'starLit', 'radiant', 'familyRank'] as const
 export const TRIALS = ['stillWater', 'reflection', 'vowKept', 'vowBroken'] as const
+/** Trying a team out, and keeping it. */
+export const PLANS = ['diceRoll', 'chalkTally', 'lineupKept', 'waxSeal'] as const
 /** Changes into the sixth tier and up. */
 export const RITES = ['greatLight', 'greatLand', 'riteRotinoo', 'riteTelescopard', 'riteNyumbra'] as const
 /** The Tide Mill. The wheel is a loop that follows its pace. */
@@ -77,7 +79,7 @@ export const BLOWS = [
 ] as const
 
 export const SOUNDS = [
-  ...INTERFACE, ...CAPTAIN, ...SHORE, ...CATCHING, ...STAIR, ...ORRERY, ...MATE, ...GROWING, ...TRIALS, ...RITES, ...MILL, ...DEFEATS, ...SKILLS, ...BLOWS, ...SLEEPER_SOUNDS,
+  ...INTERFACE, ...CAPTAIN, ...SHORE, ...CATCHING, ...STAIR, ...ORRERY, ...MATE, ...GROWING, ...TRIALS, ...PLANS, ...RITES, ...MILL, ...DEFEATS, ...SKILLS, ...BLOWS, ...SLEEPER_SOUNDS,
   'click', 'tick', 'select', 'notify', 'faint', 'hit', 'lose', 'win', 'evolve', 'heal', 'roar', 'grow',
   'crit', 'weak', 'resist', 'miss', 'barrier', 'shatter', 'buff', 'debuff', 'status',
   'charmThrow', 'charmShake', 'caught', 'escape', 'reward', 'levelUp', 'claim', 'page', 'step',
@@ -100,8 +102,9 @@ export const PARTS = {
   orrery: ORRERY,
   mill: MILL,
   growing: [...GROWING, 'echoIn'],
-  trials: [...TRIALS, 'trialPassed'],
-  rites: [...TRIALS, ...RITES, 'evolvedGreat'],
+  trials: [...TRIALS, 'waxSeal', 'trialPassed'],
+  rites: [...TRIALS, 'waxSeal', ...RITES, 'evolvedGreat'],
+  plans: PLANS,
 } as const
 
 export const PLACES = ['harbor', 'cove', 'drybell', 'lanternmire', 'kiln', 'vane', 'stillwater', 'tower', 'undertow', 'mill', 'stair', 'orrery'] as const

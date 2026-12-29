@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import type { CreatureView, EvolveResult } from '@hollowtide/contracts'
 import { useEvolveMutation, useGetCreatureQuery, useGetPlayerQuery } from '../../api/endpoints'
+import { usePart } from '../../audio/usePart'
 import type { Prompt } from '../../life/Familiar'
 import type { Reactions } from '../../life/reactions'
 import { Screen } from '../../ui/Screen'
@@ -86,6 +87,7 @@ export default function CreaturePage() {
   const { id = '' } = useParams()
   const creature = useGetCreatureQuery(id)
   const { shelf = '' } = shelfStateOf(useLocation().state)
+  usePart('growing')
   // The shelves were scrolled, this page starts at its top
   useLayoutEffect(() => {
     window.scrollTo?.({ top: 0, behavior: 'instant' })

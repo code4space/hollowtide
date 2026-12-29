@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { audio } from '../../../audio/AudioManager'
+import { useOwnSounds, type OwnSounds } from '../../../audio/OwnSounds'
+import { usePart } from '../../../audio/usePart'
 import type { SpeciesView } from '@hollowtide/contracts'
 import { prefersReducedMotion, wait } from '../../../lib/motion'
-import { cuesOf, prologueCuesOf, type Cue } from './cues'
+import { cuesOf, themeOf, type Cue } from './cues'
 import { riteFrame, type RiteFrame } from './frame'
 import { LOOKS } from '../../../stage/looks'
 import { isGreat, prologueOf } from './prologue'
 import { Rite, type Actor } from './rite'
-import { calmMomentAt, endOf, momentAt, NAMED, stepAt, type Step } from './timeline'
+import { CALM, calmMomentAt, endOf, momentAt, NAMED, stepAt, type Step } from './timeline'
 
 const FIRST: Step = { named: false, news: 0, done: false }
 // Slow pictures never hold up the news
@@ -17,7 +18,7 @@ const LONGEST_STEP = 0.1
 
 const actorOf = (species: SpeciesView): Actor => ({ sprite: species.sprite, element: species.elements[0]!, great: isGreat(species) })
 const windowFrame = () => riteFrame(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1)
-const play = ({ sound, pitch }: Cue) => (sound === 'jingle' ? audio.jingle('evolved') : audio.play(sound, { pitch }))
+const ring = (sounds: OwnSounds, cue: Cue) => ('jingle' in cue ? sounds.jingle(cue.jingle) : sounds.play(cue.sound, { pitch: cue.pitch }))
 
 function useWindowFrame() {
   const [frame, setFrame] = useState<RiteFrame>(windowFrame)
@@ -47,11 +48,10 @@ export function useRite(canvas: RefObject<HTMLCanvasElement | null>, { from, to,
   const clock = useRef(0)
   // The rite itself begins when the two are one
   const begins = to ? prologueOf(to, calm) : 0
-  const cues = useMemo(() => {
-    if (!to || calm) return []
-    const rite = cuesOf(LOOKS[to.elements[0]!], news).map((cue) => ({ ...cue, at: cue.at + begins }))
-    return begins ? [...prologueCuesOf(to.sprite, begins), ...rite] : rite
-  }, [to, calm, news, begins])
+  const great = to !== null && isGreat(to)
+  const sounds = useOwnSounds()
+  usePart(great ? 'rites' : null)
+  const cues = useMemo(() => (to ? cuesOf({ sprite: to.sprite, look: LOOKS[to.elements[0]!], news, great, calm, begins }) : []), [to, news, great, calm, begins])
 
   useEffect(() => {
     if (!to) return
@@ -67,7 +67,7 @@ export function useRite(canvas: RefObject<HTMLCanvasElement | null>, { from, to,
         const before = clock.current
         clock.current += Math.min(LONGEST_STEP, Math.max(0, time - last) / 1000)
         last = time
-        for (const cue of cues) if (cue.at >= before && cue.at < clock.current) play(cue)
+        for (const cue of cues) if (cue.at >= before && cue.at < clock.current) ring(sounds, cue)
         const now = clock.current - begins
         const next = stepAt(now, news, calm)
         if (JSON.stringify(next) !== latest) {
@@ -92,10 +92,11 @@ export function useRite(canvas: RefObject<HTMLCanvasElement | null>, { from, to,
       open = false
       cancelAnimationFrame(request)
     }
-  }, [canvas, from, to, frame, news, calm, cues, begins])
+  }, [canvas, from, to, frame, news, calm, cues, begins, sounds])
 
   function skip() {
-    if (clock.current < begins + NAMED && !calm) audio.jingle('evolved')
+    sounds.cut()
+    if (clock.current < begins + (calm ? CALM.fade : NAMED)) sounds.jingle(themeOf(great))
     clock.current = Math.max(clock.current, begins + endOf(news))
   }
 

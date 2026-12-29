@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LOOKS } from '../../../stage/looks'
-import { cuesOf, prologueCuesOf } from './cues'
+import { cuesOf } from './cues'
 import { finaleOf } from './finale'
 import { CALM_PROLOGUE, FACE_TO_FACE, isGreat, meetingAt, PROLOGUE, prologueOf } from './prologue'
 import { BEATS, momentAt, stepAt } from './timeline'
@@ -58,12 +58,10 @@ describe('the moment of a last form', () => {
   })
 
   it('has a sound of its own inside the rite', () => {
-    const plain = prologueCuesOf('dolmenace', PROLOGUE.end).length
-    for (const sprite of LAST) {
-      const cues = prologueCuesOf(sprite, PROLOGUE.end)
-      expect(cues.length).toBeGreaterThan(plain)
-      expect(cues.slice(plain).every(({ at }) => at >= PROLOGUE.end)).toBe(true)
-    }
-    expect(cuesOf(LOOKS.gale, 2)[0]!.at).toBeLessThan(PROLOGUE.glide)
+    const heard = (sprite: string) => cuesOf({ sprite, look: LOOKS.gale, news: 2, great: true, calm: false, begins: PROLOGUE.end })
+    const plain = heard('dolmenace').map((cue) => JSON.stringify(cue))
+    const own = LAST.map((sprite) => heard(sprite).filter((cue) => !plain.includes(JSON.stringify(cue))))
+    expect(own.map((cues) => cues.length)).toEqual([1, 1, 1])
+    expect(own.flat().every(({ at }) => at >= PROLOGUE.end + BEATS.swap)).toBe(true)
   })
 })

@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BattleEvent, BattleRewards, BattleView, VowStandView } from '@hollowtide/contracts'
 import { creature, makeBattle, makeUnit, mockApi, signedInHandlers } from '../../../test/fixtures'
 import { makeVow } from '../../../test/helm'
+import { listen } from '../../../test/heard'
 import { renderApp } from '../../../test/renderApp'
 import { sceneFor } from '../stage/sceneFor'
 import { buildFrames } from '../timeline'
@@ -41,6 +42,38 @@ describe('the seal of a vow', () => {
   it('writes long counts as a number', () => {
     render(<VowSeal vow={makeVow({ gauge: { value: 7, max: 20 } })} />)
     expect(screen.getByRole('img', { name: '7 of 20' }).textContent).toBe('7/20')
+  })
+})
+
+describe('what a trial sounds like', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it.each([['kept', 'vowKept'], ['broken', 'vowBroken']] as const)('tells once that a vow is %s, and not again after a reload', (state, name) => {
+    const sounds = listen()
+    const { rerender, unmount } = render(<VowSeal vow={makeVow()} />)
+    expect(sounds.names()).toEqual([])
+    for (let times = 0; times < 2; times++) rerender(<VowSeal vow={makeVow({ state })} />)
+    expect(sounds.names()).toEqual([name])
+    unmount()
+    expect(sounds.heard[0]!.stopped).not.toBeNull()
+    render(<VowSeal vow={makeVow({ state })} />)
+    expect(sounds.names()).toEqual([name])
+  })
+
+  it.each([[true, 'trialPassed'], [false, 'defeat']])('when it is passed: %s, ends with %s', async (passed, theme) => {
+    const sounds = listen()
+    await finish({ passed, kept: passed })
+    expect(sounds.heard.filter(({ kind }) => kind === 'jingle').map(({ name }) => name)).toEqual([theme])
+    expect(sounds.count('waxSeal')).toBe(passed ? 1 : 0)
+  })
+
+  it('is ready when somebody comes back in the middle', async () => {
+    const sounds = listen()
+    mockApi({ ...signedInHandlers, 'GET battles/active': () => ({ body: { battle: trial() } }) })
+    renderApp('/battle')
+    await screen.findByTestId('vow', {}, { timeout: 25_000 })
+    expect(sounds.parts).toContain('trials')
+    expect(sounds.tracks.at(-1)).toBe('rival')
   })
 })
 

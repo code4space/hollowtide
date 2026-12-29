@@ -1,8 +1,9 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { settingsChanged, type BattleSpeed } from '../../settings/settingsSlice'
 import { makeMate, mockMate } from '../../../test/helm'
 import { makeBattle } from '../../../test/fixtures'
+import { listen } from '../../../test/heard'
 import { renderApp } from '../../../test/renderApp'
 import { battleStarted } from '../battleSlice'
 
@@ -152,6 +153,32 @@ describe('taking the wheel back', () => {
   })
 })
 
+describe('what the first mate sounds like', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const said = (sounds: ReturnType<typeof listen>) => sounds.names().filter((name) => name.startsWith('mate'))
+
+  it('takes the wheel once, whatever is ordered, and gives it back once', async () => {
+    const sounds = listen()
+    await enter()
+    await call()
+    await click('mate-order')
+    await click('stance-defensive')
+    expect(said(sounds)).toEqual(['mateTakes'])
+    await key('Escape')
+    await aWhile()
+    expect(said(sounds)).toEqual(['mateTakes', 'mateGives'])
+  })
+
+  it('raps on the rail when it stops by itself', async () => {
+    const sounds = listen()
+    const { overtake } = await enter()
+    overtake()
+    await call()
+    await waitFor(() => expect(isSteering()).toBe(false))
+    expect(said(sounds)).toEqual(['mateTakes', 'mateNotices'])
+  })
+})
+
 describe('when something goes wrong', () => {
   it('stops and shows the board of the server when the fight had moved on', async () => {
     const { orders, overtake } = await enter()
@@ -211,6 +238,17 @@ describe('starting by itself', () => {
     await click('stance-balanced')
     act(() => void store.dispatch(battleStarted(next())))
     await waitFor(() => expect(isSteering()).toBe(true))
+  })
+
+  it('says so when a fight begins in its hands', async () => {
+    const { store } = await withHabit()
+    await click('stance-balanced')
+    const sounds = listen()
+    act(() => void store.dispatch(battleStarted(next())))
+    await waitFor(() => expect(isSteering()).toBe(true))
+    await aWhile()
+    expect(sounds.count('mateTakes')).toBe(1)
+    vi.restoreAllMocks()
   })
 
   it('stays away for the rest of a fight in which it was sent away', async () => {

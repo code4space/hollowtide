@@ -13,6 +13,7 @@ import { growing, rites, trials } from './growth.ts'
 import { mate } from './mate.ts'
 import { mill } from './mill.ts'
 import { orrery } from './orrery.ts'
+import { plans } from './plans.ts'
 import { shore } from './shore.ts'
 import { skills } from './skills.ts'
 import { sleepers } from './sleepers/index.ts'
@@ -72,6 +73,7 @@ export const bank: Record<SoundName, Recipe> = {
   ...mate,
   ...growing,
   ...trials,
+  ...plans,
   ...rites,
   ...mill,
   ...controls,

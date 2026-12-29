@@ -18,7 +18,7 @@ export function useKeep({ saved, slots }: Pick<LineupsView, 'saved' | 'slots'>, 
     if (!slot) return onFull(keeping)
     const { error } = await save({ slot, name: keeping.name, creatureIds: keeping.ids })
     if (error) return toast(errorMessage(error), { tone: 'bad' })
-    audio.play('teamIn')
+    audio.play('lineupKept')
     toast(`${keeping.name} is kept in place ${slot}`, { icon: uiIcon('bookmark') })
   }
 }

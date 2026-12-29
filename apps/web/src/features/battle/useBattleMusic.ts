@@ -3,6 +3,7 @@ import type { BattleView } from '@hollowtide/contracts'
 import { useGetAdventureQuery } from '../../api/endpoints'
 import { audio, type Intensity, type TrackName } from '../../audio/AudioManager'
 import { useAmbience } from '../../audio/useAmbience'
+import { usePart } from '../../audio/usePart'
 import { showOf } from './boss/registry'
 import type { Frame } from './frame'
 
@@ -58,6 +59,7 @@ export function useBattleMusic(battle: BattleView | null, frame?: Frame) {
   useEffect(() => {
     audio.setIntensity(intensity)
   }, [intensity])
+  usePart(battle?.mode === 'trial' ? 'trials' : null)
   useAmbience(battle?.boss?.sleeper ? 'undertow' : null)
   // intensity outlives tracks
   useEffect(() => () => audio.setIntensity(0), [])
