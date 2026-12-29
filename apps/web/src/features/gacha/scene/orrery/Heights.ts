@@ -4,6 +4,7 @@ import { drawGlow } from '../../../../stage/glow'
 import type { View } from '../../../../stage/view'
 import { chance } from '../../../../stage/strokes'
 import { bolt } from './bolt'
+import type { Tinted } from './Tinted'
 
 const { sin, round, exp, max, min, floor, abs } = Math
 
@@ -30,7 +31,7 @@ export class Heights {
   private next = 2.4
   private salt = 1
 
-  constructor(private readonly art: Art, private readonly random: Random) {}
+  constructor(private readonly art: Art, private readonly tinted: Tinted, private readonly random: Random) {}
 
   strike(power: number, at = this.random()) {
     this.flash = max(this.flash, power)
@@ -80,38 +81,38 @@ export class Heights {
     for (const { name, high, pace, from } of SAILORS) {
       const room = view.width + 220
       const at = (((from * room + this.drift * pace) % room) + room) % room
-      this.art.draw(ctx, name, x - room / 2 + at, y + high + sin(this.drift * 0.4 + from * 9) * 2)
+      this.tinted.draw(ctx, name, x - room / 2 + at, y + high + sin(this.drift * 0.4 + from * 9) * 2)
     }
   }
 
   // Before the dome, up to the rim of the floor
   drawNear(ctx: Ctx, view: View, y: number, { flood }: Weather) {
     const top = y + 44 - round(glide(flood) * RISES)
-    this.tile(ctx, view, 'near', 0, top, 4)
+    this.tile(ctx, view, 'near', 0, top, 4, this.tinted)
     if (this.flash < 0.04) return
-    this.lit(ctx, view, 'near-lit', 0, top, 4, [this.spot * view.width, 100 + this.flash * 80], this.flash * 0.8)
+    this.lit(ctx, view, 'near-lit', 0, top, 4, [this.spot * view.width, 100 + this.flash * 80], this.flash * 0.8, this.tinted)
   }
   // Around the foot of the cliff
   drawBelow(ctx: Ctx, view: View, y: number, { flood }: Weather) {
     const top = y + 122 - round(glide(flood) * RISES * 1.1)
-    if (top - 46 < view.height) this.tile(ctx, view, 'near', 190, top, 7)
+    if (top - 46 < view.height) this.tile(ctx, view, 'near', 190, top, 7, this.tinted)
   }
 
   // One tile after the other
-  private tile(ctx: Ctx, view: View, name: string, shift: number, y: number, pace: number) {
-    const { sheet, at: [sx, sy, width, height], foot } = this.art.info(name)
-    for (let left = this.startOf(width, shift, pace); left < view.width; left += width) ctx.drawImage(this.art.sheet(sheet), sx, sy, width, height, left, round(y) - foot[1], width, height)
+  private tile(ctx: Ctx, view: View, name: string, shift: number, y: number, pace: number, from: Art | Tinted = this.art) {
+    const { sheet, at: [sx, sy, width, height], foot } = from.info(name)
+    for (let left = this.startOf(width, shift, pace); left < view.width; left += width) ctx.drawImage(from.sheet(sheet), sx, sy, width, height, left, round(y) - foot[1], width, height)
   }
   // The same tiles, shining around one place and fading to both sides
-  private lit(ctx: Ctx, view: View, name: string, shift: number, y: number, pace: number, [middle, reach]: Spot, power: number) {
-    const { sheet, at: [sx, sy, width, height], foot } = this.art.info(name)
+  private lit(ctx: Ctx, view: View, name: string, shift: number, y: number, pace: number, [middle, reach]: Spot, power: number, from: Art | Tinted = this.art) {
+    const { sheet, at: [sx, sy, width, height], foot } = from.info(name)
     const start = this.startOf(width, shift, pace)
     const [first, last] = [max(0, round(middle - reach)), min(view.width, round(middle + reach))]
     for (let x = first; x < last;) {
       const inTile = (x - start) % width
       const wide = min(STRIP, last - x, width - inTile)
       ctx.globalAlpha = clamp(power) * glide(1 - abs(x + wide / 2 - middle) / reach)
-      ctx.drawImage(this.art.sheet(sheet), sx + inTile, sy, wide, height, x, round(y) - foot[1], wide, height)
+      ctx.drawImage(from.sheet(sheet), sx + inTile, sy, wide, height, x, round(y) - foot[1], wide, height)
       x += wide
     }
     ctx.globalAlpha = 1

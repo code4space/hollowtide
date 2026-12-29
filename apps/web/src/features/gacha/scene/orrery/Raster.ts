@@ -49,6 +49,18 @@ const OVERLAP = 1.3
 const FARTHEST = -1e6
 const FADES = 90
 
+// The same few circles again and again
+const circles = new Map<number, Float32Array>()
+function circleOf(steps: number): Float32Array {
+  const known = circles.get(steps)
+  if (known) return known
+  const made = Float32Array.from({ length: steps * 2 }, (_, i) => (i % 2 ? sin : cos)(((i >> 1) / steps) * PI * 2))
+  // A page that changes its size needs others
+  if (circles.size > 40) circles.clear()
+  circles.set(steps, made)
+  return made
+}
+
 interface Picture { sheet: Sheet; image: ImageData; pixels: Uint32Array }
 function pictureOf(width: number, height: number): Picture {
   const sheet = makeSheet(width, height)
@@ -81,7 +93,8 @@ export class Raster {
   }
 
   private plot(px: number, py: number, depth: number, color: number, z: number) {
-    const [x, y] = [round(px) + this.x, round(py) + this.y]
+    const x = round(px) + this.x
+    const y = round(py) + this.y
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return
     const i = y * this.width + x
     if (this.depth[i]! > depth) return
@@ -100,11 +113,17 @@ export class Raster {
     const across = max(1, ceil(2 * half * max(abs(nx), abs(ndown)) * 1.15))
     const steps = ceil(radius * PI * 2 * OVERLAP)
     const last = steps * (1 - gap)
+    const circle = circleOf(steps)
+    const [left, top, base] = [mx, MIDDLE - my * STANDS + mz * LEANS, my * LEANS + mz * STANDS]
+    // Plain numbers from here on, this runs for every dot
     for (let i = 0; i < last; i++) {
-      const angle = (i / steps) * PI * 2
-      const [c, s] = [cos(angle), sin(angle)]
-      const [ex, ey, ez] = [ux * c + vx * s, uy * c + vy * s, uz * c + vz * s]
-      const [down, near] = [ez * LEANS - ey * STANDS, ey * LEANS + ez * STANDS]
+      const c = circle[i * 2]!
+      const s = circle[i * 2 + 1]!
+      const ex = ux * c + vx * s
+      const ey = uy * c + vy * s
+      const ez = uz * c + vz * s
+      const down = ez * LEANS - ey * STANDS
+      const near = ey * LEANS + ez * STANDS
       const turn = (i / steps) * ticks
       const isTick = ticks > 0 && turn - floor(turn) < 0.2
       const isInner = near < 0
@@ -123,7 +142,7 @@ export class Raster {
         const isLine = abs(share) < (lit > 0.3 ? 0.8 : 0.34)
         const edge = abs(share) > 0.82 ? 0.14 : isLine ? -0.1 : isTick && share * side > 0 ? -0.22 : 0
         const color = isLine && lit > 0.3 ? glow : toneAt(tones, tone + edge)
-        this.plot(mx + (r * ex + off * nx) * size, MIDDLE - my * STANDS + mz * LEANS + (r * down + off * ndown) * size, my * LEANS + mz * STANDS + depth, color, parts ? mz + r * ez : 0)
+        this.plot(left + (r * ex + off * nx) * size, top + (r * down + off * ndown) * size, base + depth, color, parts ? mz + r * ez : 0)
       }
       const thick = max(1, ceil(deep * max(abs(ex), abs(down)) * 1.15))
       const flat = 0.2 + max(0, sideLight) * 0.46 + (isTick ? -0.2 : 0) - far
@@ -131,7 +150,7 @@ export class Raster {
         const reach = radius - (k / thick) * deep
         const depth = reach * near + side * half * ndepth
         const size = 1 + depth / FAR
-        this.plot(mx + (reach * ex + side * half * nx) * size, MIDDLE - my * STANDS + mz * LEANS + (reach * down + side * half * ndown) * size, my * LEANS + mz * STANDS + depth + 0.2, lit > 0.7 && k === thick ? glow : toneAt(tones, flat + (k === 0 ? 0.16 : 0)), parts ? mz + reach * ez : 0)
+        this.plot(left + (reach * ex + side * half * nx) * size, top + (reach * down + side * half * ndown) * size, base + depth + 0.2, lit > 0.7 && k === thick ? glow : toneAt(tones, flat + (k === 0 ? 0.16 : 0)), parts ? mz + reach * ez : 0)
       }
     }
   }
@@ -157,10 +176,10 @@ export class Raster {
     }
   }
 
+  // Every dot is in its place
+  seal() { for (const picture of [this.back, this.front]) picture?.sheet.ctx.putImageData(picture.image, 0, 0) }
   flush(ctx: Ctx, x: number, y: number, side: 'back' | 'front' = 'back') {
     const picture = this[side]
-    if (!picture) return
-    picture.sheet.ctx.putImageData(picture.image, 0, 0)
-    ctx.drawImage(picture.sheet.canvas, round(x) - this.x, round(y) - this.y)
+    if (picture) ctx.drawImage(picture.sheet.canvas, round(x) - this.x, round(y) - this.y)
   }
 }

@@ -9,10 +9,12 @@ import { gradeOf, scriptFor } from '../../show/script'
 import { spotIn } from '../layout'
 import { STILL, type Body } from '../ways'
 import { FALLING_NAMES, fallingNamed, fallingNameOf } from './arrivals'
+import { Beat } from './Beat'
 import { cloudAt, Dome, HIDES } from './dome'
 import { orreryLayoutFor } from './layout'
 import { eased, lightsOf, poseOf } from './poses'
 import { ARMS, laidAt, MIDDLE, seenAt } from './space'
+import { Weather } from './Weather'
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8]
 const ELEMENTS: Element[] = ['gale', 'spark', 'lumen']
@@ -23,6 +25,57 @@ const WAY = Array.from({ length: 101 }, (_, i) => i / 100)
 const pen = () => Object.assign(paper().context, { createImageData: (width: number, height: number) => ({ data: new Uint8ClampedArray(width * height * 4) }) })
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen() as never) })
 afterEach(() => vi.restoreAllMocks())
+
+describe('two pictures that are painted dot by dot', () => {
+  const frames = (pace: number) => Array.from({ length: 40 }, (_, i) => i / pace)
+  const paintedAt = (pace: number) => {
+    const [first, second] = [new Beat(), new Beat()]
+    return frames(pace).map((time) => [first.take(time), second.take(time, first.isDue(time) || time === 0)])
+  }
+
+  it('take turns on a fast page', () => {
+    const later = paintedAt(60).slice(4)
+    for (const [first, second] of later) expect(Number(first) + Number(second)).toBeLessThanOrEqual(1)
+    expect(later.flat().filter(Boolean).length).toBeGreaterThanOrEqual(30)
+  })
+  it('are both painted every time on a slow one', () => {
+    expect(paintedAt(24).flat().every(Boolean)).toBe(true)
+  })
+  it('are painted at once after a change', () => {
+    const beat = new Beat()
+    expect([beat.take(1), beat.take(1.01)]).toEqual([true, false])
+    beat.renew()
+    expect(beat.take(1.02)).toBe(true)
+  })
+})
+
+describe('the sky the lens looks at', () => {
+  const after = (weather: Weather, seconds: number, wanted: Element | null, isBusy = false) => {
+    for (let t = 0; t < seconds; t += 1 / 30) weather.step(1 / 30, wanted, isBusy)
+    return [weather.blows, weather.crackles, weather.shines].map((power) => Math.round(power * 10) / 10)
+  }
+  it('lets one weather go before the next one comes, and clears up', () => {
+    const weather = new Weather()
+    expect(after(weather, 3, 'gale')).toEqual([1, 0, 0])
+    expect(after(weather, 0.1, 'spark')[1]).toBe(0)
+    expect(after(weather, 3, 'spark')).toEqual([0, 1, 0])
+    expect(after(weather, 3, null)).toEqual([0, 0, 0])
+  })
+  it('steps back while somebody searches', () => {
+    const [, , shines] = after(new Weather(), 4, 'lumen', true)
+    expect(shines).toBeLessThan(0.5)
+  })
+  it('knows nothing of elements that live elsewhere', () => {
+    const weather = new Weather()
+    weather.settle('ember', false)
+    expect([weather.blows, weather.crackles, weather.shines]).toEqual([0, 0, 0])
+  })
+  it.each(ELEMENTS)('draws %s on every size', (element) => {
+    const weather = new Weather()
+    weather.settle(element, false)
+    for (const [left, floor, rail] of [[90, 130, 96], [200, 180, 150]] as const) for (let time = 0; time < 3; time += 0.1) weather.draw(pen(), left, floor, rail, time)
+  })
+})
 
 describe.each(FALLING_NAMES)('somebody who comes by %s', (name) => {
   const falling = fallingNamed(name, 'spark')
@@ -51,7 +104,7 @@ describe.each(FALLING_NAMES)('somebody who comes by %s', (name) => {
   })
   it('draws at every moment, and sounds in order', () => {
     const ctx = pen()
-    for (const way of WAY) for (const part of [falling.behind, falling.before]) part?.({ ctx, x: 200, y: 160, way, half: 30, tall: TALL, time: way * 3, seat: [...SEAT], narrow: false })
+    for (const way of WAY) for (const part of [falling.behind, falling.before]) part?.({ ctx, x: 200, y: 160, way, half: 30, tall: TALL, time: way * 3, seat: [...SEAT], narrow: false, room: 170 })
     const cues = falling.cues(1.2)
     expect(cues.length).toBeGreaterThan(0)
     for (const { at } of cues) expect(at).toBeLessThanOrEqual(1.2 + 1e-9)

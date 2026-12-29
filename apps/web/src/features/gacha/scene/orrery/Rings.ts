@@ -1,4 +1,5 @@
 import { clamp, pack, rgbOf, type Ctx, type RGB, type Spot } from '../../../../stage/canvas'
+import { Beat } from './Beat'
 import type { OrreryLayout } from './layout'
 import { brassTones, Raster, tonesOf, type Band, type Tones } from './Raster'
 import { MIDDLE, seenAt, STANDS, VIEWER, type V3 } from './space'
@@ -75,12 +76,15 @@ export class Rings {
   private sun: Tones = new Uint32Array(0)
   private dye = ''
   private bands: Band[] = []
+  private readonly beat = new Beat()
+  private isParted = false
   private pose: Pose = { hoops: [], halo: 0, lifted: 0, pace: 1, lights: 0, chosen: null, color: SUN, sun: 1 }
 
   // The ground before the door lies on x, y of the page
   look(layout: OrreryLayout, width: number, x: number, y: number) {
     this.layout = layout
     this.raster = new Raster(width, y + BELOW, x, y)
+    this.beat.renew()
   }
 
   get heart(): V3 { return [0, this.layout.heart, 0] }
@@ -185,14 +189,20 @@ export class Rings {
     })
     const { sun, lifted } = this.pose
     if (sun > 0.1) raster.ball([0, this.layout.heart + (this.layout.rail * 0.86 - this.layout.heart) * lifted, 0], SUN_GLOW * (0.6 + this.layout.size * 0.6) * sun, [0, 400, 300], this.sun, 0)
+    raster.seal()
   }
 
+  isDue(time: number) { return this.beat.isDue(time) }
   // Others are brass as well, and hang between the rings
-  draw(ctx: Ctx, x: number, y: number, dye: RGB, others: readonly Band[] = [], parted = false) {
+  draw(ctx: Ctx, x: number, y: number, dye: RGB, time: number, others: readonly Band[] = [], parted = false) {
     const { raster } = this
     if (!raster) return
-    this.dyed(dye)
-    this.render(raster, others, parted)
+    if (parted !== this.isParted) this.beat.renew()
+    this.isParted = parted
+    if (this.beat.take(time)) {
+      this.dyed(dye)
+      this.render(raster, others, parted)
+    }
     raster.flush(ctx, x, y)
   }
   // Their near halves, when somebody falls through the middle

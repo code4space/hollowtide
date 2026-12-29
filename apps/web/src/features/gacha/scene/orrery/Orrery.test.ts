@@ -90,6 +90,7 @@ beforeEach(async () => {
   isCalm = false
   const { context } = drawing()
   vi.stubGlobal('Image', Picture)
+  vi.stubGlobal('ImageData', class { data: Uint8ClampedArray; constructor(readonly width: number, readonly height: number) { this.data = new Uint8ClampedArray(width * height * 4) } })
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never)
   await loadCreature(sprite)
 })
@@ -247,12 +248,62 @@ describe('with reduced motion', () => {
   })
 })
 
-it('turns its lens to every element and back', async () => {
-  const { scene, play } = visit(780, 360)
-  for (const element of ['gale', 'spark', 'lumen', 'ember', null] as (Element | null)[]) {
-    scene.lens(element)
-    await play(1)
+describe('the lens', () => {
+  // The scene looks where its lens hangs while somebody comes
+  const placeOf = (scene: Orrery) => {
+    const { glass } = scene as unknown as { glass: { spot: readonly [number, number] } }
+    return glass.spot[0]
   }
+
+  it('stands in the right place from the first moment, when the page opens with it set', async () => {
+    const { scene, play } = visit(1280, 720)
+    scene.lens('gale')
+    const opened = placeOf(scene)
+    await play(3)
+    expect(opened).toBeLessThan(-60)
+    expect(placeOf(scene)).toBeCloseTo(opened, 0)
+  })
+  it('swings to another part of the sky, and back when it is cleared', async () => {
+    const { scene, play } = visit(1280, 720)
+    scene.lens(null)
+    const rests = placeOf(scene)
+    scene.lens('gale')
+    expect(placeOf(scene)).toBeCloseTo(rests, 5)
+    await play(4)
+    expect(placeOf(scene)).toBeLessThan(rests - 60)
+    scene.lens(null)
+    await play(4)
+    expect(placeOf(scene)).toBeCloseTo(rests, 0)
+  })
+  it('has a place of its own for every element of the Orrery', async () => {
+    const places = await Promise.all([...HOME, null].map(async (element) => {
+      const { scene } = visit(1280, 720)
+      scene.lens(element)
+      return Math.round(placeOf(scene))
+    }))
+    expect(new Set(places).size).toBe(HOME.length + 1)
+  })
+  it('turns at once with reduced motion', async () => {
+    isCalm = true
+    const { scene, play } = visit(375, 720)
+    scene.lens(null)
+    const rests = placeOf(scene)
+    scene.lens('gale')
+    await play(FRAME)
+    expect(placeOf(scene)).toBeLessThan(rests - 30)
+  })
+  it('never holds up a search, nor what comes after it', async () => {
+    const lengthOf = async (element: Element | null) => {
+      const { scene, play, until, summon } = visit(780, 360)
+      scene.lens(null)
+      await play(1)
+      scene.lens(element)
+      expect(scene.busy).toBe(false)
+      await summon({ tier: 3 })
+      return until('rest')
+    }
+    expect(await lengthOf('spark')).toBeCloseTo(await lengthOf(null), 5)
+  })
 })
 
 it('never keeps more than a handful of things in the air', async () => {

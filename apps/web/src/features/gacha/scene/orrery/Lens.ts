@@ -1,5 +1,5 @@
 import type { Element } from '@hollowtide/contracts'
-import { clamp, during, glide, type Ctx, type RGB, type Spot } from '../../../../stage/canvas'
+import { clamp, during, glide, makeSheet, pack, paintPixels, type Ctx, type RGB, type Sheet, type Spot } from '../../../../stage/canvas'
 import { drawGlow } from '../../../../stage/glow'
 import { chance, dot, TURN } from '../../../../stage/strokes'
 import { css, dimmed, lifted } from '../tierLight'
@@ -8,14 +8,15 @@ import type { Pool } from './Mosaic'
 import type { Band } from './Raster'
 import { LEANS, MIDDLE, STANDS, type V3 } from './space'
 import { bolt } from './bolt'
+import type { Tinted } from './Tinted'
 
 const { sin, cos, round, hypot, sqrt, abs, max, exp, floor } = Math
 
-const MOON: RGB = [112, 104, 176]
+const MOON: RGB = [158, 160, 172]
 interface Habit { color: RGB; at: number }
 // Where on its rail the lens looks for whom, as shares of the way to the side
-const HABITS: Partial<Record<Element, Habit>> = { gale: { color: [92, 226, 186], at: -0.92 }, spark: { color: [150, 112, 255], at: 0.46 }, lumen: { color: [255, 196, 92], at: 0.94 } }
-const RESTS: Habit = { color: MOON, at: 0.72 }
+const HABITS: Partial<Record<Element, Habit>> = { gale: { color: [92, 226, 186], at: -0.92 }, spark: { color: [142, 92, 255], at: 0.36 }, lumen: { color: [255, 196, 92], at: 0.94 } }
+const RESTS: Habit = { color: MOON, at: 0.7 }
 const habitOf = (element: Element | null): Habit => (element && HABITS[element]) || RESTS
 
 const RADIUS = 22
@@ -25,6 +26,12 @@ const DEPTH = -34
 const FOLLOWS = 0.3
 const FOOT = { wide: 56, narrow: 24 }
 const YELLOW = '#ffe27a'
+// How far the rail goes on after the last place, and how thick it is
+const RAIL = { more: 0.12, deep: 12 }
+// Shades of its colour on the way to another, so few pictures are kept
+const SHADES = 32
+const shadeOf = (c: number) => clamp(round(c / SHADES) * SHADES, 0, 255)
+const [WHITE, CLEAR] = [pack([255, 255, 255], 230), 0]
 
 export interface Aim {
   // On the rail, from -1 to 1. Null is wherever it likes to be
@@ -45,9 +52,25 @@ export class Lens {
   private focus = 0
   private power = 1
   private color: RGB = MOON
+  private nextColor: RGB = MOON
   private kick = 0
+  // The glass, painted anew only when its light or its lean changes
+  private glass!: Sheet
+  private painted = ''
+  private rail!: Sheet
+  private railIn: string | null = null
 
-  look(layout: OrreryLayout) { this.layout = layout }
+  look(layout: OrreryLayout) {
+    this.layout = layout
+    const reach = Math.ceil(this.size)
+    this.glass = makeSheet(reach * 2 + 1, reach * 2 + 1)
+    this.painted = ''
+    const { rail, aside } = layout
+    const wide = Math.ceil(sin(aside + RAIL.more) * (rail + RAIL.deep)) + 2
+    this.rail = makeSheet(wide * 2 + 1, Math.ceil(rail + RAIL.deep - cos(aside + RAIL.more) * rail) + 3)
+    this.railIn = null
+  }
+  get wants() { return this.element }
   turnTo(element: Element | null) { this.element = element }
   flare(force: number) { this.kick = max(this.kick, force) }
 
@@ -61,6 +84,7 @@ export class Lens {
     this.speed += ((goal.at - this.at) * 26 - this.speed * 6.4) * dt
     this.at += this.speed * dt
     const share = 1 - exp(-dt * 5)
+    this.nextColor = goal.color
     this.focus += (goal.focus - this.focus) * share
     this.power += (goal.power - this.power) * share
     this.color = this.color.map((c, i) => c + (goal.color[i]! - c) * share) as unknown as RGB
@@ -68,7 +92,11 @@ export class Lens {
   }
   settle(aim: Aim) {
     const goal = this.goal(aim)
-    Object.assign(this, { at: goal.at, speed: 0, focus: goal.focus, power: goal.power, color: goal.color, kick: 0 })
+    Object.assign(this, { at: goal.at, speed: 0, focus: goal.focus, power: goal.power, color: goal.color, nextColor: goal.color, kick: 0 })
+  }
+  private get shade(): RGB {
+    const { color, nextColor } = this
+    return color.every((c, i) => abs(c - nextColor[i]!) < SHADES / 2) ? nextColor : [shadeOf(color[0]), shadeOf(color[1]), shadeOf(color[2])]
   }
 
   private get angle() { return this.at * this.layout.aside }
@@ -106,35 +134,51 @@ export class Lens {
   }
 
   // A rail along the inside of the dome, with a scale
-  drawRail(ctx: Ctx, x: number, y: number) {
+  drawRail(ctx: Ctx, x: number, y: number, tinted: Tinted) {
+    const { canvas } = this.rail
+    if (this.railIn !== tinted.key) this.paintRail(tinted)
+    ctx.drawImage(canvas, round(x) - (canvas.width >> 1), round(y) + MIDDLE - round(this.layout.rail) - RAIL.deep)
+  }
+  private paintRail(tinted: Tinted) {
     const { rail, aside } = this.layout
-    const until = aside + 0.12
+    const { canvas, ctx } = this.rail
+    const [x, y] = [canvas.width >> 1, round(rail) + RAIL.deep]
+    this.railIn = tinted.key
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    const inks = { dark: tinted.inkOf('#2a1820'), bright: tinted.inkOf('#c99238'), deep: tinted.inkOf('#6d431f'), mark: tinted.inkOf('#9b6a28') }
+    const until = aside + RAIL.more
     const steps = round(until * 2 * rail * 1.4)
     for (let i = 0; i <= steps; i++) {
       const angle = -until + (i / steps) * until * 2
       const mark = i % 14 < 2
-      for (const [out, ink] of [[0, '#2a1820'], [1, '#c99238'], [2, '#6d431f'], [mark ? 5 : 3, mark ? '#9b6a28' : '#2a1820']] as const) dot(ctx, x + sin(angle) * (rail + 4 + out), y + MIDDLE - cos(angle) * (rail + 4 + out), 1, ink)
+      for (const [out, ink] of [[0, inks.dark], [1, inks.bright], [2, inks.deep], [mark ? 5 : 3, mark ? inks.mark : inks.dark]] as const) dot(ctx, x + sin(angle) * (rail + 4 + out), y - cos(angle) * (rail + 4 + out), 1, ink)
     }
   }
 
   drawGlass(ctx: Ctx, x: number, y: number) {
     const [cx, cy] = this.spot
-    const { size, color, power, kick, focus } = this
+    const { size, power, kick, focus, glass: { canvas } } = this
+    const { shade } = this
     // The glass lies across the way of the light
-    const lean = Math.atan2(this.foot[0] - cx, MIDDLE - cy)
-    const [wide, high] = [size - 3.6, (size - 3.6) * 0.42]
-    const reach = Math.ceil(wide)
-    for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+    this.paintGlass(shade, round(Math.atan2(this.foot[0] - cx, MIDDLE - cy) * 40) / 40)
+    ctx.drawImage(canvas, round(x + cx) - (canvas.width >> 1), round(y + cy) - (canvas.height >> 1))
+    drawGlow(ctx, x + cx, y + cy, round(size * 1.9), dimmed(shade, 0.6), power * 0.5 + focus * 0.4 + kick * 0.6)
+  }
+  private paintGlass(color: RGB, lean: number) {
+    const key = `${color.join()} ${lean}`
+    if (key === this.painted) return
+    this.painted = key
+    const { glass, size } = this
+    const [wide, high, middle] = [size - 3.6, (size - 3.6) * 0.42, glass.canvas.width >> 1]
+    const inner = pack(lifted(color, 0.55), 220)
+    paintPixels(glass, (px, py) => {
+      const [dx, dy] = [px - middle, py - middle]
       const [u, v] = [(dx * cos(lean) - dy * sin(lean)) / wide, (dx * sin(lean) + dy * cos(lean)) / high]
       const far = u * u + v * v
-      if (far > 1) continue
-      const shine = abs(v + 0.1) < 0.5 && abs(u + 0.56 + v * 0.16) < 0.07
-      ctx.fillStyle = shine ? '#ffffff' : css(far < 0.22 ? lifted(color, 0.55) : dimmed(color, 0.5 + (1 - far) * 0.5))
-      ctx.globalAlpha = shine ? 0.9 : 0.86
-      ctx.fillRect(round(x + cx) + dx, round(y + cy) + dy, 1, 1)
-    }
-    ctx.globalAlpha = 1
-    drawGlow(ctx, x + cx, y + cy, round(size * 1.9), dimmed(color, 0.6), power * 0.5 + focus * 0.4 + kick * 0.6)
+      if (far > 1) return CLEAR
+      const isShine = abs(v + 0.1) < 0.5 && abs(u + 0.56 + v * 0.16) < 0.07
+      return isShine ? WHITE : far < 0.22 ? inner : pack(dimmed(color, 0.5 + (1 - far) * 0.5), 220)
+    })
   }
 
   // From the glass down to the floor
@@ -146,10 +190,21 @@ export class Lens {
     const [from, to] = [round(fy + size * 0.3), round(ty)]
     for (const [share, light] of [[1, 0.15], [0.72, 0.13], [0.4, 0.17]] as const) {
       ctx.fillStyle = css(color, light * power * (1 + focus * 0.7))
-      for (let row = from; row < to; row++) {
+      const rowAt = (row: number) => {
         const down = (row - from) / (to - from)
         const half = round((size * 0.74 + (this.reach - size * 0.74) * down) * share)
-        ctx.fillRect(round(x + fx + (tx - fx) * down) - half, round(y) + row, half * 2 + 1, 1)
+        return { left: round(x + fx + (tx - fx) * down) - half, wide: half * 2 + 1 }
+      }
+      // Rows of the same width are one piece
+      for (let row = from; row < to;) {
+        const { left, wide } = rowAt(row)
+        let next = row + 1
+        for (; next < to; next++) {
+          const below = rowAt(next)
+          if (below.left !== left || below.wide !== wide) break
+        }
+        ctx.fillRect(left, round(y) + row, wide, next - row)
+        row = next
       }
       // The round end of it
       const flat = this.reach * share * LEANS
@@ -175,7 +230,7 @@ export class Lens {
     }
     if (this.element === 'gale') this.windDown(paint, time)
     else if (this.element === 'spark') this.crackle(ctx, x, y, time, power)
-    else this.drift(paint, time, this.element === 'lumen' ? '#fff0b0' : '#cfc8f4', this.element === 'lumen' ? 26 : 12)
+    else this.drift(paint, time, this.element === 'lumen' ? '#fff0b0' : '#f4f2ff', this.element === 'lumen' ? 26 : 12)
     ctx.globalAlpha = 1
   }
   // Threads of wind wound around the light

@@ -30,7 +30,9 @@ import { Rings, RING_COUNT, type Pose } from './Rings'
 import { Runner } from './Runner'
 import { LEANS, MIDDLE, STANDS } from './space'
 import { Stardust } from './Stardust'
+import { Tinted } from './Tinted'
 import { Wanderer } from './Wanderer'
+import { Weather } from './Weather'
 import { Wind } from './Wind'
 
 const [WARM, FLAME]: [RGB, RGB] = [[128, 82, 34], [150, 92, 32]]
@@ -39,6 +41,8 @@ const HEAVY: Record<Grade, number> = { 1: 0, 2: 0.04, 3: 0.1, 4: 0.16, 5: 0.24, 
 // Seconds between two sparks at rest, and while somebody searches
 const SPARKS = { rest: 1.9, busy: 0.3 }
 const GUSTS = 0.8
+// How much faster the clouds run while the lens looks for gale
+const GALE = 5
 const FAR = 160
 // The ring that has come down
 const BROKEN = { radius: 25, gap: 0.24, depth: -62 }
@@ -53,10 +57,12 @@ const GIFT: Spot = [34, 22]
 // The Broken Orrery: a cracked dome above the clouds, and works of brass that never stopped
 export class Orrery extends BaseHollow {
   protected override readonly finish = brassed
+  private readonly tinted: Tinted
   private readonly heights: Heights
   private readonly rings3d = new Rings()
   private readonly glass = new Lens()
   private readonly mosaic = new Mosaic()
+  private readonly weather = new Weather()
   private readonly wind = new Wind(this.random)
   private readonly dust = new Stardust()
   private readonly bait = new Bait()
@@ -69,12 +75,15 @@ export class Orrery extends BaseHollow {
   private sparkIn = 1
   private gustIn = 0.4
   private touched: number | null = null
+  // The page has said once where the lens points
+  private isTold = false
 
   static open = async (director: Director) => new Orrery(await loadArt('orrery'), director)
 
   constructor(art: Art, director: Director, private readonly dome = new Dome()) {
     super(art, director, dome)
-    this.heights = new Heights(art, this.random)
+    this.tinted = new Tinted(art)
+    this.heights = new Heights(art, this.tinted, this.random)
   }
 
   // It looks at the lens while the light gathers, then at whoever has come
@@ -91,7 +100,16 @@ export class Orrery extends BaseHollow {
 
   // ---- What the page asks for ----
 
-  lens = (element: Element | null) => { this.glass.turnTo(element) }
+  lens = (element: Element | null) => {
+    this.glass.turnTo(element)
+    if (this.isTold) return
+    // It has stood there long before anybody came in
+    this.isTold = true
+    this.glass.settle(this.aim)
+    this.weather.settle(element, this.isSearching)
+  }
+  private get isSearching() { return this.act.kind === 'call' || this.act.kind === 'reveal' }
+  private get aim() { return aimOf(this.act, this.t) }
 
   // ---- What it answers ----
 
@@ -242,8 +260,9 @@ export class Orrery extends BaseHollow {
     const { act, t, script } = this
     this.pose = eased(this.pose, poseOf(act, t, this.grade), dt)
     this.rings3d.step(dt, this.pose)
-    this.glass.step(dt, aimOf(act, t))
-    this.heights.step(dt, 1 + this.wind.speed / 40)
+    this.glass.step(dt, this.aim)
+    this.weather.step(dt, this.glass.wants, this.isSearching)
+    this.heights.step(dt, 1 + this.wind.speed / 40 + this.weather.blows * GALE)
     this.wind.step(dt)
     this.dust.step(dt)
     this.wanderer.step(dt, act.kind === 'rest')
@@ -252,14 +271,19 @@ export class Orrery extends BaseHollow {
   private breathe(dt: number, isBusy: boolean) {
     const { view: { width, height }, spot: [, floor], act } = this
     if ((this.gustIn -= dt) < 0) {
-      this.gustIn = GUSTS * (0.4 + this.random()) * (isBusy ? 0.4 : 1)
+      const { blows } = this.weather
+      this.gustIn = GUSTS * (0.4 + this.random()) * (isBusy ? 0.4 : 1) * (1 - blows * 0.55)
       const ahead = this.wind.speed < 0 ? 1 : -1
-      this.wind.gust([ahead * width * (0.1 + this.random() * 0.4), -this.random() * floor * 0.8 + (height - floor) * 0.3], { long: 30 + this.random() * 50, life: 1.1, bend: 4 + this.random() * 8, ink: this.random() > 0.5 ? '#aeb4ee' : '#e4e2ff' })
+      this.wind.gust([ahead * width * (0.1 + this.random() * 0.4), -this.random() * floor * 0.8 + (height - floor) * 0.3], { long: 30 + this.random() * 50, life: 1.1, bend: 4 + this.random() * 8, ink: this.random() < blows * 0.7 ? '#9af0d0' : this.random() > 0.5 ? '#aeb4ee' : '#e4e2ff' })
     }
+    // Small lights come down through the crack
+    if (this.random() < dt * 5 * this.weather.shines) this.wind.mote([(this.random() - 0.5) * width * 0.6, -40 - this.random() * floor * 0.5], this.random() > 0.4 ? '#ffe9a8' : '#ffffff', { vy: 9 + this.random() * 12, life: 3, sway: 7 })
     // No surprise while somebody has to look at the rings
     if (act.kind === 'approach' || act.kind === 'decide' || (this.sparkIn -= dt) > 0) return
-    this.sparkIn = (isBusy ? SPARKS.busy : SPARKS.rest) * (0.4 + this.random() * 1.2)
+    const { crackles } = this.weather
+    this.sparkIn = (isBusy ? SPARKS.busy : SPARKS.rest) * (0.4 + this.random() * 1.2) * (1 - crackles * 0.6)
     this.sparkAll(1)
+    if (this.random() < crackles * 0.3) this.heights.strike(0.6 + this.random() * 0.4, clamp(0.5 + this.glass.spot[0] / width))
   }
   protected still() {
     this.wind.clear()
@@ -269,7 +293,8 @@ export class Orrery extends BaseHollow {
     this.pose = poseOf(this.act, this.t, this.grade)
     this.rings3d.settle(this.pose)
     // Nothing swings to and fro, so it looks straight down
-    this.glass.settle(aimOf(this.act, this.act.kind === 'call' ? 0 : this.t))
+    this.glass.settle(this.act.kind === 'call' ? aimOf(this.act, 0) : this.aim)
+    this.weather.settle(this.glass.wants, this.isSearching)
   }
 
   // ---- The picture ----
@@ -282,14 +307,16 @@ export class Orrery extends BaseHollow {
     const veil = veilOf(mood, element)
     const weather = { night: mood.night, flood: mood.flood, wind: this.wind.speed }
     this.heights.drawFar(ctx, view, cx, y, time, weather, slide)
-    this.veil.draw(ctx, veil, (pen) => this.drawPlace(pen, slide, x, y, weather))
-    this.mosaic.draw(ctx, x, y, lightsOf(act, t, this.shining, time), this.glass.pool, time)
+    this.weather.draw(ctx, slide(1), y, this.layout.rail, time)
+    this.tinted.wear(veil)
+    this.drawPlace(ctx, slide, x, y, weather)
+    this.mosaic.draw(ctx, x, y, lightsOf(act, t, this.shining, time), this.glass.pool, time, this.rings3d.isDue(time))
     this.drawLamps(ctx, x, y)
     this.wind.drawRings(ctx, x, y)
     this.glass.drawBeam(ctx, x, y, time)
     const falls = script !== null && t >= script.entrance.leap && t < script.entrance.land
     this.drawGate(ctx, x, y)
-    this.rings3d.draw(ctx, x, y, dyeOf(veil), [this.broken, ...this.glass.bands], falls)
+    this.rings3d.draw(ctx, x, y, dyeOf(veil), time, [this.broken, ...this.glass.bands], falls)
     this.drawSun(ctx, x, y)
     this.glass.drawGlass(ctx, x, y)
     this.wind.drawArcs(ctx, x, y)
@@ -306,7 +333,7 @@ export class Orrery extends BaseHollow {
     if (falls) this.rings3d.drawFront(ctx, x, y)
     this.bait.draw(ctx, act, t, x, y + FEET)
     this.wind.drawAir(ctx, x, y)
-    this.veil.draw(ctx, veil, (pen) => this.drawEdges(pen, y, weather))
+    this.drawEdges(ctx, y, weather)
     if (act.kind === 'approach') this.rings?.over(ctx)
     this.drawDark(ctx)
   }
@@ -314,18 +341,18 @@ export class Orrery extends BaseHollow {
   private get shining() { return this.standing && { grade: gradeOf(this.standing.tier), tier: this.standing.tier } }
 
   private drawPlace(ctx: Ctx, slide: (depth: number) => number, x: number, y: number, weather: Parameters<Heights['drawNear']>[3]) {
-    const { art, view, layout } = this
+    const { tinted, view, layout } = this
     this.heights.drawSailors(ctx, view, slide(2), y)
     // At night the shell turns to glass
     ctx.globalAlpha = 1 - weather.night * 0.72
-    art.draw(ctx, 'dome', slide(2), y)
+    tinted.draw(ctx, 'dome', slide(2), y)
     ctx.globalAlpha = 1
-    this.glass.drawRail(ctx, x, y)
+    this.glass.drawRail(ctx, x, y, tinted)
     this.heights.drawNear(ctx, view, y, weather)
-    art.draw(ctx, 'floor', x, y)
+    tinted.draw(ctx, 'floor', x, y)
     this.drawChain(ctx, x, y)
-    for (const { name, x: px, y: py, flip } of layout.props) art.draw(ctx, name, x + px, y + py, { flip })
-    art.draw(ctx, 'lamp', x + layout.lamp[0], y + layout.lamp[1])
+    for (const { name, x: px, y: py, flip } of layout.props) tinted.draw(ctx, name, x + px, y + py, { flip })
+    tinted.draw(ctx, 'lamp', x + layout.lamp[0], y + layout.lamp[1])
   }
 
   private get sway(): number { return Math.sin(this.time * 0.9) * 0.05 + this.wind.speed / 2600 }
@@ -341,8 +368,8 @@ export class Orrery extends BaseHollow {
   private drawChain(ctx: Ctx, x: number, y: number) {
     const { hangs: [hx, hy], hook: [kx, ky], size } = this.layout
     const to: Spot = [x + hx + this.sway * 30, y + hy - BROKEN.radius * size * 0.8]
-    bar(ctx, [x + kx, y + ky], to, '#42261c', 2)
-    bar(ctx, [x + kx, y + ky], to, '#9b6a28')
+    bar(ctx, [x + kx, y + ky], to, this.tinted.inkOf('#42261c'), 2)
+    bar(ctx, [x + kx, y + ky], to, this.tinted.inkOf('#9b6a28'))
   }
 
   private drawLamps(ctx: Ctx, x: number, y: number) {
@@ -398,12 +425,12 @@ export class Orrery extends BaseHollow {
 
   // Closest to the eye
   private drawEdges(ctx: Ctx, y: number, weather: Parameters<Heights['drawNear']>[3]) {
-    const { art, view } = this
+    const { tinted, view } = this
     this.heights.drawBelow(ctx, view, y, weather)
     if (view.tall) return
     const shift = Math.round(this.gaze * 6)
-    art.draw(ctx, near.a.name, near.a.in - shift, view.height + near.a.down)
-    art.draw(ctx, near.b.name, view.width - near.b.in - shift, view.height + near.b.down, { flip: true })
+    tinted.draw(ctx, near.a.name, near.a.in - shift, view.height + near.a.down)
+    tinted.draw(ctx, near.b.name, view.width - near.b.in - shift, view.height + near.b.down, { flip: true })
   }
 
   protected override dream(ctx: Ctx, share: number) {

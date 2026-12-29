@@ -1,5 +1,6 @@
-import { bayer, clamp, makeSheet, pack, type Ctx, type RGB, type Sheet, type Spot } from '../../../../stage/canvas'
+import { bayer, clamp, makeSheet, type Ctx, type RGB, type Sheet, type Spot } from '../../../../stage/canvas'
 import type { Element } from '@hollowtide/contracts'
+import { Beat } from './Beat'
 import { CORE, FLOOR, laidAt, LEANS, MIDDLE } from './space'
 
 const { sin, exp, floor, ceil, hypot, max, min, round } = Math
@@ -22,7 +23,7 @@ const STEPS = 7
 // Of the arm, where the light arrives
 const HEAD = 0.1
 
-interface Stones { count: number; index: Uint32Array; x: Int16Array; y: Int16Array; arm: Uint8Array; along: Float32Array; across: Float32Array; luck: Float32Array; angle: Float32Array }
+interface Stones { count: number; index: Uint32Array; x: Int16Array; y: Int16Array; arm: Uint8Array; along: Float32Array; across: Float32Array; luck: Float32Array; angle: Float32Array; soft: Float32Array }
 function gather(): Stones {
   const all: number[][] = []
   for (let py = 0; py < HIGH; py++) for (let px = 0; px < WIDE; px++) {
@@ -33,6 +34,8 @@ function gather(): Stones {
   return {
     count: all.length, index: Uint32Array.from(row(0)), x: Int16Array.from(row(1)), y: Int16Array.from(row(2)), arm: Uint8Array.from(row(3)),
     along: Float32Array.from(row(4)), across: Float32Array.from(row(5)), luck: Float32Array.from(row(6)), angle: Float32Array.from(row(7)),
+    // Between two steps it is woven
+    soft: Float32Array.from(all, ([, x, y]) => (bayer(x!, y!) - 0.5) / STEPS),
   }
 }
 let known: Stones | null = null
@@ -51,6 +54,7 @@ export class Mosaic {
   private readonly image: ImageData
   private readonly pixels: Uint32Array
   private readonly stones: Stones
+  private readonly beat = new Beat()
 
   constructor() {
     this.image = this.sheet.ctx.createImageData(WIDE, HIGH)
@@ -58,9 +62,19 @@ export class Mosaic {
     this.stones = known ??= gather()
   }
 
-  draw(ctx: Ctx, x: number, y: number, { color, arms, power, spin, chase }: Lights, pool: Pool, time: number) {
-    if (power < 0.03 && pool.power < 0.03) return
-    const { count, index, x: sx, y: sy, arm, along, across, luck, angle } = this.stones
+  draw(ctx: Ctx, x: number, y: number, { color, arms, power, spin, chase }: Lights, pool: Pool, time: number, isCrowded = false) {
+    if (power < 0.03 && pool.power < 0.03) return this.beat.renew()
+    if (this.beat.take(time, isCrowded)) this.paint({ color, arms, power, spin, chase }, pool, time)
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.drawImage(this.sheet.canvas, round(x) + LEFT, round(y) + TOP)
+    ctx.globalCompositeOperation = 'source-over'
+  }
+
+  private paint({ color, arms, power, spin, chase }: Lights, pool: Pool, time: number) {
+    const { count, index, x: sx, y: sy, arm, along, across, luck, angle, soft } = this.stones
+    const { pixels } = this
+    const [r, g, b] = color
+    const [pr, pg, pb] = pool.color
     const [px, py] = pool.at
     const flat = pool.reach * LEANS
     for (let i = 0; i < count; i++) {
@@ -77,14 +91,11 @@ export class Mosaic {
         const far = hypot((sx[i]! - px) / pool.reach, (sy[i]! - py) / flat)
         if (far < 1.9) shed = pool.power * exp(-far * far * 1.3) * movesLike(pool.element, angle[i]!, far, luck[i]!, time)
       }
-      const soft = (bayer(sx[i]!, sy[i]!) - 0.5) / STEPS
-      const [a, b] = [round(clamp(own + soft) * STEPS) / STEPS, round(clamp(shed + soft) * STEPS) / STEPS]
-      const hot = max(0, own - 0.86) * 160
-      this.pixels[index[i]!] = a + b <= 0 ? 0 : pack([min(255, color[0] * a + pool.color[0] * b + hot), min(255, color[1] * a + pool.color[1] * b + hot), min(255, color[2] * a + pool.color[2] * b + hot)])
+      const lay = round(clamp(own + soft[i]!) * STEPS) / STEPS
+      const fell = round(clamp(shed + soft[i]!) * STEPS) / STEPS
+      const hot = own > 0.86 ? (own - 0.86) * 160 : 0
+      pixels[index[i]!] = lay + fell <= 0 ? 0 : (255 << 24 | min(255, b * lay + pb * fell + hot) << 16 | min(255, g * lay + pg * fell + hot) << 8 | min(255, r * lay + pr * fell + hot)) >>> 0
     }
     this.sheet.ctx.putImageData(this.image, 0, 0)
-    ctx.globalCompositeOperation = 'lighter'
-    ctx.drawImage(this.sheet.canvas, round(x) + LEFT, round(y) + TOP)
-    ctx.globalCompositeOperation = 'source-over'
   }
 }
