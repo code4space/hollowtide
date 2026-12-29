@@ -88,7 +88,7 @@ export function stand(scene: Scene, unit: Unit) {
 // Whatever a full bar cannot hold
 function hoard(scene: Scene, side: Side, spare: number) {
   const keeper = bearer(scene.state, side, 'hoards');
-  if (keeper && gather(scene, keeper, 'battery', spare, rulesOf(keeper).hoards!)) traitWorks(scene, keeper);
+  if (keeper && gather(scene, keeper, 'battery', spare, rulesOf(keeper).hoards!.upTo)) traitWorks(scene, keeper);
 }
 export function addMomentum(scene: Scene, side: Side, amount: number) {
   const { state, events } = scene;

@@ -20,9 +20,9 @@ export const uses = (cue: Cue) => (effect: SkillEffect) => ('perFoe' in effect &
 
 const MOMENTS: Partial<Record<HitMoment, Cue>> = { poisoned: 'poison', cracked: 'burn' };
 const DAMPENED: Partial<Record<NonNullable<TraitRules['dampens']>['foes'], Cue>> = { chilled: 'chill', poisoned: 'poison', marked: 'marked' };
-export function likes(cue: Cue, { dealsMore, dampens, critAgainst, feedsOnBurns, feedsOnPoison, poisonLonger, deepSleep }: TraitRules): boolean {
-  const fed = { burn: feedsOnBurns, poison: feedsOnPoison ?? poisonLonger, sleep: deepSleep, chill: 0, shock: 0, marked: 0 }[cue];
-  return Boolean(fed) || critAgainst?.when === cue || (dealsMore !== undefined && MOMENTS[dealsMore.when] === cue) || (dampens !== undefined && DAMPENED[dampens.foes] === cue);
+export function likes(cue: Cue, { dealsMore, dampens, critAgainst, feedsOnBurns, feedsOnPoison, poisonLonger, deepSleep, overlays, wire, watches }: TraitRules): boolean {
+  const fed = { burn: feedsOnBurns, poison: feedsOnPoison ?? poisonLonger ?? wire, sleep: deepSleep, chill: 0, shock: wire, marked: watches }[cue];
+  return Boolean(fed) || overlays?.from === cue || critAgainst?.when === cue || (dealsMore !== undefined && MOMENTS[dealsMore.when] === cue) || (dampens !== undefined && DAMPENED[dampens.foes] === cue);
 }
 
 type Member = Skilled & { level: number };

@@ -38,8 +38,8 @@ export interface TraitRules {
   tune?: { by: number; upTo: number };
   foresees?: number;
   clumsy?: SkillEffect[];
-  // Most Momentum it keeps from going to waste
-  hoards?: number;
+  // Each turn, and whatever would go to waste
+  hoards?: { each: number; upTo: number };
   darkens?: { by: number; stars: number };
   barrierLonger?: number; opensWith?: number; hums?: number; steadfast?: boolean; swift?: number; bottle?: number;
 }

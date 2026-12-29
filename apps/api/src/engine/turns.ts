@@ -10,6 +10,7 @@ import { blockerOf, quirksRound } from './quirks/habits.js';
 import { chance } from './rng.js';
 import { alive, barOf, conditionOf, elementOf, foeOf, foesOf, leadOf, pressureOf, stampOf, standing, unitOf, weakestOf } from './rules.js';
 import { settle } from './aftermath.js';
+import { gather } from './stacks.js';
 import { floorOf, isScripted, scriptIntent, sleeperOrder, sleeperTurn } from './sleepers/index.js';
 import { summonsAct } from './summons.js';
 import { bearer, heldShare, isOut, rulesOf, traitWorks } from './traits.js';
@@ -79,7 +80,8 @@ function recover(scene: Scene, unit: Unit) {
   const regrowth = conditionOf(unit, 'regen');
   if (unit.role === 'Support' && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * SELF_RECOVER);
   if (regrowth && unit.hp < unit.maxHp) heal(scene, unit, unit.maxHp * regrowth.amount, unitOf(state, regrowth.by) ?? unit);
-  const { springs = 0, sings } = rulesOf(unit);
+  const { springs = 0, sings, hoards } = rulesOf(unit);
+  if (hoards) gather(scene, unit, 'battery', hoards.each, hoards.upTo);
   const share = springs + (sings ? heldShare(unit, sings) : 0);
   if (!share || !alive(state, unit.side).some((mate) => mate.hp < mate.maxHp)) return;
   traitWorks(scene, unit);
