@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Element, EncounterView, OfferResult, Tier } from '@hollowtide/contracts'
 import { makeAnswer, makeDuplicate, makeGlade, makeGuest } from '../../../test/guests'
 import { joinScriptFor } from '../join/joinScript'
+import { dipsAt } from '../join/partScript'
 import { answerCues, callCues, decideCues, revealCues, type Cue } from './cues'
 import { planFor } from './deciding'
 import { gradeOf, scriptFor } from './script'
@@ -78,6 +79,28 @@ describe('every place', () => {
     expect(named(stair)).not.toContain('reeds')
     for (const cues of [glade, stair]) expect(cues.at(-1)!.at).toBeGreaterThan(7)
   })
+  it('takes its own steps to its own signs', () => {
+    const before = (place: 'glade' | 'stair') => {
+      const { script, cues } = cuesFor(6, ['tide'], { place })
+      return named(cues.filter(({ at }) => at < script.told))
+    }
+    expect(before('glade')).toEqual(expect.arrayContaining(['hintEpic', 'climb']))
+    expect(before('stair')).toEqual(expect.arrayContaining(['stairEpic', 'stairStep']))
+    expect(before('stair').filter((name) => !name.startsWith('stair'))).toEqual([])
+    expect(before('stair')).toHaveLength(before('glade').length)
+  })
+  it('lights the stair for whoever joins, and puts it out behind whoever goes', () => {
+    const on = (place: 'glade' | 'stair', caught: boolean) => {
+      const guest = makeGuest(4, { place, nature: 'playful' })
+      const join = joinScriptFor(4, true)
+      const result = { ...makeAnswer(caught, makeGlade(null)), escaped: !caught }
+      return { join, cues: answerCues({ result, guest, join: caught ? join : null }) }
+    }
+    const [lit, gone] = [on('stair', true), on('stair', false)]
+    expect(lit.cues.find((cue) => 'sound' in cue && cue.sound === 'stairLit')?.at).toBe(lit.join.reveal)
+    expect(gone.cues.find((cue) => 'sound' in cue && cue.sound === 'stairGone')?.at).toBe(dipsAt('playful'))
+    for (const caught of [true, false]) expect(named(on('glade', caught).cues).filter((name) => name.startsWith('stair'))).toEqual([])
+  })
   it('lets the same guest arrive in another way', () => {
     const heard = (place: 'glade' | 'stair') => named(cuesFor(6, ['tide'], { place }).cues)
     expect(heard('stair')).not.toEqual(heard('glade'))
@@ -90,6 +113,12 @@ describe('every place', () => {
     }
     expect(hushes({ level: 24 })).toContain(0)
     expect(hushes(null)).not.toContain(0)
+  })
+  it('greets somebody grown at the mirror, once, and stops with the show', () => {
+    const script = scriptFor({ tier: 3, fresh: true, grown: true })
+    const greetings = revealCues(script, makeGuest(3, { grown: { level: 24 } })).filter((cue) => 'sound' in cue && cue.sound === 'grownUp')
+    expect(greetings).toEqual([{ at: script.mirror, sound: 'grownUp', long: true }])
+    expect(named(cuesFor(3).cues)).not.toContain('grownUp')
   })
 })
 

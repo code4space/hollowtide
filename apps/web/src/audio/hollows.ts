@@ -1,8 +1,11 @@
-import type { SoundName } from './names.ts'
+import type { GamePart, ScoreName, SoundName } from './names.ts'
 import { noteUp } from './tuning.ts'
 
 /** What tells one hollow from the other with closed eyes. Omens, themes and greetings are the same everywhere: a rarity is learnt once. */
 export interface HollowSounds {
+  track: ScoreName
+  /** Made ready when the place opens. */
+  part: GamePart
   /** The search begins. */
   begins: SoundName
   /** Again and again until somebody comes. */
@@ -13,12 +16,14 @@ export interface HollowSounds {
   hints: Readonly<Record<3 | 4 | 5 | 6, SoundName>>
   /** Under the greeting of whoever joins. */
   joined: SoundName | null
-  /** Under the last look of whoever goes. */
+  /** Where somebody who goes is swallowed by the place. */
   gone: SoundName | null
 }
 
 export const HOLLOWS = {
   glade: {
+    track: 'harbor',
+    part: 'catching',
     begins: 'summon',
     goesOn: { sound: 'reeds', from: 0.18, every: 0.72, pitch: (i) => 0.92 + (i % 3) * 0.08 },
     climb: 'climb',
@@ -28,6 +33,8 @@ export const HOLLOWS = {
   },
   // each lamp hangs a step lower than the one before
   stair: {
+    track: 'stair',
+    part: 'stair',
     begins: 'stairCall',
     goesOn: { sound: 'stairLamp', from: 0.36, every: 0.3, pitch: (i) => noteUp(4 - (i % 9)) },
     climb: 'stairStep',
@@ -37,6 +44,8 @@ export const HOLLOWS = {
   },
   // a wheel with five teeth, and it comes round
   orrery: {
+    track: 'orrery',
+    part: 'orrery',
     begins: 'orreryCall',
     goesOn: { sound: 'orreryGear', from: 0.9, every: 0.55, pitch: (i) => noteUp([0, 3, 1, 4, 2][i % 5]!) },
     climb: 'orreryRing',
