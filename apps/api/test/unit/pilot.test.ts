@@ -101,19 +101,19 @@ describe('the four orders', () => {
     expect(hold).not.toEqual(steady);
     expect(hold).not.toEqual(press);
   });
-  it('press on is quicker, hold the line keeps more health', () => {
+  it('press on is quicker, hold the line keeps whoever is worst off healthier', () => {
     const totals = (stance: Stance) => {
-      let [rounds, left] = [0, 0];
+      let [rounds, worst] = [0, 0];
       for (let seed = 1; seed <= 72; seed++) {
         const end = playOut(arena(seed, GROWTH[seed % 4]!), stance);
         rounds += end.round;
-        left += end.units.reduce((sum, { side, hp, maxHp }) => sum + (side === 0 ? hp / maxHp : 0), 0);
+        worst += Math.min(...end.units.filter(({ side }) => side === 0).map(({ hp, maxHp }) => hp / maxHp));
       }
-      return { rounds, left };
+      return { rounds, worst };
     };
     const [press, hold] = [totals('aggressive'), totals('defensive')];
     expect(press.rounds).toBeLessThan(hold.rounds);
-    expect(press.left).toBeLessThan(hold.left);
+    expect(press.worst).toBeLessThan(hold.worst);
   });
 });
 

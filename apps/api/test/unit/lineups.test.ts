@@ -18,7 +18,7 @@ import { lineupsFor, type Question } from '../../src/modules/roster/lineups/view
 import { scouted, type Foes } from '../../src/modules/roster/scout.js';
 
 const row = (name: string, over: Partial<CreatureRow> = {}) => ({
-  id: over.id ?? name, speciesId: speciesNamed(name).id, level: 20, star: 1, temperament: 'even', affinity: 0, roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, care: {}, ...over,
+  id: over.id ?? name, speciesId: speciesNamed(name).id, level: 20, star: 1, temperament: 'even', affinity: 0, roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, care: {}, trials: {}, ...over,
 }) as CreatureRow;
 const crew = (...names: string[]) => names.map((name) => scouted(row(name)));
 
