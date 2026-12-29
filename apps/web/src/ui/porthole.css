@@ -5,19 +5,19 @@
 .porthole-lit { opacity: 0; }
 .porthole .icon { position: absolute; right: -4px; bottom: -4px; width: calc(12 * var(--u)); height: calc(12 * var(--u)); }
 
-/* Nine share a round of 18 seconds, so one moves at a time */
-.porthole[data-idle='true'] .porthole-glass img { animation: porthole-idle 18s steps(1) calc(1s + var(--turn) * 2s) infinite; }
+/* Ten share a round of 20 seconds, so one moves at a time */
+.porthole[data-idle='true'] .porthole-glass img { animation: porthole-idle 20s steps(1) calc(1s + var(--turn) * 2s) infinite; }
 @keyframes porthole-idle {
-  0%, 8%, 100% { transform: none; }
-  2% { transform: translateX(-25%); }
-  4% { transform: translateX(-50%); }
-  6% { transform: translateX(-75%); }
+  0%, 7.2%, 100% { transform: none; }
+  1.8% { transform: translateX(-25%); }
+  3.6% { transform: translateX(-50%); }
+  5.4% { transform: translateX(-75%); }
 }
 
 /* Touched: awake for as long as it lasts, each at its own pace */
 .porthole { --beat: 900ms; }
 .porthole[data-place='adventure'], .porthole[data-place='encounter'] { --beat: 1400ms; }
-.porthole[data-place='arena'], .porthole[data-place='collection'] { --beat: 700ms; }
+.porthole[data-place='arena'], .porthole[data-place='collection'], .porthole[data-place='mill'] { --beat: 700ms; }
 :is([data-lit='true'], [data-lit]:hover, [data-lit]:focus-visible) > * > .porthole .porthole-glass img { animation: porthole-awake var(--beat) steps(4) infinite; }
 :is([data-lit='true'], [data-called='true'], [data-lit]:hover, [data-lit]:focus-visible) > * > .porthole .porthole-lit { opacity: 1; }
 @keyframes porthole-awake { to { transform: translateX(-100%); } }

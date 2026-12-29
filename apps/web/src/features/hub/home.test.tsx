@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { creature, guideFor, learner, mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
+import { makeMill, makeWorker, pupil, second } from '../mill/tests/millView'
 
 const open = (patch: Partial<typeof player> = {}) => {
   const body = { ...player, ...patch }
@@ -12,11 +14,31 @@ const open = (patch: Partial<typeof player> = {}) => {
 describe('the home', () => {
   beforeEach(() => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null))
 
-  it('hangs nine places on the quay board, in three groups', async () => {
+  it('hangs ten places on the quay board, in three groups', async () => {
     open()
     const board = await screen.findByRole('navigation', { name: 'Places' })
-    expect(within(board).getAllByRole('link')).toHaveLength(9)
+    expect(within(board).getAllByRole('link')).toHaveLength(10)
     expect(within(board).getAllByRole('list').map((list) => list.getAttribute('aria-label'))).toEqual(['Go out', 'Crew', 'You'])
+  })
+
+  it('lets one porthole move at a time, and reaches each with a key of its own', async () => {
+    open()
+    const board = await screen.findByRole('navigation', { name: 'Places' })
+    const turns = [...board.querySelectorAll<HTMLElement>('.porthole')].map(({ style }) => Number(style.getPropertyValue('--turn')))
+    expect([...turns].sort((a, b) => a - b)).toEqual([...turns.keys()])
+    turns.slice(1).forEach((turn, index) => expect(Math.abs(turn - turns[index]!)).toBeGreaterThan(1))
+    // Two seconds for each, and the round is over
+    const [, round, share] = /porthole-idle (\d+)s [^;]*--turn\) \* (\d+)s/.exec(readFileSync('src/ui/porthole.css', 'utf8'))!
+    expect(Number(round)).toBe(turns.length * Number(share))
+    expect([...board.querySelectorAll('.key-hint')].map(({ textContent }) => textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'])
+  })
+
+  it('counts whoever is done at the mill, and calls for them', async () => {
+    const mill = makeMill({ workers: [makeWorker(pupil, { ago: 5 }), makeWorker(second)] })
+    mockApi({ ...signedInHandlers, 'GET mill': () => ({ body: mill }) })
+    renderApp('/')
+    expect((await screen.findByTestId('hub-fetch')).textContent).toContain('Threadle is done')
+    expect(screen.getByTestId('hub-mill').querySelector('.badge-count')!.textContent).toBe('1 done with their work')
   })
 
   it('opens a porthole once its news has been told, and shines where something waits', async () => {

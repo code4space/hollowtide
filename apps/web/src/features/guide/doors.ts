@@ -26,6 +26,7 @@ export const DOORS: Record<string, Door> = {
   '/tower': 'tower',
   '/deep': 'deep',
   '/deep/:id': 'deep',
+  '/mill': 'mill',
   '/duel': 'duels',
   '/duel/battle': 'duels',
   '/settings': 'open',

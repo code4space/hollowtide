@@ -9,7 +9,7 @@ import type { Destination, Mooring } from '../destinations'
 import './board.css'
 
 // Whose turn it is to move, so that no two neighbours follow each other
-const TURNS = [0, 2, 4, 6, 8, 1, 3, 5, 7]
+const TURNS = [0, 2, 4, 6, 8, 1, 3, 5, 7, 9]
 
 interface Props {
   moorings: Mooring[]
@@ -23,7 +23,8 @@ export function QuayBoard({ moorings, call, lit, onLight }: Props) {
   const navigate = useNavigate()
   const all = moorings.flatMap(({ places }) => places)
   const seatOf = ({ place }: Destination) => all.findIndex((other) => other.place === place)
-  const keyOf = (destination: Destination) => String(seatOf(destination) + 1)
+  // The tenth is reached with 0, as on the keyboard
+  const keyOf = (destination: Destination) => String((seatOf(destination) + 1) % 10)
   useShortcuts(Object.fromEntries(all.map((destination) => [keyOf(destination), {
     label: destination.label,
     run: () => {

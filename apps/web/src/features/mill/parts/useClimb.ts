@@ -1,0 +1,31 @@
+import { useEffect, useEffectEvent, useState } from 'react'
+import type { CreatureView } from '@hollowtide/contracts'
+import { audio } from '../../../audio/AudioManager'
+import { prefersReducedMotion } from '../../../lib/motion'
+import { expToNext, standAt, totalOf } from '../experience'
+
+const STEPS = 34
+const BEAT = 42
+const REST = 260
+
+export interface Climb { level: number; share: number; counted: number; rung: number; done: boolean; finish: () => void }
+
+// Counts experience up, and rings at every level on the way
+export function useClimb(creature: Pick<CreatureView, 'level' | 'exp' | 'expToNext'>, gained: number, delay = REST): Climb {
+  const [step, setStep] = useState(() => (gained && !prefersReducedMotion() ? 0 : STEPS))
+  const end = totalOf(creature)
+  const counted = Math.round((gained * step) / STEPS)
+  const { level, exp } = standAt(end - gained + counted)
+  const from = standAt(end - gained).level
+  const rung = level - from
+  const done = step >= STEPS
+  useEffect(() => {
+    if (done) return
+    const timer = setTimeout(() => setStep(step + 1), step ? BEAT : delay)
+    return () => clearTimeout(timer)
+  }, [step, done, delay])
+  const ring = useEffectEvent(() => audio.play('levelUp', { pitch: 1 + Math.min(rung, 8) * 0.05 }))
+  useEffect(() => { if (rung) ring() }, [rung])
+  const full = done && creature.expToNext === null
+  return { level, share: full ? 100 : (exp / expToNext(level)) * 100, counted, rung, done, finish: () => setStep(STEPS) }
+}

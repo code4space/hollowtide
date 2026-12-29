@@ -1,4 +1,4 @@
-import type { DeepView, GuideView, PlayerView } from '@hollowtide/contracts'
+import type { DeepView, GuideView, MillView, PlayerView } from '@hollowtide/contracts'
 import type { Place } from '../../lib/art'
 import { strangers } from '../deep/sleepers'
 
@@ -18,15 +18,21 @@ export interface Destination {
 }
 export interface Mooring { name: string; places: Destination[] }
 
-interface Harbour { callers?: number; deep?: DeepView; visited?: readonly string[]; seen?: readonly string[]; locks?: GuideView['locks'] }
+interface Harbour { callers?: number; deep?: DeepView; mill?: MillView; visited?: readonly string[]; seen?: readonly string[]; locks?: GuideView['locks'] }
 type Sight = Omit<Destination, 'state' | 'told' | 'opensWith'>
 
 const NOTHING_DONE = 'Follow the guide a little further'
 
-export function destinationsFor(player: PlayerView, { callers = 0, deep, visited, seen, locks = [] }: Harbour = {}): Mooring[] {
+function millNote(mill: MillView | undefined, done: number): string {
+  if (done) return 'Work is done'
+  return mill?.workers.length ? `${mill.workers.length} at work` : 'Nobody at work'
+}
+
+export function destinationsFor(player: PlayerView, { callers = 0, deep, mill, visited, seen, locks = [] }: Harbour = {}): Mooring[] {
   const { balances, towerBest, creatureCount, goalsReady, journey } = player
 
   const awake = deep ? strangers(deep).length : 0
+  const done = mill?.workers.filter(({ ready }) => ready).length ?? 0
 
   function berth(sight: Sight): Destination {
     if (journey.open.includes(sight.place)) return { ...sight, state: visited && !visited.includes(sight.place) ? 'new' : 'open', told: !seen || seen.includes(sight.place) }
@@ -57,6 +63,7 @@ export function destinationsFor(player: PlayerView, { callers = 0, deep, visited
         { place: 'encounter', to: '/encounter', label: 'Encounter', note: `${balances.draw} searches ready`, testId: 'hub-encounter' },
         { place: 'collection', to: '/collection', label: 'Collection', note: `${creatureCount} caught`, testId: 'hub-collection' },
         { place: 'almanac', to: '/almanac', label: 'Almanac', note: 'Field guide', testId: 'hub-almanac' },
+        { place: 'mill', to: '/mill', label: 'Mill', note: millNote(mill, done), testId: 'hub-mill', badge: { count: done, label: 'done with their work' } },
       ],
     },
     {

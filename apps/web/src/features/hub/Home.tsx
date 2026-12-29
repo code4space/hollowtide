@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { DeepView, GuideView, PlayerView } from '@hollowtide/contracts'
+import type { DeepView, GuideView, MillView, PlayerView } from '@hollowtide/contracts'
 import { menuIcon, nodeIcon, type Place } from '../../lib/art'
 import { pressed } from '../../ui/feel'
 import { Icon } from '../../ui/Icon'
@@ -21,9 +21,9 @@ import { firstColors } from './scene/firstColors'
 import { useClearing, useViewport } from './viewport'
 import './home.css'
 
-interface Props { player: PlayerView; call: Call; callers: number; deep?: DeepView; locks?: GuideView['locks'] }
+interface Props { player: PlayerView; call: Call; callers: number; deep?: DeepView; mill?: MillView; locks?: GuideView['locks'] }
 
-export function Home({ player, call, callers, deep, locks }: Props) {
+export function Home({ player, call, callers, deep, mill, locks }: Props) {
   const { width, height } = useViewport()
   const canvas = useRef<HTMLCanvasElement>(null)
   const home = useRef<HTMLDivElement>(null)
@@ -33,7 +33,7 @@ export function Home({ player, call, callers, deep, locks }: Props) {
   const { crew, empty } = useCrew(player.loadout)
   const { stage, failed } = useStage(canvas, { width, height, inset, covers, tide: player.storyFinished })
   const [{ visited, seen }] = useGuideMemory(player)
-  const moorings = destinationsFor(player, { callers, deep, visited, seen, locks })
+  const moorings = destinationsFor(player, { callers, deep, mill, visited, seen, locks })
   const fresh = moorings.flatMap(({ places }) => places).find(({ state, told }) => state === 'new' && told)?.place ?? null
   const teamPage = teamPageOf(player.journey.open) ?? '/cove'
 
