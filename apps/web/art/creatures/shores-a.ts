@@ -183,7 +183,7 @@ function rhinoHead(k: Rig, p: Pose, heat: number, offers: boolean) {
   braid(k, HORN, 0.27, 1.5, [glaze, glazeDark, glazeGold])
   k.ball([0, 0.36, 0.5], [0.13, 0.19, 0.13], glaze)
   foldedCloth(k)
-  if (k.skin) around(7, (turn, i) => cornflower(k, [Math.sin(rad(turn)) * 0.24, 0.42 + (i % 2) * 0.09 - Math.cos(rad(turn)) * 0.05, 1.12 + Math.cos(rad(turn)) * 0.24], [-24, turn, 0], i % 2 ? 0.17 : 0.2))
+  if (k.skin) around(7, (turn, i) => cornflower(k, [Math.sin(rad(turn)) * 0.17, 0.86 + (i % 2) * 0.08, 1.25 + Math.cos(rad(turn)) * 0.17], [-10, turn, 0], i % 2 ? 0.12 : 0.14))
   k.both((side) => {
     const flick = wave(p, 4, side * 0.1) + p.joy * wave(p, 14, side * 0.2)
     k.plate([[-0.08, 0], [-0.15, 0.2], [0, 0.44], [0.15, 0.2], [0.08, 0]], 0.09, doughGold, { pos: [0.27, 0.3, 0.02], rot: [-10 - p.wind * 24, 24, -24 + flick - p.sad * 58 - p.sleep * 34 - p.hurt * 34 - p.wind * 20] })
@@ -441,10 +441,10 @@ const barkMark = paint('#4a3a50')
 const birchGold = paint('#ffc83e', { grain: 0.24, shade: '#c0602c', light: '#fff6a8' })
 const birch = (k: Rig, p: Pose, i: number) => {
   const lean = wave(p, 0.02, i * 0.2)
-  k.limb([0, 0, 0], [lean, 0.28, 0], 0.045, 0.035, birchBark)
+  k.limb([0, 0, 0], [lean, 0.2, 0], 0.045, 0.035, birchBark)
   k.soft(0.04, () => {
-    k.ball([lean, 0.38, 0], [0.16, 0.16, 0.15], birchGold)
-    k.ball([lean * 1.4 + 0.03, 0.51, 0], [0.1, 0.11, 0.1], birchGold)
+    k.ball([lean, 0.29, 0], [0.15, 0.13, 0.14], birchGold)
+    k.ball([lean * 1.4 + 0.03, 0.4, 0], [0.09, 0.1, 0.09], birchGold)
   })
 }
 const mistPale = paint('#e6dff6', { shade: '#a99fd2', light: '#fbf8ff' })
@@ -662,9 +662,9 @@ const scallop: V2[] = [[-0.16, -1], [0.16, -1], [0.3, -0.8], [0.94, 0.1], [0.72,
 // What grows on somebody who has not moved since autumn
 function reefOn(k: Rig) {
   k.both((side) => {
-    const [root, fork]: [V3, V3] = [[0.42, 0.44, -0.05], [0.64, 0.72, -0.06]]
+    const [root, fork]: [V3, V3] = [[0.42, 0.36, -0.05], [0.68, 0.54, -0.06]]
     k.limb(root, fork, 0.1, 0.08, coral)
-    for (const [x, y, z] of [[0.54, 0.96, 0], [0.82, 0.92 + side * 0.05, -0.1], [0.92, 0.66, 0.04]] as const) {
+    for (const [x, y, z] of [[0.64, 0.76, 0], [0.88, 0.7 + side * 0.03, -0.1], [0.94, 0.44, 0.04]] as const) {
       k.limb(fork, [x, y, z], 0.075, 0.055, coral)
       k.ball([x, y, z], 0.062, coralTip)
     }
@@ -973,6 +973,8 @@ const FLOCK = 3
 const wanderingClouds = (k: Rig, p: Pose) => k.both((side) => count(FLOCK).forEach((i) => {
   const share = (((p.t + i + (side === 1 ? 0 : 0.5)) / FLOCK) % 1)
   const size = Math.sin(share * Math.PI) ** 0.6
+  // A ball without size darkens everything
+  if (size < 0.2) return
   const [high, along] = [i % 2 ? 0.06 : 0.22, 0.62 - share * 1.42]
   k.soft(0.05, () => ([[-0.2, 0, 0.16], [0.01, 0.08, 0.22], [0.22, 0, 0.15]] as const).forEach(([z, y, puff]) =>
     k.ball([0.4, high + y, along + z * size], [puff * size * 0.7, puff * size * 0.8, puff * size], cloudPuff)))
