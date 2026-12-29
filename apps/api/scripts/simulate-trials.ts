@@ -16,7 +16,7 @@ import { sensible, type Policy } from './policies.js';
 import { mindful } from './vows.js';
 
 // npm run sim:trials -- [runs] [names of the forms, with commas, or all] [tune, or another might]
-// The vow should hold in 45 to 65 of 100 tries by somebody who minds it
+// Goal: a mindful player passes 45 to 65%
 const [runs = '200', names = 'all', wish] = process.argv.slice(2);
 const only = names === 'all' ? null : names.toLowerCase().split(',');
 // What somebody brings who has just got that far
@@ -28,7 +28,7 @@ const fits = ({ tier, source }: Species) => source === 'wild' && tier >= BRINGS.
 const member = (species: Species, level: number): UnitSetup =>
   unitSetup(species, level, creatureStats(species, level, BRINGS.star, 'even'), BRINGS.rank, { creatureId: String(species.id) });
 
-// One of each role, and somebody who marks when the vow needs it
+// One of each role, markers when needed
 function crew(rng: RngHolder, { into, vow, level }: TrialDef): UnitSetup[] {
   const candidate = pathInto(into.id)!.from;
   const friends = FULL_CREW.filter((role) => role !== candidate.role).map((role, i) => {
@@ -52,7 +52,7 @@ function play(trial: TrialDef, seed: number, policy: Policy): BattleState {
 const GOAL = 0.55;
 const endsOf = (trial: TrialDef, policy: Policy) => Array.from({ length: Number(runs) }, (_, seed) => play(trial, seed + 1, policy));
 const shareOf = (ends: BattleState[], rule: (end: BattleState) => boolean) => ends.filter(rule).length / ends.length;
-// The strength that makes the vow hold as often as it should
+// Searches the might that meets the goal
 function tuned(def: TrialDef): TrialDef {
   let [low, high] = [0.4, 2.8];
   for (let step = 0; step < 7; step++) {

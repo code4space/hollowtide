@@ -16,7 +16,7 @@ import { crewOf, learnUpTo, roomFor, teacherOf } from './learning.js';
 import { loadMarks } from './mastery.js';
 import { ownedCreature, viewOf } from './service.js';
 
-// Whole books only. The smallest may run a little over
+// Whole books only, loose pages may overrun
 export function copiesThatHelp(book: Book, count: number, room: number, worth: number): number {
   const fitting = room / worth;
   return Math.min(count, book === 'notes' ? Math.ceil(fitting) : Math.floor(fitting));

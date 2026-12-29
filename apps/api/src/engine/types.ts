@@ -108,7 +108,7 @@ export interface DrillState {
   // The goal of the free turns: reached, how often it was let go, and whether to help now
   done?: boolean; misses?: number; nudged?: boolean;
 }
-// What was promised for a trial. Last is who struck down the latest foe
+// Last is who struck down the latest foe
 export interface Vow { id: VowId; keeper: string; round: number; count: number; last: string | null; marked: string[]; broken: string | null }
 export interface BattleState {
   rng: number; round: number; order: string[]; turn: number; turnStarted: boolean; units: Unit[];

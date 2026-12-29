@@ -34,7 +34,7 @@ async function loadMill(db: Db | Tx, playerId: string): Promise<Mill> {
     away: new Map(active.map(({ creatureId, endsAt }) => [creatureId, endsAt])), colleagues: await colleaguesOf(db, playerId, active),
   };
 }
-// Whoever shared the wheel, also those who have left since
+// Also those who have left since
 async function colleaguesOf(db: Db | Tx, playerId: string, active: ShiftRow[]): Promise<Colleague[]> {
   const first = active.find(({ program }) => program === 'wheel');
   if (!first) return [];
@@ -126,7 +126,7 @@ async function payShift(tx: Tx, shift: ShiftRow, row: CreatureRow, random: Rando
   return { balances, echoes: shift.program === 'songs' ? ECHOES.songs : 0 };
 }
 
-// Waits for the player as long as it takes, or comes at once
+// Finished ones wait, others come at once
 export const callHome = (db: Db, random: Random, playerId: string, shiftId: string): Promise<ShiftResult> => withPlayer(db, playerId, async (tx) => {
   const mill = await loadMill(tx, playerId);
   const shift = mill.active.find(({ id }) => id === shiftId);

@@ -4,7 +4,7 @@ import { creatures, type CreatureRow } from '../../db/schema.js';
 import { expToNext, levelCap } from '../../engine/stats.js';
 import type { Away } from '../mill/away.js';
 
-// Learning without a fight: at the mill, and over a book
+// Learning at the mill, and over books
 export type Learner = Pick<CreatureRow, 'level' | 'exp' | 'star'>;
 export interface Lesson { level: number; exp: number; gained: number; capped: boolean }
 
@@ -25,7 +25,7 @@ export function learnUpTo(learner: Learner, ceiling: number, offered: number): L
 }
 
 type Known = Pick<CreatureRow, 'id' | 'speciesId' | 'level'>;
-// The strongest who is not away, and never the learner itself
+// The strongest at home, besides the learner
 export const teacherOf = <Row extends Known>(rows: Row[], away: Away, learner?: string): Row | null =>
   rows.filter(({ id }) => id !== learner && !away.has(id)).reduce<Row | null>((best, row) => (!best || row.level > best.level ? row : best), null);
 export const crewOf = (db: Db | Tx, playerId: string) => db.select().from(creatures).where(and(eq(creatures.playerId, playerId), isNull(creatures.exiledAt)));

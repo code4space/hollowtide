@@ -25,7 +25,7 @@ export interface Facts {
   practised: (lesson: PracticeId) => boolean;
   // How deep a Sleeper was beaten, and every feat done against them
   depth: (sleeper: SleeperId) => number; feats: string[];
-  // Last forms the player raised, mastery ranks of all families together
+  // Last forms raised, mastery ranks in all
   raised: number; mastery: number; visited: (place: PlaceId) => boolean;
 }
 // Counters follow the period of the goal
@@ -34,7 +34,7 @@ export interface Goal {
   id: string; kind: GoalKind; topic: GoalTopic; title: string; text: string; target: number; reward: Amounts; measure: Measure;
   // Hidden until this goal is claimed
   needs?: string;
-  // Pays once for each, and hides while there is nothing
+  // Pays for each, hides while there is none
   each?: true;
   titleReward?: TitleId; step?: { at: number; of: number };
   // Name of the species that joins when it is claimed

@@ -10,7 +10,7 @@ import { dayOf } from '../journal/calendar.js';
 import { learnUpTo } from '../roster/learning.js';
 
 export type Shift = Pick<ShiftRow, 'creatureId' | 'program' | 'hours' | 'startedAt' | 'endsAt'>;
-// Somebody else who was at the mill, and what it is
+// Somebody else who was at the mill
 export type Colleague = Shift & { speciesId: number };
 type Worker = Pick<CreatureRow, 'id' | 'speciesId' | 'level' | 'exp' | 'star'>;
 export interface Conditions { ceiling: number; millLevel: number; marks: FamilyMarks; colleagues: Colleague[] }
@@ -25,7 +25,7 @@ export function workedShare({ startedAt, endsAt }: Shift, now: Date): number {
 }
 const isKin = (a: number, b: number) => getSpecies(a).elements.some((element) => getSpecies(b).elements.includes(element));
 const overlap = (a: Shift, b: Shift, until: number) => Math.max(0, Math.min(a.endsAt.getTime(), b.endsAt.getTime(), until) - Math.max(a.startedAt.getTime(), b.startedAt.getTime()));
-// Part of the time spent beside somebody of its own element
+// Share of time beside its own element
 export function kindredShare(shift: Shift, speciesId: number, colleagues: Colleague[], now = shift.endsAt): number {
   if (shift.program !== 'wheel') return 0;
   const until = Math.min(shift.endsAt.getTime(), now.getTime());

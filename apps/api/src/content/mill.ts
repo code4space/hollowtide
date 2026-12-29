@@ -4,7 +4,7 @@ import { enemyExp, TEAM_SIZE } from './economy.js';
 import { ELEMENTS } from './elements.js';
 
 export interface Program { id: ProgramId; name: string; text: string; hours: number[]; from: number; fights: number }
-// Fights is what a whole long shift is worth, in arena fights at its level
+// A long shift counted in arena fights
 export const LONG_SHIFT = 8;
 export const PROGRAMS: Program[] = [
   { id: 'wheel', name: 'The Wheel', text: 'Round and round, and a little wiser each time. It learns for as long as it stays.', hours: [1, 4, 8], from: 1, fights: 6 },
@@ -23,7 +23,7 @@ export const MILL_LEVELS: MillLevel[] = [
 ];
 export const millAt = (level: number): MillLevel => MILL_LEVELS[Math.min(level, MILL_LEVELS.length) - 1]!;
 
-// Two who share an element, for as long as both are there
+// While two of one element are there
 export const KINDRED = 0.1;
 // So that a full team can always go out
 export const STAY_HOME = TEAM_SIZE;

@@ -6,7 +6,7 @@ import { getSpecies, speciesNamed, type Species } from './species.js';
 // Hint is all a player reads until the need is known
 export type EvolutionNeed = { target: number; hint: string } & (
   | { kind: 'level' | 'dust' | 'secrets' | 'tower' | 'star' | 'rank' | 'bond' | 'amber' | 'echoes' }
-  // Into is the form that waits in the water
+  // Into is the form in the water
   | { kind: 'trial'; into: number }
   | { kind: 'fed'; taste: Taste }
   | { kind: 'find'; find: FindId }
@@ -37,7 +37,7 @@ const BOND_HINTS = {
   2: 'It will not do this in front of a stranger. Spend some time together.',
   3: 'It wants somebody there who would know it in the dark. That takes a while.',
 };
-// Its own story, and what every great change asks for
+// Its own story, then the shared needs
 function great(from: string, to: string, whisper: string, levelHint: string, ...own: EvolutionNeed[]): EvolutionPath {
   const into = speciesNamed(to);
   const asked = GREAT[into.tier as GreatTier];

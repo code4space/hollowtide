@@ -86,7 +86,7 @@ function costOf(need: EvolutionNeed): Cost | null {
   if (need.kind === 'keepsake') return need.keepsake;
   return need.kind === 'dust' || need.kind === 'amber' || need.kind === 'echoes' ? need.kind : null;
 }
-// What every great change asks for is told along with the level
+// Told along with the level
 const SHARED: EvolutionNeed['kind'][] = ['bond', 'trial', 'amber', 'echoes'];
 const isNear = ({ needs }: EvolutionPath, { level }: CreatureRow) => needs.some((need) => need.kind === 'level' && level >= knownFrom(need));
 

@@ -30,7 +30,7 @@ const LIKES: Partial<Record<VowId, (state: BattleState, unit: Unit, option: Opti
     const effects = skillDef(unit, action.skillId)!.effects.map(({ kind }) => kind);
     const held = stockOf(unit, 'echoes');
     if (effects.includes('swallow')) return stockOf(unitOf(guess(state, action), unit.id)!, 'echoes') > held ? 0.25 : 0;
-    return effects.includes('release') && held + state.vow!.count >= VOW_COUNTS.swallowed ? 0.4 : effects.includes('release') ? -0.1 : 0;
+    return effects.includes('release') ? (held ? 0.12 * held : -0.5) : 0;
   },
   eyesOnIt: (state, unit, { action }) => {
     const looks = action.type === 'skill' && skillDef(unit, action.skillId)!.effects.some((effect) => effect.kind === 'condition' && effect.id === 'marked');
@@ -39,13 +39,25 @@ const LIKES: Partial<Record<VowId, (state: BattleState, unit: Unit, option: Opti
   },
 };
 
+// Vows that need time before the end
+const NEEDS_TIME: Partial<Record<VowId, (state: BattleState) => boolean>> = {
+  letItRise: ({ round }) => round < VOW_COUNTS.rounds, swallowTheDark: ({ vow }) => vow!.count < VOW_COUNTS.swallowed,
+};
+const SPARE = 0.6;
+const foesLeft = ({ units }: BattleState) => { const foes = units.filter(({ side }) => side === 1); return foes.reduce((sum, { hp }) => sum + Math.max(0, hp), 0) / foes.reduce((sum, { maxHp }) => sum + maxHp, 0); };
+function haste(state: BattleState, { action }: Option): number {
+  if (!NEEDS_TIME[state.vow!.id]?.(state)) return 0;
+  const left = foesLeft(guess(state, action));
+  return left < SPARE ? 3 * (foesLeft(state) - left) : 0;
+}
+
 // Sensible, and remembers what was promised
 export const mindful: Policy = (state) => {
   const unit = activeUnit(state)!;
   const { vow } = state;
   const word = chooseCommand(state, unit);
   if (word) return { type: 'command', commandId: word.id, target: word.target };
-  const worth = (option: Option) => option.score + (LIKES[vow!.id]?.(state, unit, option) ?? 0);
+  const worth = (option: Option) => option.score + (LIKES[vow!.id]?.(state, unit, option) ?? 0) - haste(state, option);
   const ranked = optionsFor(state, unit, 'elite').sort((a, b) => worth(b) - worth(a));
   const careful = ranked.find(({ action }) => !SPOILS[vow!.id]({ before: state, after: guess(state, action), unit }));
   return (careful ?? ranked[0]!).action;

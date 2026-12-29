@@ -44,7 +44,7 @@ async function payFloor(tx: Tx, playerId: string, season: string, floor: number,
     if (paid) for (const [resource, amount] of Object.entries(amounts) as [keyof Amounts, number][]) balances[resource] = (balances[resource] ?? 0) + amount;
     return paid;
   };
-  // Own keys, floors of older saves are paid without them
+  // Own keys, older saves never had these
   if (await pay(`first:${floor}`, firstClear(floor, kind))) {
     await pay(`found:${floor}`, foundFirst(kind));
     await count(tx, playerId, { [AMBER_FINDS.spire]: Number(kind === 'boss') });

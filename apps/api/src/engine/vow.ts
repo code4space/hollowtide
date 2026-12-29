@@ -10,7 +10,7 @@ interface Rule {
   // Asked once the fight is won
   kept: (state: BattleState, vow: Vow) => boolean;
   gauge: (state: BattleState, vow: Vow) => BossGauge;
-  // What went wrong when it was won without the vow
+  // Why a won fight broke it
   why: (state: BattleState, vow: Vow) => string;
   // What keeps it
   tip: string;
@@ -83,7 +83,7 @@ const RULES: Record<VowId, Rule> = {
 export const newVow = ({ units }: BattleState, { id, creatureId }: VowPlan): Vow =>
   ({ id, keeper: units.find((unit) => unit.creatureId === creatureId)!.id, round: 0, count: 0, last: null, marked: [], broken: null });
 
-// Called once for each action, with all that came of it
+// Once for each action, after its events
 export function hearVow(state: BattleState, events: BattleEvent[]) {
   const { vow } = state;
   if (!vow) return;
@@ -101,7 +101,7 @@ export function letOut({ vow }: BattleState, unit: Unit, swallowed: number) {
 
 export const vowKept = ({ vow, winner }: BattleState) => Boolean(vow && winner === 0 && !vow.broken);
 export const vowTip = ({ vow }: BattleState) => (vow ? RULES[vow.id].tip : '');
-// A lost fight keeps no vow, also when nothing broke it before
+// A lost fight keeps no vow
 const brokenBy = (state: BattleState) => state.vow?.broken ?? (state.winner === 1 ? `This one went to the reflection. ${vowTip(state)}` : null);
 export function vowView(state: BattleState): VowStandView | null {
   const { vow } = state;

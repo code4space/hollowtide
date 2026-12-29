@@ -15,25 +15,25 @@ export const VOW_COUNTS = { swallowed: 5, rounds: 6, marked: 3, whole: 0.5 };
 const BY_ROLE = { Tanker: 'nobodyFalls', Combat: 'ownHands', Support: 'everybodyWhole' } as const satisfies Record<Species['role'], VowId>;
 const OWN_VOWS: Record<string, VowId> = { Nyumbra: 'swallowTheDark', Rotinoo: 'letItRise', Telescopard: 'eyesOnIt' };
 
-// Might is how hard it hits, bulk how much it takes
+// Might scales its hits, bulk its HP
 export interface TrialDef { into: Species; vow: VowId; level: number; beside: Species[]; might: number; bulk: number }
 type Tuning = Partial<Pick<TrialDef, 'might' | 'bulk'>> & { beside: string[] };
 // Long enough for the vow to matter
-const BULK: Record<VowId, number> = { nobodyFalls: 1.9, ownHands: 1.7, everybodyWhole: 1.8, swallowTheDark: 2.4, letItRise: 5, eyesOnIt: 1.7 };
+const BULK: Record<VowId, number> = { nobodyFalls: 1.9, ownHands: 1.7, everybodyWhole: 1.8, swallowTheDark: 3.2, letItRise: 5, eyesOnIt: 1.7 };
 
-// Who stands in the water with it. Tuned with npm run sim:trials
+// Tuned with npm run sim:trials
 const TUNING: Record<string, Tuning> = {
   Maelshield: { beside: ['Brinepup', 'Dewmote'], might: 2.38 },
   Buccanotter: { beside: ['Brinepup', 'Sporrow'], might: 2.27 },
   Forgehorn: { beside: ['Cinderkid', 'Quarrat'], might: 1.29 },
   Blazehart: { beside: ['Cinderkid', 'Kitelet'], might: 0.73 },
-  Rotinoo: { beside: [], might: 1.3, bulk: 5.6 },
-  Hedgerow: { beside: ['Thimbloom', 'Sporrow'], might: 2.79 },
-  Briarmour: { beside: ['Thimbloom', 'Threadle'], might: 2.79 },
+  Rotinoo: { beside: [], might: 1.6 },
+  Hedgerow: { beside: ['Thimbloom', 'Sporrow'], might: 2.8, bulk: 2.1 },
+  Briarmour: { beside: ['Thimbloom', 'Threadle'], might: 2.8, bulk: 2.1 },
   Stormanta: { beside: ['Kitelet', 'Cumulamb'], might: 1.12 },
   Auroray: { beside: ['Kitelet', 'Yaklet'], might: 1.8 },
-  Nyumbra: { beside: ['Sporrow', 'Snuffox'], might: 1, bulk: 3.2 },
-  Dolmenace: { beside: ['Cairnlet', 'Mopewing'], might: 2.6, bulk: 2.8 },
+  Nyumbra: { beside: ['Sporrow', 'Snuffox'], might: 1 },
+  Dolmenace: { beside: ['Cairnlet', 'Mopewing'], might: 3.1, bulk: 3 },
   Mosshenge: { beside: ['Cairnlet', 'Thimbloom'], might: 2.6, bulk: 2.4 },
   Thunderjack: { beside: ['Hopfuse', 'Kitelet'], might: 1.22 },
   Shortfuse: { beside: ['Hopfuse', 'Fizzard'], might: 1.31 },
@@ -46,7 +46,7 @@ const TUNING: Record<string, Tuning> = {
   Fumigator: { beside: ['Cinderkid', 'Threadle'], might: 1.12 },
   Requimoth: { beside: ['Mopewing', 'Lurelet'], might: 2.53 },
   Lullamoth: { beside: ['Mopewing', 'Yaklet'], might: 2.64 },
-  Telescopard: { beside: ['Lampinch', 'Kitelet'], might: 0.99 },
+  Telescopard: { beside: ['Lampinch', 'Kitelet'], might: 1.2 },
   Pharoclaw: { beside: ['Lampinch', 'Prismite'], might: 1.4 },
   Wreckluse: { beside: ['Lampinch', 'Nudibrat'], might: 1.98 },
 };

@@ -58,7 +58,7 @@ export const DAILY = every('daily', [
   },
 ]);
 
-// One a week, with a Moon Charm and Deep Amber
+// One a week, with Moon Charm and Amber
 export const WEEKLY_BIG = every('weekly', [
   {
     id: 'weekly-wins', topic: 'combat', title: 'A Busy Week at the Harbour', measure: 'battlesWon', target: 15,
