@@ -27,10 +27,12 @@
   color: var(--c-ink);
   cursor: pointer;
 }
-.pin-land { width: calc(var(--wide) * var(--chart-dot)); height: calc(var(--high) * var(--chart-dot)); image-rendering: pixelated; transition: transform var(--motion-fast) steps(3); }
+.pin-land { grid-area: 1 / 1; width: calc(var(--wide) * var(--chart-dot)); height: calc(var(--high) * var(--chart-dot)); image-rendering: pixelated; transition: transform var(--motion-fast) steps(3); }
 .chart-pin:is(:hover, :focus-visible) .pin-land { transform: translateY(calc(-1 * var(--u))); }
 .chart-pin[data-open='false'] .pin-land { opacity: 0.7; }
 .pin-name {
+  position: relative;
+  grid-row: 2;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -44,7 +46,7 @@
 .chart-pin[aria-pressed='true'] .pin-name { background: var(--c-brass); }
 .chart-pin:focus-visible { outline: none; }
 .chart-pin:focus-visible .pin-name { outline: 3px solid var(--c-focus); outline-offset: calc(var(--u) + 1px); }
-.pin-ferry { position: absolute; right: calc(-8 * var(--chart-dot)); bottom: calc(6 * var(--u)); width: calc(34 * var(--chart-dot)); height: calc(34 * var(--chart-dot)); image-rendering: pixelated; animation: pin-bob 2.4s steps(1) infinite; }
+.pin-ferry { grid-area: 1 / 1; place-self: end; translate: 45% calc(-5 * var(--u)); width: calc(34 * var(--chart-dot)); height: calc(34 * var(--chart-dot)); image-rendering: pixelated; animation: pin-bob 2.4s steps(1) infinite; }
 @keyframes pin-bob { 50% { transform: translateY(var(--u)); } }
 .pin-glint { position: absolute; left: 18%; top: 30%; width: 18px; height: 18px; background: url('/chart/glint.png') 0 0 / 72px 18px; image-rendering: pixelated; animation: glint-turn 1.6s steps(4) infinite; }
 @keyframes glint-turn { to { background-position-x: -72px; } }
@@ -119,12 +121,12 @@
   /* Two short lines, so that no name leaves the sheet */
   .pin-name { max-width: 88px; padding: 2px 5px 3px; font-size: var(--pixel-xs); white-space: normal; }
   .chart-pin[data-open='true'] .pin-name .icon { display: none; }
-  .pin-name .icon { width: 16px; height: 16px; }
+  .pin-name .icon { position: absolute; top: calc(-4 * var(--u)); right: calc(-4 * var(--u)); width: 20px; height: 20px; }
   .place-card > header img { width: 48px; height: 48px; }
   .place-facts { grid-template-columns: minmax(0, 1fr); }
   .place-go .btn { width: calc(100% - 2 * var(--u)); }
 }
-@media (max-height: 480px) { .hollow-chart { --chart-dot: 1px; height: 130px; } }
+@media (max-height: 480px) { .hollow-chart { --chart-dot: 1px; height: 148px; } }
 @media (prefers-reduced-motion: reduce) { .crossing-ferry { animation: none; transform: translateX(calc(50% - 34px)); } :is(.pin-ferry, .pin-glint) { animation: none; } }
 :root[data-motion='reduced'] .crossing-ferry { animation: none; transform: translateX(calc(50% - 34px)); }
 :root[data-motion='reduced'] :is(.pin-ferry, .pin-glint) { animation: none; }

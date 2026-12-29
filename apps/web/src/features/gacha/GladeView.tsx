@@ -11,7 +11,6 @@ import { RecipeSheet } from './belt/Recipe'
 import { OddsBook, type Chapter } from './book/OddsBook'
 import { PlanSheet } from './calling/PlanSheet'
 import { RunPanel } from './calling/RunPanel'
-import { StopSlip } from './calling/StopSlip'
 import { useMate } from './calling/useMate'
 import { ChanceMeter } from './ChanceMeter'
 import { useFurniture } from './furniture'
@@ -116,12 +115,12 @@ export function GladeView({ state: fresh, visit, show, trouble, glade, view }: P
 
   const belt = () => {
     if (travel.arrival) return <Arrival place={travel.arrival} onEnd={travel.close} />
-    if (run && (calling || run.end?.waiting === null)) return <RunPanel run={run} onStop={mate.stop} onDone={mate.dismiss} onAgain={() => { mate.dismiss(); setPlanning(true) }} />
+    // Also over somebody who waits, until the player takes over
+    if (run && (calling || !run.end?.waiting || run.end.waiting === guest?.id)) return <RunPanel run={run} onStop={mate.stop} onDone={mate.dismiss} onAgain={() => { mate.dismiss(); setPlanning(true) }} />
     if (find.found) return <FindSlip find={find.found} onPocket={find.pocket} />
     if (state.shadows) return <ShadowPanel shadows={state.shadows} active={rests && !covered} looked={looked} onLook={setLooked} onCall={callShadow} error={trouble.error} />
     return (
       <>
-        {run?.end && guest?.id === run.end.waiting && <StopSlip run={run} onDone={mate.dismiss} />}
         {idle && knows && <HollowRow place={place} odds={odds} active={!covered} onOdds={() => setChapter('who')} onMate={() => setPlanning(true)} />}
         <Belt
           state={state} plain={!knows} guest={guest} answer={answer} odds={odds} lead={lead} trouble={trouble} rests={rests && !covered} laid={act.kind === 'bait' ? act.charm : null} last={refused?.charm ?? null}

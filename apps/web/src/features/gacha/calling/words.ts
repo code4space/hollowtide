@@ -1,4 +1,4 @@
-import type { Entry, Run, Spent } from './Mate'
+import type { Entry, Run } from './Mate'
 import { baitIn } from './Mate'
 
 const times = (count: number) => (count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`)
@@ -19,8 +19,3 @@ export function toldOf(entry: Entry): string {
 
 export const totalOf = ({ draft: { plan, limits }, spent }: Pick<Run, 'draft' | 'spent'>) =>
   ({ searches: `${spent.draw ?? 0} of ${limits.searches}`, bait: plan.offers > 0 ? `${baitIn(spent)} of ${limits.bait}` : null })
-
-export const costWords = (spent: Spent) => {
-  const [draws, bait] = [spent.draw ?? 0, baitIn(spent)]
-  return `${draws} ${draws === 1 ? 'search' : 'searches'}${bait ? ` and ${bait} ${bait === 1 ? 'charm' : 'charms'}` : ''}`
-}

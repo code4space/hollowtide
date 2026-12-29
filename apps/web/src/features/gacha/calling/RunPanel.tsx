@@ -18,7 +18,7 @@ function Line({ entry }: { entry: Entry }) {
 }
 
 // Newest at the foot, like a ship's log
-export function Log({ entries }: { entries: Run['entries'] }) {
+function Log({ entries }: { entries: Run['entries'] }) {
   const list = useRef<HTMLOListElement>(null)
   useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight }, [entries.length])
   return <ol className="run-log" ref={list} tabIndex={0} aria-label="Who came" data-testid="run-log">{entries.map((entry) => <Line key={entry.id} entry={entry} />)}</ol>
@@ -47,7 +47,7 @@ export function RunPanel({ run, onStop, onAgain, onDone }: Props) {
       <p className="sr-only" role="status">{last && `${last.guest!.species.name} ${toldOf(last)}`}</p>
       <footer>
         {end
-          ? <><Button key="again" tone="dark" onClick={onAgain} data-testid="run-again">Change the plan</Button><Button key="done" weight="primary" onClick={onDone} data-focus-first data-testid="run-done">Thank you</Button></>
+          ? <>{!end.waiting && <Button key="again" tone="dark" onClick={onAgain} data-testid="run-again">Change the plan</Button>}<Button key="done" weight="primary" onClick={onDone} data-focus-first data-testid="run-done">{end.waiting ? 'My turn' : 'Thank you'}</Button></>
           : <Button key="stop" tone="red" hint="c" disabled={!running} onClick={onStop} data-focus-first data-testid="run-stop">{running ? 'Stop' : 'Stopping...'}</Button>}
       </footer>
     </section>

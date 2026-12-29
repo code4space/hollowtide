@@ -38,16 +38,14 @@
 .run-none { min-height: 44px; display: grid; place-items: center; color: var(--c-night-muted); }
 .run-panel footer { display: flex; justify-content: center; gap: var(--space-3); }
 .run-panel footer .btn { min-width: 140px; }
-[data-size='low'] .run-log { max-height: 92px; }
+/* No higher than the belt, or it hides whoever waits */
+[data-size='low'] .belt.run-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); }
+[data-size='low'] .run-panel > :is(header, .run-log, .run-none) { grid-column: 1; }
+[data-size='low'] .run-panel footer { grid-area: 1 / 2 / span 2; flex-direction: column; gap: var(--space-2); }
+[data-size='low'] .run-panel header > p { font-size: var(--pixel-sm); }
+[data-size='low'] .run-log { max-height: 46px; }
 
-.stop-slip { width: min(700px, calc(100vw - 16px)); display: flex; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: calc(2 * var(--u)); padding: var(--space-2) var(--space-3); background: var(--c-night); color: var(--c-night-text); font-size: var(--text-sm); image-rendering: pixelated; border-image: url('/ui/pill.png') 4 / calc(4 * var(--u)) / var(--u) stretch; animation: slip-in 200ms steps(4) backwards; }
-.stop-slip p { flex: 1; min-width: 0; }
-.stop-slip p span { color: var(--c-night-muted); }
-.stop-slip .icon { flex: none; }
-.modal-body .run-log { max-height: none; }
 @media (max-width: 599px) {
-  .stop-slip { flex-wrap: wrap; }
-  .stop-slip p { flex: 1 1 calc(100% - 60px); }
   .run-panel header { flex-wrap: wrap; }
   .run-panel header > p { flex: 1 1 calc(100% - 60px); }
   .run-total { flex: 1; justify-content: space-between; }

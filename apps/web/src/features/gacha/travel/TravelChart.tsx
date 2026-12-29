@@ -15,7 +15,7 @@ const at = (id: PlaceId) => ({ '--left': `${SPOTS[id][0]}%`, '--top': `${SPOTS[i
 function Pin({ place: { id, name, open, look, kinds }, here, chosen, onChoose }: { place: PlaceView; here: boolean; chosen: boolean; onChoose: () => void }) {
   const { drawn, pencil, size: [wide, high] } = DRAWINGS[id]
   return (
-    <button type="button" className="chart-pin" style={at(id)} aria-pressed={chosen} data-open={open} data-here={here || undefined} onClick={onChoose} data-testid={`pin-${id}`}
+    <button type="button" className="chart-pin" style={at(id)} aria-pressed={chosen} data-focus-first={chosen || undefined} data-open={open} data-here={here || undefined} onClick={onChoose} data-testid={`pin-${id}`}
       aria-label={`${name}${here ? ', you are here' : ''}${open ? `, ${kinds.befriended} of ${kinds.all} kinds in your crew${look ? ', something to find today' : ''}` : ', not open yet'}`}
     >
       <img className="pin-land" src={open ? drawn : pencil} alt="" style={{ '--wide': wide, '--high': high } as CSSProperties} draggable={false} />
