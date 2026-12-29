@@ -194,9 +194,7 @@ export class Visit {
   }
 
   // Somebody the first mate stopped for comes in like everybody else
-  welcome = async () => {
-    const guest = this.state?.encounter
-    if (!guest) return
+  welcome = async (guest: EncounterView) => {
     await pictureOf(guest)
     this.introduce(guest)
   }

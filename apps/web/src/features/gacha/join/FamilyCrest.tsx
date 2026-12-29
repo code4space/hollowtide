@@ -4,17 +4,12 @@ import { audio } from '../../../audio/AudioManager'
 import { masteryIcon, treasureIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
 import { PLATE } from '../show/cues'
+import { wayTo } from './wayTo'
 
 // Seconds after the news until the first echo arrives, and between two of them
 const FIRST = 0.35
 const APART = 0.28
 
-// How far the next name of the family is, from the last one
-export function wayTo({ earned, next, gifts }: Pick<MasteryView, 'earned' | 'next' | 'gifts'>): number {
-  if (next === null) return 1
-  const from = gifts.reduce((most, { at }) => (at <= earned ? Math.max(most, at) : most), 0)
-  return (earned - from) / (next - from)
-}
 const echoWord = (count: number) => (count === 1 ? 'echo' : 'echoes')
 
 function leftOf({ earned, next, gifts }: MasteryView): string {

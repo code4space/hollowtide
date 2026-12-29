@@ -55,15 +55,20 @@ export function useTravel(state: GachaState) {
     setJourney({ ...HOME, arrival: landed?.arrival?.length ? landed : null })
   }
 
+  // Once the page stands, so that the ferry is seen leaving
+  async function follow({ id, open }: PlaceView) {
+    await Promise.resolve()
+    if (open && !isHeld(state)) return sail(id)
+    openChart(id)
+  }
+
   // The islands lead here with the name of their hollow
   const [params, setParams] = useSearchParams()
   const wanted = state.places.find(({ id }) => id === params.get('place'))
   useEffect(() => {
     if (!wanted) return
     setParams((all) => { all.delete('place'); return all }, { replace: true })
-    if (wanted.id === state.place) return
-    if (wanted.open && !isHeld(state)) void sail(wanted.id)
-    else openChart(wanted.id)
+    if (wanted.id !== state.place) void follow(wanted)
     // Only the way in counts
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted?.id])

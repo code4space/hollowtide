@@ -39,6 +39,8 @@ const OUTCOMES: Partial<Record<CallResult['outcome'], SoundName>> = { joined: 'c
 // Calls one guest after the other. Lives outside the page, so no answer is ever lost with it
 export class Mate {
   private run: Run | null = null
+  // The newest word of the server, which the page hears a moment later
+  private known: GachaState | undefined
   private wake: (() => void) | null = null
   private readonly listeners = new Set<() => void>()
 
@@ -55,13 +57,10 @@ export class Mate {
     if (this.run) this.run = { ...this.run, ...patch }
     for (const listener of this.listeners) listener()
   }
-  private get state(): GachaState | undefined {
-    return api.endpoints.getGacha.select()(this.store.getState()).data
-  }
-
   start = (draft: Draft) => {
     if (this.isBusy) return
     saveDraft(draft)
+    this.known = api.endpoints.getGacha.select()(this.store.getState()).data
     this.run = { draft, state: 'running', entries: [], spent: {}, end: null }
     this.change({})
     void this.work()
@@ -103,13 +102,14 @@ export class Mate {
   }
 
   private async callNext(): Promise<End | null> {
-    const { state: before, run } = this
+    const { known: before, run } = this
     if (!before || !run) return { why: 'lost', text: 'I could not see the hollow, so I did not begin.', guest: null }
     const { draft: { plan, limits }, spent, entries } = run
     const offers = Math.min(plan.offers, limits.bait - baitIn(spent)) as typeof plan.offers
     const { data, error } = await this.store.dispatch(api.endpoints.callOnce.initiate({ plan: { ...plan, offers }, currentEncounterId: before.encounter?.id ?? null }, { track: false }))
     if (!data) return this.lookAgain(before, error)
-    const { guest, outcome, offers: made, duplicate, spent: cost, stop } = data
+    const { guest, outcome, offers: made, duplicate, spent: cost, stop, state } = data
+    this.known = state
     this.change({ spent: sumOf(spent, cost), entries: guest ? [...entries, { id: entries.length, guest, outcome, offers: made, duplicate }] : entries })
     const heard = OUTCOMES[outcome]
     if (heard) this.sounds.play(heard)
@@ -119,6 +119,7 @@ export class Mate {
   // Never asks twice for the same guest. The purse tells what it has cost
   private async lookAgain(before: GachaState, error: unknown): Promise<End> {
     const { data, isSuccess } = await this.store.dispatch(api.endpoints.getGacha.initiate(undefined, { forceRefetch: true, subscribe: false }))
+    if (isSuccess) this.known = data
     if (isRefusal(error)) return { why: 'refused', text: errorMessage(error), guest: null }
     if (!isSuccess) return { why: 'lost', text: 'I lost the answer, so I stopped. Have a look at your purse before we go on.', guest: null }
     this.change({ spent: sumOf(this.run!.spent, missingFrom(before.balances, data.balances)) })
@@ -126,11 +127,11 @@ export class Mate {
   }
 
   private async finish(end: End) {
-    const waits = this.state?.encounter ?? null
+    const waits = this.known?.encounter ?? null
     callFromTitle(waits ? 'Somebody is waiting for you' : 'The first mate has stopped')
     this.sounds.play(waits ? 'bell' : 'notify')
     // It comes in properly, and only then the page is free
-    if (waits) await this.visit.welcome()
+    if (waits) await this.visit.welcome(waits)
     this.change({ state: 'over', end: { ...end, waiting: waits?.id ?? null } })
   }
 }
