@@ -66,7 +66,7 @@ const oneLongBrrr = scene({
       const end = { x: s.foeMid.x + (luck(i) - 0.3) * s.foeMid.w * 0.6, y: s.foeMid.top + 8 + luck(i + 4) * 44 }
       const spot = (share: number) => { const at = between(mouth, end, Math.max(0, Math.min(1, share)), 16); return { x: at.x, y: at.y + Math.sin(share * 9 + i) * 7 } }
       const long = 0.05 + luck(i + 8) * 0.08
-      b.stroke([spot(k), spot(k + long * 0.5), spot(k + long)], i % 4 ? FROST[i % 2] : VENOM[0], 2 + (i % 3 ? 0 : 1), 1, 0.9 * Math.sin(k * Math.PI))
+      b.stroke([spot(k), spot(k + long * 0.5), spot(k + long)], i % 4 ? FROST[i % 2]! : VENOM[0], 2 + (i % 3 ? 0 : 1), 1, 0.9 * Math.sin(k * Math.PI))
     }, 'back'))
     word.forEach((letter, i) => s.paint(letter.at, 1, (b, _, t0) => {
       const t = t0 + letter.at

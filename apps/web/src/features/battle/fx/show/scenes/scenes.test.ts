@@ -19,12 +19,12 @@ describe('ultimates', () => {
   })
 
   it.each(STAGED_ULTIMATES)('keeps %s short enough to enjoy again', (id) => {
-    const { rise, strike } = sceneOf(id)
+    const { rise, strike, lead = 0 } = sceneOf(id)
     expect(rise).toBeGreaterThanOrEqual(RISE.least)
     expect(rise).toBeLessThanOrEqual(RISE.most)
     expect(strike).toBeGreaterThanOrEqual(STRIKE.least)
     expect(strike).toBeLessThanOrEqual(STRIKE.most)
-    expect(rise + strike).toBeLessThanOrEqual(LONGEST)
+    expect(rise + strike + lead).toBeLessThanOrEqual(LONGEST)
   })
 
   it.each(STAGED_ULTIMATES)('draws %s from both sides, on wide and narrow stages, and cleans up', (id) => {

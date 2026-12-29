@@ -15,79 +15,52 @@ const FALLS = 0.11
 const DROPS = [0.26, 0.56, 0.86].map((at) => at - FALLS)
 const [CROWNS, SITS] = [1.02, 1.12]
 const LANES = [-0.62, 0.62, 0]
+const TURN = Math.PI * 2
 
-type Pose = Readonly<Record<string, readonly [number, number]>>
-// Forward and up, one is as long as its back
-const BOUND: Pose = {
-  nose: [1.28, 0.62], brow: [1, 0.86], ear: [0.78, 0.7], neck: [0.72, 0.52], chest: [0.62, 0.12], back: [0.05, 0.42], hip: [-0.62, 0.36], belly: [-0.2, 0.06],
-  tail: [-0.96, 0.62], tip: [-1.24, 0.98], elbow: [0.98, -0.02], paw: [1.42, 0.1], elbow2: [0.86, -0.18], paw2: [1.24, -0.26], knee: [-0.86, -0.02], heel: [-1.3, -0.16], knee2: [-0.7, -0.14], heel2: [-1.04, -0.42],
+const [SIT, TUCK, GOES, BOUND] = [0, 1, 2, 3]
+// Where its mouth is in each of them
+const MOUTH = [[41, -20], [48, -3], [50, -6], [54, -8]] as const
+const sizeOf = (s: Kit) => (s.wide ? 1 : 0.84)
+const mouthAt = ({ x, y }: Point, size: number, way: number, frame: number) => ({ x: x + way * MOUTH[frame]![0] * size, y: y + MOUTH[frame]![1] * size })
+function dog(b: Brush, at: Point, size: number, way: number, frame: number, t: number, { alpha = 1, held = true, turn = 0, tall = 1 }: { alpha?: number; held?: boolean; turn?: number; tall?: number } = {}) {
+  b.glow(at.x, at.y, 44 * size, '#5f86ff', 0.16 * alpha)
+  b.thing('starDog', { ...at, size, frame, flip: way < 0, alpha, turn, tall })
+  if (held) b.thing('chewedStar', { ...mouthAt(at, size, way, frame), size: 0.8 * size, frame: Math.floor(t * 9) % 4, alpha })
 }
-const TUCK: Pose = {
-  nose: [1.12, 0.52], brow: [0.86, 0.8], ear: [0.64, 0.6], neck: [0.6, 0.5], chest: [0.5, 0.06], back: [0.02, 0.6], hip: [-0.5, 0.34], belly: [-0.08, 0.1],
-  tail: [-0.84, 0.44], tip: [-1.16, 0.5], elbow: [0.44, -0.3], paw: [0.12, -0.56], elbow2: [0.6, -0.34], paw2: [0.34, -0.66], knee: [-0.24, -0.16], heel: [0.1, -0.44], knee2: [-0.38, -0.24], heel2: [-0.08, -0.58],
-}
-const SIT: Pose = {
-  nose: [0.94, 0.98], brow: [0.62, 1.22], ear: [0.36, 1.04], neck: [0.36, 0.78], chest: [0.44, 0.3], back: [-0.06, 0.4], hip: [-0.5, -0.12], belly: [0.04, -0.08],
-  tail: [-0.86, -0.4], tip: [-1.16, -0.1], elbow: [0.44, -0.2], paw: [0.54, -0.62], elbow2: [0.3, -0.22], paw2: [0.34, -0.62], knee: [-0.02, -0.34], heel: [0.1, -0.62], knee2: [-0.2, -0.4], heel2: [-0.3, -0.62],
-}
-const LINES = [
-  ['nose', 'brow', 'ear', 'neck', 'nose'], ['neck', 'back', 'hip', 'belly', 'chest', 'neck'], ['hip', 'tail', 'tip'],
-  ['chest', 'elbow', 'paw'], ['chest', 'elbow2', 'paw2'], ['hip', 'knee', 'heel'], ['hip', 'knee2', 'heel2'],
-] as const
-const SKIN = ['nose', 'brow', 'ear', 'back', 'hip', 'knee', 'belly', 'chest', 'elbow', 'neck'] as const
-const blendPose = (a: Pose, z: Pose, k: number): Pose => Object.fromEntries(Object.entries(a).map(([name, [x, y]]) => [name, [mix(x, z[name]![0], k), mix(y, z[name]![1], k)]]))
-
-function dog(b: Brush, at: Point, long: number, way: number, pose: Pose, t: number, { wag = 0, alpha = 1, held = true, tilt = 0 }: { wag?: number; alpha?: number; held?: boolean; tilt?: number } = {}) {
-  const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)]
-  const spot = (name: string): Point => {
-    const [x, y] = pose[name]!
-    const [u, v] = [x, y + (name === 'tip' ? wag * 0.3 : name === 'tail' ? wag * 0.1 : 0)]
-    return { x: at.x + way * (u * cos - v * sin) * long, y: at.y - (u * sin + v * cos) * long }
-  }
-  b.poly(SKIN.map(spot), '#2a3a86', 0.62 * alpha)
-  for (const names of LINES) {
-    b.stroke(names.map(spot), '#2f4aa8', 4, 4, 0.7 * alpha)
-    b.stroke(names.map(spot), CHART[0], 1, 1, alpha)
-  }
-  Object.keys(pose).forEach((name, i) => {
-    const { x, y } = spot(name)
-    const big = (name === 'nose' || name === 'hip' || name === 'tip' || name === 'neck' ? 4 : 2) + (Math.sin(t * 9 + i * 2) > 0.5 ? 1 : 0)
-    b.rect(x - big, y, big * 2 + 1, 1, CHART[1], alpha)
-    b.rect(x, y - big, 1, big * 2 + 1, CHART[1], alpha)
-    b.rect(x - 1, y - 1, 3, 3, '#ffffff', alpha)
-  })
-  const [brow, ear] = [spot('brow'), spot('ear')]
-  b.poly([brow, ear, { x: ear.x - way * long * 0.12, y: ear.y + long * 0.34 }, { x: ear.x + way * long * 0.1, y: ear.y + long * 0.2 }], '#4a62c8', 0.9 * alpha)
-  const nose = spot('nose')
-  if (held) b.thing('chewedStar', { x: nose.x + way * 5, y: nose.y + 6, size: long / 56, frame: Math.floor(t * 9) % 4, alpha })
-  return nose
-}
-// The rings of a chart, as large as the sky
+// An astrolabe, as large as the sky
 function chart(b: Brush, s: Kit, k: number, t: number) {
-  const [x, y] = [s.width / 2, s.height * 0.4]
-  const far = Math.max(s.width, s.height) * 0.52
-  for (const [share, squash, turn] of [[1, 0.5, 0.02], [0.78, 0.36, -0.05], [0.5, 0.62, 0.1]] as const) {
-    const point = (angle: number, more = 0) => {
-      const [u, v] = [Math.cos(angle) * (far * share + more), Math.sin(angle) * (far * share + more) * squash]
-      return { x: x + u * Math.cos(turn * 6) - v * Math.sin(turn * 6), y: y + u * Math.sin(turn * 6) + v * Math.cos(turn * 6) }
-    }
-    const count = Math.max(2, Math.ceil(48 * ease.out(k)))
-    const ring = range(count + 1).map((i) => point((i / 48) * Math.PI * 2 + turn * 20))
-    b.stroke(ring, '#5a3f1e', 3, 3, 0.9)
-    b.stroke(ring, '#d8a84a', 1)
-    range(24).forEach((i) => { const angle = (i / 24) * Math.PI * 2 + t * turn * 4; if (i / 24 < k) b.stroke([point(angle, -3), point(angle, i % 6 ? 3 : 8)], i % 6 ? '#a87c34' : '#ffe6a0', i % 6 ? 1 : 2) })
+  const [x, y] = [s.width / 2, s.height * (s.wide ? 0.47 : 0.4)]
+  const [wide, tall] = [s.width * 0.47, s.wide ? s.height * 0.43 : s.width * 0.5]
+  const point = (angle: number, share: number, more = 0, off = 0) => ({ x: x + off + Math.cos(angle) * (wide * share + more), y: y + Math.sin(angle) * (tall * share + more) })
+  const ring = (share: number, thick: number, colors: readonly [string, string], off = 0) => {
+    const path = range(Math.max(2, Math.ceil(60 * ease.out(k))) + 1).map((i) => point((i / 60) * TURN - TURN / 4, share, 0, off))
+    b.stroke(path, colors[0], thick + 2)
+    b.stroke(path, colors[1], thick)
   }
+  ring(1, 5, ['#3a2a18', '#a87c34'])
+  ring(0.9, 1, ['#3a2a18', '#d8a84a'])
+  // The marks go round, slowly
+  range(48).forEach((i) => {
+    if (i / 48 > k) return
+    const angle = (i / 48) * TURN + t * 0.16
+    b.stroke([point(angle, 0.9), point(angle, 0.9, i % 4 ? 4 : 8)], i % 4 ? '#a87c34' : '#ffe6a0', i % 4 ? 1 : 2)
+  })
+  ring(0.46, 2, ['#3a2a18', '#a87c34'], Math.sin(t * 0.8) * wide * 0.16)
+  const arm = t * 0.9 + (1 - ease.out(k)) * 3
+  b.stroke([point(arm, 0.86 * k), point(arm + TURN / 2, 0.86 * k)], '#3a2a18', 5)
+  b.stroke([point(arm, 0.86 * k), point(arm + TURN / 2, 0.86 * k)], '#c9983e', 3)
 }
-const longOf = (s: Kit) => (s.wide ? 50 : 40)
-const seat = (s: Kit): Point => (s.wide ? { x: s.width / 2 - s.ahead * 14, y: s.height * 0.42 } : { x: s.width / 2, y: mix(s.foeMid.feet, s.teamMid.top, 0.46) })
+const seat = (s: Kit): Point => (s.wide ? { x: s.width / 2 - s.ahead * 16, y: s.height * 0.4 } : { x: s.width / 2, y: mix(s.foeMid.feet, s.teamMid.top, 0.5) })
 // Where it is while it jumps for the third, the second, the first time
 function leapAt(s: Kit, n: number, t: number) {
   const at = DROPS[n]!
   const k = span(t, at - 0.17, at + 0.15)
   const way = (n % 2 ? -1 : 1) * s.ahead
   const x = s.foeMid.x + LANES[n]! * s.ahead * s.foeMid.w * 0.42
-  const high = Math.max(28, s.foeMid.top - (s.wide ? 6 : 2))
-  return { k, way, spot: { x: x + way * (k - 0.53) * s.foeMid.w * 0.95, y: high + 34 - Math.sin(k * Math.PI) * 34 }, tilt: (0.5 - k) * 0.7 }
+  // Over their heads, and still on the stage
+  const high = Math.max(38, s.foeMid.top + (s.wide ? 2 : 4))
+  const spot = { x: x + way * (k - 0.53) * s.foeMid.w * 0.95, y: high + 26 - Math.sin(k * Math.PI) * 26 }
+  return { k, way, spot, frame: k < 0.2 || k > 0.86 ? TUCK : k < 0.34 || k > 0.72 ? GOES : BOUND, turn: way * (k - 0.5) * 0.09 }
 }
 
 const throwItAgain = scene({
@@ -101,12 +74,11 @@ const throwItAgain = scene({
       const jumps = Math.abs(Math.sin(span(t, WOOF, WOOF + 0.14) * Math.PI)) * 16
       const eager = span(t, THROWN + 0.02, 0.75)
       const { x, y } = seat(s)
-      const pose = eager > 0 ? blendPose(SIT, TUCK, ease.out(eager)) : SIT
-      dog(b, { x: x + s.ahead * eager * 14, y: y - jumps - Math.sin(t * 28) * 1.5 }, longOf(s), s.ahead, pose, t, { alpha: k, wag: Math.sin(t * 34), held: t < THROWN })
+      dog(b, { x: x + s.ahead * eager * 14, y: y - jumps }, sizeOf(s), s.ahead, eager > 0 ? TUCK : SIT, t, { alpha: k, held: t < THROWN, tall: 1 + Math.sin(t * 30) * 0.02 })
     }, 'back', 'phase')
     // There it goes
     s.paint(THROWN, 0.3, (b, k, t) => {
-      const from = { x: seat(s).x + s.ahead * longOf(s), y: seat(s).y - longOf(s) }
+      const from = mouthAt(seat(s), sizeOf(s), s.ahead, SIT)
       const to = { x: s.foeMid.x + s.ahead * s.foeMid.w * 0.4, y: 26 }
       range(6).forEach((i) => { const at = between(from, to, Math.max(0, ease.out(k) - i * 0.05), 26); b.rect(at.x - 2, at.y - 2, 4 - (i >> 1), 4 - (i >> 1), STAR[1], 0.9 - i * 0.14) })
       b.thing('chewedStar', { ...between(from, to, ease.out(k), 26), frame: Math.floor(t * 20) % 4 })
@@ -116,12 +88,11 @@ const throwItAgain = scene({
     s.paint(0, 1.02, (b, _, t) => {
       const n = DROPS.findIndex((at) => t < at + 0.15)
       if (n < 0) return
-      const { k, way, spot, tilt } = leapAt(s, n, t)
-      const stretch = Math.sin(k * Math.PI)
-      range(3).forEach((i) => { const past = leapAt(s, n, t - 0.035 * (i + 1)); if (past.k > 0) b.stroke([past.spot, { x: past.spot.x - way * 22, y: past.spot.y + 3 }], CHART[0], 2, 1, 0.5 - i * 0.14) })
-      dog(b, spot, longOf(s), way, blendPose(TUCK, BOUND, stretch), t, { wag: Math.sin(t * 40) * 0.5, held: t < DROPS[n]!, tilt: tilt * -1 })
-    }, 'front')
-    s.paint(SITS - 0.1, 0.1, (b, k, t) => dog(b, { x: seat(s).x, y: seat(s).y + (1 - ease.out(k)) * -20 }, longOf(s), s.ahead, SIT, t, { wag: Math.sin(t * 34), held: false, alpha: k }), 'back', true)
+      const { way, spot, frame, turn } = leapAt(s, n, t)
+      range(3).forEach((i) => { const past = leapAt(s, n, t - 0.035 * (i + 1)); if (past.k > 0) b.stroke([past.spot, { x: past.spot.x - way * 60, y: past.spot.y + 6 }], CHART[0], 3, 1, 0.5 - i * 0.14) })
+      dog(b, spot, sizeOf(s), way, frame, t, { held: t < DROPS[n]!, turn })
+    })
+    s.paint(SITS - 0.1, 0.1, (b, k, t) => dog(b, { x: seat(s).x, y: seat(s).y + (1 - ease.out(k)) * -20 }, sizeOf(s), s.ahead, SIT, t, { held: false, alpha: k, tall: 1 + Math.sin(t * 30) * 0.02 }), 'back', true)
     // One for each of them, and that one hits
     s.team.forEach((mate, i) => {
       const at = CROWNS + i * 0.08
@@ -134,11 +105,11 @@ const throwItAgain = scene({
     })
   },
   onShot: (s, foe, count) => {
-    const { spot, way } = leapAt(s, Math.min(2, count - 1), DROPS[Math.min(2, count - 1)]!)
-    const from = { x: spot.x + way * longOf(s) * 1.3, y: spot.y - longOf(s) * 0.5 }
+    const { spot, way, frame } = leapAt(s, Math.min(2, count - 1), DROPS[Math.min(2, count - 1)]!)
+    const from = mouthAt(spot, sizeOf(s), way, frame)
     s.paint(0, FALLS, (b, k, t) => {
       const to = { x: foe.x, y: foe.feet - 14 }
-      range(5).forEach((i) => { const at = between(from, to, Math.max(0, ease.in(k) - i * 0.06)); b.rect(at.x - 5 + i, at.y - 5 + i, 10 - i * 2, 10 - i * 2, STAR[i % 2], 0.7 - i * 0.12) })
+      range(5).forEach((i) => { const at = between(from, to, Math.max(0, ease.in(k) - i * 0.06)); b.rect(at.x - 5 + i, at.y - 5 + i, 10 - i * 2, 10 - i * 2, STAR[i % 2]!, 0.7 - i * 0.12) })
       b.thing('chewedStar', { ...between(from, to, ease.in(k)), frame: Math.floor(t * 30) % 4 })
     })
   },
@@ -152,7 +123,7 @@ const throwItAgain = scene({
       b.thing('chewedStar', { x: spot.x + wobble(t, [0], 40, 9) * 2, y: spot.y - 13, frame: count % 4, turn: lean * 0.12 })
       b.stroke([{ x: spot.x - 11, y: spot.y + 1 }, { x: spot.x, y: spot.y + 3 }, { x: spot.x + 11, y: spot.y + 1 }], '#5c4a6c', 3)
     }, 'front', true)
-    range(8).forEach((i) => s.paint(0, 0.4, (b, k) => { const angle = (i / 8) * Math.PI * 2 + 0.2; const far = 14 + ease.out(k) * 44; b.stroke([{ x: spot.x + Math.cos(angle) * far, y: spot.y - 14 + Math.sin(angle) * far * 0.8 }, { x: spot.x + Math.cos(angle) * (far + 12 * (1 - k)), y: spot.y - 14 + Math.sin(angle) * (far + 12 * (1 - k)) * 0.8 }], STAR[i % 2], 3, 1, 1 - k * 0.6) }))
+    range(8).forEach((i) => s.paint(0, 0.4, (b, k) => { const angle = (i / 8) * Math.PI * 2 + 0.2; const far = 14 + ease.out(k) * 44; b.stroke([{ x: spot.x + Math.cos(angle) * far, y: spot.y - 14 + Math.sin(angle) * far * 0.8 }, { x: spot.x + Math.cos(angle) * (far + 12 * (1 - k)), y: spot.y - 14 + Math.sin(angle) * (far + 12 * (1 - k)) * 0.8 }], STAR[i % 2]!, 3, 1, 1 - k * 0.6) }))
     shock(s, 0, foe, { reach: 66, color: STAR[0], rings: 2 })
     s.shake(0)
   },

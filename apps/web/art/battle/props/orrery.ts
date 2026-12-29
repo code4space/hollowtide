@@ -136,6 +136,63 @@ const chewedStar = prop({
   },
 })
 
+const pelt = paint('#3f5fd0', { grain: 0.3, light: '#a8c4ff', shade: '#1a2468' }, ([x, y, z]) => (Math.sin(x * 23 + z * 9) * Math.sin(y * 19 + z * 7) > 0.93 ? paint('#e6f0ff', { glow: true }) : null))
+const farPelt = paint('#2c429c', { grain: 0.3, light: '#5a78d8', shade: '#141a50' })
+const starlight = paint('#ffffff', { glow: true })
+type Joints = Readonly<Record<'nose' | 'brow' | 'neck' | 'chest' | 'back' | 'hip' | 'tail' | 'tip' | 'elbow' | 'paw' | 'elbow2' | 'paw2' | 'knee' | 'heel' | 'knee2' | 'heel2', V2>>
+const SITTING: Joints = {
+  nose: [1.86, 2.02], brow: [1.2, 2.42], neck: [0.76, 1.6], chest: [0.8, 0.5], back: [0, 0.5], hip: [-0.8, -0.5], tail: [-1.6, -0.86], tip: [-2.36, -0.1],
+  elbow: [0.86, -0.4], paw: [1.04, -1.36], elbow2: [0.6, -0.4], paw2: [0.66, -1.36], knee: [0, -0.86], heel: [0.2, -1.36], knee2: [-0.3, -0.9], heel2: [-0.2, -1.36],
+}
+const TUCKED: Joints = {
+  nose: [2.3, 1.02], brow: [1.72, 1.56], neck: [1.16, 0.96], chest: [0.9, 0.1], back: [0, 0.86], hip: [-0.96, 0.4], tail: [-1.7, 0.7], tip: [-2.4, 0.84],
+  elbow: [0.84, -0.66], paw: [0.2, -1.1], elbow2: [1.1, -0.66], paw2: [0.62, -1.24], knee: [-0.4, -0.4], heel: [0.24, -0.86], knee2: [-0.7, -0.5], heel2: [-0.1, -1.06],
+}
+const LEAPING: Joints = {
+  nose: [2.62, 1.3], brow: [2.02, 1.76], neck: [1.44, 1.1], chest: [1.2, 0.3], back: [0.1, 0.8], hip: [-1.16, 0.6], tail: [-1.86, 1.16], tip: [-2.36, 1.9],
+  elbow: [1.9, 0], paw: [2.8, 0.3], elbow2: [1.7, -0.3], paw2: [2.5, -0.44], knee: [-1.76, -0.06], heel: [-2.7, -0.3], knee2: [-1.4, -0.3], heel2: [-2.2, -0.8],
+}
+const halfway = (a: Joints, z: Joints) => Object.fromEntries(Object.entries(a).map(([name, [x, y]]) => [name, [(x + z[name as keyof Joints][0]) / 2, (y + z[name as keyof Joints][1]) / 2]])) as unknown as Joints
+const DOG = [SITTING, TUCKED, halfway(TUCKED, LEAPING), LEAPING]
+const BONES: readonly (readonly (keyof Joints)[])[] = [['nose', 'brow', 'neck', 'back', 'hip', 'tail', 'tip'], ['neck', 'chest', 'elbow', 'paw'], ['chest', 'back'], ['hip', 'knee', 'heel']]
+// Sits, gathers, is on its way, and is as long as the sky
+const starDog = prop({
+  id: 'starDog', tall: 84, view: [0, 0, 0], frames: steps(DOG.length),
+  build(k, t) {
+    const j = DOG[Math.round(t * (DOG.length - 1))]!
+    const at = (name: keyof Joints, z = 0): V3 => [j[name][0], j[name][1], z]
+    k.soft(0.12, () => {
+      k.tube([at('hip', -0.4), at('knee2', -0.44), at('heel2', -0.44)], 0.44, 0.19, farPelt)
+      k.tube([at('chest', -0.36), at('elbow2', -0.4), at('paw2', -0.4)], 0.36, 0.2, farPelt)
+    })
+    k.soft(0.24, () => {
+      k.tube([at('chest'), at('back'), at('hip')], 0.72, 0.58, pelt)
+      k.tube([at('neck'), at('chest')], 0.52, 0.62, pelt)
+      k.ball(at('brow'), [0.62, 0.54, 0.5], pelt)
+      k.limb(at('brow'), at('nose'), 0.42, 0.25, pelt)
+      k.tube([at('brow'), at('neck')], 0.46, 0.5, pelt)
+      k.tube([at('hip'), at('tail'), at('tip')], 0.26, 0.12, pelt)
+    })
+    k.soft(0.12, () => {
+      k.tube([at('hip', 0.36), at('knee', 0.42), at('heel', 0.42)], 0.5, 0.2, pelt)
+      k.tube([at('chest', 0.32), at('elbow', 0.4), at('paw', 0.4)], 0.4, 0.21, pelt)
+    })
+    // The ear is late, as ears are
+    const [x, y] = j.brow
+    k.tube([[x - 0.16, y + 0.24, 0.44], [x - 0.62, y - 0.06 + t * 0.3, 0.56], [x - 0.72, y - 0.62 + t * 0.6, 0.5]], 0.24, 0.3, farPelt)
+    k.ball([j.nose[0] + 0.18, j.nose[1] + 0.06, 0.1], 0.15, ink)
+    k.ball([x + 0.26, y + 0.12, 0.46], [0.12, 0.15, 0.08], starlight)
+    // Somebody once drew lines from star to star
+    for (const names of BONES) k.tube(names.map((name) => at(name, 0.86)), 0.035, 0.035, paint('#cfe0ff', { glow: true }))
+    for (const name of ['nose', 'neck', 'chest', 'back', 'hip', 'tail', 'tip', 'elbow', 'paw', 'knee', 'heel'] as const) {
+      const [u, v] = j[name]
+      const big = name === 'hip' || name === 'neck' || name === 'tip' ? 0.26 : 0.17
+      k.ball([u, v, 0.9], [big, big * 0.3, 0.05], starlight)
+      k.ball([u, v, 0.9], [big * 0.3, big, 0.05], starlight)
+    }
+  },
+})
+
 const enamel = paint('#5a9fd4', { gloss: 0.5 })
 const rust = paint('#a8502c', { grain: 0.4 })
 const china = paint('#f6f0e4', { gloss: 0.5 }, ([, y]) => (Math.abs(y - 0.3) < 0.1 ? paint('#3f6fc4', { gloss: 0.4 }) : null))
@@ -175,12 +232,11 @@ const pouch = prop({
       k.ball([0, -0.9, 0], [wide, 1.1 + full * 0.5, 0.9 + full * 0.8], hide)
       k.ball([0, -0.1 + full * 0.3, 0], [wide * 0.78, 1, 0.8 + full * 0.5], hide)
     })
-    for (const x of [-0.5, 0, 0.5]) k.tube([[x * wide * 0.7, top, 0.7], [x * wide * 1.1, 0, 0.94 + full * 0.72], [x * wide * 1.2, -1.2, 0.86 + full * 0.8]], 0.06, 0.05, seam)
+    for (const x of [-0.5, 0]) k.tube([[x * wide * 0.7, top, 0.7], [x * wide * 1.1, 0, 0.94 + full * 0.72], [x * wide * 1.2, -1.2, 0.86 + full * 0.8]], 0.06, 0.05, seam)
     // A patch that has been there for years
-    k.at({ pos: [wide * 0.4, -1, 0.7 + full * 0.76], rot: [8, 24, 8] }, () => {
-      k.box([0, 0, 0], [0.42, 0.4, 0.06], 0.06, paint('#4aa39a', { grain: 0.3 }))
-      k.line([[-0.32, 0.3, 0.08], [0.32, 0.3, 0.08]], '#f6e7c6')
-      k.line([[-0.32, -0.3, 0.08], [0.32, -0.3, 0.08]], '#f6e7c6')
+    k.at({ pos: [wide * 0.36, -1, 0.84 + full * 0.8], rot: [8, 20, 8] }, () => {
+      k.box([0, 0, 0], [0.46, 0.44, 0.16], 0.06, paint('#4aa39a', { grain: 0.3 }))
+      for (const [x, y] of [[-0.3, 0.3], [0, 0.32], [0.3, 0.3], [-0.3, -0.3], [0, -0.32], [0.3, -0.3]] as const) k.box([x, y, 0.17], [0.09, 0.04, 0.03], 0, paint('#f6e7c6'))
     })
     const rim = wide * 0.74
     if (open) {
@@ -273,5 +329,5 @@ const cloakHand = prop({
 })
 
 export const ORRERY: Prop[] = [
-  telephone, receiver, bigDial, dialPlate, bigLens, windNote, chewedStar, crockery, bucket, pouch, chargeCube, lampKinds, stringBow, cloakHand,
+  telephone, receiver, bigDial, dialPlate, bigLens, windNote, chewedStar, starDog, crockery, bucket, pouch, chargeCube, lampKinds, stringBow, cloakHand,
 ]

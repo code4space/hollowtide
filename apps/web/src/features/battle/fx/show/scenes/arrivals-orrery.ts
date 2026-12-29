@@ -2,7 +2,7 @@ import type { Point } from '../../elements'
 import { rose, twinkle } from '../../parts'
 import type { Brush } from '../brush'
 import type { Body } from '../cast'
-import { between, ease, luck, mix, range, span, type Kit } from '../kit'
+import { between, ease, mix, range, span, type Kit } from '../kit'
 import { lightning, shock } from '../pieces'
 import { scene, type UltimateScene } from '../scene'
 import { stepped, wobble } from './arrival-pieces'
@@ -10,11 +10,10 @@ import { THROW_IT_AGAIN } from './arrivals-star'
 import { amid, blast, inside } from './land-kit'
 import { curve, tone } from './shore-pieces'
 
-const TURN = Math.PI * 2
-
 // Wrong Number: everybody is called, and nobody wanted to be
 const SPARK = ['#ffe45a', '#fffbe0', '#4f9be8'] as const
 const [PICKS, HANGS] = [0.05, 1.38]
+const CALLER = 0.88
 const PANS = [-0.8, 0.7, -0.4, 0.9, 0]
 // Wound up, then back with a click for every hole
 const DIALLED = [{ from: 0, clicks: 7 }, { from: 0.24, clicks: 5 }]
@@ -24,7 +23,7 @@ function dialAt(t: number) {
   const k = span(t, from + 0.06, from + 0.23)
   return t < from + 0.06 ? full * ease.out(span(t, from, from + 0.06)) : full * (1 - Math.floor(k * clicks) / clicks)
 }
-const phoneOf = (s: Kit, foe: Body) => ({ x: inside(s, foe.x - s.ahead * foe.w * 0.3, 24), feet: foe.feet + 5 })
+const phoneOf = (s: Kit, foe: Body) => ({ x: inside(s, foe.x - s.ahead * foe.w * 0.44, 20), feet: foe.feet + 5 })
 const earOf = (s: Kit, foe: Body): Point => ({ x: foe.x - s.ahead * foe.w * 0.46, y: foe.top + foe.h * 0.24 })
 const poleOf = ({ me, ahead }: Kit): Point => ({ x: me.x - ahead * me.w * 0.1, y: me.top + 4 })
 const wireTo = (s: Kit, foe: Body, t: number) => {
@@ -61,8 +60,8 @@ const wrongNumber = scene({
       const at = 0.34 + i * 0.05
       s.paint(at, 0.12, (b, k, t) => {
         const calls = t + at > 0.5
-        b.thing('telephone', { x, y: feet - (1 - ease.in(k)) * 90, foot: true, size: 1.1, frame: calls ? 1 + (Math.floor(t * 22) % 2) : 0, tall: 1 - Math.sin(k * Math.PI) * 0.2 })
-        if (calls) rings(b, { x, y: feet - 46 }, t, 1)
+        b.thing('telephone', { x, y: feet - (1 - ease.in(k)) * 90, foot: true, size: CALLER, frame: calls ? 1 + (Math.floor(t * 22) % 2) : 0, tall: 1 - Math.sin(k * Math.PI) * 0.2 })
+        if (calls) rings(b, { x, y: feet - 40 }, t, CALLER)
       }, 'front', 'phase')
     })
   },
@@ -76,20 +75,20 @@ const wrongNumber = scene({
       const ear = earOf(s, foe)
       s.paint(0, 1, (b, _, t) => {
         const up = t < HANGS ? ease.back(span(t, PICKS, PICKS + 0.1)) : 1 - ease.in(span(t, HANGS, HANGS + 0.06))
-        const base = { x, y: feet - 34 }
-        b.thing('telephone', { x, y: feet, foot: true, size: 1.1, frame: up > 0.04 ? 3 : 0 })
+        const base = { x, y: feet - 28 }
+        b.thing('telephone', { x, y: feet, foot: true, size: CALLER, frame: up > 0.04 ? 3 : 0 })
         if (up <= 0.04) return
         const hand = between(base, { x: ear.x, y: ear.y + Math.sin(t * 40) * 2 * Math.exp(-t * 3) }, up, 8)
         // A cord with a will of its own
         b.stroke(range(27).map((i) => { const at = between({ x: x - s.ahead * 14, y: feet - 16 }, { x: hand.x, y: hand.y + 14 }, i / 26); return { x: at.x + Math.sin(i * 1.6) * 4 - s.ahead * Math.sin((i / 26) * Math.PI) * 10, y: at.y + Math.cos(i * 1.6) * 2 } }), '#12302e', 2)
-        b.thing('receiver', { ...hand, turn: up * 0.25 * s.ahead, flip: s.ahead < 0 })
+        b.thing('receiver', { ...hand, size: CALLER, turn: up * 0.25 * s.ahead, flip: s.ahead < 0 })
       }, 'front', true)
     })
     // It does not stop with three
     PANS.forEach((pan, i) => {
       const at = 0.45 + i * 0.13
       const x = s.width / 2 + pan * (s.width / 2 - 24)
-      const feet = Math.min(s.teamMid.feet, s.foeMid.feet) - (s.wide ? 40 : -34) - (i % 2) * 8
+      const feet = Math.min(s.teamMid.feet, s.foeMid.feet) - (s.wide ? 27 : -34) - (i % 2) * 6
       s.paint(at, 0.12, (b, k, t) => {
         const quiet = t + at > HANGS
         b.thing('telephone', { x, y: feet - Math.abs(Math.sin(t * 16)) * (quiet ? 0 : 7), foot: true, size: ease.back(k) * 0.9, frame: quiet ? 0 : 1 + (Math.floor(t * 22) % 2) })
@@ -111,9 +110,10 @@ function dial(b: Brush, spot: Point, size: number, turn: number) {
   b.thing('dialPlate', { ...spot, size })
   b.thing('bigDial', { ...spot, size, turn })
   // Where the finger has to stop
-  const [x, y] = [spot.x + 34 * size, spot.y + 30 * size]
-  b.poly([{ x: x + 14 * size, y: y + 7 * size }, { x: x + 10 * size, y: y + 14 * size }, { x: x - 6 * size, y: y - 4 * size }, { x: x - 2 * size, y: y - 7 * size }], '#1b1433')
-  b.poly([{ x: x + 12 * size, y: y + 7 * size }, { x: x + 9 * size, y: y + 11 * size }, { x: x - 4 * size, y: y - 4 * size }, { x: x - 2 * size, y: y - 5 * size }], '#8e9ab8')
+  const hook = [[70, 42], [55, 38], [44, 26]].map(([x, y]) => ({ x: spot.x + x! * size, y: spot.y + y! * size }))
+  b.stroke(hook, '#2a1c14', 9 * size, 7 * size)
+  b.stroke(hook, '#c9983e', 6 * size, 4 * size)
+  b.stroke(hook.map(({ x, y }) => ({ x: x - 1, y: y - 2 })), '#ffe6a0', 1)
 }
 
 // There You Are: however far away that was
@@ -184,7 +184,7 @@ const thereYouAre = scene({
     }, 'front', true)
     // One look, straight through
     const way = { x: s.target.x - goal.x, y: s.target.y - goal.y }
-    const end = { x: goal.x + way.x * 6, y: goal.y + way.y * 6 }
+    const end = { x: goal.x + way.x * 6, y: goal.y + way.y * (s.wide ? 2.4 : 6) }
     s.paint(FIRES, 0.36, (b, k) => {
       const thin = 1 - ease.in(k)
       for (const [wide, color, alpha] of [[34, SEEN[2], 0.6], [23, SEEN[0], 0.9], [11, SEEN[1], 1]] as const) b.ray(goal, end, wide * 0.55 * thin, wide * thin, color, alpha)
@@ -238,7 +238,7 @@ const theWholeSong = scene({
     PICKUP.forEach((at, i) => s.paint(at, 0.42, (b, k) => {
       const from = { x: s.me.x + s.ahead * s.me.w * 0.3, y: s.me.top + 6 }
       const spot = between(from, { x: from.x + s.ahead * (50 + i * 30), y: line(from.x, 2, k) }, ease.out(k), 14)
-      b.thing('windNote', { ...spot, size: 0.7, frame: i % 2 ? 2 : 0, turn: Math.sin(k * 6) * 0.06, alpha: 1 - span(k, 0.7, 1) })
+      b.thing('windNote', { ...spot, size: 0.7, frame: i % 2, turn: Math.sin(k * 6) * 0.06, alpha: 1 - span(k, 0.7, 1) })
     }))
   },
   onHit: (s, foe, count) => {
@@ -259,7 +259,7 @@ const theWholeSong = scene({
       const rests = spot(i, began + t)
       const at = between(foe, rests, goes, 10)
       const hums = t > 0.09 ? wobble(t, [0.09], 40, 8) * 0.05 : 0
-      return { x: at.x, y: at.y - 14 + (ends ? Math.sin(t * 13) * 2 : 0), size: 1.1 * Math.min(1, 0.4 + goes), frame: ends ? 1 : i % 3 === 1 ? 2 : 0, turn: hums + (ends ? Math.sin(t * 9) * 0.03 : 0) }
+      return { x: at.x, y: at.y - 14 + (ends ? Math.sin(t * 13) * 2 : 0), size: 1.1 * Math.min(1, 0.4 + goes), frame: ends ? 2 : i % 3 === 1 ? 1 : 0, turn: hums + (ends ? Math.sin(t * 9) * 0.03 : 0) }
     }, 'front', true)
     s.shake(0, ends ? 'big' : 'small')
     if (!ends) return
