@@ -64,11 +64,11 @@ const SKETCHES: Sketch[] = [
   ['balanced', 'Even Keel', 'One of each, and few holes to aim at.', ['buccanotter', 'cairnox', 'medusong'], [['Blade', 'Hits hard, and first.'], ['Wall', 'Draws the hits to itself.'], ['Healer', 'Undoes one bad turn each round.']], 72, 'Stands well here.'],
   ['burst', 'First Light', 'Win before the third round.', ['slagbuck', 'buccanotter', 'gustray'], [['Opener', 'Burns whoever stands in front.'], ['Second blow', 'Follows while the Guard is down.'], ['Quick hand', 'Moves before anyone else.']], 81, 'They are slow, so be quick.'],
   ['sustain', 'Long Haul', 'Never fall, never hurry.', ['cairnox', 'medusong', 'brambloom'], [['Wall', 'Takes what is meant for others.'], ['Healer', 'Mends the worst wound.'], ['Gardener', 'Heals a little, always.']], 64, 'Safe, but it takes a while.'],
-  ['combo', 'Tinder and Spark', 'One leaves it, the next sets it off.', ['slagbuck', 'nudibrute', 'medusong'], [['Tinder', 'Leaves a burn.'], ['Spark', 'Sets the burn off.'], ['Steady hand', 'Keeps both of them up.']], 58, 'An even fight.'],
-  ['weather', 'Under One Sky', 'Bring the rain, then live in it.', ['medusong', 'buccanotter', 'brambloom'], [['Rainmaker', 'Calls the rain in round one.'], ['Rain dancer', 'Hits harder in it.'], ['Gardener', 'Drinks it.']], 55, 'An even fight.'],
-  ['control', 'Slack Tide', 'They hardly get a turn.', ['shiveryak', 'filabee', 'gustray'], [['Cold shoulder', 'Slows whoever hits hardest.'], ['Stinger', 'Costs them turns.'], ['Quick hand', 'Uses every gap.']], 47, 'A coin toss.'],
-  ['ultimate', 'Crescendo', 'Save up, then all at once.', ['filabee', 'slagbuck', 'lampincer'], [['Drummer', 'Fills the gauge.'], ['Finale', 'Has the ultimate worth waiting for.'], ['Lantern', 'Buys the time.']], 38, 'They may be faster than your gauge.'],
-  ['slayer', 'Big Game', 'Three on one, patiently.', ['cairnox', 'nudibrute', 'brambloom'], [['Anchor', 'Stands where the big hits land.'], ['Needle', 'Poison does not care about size.'], ['Gardener', 'Outlasts it.']], 30, 'Too slow for three foes at once.'],
+  ['combo', 'Chain Work', 'One leaves it, the next sets it off.', ['slagbuck', 'nudibrute', 'medusong'], [['Tinder', 'Leaves a burn.'], ['Spark', 'Sets the burn off.'], ['Steady hand', 'Keeps both of them up.']], 58, 'An even fight.'],
+  ['weather', 'Own Weather', 'Bring the rain, then live in it.', ['medusong', 'buccanotter', 'brambloom'], [['Rainmaker', 'Calls the rain in round one.'], ['Rain dancer', 'Hits harder in it.'], ['Gardener', 'Drinks it.']], 55, 'An even fight.'],
+  ['control', 'Not Your Turn', 'They hardly get a turn.', ['shiveryak', 'filabee', 'gustray'], [['Cold shoulder', 'Slows whoever hits hardest.'], ['Stinger', 'Costs them turns.'], ['Quick hand', 'Uses every gap.']], 47, 'A coin toss.'],
+  ['ultimate', 'Full Bar', 'Save up, then all at once.', ['filabee', 'slagbuck', 'lampincer'], [['Drummer', 'Fills the gauge.'], ['Finale', 'Has the ultimate worth waiting for.'], ['Lantern', 'Buys the time.']], 38, 'They may be faster than your gauge.'],
+  ['slayer', 'Sleeper Watch', 'One big thing, read well.', ['cairnox', 'nudibrute', 'brambloom'], [['Anchor', 'Stands where the big hits land.'], ['Needle', 'Poison does not care about size.'], ['Gardener', 'Outlasts it.']], 30, 'Too slow for three foes at once.'],
 ]
 const viewOfKind = (name: string) => speciesView(speciesNamed(name))
 const lineupOf = ([strategy, name, idea, ids, jobs, score, text]: Sketch, foes: Element[][]): LineupView => ({
@@ -107,10 +107,10 @@ export interface Scene {
   notes?: string[]
 }
 const STANCES: MateView['stances'] = [
-  { id: 'balanced', name: 'Steady', text: 'A bit of everything.', open: true, opensWith: null },
-  { id: 'aggressive', name: 'Full sail', text: 'Hits first, mends later.', open: true, opensWith: null },
-  { id: 'defensive', name: 'Hold fast', text: 'Nobody falls, however long.', open: true, opensWith: null },
-  { id: 'boss', name: 'Big game', text: 'Breaks Guards, waits for openings.', open: false, opensWith: 'Beat three Wardens' },
+  { id: 'balanced', name: 'Keep steady', text: 'A bit of everything.', open: true, opensWith: null },
+  { id: 'aggressive', name: 'Press on', text: 'Hits first, mends later.', open: true, opensWith: null },
+  { id: 'defensive', name: 'Hold the line', text: 'Nobody falls, however long.', open: true, opensWith: null },
+  { id: 'boss', name: 'Mind the beast', text: 'Breaks Guards, waits for openings.', open: false, opensWith: 'Beat three Wardens' },
 ]
 const NOTES = ['It is nearly down, so I end it now.', 'Somebody is hurt. Mending first.', 'No Guard left on that one. Hit it!', 'Something big is coming. Shields up.']
 
@@ -181,7 +181,7 @@ export function gameServer(scene: Scene = {}) {
       case 'POST battles': return open()
       case 'POST battles/b1/actions': return play(body!.action as BattleAction)
       case 'POST battles/b1/mate': return lead(body!.stance as Stance)
-      case 'POST roster/buccanotter/trial': return open()
+      case 'POST roster/slagbuck/trial': return open()
       case 'POST battles/b1/forfeit': return end(1)
       case 'GET duels/current': return { duel: null }
       case 'GET duels/lobby': return { rating: 1000, record: { wins: 0, losses: 0 }, level: 50, turnTime: 45_000, roundLimit: 15, prizes: { win: {}, loss: {} }, paidLeft: 0, paidPerDay: 5, searching: null, invite: null, calls: [] }

@@ -29,8 +29,8 @@ const down = (page: Page, by: number) => page.evaluate((amount) => {
 
 const NOBODY_FALLS = { id: 'nobodyFalls', name: 'Nobody Falls', text: 'All three are still standing at the end.' } as const
 const vow = (state: VowStandView['state'], gauge: VowStandView['gauge'] = null): VowStandView => ({ ...NOBODY_FALLS, state, gauge })
-const trial = (more: Scene = {}): Scene => ({ mode: 'trial', mate: 'blocked', foes: ['Krakenopy', 'Wreckluse', 'Regalamp'], vow: () => vow('open'), ...more })
-const verdict = (passed: boolean, kept: boolean, text: string) => ({ creatureId: 'buccanotter', name: 'Buccanotter', into: 'Krakenopy', passed, kept, text })
+const trial = (more: Scene = {}): Scene => ({ mode: 'trial', mate: 'blocked', team: ['slagbuck', 'cairnox', 'medusong'], foes: ['Forgehorn', 'Wreckluse', 'Regalamp'], vow: () => vow('open'), ...more })
+const verdict = (passed: boolean, kept: boolean, text: string) => ({ creatureId: 'slagbuck', name: 'Slagbuck', into: 'Forgehorn', passed, kept, text })
 
 export const SCENES: Record<string, Shot> = {
   prepare: { at: '/prepare', steps: async (page, { snap }) => {

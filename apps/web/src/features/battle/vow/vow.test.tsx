@@ -6,6 +6,7 @@ import { makeVow } from '../../../test/helm'
 import { renderApp } from '../../../test/renderApp'
 import { sceneFor } from '../stage/sceneFor'
 import { buildFrames } from '../timeline'
+import { ForfeitSheet } from '../sheets/ForfeitSheet'
 import { VowSeal } from './VowSeal'
 
 const faint = (unit: string): BattleEvent => ({ t: 'faint', unit })
@@ -95,6 +96,12 @@ describe('the end of a trial', () => {
     expect(screen.getByText('The vow held')).toBeTruthy()
     expect(screen.getByTestId('result-trial').textContent).toBe('Back')
   })
+})
+
+it('may be left without a loss', () => {
+  render(<ForfeitSheet mode="trial" onConfirm={() => undefined} onClose={() => undefined} />)
+  expect(screen.getByRole('dialog', { name: 'Step back?' }).textContent).toContain('Nothing is lost.')
+  expect(screen.queryByText(/counts as a loss/)).toBeNull()
 })
 
 it('stands before still water', () => {

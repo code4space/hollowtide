@@ -1,12 +1,10 @@
-import type { BattleRewards, BattleView } from '@hollowtide/contracts'
+import type { BattleView } from '@hollowtide/contracts'
 import { uiIcon, vowIcon } from '../../../lib/art'
 import { Familiar } from '../../../life/Familiar'
 import { whoFights } from '../../../life/who'
 import { Icon } from '../../../ui/Icon'
+import type { TrialResult } from './trialTitle'
 import './trial.css'
-
-export type TrialResult = NonNullable<BattleRewards['trial']>
-export const trialTitle = ({ passed, kept }: TrialResult) => (passed ? 'PASSED' : kept ? 'NOT YET' : 'VOW BROKEN')
 
 const SEALS = { kept: { icon: 'check', word: 'The vow held' }, broken: { icon: 'close', word: 'The vow broke' } } as const
 

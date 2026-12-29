@@ -17,27 +17,31 @@ export function useDryRun(body: DryRunBody) {
   const [ask] = useDryRunMutation()
   const [result, setResult] = useState<DryRunView | null>(null)
   const [error, setError] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
   const asked = useRef(body)
-  const run = useRef(0)
   const hurry = useRef<() => void>(() => undefined)
 
-  const start = useCallback(async () => {
-    const mine = ++run.current
-    setResult(null)
-    setError(null)
+  // Whoever left hears nothing more
+  const rehearse = useCallback(async (isWanted: () => boolean) => {
     const show = prefersReducedMotion() ? Promise.resolve() : Promise.race([wait(SHOW_MS), new Promise<void>((resolve) => { hurry.current = resolve })])
     const [answer] = await Promise.all([ask(asked.current), show])
-    if (mine !== run.current) return
+    if (!isWanted()) return
     if (answer.error) return setError(answer.error)
     audio.play(answer.data.won * 2 >= answer.data.fights ? 'reward' : 'drop')
     setResult(answer.data)
   }, [ask])
 
   useEffect(() => {
-    void start()
-    // Whoever left hears nothing more
-    return () => { run.current++ }
-  }, [start])
+    let wanted = true
+    void rehearse(() => wanted)
+    return () => { wanted = false }
+  }, [rehearse, attempt])
 
-  return { result, error, again: () => void start(), skip: () => hurry.current() }
+  function again() {
+    setResult(null)
+    setError(null)
+    setAttempt(attempt + 1)
+  }
+
+  return { result, error, again, skip: () => hurry.current() }
 }

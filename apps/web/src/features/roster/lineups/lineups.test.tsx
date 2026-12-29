@@ -14,7 +14,8 @@ const scouts: Handlers = {
 async function prepare(view: LineupsView = makeLineups(), more: Handlers = {}, team = ['a', 'b', 'c']) {
   const mock = mockCrew(team, { ...scouts, 'GET roster/lineups': () => ({ body: view }), ...more })
   const app = renderApp('/prepare')
-  await screen.findByRole('button', { name: /^Dell/ })
+  // Twice when Dell is in the team
+  await screen.findAllByRole('button', { name: /^Dell/ })
   return { ...mock, ...app }
 }
 const click = async (id: string) => fireEvent.click(await screen.findByTestId(id))
@@ -110,6 +111,15 @@ describe('two side by side', () => {
     const words = await screen.findByTestId('differences')
     expect([...words.children].map(({ textContent }) => textContent)).toEqual(['First Light acts sooner.', 'First Light hits harder early.', 'Your team stands longer.'])
     expect(within(screen.getByTestId('shape-pair')).getByText('First Light 9, Your team 7 of 10')).toBeTruthy()
+  })
+
+  it('never starts with the team at hand on both sides', async () => {
+    const suitsBest = ['a', 'b', 'd']
+    await prepare(makeLineups(), {}, suitsBest)
+    await click('open-ideas')
+    await click('lineups-tab-versus')
+    expect((await screen.findByTestId<HTMLSelectElement>('versus-left')).value).toBe('own')
+    expect(screen.getByTestId<HTMLSelectElement>('versus-right').value).toBe('balanced')
   })
 
   it('trades places when the same one is picked twice', async () => {

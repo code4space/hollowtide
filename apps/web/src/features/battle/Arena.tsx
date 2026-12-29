@@ -63,11 +63,11 @@ type Sheet = 'menu' | 'help' | 'forfeit' | 'boss' | null
 export function Arena({ battle, frame, sheets, log, busy, playing = false, status, versus, waiting = 'Hold fast...', roundLimit, lead = null, act, sendLead, forfeit, skipAhead }: Props) {
   const [sightId, setSightId] = useState<string | null>(null)
   const [sheet, setSheet] = useState<Sheet>(null)
-  const [leaving, setLeaving] = useState(false)
+  const wantsOut = useRef(false)
   const speed = useAppSelector((state) => state.settings.battleSpeed)
   const stage = useStageSize()
   const root = useRef<HTMLElement>(null)
-  const helm = useHelm({ battle, busy, paused: sheet !== null || sightId !== null || leaving, send: sendLead })
+  const helm = useHelm({ battle, busy, paused: sheet !== null || sightId !== null, send: sendLead })
   const deck = useDeck({ root, battle, busy: busy || Boolean(lead?.speaks), playing, gate: lead?.gate, helm, act, skipAhead, onSight: setSightId })
   useBattleKeys({ deck, onMenu: () => setSheet('menu'), onSight: setSightId })
   const sighted = battle.units.find((unit) => unit.id === sightId)
@@ -76,10 +76,10 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
   const held = busy && !helm?.on
 
   useEffect(() => {
-    if (!leaving || busy) return
-    setLeaving(false)
+    if (busy || !wantsOut.current) return
+    wantsOut.current = false
     forfeit()
-  }, [leaving, busy, forfeit])
+  }, [busy, forfeit])
   // Also before it has any pictures
   const sleeper = battle.boss?.sleeper
 
@@ -143,7 +143,8 @@ export function Arena({ battle, frame, sheets, log, busy, playing = false, statu
           onConfirm={() => {
             close()
             helm?.release()
-            setLeaving(true)
+            if (helm && busy) wantsOut.current = true
+            else forfeit()
           }}
         />
       )}

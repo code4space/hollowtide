@@ -1,4 +1,4 @@
-import type { CaptainSheet, CommandId, LineupView } from '@hollowtide/contracts'
+import type { CommandId } from '@hollowtide/contracts'
 import { useGetCaptainQuery, useSaveCommandsMutation } from '../../../api/endpoints'
 import { audio } from '../../../audio/AudioManager'
 import { commandIcon, uiIcon } from '../../../lib/art'
@@ -6,15 +6,7 @@ import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
 import { ErrorAlert } from '../../../ui/states'
 import { useFeature } from '../../bond'
-
-type Suited = LineupView['commands']
-
-// What suits the plan comes first, the rest stays as it was
-export function carriedWith(suited: Suited, { commands, slots }: CaptainSheet): CommandId[] {
-  const known = commands.filter((command) => command.known).map(({ id }) => id)
-  const chosen = commands.filter((command) => command.chosen).map(({ id }) => id)
-  return [...new Set([...suited.map(({ id }) => id).filter((id) => known.includes(id)), ...chosen])].slice(0, slots)
-}
+import { carriedWith, type Suited } from './carriedWith'
 
 export function Equip({ commands: suited }: { commands: Suited }) {
   const open = useFeature('captain')

@@ -1,16 +1,9 @@
 import { useState } from 'react'
-import type { CommandId, LineupView, ShiftView, SynergyView } from '@hollowtide/contracts'
-import { commandIcon, uiIcon } from '../../../lib/art'
+import type { LineupView } from '@hollowtide/contracts'
 import { Icon } from '../../../ui/Icon'
-import { shiftIcon } from '../dossier/shiftArt'
 import type { Member } from '../team/useTeam'
 import { Face } from './Faces'
-
-const isKnown = (kind: SynergyView['kind']): kind is Extract<SynergyView['kind'], ShiftView['kind']> => kind !== 'trait' && kind !== 'command'
-export function synergyIcon({ kind, icon }: Pick<SynergyView, 'kind' | 'icon'>): string {
-  if (kind === 'command' && icon) return commandIcon(icon as CommandId)
-  return isKnown(kind) ? shiftIcon({ kind, icon: icon as ShiftView['icon'] }) : uiIcon('paw')
-}
+import { synergyIcon } from './synergyIcon'
 
 // The rope runs from the first to the last who has a part in it
 function Rope({ held }: { held: boolean[] }) {

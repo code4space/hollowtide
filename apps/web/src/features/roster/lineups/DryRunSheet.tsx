@@ -9,7 +9,7 @@ import { Faces } from './Faces'
 import { rehearsalFor, useDryRun } from './useDryRun'
 import './dryRun.css'
 
-export const DOZEN = 12
+const DOZEN = 12
 
 function Tally({ result }: { result: DryRunView | null }) {
   const fights = result?.fights ?? DOZEN
