@@ -45,6 +45,12 @@ const TALL: StairLayout = {
   pool: [-78, 52], offer: [0, 70], nook: onStair(SHAPES.tall, 0.42, 0.4),
 }
 
-// Dots that the tall painting covers
-const TALL_REACHES = 300
-export const stairLayoutFor = ({ tall, width }: View): StairLayout => (tall && width <= TALL_REACHES ? TALL : WIDE)
+// The smallest phones
+const SMALL: StairLayout = { ...TALL, loops: [[-41, 16], [39, 16]], loop: [4, 6], size: 0.7 }
+
+// Dots that the tall painting covers, and below which two shadows need less room
+const [TALL_REACHES, SMALL_BELOW] = [300, 176]
+export function stairLayoutFor({ tall, width }: View): StairLayout {
+  if (!tall || width > TALL_REACHES) return WIDE
+  return width < SMALL_BELOW ? SMALL : TALL
+}

@@ -69,6 +69,8 @@ export class Stair extends BaseHollow {
   private waiting: Grade | null = null
   private tint: RGB = GLASS
   private stirred = 0
+  // Reduced motion
+  private calm = false
 
   static open = async (director: Director) => new Stair(await loadArt('stair'), director)
 
@@ -170,7 +172,7 @@ export class Stair extends BaseHollow {
   // Share of the stair the light has gone down
   private get sunk(): number | null {
     const { act, t } = this
-    if (act.kind !== 'call' || t < SET) return null
+    if (act.kind !== 'call' || t < SET || this.calm) return null
     if (t < SINKS) return during(t, SET, SINKS) ** 0.8
     return ((t - SINKS) % EVERY) / EVERY
   }
@@ -235,6 +237,7 @@ export class Stair extends BaseHollow {
 
   protected animate(dt: number) {
     const { mood, time } = this
+    this.calm = false
     this.surface.step(dt)
     this.roots.step(dt, time, this.isStill && this.act.kind === 'reveal')
     this.lamps.step(dt, mood.night, mood.dusk)
@@ -247,6 +250,9 @@ export class Stair extends BaseHollow {
     this.climb = { color: goal.power ? goal.color : this.climb.color, height: this.climb.height + (goal.height - this.climb.height) * share, power: this.climb.power + (goal.power - this.climb.power) * share }
   }
   protected still() {
+    this.calm = true
+    // A calm reveal may be over before anybody has seen it
+    if (this.standing) this.shades.sink()
     this.surface.clear()
     this.bubbles.clear()
     this.roots.settle()
@@ -359,8 +365,8 @@ export class Stair extends BaseHollow {
   private drawOffer(ctx: Ctx, x: number, y: number) {
     const { act, t, sunk, layout: { build, offer: [ox, oy] } } = this
     if (act.kind !== 'call') return
-    if (t < SET) {
-      if (!act.lure) this.art.draw(ctx, 'float', x + ox, y + oy + Math.round(Math.sin(t * 9)))
+    if (t < SET || this.calm) {
+      if (!act.lure) this.art.draw(ctx, 'float', x + ox, y + oy + (this.calm ? 0 : Math.round(Math.sin(t * 9))))
       return
     }
     if (sunk === null) return

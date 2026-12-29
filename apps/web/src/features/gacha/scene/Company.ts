@@ -64,6 +64,8 @@ export class Company {
   private member: Member | null = null
   private leavers: Leaver[] = []
   private narrow = false
+  // Dots over its head, down to its feet
+  private room = Infinity
   // Dots from its place until nobody sees it, and how far up that is
   away = OUT_OF_SIGHT
   climb = CLIMBS.wide
@@ -75,7 +77,8 @@ export class Company {
 
   constructor(private readonly door: Door, private readonly onLand: (guest: Guest, grade: Grade) => void) {}
 
-  look(width: number) {
+  look(width: number, room: number) {
+    this.room = room
     this.narrow = width < NARROW
     this.away = Math.min(OUT_OF_SIGHT, Math.round(width / 2) + BEYOND)
     this.climb = this.narrow ? CLIMBS.narrow : CLIMBS.wide
@@ -213,7 +216,7 @@ export class Company {
     const { t, door: { outline } } = this
     if (t < leap) return outline && grade < 6 && t > shape + (leap - shape) * 0.3 ? outline : NOWHERE
     if (t >= land) return this.landing(t - land)
-    return { ...STILL, frame: 0, ...arrival.body((t - leap) / (land - leap), SEAT, this.narrow, art?.tall ?? PLAIN_TALL) }
+    return { ...STILL, frame: 0, ...arrival.body((t - leap) / (land - leap), SEAT, this.narrow, art?.tall ?? PLAIN_TALL, this.room) }
   }
 
   // The charm hangs around its neck, and its element answers
@@ -317,7 +320,7 @@ export class Company {
     const landed = t >= land
     // The element closes in on the rare, for the others it only bursts
     const full = landed || (grade >= CLOSES_IN && !arrival.alone)
-    const trace: Trace = { ctx, x, y, half: air.half, tall: air.tall, way: during(t, leap, land), time: this.time, seat: SEAT, narrow: this.narrow }
+    const trace: Trace = { ctx, x, y, half: air.half, tall: air.tall, way: during(t, leap, land), time: this.time, seat: SEAT, narrow: this.narrow, room: this.room }
     const reach = look.waves.reach * (0.4 + PLENTY[grade] * 0.6)
     if (full) look.behind({ ...air, inside: t < leap })
     if (t >= leap && !landed) arrival.behind?.(trace)

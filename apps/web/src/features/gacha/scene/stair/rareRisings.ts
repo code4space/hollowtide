@@ -4,17 +4,17 @@ import type { Cue } from '../../show/cues'
 import type { Trace } from '../ways'
 import { UNDER } from './door'
 import { drawOval, drawPool, FLAT } from './ripples'
-import { crown, heard, INKS, runs, standsAt, type Rising } from './spray'
+import { crown, heard, INKS, runs, standsAt, upTo, type Rising } from './spray'
 
 const { sin, cos, PI, round, floor, abs, max, min } = Math
 
 // A pillar of lit water, up to the vault
 export const column: Rising = {
   alone: true, stone: [0.6, 0.86],
-  body(way, seat) {
+  body(way, seat, _, tall, room) {
     const up = glide(during(way, 0.2, 0.56))
     const down = glide(during(way, 0.7, 1))
-    return standsAt(seat, { sink: (1 - up) * UNDER, lift: up * 46 * (1 - down), lit: { ink: '#e6fffb', share: 1 - during(way, 0.6, 0.94) }, frame: way < 0.94 ? 10 : 0 })
+    return standsAt(seat, { sink: (1 - up) * UNDER, lift: up * upTo(46, tall, room) * (1 - down), lit: { ink: '#e6fffb', share: 1 - during(way, 0.6, 0.94) }, frame: way < 0.94 ? 10 : 0 })
   },
   behind({ ctx, x, y, way, half, seat, time }) {
     const open = glide(during(way, 0, 0.22)) * (1 - glide(during(way, 0.72, 0.98)))
@@ -58,24 +58,24 @@ export const column: Rising = {
 }
 
 // The stair goes on above the water, made of light, and it walks down
-const HELIX = { steps: 12, turns: 1.55, high: 88, low: 40, wide: 104, narrow: 58 }
-// Dots over the furthest step on the lowest view, a head has to fit
-const ROOM = 138
+const HELIX = { steps: 12, turns: 1.55, high: 88, low: 8, wide: 104, narrow: 58 }
+// How much smaller somebody looks on the furthest step
 const FAR_SIZE = 0.86
-const treadAt = (step: number, narrow: boolean, tall: number) => {
+const treadAt = (step: number, narrow: boolean, tall: number, room = Infinity) => {
   const share = step / HELIX.steps
   const angle = PI * 0.5 + (1 - share) * HELIX.turns * PI * 2
   const reach = (narrow ? HELIX.narrow : HELIX.wide) * (1 - share ** 3)
-  return { x: cos(angle) * reach, y: sin(angle) * reach * FLAT, lift: max(HELIX.low, min(HELIX.high, ROOM - tall * FAR_SIZE)) * (1 - share) ** 1.1, front: sin(angle) }
+  const behind = (narrow ? HELIX.narrow : HELIX.wide) * FLAT
+  return { x: cos(angle) * reach, y: sin(angle) * reach * FLAT, lift: max(HELIX.low, upTo(HELIX.high, tall * FAR_SIZE, room - behind)) * (1 - share) ** 1.1, front: sin(angle) }
 }
 const WALKS = [0.2, 0.98] as const
 export const helix: Rising = {
   alone: true, stone: [0.66, 0.84],
-  body(way, seat, narrow, tall) {
+  body(way, seat, narrow, tall, room) {
     const walked = during(way, ...WALKS) * HELIX.steps
     const step = min(HELIX.steps - 1, floor(walked))
     const move = glide(during(walked - step, 0.24, 1))
-    const [a, b] = [treadAt(step, narrow, tall), treadAt(step + 1, narrow, tall)]
+    const [a, b] = [treadAt(step, narrow, tall, room), treadAt(step + 1, narrow, tall, room)]
     const mix = (from: number, to: number) => from + (to - from) * move
     const size = FAR_SIZE + (mix(a.front, b.front) + 1) * 0.07
     return {
@@ -86,12 +86,12 @@ export const helix: Rising = {
   behind: (trace) => treads(trace, false),
   before(trace) {
     treads(trace, true)
-    const { ctx, x, y, way, seat, narrow, tall } = trace
+    const { ctx, x, y, way, seat, narrow, tall, room } = trace
     const walked = during(way, ...WALKS) * HELIX.steps
     for (let i = 0; i <= HELIX.steps; i++) {
       const since = walked - i
       if (since < 0 || since > 1.6) continue
-      const { x: tx, y: ty, lift } = treadAt(i, narrow, tall)
+      const { x: tx, y: ty, lift } = treadAt(i, narrow, tall, room)
       drawOval(ctx, x + seat[0] + tx, y + seat[1] + ty - lift, 10 + since * 16, 3 + since * 5, INKS[0], 1 - since / 1.6)
     }
   },
@@ -104,12 +104,12 @@ export const helix: Rising = {
 // Rows of one step, from its lit top to its dark foot
 const SLAB = [[-2, 4, '#d8fff8'], [-1, 1, '#ffffff'], [0, 0, '#c8fff6'], [1, 0, '#a8f0e8'], [2, 0, '#5fc0c8'], [3, 1, '#2f7f98'], [4, 2, '#205d7b'], [5, 5, '#164565']] as const
 // Slabs of still water. Those that were walked on fall down as rain
-function treads({ ctx, x, y, way, seat, narrow, tall, time }: Trace, front: boolean) {
+function treads({ ctx, x, y, way, seat, narrow, tall, room, time }: Trace, front: boolean) {
   const built = during(way, 0, 0.2) * HELIX.steps
   const walked = during(way, ...WALKS) * HELIX.steps
   // The last step is the stone itself
   for (let i = 0; i < HELIX.steps; i++) {
-    const { x: tx, y: ty, lift, front: near } = treadAt(i, narrow, tall)
+    const { x: tx, y: ty, lift, front: near } = treadAt(i, narrow, tall, room)
     if (near > 0 !== front || HELIX.steps - i > built) continue
     const gone = clamp((walked - i - 1.4) / 2.2)
     const wide = round((10 + (near + 1) * 4) * (1 - gone * 0.4))

@@ -4,7 +4,7 @@ import { chance, dot } from '../../../../stage/strokes'
 import type { Body } from '../ways'
 import { UNDER } from './door'
 import { drawOval, drawPool, FLAT } from './ripples'
-import { bulge, crown, heard, INKS, standsAt, type Rising } from './spray'
+import { bulge, crown, heard, INKS, standsAt, upTo, type Rising } from './spray'
 
 const { sin, cos, PI, round, max, min } = Math
 const hidden: Partial<Body> = { show: false }
@@ -22,16 +22,16 @@ export const plop: Rising = {
 
 // A long jump out of the water beside the stone, with everything it drags along
 const FROM = { wide: -112, narrow: -66 }
-const jumpAt = (way: number, seat: Spot, narrow: boolean) => {
+const jumpAt = (way: number, seat: Spot, narrow: boolean, tall: number, room?: number) => {
   const fly = during(way, 0.2, 0.92)
   const from = narrow ? FROM.narrow : FROM.wide
-  return { fly, x: seat[0] + from * (1 - fly), y: seat[1] + 10 * (1 - fly), lift: sin(fly * PI) * (narrow ? 62 : 74) }
+  return { fly, x: seat[0] + from * (1 - fly), y: seat[1] + 10 * (1 - fly), lift: sin(fly * PI) * upTo(narrow ? 62 : 74, tall, room) }
 }
 export const leap: Rising = {
   alone: true, stone: [0.3, 0.7],
-  body(way, seat, narrow) {
+  body(way, seat, narrow, tall, room) {
     if (way < 0.2) return hidden
-    const { fly, x, y, lift } = jumpAt(way, seat, narrow)
+    const { fly, x, y, lift } = jumpAt(way, seat, narrow, tall, room)
     return { x, y, lift, afloat: fly < 0.6, sink: (1 - during(way, 0.2, 0.36)) * UNDER, lean: cos(fly * PI) * 0.34, frame: fly < 0.9 ? 9 : 0, flip: true }
   },
   behind({ ctx, x, y, way, seat, narrow }) {
@@ -42,14 +42,14 @@ export const leap: Rising = {
       if (share > 0 && share < 1) drawOval(ctx, x + seat[0] + from, y + seat[1] + 10, share * 40, share * 40 * FLAT, INKS[1], 1 - share)
     }
   },
-  before({ ctx, x, y, way, seat, half, tall, narrow }) {
+  before({ ctx, x, y, way, seat, half, tall, narrow, room }) {
     const from = narrow ? FROM.narrow : FROM.wide
     crown(ctx, x + seat[0] + from, y + seat[1] + 10, 36, 38, during(way, 0.18, 0.66), 3)
     // A ribbon of water hangs in the air behind it
     if (way > 0.24) for (let i = 0; i < 46; i++) {
       const then = way - (i / 46) * 0.26
       if (then < 0.22) break
-      const { x: px, y: py, lift } = jumpAt(then, seat, narrow)
+      const { x: px, y: py, lift } = jumpAt(then, seat, narrow, tall, room)
       const fall = ((way - then) * 7) ** 2 * 4
       for (const side of [0, 1]) dot(ctx, x + px + (chance(i, 4 + side) - 0.5) * half * 1.3, y + py - lift - tall * (0.15 + chance(i, 6 + side) * 0.5) + fall, i < 12 ? 2 : 1, INKS[(i + side) % 4]!)
     }

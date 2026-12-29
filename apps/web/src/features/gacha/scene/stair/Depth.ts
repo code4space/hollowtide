@@ -135,7 +135,7 @@ export class Depth {
       const along = (i + 2) / (PALE.bits + 1)
       const size = 1.25 - glide(own)
       const thick = max(1, sin(along ** 0.6 * PI) * 9 * size)
-      const tone = PALLOR[min(4, floor(seen * (i < 3 ? 4.9 : 3.4 - along * 1.6)))]!
+      const tone = PALLOR[max(0, floor(seen * (4.9 - (i / PALE.bits) ** 0.6 * 4)))]!
       if (i === 8 || i === 17) this.drawFins(ctx, x + px, y + py, thick, tone, time + i)
       ctx.fillStyle = tone
       for (let row = -round(thick * 0.4); row <= round(thick * 0.4); row++) {

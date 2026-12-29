@@ -14,11 +14,14 @@ export interface Rising extends Arrival {
   cues: (length: number) => Cue[]
 }
 
-const { sin, cos, PI, round, min } = Math
+const { sin, cos, PI, round, max, min } = Math
 export const INKS = ['#ffffff', '#bff0f2', '#6fc0cc', '#2f7f98'] as const
 // Above the water, until the stone is there
 export const standsAt = ([x, y]: Spot, more: Partial<Body> = {}): Partial<Body> => ({ x, y, afloat: true, ...more })
 export const heard = (length: number, cues: readonly [share: number, sound: SoundName, pitch?: number, level?: number][]): Cue[] => cues.map(([share, sound, pitch, level]) => ({ at: share * length, sound, pitch, level }))
+
+// As high as the view allows, a head has to fit
+export const upTo = (lift: number, tall: number, room = Infinity) => max(0, min(lift, room - tall - 6))
 
 // Water thrown up in a ring, share runs from the blow to the last drop
 export function crown(ctx: Ctx, x: number, y: number, reach: number, high: number, share: number, salt = 0) {

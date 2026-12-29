@@ -11,11 +11,14 @@ export interface Body extends Look {
   // Nothing below it could catch its shadow
   afloat?: boolean
 }
-export interface Trace { ctx: Ctx; x: number; y: number; half: number; tall: number; way: number; time: number; seat: Spot; narrow: boolean }
+export interface Trace { ctx: Ctx; x: number; y: number; half: number; tall: number; way: number; time: number; seat: Spot; narrow: boolean
+  // Dots between the seat and the upper edge of the view
+  room: number
+}
 
 // How an element comes out of the hollow, way runs from 0 to 1
 export interface Way {
-  body: (way: number, seat: Spot, narrow: boolean, tall: number) => Partial<Body>
+  body: (way: number, seat: Spot, narrow: boolean, tall: number, room?: number) => Partial<Body>
   behind?: (trace: Trace) => void
   before?: (trace: Trace) => void
 }
