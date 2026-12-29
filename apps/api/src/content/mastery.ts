@@ -23,6 +23,8 @@ export const CREST_MOMENTUM = 10;
 
 export const masteryRank = ({ earned }: FamilyMarks): MasteryRank => MASTERY_AT.findLast(([, at]) => earned >= at)?.[0] ?? 0;
 export const masteryGifts = (marks: FamilyMarks): MasteryGift[] => MASTERY_AT.map(([rank, at, text]) => ({ rank, at, text, name: MASTERY_NAMES[rank], reached: marks.earned >= at }));
+// Everywhere: in fights, at the mill and over a book
+export const learningOf = (marks: FamilyMarks) => (masteryRank(marks) >= 4 ? 1 + FASTER_LEARNING : 1);
 export function masteryView(family: number, marks: FamilyMarks): MasteryView {
   const rank = masteryRank(marks);
   return {
