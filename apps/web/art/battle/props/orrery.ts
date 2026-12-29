@@ -141,7 +141,7 @@ const farPelt = paint('#2c429c', { grain: 0.3, light: '#5a78d8', shade: '#141a50
 const starlight = paint('#ffffff', { glow: true })
 type Joints = Readonly<Record<'nose' | 'brow' | 'neck' | 'chest' | 'back' | 'hip' | 'tail' | 'tip' | 'elbow' | 'paw' | 'elbow2' | 'paw2' | 'knee' | 'heel' | 'knee2' | 'heel2', V2>>
 const SITTING: Joints = {
-  nose: [1.86, 2.02], brow: [1.2, 2.42], neck: [0.76, 1.6], chest: [0.8, 0.5], back: [0, 0.5], hip: [-0.8, -0.5], tail: [-1.6, -0.86], tip: [-2.36, -0.1],
+  nose: [1.9, 1.62], brow: [1.14, 2.02], neck: [0.7, 1.36], chest: [0.8, 0.5], back: [0, 0.5], hip: [-0.8, -0.5], tail: [-1.6, -0.86], tip: [-2.36, -0.1],
   elbow: [0.86, -0.4], paw: [1.04, -1.36], elbow2: [0.6, -0.4], paw2: [0.66, -1.36], knee: [0, -0.86], heel: [0.2, -1.36], knee2: [-0.3, -0.9], heel2: [-0.2, -1.36],
 }
 const TUCKED: Joints = {
@@ -168,8 +168,8 @@ const starDog = prop({
     k.soft(0.24, () => {
       k.tube([at('chest'), at('back'), at('hip')], 0.72, 0.58, pelt)
       k.tube([at('neck'), at('chest')], 0.52, 0.62, pelt)
-      k.ball(at('brow'), [0.62, 0.54, 0.5], pelt)
-      k.limb(at('brow'), at('nose'), 0.42, 0.25, pelt)
+      k.ball(at('brow'), [0.7, 0.62, 0.54], pelt)
+      k.limb(at('brow'), at('nose'), 0.42, 0.29, pelt)
       k.tube([at('brow'), at('neck')], 0.46, 0.5, pelt)
       k.tube([at('hip'), at('tail'), at('tip')], 0.26, 0.12, pelt)
     })
@@ -179,7 +179,7 @@ const starDog = prop({
     })
     // The ear is late, as ears are
     const [x, y] = j.brow
-    k.tube([[x - 0.16, y + 0.24, 0.44], [x - 0.62, y - 0.06 + t * 0.3, 0.56], [x - 0.72, y - 0.62 + t * 0.6, 0.5]], 0.24, 0.3, farPelt)
+    k.tube([[x - 0.16, y + 0.24, 0.44], [x - 0.66, y - 0.06 + t * 0.3, 0.6], [x - 0.74, y - 0.78 + t * 0.7, 0.54]], 0.26, 0.36, farPelt)
     k.ball([j.nose[0] + 0.18, j.nose[1] + 0.06, 0.1], 0.15, ink)
     k.ball([x + 0.26, y + 0.12, 0.46], [0.12, 0.15, 0.08], starlight)
     // Somebody once drew lines from star to star

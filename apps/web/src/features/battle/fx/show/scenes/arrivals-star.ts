@@ -19,7 +19,7 @@ const TURN = Math.PI * 2
 
 const [SIT, TUCK, GOES, BOUND] = [0, 1, 2, 3]
 // Where its mouth is in each of them
-const MOUTH = [[41, -20], [48, -3], [50, -6], [54, -8]] as const
+const MOUTH = [[41, -17], [48, -3], [50, -6], [54, -8]] as const
 const sizeOf = (s: Kit) => (s.wide ? 1 : 0.84)
 const mouthAt = ({ x, y }: Point, size: number, way: number, frame: number) => ({ x: x + way * MOUTH[frame]![0] * size, y: y + MOUTH[frame]![1] * size })
 function dog(b: Brush, at: Point, size: number, way: number, frame: number, t: number, { alpha = 1, held = true, turn = 0, tall = 1 }: { alpha?: number; held?: boolean; turn?: number; tall?: number } = {}) {
