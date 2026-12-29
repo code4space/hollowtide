@@ -301,7 +301,7 @@ const monocalf: Creature = {
       k.limb([0, 1.06, -0.6], [wag, 0.84, -0.8], 0.04, 0.035, cream)
       k.ball([wag, 0.78, -0.82], [0.08, 0.11, 0.08], night)
       const pitch = 14 + wave(p, 2) - p.wind * 10 + p.strike * 16 - p.cast * 10 + p.sleep * 50 + p.eat * 46 + p.sad * 26 - p.joy * 8
-      const reach = 0.06 + p.joy * 0.2 + p.cast * 0.12 + slips * 0.4 + springs * 1.05 + p.strike * 0.3
+      const reach = 0.06 + p.joy * 0.2 + p.cast * 0.12 + slips * 0.4 + springs * 0.74 + p.strike * 0.3
       k.at({ pos: [0, 1.2, 0.18], rot: [pitch, 0, springs * -8] }, () => spyglass(k, p, FOLDED, reach, p.hurt + springs * 0.8, () =>
         k.at({ pos: [0, 0.24, 0.06], rot: [2 - pitch * 0.8 - p.cast * 12 + p.eat * 24 + p.sleep * 6, p.view === 'front' ? 6 : -8, p.rest * 8 + p.hurt * 10] }, () => {
           calfHead(k, p)

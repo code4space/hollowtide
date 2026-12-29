@@ -318,7 +318,7 @@ const scorpylon: Creature = {
       })
       const path = along(MAST_TAIL, [p.strike, MAST_STRIKE], [p.wind, MAST_WOUND], [p.sleep, MAST_ASLEEP], [p.sad, MAST_SAD]).map(([x, y, z], i): V3 => [x + (wave(p, 0.02, 0.15) + p.hurt * 0.05 + p.joy * wave(p, 0.03, 0.1)) * i, y - p.rest * 0.03 * i, z])
       mastTail(k, path, lit)
-      for (const [i, side] of [[2, 1], [3, 0.9], [5, -0.7]] as const) k.wear([path[i]![0] + side * 0.36, path[i]![1] + 0.08, path[i]![2]], 0.56)
+      for (const [i, side] of [[2, 1], [3, 0.9], [4, 0.8]] as const) k.wear([path[i]![0] + side * 0.4, path[i]![1] + 0.08, path[i]![2]], 0.5)
       if (settles || chorus) {
         const seats: [V3, number][] = [[[path[5]![0] + 0.02, path[5]![1] + 0.04, path[5]![2]], -50], [[path[4]![0] + 0.26, path[4]![1] + 0.24, path[4]![2] - 0.1], 120], [[-1.0, 1.52, 0.34], -60], [[1.02, 1.5, -0.6], 110], [[-1.0, 1.5, -0.5], 130]]
         for (const [at, turn] of seats.slice(0, chorus ? 5 : 2)) bird(k, at, turn, chorus > 0)

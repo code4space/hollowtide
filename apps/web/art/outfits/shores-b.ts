@@ -19,7 +19,7 @@ const collar = (hang: number, front: V3, long = 1) => (k: Rig, p: Pose) => {
   k.at({ pos: front, rot: [hang, 0, 0] }, () => k.at({ rot: [0, TO_VIEWER * 0.6, 0] }, () => {
     k.both(() => k.plate(POINT, 0.07, starched, { pos: [0.27, 0.0, 0.04], rot: [0, 0, 16], round: 0.03 }))
     k.box([0, -0.12, 0.14], [0.17, 0.14, 0.1], 0.06, tieBlack)
-    k.at({ pos: [0, -0.2, 0.12], rot: [0, 0, wave(p, 5, 0.2) - p.hurt * 16], scale: long }, () => k.plate(TIE, 0.07, tieBlack, { round: 0.03 }))
+    k.at({ pos: [0, -0.2, 0.12], rot: [0, 0, wave(p, 5, 0.2) - p.hurt * 16 + (p.special === 0.5 ? 76 : 0)], scale: long }, () => k.plate(TIE, 0.07, tieBlack, { round: 0.03 }))
   }))
 }
 
@@ -58,8 +58,13 @@ function lensCap(k: Rig, p: Pose) {
     k.ring([0, 0, 0.28], 0.86, 0.05, leatherEdge, [90, 0, 0])
     return k.tube([[-0.7, -0.8, 0.1], [-0.86, -1.2, 0], [-0.4, -1.16, -0.3]], 0.05, 0.05, cord)
   }
+  // Pushed back while its face is in something
+  if (p.eat) return k.at({ pos: [0.1, 0.96, -0.72], rot: [-116, 0, 0] }, () => {
+    k.plate(round(0.62), 0.24, leather, { round: 0.05 })
+    k.ring([0, 0, 0.1], 0.5, 0.05, leatherEdge, [90, 0, 0])
+  })
   const doffed = p.joy + p.special
-  k.at({ pos: [-0.62, -0.84, 0.1], rot: [-p.eat * 76 - p.sad * 30 - p.strike * 26 + p.cast * 18, 0, wave(p, 7, 0.15) + p.hurt * 18 - doffed * 62] }, () => {
+  k.at({ pos: [-0.62, -0.84, 0.1], rot: [-p.sad * 30 - p.strike * 26 + p.cast * 18, 0, wave(p, 7, 0.15) + p.hurt * 18 - doffed * 62] }, () => {
     k.tube([[0, 0, 0], [0.05, -0.24, 0.04], [0.02, -0.46, 0]], 0.05, 0.05, cord)
     k.at({ pos: [0.02, -1.02, 0], rot: [0, TO_VIEWER * 0.7, 0] }, () => {
       k.plate(round(0.62), 0.24, leather, { pos: [0, 0, -0.06], round: 0.05 })

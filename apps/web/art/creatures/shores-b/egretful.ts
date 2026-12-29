@@ -62,11 +62,12 @@ function figure({ open, neck, leg, hides }: Better): Stroke[] {
     strokes.push({ a: points[i]!, b, from: at(i), to: at(i + 1), look })
   })
   const head: V2 = [-0.1 - neck * 0.14, 1.36 - neck * 0.1]
-  if (hides) for (const i of count(6)) {
-    const angle = 1.3 + i * 0.3
-    const at = (far: number): V2 => [-0.16 + Math.cos(angle) * far, 0.94 + Math.sin(angle) * far * 0.9]
-    line([at(0.3), at(0.46)], 0.06, 0.045, mirroredTip)
-    line([at(0), at(0.32)], 0.06, 0.06, i % 2 ? mirroredWing : mirrored)
+  // One wing up, right across the beak
+  if (hides) for (const i of count(5)) {
+    const angle = 1.75 + i * 0.36
+    const at = (far: number): V2 => [-0.1 + Math.cos(angle) * far, 1.04 + Math.sin(angle) * far * 0.8]
+    line([at(0.36), at(0.5)], 0.075, 0.05, mirroredTip)
+    line([at(0), at(0.38)], 0.05, 0.08, i % 2 ? mirroredWing : mirrored)
   }
   line([[-0.04, 0.72], [0.06, 0.98], [-0.02 - neck * 0.06, 1.16], head], 0.075, 0.06, mirrored)
   line([head, [head[0] - 0.34, head[1] - 0.02 + (1 - neck) * 0.05]], 0.045, 0.02, mirroredGold)
@@ -75,7 +76,7 @@ function figure({ open, neck, leg, hides }: Better): Stroke[] {
   line([[0, 0.03], [0.02, 0.5]], 0.028, 0.032, mirrored)
   line([[0.05, 0.52], [0.24, 0.4 + leg * 0.06], [0.12 + leg * 0.36, 0.22 + leg * 0.2]], 0.032, 0.026, mirrored)
   // Tips up, like somebody who has practised
-  for (const side of [-1, 1]) for (const i of count(5)) {
+  if (!hides) for (const side of [-1, 1]) for (const i of count(5)) {
     const angle = mix(-1.1, -0.25 + i * 0.24, open)
     const long = mix(0.34, 0.92 - i * 0.07, open)
     const root: V2 = [side * 0.08 + 0.01, 0.74]
