@@ -1,35 +1,19 @@
-import type { Depth, Role, SleeperId } from '@hollowtide/contracts';
+import type { Depth, SleeperId } from '@hollowtide/contracts';
 import { FIRST_COMMANDS } from '../src/content/captain.js';
-import { perksOf } from '../src/content/perks.js';
 import { getSleeper, SLEEPERS } from '../src/content/sleepers.js';
-import { WILD_SPECIES, type Species } from '../src/content/species.js';
 import { applyAction, createBattle } from '../src/engine/battle.js';
 import { buildSleeper } from '../src/engine/enemies.js';
-import { pick, type RngHolder } from '../src/engine/rng.js';
 import { alive } from '../src/engine/rules.js';
-import { unitSetup } from '../src/engine/setup.js';
-import { creatureStats } from '../src/engine/stats.js';
-import type { BattleState, UnitSetup } from '../src/engine/types.js';
+import type { BattleState } from '../src/engine/types.js';
+import { divers } from './crews.js';
 import { insightful } from './insight.js';
 import { attackOnly, biggestNumber, sensible, type Policy } from './policies.js';
 
 // npm run sim:sleepers -- [runs] [name] [depth]
 const [runs = '300', only, onlyDepth] = process.argv.slice(2);
-// What somebody brings who has just got that far
-const brings = (level: number): { star: number; rank: number; tiers: [number, number] } => ({
-  star: Math.min(4, Math.ceil(level / 15)), rank: level < 15 ? 1 : level < 35 ? 2 : 3, tiers: level < 15 ? [2, 5] : level < 35 ? [3, 6] : [4, 7],
-});
-const FULL_CREW: Role[] = ['Tanker', 'Combat', 'Support'];
-
-function crew(rng: RngHolder, level: number): UnitSetup[] {
-  const { star, rank, tiers: [low, high] } = brings(level);
-  const chosen: Species[] = [];
-  for (const role of FULL_CREW) chosen.push(pick(rng, WILD_SPECIES.filter((species) => species.role === role && species.tier >= low && species.tier <= high)));
-  return chosen.map((species) => unitSetup(species, level, creatureStats(species, level, star, 'even'), rank, { perks: perksOf(star) }));
-}
 function play(id: SleeperId, depth: Depth, seed: number, policy: Policy): BattleState {
   const rng = { rng: seed * 7919 };
-  let { state } = createBattle({ seed, teams: [crew(rng, getSleeper(id).depths[depth].level), buildSleeper({ id, depth })], ai: [null, 'elite'], sleeper: { id, depth }, commands: [FIRST_COMMANDS, null] });
+  let { state } = createBattle({ seed, teams: [divers(rng, getSleeper(id).depths[depth].level), buildSleeper({ id, depth })], ai: [null, 'elite'], sleeper: { id, depth }, commands: [FIRST_COMMANDS, null] });
   for (let i = 0; state.winner === null; i++) {
     if (i > 500) throw new Error('Battle never ended');
     state = applyAction(state, 0, policy(state)).state;

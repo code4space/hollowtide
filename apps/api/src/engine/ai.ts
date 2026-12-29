@@ -79,18 +79,23 @@ export function chooseIntent(state: BattleState, unit: Unit, grade: Grade, coold
 
 // A command has to be worth its Resolve
 const PER_RESOLVE = 0.1;
-export function chooseCommand(state: BattleState, unit: Unit): { id: CommandId; target: string } | null {
+export interface Word { id: CommandId; target: string; worth: number; price: number }
+// Every command that can be given now, and what it would be good for
+export function wordsFor(state: BattleState, unit: Unit): Word[] {
   const captain = captainOf(state, unit.side);
-  if (!captain) return null;
+  if (!captain) return [];
   const sight = new Foresight(state, unit, true);
-  const words = captain.commands.filter(({ id }) => !blockedBy(state, unit.side, id)).flatMap(({ id }) => {
+  return captain.commands.filter(({ id }) => !blockedBy(state, unit.side, id)).flatMap(({ id }) => {
     const def = COMMANDS[id];
     return heardBy(state, unit, def).map((target) => ({
-      id, target: target.id, gain: judge({ state, user: unit, target, element: elementOf(unit), boost: 1, sight, skilled: false }, def.effects).score - def.cost * PER_RESOLVE,
+      id, target: target.id, worth: judge({ state, user: unit, target, element: elementOf(unit), boost: 1, sight, skilled: false }, def.effects).score, price: def.cost * PER_RESOLVE,
     }));
   });
-  const best = words.reduce<typeof words[number] | null>((top, word) => (!top || word.gain > top.gain ? word : top), null);
-  return best && best.gain > 0 ? best : null;
+}
+export function chooseCommand(state: BattleState, unit: Unit): { id: CommandId; target: string } | null {
+  const gain = ({ worth, price }: Word) => worth - price;
+  const best = wordsFor(state, unit).reduce<Word | null>((top, word) => (!top || gain(word) > gain(top) ? word : top), null);
+  return best && gain(best) > 0 ? best : null;
 }
 
 const FLEE: FleeAction = { type: 'flee' };
