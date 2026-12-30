@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Balances } from '@hollowtide/contracts';
 import { KEEPSAKE_IDS } from '../../src/content/economy.js';
+import type { MemoryKey } from '../../src/content/memories.js';
+import { causes } from '../../src/content/crews.js';
+import type { Cue } from '../../src/content/set-up.js';
+import { TRIALS } from '../../src/content/trials.js';
 import { EVOLUTIONS, pathsOf, type EvolutionNeed, type EvolutionPath } from '../../src/content/evolutions.js';
 import { findIsland } from '../../src/content/islands.js';
+import { NO_MARKS } from '../../src/content/mastery.js';
 import { SPECIES, speciesNamed } from '../../src/content/species.js';
 import type { CreatureRow } from '../../src/db/schema.js';
 import { RESOURCES } from '../../src/economy/ledger.js';
@@ -11,9 +16,9 @@ import { evolutionViews, priceOf, stepsOf, textOf, type Deeds } from '../../src/
 const purse = (amounts: Partial<Balances> = {}) => ({ ...Object.fromEntries(RESOURCES.map((resource) => [resource, 0])), ...amounts }) as Balances;
 const creature = (species: string, values: Partial<CreatureRow> = {}): CreatureRow => ({
   id: 'c', playerId: 'p', speciesId: speciesNamed(species).id, level: 1, exp: 0, star: 1, temperament: 'even',
-  roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, exiledAt: null, caughtAt: new Date(), ...values,
+  roleSkillRank: 1, elementSkillRank: 1, signatureSkillRank: 1, memories: {}, affinity: 0, care: {}, look: {}, origin: null, trials: {}, exiledAt: null, caughtAt: new Date(), ...values,
 });
-const deeds = (values: Partial<Deeds> = {}): Deeds => ({ kin: [], owned: [], met: new Set(), towerBest: 0, secrets: 0, finished: () => false, familiarity: () => 0, balances: purse(), ...values });
+const deeds = (values: Partial<Deeds> = {}): Deeds => ({ kin: [], owned: [], met: new Set(), towerBest: 0, secrets: 0, finished: () => false, knowledge: () => 0, found: () => false, balances: purse(), marks: () => NO_MARKS, away: new Map(), ...values });
 const named = (...names: string[]) => names.map(speciesNamed);
 const view = (row: CreatureRow, to: string, known = deeds()) => evolutionViews(row, known).find(({ speciesId }) => speciesId === speciesNamed(to).id)!;
 
@@ -37,14 +42,71 @@ describe('the paths', () => {
       expect(needs.filter(({ kind }) => kind === 'level'), to.name).toHaveLength(1);
       expect(new Set(needs.map(textOf)).size, to.name).toBe(needs.length);
       for (const need of needs) if (need.kind === 'island') expect(findIsland(need.island)).toBeDefined();
-      if (!to.wild) expect(needs.some(({ kind }) => kind === 'keepsake'), to.name).toBe(true);
+      if (to.source === 'branch' && to.name !== 'Nyumbra') expect(needs.some(({ kind }) => kind === 'keepsake'), to.name).toBe(true);
     }
     expect(new Set(EVOLUTIONS.flatMap(({ needs }) => needs.flatMap((need) => (need.kind === 'keepsake' ? [need.keepsake] : [])))).size).toBe(KEEPSAKE_IDS.length);
   });
 });
 
+const needsOf = (to: string) => EVOLUTIONS.find((path) => path.to.name === to)!.needs.map(({ hint: _, ...need }) => need);
+describe('the great ones', () => {
+  const great = EVOLUTIONS.filter((path) => path.great);
+  const shared: EvolutionNeed['kind'][] = ['level', 'bond', 'trial', 'amber', 'echoes'];
+  it('are all that lead to tier 6 and up, and nothing else', () => {
+    expect(EVOLUTIONS.filter(({ to }) => to.tier >= 6)).toEqual(great);
+    expect(great.every(({ from, to }) => pathsOf(to.id).length === 0 && from.tier < to.tier)).toBe(true);
+  });
+  it('ask what the table says for their tier, and never for dust', () => {
+    for (const { to, needs } of great) {
+      const asked = Object.fromEntries(needs.map(({ kind, target }) => [kind, target]));
+      expect(asked, to.name).toMatchObject(to.tier === 7 ? { level: 42, bond: 3, trial: 1, amber: 3, echoes: 6 } : { level: 36, bond: 2, trial: 1, amber: 1, echoes: 3 });
+      expect(asked.dust, to.name).toBeUndefined();
+    }
+  });
+  it('each have a trial of their own', () => {
+    expect(TRIALS.map(({ into }) => into.id)).toEqual(great.map(({ to }) => to.id));
+    for (const { needs, to } of great) expect(needs).toContainEqual(expect.objectContaining({ kind: 'trial', into: to.id }));
+  });
+  it('tell what they share once the level is near, and keep the rest a riddle', () => {
+    const early = view(creature('Crumbino', { level: 36 }), 'Breadnought').needs;
+    expect(early.every(({ known }) => !known)).toBe(true);
+    const near = view(creature('Crumbino', { level: 37 }), 'Breadnought').needs;
+    expect(near.filter(({ known }) => known).map(({ kind }) => kind)).toEqual(shared);
+  });
+  it('can only ask for what an ability of the young one can do', () => {
+    const leaves: Partial<Record<MemoryKey, Cue>> = { poisoned: 'poison', chilled: 'chill' };
+    for (const { from, needs } of EVOLUTIONS) for (const need of needs) {
+      const cue = need.kind === 'memory' ? leaves[need.memory] : undefined;
+      if (cue) expect(causes(cue)(from), `${from.name} and ${cue}`).toBe(true);
+    }
+  });
+});
+
+describe('the newer paths', () => {
+  it('ask what each story says', () => {
+    expect(needsOf('Buoyant')).toContainEqual({ kind: 'find', find: 'missingU', target: 1 });
+    expect(needsOf('Nyumbra')).toContainEqual({ kind: 'fed', taste: 'bitter', target: 6 });
+    expect(needsOf('Nyamelody')).toContainEqual({ kind: 'fed', taste: 'sweet', target: 6 });
+    expect(needsOf('Nyumbra')).toContainEqual({ kind: 'memory', memory: 'dusks', target: 3 });
+    expect(needsOf('Mallardroit')).toContainEqual({ kind: 'memory', memory: 'struck', target: 25 });
+    expect(needsOf('Eiderdowager')).toContainEqual({ kind: 'friend', family: 'Threadle', target: 1 });
+    expect(needsOf('Telescopard')).toEqual(expect.arrayContaining([{ kind: 'secrets', target: 3 }, { kind: 'island', island: 'vane', target: 1 }]));
+    for (const to of ['Vixtinguish', 'Elephanfare', 'Krakenopy', 'Finalizard', 'Floemperor', 'Loominous']) expect(needsOf(to), to).toHaveLength(2);
+  });
+  it('part by what it was fed, and Nyumbra takes a great deal more', () => {
+    const [into, rich] = [speciesNamed('Nyumbra').id, deeds({ balances: purse({ bell: 1, amber: 3 }), marks: () => ({ echoes: 6, earned: 6 }) })];
+    const grown = { level: 42, affinity: 5000, memories: { dusks: 3 }, trials: { [into]: { tries: 2, passed: true } } };
+    const fed = (sweet: number, bitter: number, values: Partial<CreatureRow> = grown) => creature('Nyaminyut', { ...values, care: { fed: { sweet, bitter } } });
+    const ready = (row: CreatureRow, known = rich) => evolutionViews(row, known).filter((path) => path.ready).map(({ species }) => species!.name);
+    expect([ready(fed(6, 5)), ready(fed(5, 6)), ready(fed(5, 5)), ready(fed(6, 6))]).toEqual([['Nyamelody'], ['Nyumbra'], [], ['Nyumbra', 'Nyamelody']]);
+    for (const less of [{ level: 41 }, { affinity: 0 }, { memories: { dusks: 2 } }, { trials: {} }]) expect(ready(fed(5, 6, { ...grown, ...less })), Object.keys(less)[0]).toEqual([]);
+    expect(ready(fed(5, 6), deeds({ ...rich, marks: () => ({ echoes: 5, earned: 30 }) }))).toEqual([]);
+    expect(ready(fed(5, 6), deeds({ ...rich, balances: purse({ amber: 2 }) }))).toEqual([]);
+  });
+});
+
 const hint = 'A riddle.';
-const pathWith = (need: EvolutionNeed): EvolutionPath => ({ from: speciesNamed('Cinderkid'), to: speciesNamed('Slagbuck'), whisper: '', needs: [need] });
+const pathWith = (need: EvolutionNeed): EvolutionPath => ({ from: speciesNamed('Cinderkid'), to: speciesNamed('Slagbuck'), whisper: '', needs: [need], great: false });
 const stepOf = (need: EvolutionNeed, row: Partial<CreatureRow>, known: Partial<Deeds> = {}) => {
   const [{ progress, known: isKnown, met }] = stepsOf(pathWith(need), creature('Cinderkid', row), deeds(known)) as [ReturnType<typeof stepsOf>[number]];
   return [progress, isKnown, met];
@@ -83,20 +145,25 @@ describe('what a player is told', () => {
     expect(path).toMatchObject({ species: null, changes: null, ready: false });
     expect(path.whisper.length).toBeGreaterThan(20);
     for (const need of path.needs) expect(need).toMatchObject({ known: false, met: false, progress: 0, target: 0, cost: null });
-    expect(JSON.stringify(path)).not.toMatch(/Buccanotter|Bell Shard|32|25/);
+    expect(JSON.stringify(path.needs)).not.toMatch(/Buccanotter|Bell Shard|36|25/);
+    expect(path.trial).toMatchObject({ opensWith: 'Reach level 31', tries: 0, passed: false });
   });
   it('is the exact need once it is known, and no more progress than asked', () => {
-    const path = view(creature('Brinehelm', { level: 28, memories: { knockouts: 40 } }), 'Buccanotter', deeds({ balances: purse({ bell: 2 }) }));
+    const path = view(creature('Brinehelm', { level: 32, memories: { knockouts: 40 } }), 'Buccanotter', deeds({ balances: purse({ bell: 2 }) }));
     expect(path.needs).toEqual([
-      { kind: 'level', text: 'Reach level 32', known: true, met: false, progress: 28, target: 32, cost: null },
+      { kind: 'level', text: 'Reach level 36', known: true, met: false, progress: 32, target: 36, cost: null },
       { kind: 'keepsake', text: '1 Bell Shard', known: true, met: true, progress: 1, target: 1, cost: 'bell' },
       { kind: 'memory', text: 'Knock out 25 foes', known: true, met: true, progress: 25, target: 25, cost: null },
+      { kind: 'bond', text: 'Become Friendly with it', known: true, met: false, progress: 0, target: 2, cost: null },
+      { kind: 'trial', text: 'Pass its trial, with the vow kept', known: true, met: false, progress: 0, target: 1, cost: null },
+      { kind: 'amber', text: '1 Deep Amber', known: true, met: false, progress: 0, target: 1, cost: 'amber' },
+      { kind: 'echoes', text: '3 echoes of its family', known: true, met: false, progress: 0, target: 3, cost: 'echoes' },
     ]);
     expect([path.species, path.changes]).toEqual([null, null]);
   });
   it('is the form with its changes when the path is ready, or when it was met', () => {
-    const row = creature('Brinehelm', { level: 32, star: 2, memories: { knockouts: 25 } });
-    const ready = view(row, 'Buccanotter', deeds({ balances: purse({ bell: 1 }) }));
+    const row = creature('Brinehelm', { level: 36, star: 2, affinity: 5000, memories: { knockouts: 25 }, trials: { [speciesNamed('Buccanotter').id]: { tries: 1, passed: true } } });
+    const ready = view(row, 'Buccanotter', deeds({ balances: purse({ bell: 1, amber: 1 }), marks: () => ({ echoes: 3, earned: 3 }) }));
     expect(ready).toMatchObject({ ready: true, species: { name: 'Buccanotter' }, changes: { role: 'Combat' } });
     const met = view(creature('Brinehelm'), 'Buccanotter', deeds({ met: new Set([speciesNamed('Buccanotter').id]) }));
     expect(met).toMatchObject({ ready: false, species: { name: 'Buccanotter' } });
@@ -107,6 +174,6 @@ describe('what a player is told', () => {
 
 it('spends every cost of a path and nothing else', () => {
   const price = (from: string, to: string) => priceOf(stepsOf(pathsOf(speciesNamed(from).id).find((path) => path.to.name === to)!, creature(from), deeds()));
-  expect(price('Slagbuck', 'Forgehorn')).toEqual({ dust: -100, glass: -1 });
+  expect(price('Slagbuck', 'Forgehorn')).toEqual({ glass: -1, amber: -1 });
   expect(price('Yaklet', 'Shiveryak')).toEqual({});
 });

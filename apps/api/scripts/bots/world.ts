@@ -22,7 +22,7 @@ export async function openWorld() {
   const plenty = 1e9;
   const logger = pino({ level: 'error' });
   const live = createLive({ db, logger });
-  const app = createApp({ db, config: loadConfig({ NODE_ENV: 'test' }), logger, live, limits: { auth: plenty, failedLogins: plenty, game: plenty } });
+  const app = createApp({ db, config: loadConfig({ NODE_ENV: 'test' }), logger, live, limits: { auth: plenty, failedLogins: plenty, game: plenty, newcomers: plenty } });
   const server = createServer(app);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   return {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { SkillView } from '@hollowtide/contracts'
 import { creature } from '../../../test/fixtures'
-import { cuesOf } from './cues'
-import { LOOKS } from './looks'
+import { cuesOf, type Cue } from './cues'
+import { LOOKS } from '../../../stage/looks'
 import { gainsOf, newsOf } from './news'
 import { SWAPS } from './timeline'
 
@@ -26,6 +26,11 @@ describe('what the ceremony tells', () => {
     ])
   })
 
+  it('a new ultimate, before trait and role gift', () => {
+    const next = { ...old, ultimate: { ...old.ultimate, id: 'dawn', name: 'Dawn' }, trait: { name: 'Swagger', description: 'Slips.' } }
+    expect(newsOf(old, { creature: next }).map(({ kind, name }) => [kind, name])).toEqual([['Ultimate', 'Dawn'], ['Trait', 'Swagger']])
+  })
+
   it('what the body gained', () => {
     const from = { species: old.species, stats: { hp: 100, atk: 80, def: 70, spd: 75 }, power: 1 }
     expect(gainsOf({ from, creature: old }).map(({ gain }) => gain)).toEqual([20, 0, -10, 0])
@@ -35,9 +40,10 @@ describe('what the ceremony tells', () => {
 describe('what is heard', () => {
   it('has a voice for every element and a step for every change of shape', () => {
     for (const look of Object.values(LOOKS)) {
-      const cues = cuesOf(look, 3)
-      expect(cues.filter(({ sound }) => sound === 'step')).toHaveLength(SWAPS.length)
-      expect(cues.filter(({ sound }) => sound === 'jingle')).toHaveLength(1)
+      const cues = cuesOf({ sprite: 'cairnox', look, news: 3, great: false, calm: false, begins: 0 })
+      const named = (name: string) => cues.filter((cue: Cue) => 'sound' in cue && cue.sound === name)
+      expect(named('step')).toHaveLength(SWAPS.length)
+      expect(cues.filter((cue) => 'jingle' in cue)).toHaveLength(1)
       expect(cues.map(({ at }) => at)).toEqual(cues.map(({ at }) => at).toSorted((a, b) => a - b))
     }
   })

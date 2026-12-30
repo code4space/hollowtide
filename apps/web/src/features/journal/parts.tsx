@@ -33,6 +33,10 @@ export const Bare = ({ text, testId, picture }: { text: string; testId: string; 
   </div>
 )
 
+// Stands in for words on their way
+const LINES = [40, 92, 86, 95, 60]
+export const Pencilled = () => LINES.map((width) => <span key={width} className="log-line" style={{ width: `${width}%` }} />)
+
 export function ClaimButton({ goal, claims, first = false }: { goal: GoalView; claims: Claims; first?: boolean }) {
   return (
     <Button
@@ -42,6 +46,7 @@ export function ClaimButton({ goal, claims, first = false }: { goal: GoalView; c
       onClick={(event) => claims.collect([goal], event.currentTarget)}
       data-testid={`claim-${goal.id}`}
       data-focus-first={first || undefined}
+      data-guide="claim"
     >
       Claim<span className="sr-only"> {goal.title}</span>
     </Button>

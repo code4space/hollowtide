@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import type { ExpeditionMemberView } from '@hollowtide/contracts'
 import { useGetCreatureQuery } from '../../api/endpoints'
 import { iconOf } from '../../lib/art'
@@ -21,33 +20,51 @@ function Seat({ sprite, name, level, children, fainted = false, testId }: { spri
 
 const FAINTED = 'Fainted. A camp will wake it.'
 
-// Phones only count the items
-function Condition({ health, items }: Pick<ExpeditionMemberView, 'health' | 'items'>) {
-  if (health === 0) return <p className="seat-note">{FAINTED}</p>
-  return (
-    <p className="seat-note">
-      {health}% HP
-      <span className="seat-items">. {items.length ? items.map(({ name }) => name).join(', ') : 'No items left'}</span>
-      <span className="seat-count">{items.length} item{items.length === 1 ? '' : 's'}</span>
-    </p>
-  )
-}
-
-function Walker({ member: { name, sprite, level, health, items } }: { member: ExpeditionMemberView }) {
+function Walker({ member: { name, sprite, level, health } }: { member: ExpeditionMemberView }) {
   return (
     <Seat sprite={sprite} name={name} level={level} fainted={health === 0} testId="travel-member">
       <Bar label={`${name} HP percent`} value={health} max={100} color="var(--c-hp)" size="small" />
-      <Condition health={health} items={items} />
+      <p className="seat-note">{health === 0 ? FAINTED : `${health}% HP`}</p>
     </Seat>
   )
 }
 
-export const TravelBar = ({ team, busy, onLeave }: { team: ExpeditionMemberView[]; busy: boolean; onLeave: () => void }) => (
-  <section className="pixel night travel-bar" aria-label="Expedition team">
-    <ul>{team.map((member) => <Walker key={member.creatureId} member={member} />)}</ul>
-    <Button tone="dark" disabled={busy} onClick={onLeave} data-testid="leave">Leave</Button>
-  </section>
-)
+const Free = () => <li className="seat" data-empty="true">Free spot</li>
+
+// Met since the team set out, and waiting to come along
+function Ashore({ id, busy, onJoin }: { id: string; busy: boolean; onJoin: (id: string) => void }) {
+  const { data } = useGetCreatureQuery(id)
+  if (!data) return <Free />
+  const { sprite, name } = data.species
+  return (
+    <Seat sprite={sprite} name={name} level={data.level} testId="ashore">
+      <Button size="small" disabled={busy} aria-label={`Bring ${name} along`} onClick={() => onJoin(id)} data-testid="join-trip">Bring along</Button>
+    </Seat>
+  )
+}
+
+interface TravelProps {
+  team: ExpeditionMemberView[]
+  loadout: string[]
+  busy: boolean
+  onJoin: (id: string) => void
+  onLeave: () => void
+}
+
+export function TravelBar({ team, loadout, busy, onJoin, onLeave }: TravelProps) {
+  const free = Math.max(0, TEAM_SIZE - team.length)
+  const ashore = loadout.filter((id) => team.every(({ creatureId }) => creatureId !== id)).slice(0, free)
+  return (
+    <section className="pixel night travel-bar" aria-label="Expedition team">
+      <ul>
+        {team.map((member) => <Walker key={member.creatureId} member={member} />)}
+        {ashore.map((id) => <Ashore key={id} id={id} busy={busy} onJoin={onJoin} />)}
+        {Array.from({ length: free - ashore.length }, (_, i) => <Free key={i} />)}
+      </ul>
+      <Button tone="dark" disabled={busy} onClick={onLeave} data-testid="leave">Leave</Button>
+    </section>
+  )
+}
 
 function Waiting({ id }: { id: string }) {
   const { data } = useGetCreatureQuery(id)
@@ -56,12 +73,12 @@ function Waiting({ id }: { id: string }) {
 }
 
 // The team that would set out
-export const WaitingBar = ({ loadout }: { loadout: string[] }) => (
+export const WaitingBar = ({ loadout, onChange }: { loadout: string[]; onChange?: () => void }) => (
   <section className="pixel night travel-bar" aria-label="Current team">
     <ul>
       {loadout.map((id) => <Waiting key={id} id={id} />)}
-      {Array.from({ length: TEAM_SIZE - loadout.length }, (_, i) => <li key={i} className="seat" data-empty="true">Free spot</li>)}
+      {Array.from({ length: TEAM_SIZE - loadout.length }, (_, i) => <Free key={i} />)}
     </ul>
-    <Link className="btn btn-dark" to="/prepare" data-testid="hub-edit-team">Change team</Link>
+    {onChange && <Button tone="dark" hint="t" aria-haspopup="dialog" onClick={onChange} data-testid="change-team">Change team</Button>}
   </section>
 )

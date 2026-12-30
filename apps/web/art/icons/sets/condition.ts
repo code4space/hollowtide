@@ -148,11 +148,6 @@ const anchored = () => small()
   .fill(box(7, 5, 9, 14), 'steel', { flat: 4, seam: false })
   .fill(box(4, 6, 12, 8), 'steel', { flat: 4 })
 
-const fogged = () => small()
-  .fill(join(disc(5.4, 5, 2.8), disc(10, 4.4, 3.2), box(1.6, 5, 14.4, 8.4, 1.7)), 'pearl', { bevel: 3, lift: 0.08 })
-  .fill(box(1.6, 10, 11, 12, 0.6), 'frost', { flat: 4 })
-  .fill(box(5, 13, 14.4, 15, 0.6), 'frost', { flat: 3 })
-
 const broken = () => small()
   .fill(poly([[1.8, 1.6], [14.2, 1.6], [14.2, 8.6], [8, 14.8], [1.8, 8.6]], 0.2), 'steel', { bevel: 2.4, lift: 0.04 })
   .stamp(5, 0, ['   ~~', '   ##', '  ## ', '  #  ', ' ##  ', ' ####', '   ##', '  ## ', '  #  ', ' ##  ', ' #   ', ' ##  ', '  #  ', '  #  ', '  ~  '], { '#': 'crimson4' })
@@ -247,14 +242,130 @@ const extraTurn = () => small()
   .fill(poly([[9.6, 1], [15, 3.6], [10.4, 7.6]], 0.2), 'spark', { flat: 4 })
   .fill(join(box(6.5, 6, 8.3, 11.2), box(4.8, 7.7, 10, 9.5)), 'bloom', { flat: 4, seam: false })
 
-const brew = () => small()
-  .fill(join(disc(7.4, 10, 4.9), box(5.6, 3.6, 9.2, 8)), 'pearl', { bevel: 2 })
-  .fill(cut(disc(7.4, 10, 3.8), box(0, 0, 16, 8.4)), 'ember', { bevel: 3, seam: false, lift: 0.12 })
-  .fill(box(4.6, 2.2, 10.2, 4.2, 0.6), 'pearl', { bevel: 1.2 })
-  .stamp(12, 2, [' # ', '# #', ' # '], { '#': 'spark4' })
+const heartAt = (x: number, y: number, size: number) => join(
+  disc(x - 1.5 * size, y, 1.9 * size), disc(x + 1.5 * size, y, 1.9 * size), poly([[x - 3.1 * size, y + size], [x, y], [x + 3.1 * size, y + size], [x, y + 4.4 * size]], 0.1),
+)
+const heartstring = () => small()
+  .fill(stroke([[4.4, 7, 0.7], [6, 13.4, 0.7], [9, 12.6, 0.7], [11.4, 9, 0.7]]), 'brass', { flat: 4 })
+  .fill(heartAt(4.2, 3.8, 1), 'coral', { bevel: 2, lift: 0.12 })
+  .fill(heartAt(11.4, 6, 1), 'crimson', { bevel: 2, lift: 0.12 })
+
+const smitten = () => small()
+  .fill(stroke([[2.4, 12.8, 0.7], [13.4, 3.6, 0.7]]), 'cream', { flat: 4 })
+  .fill(heartAt(7.8, 5.2, 1.6), 'coral', { bevel: 3.4, lift: 0.12 })
+  .fill(poly([[15.6, 1], [14.4, 6.6], [10, 2.6]]), 'spark', { flat: 4 })
+  .fill(poly([[0.6, 11.4], [3, 10.6], [4.8, 12.8], [3.6, 15.2]], 0.1), 'frost', { flat: 4 })
+
+const threads = () => small()
+  .fill(join(box(2.6, 1.4, 11, 4, 0.6), box(2.6, 12, 11, 14.6, 0.6)), 'wood', { bevel: 1.4, lift: 0.08 })
+  .fill(box(3.8, 4, 9.8, 12), 'spark', { flat: 4 })
+  .stamp(4, 5, ['######', '      ', '######', '      ', '######'], { '#': 'spark2' })
+  .fill(stroke([[9.6, 10.6, 0.6], [12.4, 12.6, 0.6], [14.2, 9.4, 0.6], [12.8, 5.4, 0.6], [14.4, 2, 0.6]]), 'lumen', { flat: 4 })
+
+const glass = () => small()
+  .fill(box(1.8, 12, 14.2, 15, 0.6), 'wood', { bevel: 1.4, lift: 0.06 })
+  .fill(join(disc(8, 7, 5.8), box(2.2, 7, 13.8, 12.4)), 'frost', { flat: 4 })
+  .fill(join(disc(8, 7, 4.4), box(3.6, 7, 12.4, 12.4)), 'frost', { flat: 2, seam: false })
+  .fill(poly([[8, 5], [11, 11.6], [5, 11.6]], 0.1), 'bloom', { flat: 4, seam: false })
+  .stamp(4, 4, ['##   #', '#     ', '      ', ' #   #'], { '#': 'pearl5' })
+
+const rolling = () => small()
+  .fill(disc(9, 8, 5.8), 'slate', { bevel: 2.6, lift: 0.1 })
+  .fill(stroke([[9, 8, 0.7], [10.8, 7, 0.7], [10.4, 10.4, 0.7], [7, 10.4, 0.7], [6, 6.4, 0.7], [9.6, 4.4, 0.7]]), 'ember', { flat: 4, seam: false })
+  .fill(join(box(0.8, 4, 3, 5.4), box(0, 7.4, 2.4, 8.8), box(0.8, 10.8, 3, 12.2)), 'gale', { flat: 4 })
+
+const echoes = () => small()
+  .fill(disc(8, 8, 7), 'gloom', { bevel: 3, lift: 0.04 })
+  .fill(cut(disc(8, 8, 5.6), disc(8, 8, 4.2)), 'gale', { flat: 4, seam: false })
+  .fill(disc(8, 8, 2.6), 'lumen', { flat: 4, seam: false })
+  .fill(disc(8, 8, 1.1), 'gloom', { flat: 1, seam: false })
+
+const lit = () => small()
+  .fill(poly([[4.6, 9], [11.4, 9], [11.4, 15], [4.6, 15]], 0.1), 'crimson', { bevel: 2, lift: 0.08 })
+  .fill(box(4.6, 11, 11.4, 12.8), 'cream', { flat: 4, seam: false })
+  .fill(stroke([[8, 9, 0.6], [8.6, 6.8, 0.6], [10, 5.8, 0.6]]), 'wood', { flat: 3 })
+  .fill(star(10.8, 4.4, 4, 4.4, 1.5), 'spark', { flat: 4 })
+  .fill(box(10, 3.6, 11.6, 5.2), 'lumen', { flat: 5, seam: false })
+
+const storm = () => small()
+  .fill(join(disc(5, 5.6, 3.2), disc(10.2, 4.6, 3.8), box(1.6, 5, 14.6, 9, 1.8)), 'slate', { bevel: 3, lift: 0.06 })
+  .fill(poly([[8, 7.6], [11.6, 7.6], [9.8, 10.4], [12, 10.4], [6.4, 15.4], [7.6, 11.8], [5.2, 11.8]]), 'spark', { flat: 4 })
+
+const tipped = () => small()
+  .fill(curve([[1, 13.6, 0.7], [5, 12.6, 0.9], [9, 13.8, 0.9], [15, 12.8, 0.7]]), 'tide', { flat: 4 })
+  .fill(poly([[1.6, 5], [6.4, 3], [9.4, 10], [4.6, 12.4]], 1.4), 'crimson', { bevel: 2.2, lift: 0.1 })
+  .fill(poly([[4.2, 4], [5.8, 3.2], [8.8, 10.4], [7, 11.2]], 0.1), 'cream', { flat: 5, seam: false })
+  .fill(stroke([[8, 6.4, 0.7], [13.4, 4.2, 0.7]]), 'steel', { flat: 4 })
+  .fill(disc(13.4, 4.2, 1.7), 'spark', { bevel: 1.4, lift: 0.14 })
+
+// The captain's red, right behind the blade
+const pressed = () => small()
+  .fill(poly([[5.4, 3], [15, 5.4], [10.6, 7.8], [14, 12], [5.4, 11]], 0.2), 'crimson', { bevel: 2.2, lift: 0.1 })
+  .stamp(2, 0, [' a ', 'aab', 'aab', 'aab', 'aab', 'aab', 'aab', 'aab', 'aab', 'aab', 'ggg', ' h ', ' h '], { a: 'steel5', b: 'steel3', g: 'spark4', h: 'wood3' })
+
+const braced = () => small()
+  .fill(join(box(0.8, 3.4, 6, 11.4, 0.8), box(10, 3.4, 15.2, 11.4, 0.8)), 'slate', { bevel: 1.8, lift: 0.1 })
+  .fill(poly([[3.6, 1.6], [12.4, 1.6], [12.4, 10], [8, 14.8], [3.6, 10]], 0.2), 'crimson', { bevel: 1.6, lift: 0.08 })
+  .fill(box(4.4, 5.6, 11.6, 8), 'lumen', { flat: 5, seam: false })
+
+// Round the middle, and no way out
+const held = () => small()
+  .fill(join(disc(8, 5, 3), box(4.6, 7, 11.4, 14.6, 1.6)), 'cream', { bevel: 2, lift: 0.04 })
+  .fill(curve([[14.6, 15, 1.9], [13.4, 10.6, 1.8], [8, 11.8, 1.7], [2.6, 10, 1.5], [4.6, 7.4, 1.2], [9, 8, 1]]), 'gloom', { bevel: 1.8, lift: 0.12 })
+
+// A slice, and the way it went
+const rise = () => small()
+  .fill(join(oval(8, 5, 6.8, 3.8), box(2.6, 5, 13.4, 14.8, 0.8)), 'wood', { bevel: 1.6, lift: 0.14 })
+  .fill(join(oval(8, 5.4, 5, 2.4), box(4.2, 5.4, 11.8, 13.2, 0.4)), 'cream', { flat: 5, seam: false })
+  .stamp(5, 5, ['  ##  ', ' #### ', '######', '  ##  ', '  ##  ', '  ##  '], { '#': 'ember3' })
+
+const clover = () => small()
+  .fill(curve([[8, 8, 0.7], [8.6, 11.6, 0.8], [11.4, 14.8, 0.8]]), 'bloom', { flat: 2 })
+  .fill(join(disc(4.9, 4.1, 2.9), disc(11.1, 4.1, 2.9), disc(4.9, 9.3, 2.9), disc(11.1, 9.3, 2.9), disc(8, 6.7, 2)), 'bloom', { bevel: 2, lift: 0.14 })
+  .fill(join(stroke([[5.4, 4.6, 0.5], [10.6, 8.8, 0.5]]), stroke([[10.6, 4.6, 0.5], [5.4, 8.8, 0.5]])), 'bloom', { flat: 2, seam: false })
+
+// Seen from the side, with somebody's head on the pillow
+const tucked = () => small()
+  .fill(join(box(0.8, 2.6, 2.8, 14.8, 0.4), box(13.4, 7.4, 15.2, 14.8, 0.4), box(1, 11.4, 15, 13.2)), 'wood', { bevel: 1.2, lift: 0.08 })
+  .fill(box(2.8, 7.4, 7.4, 11.4, 1.2), 'pearl', { bevel: 1.4, lift: 0.1 })
+  .fill(disc(6, 6.4, 2.3), 'cream', { bevel: 1.8 })
+  .fill(poly([[6.2, 8.6], [8.6, 5.6], [13.6, 6.8], [13.6, 12], [6.2, 12]], 0.6), 'tide', { bevel: 1.8, lift: 0.1 })
+  .fill(stroke([[6.6, 11.6, 0.7], [6.8, 8.6, 0.7], [8.8, 6.2, 0.7]]), 'lumen', { flat: 5, seam: false })
+
+const tune = () => small().stamp(1, 1, [
+  '    aaaaaaaaaa',
+  '    abbbbbbbbb',
+  '    bbbbbbbbbb',
+  '    ab      ab',
+  '    ab      ab',
+  '    ab      ab',
+  '    ab      ab',
+  '    ab      ab',
+  ' aaaab   aaaab',
+  'aabbbb  aabbbb',
+  'abbbbc  abbbbc',
+  'bbbbcc  bbbbcc',
+  ' cccc    cccc ',
+], { a: 'spark5', b: 'spark4', c: 'spark2' })
+
+const battery = () => small()
+  .fill(box(5.4, 0.8, 10.6, 3.4, 0.4), 'brass', { bevel: 1.2, lift: 0.1 })
+  .fill(box(2.8, 2.8, 13.2, 15.2, 1), 'gloom', { bevel: 1.6, lift: 0.04 })
+  .fill(box(4.4, 11.4, 11.6, 13.6), 'spark', { flat: 4, seam: false })
+  .fill(box(4.4, 8.2, 11.6, 10.4), 'spark', { flat: 4, seam: false })
+  .fill(box(4.4, 5, 11.6, 7.2), 'gloom', { flat: 1, seam: false })
+
+// Turned around on its string
+const closed = () => small()
+  .fill(join(stroke([[8, 1.4, 0.6], [2.6, 6.6, 0.6]]), stroke([[8, 1.4, 0.6], [13.4, 6.6, 0.6]])), 'cream', { flat: 4 })
+  .fill(disc(8, 1.8, 1.3), 'brass', { bevel: 1 })
+  .fill(box(0.8, 6, 15.2, 14.4, 0.8), 'crimson', { bevel: 1.6, lift: 0.08 })
+  .fill(box(3.4, 9, 12.6, 11.6), 'pearl', { flat: 5, seam: false })
 
 export const condition = {
   burn, poison, chill, shock, sleep, atkUp, atkDown, defUp, defDown, spdUp, spdDown, regen,
-  thorns, cinders, static: staticIcon, cloak, toxin, glare, marked, charged, taunting, anchored, fogged, broken,
-  evasion, guarded, mirror, counter, seeded, fuse, muffled, withered, linked, hidden, covered, extraTurn, brew,
+  thorns, cinders, static: staticIcon, cloak, toxin, glare, marked, charged, taunting, anchored, broken,
+  evasion, guarded, mirror, counter, seeded, fuse, muffled, withered, linked, hidden, covered, extraTurn,
+  heartstring, smitten, threads, glass, rolling, echoes, lit, storm, tipped, pressed, braced, held,
+  rise, clover, tucked, tune, battery, closed,
 }

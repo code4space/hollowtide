@@ -3,7 +3,7 @@ import { REACTION_MOMENTUM, REACTIONS, SPLASH_OF_CONDUCT } from '../../src/conte
 import { WEATHER_ROUNDS, WEATHERS, weatherKind } from '../../src/content/weather.js';
 import type { Element, StatusKind, WeatherId } from '@hollowtide/contracts';
 import { averageDamage, critChance, expectedDamage } from '../../src/engine/damage.js';
-import { act, attack, battle, begin, cast, conditions, defend, dummy, fighter, hitsOn, only, passRound, unit, until } from './combat-kit.js';
+import { act, attack, battle, begin, cast, conditions, defend, dummy, fighter, hitsOn, only, passRound, say, unit, until } from './combat-kit.js';
 
 const KINDS = Object.keys(REACTIONS) as StatusKind[];
 const striker = (element: Element) => dummy(900, { elements: [element] });
@@ -98,6 +98,18 @@ describe('weather', () => {
     expect(unit(wet, 'a1').status).toBeNull();
     expect(only(act(wet, cast('stoke')).events, 'status')).toEqual([]);
   });
+  it('Spring Tide is hard on anyone slow', () => {
+    const taken = (weather?: 'springTide', slow?: 'chill' | 'spdDown') => {
+      const state = battle([dummy(900)], [dummy()], { weather });
+      const foe = unit(state, 'b0');
+      if (slow === 'chill') foe.status = { kind: 'chill', turns: 3 };
+      if (slow === 'spdDown') foe.conditions = [{ id: 'spdDown', turns: 2, amount: 0.3, since: -1, by: 'a0' }];
+      return expectedDamage(state, unit(state, 'a0'), foe, { element: 'gale', power: 1 });
+    };
+    expect(taken('springTide', 'chill') / taken('springTide')).toBeCloseTo(1.15);
+    expect(taken('springTide', 'spdDown') / taken('springTide')).toBeCloseTo(1.15);
+    expect(taken(undefined, 'chill') / taken()).toBeCloseTo(1);
+  });
   it('Kiln Heat makes barriers thinner', () => {
     const barrier = (weather?: 'kilnHeat') => unit(act(battle([dummy(900)], [dummy()], { weather }), defend).state, 'a0').barrier;
     expect(barrier('kilnHeat') / barrier()).toBeCloseTo(0.7, 1);
@@ -111,10 +123,10 @@ describe('weather', () => {
   });
   it('Overgrowth feeds healing and poison', () => {
     const [plain, lush] = [undefined, 'overgrowth' as const].map((weather) => {
-      const state = battle([fighter('Halcyora', { spd: 900 })], [dummy()], { weather });
+      const state = battle([fighter('Regalamp', { spd: 900 })], [dummy()], { weather, commands: [['mend'], null] });
       Object.assign(unit(state, 'a0'), { hp: 1000 });
       unit(state, 'b0').status = { kind: 'poison', turns: 3 };
-      const { events } = act(state, { type: 'item', itemId: 'balm' });
+      const { events } = act(state, say('mend', 'a0'));
       return [only(events, 'heal')[0]!.amount, only(act(act(state, defend).state, defend).events, 'tick').concat(only(act(state, defend).events, 'tick'))[0]!.amount];
     });
     expect(lush![0]! / plain![0]!).toBeCloseTo(1.3);
@@ -123,6 +135,8 @@ describe('weather', () => {
   it('the Long Dusk holds statuses for one more turn', () => {
     const turns = (weather?: 'longDusk') => only(act(battle([fighter('Slagbuck', { spd: 900 })], [dummy()], { weather }), cast('stoke')).events, 'status')[0]!.turns;
     expect(turns('longDusk')).toBe(turns() + 1);
+    const marked = (weather?: 'longDusk') => only(act(battle([fighter('Lampincer', { spd: 900 })], [dummy()], { weather }), cast('guidingBeam')).events, 'condition').find(({ id }) => id === 'marked')!.turns;
+    expect(marked('longDusk')).toBe(marked() + 1);
   });
   it('is part of the average that the AI and the forecast use', () => {
     const state = battle([dummy(900)], [dummy()], { weather: 'thunderhead' });

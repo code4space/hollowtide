@@ -41,8 +41,9 @@ export async function drawChart(sheet: string, { person, kin, metre }: ReturnTyp
     ctx.imageSmoothingEnabled = false
     ctx.fillStyle = LINE
     ctx.fillRect(0, floor, width, 1)
-    // One stroke for every metre
-    for (let i = 1; i * metre < floor; i++) for (let x = i % 5 ? 2 : 0; x < width; x += 4) ctx.fillRect(x, Math.round(floor - i * metre), 1, 1)
+    // One line for every metre, beside giants for every ten
+    const step = metre * (metre < 3 ? 10 : 1)
+    for (let i = 1; i * step < floor; i++) for (let x = i % 5 ? 2 : 0; x < width; x += 4) ctx.fillRect(x, Math.round(floor - i * step), 1, 1)
     const put = ({ canvas, left, top, width: wide, height: tall }: Shape, middle: number, size: number) => {
       const breadth = Math.max(1, Math.round((wide / tall) * size))
       ctx.drawImage(canvas, left, top, wide, tall, Math.round(middle - breadth / 2), floor - size, breadth, size)

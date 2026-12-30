@@ -21,7 +21,7 @@ export function Ferry({ moorings, stop }: { moorings: readonly Point[]; stop: nu
     const path = voyage(moorings, last.current, stop)
     last.current = stop
     setHeading(path.at(-1)!.x < path[0]!.x ? 'west' : 'east')
-    audio.play('wave', { delay: 0.1 })
+    audio.play('wave', { delay: 100 })
     let live = true
     const duration = Math.min(PACE.most, Math.max(PACE.least, lengthOf(path) * PACE.perPixel))
     void animate(boat.current, walkFrames(path), { duration }).then(() => live && setHeading(null))

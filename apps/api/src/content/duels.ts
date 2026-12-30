@@ -11,8 +11,8 @@ export const DUEL_ROUNDS = 15;
 export const PAID_FROM_ROUND = 3;
 export const PAID_DUELS_PER_DAY = 5;
 export const DUEL_PRIZES: DuelLobbyView['prizes'] = {
-  win: { draw: 2, shell: 2, pearl: 1, dust: 20 },
-  loss: { reed: 1, dust: 5 },
+  win: { draw: 1, shell: 2, dust: 25 },
+  loss: { reed: 1, dust: 8 },
 };
 // Turns missed in a row before losing
 export const MISSES_ALLOWED = 3;
@@ -26,8 +26,8 @@ export const CODE_LENGTH = 6;
 export const CODE_PATTERN = new RegExp(`^[${CODE_LETTERS}]{${CODE_LENGTH}}$`);
 
 const SECOND = 1000;
-export interface DuelClock { turn: number; afterItem: number; comeBack: number; lateness: number }
-export const DUEL_CLOCK: DuelClock = { turn: 45 * SECOND, afterItem: 20 * SECOND, comeBack: 60 * SECOND, lateness: 0.5 * SECOND };
+export interface DuelClock { turn: number; afterCommand: number; comeBack: number; lateness: number }
+export const DUEL_CLOCK: DuelClock = { turn: 45 * SECOND, afterCommand: 20 * SECOND, comeBack: 60 * SECOND, lateness: 0.5 * SECOND };
 
 const plainStats = (species: Species) => creatureStats(species, DUEL_LEVEL, 1, 'even');
 const DUEL_POWER = SPECIES.reduce((sum, species) => sum + powerRating(plainStats(species)), 0) / SPECIES.length;
@@ -36,8 +36,11 @@ const DUEL_POWER = SPECIES.reduce((sum, species) => sum + powerRating(plainStats
 const EARLY_FORM_HELP = 1.04;
 // Outliers, measured with npm run sim -- forms
 export const FORM_HELP: Record<string, number> = {
-  Kitelet: 0.97, Gustray: 0.96, Tonicat: 0.97, Quarrat: 1, Lurelet: 1, Cinderkid: 1.11, Slagbuck: 1.09, Yaklet: 1.13,
-  Lampinch: 1.11, Lampincer: 1.15, Mopewing: 1.07, Erminkle: 1.08, Erminence: 1.08,
+  Tonicat: 0.93, Gustray: 0.96, Kitelet: 0.97, Filabee: 0.97, Cairnlet: 1, Quarrat: 1, Lurelet: 1, Snuffox: 0.99, Monocalf: 0.99, Stingalong: 1.02, Chimlet: 1,
+  Jouley: 1.07, Aspicle: 1.09,
+  Cumulamb: 1.09, Mopewing: 1.06, Nudibrat: 1.07, Brinepup: 1.05, Brinehelm: 1.05, Erminkle: 1.08, Erminence: 1.08, Slagbuck: 1.09,
+  Cinderkid: 1.11, Floeling: 1.12, Lampinch: 1.13,
+  Lampincer: 1.15, Thimbloom: 1.19, Brambloom: 1.17, Yaklet: 1.25,
 };
 export const helpFor = ({ name, evolvesTo }: Species) => FORM_HELP[name] ?? (evolvesTo.length ? EARLY_FORM_HELP : 1);
 

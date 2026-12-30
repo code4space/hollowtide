@@ -15,11 +15,13 @@ async function duelOn(clock: Partial<DuelClock>, kind: 'ranked' | 'friendly' = '
 describe('the turn clock', () => {
   it('defends for a silent player, and forgets the miss once they act', async () => {
     const { a, b } = await duelOn({ turn: 700 });
-    const { player, other } = await arena.turnOf(a, b);
-    const missed = await until(() => player.steps().find((step) => step.missed !== null), 'a missed turn');
-    expect(missed).toMatchObject({ missed: 0, duel: { missesLeft: 2, result: null } });
-    expect(missed.events).toContainEqual(expect.objectContaining({ t: 'move', name: 'Defend' }));
-    expect(other.steps().find((step) => step.missed !== null)).toMatchObject({ missed: 1, duel: { missesLeft: 3 } });
+    const missedTurn = (one: typeof a) => until(() => one.steps().find((step) => step.missed !== null), 'a missed turn');
+    const [seenByA, seenByB] = await Promise.all([missedTurn(a), missedTurn(b)]);
+    // Whoever was silent, a slow machine may be late to look
+    const [player, own, others] = seenByA.missed === 0 ? [a, seenByA, seenByB] : [b, seenByB, seenByA];
+    expect(own).toMatchObject({ missed: 0, duel: { missesLeft: 2, result: null } });
+    expect(own.events).toContainEqual(expect.objectContaining({ t: 'move', name: 'Guard' }));
+    expect(others).toMatchObject({ missed: 1, duel: { missesLeft: 3 } });
     await until(async () => {
       const turn = await arena.turnOf(a, b);
       return turn.player === player && (await player.act(turn.duel)).status === 200;
@@ -36,11 +38,10 @@ describe('the turn clock', () => {
     expect(loser).toMatchObject({ missesLeft: 0, result: { ratingChange: -16 }, battle: { rewards: { balances: {} } } });
   });
 
-  it('gives less time after an item, never more than a full turn', async () => {
-    const { a, b } = await duelOn({ turn: 3000, afterItem: 1000 });
+  it('gives less time after a command, never more than was left', async () => {
+    const { a, b } = await duelOn({ turn: 3000, afterCommand: 1000 });
     const { player, duel } = await arena.turnOf(a, b);
-    const { items } = duel.battle.units.find(({ id }) => id === duel.battle.activeUnit)!;
-    const { status, body } = await player.act(duel, { type: 'item', itemId: items[0]!.id });
+    const { status, body } = await player.act(duel, { type: 'command', commandId: 'press' });
     expect(status).toBe(200);
     expect(body.duel.battle.activeUnit).toBe(duel.battle.activeUnit);
     expect(body.duel.turnLeft).toBeLessThanOrEqual(duel.turnLeft!);

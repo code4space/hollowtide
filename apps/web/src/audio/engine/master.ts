@@ -61,8 +61,8 @@ function weighting(): [Biquad, Biquad] {
 
 const WEIGHTING = weighting()
 
-/** Gated loudness in LUFS, after ITU-R BS.1770. */
-export function loudness(channels: Float32Array[], windowSeconds = 0.4) {
+/** Power of overlapping windows, weighted like an ear. */
+function windows(channels: Float32Array[], windowSeconds: number) {
   const hop = Math.round((windowSeconds / 4) * RATE)
   const count = Math.floor(channels[0]!.length / hop)
   const hops = new Array<number>(count).fill(0)
@@ -85,45 +85,61 @@ export function loudness(channels: Float32Array[], windowSeconds = 0.4) {
       hops[block]! += sum / hop
     }
   }
-  if (hops.length < 4) return toLoudness(hops.reduce((sum, value) => sum + value, 0) / Math.max(1, hops.length))
-  const blocks = hops.slice(3).map((_, i) => (hops[i]! + hops[i + 1]! + hops[i + 2]! + hops[i + 3]!) / 4)
+  if (hops.length < 4) return [hops.reduce((sum, value) => sum + value, 0) / Math.max(1, hops.length)]
+  return hops.slice(3).map((_, i) => (hops[i]! + hops[i + 1]! + hops[i + 2]! + hops[i + 3]!) / 4)
+}
+
+const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
+
+/** Gated loudness in LUFS, after ITU-R BS.1770. */
+export const loudness = (channels: Float32Array[]) => gated(windows(channels, 0.4))
+
+function gated(blocks: number[]) {
+  if (blocks.length === 1) return toLoudness(blocks[0]!)
   const open = blocks.filter((power) => toLoudness(power) > -70)
   if (!open.length) return -Infinity
-  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
   const gate = toLoudness(mean(open)) - 10
   return toLoudness(mean(open.filter((power) => toLoudness(power) > gate)))
+}
+
+/** Loudness of a short sound, halfway between all of it and its loudest moment. */
+export function shortLoudness(...channels: Float32Array[]) {
+  const blocks = windows(channels, 0.1)
+  return (gated(blocks) + toLoudness(Math.max(...blocks))) / 2
 }
 
 const toLoudness = (power: number) => (power > 0 ? -0.691 + 10 * Math.log10(power) : -Infinity)
 
 const GRAIN = 128
 
-function grainPeak(channel: Float32Array, layer: Float32Array | null, from: number, to: number) {
+function grainPeak(channel: Float32Array, layers: readonly Float32Array[], from: number, to: number) {
   let high = 0
   let low = 0
   for (let i = from; i < to; i++) {
-    const alone = channel[i]!
-    const both = layer ? alone + layer[i]! : alone
-    if (alone > high) high = alone
-    if (alone < low) low = alone
-    if (both > high) high = both
-    if (both < low) low = both
+    let sum = channel[i]!
+    if (sum > high) high = sum
+    if (sum < low) low = sum
+    for (const layer of layers) {
+      sum += layer[i]!
+      if (sum > high) high = sum
+      if (sum < low) low = sum
+    }
   }
   return Math.max(high, -low)
 }
 
 /**
  * Linked look-ahead limiter. Each channel stays under the ceiling alone and with
- * `layer` on top, and all share one gain so the stems keep their balance.
+ * one layer after another on top, and all share one gain so the stems keep their balance.
  */
-export function limit(channels: Float32Array[], layer: Float32Array | null, loop: boolean) {
-  const targets = layer ? [...channels, layer] : channels
+export function limit(channels: Float32Array[], layers: readonly Float32Array[], loop: boolean) {
+  const targets = [...channels, ...layers]
   const frames = targets[0]!.length
   const count = Math.ceil(frames / GRAIN)
   const needed = new Float32Array(count).fill(1)
   for (const channel of channels) {
     for (let grain = 0; grain < count; grain++) {
-      const peak = grainPeak(channel, layer, grain * GRAIN, Math.min(frames, (grain + 1) * GRAIN))
+      const peak = grainPeak(channel, layers, grain * GRAIN, Math.min(frames, (grain + 1) * GRAIN))
       if (peak * needed[grain]! > CEILING) needed[grain] = CEILING / peak
     }
   }

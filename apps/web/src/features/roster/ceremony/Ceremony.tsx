@@ -39,7 +39,7 @@ export function Ceremony({ before, result, onDone }: Props) {
   const news = useMemo(() => (result ? newsOf(before, result) : []), [before, result])
   const { frame, step, shown, skip } = useRite(canvas, { from: before.species, to, news: news.length + 1 })
   const [turned, setTurned] = useState(false)
-  const lost = entry?.wild === false
+  const lost = entry?.source === 'branch'
 
   const goOn = () => (lost && !turned ? setTurned(true) : onDone())
   const stage = {

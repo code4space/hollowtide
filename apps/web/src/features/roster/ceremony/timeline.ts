@@ -1,3 +1,5 @@
+import type { Beat } from '../../../stage/strokes'
+
 // Seconds. The whole rite before the words takes a little over five
 export const BEATS = { gather: 0, light: 1.05, swap: 2.35, hold: 4.05, fall: 4.65, land: 4.85, colour: 5.7 } as const
 export const SWAPS = [2.4, 2.85, 3.25, 3.63, 4.0] as const
@@ -13,23 +15,19 @@ const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low,
 export const during = (t: number, from: number, to: number) => clamp((t - from) / (to - from))
 export const ease = (t: number) => t * t * (3 - 2 * t)
 
-export interface Moment {
-  t: number
-  // How far each part has come, 0 to 1
-  gather: number
-  light: number
-  swap: number
-  hold: number
-  // Seconds since it landed, negative before
-  after: number
+export interface Moment extends Beat {
   colour: number
   // 0 is the old form, 1 the new one
   form: number
-  lift: number
   wide: number
   tall: number
   veil: number
   shake: number
+}
+
+const sinceSwap = (t: number) => {
+  const last = SWAPS.findLast((at) => at <= t)
+  return last === undefined ? -1 : t - last
 }
 
 function formAt(t: number) {
@@ -69,6 +67,7 @@ export function momentAt(t: number): Moment {
     light: ease(during(t, light, swap)),
     swap: during(t, swap, hold),
     hold: ease(during(t, hold, fall)),
+    since: sinceSwap(t),
     after,
     colour: ease(during(t, land + 0.12, colour)),
     form: formAt(t),

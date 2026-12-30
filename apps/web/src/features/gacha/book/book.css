@@ -1,0 +1,74 @@
+.glade-book { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); }
+.who-tier {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 26px;
+  padding: 0 6px 2px;
+  background: var(--rarity);
+  color: var(--rarity-ink);
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-xs);
+  font-weight: 400;
+  line-height: 22px;
+}
+.who-table :is(th, td) { vertical-align: middle; }
+.who-table td { font-family: var(--font-pixel); font-size: var(--pixel-sm); }
+.who-table :is(th, td):last-child { text-align: left; padding-left: var(--space-3); }
+.who-faces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 2px; }
+.who-faces li { display: grid; place-items: center; height: 48px; }
+.who-faces [data-state='unknown'] { padding-inline: var(--space-2); color: var(--c-muted); white-space: nowrap; }
+.who-faces img { image-rendering: pixelated; }
+.who-faces li[data-state='met'] img { filter: brightness(0) opacity(0.45); }
+
+.visitor-tally { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--space-2); text-align: center; }
+.visitor-tally li { display: flex; flex-direction: column; align-items: center; }
+.visitor-tally strong { font-family: var(--font-pixel); font-size: var(--pixel-md); font-weight: 400; line-height: 1.1; }
+.visitor-tally small { color: var(--c-muted); }
+.visitor-list { list-style: none; margin: 0; padding: 0; }
+.visitor { display: grid; grid-template-columns: 48px auto minmax(8ch, 1fr) minmax(0, 1.6fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding-block: 2px; border-bottom: 2px solid var(--c-paper-line); font-size: var(--text-sm); }
+.visitor img { image-rendering: pixelated; }
+.visitor[data-fate='left'] img { filter: grayscale(1); opacity: 0.6; }
+.visitor time { color: var(--c-muted); font-size: var(--text-xs); white-space: nowrap; }
+
+@media (max-width: 599px) {
+  .who-table :is(th, td) { padding-inline: 2px; }
+  .who-table :is(th, td):last-child { padding-left: var(--space-2); }
+  .who-table td { font-size: var(--pixel-xs); }
+  .who-faces li { height: 32px; }
+  .who-faces img { width: 32px; height: 32px; }
+  .visitor-tally { grid-template-columns: repeat(4, 1fr); }
+  .visitor { grid-template-columns: 48px auto 1fr; gap: 0 var(--space-3); padding-block: var(--space-1); }
+  .visitor img { grid-row: 1 / span 3; }
+  .visitor :is(span:not(.who-tier), time) { grid-column: 3; }
+}
+
+.who-tier .crest { margin: -2px 0 -4px -2px; }
+.who-table :is(th, td):first-child { text-align: left; white-space: nowrap; }
+.who-word { font-size: var(--text-sm); }
+.who-table tr[data-closed] :is(td, .who-word) { opacity: 0.6; }
+.who-from { white-space: nowrap; }
+.who-grown { display: flex; align-items: center; gap: var(--space-2); }
+.who-grown .icon { flex: none; }
+.rules .type-badge { vertical-align: middle; }
+.stay-table td { font-family: var(--font-pixel); font-size: var(--pixel-sm); white-space: nowrap; }
+.stay-table small { font: 700 var(--text-xs) var(--font-body); color: var(--c-muted); }
+.example { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--c-paper-shade); }
+.example strong { font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-md); }
+.rules { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
+.rules dt { font-family: var(--font-pixel); font-size: var(--pixel-sm); line-height: 1.2; }
+.rules dd { margin: 0; }
+.rules-pair { display: contents; }
+.rules-tide { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.recipe-table :is(th, td):not(:last-child) { text-align: left; }
+.recipe-table td:last-child { font-family: var(--font-pixel); font-size: var(--pixel-sm); white-space: nowrap; }
+@media (max-width: 599px) {
+  .who-word { display: none; }
+  .who-from { font-size: var(--text-xs); white-space: normal; }
+  .stay-table :is(th, td) { padding-inline: 2px; }
+  .stay-table td { font-size: var(--pixel-xs); }
+  .stay-table small { display: block; }
+  .rules { grid-template-columns: 1fr; gap: 0; }
+  .rules dd { margin-bottom: var(--space-2); }
+}

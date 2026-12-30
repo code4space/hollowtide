@@ -1,10 +1,11 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { ThrowResult } from '@hollowtide/contracts';
-import { DUPLICATE_STAR_LIMIT, duplicateShards, WELCOME } from '../../src/content/economy.js';
+import { DUPLICATE_DUST, DUPLICATE_STAR_LIMIT, duplicateShards, WELCOME } from '../../src/content/economy.js';
+import { ECHOES } from '../../src/content/mastery.js';
 import { SPECIES } from '../../src/content/species.js';
 import { balances, creatures, ledger } from '../../src/db/schema.js';
 import { grantReward } from '../../src/economy/ledger.js';
+import { bait, draw, offer, tryFor } from './catching-kit.js';
 import { startGame, type Game } from './harness.js';
 
 let game: Game;
@@ -30,56 +31,56 @@ describe('starter', () => {
   });
 });
 describe('gacha', () => {
-  it('spends a draw, then a charm, and adds the catch', async () => {
+  it('spends a draw, then the bait, and adds the catch', async () => {
     const p = await game.join();
-    const drawn = (await p.call('post', '/gacha/draw', { currentEncounterId: null })).body;
+    // Never the kind of a starter
+    game.dice.next = 0.999;
+    const drawn = (await draw(p)).body;
     expect(drawn.balances.draw).toBe(WELCOME.draw! - 1);
-    game.dice.next = 0;
-    const result: ThrowResult = (await p.call('post', '/gacha/throw', { encounterId: drawn.encounter.id, charm: 'shell' })).body;
-    expect(result.caught).toBe(true);
-    expect(result.state.balances.shell).toBe(WELCOME.shell! - 1);
-    expect(result.state.encounter).toBeNull();
+    const result = await tryFor(game, p, 'yes', 'shell');
+    expect(result).toMatchObject({ caught: true, escaped: false, creature: { species: { id: drawn.encounter.species.id } }, consolation: {}, state: { encounter: null, balances: { shell: WELCOME.shell! - 1 } } });
+    expect((await p.call('get', '/roster')).body.total).toBe(2);
     await ledgerMatches(p.id);
   });
-  it('keeps the encounter after a miss and raises the chance', async () => {
+  it('charges once when a draw, a bait or an offer is sent in parallel', async () => {
     const p = await game.join();
     game.dice.next = 0.999;
-    const { encounter } = (await p.call('post', '/gacha/draw', { currentEncounterId: null })).body;
-    expect(encounter.species.tier).toBe(8);
-    const result: ThrowResult = (await p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'reed' })).body;
-    expect(result).toMatchObject({ caught: false, chance: 8, state: { encounter: { id: encounter.id, failedThrows: 1, chances: { reed: 13 } } } });
-  });
-  it('charges once when a draw or throw is sent in parallel', async () => {
-    const p = await game.join();
-    const draws = await Promise.all(Array.from({ length: 5 }, () => p.call('post', '/gacha/draw', { currentEncounterId: null })));
+    const draws = await Promise.all(Array.from({ length: 5 }, () => draw(p)));
     expect(draws.map((r) => r.status).sort()).toEqual([200, 409, 409, 409, 409]);
     const { encounter } = draws.find((r) => r.status === 200)!.body;
-    game.dice.next = 0;
-    const throws = await Promise.all(Array.from({ length: 5 }, () => p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' })));
-    expect(throws.filter((r) => r.status === 200)).toHaveLength(1);
+    const baits = await Promise.all(Array.from({ length: 5 }, () => bait(p, encounter, 'moon')));
+    expect(baits.map((r) => r.status).sort()).toEqual([200, 409, 409, 409, 409]);
+    const offers = await Promise.all(Array.from({ length: 5 }, () => offer(p, encounter)));
+    expect(offers.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await p.call('get', '/player')).body).toMatchObject({ creatureCount: 2, balances: { draw: WELCOME.draw! - 1, moon: 0 } });
+    expect(await game.db.select().from(creatures).where(and(eq(creatures.playerId, p.id), eq(creatures.speciesId, encounter.species.id)))).toMatchObject([{ star: 1 }]);
     await ledgerMatches(p.id);
   });
   it('ignores client-made odds, stats and foreign encounters', async () => {
     const [p, other] = [await game.join(), await game.join()];
-    const { encounter } = (await p.call('post', '/gacha/draw', { currentEncounterId: null })).body;
-    expect((await p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'reed', baseExp: 1 })).status).toBe(400);
-    expect((await other.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'reed' })).status).toBe(409);
+    const { encounter } = (await draw(p)).body;
+    const body = { encounterId: encounter.id, refusals: 0 };
+    for (const more of [{ charm: 'reed', baseExp: 1 }, { charm: 'reed', rings: [] }, { charm: 'gold' }]) expect((await p.call('post', '/gacha/approach', { ...body, ...more })).status).toBe(400);
+    expect((await bait(other, encounter)).status).toBe(409);
+    expect((await bait(p, encounter)).status).toBe(200);
+    for (const more of [{ touches: [], quality: 1 }, { touches: [-1] }, { touches: Array(31).fill(5) }, { touches: ['now'] }, { touches: [[500, 400]] }, { touches: [[100]] }, { touches: [[1, 2, 3]] }, { touches: [[100, 60_001]] }, {}]) expect((await p.call('post', '/gacha/offer', { ...body, ...more })).status, JSON.stringify(more)).toBe(400);
+    expect((await offer(other, encounter)).status).toBe(409);
   });
   it('refuses to go below zero', async () => {
     const p = await game.join();
     await grant(p.id, { moon: -1 }, 'drain');
-    const { encounter } = (await p.call('post', '/gacha/draw', { currentEncounterId: null })).body;
-    const response = await p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' });
+    const { encounter } = (await draw(p)).body;
+    const response = await bait(p, encounter, 'moon');
     expect([response.status, response.body.error.code]).toEqual([422, 'not_enough']);
+    expect((await p.call('get', '/gacha')).body.encounter).toMatchObject({ refusals: 0, approach: null });
   });
   it('turns duplicates into the first stars, then shards', async () => {
     const p = await game.join();
     const owned = await game.give(p.id, 'Filabee', { star: DUPLICATE_STAR_LIMIT - 1 });
-    const { addCreature } = await import('../../src/modules/roster/service.js');
+    const { addCreature } = await import('../../src/modules/roster/join.js');
     const add = (key: string) => game.db.transaction((tx) => addCreature(tx, p.id, 2604, key));
-    expect((await add('one')).duplicate).toEqual({ starGained: true, shards: 0 });
-    expect((await add('two')).duplicate).toEqual({ starGained: false, shards: duplicateShards(3) });
+    expect((await add('one')).duplicate).toMatchObject({ starGained: true, shards: 0, dust: DUPLICATE_DUST, echoes: ECHOES.duplicate, rankUp: { rank: 1 } });
+    expect((await add('two')).duplicate).toMatchObject({ starGained: false, shards: duplicateShards(3), dust: DUPLICATE_DUST, echoes: ECHOES.duplicate });
     expect((await game.db.select().from(creatures).where(and(eq(creatures.playerId, p.id), eq(creatures.speciesId, 2604))))).toMatchObject([{ id: owned.id, star: DUPLICATE_STAR_LIMIT }]);
   });
 });
@@ -91,7 +92,7 @@ describe('economy', () => {
     expect((await p.call('get', '/player')).body.balances).toMatchObject({ dust: WELCOME.dust! + 100, draw: WELCOME.draw! + 1 });
     await ledgerMatches(p.id);
   });
-  it.each([['patch', '/user/reward'], ['patch', '/reed/increase'], ['patch', '/pokemon/levelup'], ['post', '/pokemon'], ['post', '/roster']] as const)('has no %s %s', async (method, path) => {
+  it.each([['patch', '/player'], ['patch', '/player/balances'], ['post', '/roster'], ['patch', '/roster/1']] as const)('lets nobody help themselves with %s %s', async (method, path) => {
     const p = await game.join(false);
     expect((await p.call(method, path, { drawAmount: 999, upLevel: 99 })).status).toBe(404);
   });
@@ -133,6 +134,11 @@ describe('roster', () => {
     expect([first.creatures.length, second.creatures.length, first.pageCount]).toEqual([40, 5, 2]);
     const levels = [...first.creatures, ...second.creatures].map((c) => c.level);
     expect(levels).toEqual([...levels].sort((a, b) => b - a));
+    const three = first.creatures.slice(2, 5) as { id: string; species: { name: string } }[];
+    const few = await p.call('get', `/roster?sort=name&ids=${three.map(({ id }) => id).join()}`);
+    expect(few.body.creatures.map(({ species }: { species: { name: string } }) => species.name)).toEqual(three.map(({ species }) => species.name).sort((a, b) => a.localeCompare(b)));
+    expect((await (await game.join()).call('get', `/roster?ids=${three[0]!.id}`)).body.total).toBe(0);
+    expect((await p.call('get', '/roster?ids=nobody')).status).toBe(400);
     const ember = (await p.call('get', '/roster?element=ember')).body.creatures;
     expect(ember.length).toBeGreaterThan(0);
     expect(ember.every((c: { species: { elements: string[] } }) => c.species.elements.includes('ember'))).toBe(true);
@@ -140,11 +146,38 @@ describe('roster', () => {
   it('tells what a team does together before the battle says the same', async () => {
     const [p, stranger] = [await game.join(false), await game.join()];
     const ids = (await Promise.all(['Toadstork', 'Nudibaron', 'Apothecat'].map((name) => game.give(p.id, name, { level: 30 })))).map(({ id }) => id);
-    const team = await p.call('get', `/roster/team?ids=${ids.join()}`);
-    expect([team.status, team.body.bonds.length > 0]).toEqual([200, true]);
+    const team = await p.call('get', `/roster/scout?team=${ids.join()}`);
+    expect([team.status, team.body.team.bonds.length > 0]).toEqual([200, true]);
     const { battle } = (await p.call('post', '/battles', { mode: 'normal', creatureIds: ids })).body;
-    expect(battle.teamBonuses).toEqual(team.body.bonuses);
-    expect((await p.call('get', `/roster/team?ids=${stranger.starterId}`)).status).toBe(404);
-    for (const bad of ['', 'nobody', [...ids, stranger.starterId].join()]) expect((await p.call('get', `/roster/team?ids=${bad}`)).status).toBe(400);
+    expect(battle.teamBonuses).toEqual(team.body.team.bonuses);
+    expect((await p.call('get', `/roster/scout?team=${stranger.starterId}`)).status).toBe(404);
+    for (const bad of ['nobody', [...ids, stranger.starterId].join()]) expect((await p.call('get', `/roster/scout?team=${bad}`)).status).toBe(400);
+  });
+  it('finds somebody by what it does, and who suits a fight', async () => {
+    const p = await game.join(false);
+    const given = await Promise.all(['Thimbloom', 'Cinderkid', 'Brinepup', 'Quarrat'].map((name) => game.give(p.id, name, { level: 10 })));
+    const found = async (query: string) => (await p.call('get', `/roster?sort=name&${query}`)).body.creatures.map(({ species }: { species: { name: string } }) => species.name);
+    expect(await found('search=heals')).toEqual(['Thimbloom']);
+    expect(await found('talent=burn')).toEqual(['Cinderkid']);
+    expect(await found('strong=true&foes=frost')).toEqual(['Cinderkid']);
+    expect(await found(`tier=${given[1] && SPECIES.find(({ name }) => name === 'Cinderkid')!.tier}`)).toContain('Cinderkid');
+    // The team itself stays in sight, so a pick never vanishes
+    expect(await found(`fits=true&team=${given[3]!.id}`)).toContain('Quarrat');
+    for (const bad of ['talent=juggles', 'foes=mustard', 'tier=9']) expect((await p.call('get', `/roster?${bad}`)).status).toBe(400);
+  });
+  it('scouts a team and whoever is looked at, but nobody else\'s', async () => {
+    const [p, stranger] = [await game.join(false), await game.join()];
+    const ids = (await Promise.all(['Brinepup', 'Cinderkid', 'Thimbloom', 'Quarrat'].map((name) => game.give(p.id, name, { level: 12 })))).map(({ id }) => id);
+    const { status, body } = await p.call('get', `/roster/scout?team=${ids.slice(0, 3)}&looks=${[ids[3], stranger.starterId]}&foes=frost,ember.gale`);
+    expect(status).toBe(200);
+    expect(body.team).toMatchObject({ covers: [{ foe: ['frost'], weakTo: ['ember', 'lumen'], by: ['Cinderkid'] }, { foe: ['ember', 'gale'] }], bonuses: expect.arrayContaining([expect.stringContaining('Full Crew')]) });
+    expect(body.looks).toHaveLength(1);
+    expect(body.looks[0]).toMatchObject({ id: ids[3], swaps: [{ place: 0 }, { place: 1 }, { place: 2 }] });
+    expect((await p.call('get', `/roster/scout?team=${stranger.starterId}`)).status).toBe(404);
+    expect(Object.keys(body.team.axes)).toHaveLength(6);
+    const nobody = (await p.call('get', '/roster/scout')).body.team;
+    expect([nobody.bonuses, nobody.axes]).toEqual([[], undefined]);
+    const { creatureIds } = (await p.call('get', `/roster/suggestion?without=${ids[1]}`)).body;
+    expect([...creatureIds].sort()).toEqual([ids[0], ids[2], ids[3]].sort());
   });
 });

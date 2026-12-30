@@ -1,10 +1,10 @@
 import type { ExpeditionMemberView } from '@hollowtide/contracts'
-import { iconOf, itemIcon } from '../../lib/art'
+import { iconOf } from '../../lib/art'
 import { Bar } from '../../ui/Bar'
 import { Button } from '../../ui/Button'
 import { counted } from '../../lib/counted'
 
-function Member({ name, sprite, level, health, items }: ExpeditionMemberView) {
+function Member({ name, sprite, level, health }: ExpeditionMemberView) {
   return (
     <li data-fainted={health === 0} data-testid="travel-member">
       <img className="rope-face" src={iconOf(sprite)} alt="" width={48} height={48} />
@@ -12,10 +12,6 @@ function Member({ name, sprite, level, health, items }: ExpeditionMemberView) {
         <p>
           <strong>{name}</strong>
           <span>Lv {level}</span>
-          <span className="rope-items">
-            {health > 0 && items.map((item) => <img key={item.id} src={itemIcon(item.id)} alt={item.name} title={item.name} width={24} height={24} />)}
-            {health > 0 && !items.length && 'No items left'}
-          </span>
         </p>
         <div>
           <Bar label={`${name} HP percent`} value={health} max={100} color="var(--c-hp)" />

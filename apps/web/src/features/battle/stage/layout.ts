@@ -10,7 +10,8 @@ export interface Placement {
   scale: number
   // Drawn body on the stage
   body: Box
-  plate: { x: number; w: number }
+  // Above: its lower edge, for one that rests on another
+  plate: { x: number; w: number; above?: number }
 }
 
 export interface Fighter { id: string; side: 0 | 1; boss: boolean; sprite: string }
@@ -18,6 +19,9 @@ export type Places = Record<string, Placement>
 
 export const CELL = 96
 export const WIDE_FROM = 1000
+// A phone on its side, too low for one team above the other
+const LOW_FROM = 700
+const LOW = 0.45
 const LARGE_FROM = 2200
 const TYPICAL_BODY = 72
 const MAX_SCALE = 6
@@ -42,12 +46,15 @@ export function bodyOf(sprite: string, side: 0 | 1) {
 }
 const heightOf = ({ sprite, side }: Fighter) => bodyOf(sprite, side).bottom - bodyOf(sprite, side).top
 
+// The teams stand side by side. A boss needs its own room
+export const isWide = (width: number, height: number, units: readonly Pick<Fighter, 'boss'>[] = []) =>
+  width >= WIDE_FROM || (width >= LOW_FROM && height < width * LOW && !units.some(({ boss }) => boss))
+
 // Bodies of room for both rows, so foes show behind the team
 const ROWS = { tablet: 1.5, phone: 1.65 }
 
 // Largest size that still fits, always in whole screen pixels
-export function scaleFor(width: number, height: number, density = 1) {
-  const wide = width >= WIDE_FROM
+export function scaleFor(width: number, height: number, density = 1, wide = width >= WIDE_FROM) {
   const parts = wide ? 1 : Math.max(1, Math.round(density))
   const { enemyPlate, allyPlate } = metricsOf(width)
   for (let part = (wide ? MAX_SCALE : MAX_NARROW) * parts; part > parts; part--) {
@@ -62,6 +69,8 @@ export function scaleFor(width: number, height: number, density = 1) {
 
 // Keeps faces visible on narrow stages
 const SIDESTEP = 0.12
+// How much of a half body must stay inside
+const INSIDE = 0.94
 
 // The boss takes the middle
 function columns(team: Fighter[]) {
@@ -73,9 +82,10 @@ function columns(team: Fighter[]) {
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
 
-export function stageLayout(width: number, height: number, units: Fighter[], density = 1): Places {
-  const wide = width >= WIDE_FROM
-  const scale = scaleFor(width, height, density)
+// Bosses bring their own size, and stand by width alone
+export function stageLayout(width: number, height: number, units: Fighter[], density = 1, own?: number): Places {
+  const wide = own ? width >= WIDE_FROM : isWide(width, height, units)
+  const scale = own ?? scaleFor(width, height, density, wide)
   const metrics = metricsOf(width)
   const placed: Places = {}
 
@@ -103,7 +113,8 @@ export function stageLayout(width: number, height: number, units: Fighter[], den
       const depth = (ranks[team.length - 1]?.[column] ?? 0) * scale
       const middle = Math.round(start + span / 2 + (column - (team.length - 1) / 2) * pitch)
       const half = ((cell.right - cell.left) * own) / 2
-      const centre = wide ? clamp(middle, half * 0.94, width - half * 0.94) : Math.round(middle + pitch * (enemy ? -SIDESTEP : SIDESTEP))
+      const room = half * INSIDE
+      const centre = clamp(wide ? middle : Math.round(middle + pitch * (enemy ? -SIDESTEP : SIDESTEP)), room, width - room)
       const feet = Math.round(line - (enemy && !wide ? depth * 0.5 : depth))
       placed[unit.id] = {
         x: Math.round(centre + (CELL / 2 - (cell.left + cell.right) / 2) * own),

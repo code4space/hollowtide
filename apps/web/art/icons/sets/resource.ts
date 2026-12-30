@@ -1,6 +1,8 @@
 import { box, disc, join, oval, poly, spin, star, stroke } from '../kit/shapes.ts'
 import type { Point, Shape } from '../kit/shapes.ts'
 import { Sketch } from '../kit/sketch.ts'
+import { book } from './book.ts'
+import { treasure } from './treasure.ts'
 
 const draw = () => {
   const tilt = (shape: Shape) => spin(shape, -38, 12, 12)
@@ -32,4 +34,4 @@ function shard() {
   return crystal(crystal(new Sketch(24), 18, 8.6, 20.6, 3.4), 9.4, 1.4, 22.6, 5.6)
 }
 
-export const resource = { draw, dust, shard }
+export const resource = { draw, dust, shard, ...treasure, ...book }

@@ -1,7 +1,7 @@
 import type { Balances, EvolutionNeedView } from '@hollowtide/contracts'
-import { resourceIcon } from '../../../lib/art'
 import { Bar } from '../../../ui/Bar'
 import { Icon } from '../../../ui/Icon'
+import { needIcon } from './needIcon'
 import { knotOf, ownedOf, type KnotState } from './needs'
 
 const SPOKEN: Record<KnotState, string> = { tied: 'Done: ', loose: 'Still to do: ', sketch: 'A hint: ' }
@@ -21,7 +21,7 @@ function Knot({ need, balances }: { need: EvolutionNeedView; balances: Balances 
             <span>{progress} of {target}</span>
           </div>
         )}
-        {cost && <p className="evo-knot-owned"><Icon src={resourceIcon(cost)} /> You have {ownedOf(need, balances)}</p>}
+        {cost && <p className="evo-knot-owned"><Icon src={needIcon(need)} /> You have {ownedOf(need, balances)}</p>}
       </div>
     </li>
   )

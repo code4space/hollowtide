@@ -1,0 +1,7 @@
+/* A glass float for each depth */
+.float { width: 36px; height: 44px; background: url('/deep/float-locked.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+[data-state='open'] > .float { background-image: url('/deep/float-open.png'); animation: deep-float 1.6s ease-in-out infinite alternate; }
+[data-state='beaten'] > .float { background-image: url('/deep/float-beaten.png'); }
+@keyframes deep-float { to { transform: translateY(-3px); } }
+/* Boards cast a shadow behind letters, keys do not */
+:is(.descent, .resting) .btn-yellow { text-shadow: none; }

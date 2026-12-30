@@ -4,17 +4,18 @@ import { audio } from '../../audio/AudioManager'
 import { useShortcuts } from '../../input'
 import { TEAM_SIZE } from '../../lib/game'
 import { KeyHint } from '../../ui/KeyCap'
-import { PickSheet } from '../tower/lineup/PickSheet'
+import { CrewSheet } from '../roster/crew'
 import type { Member } from './useTeam'
 
 interface Props {
   team: string[]
   members: readonly (Member | null)[]
+  level: number
   onChange: (team: string[]) => void
 }
 
 // The painted trio is one button
-export function RedCorner({ team, members, onChange }: Props) {
+export function RedCorner({ team, members, level, onChange }: Props) {
   const [open, setOpen] = useState(false)
   const missing = TEAM_SIZE - team.length
   useShortcuts({ t: { label: 'Choose duelists', run: () => setOpen(true) } })
@@ -35,7 +36,17 @@ export function RedCorner({ team, members, onChange }: Props) {
           <span>Pick {missing} more to duel. Short of friends? <Link to="/encounter">Catch partners</Link>.</span>
         </p>
       )}
-      {open && <PickSheet team={team} noun="duelists" onChange={onChange} onClose={() => setOpen(false)} />}
+      {open && (
+        <CrewSheet
+          title="Choose duelists"
+          team={team}
+          least={TEAM_SIZE}
+          rule="even"
+          hint={`Everybody fights at level ${level} with equal strength, whatever their level, stars or ranks. The numbers here are those of the ring.`}
+          onDone={onChange}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   )
 }

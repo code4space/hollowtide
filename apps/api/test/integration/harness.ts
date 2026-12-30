@@ -4,19 +4,20 @@ import { Client } from 'pg';
 import { pino } from 'pino';
 import request from 'supertest';
 import { inject } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createApp, type AppOptions } from '../../src/app.js';
 import { loadConfig } from '../../src/config.js';
 import type { AuthResponse, BattleAction, BattleStep, BattleView } from '@hollowtide/contracts';
 import { grantReward, type Amounts } from '../../src/economy/ledger.js';
 import { speciesNamed } from '../../src/content/species.js';
+import { finishGuide } from '../../scripts/seed/guide.js';
 import { connect } from '../../src/db/client.js';
 import { battles, creatures } from '../../src/db/schema.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { createLive } from '../../src/live/live.js';
 
-export async function startGame(limits = { auth: 10_000, failedLogins: 10_000, game: 100_000 }) {
+export async function startGame(limits: AppOptions['limits'] = { auth: 10_000, failedLogins: 10_000, game: 100_000, newcomers: 10_000, changes: 10_000, admin: { signIn: 10_000, use: 100_000 } }) {
   const name = `t_${randomUUID().replaceAll('-', '')}`;
-  const url = (database: string) => `postgres://postgres:local@127.0.0.1:${inject('postgresPort')}/${database}`;
+  const url = (database: string) => `${inject('postgres')}${database}`;
   const admin = new Client({ connectionString: url('postgres') });
   await admin.connect();
   await admin.query(`create database ${name} template game_template`);
@@ -28,12 +29,13 @@ export async function startGame(limits = { auth: 10_000, failedLogins: 10_000, g
   const options = { db, config: loadConfig({ NODE_ENV: 'test' }), logger, live: createLive({ db, logger }), limits, random: () => dice.next ?? Math.random() };
   const app = createApp(options);
 
-  async function join(withStarter = true) {
+  async function join(withStarter = true, guided = false) {
     const username = `p${randomUUID().slice(0, 8)}`;
     const signup = await request(app).post('/api/auth/register').set('x-requested-with', 'game').send({ username, password: 'long-enough-1' });
     const { accessToken, player } = signup.body as AuthResponse;
     const call = (method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, body?: object) =>
       request(app)[method](`/api${path}`).set('authorization', `Bearer ${accessToken}`).send(body);
+    if (!guided) await finishGuide(db, player.id);
     let starterId = '';
     if (withStarter) {
       const { body } = await call('get', '/starter');
@@ -62,7 +64,7 @@ export async function startGame(limits = { auth: 10_000, failedLogins: 10_000, g
     }
     return step;
   }
-  return { app, db, dice, join, give, stock, rig, rigState, playOut, close, restart: (changes: Partial<typeof options> = {}) => createApp({ ...options, ...changes }) };
+  return { app, db, dice, live: options.live, join, give, stock, rig, rigState, playOut, close, restart: (changes: Partial<typeof options> = {}) => createApp({ ...options, ...changes }) };
 }
 
 export function attackWeakest(battle: BattleView): BattleAction {

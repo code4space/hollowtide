@@ -1,0 +1,129 @@
+.furnace-props { position: absolute; inset: 0; pointer-events: none; }
+.giant[data-pose='asleep'] .giant-foot, .giant[data-pose='stirs'] .giant-foot, .giant[data-pose='yawns'] .giant-foot, .giant[data-pose='gone'] .giant-foot { display: none; }
+
+.field[data-sleeper='fugurnace'][data-entrance='teams'] .giant { transition: none; }
+
+/* It takes the light in with the air */
+.furnace-veil { position: absolute; inset: -30%; z-index: 2; background: #0a0418; opacity: 0; transition: opacity 420ms steps(6); }
+.furnace-veil[data-size='1'] { opacity: 0.42; }
+.furnace-veil[data-size='2'] { opacity: 0.58; }
+.furnace-veil[data-size='3'] { opacity: 0.72; }
+
+.furnace-draught { position: absolute; z-index: 130; --one: 1500ms; }
+.furnace-draught[data-size='2'] { --one: 1100ms; }
+.furnace-draught[data-size='3'] { --one: 760ms; }
+.furnace-draught i {
+  position: absolute;
+  width: calc(2 * var(--s));
+  height: calc(2 * var(--s));
+  background: #ffc04a;
+  opacity: 0;
+  animation: furnace-drawn var(--one) calc(var(--late) * -1 * var(--one)) cubic-bezier(0.5, 0, 0.9, 0.5) infinite;
+}
+.furnace-draught i[data-streak] {
+  width: calc(56 * var(--s));
+  height: calc(14 * var(--s));
+  margin: calc(-7 * var(--s)) 0 0 calc(-28 * var(--s));
+  background: url('/sleepers/fugurnace/draught.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+@keyframes furnace-drawn {
+  0% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)); }
+  25% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 0) rotate(var(--turn)); }
+}
+
+.furnace-smoke { position: absolute; z-index: 101; --one: 2700ms; }
+.furnace-smoke[data-pants='1'] { --one: 1500ms; }
+.furnace-smoke[data-pants='2'] { --one: 1100ms; }
+.furnace-smoke[data-pants='3'] { --one: 700ms; }
+.furnace-smoke i, .furnace-hat u {
+  position: absolute;
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  margin: calc(-16 * var(--s)) 0 0 calc(-16 * var(--s));
+  background: url('/sleepers/fugurnace/puff-dark.png') 0 0 / 400% 100%;
+  image-rendering: pixelated;
+}
+.furnace-smoke i { animation: furnace-rises var(--one) calc(var(--late) * -1 * var(--one)) linear infinite, furnace-ages var(--one) calc(var(--late) * -1 * var(--one)) steps(4) infinite; }
+@keyframes furnace-rises { from { translate: 0 0; } to { translate: calc(20 * var(--s)) calc(-62 * var(--s)); } }
+@keyframes furnace-ages { from { background-position-x: 0; } to { background-position-x: 133.33%; } }
+
+.furnace-embers { position: absolute; inset: 0; z-index: 3; }
+.furnace-embers i { position: absolute; bottom: 0; width: calc(2 * var(--s)); height: calc(2 * var(--s)); background: #ffb04a; animation: furnace-embers 5200ms calc(var(--late) * -5200ms) linear infinite; }
+@keyframes furnace-embers { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 70% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--sway), -78vh); } }
+
+/* Nobody will ever fire that kiln again */
+.furnace-hat { position: absolute; z-index: 1060; }
+.furnace-hat b { position: absolute; animation: furnace-hat calc(1700ms * var(--tempo)) both; }
+.furnace-hat b i {
+  position: absolute;
+  width: calc(92 * var(--s));
+  height: calc(92 * var(--s));
+  margin: calc(-46 * var(--s)) 0 0 calc(-46 * var(--s));
+  background: url('/sleepers/fugurnace/hat.png') 0 0 / 500% 200%;
+  image-rendering: pixelated;
+  animation: furnace-spins calc(480ms * var(--tempo)) steps(1) infinite;
+}
+@keyframes furnace-hat {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  42% { transform: translate(calc(-96 * var(--s)), calc(-52 * var(--s))); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+  100% { transform: translate(calc(-230 * var(--s)), 100vh); }
+}
+@keyframes furnace-spins { 0% { background-position: 0 0; } 17% { background-position: 25% 0; } 34% { background-position: 50% 0; } 50% { background-position: 75% 0; } 67% { background-position: 100% 0; } 84% { background-position: 0 100%; } }
+.furnace-hat u { opacity: 0; animation: furnace-puffs calc(900ms * var(--tempo)) calc(var(--late) * var(--tempo)) steps(12); background-image: url('/sleepers/fugurnace/puff-hot.png'); }
+@keyframes furnace-puffs { 0% { opacity: 1; transform: none; background-position-x: 0; } 99% { opacity: 1; transform: translate(var(--x), var(--y)); background-position-x: 100%; } 100% { opacity: 0; } }
+
+.furnace-spouts b { position: absolute; z-index: 4; width: calc(72 * var(--s)); height: calc(208 * var(--s)); margin: calc(-208 * var(--s)) 0 0 calc(-36 * var(--s)); overflow: hidden; }
+.furnace-spouts b[data-near] { z-index: 1062; }
+.furnace-spouts i {
+  position: absolute;
+  inset: 0;
+  background: url('/sleepers/fugurnace/spout.png') 0 0 / 400% 100%;
+  image-rendering: pixelated;
+  transform: translateY(100%);
+  animation: furnace-spout calc(1200ms * var(--tempo)) calc(var(--late) * var(--tempo)) both, furnace-ages 320ms steps(4) infinite;
+}
+@keyframes furnace-spout { 0% { transform: translateY(100%); animation-timing-function: cubic-bezier(0, 0.8, 0.3, 1); } 30% { transform: none; } 62% { transform: translateY(6%); animation-timing-function: cubic-bezier(0.7, 0, 1, 1); } 100% { transform: translateY(100%); } }
+
+/* Everything it had, and all of it is glass */
+.furnace-storm { position: absolute; inset: 0; z-index: 1110; overflow: hidden; background: rgb(255 138 52 / 0.24); }
+.furnace-storm i { position: absolute; inset: calc(-320 * var(--s)); background: url('/sleepers/fugurnace/hail.png') 0 0 / calc(160 * var(--s)) calc(160 * var(--s)); image-rendering: pixelated; animation: furnace-hail 260ms linear infinite; }
+.furnace-storm i:last-child { background-image: url('/sleepers/fugurnace/hail-near.png'); background-size: calc(320 * var(--s)) calc(320 * var(--s)); animation: furnace-hail-near 300ms linear infinite; }
+@keyframes furnace-hail { to { transform: translate(calc(-160 * var(--s)), calc(160 * var(--s))); } }
+@keyframes furnace-hail-near { to { transform: translate(calc(-320 * var(--s)), calc(320 * var(--s))); } }
+.furnace-storm[data-still] i { animation: none; opacity: 0.6; }
+
+.furnace-splinters { position: absolute; z-index: 1100; }
+.furnace-splinters i {
+  position: absolute;
+  width: calc(12 * var(--s));
+  height: calc(3 * var(--s));
+  background: linear-gradient(90deg, #ff8a34 0 33%, #ffd67a 0 66%, #ffffff 0);
+  animation: furnace-splinters calc(260ms * var(--tempo)) calc(var(--late) * var(--tempo)) cubic-bezier(0.5, 0, 1, 0.7) both;
+}
+@keyframes furnace-splinters { from { transform: rotate(var(--turn)); } 99% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)); } }
+
+.furnace-leaves { position: absolute; z-index: 1070; }
+.furnace-leaves i { position: absolute; image-rendering: pixelated; opacity: 0; background-size: 100% 100%; animation: furnace-leaves 4200ms var(--late) cubic-bezier(0.3, 0, 0.7, 1) both; }
+.furnace-leaves i[data-float='float1'] { width: calc(60 * var(--s)); height: calc(66 * var(--s)); background-image: url('/sleepers/fugurnace/float1.png'); }
+.furnace-leaves i[data-float='float2'] { width: calc(42 * var(--s)); height: calc(48 * var(--s)); background-image: url('/sleepers/fugurnace/float2.png'); }
+.furnace-leaves i[data-float='float3'] { width: calc(30 * var(--s)); height: calc(36 * var(--s)); background-image: url('/sleepers/fugurnace/float3.png'); }
+@keyframes furnace-leaves { 0% { opacity: 0; transform: scale(0.2); } 12% { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: translate(var(--x), -90vh); } }
+
+.furnace-sky { position: absolute; inset: 0; z-index: 90; width: 100%; height: 100%; image-rendering: pixelated; }
+.furnace-sky[data-near] { z-index: 1195; }
+
+/* Parts of the arena that never keep still */
+.furnace-float { animation: furnace-floats 5200ms steps(9) infinite alternate; }
+.furnace-float:nth-child(even) { animation-duration: 6700ms; animation-direction: alternate-reverse; }
+@keyframes furnace-floats { from { translate: 0 calc(-5 * var(--s)); } to { translate: calc(4 * var(--s)) calc(7 * var(--s)); } }
+.furnace-shimmer { animation: furnace-shimmer 900ms steps(2) infinite; }
+@keyframes furnace-shimmer { from { translate: 0 0; } to { translate: 0 calc(1 * var(--s)); } }
+@media (prefers-reduced-motion: reduce) { .furnace-float, .furnace-shimmer { animation: none; } .furnace-veil { transition: none; } }
+
+/* Everybody wants to see how it lies there */
+@media (max-width: 999px) and (min-height: 500px) {
+  .field[data-sleeper='fugurnace'] .callout:is([data-kind='answered'], [data-kind='break']) { translate: -50% calc(-70 * var(--u)); }
+}

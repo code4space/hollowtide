@@ -155,4 +155,70 @@ export const SPARK: Record<string, Lore> = {
     ],
     note: { by: 'perrin', text: 'I asked it to hold my rope for a minute. That was in spring. My fault entirely.' },
   },
+  fizzard: {
+    epithet: 'Stand Back. No, Further',
+    size: '0.5 m, 3 kg',
+    diet: 'Peppercorns, dry biscuits, never soup',
+    habitat: 'The shelf at the back of the Pattern Shed on Kiln Atoll, as far as possible from the stove. It has been put there four times. It likes the stove.',
+    rumour: 'In the Pattern Shed on Kiln Atoll there is a firework that nobody ordered. It has asked twice what time it starts.',
+    origin: 'There was a box of fireworks left over from a feast, and one of them was a lizard. It had crept in for the warmth, and it came out with a rocket for a tail, still in its paper, with the fuse in the wrong place. "Stand back," said somebody, and everybody did. That was in spring.',
+    nature: 'It is about to go off. It crouches, it shuts its eyes, and the whole yard goes quiet. Then it tells you that this was only the rehearsal. It is proud of its paper. Rain it takes personally.',
+    gift: 'It lets you know about the big one a whole round in advance, and then everybody has to wait. That is the clever part. The other side spends the time ducking, or laughing, and neither is any use. Then it is noon in the yard. It comes down smoking and asks if you saw.',
+    growth: 'One rocket is hard on an artist. What if it is not the right evening? What it needs is a dark sky, somebody to show it to, and rather more nerve. Then it looks round to check on its tail, and there is a whole fan of them.',
+    secrets: [
+      {
+        hint: 'There is something written on the paper.',
+        text: 'It is in pencil, along the edge, under the stars: "For a good day. Do not waste." It cannot read, so it asks people what it says. They all tell it the same thing, and then they all have to go and see to the stove. It has known it by heart for months. It likes how they say it.',
+      },
+      {
+        hint: 'A little one did go off, once.',
+        text: 'It was the first night after the water stopped, when nobody on the atoll would go to bed, or say why. Something small and green went up as high as the chimneys, said pop, and came down in the Potters\' Cistern. They clapped for much longer than it deserved. It has always claimed that it tripped.',
+      },
+    ],
+    note: { by: 'tobin', text: 'I moved it away from the stove. I moved the stove away from it. It has followed the stove.' },
+  },
+  finalizard: {
+    epithet: 'And Now, the Last One',
+    size: '1.4 m, 26 kg',
+    diet: 'Pepper, smoked eel, oohs, and later aahs',
+    habitat: 'The end of the Slag Jetty on Kiln Atoll, where there is plenty of sky and water on three sides. The apprentices picked the spot. They were quite firm.',
+    rumour: 'If somebody on the Slag Jetty tells you that it is over, stay in your seat. It is never over.',
+    origin: 'It asked for silence, and got it. It sent up a red one, a gold one, and one that whistled and changed its mind. People clapped and began to fold their chairs. It waited until the first of them had reached the gate. Then it did the big one, and you could see every face on the jetty, looking up.',
+    nature: 'It is a perfectionist. It knows every rocket by name. Before a show it walks up and down, moving people half a step to the left. It always promises that the next one is the last, and this has not been true yet.',
+    gift: 'It lights the fuse, turns its back on you, and lets you worry. A round goes by. Then everything that it has been saving since the start goes up together. The end is always the best part, chiefly because it makes sure that there is not much after it.',
+    growth: 'When it was small it had one firework, and was frightened of being without it. It has let off hundreds since. There are always more, as long as you are not mean with them. After the finale, it says, you bow, and you stack the chairs.',
+    secrets: [
+      {
+        hint: 'Count them before the show, and after.',
+        text: 'There are nine rockets in the fan, and it only ever sends up eight. The ninth is damp, it will tell you. It is not damp. It is wrapped in old paper with some pencil on it, and it is still being kept for a good day. There have been several very good days. It has had to think hard.',
+      },
+      {
+        hint: 'It always puts out one chair too many.',
+        text: 'The chair is for a scorched hare who watches from the far end of the jetty, a long way from everybody, in case. For every show the Finalizard puts it one step nearer to the rest. Then it wets a claw, holds it up, and nods towards the hare. The wind is fine tonight. There are six steps left.',
+      },
+    ],
+    note: { by: 'moth', text: 'It said the next one was the last. That was nine last ones ago. I am not going home.' },
+  },
+  reelectric: {
+    epithet: 'On a Long Line',
+    size: '0.5 m wound up, 2.1 m let out, 6 kg',
+    diet: 'Sparks, tin, other people\'s turn',
+    habitat: 'Anything that turns: winches, reels, the drum of the ferry. If a rope has wound itself up neatly overnight, look inside the coil before you use it.',
+    rumour: 'The anglers behind the Vane Stacks have been pulling up empty lines. The lines come up tidier than they went down.',
+    origin: 'A storm dreams quickly, and mostly in circles. One of those circles got so tight that it came loose at the end, and dropped. It fell for a good four minutes. It has told everybody that it was flying, and that the bucket was where it had meant to land.',
+    nature: 'It cannot leave an end alone. It pulls on laces, bell ropes, and the last word of what you were saying. It pushes in, everywhere, and is so delighted to be first that people let it. Then it looks back to see where you have got to.',
+    gift: 'It throws itself out like a line, and whoever it catches is at the back of the queue. Then it winds in, and you find yourself next to it, a turn too early, with your hair on end. It has never lost anybody. It has mislaid the middle of a few afternoons.',
+    growth: 'It gets longer when it is told a good story, and shorter when it rains. Orla Quill measures it on Mondays. It holds its breath, to spoil the average.',
+    secrets: [
+      {
+        hint: 'It goes up to the roof when there is thunder.',
+        text: 'It winds itself round the lightning rod, right at the top, and answers: three short ones, then a long one. It has no idea what that means. It knows it the way you know your own front door. Every time, a hundred and forty metres of weather come a little lower to have a look.',
+      },
+      {
+        hint: 'What does it keep in the middle of the coil?',
+        text: 'You have to wait until it is asleep and has come undone. There is a school bell in there, a small brass one, without its clapper. Thirty-one children have looked for it everywhere. It has not stolen it. It took it up into the storm to show somebody what they sound like.',
+      },
+    ],
+    note: { by: 'orla', text: 'Item: it has unwound every clock in the building. Item: it wound them all up again. They have never been so accurate.' },
+  },
 };

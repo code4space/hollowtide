@@ -1,9 +1,16 @@
 import type { CSSProperties } from 'react'
 import type { UnitView } from '@hollowtide/contracts'
+import { Familiar } from '../../../life/Familiar'
+import { whoFights } from '../../../life/who'
 import { CreatureImage } from '../../../ui/CreatureImage'
-import { CreatureSprite } from '../../../ui/CreatureSprite'
+import type { Condition } from './condition'
+import { Fallen } from './defeat/Fallen'
+import { defeatOf, fallTime } from './defeat/styles'
+import { useFall } from './defeat/useFall'
 import type { Placement } from './layout'
+import { buildOf } from './mass'
 import type { Staging } from './staging'
+import { useRecoil } from './useRecoil'
 
 interface Props {
   unit: UnitView
@@ -11,14 +18,21 @@ interface Props {
   staging: Staging
   index: number
   active: boolean
+  lit: boolean
   missing: boolean
   cracked: boolean
+  condition: Condition
 }
 
 const ALLIES_IN_FRONT = 500
 const STEPPED_OUT = 1040
 
-export function Actor({ unit, place, staging, index, active, missing, cracked }: Props) {
+export function Actor({ unit, place, staging, index, active, lit, missing, cracked, condition: { scene, hold, react, fallen } }: Props) {
+  const recoil = useRecoil(staging.hurtKey, staging.blow, { sprite: unit.sprite, scale: place.scale, away: unit.side === 0 ? -1 : 1 })
+  // Falls after the blow has landed
+  const down = unit.hp <= 0 && !staging.hurtKey
+  const { lying, seconds } = useFall(down)
+  const fallsBy = defeatOf(unit.sprite)
   const { x, feet, size, scale, body } = place
   const view = unit.side === 0 ? 'back' : 'front'
   const moving = staging.dx !== 0 || staging.dy !== 0
@@ -33,8 +47,6 @@ export function Actor({ unit, place, staging, index, active, missing, cracked }:
     '--ground': `${ground - (feet - size)}px`,
     '--half': `${body.w / 2}px`,
     '--tall': `${body.h}px`,
-    // unsynced breathing
-    '--breath': `${-0.23 * index}s`,
     '--order': index,
   } as CSSProperties
   const width = body.w / scale
@@ -44,30 +56,37 @@ export function Actor({ unit, place, staging, index, active, missing, cracked }:
       className="actor"
       style={style}
       data-side={unit.side}
-      // falls after the blow lands
-      data-fainted={unit.hp <= 0 && !staging.hurtKey}
+      data-act={staging.act}
+      data-build={buildOf(unit.sprite)}
+      data-lit={lit || undefined}
+      data-fainted={down}
       data-broken={unit.broken}
-      data-fogged={unit.effects.fogged || unit.effects.hidden}
+      data-fogged={unit.effects.hidden}
       data-taunting={unit.effects.taunting}
       data-active={active}
       data-shifting={staging.shifting}
-      data-sleeping={unit.status?.kind === 'sleep'}
       aria-hidden
     >
       <span className="ground-shadow" data-size={width > 74 ? 'large' : width > 54 ? 'middle' : 'small'} />
       {(active || unit.effects.taunting) && unit.hp > 0 && <span className="ground-ring" />}
       <div className="actor-body">
-        {/* remount restarts the recoil */}
-        <div key={staging.hurtKey} className={staging.hurtKey ? 'actor-hit hit' : 'actor-hit'}>
-          {missing ? (
+        <div className="actor-act"><div ref={recoil} className="actor-hit">
+          {lying && !missing ? (
+            <Fallen form={unit.sprite} dress={unit.look ?? {}} back={view === 'back'} style={fallsBy} seconds={lying === 'up' ? seconds : fallTime(fallsBy, unit.boss)} way={lying} />
+          ) : missing ? (
             <CreatureImage sprite={unit.sprite} name={unit.name} element={unit.elements[0]!} alt="" />
           ) : (
-            <>
-              <CreatureSprite sprite={unit.sprite} view={view} pose={staging.pose} />
-              {staging.hurtKey && <CreatureSprite sprite={unit.sprite} view={view} pose="hurt" className="flash" />}
-            </>
+            <Familiar
+              form={unit.sprite}
+              {...whoFights(unit)}
+              className="creature-sprite"
+              view={view}
+              hold={hold}
+              scene={scene}
+              react={react && { kind: react, key: `${unit.id}-${fallen ?? ''}` }}
+            />
           )}
-        </div>
+        </div></div>
         {unit.barrier > 0 && <span className="shell" style={{ width: body.w + 10 * scale, height: body.h + 6 * scale }} />}
         {cracked && <span className="crack" />}
       </div>

@@ -1,4 +1,5 @@
 import type { BattleRewards, BattleView, UnitSummary, UnitView } from '@hollowtide/contracts'
+import { sleeperOutcome } from '../boss/end/outcome'
 import { titlesOf } from './titles'
 
 type Growth = BattleRewards['creatures'][number]
@@ -28,7 +29,9 @@ export function victorsOf({ units, rewards }: BattleView): Victor[] {
   })
 }
 
-export function outcomeOf({ units, round, winner }: BattleView) {
+export function outcomeOf(battle: BattleView) {
+  const { units, round, winner, boss } = battle
+  if (boss?.sleeper) return sleeperOutcome(battle)
   const foes = units.filter(({ side }) => side === 1)
   const felled = foes.filter(({ hp }) => hp <= 0).length
   const rounds = `${round} ${round === 1 ? 'round' : 'rounds'}`

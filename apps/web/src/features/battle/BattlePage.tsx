@@ -1,13 +1,18 @@
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorAlert, ErrorState, Skeleton } from '../../ui/states'
+import { DrillLayer } from '../practice/drill/DrillLayer'
+import { DrillStrip } from '../practice/drill/DrillStrip'
+import { useDrill } from '../practice/drill/useDrill'
+import { LessonResult } from '../practice/end/LessonResult'
 import { Arena } from './Arena'
 import { ResultView } from './result/ResultView'
 import { useBattle } from './useBattle'
 import { useBattleMusic } from './useBattleMusic'
 
 export default function BattlePage() {
-  const { shown, final, frame, sheets, playing, log, busy, notice, error, active, loading, act, forfeit, skipAhead } = useBattle()
-  useBattleMusic(shown)
+  const { shown, final, frame, sheets, playing, log, busy, notice, error, active, loading, act, lead, forfeit, skipAhead } = useBattle()
+  const lesson = useDrill({ battle: final, busy, act })
+  useBattleMusic(shown, frame)
 
   if (!shown || !final) {
     return (
@@ -20,8 +25,7 @@ export default function BattlePage() {
           ) : (
             <EmptyState title="No active battle">
               {notice && <p role="status">{notice}</p>}
-              <Link className="btn btn-orange" to="/prepare">Prepare a battle</Link>
-              <Link to="/">Home</Link>
+              <Link className="btn btn-orange" to="/">Back to the harbour</Link>
             </EmptyState>
           )}
         </main>
@@ -29,25 +33,32 @@ export default function BattlePage() {
     )
   }
 
-  if (!playing && final.winner !== null) return <ResultView battle={final} />
+  // The last word comes before the result
+  if (!playing && final.winner !== null && !lesson.speech) return final.lesson ? <LessonResult battle={final} /> : <ResultView battle={final} />
 
   return (
-    <Arena
-      battle={shown}
-      frame={frame}
-      sheets={sheets}
-      log={log}
-      busy={busy}
-      playing={playing}
-      act={act}
-      forfeit={forfeit}
-      skipAhead={skipAhead}
-      status={
-        <>
-          {notice && <p className="alert" role="status">{notice}</p>}
-          <ErrorAlert error={error} />
-        </>
-      }
-    />
+    <>
+      <Arena
+        battle={shown}
+        frame={frame}
+        sheets={sheets}
+        log={log}
+        busy={busy}
+        playing={playing}
+        waiting={lesson.speech ? '' : undefined}
+        lead={lesson.drill && { gate: lesson.gate, speaks: lesson.speech !== null, strip: <DrillStrip lesson={lesson} /> }}
+        act={lesson.act}
+        sendLead={lead}
+        forfeit={forfeit}
+        skipAhead={skipAhead}
+        status={
+          <>
+            {notice && <p className="alert" role="status">{notice}</p>}
+            <ErrorAlert error={error} />
+          </>
+        }
+      />
+      <DrillLayer lesson={lesson} />
+    </>
   )
 }

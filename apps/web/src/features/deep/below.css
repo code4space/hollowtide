@@ -1,0 +1,9 @@
+.below { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) var(--space-3); color: var(--c-night-text); font-size: var(--text-sm); text-decoration: none; }
+.below > img { flex: none; image-rendering: pixelated; }
+.below > span { flex: 1; min-width: 0; line-height: 1.3; }
+.below strong { display: block; color: var(--c-gold); font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.below .icon { flex: none; width: 24px; height: 24px; }
+.below:is(:hover, :focus-visible) .icon { animation: below-nod var(--motion-slow) steps(4) infinite alternate; }
+.below[data-mood='asleep'] > img { filter: brightness(0.6); }
+@keyframes below-nod { to { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .below .icon { animation: none !important; } }

@@ -6,7 +6,7 @@ import { piece } from '../title/sheet.ts'
 import { CAP, EARTH, GOLD, INK, LIGHT, MOSS, STONE } from './palette.ts'
 
 // The clearing, seen from a little above. The far edge lies on the shore.
-const [W, H] = [820, 236]
+const [W, H] = [820, 252]
 const [CX, CY] = [410, 100]
 const HORIZON = -30
 

@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { sheetOf } from '../../../lib/art'
 import { heightsIn, metresOf } from './size'
 import { drawChart } from './sizeDrawing'
 
 const ROOM = { width: 132, height: 52 }
 
-export function SizeChart({ sprite, name, size }: { sprite: string; name: string; size: string }) {
+export function SizeChart({ picture, name, size }: { picture: string; name: string; size: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const metres = metresOf(size)
 
@@ -13,9 +12,9 @@ export function SizeChart({ sprite, name, size }: { sprite: string; name: string
     const ctx = canvas.current?.getContext('2d')
     if (!ctx || !metres) return
     let gone = false
-    void drawChart(sheetOf(sprite), heightsIn(ROOM.height - 6, metres)).then((paint) => { if (!gone) paint(ctx, ROOM) }).catch(() => undefined)
+    void drawChart(picture, heightsIn(ROOM.height - 6, metres)).then((paint) => { if (!gone) paint(ctx, ROOM) }).catch(() => undefined)
     return () => { gone = true }
-  }, [sprite, metres])
+  }, [picture, metres])
 
   return (
     <figcaption className="size-chart">

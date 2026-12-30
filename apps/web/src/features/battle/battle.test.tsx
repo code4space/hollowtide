@@ -23,6 +23,29 @@ async function enterBattle(battle = makeBattle()) {
 }
 const chosen = () => document.querySelector('.move-card[data-on="true"]')?.getAttribute('data-testid')
 
+describe('the sign above a foe', () => {
+  const foeWith = (patch: Partial<Parameters<typeof makeUnit>[2]>) => makeBattle({ units: [makeUnit('hero', 0), makeUnit('foe', 1, patch)] })
+  it('admits when a plan fell through', async () => {
+    await enterBattle(foeWith({ intent: { label: 'Thinking again', targetId: null, danger: 'low', unsure: true } }))
+    expect(document.querySelector('p.intent-rest')?.textContent).toBe('Thinking again')
+    expect(document.querySelector('.intent-aim, .aimed-by')).toBeNull()
+  })
+  it('announces nothing for somebody asleep', async () => {
+    await enterBattle(foeWith({ intent: { label: 'Strike', targetId: 'hero', danger: 'high' }, status: { kind: 'sleep', turns: 2 } }))
+    expect(document.querySelector('p.intent-rest')?.textContent).toBe('Asleep')
+    expect(screen.queryByText('Strike', { selector: '.intent-name' })).toBeNull()
+    expect(document.querySelector('.aimed-by')).toBeNull()
+  })
+})
+
+describe('the rope of turns', () => {
+  const beads = () => [...document.querySelectorAll('.turn-rope li')].map((bead) => bead.getAttribute('title'))
+  it('shows the next round as it will be, with as many beads as fighters', async () => {
+    await enterBattle(makeBattle({ order: ['foe', 'hero', 'tank'], nextOrder: ['tank', 'foe', 'hero'] }))
+    expect(beads()).toEqual(['hero', 'tank', 'Round 2', 'tank'])
+  })
+})
+
 describe('battle by keyboard', () => {
   it('walks over cards and targets and attacks', async () => {
     const sent = await enterBattle()
@@ -49,14 +72,6 @@ describe('battle by keyboard', () => {
     expect(sent()).toBeUndefined()
     press('Enter')
     await waitFor(() => expect(sent()).toEqual({ version: 1, action: { type: 'defend' } }))
-  })
-
-  it('uses an item from the tray', async () => {
-    const sent = await enterBattle()
-    press('t')
-    expect(await screen.findByTestId('command-item-brew')).toBeTruthy()
-    press('Enter')
-    await waitFor(() => expect(sent()).toEqual({ version: 1, action: { type: 'item', itemId: 'brew' } }))
   })
 
   it('reads about anyone without spending the turn', async () => {
@@ -142,7 +157,7 @@ describe('battle screen', () => {
 
     fireEvent.click(await screen.findByTestId('command-defend'))
     await screen.findByText(/Anything you earned was saved/)
-    expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to the harbour' })).toBeTruthy()
     expect(screen.queryByTestId('command-defend')).toBeNull()
   })
 

@@ -38,6 +38,10 @@
 .hp-fill[data-level='mid'] { background-color: var(--c-hp-mid); }
 .hp-fill[data-level='low'] { background-color: var(--c-hp-low); }
 .hp-loss { background: #fff; animation: loss-blink 640ms steps(1) infinite; }
+.plate[data-low] .hp { box-shadow: 0 0 0 calc(var(--u) / 2) #0f0c22, 0 0 0 var(--u) var(--c-coral-light); }
+.plate[data-low] .plate-numbers { color: #ffb8a6; }
+.hp-threat { background: repeating-linear-gradient(135deg, #f2795c 0 4px, #97281f 4px 8px); }
+.hp-kept { background: repeating-linear-gradient(135deg, #cfe3ff 0 4px, #3f74b8 4px 8px); }
 @keyframes loss-blink { 50% { background: var(--c-coral-light); } }
 .hp > .hp-barrier { bottom: 55%; background: var(--c-dmg-barrier); transition: transform 160ms steps(4); }
 
@@ -65,17 +69,42 @@
 .mark { display: inline-flex; align-items: center; gap: 1px; font-variant-numeric: tabular-nums; }
 .mark[data-bad='true'] { color: #ffb8a6; }
 .mark-rest { color: var(--c-night-muted); }
+.mark-held { min-width: 1em; padding: 0 2px; font: 400 var(--pixel-xs) / 1 var(--font-pixel); text-align: center; color: #17142e; background: var(--c-brass); }
 
 .outlook { gap: 3px; overflow: hidden; }
 .outlook b { padding: 0 4px; font-family: var(--font-pixel); font-weight: 400; font-size: 15px; line-height: 18px; color: #17142e; white-space: nowrap; }
 .outlook [data-kind='fells'] { background: #ff9a84; }
+.outlook [data-kind='holds'] { background: #cfe3ff; }
 .outlook [data-kind='breaks'] { background: var(--c-brass); }
 .outlook [data-kind='weak'] { background: #ffd35c; }
 .outlook [data-kind='resist'] { background: #b9aed6; }
+.outlook [data-kind='chain'] { display: inline-flex; align-items: center; gap: 2px; background: #ffe98c; }
 .outlook [data-kind='reaction'] { background: #a8efdc; }
 
-.aimed-by { position: absolute; bottom: calc(100% - var(--u)); right: calc(2 * var(--u)); display: flex; }
-.aimed-by img { width: 24px; height: 24px; margin-left: -6px; background: #97281f; box-shadow: 0 0 0 2px #0f0c22, 0 0 0 3px var(--c-coral-light); }
+.aimed-by {
+  --danger: #7d4c10;
+  position: absolute;
+  bottom: calc(100% - var(--u));
+  right: calc(2 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px 0 2px;
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 var(--u) 0 rgb(255 255 255 / 0.3);
+}
+.aimed-by[data-danger='high'], .aimed-by[data-falls] { --danger: #97281f; }
+.aimed-by[data-danger='low'] { --danger: #4c4a80; }
+.aimed-by[data-falls] { animation: threat 640ms steps(2) infinite; }
+@keyframes threat { 50% { transform: translateY(calc(-1.5 * var(--u))); } }
+/* Not so yet: only while the card is chosen */
+.aimed-by[data-sheltered] { --danger: #24497a; outline: var(--u) dashed #cfe3ff; }
+.aimed-by[data-sheltered][data-falls] { --danger: #97281f; }
+.aimed-by img { width: 24px; height: 24px; }
+.aimed-by img + img { margin-left: -8px; }
+.aimed-by .aimed-shield { width: 16px; height: 16px; margin-left: 0; }
+.aimed-by b { font: 400 var(--pixel-sm) / 1 var(--font-pixel); white-space: nowrap; }
 
 .intent {
   --danger: var(--c-danger-low);
@@ -93,23 +122,30 @@
 .intent[data-danger='high'] { --danger: var(--c-danger-high); }
 .intent-icon { flex: none; display: grid; place-items: center; width: 26px; height: 100%; background: var(--danger); }
 .intent-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intent-damage { flex: none; margin-left: auto; color: #ffb8a6; font: 400 var(--pixel-sm) / 1 var(--font-pixel); }
+.intent[data-falls] { background: #5a1a1a; }
+.intent[data-falls] .intent-damage { color: #fff; }
 .intent-level { flex: none; display: inline-flex; align-items: flex-end; gap: 2px; }
 .intent-level i { width: 4px; height: 6px; background: #4c4a80; }
 .intent-level i:nth-child(2) { height: 9px; }
 .intent-level i:nth-child(3) { height: 12px; }
 .intent-level i[data-on='true'] { background: var(--danger); }
 .intent-aim { flex: none; display: inline-flex; height: 100%; margin-right: -6px; padding: 2px; background: #332d5e; }
+/* A changed plan turns its sign over */
+.intent { animation: intent-turns var(--motion-panel) steps(4) backwards; }
+@keyframes intent-turns { from { transform: scaleY(0); } }
 .intent-rest { gap: 6px; padding-inline: 8px; color: var(--c-night-muted); }
 
 @media (max-width: 699px) {
   .plate-level i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .plate-weak { display: none; }
   .plate-max { display: none; }
   .plate-body { padding: 2px 5px 0; }
   .intent { gap: 4px; height: 26px; align-self: stretch; }
   .intent-icon { width: 20px; }
   .intent-name { flex: 1; }
   .intent-level { display: none; }
+  .intent[data-hits='true'] .intent-name { display: none; }
+  .intent-damage { flex: 1; margin: 0; text-align: center; }
   .pip { width: 12px; }
 }
 @media (min-width: 2200px) and (min-height: 1100px) {

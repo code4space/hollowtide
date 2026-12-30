@@ -1,6 +1,6 @@
 import { hex } from '../../kit/color.ts'
 import { noise } from '../kit/chance.ts'
-import { bayer, dither, mix, spread, tones } from '../kit/color.ts'
+import { bayer, dither, mix, pick, spread, tones } from '../kit/color.ts'
 import { curve, type Point } from '../kit/layer.ts'
 import { glints, haze } from '../kit/light.ts'
 import { ridge, streak, type Ball } from '../kit/nature.ts'
@@ -12,6 +12,7 @@ import { strand } from './strand.ts'
 const [W, H] = [820, 120]
 const LINE = 92
 const MIST = hex('#c9d79c')
+const MOON = tones('#ffd9a0', '#ffeec4', '#fffbe6')
 
 // Between the trunks: evening sea, the Held Wave no larger than a hand
 const sea = piece('sea', W, 40, [W / 2, 0], (layer) => {
@@ -22,20 +23,42 @@ const sea = piece('sea', W, 40, [W / 2, 0], (layer) => {
   glints(layer, 0, 39, hex('#fff3c4'), { seed: 6, share: 0.2, amount: 0.7 })
 })
 
-const wave = (points: readonly Point[]) => curve(points.map(([x, y]): Point => [218 + (x - 168) * 0.78, LINE + (y - 92) * 1.2]), 12)
-const WAVE_BASE = wave([[160, 92], [184, 88], [202, 78], [211, 64], [207, 54], [198, 55], [192, 62]])
-const WAVE_TOP = wave([[192, 62], [195, 47], [210, 37], [234, 38], [258, 52], [282, 74], [312, 92]])
-const land = piece('land', W, H, [W / 2, LINE], (layer) => {
-  layer.poly([...WAVE_BASE, ...WAVE_TOP], (x, y) => {
+const place = (points: readonly Point[]) => curve(points.map(([x, y]): Point => [218 + (x - 168) * 0.78, LINE + (y - 92) * 1.2]), 12)
+const WAVE_BASE = place([[160, 92], [184, 88], [202, 78], [211, 64], [207, 54], [198, 55], [192, 62]])
+const WAVE_TOP = place([[192, 62], [195, 47], [210, 37], [234, 38], [258, 52], [282, 74], [312, 92]])
+// Lies behind the sea until the wave rises
+const WAVE_ROOT: Point[] = [[213, LINE - 0.5], [330, LINE - 0.5], [343, LINE + 12], [180, LINE + 12], [186, LINE + 8], [195, LINE + 4], [203, LINE + 1.5]]
+const DROP: Point = [238, 67]
+const fromFoot = ([x, y]: Point): Point => [x - W / 2, y - LINE]
+const TIDE = spread(6, '#235e7c', '#3a8391', '#6db39c', '#bfe0b0')
+const SPRAY = hex('#fff8d6')
+
+const wave = piece('wave', W, H, [W / 2, LINE], (layer) => {
+  const water = (x: number, y: number) => {
     const curl = Math.max(0, 1 - Math.hypot((x - 252) * 0.7, y - 62) / 22)
     const tone = 0.42 + (LINE - y) / 130 - curl * 0.55 + (noise(x / 9, y / 12, 4) - 0.5) * 0.34
-    return mix(dither(spread(6, '#235e7c', '#3a8391', '#6db39c', '#bfe0b0'), tone, x, y), MIST, 0.5 * Math.max(0, 1 - (LINE - y) / 40) + (bayer(x, y) - 0.5) * 0.06)
-  })
-  layer.line(WAVE_TOP.slice(0, -14), hex('#fff8d6'), (t) => 4 - t * 2.6)
-  for (const [x, y] of [[240, 58], [237, 62], [241, 64], [238, 68]] as const) layer.dot(x, y, hex('#fff8d6'))
+    return mix(dither(TIDE, tone, x, y), MIST, 0.5 * Math.max(0, 1 - (LINE - y) / 40) + (bayer(x, y) - 0.5) * 0.06)
+  }
+  layer.poly([...WAVE_BASE, ...WAVE_TOP], water)
+  layer.poly(WAVE_ROOT, water)
+  layer.line(WAVE_TOP.slice(0, -14), SPRAY, (t) => 4 - t * 2.6)
+  for (const [x, y] of [[240, 58], [237, 62], [241, 64]] as const) layer.dot(x, y, SPRAY)
+}, { crest: WAVE_TOP.filter((_, i) => i % 3 === 0).map(fromFoot), drop: [fromFoot(DROP)] })
+
+// Has hung there for forty years
+const drop = piece('drop', 3, 4, [1, 2], (layer) => layer.sprite(['.w.', 'wwt', 'wwt', '.t.'], { w: SPRAY, t: TIDE[2]! }, 0, 0))
+
+const land = piece('land', W, H, [W / 2, LINE], (layer) => {
   ridge(layer, [[520, 92], [548, 84], [580, 74], [612, 70], [640, 76], [676, 80], [712, 92]], 92, FAR, { seed: 4, grain: 5 })
   ridge(layer, [[60, 92], [84, 86], [110, 84], [138, 92]], 92, FAR.slice(1), { seed: 9, grain: 4 })
-}, { crest: WAVE_TOP.filter((_, i) => i % 3 === 0).map(([x, y]) => [x - W / 2, y - LINE]) })
+})
+
+const moon = piece('moon', 24, 24, [12, 12], (layer) => {
+  layer.ellipse(11.5, 11.5, 10.9, 10.9, (x, y) => {
+    if (Math.hypot(x - 16.4, y - 7.8) < 9.8) return undefined
+    return pick(MOON, 1.12 - Math.hypot(x - 6, y - 14) / 15 + (noise(x / 3, y / 3, 3) - 0.5) * 0.4)
+  })
+})
 
 // Woods at the edge of the clearing, one group for each side
 function woods(name: string, width: number, height: number, trunks: readonly (readonly [number, number, number])[], crowns: readonly Ball[], far: number) {
@@ -56,4 +79,4 @@ const bands = tones('#5d9a8c', '#9cc096', '#dcd99c', '#ffeeb4')
 const clouds = ([['cloud-a', 190, 5, 'g1'], ['cloud-b', 130, 4, 'g2'], ['cloud-c', 90, 3, 'g3']] as const).map(([name, width, thick, seed]) =>
   piece(name, width, thick * 2 + 4, [width / 2, thick + 2], (layer) => streak(layer, width / 2, thick + 2, width, [...bands].reverse(), seed, thick)))
 
-export const BEYOND = [sea, land, back, front, ...clouds]
+export const BEYOND = [sea, land, wave, drop, moon, back, front, ...clouds]

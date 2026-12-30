@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { AdventureView, ExpeditionView, IslandNodeView } from '@hollowtide/contracts'
-import { makeBattle, mockApi, player, signedInHandlers } from '../../test/fixtures'
+import { creature, makeBattle, mockApi, player, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
+import { makeDeep } from '../deep/tests/deepView'
 import { changesBetween, snapshotOf } from './changes'
 import { node } from './testNodes'
 
@@ -15,8 +16,8 @@ const nodes = [
 const view = (expedition: Partial<ExpeditionView> | null, camps: string[] = []): AdventureView => ({
   islands: [{ id: 'isle', name: 'Test Isle', tagline: 'It is quiet.', levels: [1, 9], travelRule: null, unlocked: true, lockedBy: null, nodes, camps, completed: false }],
   expedition: expedition && {
-    id: 'x1', islandId: 'isle', nodeId: 'pier', moves: ['wreck'], choices: [], inBattle: false, wind: null, blocked: [], gauge: null,
-    team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 2, health: 40, items: [] }],
+    id: 'x1', islandId: 'isle', nodeId: 'pier', moves: ['wreck'], choices: [], inBattle: false, wind: null, blocked: [], gauge: null, knack: null,
+    team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 2, health: 40 }],
     ...expedition,
   },
 })
@@ -35,13 +36,31 @@ describe('adventure screen', () => {
     expect(calls.find(({ key }) => key === 'POST adventure/expeditions')?.body).toEqual({ islandId: 'isle', campId: 'hut', creatureIds: player.loadout })
   })
 
+  it('lets a friend met since then come along on a trip', async () => {
+    const calls = mockApi({
+      ...signedInHandlers,
+      'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: { ...player, loadout: ['c1', 'c2'] } } }),
+      'GET player': () => ({ body: { ...player, loadout: ['c1', 'c2'] } }),
+      'GET roster/c2': () => ({ body: { ...creature, id: 'c2' } }),
+      'GET adventure': () => ({ body: view({}) }),
+      'POST adventure/expeditions/x1/join': () => ({
+        body: { adventure: view({ team: ['c1', 'c2'].map((creatureId) => ({ creatureId, name: creatureId, sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 2, health: 100 })) }), battle: null, result: null },
+      }),
+    })
+    renderApp('/adventure')
+    fireEvent.click(await screen.findByTestId('join-trip'))
+    await waitFor(() => expect(screen.getAllByTestId('travel-member')).toHaveLength(2))
+    expect(calls.find(({ key }) => key.endsWith('/join'))?.body).toEqual({ creatureId: 'c2' })
+    expect(screen.queryByTestId('join-trip')).toBeNull()
+  })
+
   it('shows the odds, then the result of a choice', async () => {
     const choices = [{ id: 'hold', label: 'Climb in', outcomes: [{ chance: 60, hint: 'Find supplies' }, { chance: 40, hint: 'Get hurt' }] }]
     const calls = mockApi({
       ...signedInHandlers,
       'GET adventure': () => ({ body: view({ nodeId: 'wreck', moves: [], choices }) }),
       'POST adventure/expeditions/x1/choose': () => ({
-        body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'Good crates.', balances: { shell: 2 } } },
+        body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'Good crates.', balances: { shell: 2 }, find: null, knack: null } },
       }),
     })
     renderApp('/adventure')
@@ -80,7 +99,7 @@ describe('adventure screen', () => {
     const calls = mockApi({
       ...signedInHandlers,
       'GET adventure': () => ({ body: view({}) }),
-      'POST adventure/expeditions/x1/move': () => ({ body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'An empty hold.', balances: {} } } }),
+      'POST adventure/expeditions/x1/move': () => ({ body: { adventure: view({ nodeId: 'wreck', moves: ['hut'] }), battle: null, result: { text: 'An empty hold.', balances: {}, find: null, knack: null } } }),
     })
     renderApp('/adventure')
     await screen.findByTestId('node-go')
@@ -201,6 +220,16 @@ describe('sea chart', () => {
     fireEvent.click(screen.getByTestId('island-far'))
     fireEvent.click(screen.getByTestId('go-ashore'))
     expect(await screen.findByTestId('set-out')).toBeTruthy()
+  })
+
+  it('shows who sleeps under a finished island, and the way down', async () => {
+    const islands = view(null).islands.map((isle) => ({ ...isle, id: 'drybell', completed: true }))
+    const deep = { ...signedInHandlers, 'GET deep': () => ({ body: makeDeep() }) }
+    mockApi({ ...deep, 'GET adventure': () => ({ body: { islands, expedition: null } }) })
+    renderApp('/adventure?island=chart')
+    const door = await screen.findByTestId('below')
+    expect(door.textContent).toContain('Harrowhull')
+    expect(door.getAttribute('href')).toBe('/deep/harrowhull')
   })
 
   it('chooses by number and never goes ashore on a locked island', async () => {

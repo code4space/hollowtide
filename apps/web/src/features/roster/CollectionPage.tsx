@@ -1,13 +1,15 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import type { CreatureView } from '@hollowtide/contracts'
 import { useGetPlayerQuery } from '../../api/endpoints'
 import { audio } from '../../audio/AudioManager'
 import { Screen } from '../../ui/Screen'
 import { Loft } from './collection/Loft'
-import { TeamBar } from './collection/TeamBar'
-import { useTeamDraft } from './collection/useTeamDraft'
 import { TileFace } from './CreatureTile'
+import { SavedTeamSheet } from './crew'
+import { useKeptScroll } from './keptScroll'
 import { RosterBrowser } from './RosterBrowser'
+import { placeOf } from './team/lineupState'
 import { tileLabel } from './tileLabel'
 import './wall.css'
 
@@ -15,45 +17,38 @@ const NOBODY: string[] = []
 
 function Roost() {
   const loadout = useGetPlayerQuery().data?.loadout ?? NOBODY
-  const draft = useTeamDraft(loadout)
+  const [teaming, setTeaming] = useState(false)
+  const { search } = useLocation()
+  const leaveMark = useKeptScroll()
 
-  const openTile = (creature: CreatureView, index: number) => (
-    <Link
-      className="tile"
-      data-tier={creature.species.tier}
-      data-focus-first={index === 0 || undefined}
-      to={`/collection/${creature.id}`}
-      aria-label={tileLabel(creature)}
-      onClick={() => audio.play('click')}
-      data-testid="creature-tile"
-    >
-      <TileFace creature={creature} />
-    </Link>
-  )
-  const pickTile = (creature: CreatureView) => {
-    const chosen = draft.team.includes(creature.id)
+  const openTile = (creature: CreatureView, index: number) => {
+    const place = placeOf(loadout, creature.id)
     return (
-      <button
-        type="button"
+      <Link
         className="tile"
         data-tier={creature.species.tier}
-        aria-pressed={chosen}
-        aria-label={tileLabel(creature)}
-        disabled={!chosen && draft.full}
-        onClick={() => draft.toggle(creature.id)}
-        data-testid="pick-tile"
+        data-focus-first={index === 0 || undefined}
+        to={`/collection/${creature.id}`}
+        state={{ shelf: search }}
+        aria-label={tileLabel(creature, place)}
+        aria-description={creature.gist}
+        onClick={() => {
+          leaveMark()
+          audio.play('click')
+        }}
+        data-testid="creature-tile"
       >
-        <TileFace creature={creature} />
-      </button>
+        <TileFace creature={creature} place={place} />
+      </Link>
     )
   }
 
   return (
-    <div className="roost" data-editing={draft.editing}>
+    <div className="roost">
       <div className="roost-wall" aria-hidden />
-      <Loft draft={draft} />
-      <RosterBrowser evolving renderTile={draft.editing ? pickTile : openTile} />
-      {draft.editing && <TeamBar draft={draft} />}
+      <Loft team={loadout} onChange={() => setTeaming(true)} />
+      <RosterBrowser evolving team={loadout} renderTile={openTile} />
+      {teaming && <SavedTeamSheet loadout={loadout} hint="This team goes along wherever you do not choose another." onClose={() => setTeaming(false)} />}
     </div>
   )
 }

@@ -26,9 +26,9 @@ const live = createLive({ db, logger });
 await live.room.resume();
 
 // Browser tests share one address
-const limits = config.production ? undefined : { auth: 600, failedLogins: 10, game: 3000 };
+const limits = config.production ? undefined : { auth: 600, failedLogins: 10, game: 3000, newcomers: 5000, changes: 100 };
 const server = createServer(createApp({ db, config, logger, live, limits }));
-server.listen(config.port, () => console.log(`Game server ready on http://localhost:${config.port}`));
+server.listen({ port: config.port, host: config.host }, () => console.log(`Game server ready on http://localhost:${config.port}`));
 
 let stopping = false;
 async function stop() {

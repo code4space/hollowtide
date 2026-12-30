@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TRACKS, type ScoreName } from '../names'
+import { TRACKS, type JingleName, type ScoreName } from '../names'
 import { songs } from '../score/index'
 import { jingles } from '../score/jingles'
 import { seconds, TAU, RATE } from './dsp'
@@ -17,8 +17,10 @@ const power = (samples: Float32Array) => samples.reduce((sum, value) => sum + va
 
 describe('rendered tracks', () => {
   it.each(TRACKS)('%s is clean, level and loops', (name) => {
-    const { base: [left, right], danger } = track(name)
-    const layers = danger ? [left, right, danger, left.map((value, i) => value + danger[i]!), right.map((value, i) => value + danger[i]!)] : [left, right]
+    const { base: [left, right], danger, storm } = track(name)
+    const adding = (side: Float32Array, more: Float32Array | null) => (more ? side.map((value, i) => value + more[i]!) : side)
+    const both = [left, right].map((side) => adding(side, danger))
+    const layers = [left, right, ...both, ...both.map((side) => adding(side, storm)), ...[danger, storm].filter((layer) => layer !== null)]
     for (const layer of layers) {
       expect(peak(layer)).toBeLessThanOrEqual(0.9)
       expect(Math.abs(mean(layer))).toBeLessThan(0.001)
@@ -51,10 +53,21 @@ describe('rendered tracks', () => {
   it('lets jingles ring out to silence', () => {
     for (const song of Object.values(jingles)) {
       const { base: [left] } = renderSong(song, { loop: false })
-      expect(left.length / RATE).toBeLessThan(9)
+      expect(left.length / RATE).toBeLessThan(13)
       expect(peak(left)).toBeLessThanOrEqual(0.9)
       expect(peak(left.subarray(-320))).toBeLessThan(0.02)
     }
+  })
+
+  it('swells the encounter themes with their rarity', () => {
+    const loudest = (name: JingleName) => {
+      const { base } = renderSong(jingles[name], { loop: false })
+      const moments = Array.from({ length: Math.floor(base[0].length / RATE) }, (_, second) =>
+        loudness(base.map((side) => side.subarray(second * RATE, (second + 1) * RATE))))
+      return Math.max(...moments)
+    }
+    const levels = (['rare', 'epic', 'legend', 'ancient'] as const).map(loudest)
+    levels.slice(1).forEach((level, i) => expect(level).toBeGreaterThan(levels[i]! + 0.5))
   })
 })
 
@@ -69,7 +82,7 @@ describe('master', () => {
   it('limits the sum of both layers and keeps their balance', () => {
     const base = tone(0.7)
     const layer = tone(0.7)
-    limit([base], layer, true)
+    limit([base], [layer], true)
     expect(peak(base.map((value, i) => value + layer[i]!))).toBeLessThanOrEqual(0.861)
     expect(base).toEqual(layer)
   })

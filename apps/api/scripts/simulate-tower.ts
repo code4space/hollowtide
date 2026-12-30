@@ -1,5 +1,7 @@
 import type { Tier } from '@hollowtide/contracts';
-import { ENCOUNTER_WEIGHTS, enemyExp } from '../src/content/economy.js';
+import { FIRST_COMMANDS } from '../src/content/captain.js';
+import { ENCOUNTER_WEIGHTS } from '../src/content/capture.js';
+import { enemyExp } from '../src/content/economy.js';
 import { getSpecies, SPECIES_BY_TIER, speciesNamed, type Species } from '../src/content/species.js';
 import { BOONS, CHECKPOINT_EVERY, SKIPPED_FLOOR_ROUNDS, startKit, startPicks, type FloorKind } from '../src/content/tower.js';
 import type { ExpeditionMember } from '../src/db/schema.js';
@@ -9,7 +11,7 @@ import { alive } from '../src/engine/rules.js';
 import { unitSetup } from '../src/engine/setup.js';
 import { creatureStats, gainExp, powerRating } from '../src/engine/stats.js';
 import type { BattleState, UnitSetup } from '../src/engine/types.js';
-import { blessed, countOf, hindered, rollOffers, takeBoon } from '../src/modules/tower/boons.js';
+import { blessed, countOf, hindered, rollOffers, takeBoon, totalOf } from '../src/modules/tower/boons.js';
 import { floorFoes, floorPlan, GRADES } from '../src/modules/tower/floors.js';
 import { afterFloor } from '../src/modules/tower/team.js';
 import { rested } from '../src/modules/journey/team.js';
@@ -54,7 +56,7 @@ function gather(rng: RngHolder, { level, star, rank, catches }: Roster): Fighter
 
 const anyBoon: Chooser = (offers, _run, rng) => pick(rng, offers);
 const WORTH: Record<string, number> = {
-  practice: 5, whetstone: 5, barnacle: 5, reckless: 4.5, lungs: 4.5, ballast: 4.5, lowwater: 3.5, coat: 3.5, stove: 3.5, keel: 3, hairline: 3, breeze: 3, chair: 1,
+  practice: 5, pockets: 3.5, whetstone: 5, barnacle: 5, reckless: 4.5, lungs: 4.5, ballast: 4.5, lowwater: 3.5, coat: 3.5, stove: 3.5, keel: 3, hairline: 3, breeze: 3, chair: 1,
 };
 // Heals when hurt, else spreads its picks
 const wiseBoon: Chooser = (offers, { boons, team }) => {
@@ -63,7 +65,6 @@ const wiseBoon: Chooser = (offers, { boons, team }) => {
   const worth = (id: string) => {
     if (id === 'salts') return down ? 9 : 0;
     if (id === 'blanket') return low < 0.55 ? 8 : low < 0.7 ? 4 : 1;
-    if (id === 'pockets') return team.flatMap(({ usedItems }) => usedItems).length > 3 ? 4 : 1;
     return (WORTH[id] ?? 2) - countOf(boons, id) * 0.6;
   };
   return offers.reduce((best, id) => (worth(id) > worth(best) ? id : best));
@@ -74,9 +75,8 @@ function fight(seed: number, season: string, floor: number, fighters: Fighter[],
   const standing = fighters.map((fighter, i) => ({ ...setupOf(fighter), ...team[i]! })).filter(({ health }) => health > 0);
   const mine = blessed(standing, boons, team[0]!.creatureId, standing.length < team.length);
   const foes = hindered(floorFoes(season, plan), boons, plan.kind);
-  let { state } = createBattle({ seed, teams: [mine, foes], ai: [null, GRADES[plan.kind]], boss: plan.rule, weather: plan.theme?.weather });
-  const comfortable = team.every(({ health }) => health > 0.4);
-  while (state.winner === null) state = applyAction(state, 0, policy(state, plan.kind === 'normal' && comfortable)).state;
+  let { state } = createBattle({ seed, teams: [mine, foes], ai: [null, GRADES[plan.kind]], boss: plan.rule, weather: plan.theme?.weather, commands: [FIRST_COMMANDS, null], ahead: { resolve: totalOf(boons, 'team').resolve } });
+  while (state.winner === null) state = applyAction(state, 0, policy(state)).state;
   return state;
 }
 

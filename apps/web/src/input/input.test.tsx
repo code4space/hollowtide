@@ -56,6 +56,14 @@ describe('going back', () => {
     expect(calls).toEqual([])
   })
 
+  it('closes a sheet inside a sheet first', () => {
+    const [onOuter, onInner] = [vi.fn(), vi.fn()]
+    show(<Modal title="Plans" onClose={onOuter}><Outer /><Modal title="Tries" onClose={onInner}><button data-testid="again">Again</button></Modal></Modal>)
+    screen.getByTestId('again').focus()
+    press('Escape')
+    expect([onInner.mock.calls.length, onOuter.mock.calls.length, calls]).toEqual([1, 0, []])
+  })
+
   it('leaves a text field before it leaves the page', () => {
     show(<Outer><input data-testid="name" /></Outer>)
     screen.getByTestId('name').focus()

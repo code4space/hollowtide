@@ -1,5 +1,7 @@
 import { and, eq } from 'drizzle-orm';
-import type { StoryLine } from '@hollowtide/contracts';
+import type { BattleRewards, StoryLine } from '@hollowtide/contracts';
+import { AMBER_FINDS } from '../../content/amber.js';
+import { commandTaughtBy } from '../../content/captain.js';
 import { getNode, type IslandNode } from '../../content/islands.js';
 import type { Db, Tx } from '../../db/client.js';
 import { expeditions, islandProgress, type ExpeditionRow, type IslandProgressRow } from '../../db/schema.js';
@@ -10,9 +12,13 @@ import { afterBattle } from '../journey/team.js';
 import { giveKeepsake } from './keepsakes.js';
 import { tripOf, withWalked } from './travel.js';
 
-export interface NodeResult { balances: Amounts; story: StoryLine[] }
+export interface NodeResult { balances: Amounts; story: StoryLine[]; learned?: BattleRewards['learned'] }
 
 const untouched = (playerId: string, islandId: string): IslandProgressRow => ({ playerId, islandId, cleared: [], revealed: [], completed: false });
+function lessonOf(islandId: string): BattleRewards['learned'] {
+  const command = commandTaughtBy(islandId);
+  return command && { id: command.id, name: command.name, description: command.description };
+}
 const merged = <T>(old: T[], added: T[]) => [...new Set([...old, ...added])];
 
 export async function progressOn(db: Db | Tx, playerId: string, islandId: string): Promise<IslandProgressRow> {
@@ -41,12 +47,14 @@ export async function clearNode(tx: Tx, expedition: ExpeditionRow, node: IslandN
   if (earned) await count(tx, playerId, {
     placesCleared: 1, campsReached: node.kind === 'camp' ? 1 : 0, choicesMade: node.choices ? 1 : 0,
     rivalsBeaten: node.fight?.grade === 'trainer' ? 1 : 0, secretsFound: first && (node.hidden || node.epilogue) ? 1 : 0,
+    [AMBER_FINDS.warden]: first && node.kind === 'warden' ? 1 : 0,
   });
   const amounts = (first ? node.first : node.repeat) ?? {};
   const key = first ? `adventure:${islandId}:${node.id}:first` : `expedition:${id}:${node.id}`;
   const paid = await grantReward(tx, playerId, amounts, 'adventure', key);
   const keepsake = await giveKeepsake(tx, playerId, islandId, node, first);
-  return { balances: combined(paid ? amounts : {}, keepsake), story: node.after ?? [] };
+  const learned = next.completed && !progress.completed ? lessonOf(islandId) : undefined;
+  return { balances: combined(paid ? amounts : {}, keepsake), story: node.after ?? [], ...(learned && { learned }) };
 }
 
 export async function settleExpeditionBattle(tx: Tx, expeditionId: string, state: BattleState): Promise<NodeResult> {

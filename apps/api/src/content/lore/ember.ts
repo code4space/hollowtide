@@ -155,4 +155,70 @@ export const EMBER: Record<string, Lore> = {
     ],
     note: { by: 'moth', text: 'I leaned on it for one minute and woke up tomorrow.' },
   },
+  snuffox: {
+    epithet: 'It Is Later Than You Think',
+    size: '0.6 m, 5 kg',
+    diet: 'Burnt matches, cheese, the last of the evening',
+    habitat: 'Furnace Row on Kiln Atoll, from the end of the shift until the last window. It sleeps through the day in a cold oven, with its tail over its nose.',
+    rumour: 'On Furnace Row no lamp has ever burned down to the end. Somebody with a cold nose sees to it first.',
+    origin: 'The kilns were busy, and Furnace Row worked late, and then later, until nobody could say what day it was. One night the lamp over the long bench went out. So did the next. A tail went round the door with a little brass cap on the end. They all went to bed, furious, and slept like stones.',
+    nature: 'It goes along a street at dusk the way other animals go along a hedge. It takes the flame and keeps the smoke, and can tell by the smell who was only pretending to read. Ask nicely and it leaves you one candle. In an hour it comes back, to see if you meant it.',
+    gift: 'Nothing pleases it like somebody who is already on fire. One pounce, one small brass click, and the fire is out, and so, very nearly, are you. If you are not burning it is merely quick, and rude. A friend with matches helps.',
+    growth: 'To begin with it wears the smoke behind one ear, like a pencil. Then there is too much for that. One night there are more lamps than one fox can see to. It looks round for help, and finds that it has three tails.',
+    secrets: [
+      {
+        hint: 'There is one kind of light it leaves alone.',
+        text: 'It will not touch a lamp that somebody is waiting beside. It sits on the wall outside, with its feet together, until the gate goes and there are two voices in the kitchen. Then it gives them five minutes. Then it gives them another five, because it can hear that they are laughing. Then, click.',
+      },
+      {
+        hint: 'There are jars in the cold oven.',
+        text: 'They stand in a row, corked, with nothing in them. That is what Tobin thought, until he opened one. It was the smoke of six small candles, off a cake, in a kitchen that is not there any more. He had been six. He put the cork back as fast as he could, so as not to use it up.',
+      },
+    ],
+    note: { by: 'nettie', text: 'We are in the same trade, it and I. We only begin at different ends.' },
+  },
+  vixtinguish: {
+    epithet: 'Three Tails, No Witnesses',
+    size: '1.3 m, 21 kg',
+    diet: 'Sunsets, smoked fish, the middle of the candle',
+    habitat: 'The Outer Rim of Kiln Atoll at sundown, looking west. After that, any roof with a warm chimney, and somebody under it who ought to be in bed.',
+    rumour: 'Seen from the Outer Rim, the sun has been going down a little early. Something with three tails trots home with the rest.',
+    origin: 'They timed it, on the Outer Rim. One night the sunset took twelve minutes, and the next night nine. So they sat there with a blanket and watched. A fox came along the rocks, put out the gold with one tail and the red with another, and stood looking at the last strip of pink. It left them that.',
+    nature: 'It wears what it takes: a long mantle of smoke, with a few sparks in it that it could not bring itself to finish. It is polite, it comes late, and nobody sees it go. You find that you have said good night to somebody, and that you are in bed.',
+    gift: 'If you burn, all three tails come down: left, right, and the one you had not noticed. The flame goes out and takes most of you with it. What it puts out, it puts on. By the end you can hardly find the fox for the evening.',
+    growth: 'It could manage something bigger than an evening. It has sat on the rim for a whole afternoon, with its three tails laid out in a row, and considered the sun. But then what would there be to put out tomorrow?',
+    secrets: [
+      {
+        hint: 'Do not light the lamp a third time.',
+        text: 'When you have worked enough, the lamp goes out. Light it again, and it goes out again. The third time, it lies down across your papers and looks at you. Nobody has ever tried for a fourth. Half the clever things on Kiln Atoll were thought of next morning, in ten minutes, by somebody who was still cross.',
+      },
+      {
+        hint: 'It has one evening put by.',
+        text: 'On the night before the tide stopped there was a very fine sunset. It took that one whole, gold and red and pink, and it has never worn it. It is keeping it for the day the water comes back. Everybody will be looking at the sea, it says. Somebody ought to have saved them the sky.',
+      },
+    ],
+    note: { by: 'juno', text: 'I had ONE line left to draw. I slept until noon. I have never been so angry, or so rested.' },
+  },
+  pufferglass: {
+    epithet: 'Do Not Drop',
+    size: '0.4 m, 0.9 when offended, 3 kg',
+    diet: 'Sand, a little at a time, washed',
+    habitat: 'Shelves, window sills, any place with a rail. It likes to have a view, a wall behind it, and a folded cloth underneath.',
+    rumour: 'A very fine glass float has been going round the workshops on Kiln Atoll. Nobody made it. It winces when you pick it up.',
+    origin: 'The one in the lagoon had held its breath for so long that it had begun to dream of sneezing. When it sneezed at last, everybody lay flat on the ground. Nothing broke. Something about the size of a fist landed in a fruit bowl, still glowing, looked round, and said "tick", as glass does when it cools.',
+    nature: 'It knows that it is breakable, and it has decided that everybody else must be as well. It goes ahead on the stairs. It puts itself between you and the corner of the table. When it is touched by surprise it swells up to twice its size, and is embarrassed about that until supper.',
+    gift: 'It breathes in and is suddenly the only thing in the room worth hitting. What lands on it stays in it, warm, and it can keep that up all day. Then it breathes out, and it is a good idea to be behind it.',
+    growth: 'Glass never quite stops being a liquid, they say, and so it is still settling. In a thousand years it will be a little wider at the bottom. It has asked you not to mention this.',
+    secrets: [
+      {
+        hint: 'There is a mark on it, underneath.',
+        text: 'It is a maker\'s mark, a small fish with its cheeks full. No workshop on the Atoll uses it. Tobin looked at it for a long time through his good lens, and then he went out and stood by the lagoon. All his own glasses have a little fish on them now, underneath, where only the shelf can see it.',
+      },
+      {
+        hint: 'It has been dropped.',
+        text: 'Only once, on a stone floor, by an apprentice of eleven who then could not speak. It bounced. It was more surprised than anybody. It rolled back over to the boy, swelled up as large as it could, and stood between him and the door until he had stopped shaking.',
+      },
+    ],
+    note: { by: 'tobin', text: 'I have wrapped it in wool. It has wrapped me in wool. We have come to an arrangement.' },
+  },
 };

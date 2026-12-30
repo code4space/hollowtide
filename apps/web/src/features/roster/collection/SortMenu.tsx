@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import type { RosterSort } from '@hollowtide/contracts'
 import { audio } from '../../../audio/AudioManager'
-import { useBack } from '../../../input'
+import { useBack, useShortcuts } from '../../../input'
 import { uiIcon } from '../../../lib/art'
 import { Button } from '../../../ui/Button'
-import { SORTS } from '../useRosterParams'
+import { Icon } from '../../../ui/Icon'
+import { SORTS, SORT_WORDS, turned, wordsOf, type Order } from '../sorts'
 
-const SORT_NAMES: Record<RosterSort, string> = { newest: 'Newest', power: 'Strongest', level: 'Level', tier: 'Rarest', name: 'Name' }
+interface Props {
+  order: Order
+  onChoose: (order: Order) => void
+}
 
-export function SortMenu({ value, onChange }: { value: RosterSort; onChange: (sort: RosterSort) => void }) {
+export function SortMenu({ order, onChoose }: Props) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
@@ -16,7 +19,12 @@ export function SortMenu({ value, onChange }: { value: RosterSort; onChange: (so
     setOpen(false)
     box.current?.querySelector('button')?.focus()
   }
+  function choose(next: Order) {
+    audio.play('sortTurn')
+    onChoose(next)
+  }
   useBack(open ? close : null)
+  useShortcuts({ o: { label: 'Turn the order around', run: () => choose(turned(order)) } }, { title: 'Collection' })
   useEffect(() => {
     if (!open) return
     box.current?.querySelector<HTMLElement>('.roost-sort-list [aria-pressed="true"]')?.focus()
@@ -27,26 +35,32 @@ export function SortMenu({ value, onChange }: { value: RosterSort; onChange: (so
 
   return (
     <div className="roost-sort-menu" ref={box}>
-      <Button tone="dark" icon={uiIcon('sort')} aria-expanded={open} aria-label={`Order: ${SORT_NAMES[value]}`} onClick={() => setOpen(!open)} data-testid="roster-sort">
-        <span className="roost-sieve-word">{SORT_NAMES[value]}</span>
+      <Button tone="dark" icon={uiIcon('sort')} aria-expanded={open} aria-label={`Order: ${SORT_WORDS[order.sort].name}, ${wordsOf(order)}`} onClick={() => setOpen(!open)} data-testid="roster-sort">
+        <span className="roost-sieve-word">{SORT_WORDS[order.sort].name}</span>
       </Button>
+      <button type="button" className="btn btn-dark roost-sort-way" aria-label={`${wordsOf(order)}. Turn around`} title={wordsOf(order)} aria-keyshortcuts="o" onClick={() => choose(turned(order))} data-testid="roster-way">
+        <Icon src={uiIcon(order.way === 'down' ? 'chevronDown' : 'chevronUp')} />
+      </button>
       {open && (
         <div className="pixel night roost-sort-list" role="group" aria-label="Order" data-focus-scope>
-          {SORTS.map((sort) => (
-            <button
-              key={sort}
-              type="button"
-              aria-pressed={sort === value}
-              onClick={() => {
-                audio.play('select')
-                onChange(sort)
-                close()
-              }}
-              data-testid={`roster-sort-${sort}`}
-            >
-              {SORT_NAMES[sort]}
-            </button>
-          ))}
+          {SORTS.map((sort) => {
+            const chosen = sort === order.sort
+            return (
+              <button
+                key={sort}
+                type="button"
+                aria-pressed={chosen}
+                onClick={() => {
+                  choose({ sort, way: chosen ? order.way : 'down' })
+                  close()
+                }}
+                data-testid={`roster-sort-${sort}`}
+              >
+                <b>{SORT_WORDS[sort].name}</b>
+                <small>{SORT_WORDS[sort][chosen ? order.way : 'down']}</small>
+              </button>
+            )
+          })}
         </div>
       )}
     </div>

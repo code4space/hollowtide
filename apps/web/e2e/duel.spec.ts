@@ -60,11 +60,11 @@ test('the server refuses an illegal move, and the duel goes on', async () => {
   const send = (action: object) => page.route('**/api/duels/*/actions', (route) =>
     route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), action }) }), { times: 1 })
 
-  // Hitting your own team, then a finisher without momentum
+  // Hitting your own team, then an ultimate without momentum
   await send({ type: 'attack', target: own!.replace('unit-', '') })
   expect(await strike(active)).toBe(422)
   await expect(page.getByRole('alert')).toBeVisible()
-  await send({ type: 'finisher', target: 'b0' })
+  await send({ type: 'ultimate', target: 'b0' })
   expect(await strike(active)).toBe(422)
   await expect(healthOf(active)).toHaveText(before)
   expect(await strike(active)).toBe(200)

@@ -12,6 +12,10 @@ describe('a team before the fight', () => {
   it('names the ability or trait that makes use of a status', () => {
     expect(told(team('Toadstork', 'Nudibaron'))).toContainEqual(['gain', 'Warning Colours', expect.stringContaining('Toadstork'), 'Nudibaron']);
   });
+  it('sees what an ability only does later, and what a trait leaves', () => {
+    expect(told(team('Finalizard', 'Vixtinguish'))).toContainEqual(['gain', 'Snuff Out', expect.stringContaining('Finalizard'), 'Vixtinguish']);
+    expect(team('Vixtinguish').gap).toMatchObject({ status: 'burn', from: 'Vixtinguish' });
+  });
   it('knows the element that is missing, and is quiet when nothing is', () => {
     expect(team('Toadstork').gap).toMatchObject({ reaction: 'Flashpoint', status: 'poison', element: 'ember', from: 'Toadstork' });
     expect(team('Toadstork', 'Cinderkid').gap?.reaction).not.toBe('Flashpoint');

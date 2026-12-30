@@ -8,6 +8,41 @@
       "when": 1798185449081,
       "tag": "0000_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798187014496,
+      "tag": "0001_bonds",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798218955930,
+      "tag": "0002_overhaul",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798245705455,
+      "tag": "0003_undertow",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798564844698,
+      "tag": "0004_wild_shores",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798633638180,
+      "tag": "0005_office",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useAppSelector } from '../../app/store'
 import { useBack } from '../../input'
 import { Button } from '../../ui/Button'
 import { TabPanel, Tabs } from '../../ui/Tabs'
@@ -21,7 +22,8 @@ const DUSK = ['#141a45', '#bf6a92', '#2b356c'] as const
 
 export default function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
-  const [open, setOpen] = useState(hasSailedBefore)
+  const notice = useAppSelector((state) => state.session.notice)
+  const [open, setOpen] = useState(() => hasSailedBefore() || notice !== null)
   const [username, setUsername] = useState('')
   const slip = useRef<HTMLElement>(null)
   const call = useRef<HTMLDivElement>(null)
@@ -42,7 +44,7 @@ export default function AuthPage() {
     setMode(next)
     setOpen(to)
   }
-  useBack(open ? () => turn(false) : null)
+  useBack(open ? () => (mode === 'recover' ? turn(true, 'login') : turn(false)) : null)
 
   const follow = ({ clientX, pointerType }: PointerEvent) => {
     if (pointerType === 'mouse') play?.point((clientX / window.innerWidth) * 2 - 1)
@@ -72,9 +74,11 @@ export default function AuthPage() {
 
       {/* Always there, so password managers find it */}
       <section className="gate-slip" aria-label="Account" ref={slip} onFocus={() => setOpen(true)} onInput={() => setOpen(true)}>
-        {open && <Tabs label="Account" name="auth" items={TABS} open={mode} onOpen={setMode} />}
+        {open && mode !== 'recover' && <Tabs label="Account" name="auth" items={TABS} open={mode} onOpen={setMode} />}
         <TabPanel name="auth" open={mode} className="pixel panel">
-          <AuthForm key={mode} mode={mode} username={username} onUsername={setUsername} tucked={!open} />
+          {mode === 'recover' && <h2>A new password</h2>}
+          {notice && mode === 'login' && <p className="alert" role="alert" data-testid="auth-notice">{notice}</p>}
+          <AuthForm key={mode} mode={mode} username={username} onUsername={setUsername} tucked={!open} onMode={(next) => turn(true, next)} />
         </TabPanel>
       </section>
       <p className="gate-credit pill">Designed and created by William</p>

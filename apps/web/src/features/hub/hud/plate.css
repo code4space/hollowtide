@@ -28,7 +28,8 @@
 }
 .drifter-port img { width: 48px; height: 48px; image-rendering: pixelated; }
 .drifter-who { grid-area: who; min-width: 0; }
-.drifter-who h3 { font-size: var(--pixel-md); line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drifter-who h3 { display: flex; align-items: center; gap: 6px; font-size: var(--pixel-md); line-height: 1; }
+.drifter-who h3 > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drifter-who p { color: var(--c-night-muted); font-size: var(--text-xs); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drifter-level { grid-area: level; }
 .drifter-tide { grid-area: tide; }

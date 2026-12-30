@@ -1,0 +1,39 @@
+.battle:has(.field[data-entrance]) .boss-hud { opacity: 0; }
+
+.boss-burst { position: absolute; inset: 0; z-index: 1195; background: #fff6de; opacity: 0; pointer-events: none; animation: boss-burst calc(420ms * var(--tempo)) steps(6); }
+@keyframes boss-burst { 0% { opacity: 0.4; } }
+
+.boss-card { position: absolute; inset: 0; z-index: 1290; display: grid; align-content: end; justify-items: start; padding: 0 0 clamp(250px, 31vh, 400px) 5vw; pointer-events: none; }
+.boss-card p {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+  max-width: min(620px, 88vw);
+  margin: 0;
+  color: var(--c-night-text);
+  font-family: var(--font-pixel);
+  line-height: 0.92;
+  animation: boss-card calc(320ms * var(--tempo)) steps(8);
+}
+.boss-card :is(small, strong, span) { text-shadow: var(--u) 0 0 #0f0c22, calc(-1 * var(--u)) 0 0 #0f0c22, 0 var(--u) 0 #0f0c22, 0 calc(-1 * var(--u)) 0 #0f0c22, 0 calc(2 * var(--u)) 0 #0f0c22; }
+.boss-card small { font-size: var(--pixel-lg); color: #ffb03a; }
+.boss-card strong { font-weight: 400; font-size: clamp(3.25rem, 8vw, 7.5rem); color: #ffe6a8; }
+.boss-card[data-moment='turns'] strong { color: #ff9a6a; }
+.boss-card span { font: 800 var(--text-md) / 1.3 var(--font-body); }
+.boss-card[data-moment='sleeps'] { justify-items: center; text-align: center; padding: 0 0 11vh; background: linear-gradient(transparent 55%, rgb(15 12 34 / 0.75) 82%); }
+.boss-card[data-moment='sleeps'] strong { font-size: clamp(2.5rem, 5vw, 5rem); color: #cfe3ff; }
+@keyframes boss-card { from { opacity: 0; transform: translateX(-60px); } }
+.boss-card[data-moment='sleeps'] p { align-items: center; animation-name: boss-hush; animation-duration: 700ms; }
+@keyframes boss-hush { from { opacity: 0; } }
+/* Clear of the deck on phones that lie on their side */
+@media (max-height: 480px) { .boss-card { padding-bottom: 128px; } .boss-card strong { font-size: 2.5rem; } }
+@media (prefers-reduced-motion: reduce) { .boss-card p { animation: none; } }
+
+/* A mark that hangs over one of the team */
+.mark-sign { position: absolute; z-index: 1048; width: 48px; height: 48px; margin: -52px 0 0 -24px; pointer-events: none; animation: mark-hangs 800ms steps(4) infinite alternate; }
+.mark-sign img { display: block; image-rendering: pixelated; filter: drop-shadow(0 var(--u) 0 #0f0c22); }
+@keyframes mark-hangs { to { transform: translateY(calc(-3 * var(--u))); } }
+@media (prefers-reduced-motion: reduce) { .mark-sign { animation: none; } }
+/* Nothing to read beside a great moment */
+.battle:has(.boss-card) .boss-hud { opacity: 0; transition: opacity 160ms steps(4); }
+.battle:has(.boss-moment) :is(.plate, .ground-ring, .turn-marker, .mark-sign) { opacity: 0; }

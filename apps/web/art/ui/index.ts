@@ -8,6 +8,7 @@ import { night, NIGHT_SLICE, pane } from './materials/night.ts'
 import { grain, paper, PAPER_SLICE, paperLit } from './materials/paper.ts'
 import { board, sign, TIMBER_SLICE } from './materials/timber.ts'
 import { arrowGlyph, checkbox, halo, knob, medal, medalStar, medalWood, radio } from './materials/tokens.ts'
+import { swell } from './materials/swell.ts'
 import { scrim, veil } from './materials/veils.ts'
 import { BRASS } from './kit.ts'
 
@@ -56,7 +57,7 @@ export const TILES: Record<string, () => Canvas> = {
   hood: () => veil('top', 26, 0.8),
   'veil-top': () => veil('top', 48, 0.42), 'veil-bottom': () => veil('bottom', 64, 0.5),
   'veil-left': () => veil('left', 72, 0.4), 'veil-right': () => veil('right', 72, 0.4),
-  scrim, knob, medal, halo, 'medal-wood': medalWood, 'medal-star': medalStar, 'key-arrow': arrowGlyph,
+  scrim, swell, knob, medal, halo, 'medal-wood': medalWood, 'medal-star': medalStar, 'key-arrow': arrowGlyph,
 
   radio: () => radio(false), 'radio-on': () => radio(true), checkbox: () => checkbox(false), 'checkbox-on': () => checkbox(true),
 }

@@ -1,87 +1,34 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { BattleView } from '@hollowtide/contracts'
-import { audio } from '../../../audio/AudioManager'
 import { sceneOf } from '../../../lib/art'
-import { Button } from '../../../ui/Button'
 import { Scene } from '../../../ui/Scene'
-import { Story } from '../../../ui/Story'
+import { CompanionStage } from '../boss/end/CompanionStage'
+import { SleeperBackdrop } from '../boss/end/SleeperBackdrop'
+import { showOf } from '../boss/registry'
+import { celebrate } from '../celebrate'
 import { sceneFor } from '../stage/sceneFor'
-import { Confetti } from './Confetti'
-import { lessonOf } from './lesson'
-import { nextStep } from './nextStep'
-import { Farewell, LessonNote, Stirring } from './Notices'
-import { Spoils } from './Spoils'
-import { useRematch } from './useRematch'
+import '../stage/verdict.css'
+import { ResultPage } from './ResultPage'
 import { useSettled } from './useSettled'
-import { VictorCard } from './VictorCard'
-import { outcomeOf, victorsOf } from './victors'
 import './result.css'
 import './victor.css'
 
 const SHOW = 3200
 
+// Whoever came up from the deep is met before any number
 export function ResultView({ battle, children }: { battle: BattleView; children?: ReactNode }) {
-  const { rewards, mode, winner } = battle
-  const won = winner === 0
-  const undecided = winner === null
-  const victors = victorsOf(battle)
-  const lesson = lessonOf(battle)
-  const lost = victors.find(({ exiled }) => exiled)
-  const next = nextStep(mode, won)
-  const rematch = useRematch(battle)
-  const { settled, settle } = useSettled(SHOW)
-  const actions = useRef<HTMLElement>(null)
+  const won = battle.rewards?.trial?.passed ?? battle.winner === 0
+  const companion = battle.rewards?.deep?.familiar ?? null
+  const [met, setMet] = useState(!companion)
+  const { settled, settle } = useSettled(SHOW, met)
+  const sleeper = showOf(battle)
 
-  useEffect(() => {
-    audio.setTrack(null)
-    if (!undecided) audio.jingle(won ? 'victory' : 'defeat')
-  }, [won, undecided])
-  // From here on Enter leads onward
-  useEffect(() => {
-    if (settled) actions.current?.querySelector<HTMLElement>('[data-focus-first]')?.focus({ preventScroll: true })
-  }, [settled])
+  useEffect(() => celebrate(battle), [battle])
 
   return (
-    <main className="result" data-won={won} data-settled={settled} onPointerDown={settled ? undefined : settle} data-testid="screen-result">
-      <Scene src={sceneOf(sceneFor(battle))} clear={won} />
-      {won ? <Confetti elements={victors.map(({ unit }) => unit.elements[0]!)} /> : <div className="deep-water" aria-hidden />}
-      <header className="result-head">
-        <h1 className="sign">{undecided ? 'NO RESULT' : won ? 'YOU WIN' : 'YOU LOSE'}</h1>
-        {!undecided && <p className="pill">{outcomeOf(battle)}</p>}
-      </header>
-      {/* Next to an exile nobody else matters */}
-      {rewards?.exiled ? (
-        <Farewell exiled={rewards.exiled} unit={lost?.unit} />
-      ) : (
-        <ul className="victors" aria-label="Your team">
-          {victors.map((victor, index) => (
-            <VictorCard key={victor.unit.id} victor={victor} index={index} won={won} settled={settled} />
-          ))}
-        </ul>
-      )}
-      <div className="result-notes">
-        {children && <div className="pixel panel">{children}</div>}
-        {rewards && <Spoils balances={rewards.balances} trainerExp={rewards.trainerExp} settled={settled} />}
-        {!rewards && !children && <p className="pill">No rewards this time.</p>}
-        {mode === 'adventure' && !won && (
-          <p className="pill result-line">The expedition ends here. Everyone gets home safely, and the places you cleared stay cleared.</p>
-        )}
-        {rewards && rewards.story.length > 0 && <div className="pixel panel"><Story lines={rewards.story} /></div>}
-        {rewards && <Stirring creatures={rewards.stirring} />}
-        {lesson && <LessonNote lesson={lesson} />}
-      </div>
-      <nav ref={actions} className="result-actions" aria-label="Next">
-        <Link className="btn btn-dark btn-big" to="/" data-testid="result-home">Home</Link>
-        <Link className={`btn btn-big ${rematch ? 'btn-dark' : 'btn-yellow'}`} to={next.to} data-focus-first={!rematch || undefined} data-testid={next.testId}>
-          {next.label}
-        </Link>
-        {rematch && (
-          <Button weight="primary" size="big" disabled={rematch.isLoading} onClick={rematch.run} data-focus-first data-testid="result-rematch">
-            Try again
-          </Button>
-        )}
-      </nav>
+    <main className="result" data-won={won} data-settled={settled} data-sleeper={sleeper?.id} data-scene={met ? undefined : 'companion'} onPointerDown={met && !settled ? settle : undefined} data-testid="screen-result">
+      {sleeper ? <SleeperBackdrop show={sleeper} battle={battle} /> : <Scene src={sceneOf(sceneFor(battle))} clear={won} />}
+      {companion && !met ? <CompanionStage creature={companion} onNext={() => setMet(true)} /> : <ResultPage battle={battle} settled={settled}>{children}</ResultPage>}
     </main>
   )
 }

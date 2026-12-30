@@ -1,0 +1,15 @@
+.field-box { position: relative; }
+.field .field-box[data-secret] input { padding-right: 68px; }
+.field-eye {
+  position: absolute;
+  inset: calc(2 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) auto;
+  min-width: 54px;
+  border: 0;
+  background: none;
+  color: var(--c-tide);
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-xs);
+  cursor: pointer;
+}
+.field-eye:hover { color: var(--c-ink); }
+.field-hint { color: var(--c-muted); font-weight: 400; font-size: var(--text-xs); line-height: 1.4; }

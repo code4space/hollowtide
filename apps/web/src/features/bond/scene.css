@@ -1,0 +1,4 @@
+.modal-body .bond-stage { flex: none; width: 100%; height: clamp(150px, 30dvh, 280px); box-shadow: 0 0 0 var(--u) var(--c-ink); }
+.bond-script { min-height: 96px; }
+.bond-script .story > :last-child { animation: bond-say 240ms steps(4); }
+.bond-script-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }

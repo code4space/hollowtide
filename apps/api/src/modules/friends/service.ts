@@ -20,7 +20,7 @@ export async function friendIds(db: Db, playerId: string): Promise<string[]> {
 export async function friendsView(db: Db, { hub, room }: Live, playerId: string): Promise<FriendsView> {
   const rows = await db.select({
     id: friendships.id, accepted: friendships.accepted, senderId: friendships.senderId,
-    playerId: players.id, username: players.username, titleId: players.titleId, rating: players.rating, trainerLevel: players.trainerLevel,
+    playerId: players.id, username: players.username, titleId: players.titleId, flag: players.flag, rating: players.rating, trainerLevel: players.trainerLevel,
   }).from(friendships)
     .innerJoin(players, eq(players.id, sql`case when ${friendships.senderId} = ${playerId} then ${friendships.receiverId} else ${friendships.senderId} end`))
     .where(includes(playerId)).orderBy(asc(sql`lower(${players.username})`));

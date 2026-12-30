@@ -5,6 +5,7 @@ import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
 import { RewardList } from '../../../ui/RewardList'
 import { TypeList } from '../../../ui/TypeBadge'
+import { HabitList } from '../../battle/habits/HabitList'
 import { BattleFirst } from '../../battle/ResumeBattle'
 import { Token } from '../map/Token'
 import { actionFor, KIND_NAMES, stateOf, warningFor } from '../nodes'
@@ -29,10 +30,13 @@ const kindLine = ({ kind, level, cleared, heat }: IslandNodeView) =>
 function Foes({ node }: { node: IslandNodeView }) {
   if (!node.foes) return null
   return (
-    <div className="row">
-      <span>{node.kind === 'battle' ? `Up to ${node.foes.count}` : node.foes.count} enemies:</span>
-      <TypeList elements={node.foes.elements} />
-    </div>
+    <>
+      <div className="row">
+        <span>{node.kind === 'battle' ? `Up to ${node.foes.count}` : node.foes.count} enemies:</span>
+        {node.foes.elements.length > 0 ? <TypeList elements={node.foes.elements} /> : <span>washed up from anywhere</span>}
+      </div>
+      <HabitList quirks={node.foes.quirks} />
+    </>
   )
 }
 

@@ -2,8 +2,8 @@ export const RATE = 32_000
 export const TAU = Math.PI * 2
 
 // control-rate step
-const BLOCK = 32
-const TABLE = 2048
+export const BLOCK = 32
+export const TABLE = 2048
 // keeps the highs soft
 const TOP = 9_000
 
@@ -34,17 +34,44 @@ export const clamp = (value: number, low: number, high: number) => Math.min(high
 const SINE = Float32Array.from({ length: TABLE }, (_, i) => Math.sin((TAU * i) / TABLE))
 const COSINE = Float32Array.from({ length: TABLE }, (_, i) => Math.cos((TAU * i) / TABLE))
 
-export type Wave = 'sine' | 'triangle' | 'saw' | 'square' | 'pulse'
+type Classic = 'sine' | 'triangle' | 'saw' | 'square' | 'pulse' | 'thin'
+/** A drawn wave: 4-bit steps written as hex digits. */
+type Drawn = `#${string}`
+export type Wave = Classic | Drawn
 
-const HARMONIC: Record<Wave, (k: number) => number> = {
+const HARMONIC: Record<Classic, (k: number) => number> = {
   sine: (k) => (k === 1 ? 1 : 0),
   triangle: (k) => (k % 2 ? ((k % 4 === 1 ? 1 : -1) * 0.81) / (k * k) : 0),
   saw: (k) => ((k % 2 ? 1 : -1) * 0.64) / k,
   square: (k) => (k % 2 ? 1.27 / k : 0),
   pulse: (k) => (1.27 / k) * Math.sin(k * Math.PI * 0.25),
+  thin: (k) => (1.7 / k) * Math.sin(k * Math.PI * 0.125),
 }
 
-const tables = new Map<string, Float32Array>()
+const isDrawn = (wave: Wave): wave is Drawn => wave.startsWith('#')
+
+/** Harmonics of a staircase as [sine, cosine]. */
+function traced(wave: Drawn, k: number): readonly [number, number] {
+  const count = wave.length - 1
+  const edge = (Math.PI * k) / count
+  let sine = 0
+  let cosine = 0
+  for (let i = 0; i < count; i++) {
+    const height = parseInt(wave[i + 1]!, 16) / 7.5 - 1
+    sine += height * Math.sin(edge * (2 * i + 1))
+    cosine += height * Math.cos(edge * (2 * i + 1))
+  }
+  const scale = ((2 / count) * Math.sin(edge)) / edge
+  return [sine * scale, cosine * scale]
+}
+
+function harmonic(wave: Wave, k: number): readonly [number, number] {
+  if (isDrawn(wave)) return traced(wave, k)
+  const height = HARMONIC[wave](k)
+  return wave === 'pulse' || wave === 'thin' ? [0, height] : [height, 0]
+}
+
+const tables = new Map<Wave, Float32Array[]>()
 
 function harmonicsFor(freq: number) {
   const limit = Math.max(1, Math.floor(TOP / freq))
@@ -52,20 +79,24 @@ function harmonicsFor(freq: number) {
   return Math.floor(16 * 1.15 ** Math.floor(Math.log(limit / 16) / Math.log(1.15)))
 }
 
-function waveTable(wave: Wave, freq: number) {
+export function waveTable(wave: Wave, freq: number) {
   const count = wave === 'sine' ? 1 : harmonicsFor(freq)
-  const key = `${wave}${count}`
-  const cached = tables.get(key)
+  let known = tables.get(wave)
+  if (!known) tables.set(wave, (known = []))
+  const cached = known[count]
   if (cached) return cached
   const table = new Float32Array(TABLE + 1)
-  const source = wave === 'pulse' ? COSINE : SINE
   for (let k = 1; k <= count; k++) {
-    const level = HARMONIC[wave](k) * (1 - (k / (count + 1)) ** 2)
-    if (!level) continue
-    for (let i = 0; i < TABLE; i++) table[i]! += level * source[(i * k) % TABLE]!
+    const soften = 1 - (k / (count + 1)) ** 2
+    const [sine, cosine] = harmonic(wave, k)
+    for (const [height, source] of [[sine, SINE], [cosine, COSINE]] as const) {
+      const level = height * soften
+      if (!level) continue
+      for (let i = 0; i < TABLE; i++) table[i]! += level * source[(i * k) % TABLE]!
+    }
   }
   table[TABLE] = table[0]!
-  tables.set(key, table)
+  known[count] = table
   return table
 }
 
@@ -199,6 +230,16 @@ export function drive(buffer: Float32Array, amount: number) {
   for (let i = 0; i < buffer.length; i++) {
     const value = buffer[i]! * amount
     buffer[i] = value / (1 + Math.abs(value))
+  }
+  return buffer
+}
+
+/** Coarse steps in height and time, in place. Expects peaks near 1. */
+export function crush(buffer: Float32Array, bits: number, hold: number) {
+  const steps = 2 ** (bits - 1) - 1
+  for (let i = 0; i < buffer.length; i += hold) {
+    const value = Math.round(buffer[i]! * steps) / steps
+    buffer.fill(value, i, i + hold)
   }
   return buffer
 }

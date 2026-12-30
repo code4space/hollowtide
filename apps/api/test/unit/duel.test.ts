@@ -54,13 +54,13 @@ describe('what each side sees', () => {
     const user = activeUnit(state)!;
     const viewer = side === 0 ? 1 : 0;
     const seen = () => see(state, viewer).units.find(({ id }) => id === user.id)!;
-    expect(seen()).toMatchObject({ side: 1, skills: [], items: [], finisher: null });
+    expect(seen()).toMatchObject({ side: 1, skills: [], ultimate: null });
     const view = see(state, side).units.find(({ id }) => id === user.id)!;
     const skill = view.skills.find(({ cooldownLeft }) => cooldownLeft === 0)!;
     const target = skill.target === 'enemy' ? see(state, side).units.find((unit) => unit.side === 1)!.id : user.id;
     state = applyAction(state, side, { type: 'skill', skillId: skill.id, target }).state;
     expect(seen().skills.map(({ id }) => id)).toEqual([skill.id]);
-    expect(seen()).toMatchObject({ items: [], finisher: null });
+    expect(seen().ultimate).toBeNull();
   });
 });
 

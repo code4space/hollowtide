@@ -12,7 +12,7 @@ export const stateOf = ({ ready, species, changes }: EvolutionPathView): PathSta
 
 // The server counts to the target only, the purse knows the rest
 export const ownedOf = ({ cost, progress }: EvolutionNeedView, balances: Balances | undefined) =>
-  cost && balances ? balances[cost] : progress
+  cost && cost !== 'echoes' && balances ? balances[cost] : progress
 
 const leftToDo = ({ needs }: EvolutionPathView) => needs.filter(({ met }) => !met)
 const nearly = (path: EvolutionPathView) => path.needs.every(({ known }) => known) && leftToDo(path).length <= 1

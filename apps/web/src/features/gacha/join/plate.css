@@ -1,0 +1,205 @@
+/* Whoever joins gets a plate beside the picture, under it on an upright phone */
+.belt[data-kind='joined'] {
+  position: fixed;
+  z-index: 3;
+  right: max(4vw, 20px);
+  top: 64px;
+  bottom: 0;
+  width: min(440px, 46vw);
+  padding: 0 0 var(--space-3);
+  justify-content: center;
+  border-image: none;
+  pointer-events: none;
+}
+.belt[data-kind='joined'] > * { pointer-events: auto; }
+.belt[data-kind='joined'] > .belt-row { flex-direction: column; align-items: stretch; gap: var(--space-3); max-height: 100%; }
+/* It lies there at once, so the dark behind it never shows an empty strap */
+.glade-foot:has(.belt[data-kind='joined']) { transition: none; }
+
+.joined-plate { min-width: 0; display: flex; flex-direction: column; align-items: stretch; animation: plate-in 260ms steps(6) backwards; }
+@keyframes plate-in { from { translate: calc(24 * var(--u)) 0; opacity: 0; } }
+
+.plate-head.plate-head {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin: 0;
+  padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.plate-head h2 { font-size: calc(var(--pixel-xl) * 0.86); line-height: 0.95; }
+.plate-head h2 small { display: block; font-size: var(--pixel-sm); line-height: 1.2; opacity: 0.85; }
+.plate-rank { font-family: var(--font-pixel); font-size: var(--pixel-md); line-height: 1.05; }
+.plate-rank span { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; }
+
+/* Cut gems, set one by one into a dark groove, so that every stone shines on every board */
+.tier-gems {
+  display: flex;
+  justify-content: center;
+  align-self: center;
+  margin: calc(-2 * var(--u)) 0 calc(2 * var(--u));
+  padding: calc(2 * var(--u)) calc(4 * var(--u));
+  background: #1a1434;
+  box-shadow: inset 0 var(--u) 0 #0d0920, 0 var(--u) 0 rgb(255 255 255 / 0.22);
+}
+.tier-gems i {
+  position: relative;
+  width: calc(17 * var(--u));
+  height: calc(15 * var(--u));
+  background: var(--stone) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  margin-inline: calc(var(--close, 0) * -1 * var(--u));
+  animation: gem-set 260ms steps(6) calc(var(--gems) + var(--i) * var(--apart)) backwards;
+}
+.tier-gems i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--light) 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  animation: gem-lit 420ms steps(6) calc(var(--gems) + var(--i) * var(--apart) + 180ms) backwards;
+}
+@keyframes gem-set { from { transform: scale(3); opacity: 0; } 70% { transform: scale(0.85); opacity: 1; } }
+@keyframes gem-lit { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; } }
+.joined-plate[data-tier='7'] { --close: 1; }
+.joined-plate[data-tier='8'] { --close: 1.5; }
+/* A light goes over the greatest, again and again */
+.joined-plate:is([data-tier='6'], [data-tier='7'], [data-tier='8']) .tier-gems i::after { animation: gem-lit 420ms steps(6) calc(var(--gems) + var(--i) * var(--apart) + 180ms) backwards, gem-gleam 4.2s steps(12) calc(1.6s + var(--i) * 90ms) infinite; }
+@keyframes gem-gleam { 0%, 12%, 100% { opacity: 0; } 5% { opacity: 0.8; } }
+
+.plate-page.pixel { max-width: none; margin: calc(-3 * var(--u)) calc(9 * var(--u)) 0; padding: calc(9 * var(--u)) var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); }
+.plate-traits { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-3); font-weight: 800; }
+.plate-traits > span { display: inline-flex; align-items: center; gap: 4px; }
+
+.plate-news { position: relative; min-height: 40px; display: flex; align-items: center; gap: var(--space-3); font-weight: 700; line-height: 1.35; }
+.plate-news[data-kind='star'] { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.plate-stamp {
+  flex: none;
+  padding: 0 calc(5 * var(--u)) var(--u);
+  color: var(--c-coral);
+  font: 400 var(--pixel-lg) / 1.1 var(--font-pixel);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 0 0 var(--u) var(--c-coral), 0 0 0 calc(2 * var(--u)) var(--c-paper), 0 0 0 calc(3 * var(--u)) var(--c-coral);
+  margin: calc(3 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
+  rotate: -7deg;
+  animation: stamp-down 240ms steps(5) var(--news) backwards;
+}
+@keyframes stamp-down { from { transform: scale(2.6); opacity: 0; } 60% { transform: scale(0.92); opacity: 1; } }
+.crew-stars { display: flex; }
+.crew-stars i { width: 24px; height: 24px; background: url('/icons/stat/star.png') 0 0 / 100%; image-rendering: pixelated; filter: grayscale(1) brightness(0.72); opacity: 0.5; }
+.crew-stars i[data-on] { filter: none; opacity: 1; }
+.crew-stars i[data-new] { animation: star-lands 460ms var(--ease-out) calc(var(--news) - 300ms) backwards; }
+@keyframes star-lands {
+  from { transform: translate(-60px, -120px) rotate(-200deg) scale(1.8); opacity: 0; }
+  70% { transform: none; opacity: 1; }
+  82% { transform: scale(1.5); }
+}
+.plate-news[data-kind='shards'] .icon { animation: gem-set 260ms steps(6) var(--news) backwards; }
+
+.plate-grown { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 1px 8px 2px 4px; background: var(--c-brass); color: var(--c-ink); font: 400 var(--pixel-sm) / 1.1 var(--font-pixel); box-shadow: 0 0 0 var(--u) var(--c-ink); animation: stamp-down 240ms steps(5) var(--news) backwards; }
+.plate-story { font-weight: 700; }
+.plate-learned strong { white-space: nowrap; }
+
+/* Two echoes ring into the crest, and its rim fills */
+.family-crest { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: var(--space-1) var(--space-3); padding-block: var(--space-1); border-top: var(--u) solid var(--c-paper-line); line-height: 1.35; }
+.crest-seal { position: relative; width: 48px; height: 48px; }
+.crest-seal > img { image-rendering: pixelated; }
+.crest-seal > i { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; animation: echo-rings 620ms steps(10) calc(var(--news) + var(--first) + var(--i) * var(--every)) backwards; }
+@keyframes echo-rings { from { transform: translate(110px, -70px) scale(1.4); opacity: 0; } 20% { opacity: 1; } 75% { transform: none; opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+.crest-way { display: block; height: calc(4 * var(--u)); margin-top: 4px; background: var(--c-ink-soft); box-shadow: 0 0 0 1px var(--c-ink); overflow: hidden; }
+.crest-way::before { content: ''; display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--way)); background: linear-gradient(#ffe9a0 var(--u), var(--c-brass) 0); animation: crest-fills 420ms steps(8) calc(var(--news) + var(--first) + var(--count) * var(--every)) backwards; }
+@keyframes crest-fills { from { transform: scaleX(0); } }
+.family-crest[data-rank-up] .crest-seal > img { animation: crest-turns 460ms steps(8) calc(var(--news) + var(--first) + var(--count) * var(--every)) backwards; }
+@keyframes crest-turns { from { transform: scale(0.4) rotate(-200deg); opacity: 0; } 70% { transform: scale(1.3); opacity: 1; } }
+.crest-gift { margin-top: 4px; }
+.crest-gift strong { color: var(--c-brass-deep); font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+[data-size='low'] .family-crest { grid-template-columns: 32px minmax(0, 1fr); font-size: var(--text-xs); }
+[data-size='low'] :is(.crest-seal, .crest-seal > img) { width: 32px; height: 32px; }
+/* A low page says what is new, and leaves out what was known */
+[data-size='low'] .plate-page:has(.family-crest) :is(.plate-traits, .plate-own, .plate-foot, .crest-way) { display: none; }
+[data-size='low'] .plate-news[data-kind='star'] { flex-direction: row; min-height: 0; text-align: left; }
+[data-size='low'] .plate-news[data-kind='star'] .crew-stars i { width: 16px; height: 16px; }
+[data-size='low'] .plate-learned { font-size: var(--text-xs); }
+
+.plate-own { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 var(--space-3); padding-block: var(--space-1); border-block: var(--u) solid var(--c-paper-line); }
+.plate-own > span { color: var(--c-muted); font-size: var(--text-xs); font-weight: 800; }
+.plate-own > strong { grid-area: 2 / 1; font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.plate-own > .btn { grid-area: 1 / 2 / 3; min-height: 44px; }
+
+.plate-leaf { display: flex; flex-direction: column; gap: 2px; line-height: 1.4; }
+.plate-leaf > p:nth-child(2) { color: var(--c-muted); font-weight: 700; }
+.plate-foot a { min-height: 32px; display: inline-flex; align-items: center; font-weight: 800; }
+.plate-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); color: var(--c-muted); font-size: var(--text-xs); font-weight: 700; }
+.joined-plate > .btn { align-self: center; min-width: 210px; margin-top: var(--space-2); }
+
+/* The name on the plate is title enough where the page is small */
+.screen:has(.glade:is([data-size='low'], [data-size='tall']) .joined-plate) .topbar .sign { opacity: 0; }
+.screen:has(.glade[data-size='low'] .joined-plate) .topbar > :not(:first-child) { pointer-events: none; }
+.screen:has(.glade[data-size='low'] .joined-plate) .topbar-group > * { pointer-events: auto; }
+
+/* The way on, one short strap below the page */
+.belt[data-kind='joined'] .belt-side {
+  width: auto;
+  align-self: center;
+  flex-direction: row;
+  gap: var(--space-2);
+  padding: calc(5 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u));
+  image-rendering: pixelated;
+  border-image: url('/scenes/glade/belt.png') 12 14 13 fill / calc(12 * var(--u)) calc(14 * var(--u)) calc(13 * var(--u)) repeat;
+  animation: slip-in 200ms steps(4) 200ms backwards;
+}
+.belt[data-kind='joined'] :is(.belt-side-word, .belt-left > span) { display: none; }
+.belt[data-kind='joined'] .search-plates { width: auto; flex-direction: row; gap: var(--space-2); }
+.belt[data-kind='joined'] .search-plate[data-small] { width: auto; min-height: 44px; }
+.belt[data-kind='joined'] .search-plate[data-small] .peep { --dots: 1px; }
+.belt[data-kind='joined'] .search-plate[data-small] .plate-words { flex-direction: row; align-items: center; gap: 6px; }
+.belt[data-kind='joined'] :is(.scatter, .look-around) { width: auto; padding-inline: var(--space-2); white-space: nowrap; }
+.belt[data-kind='joined'] .belt-left { white-space: nowrap; }
+
+@media (max-height: 760px) { [data-size='wide'] .plate-leaf > p:first-child { display: none; } }
+
+[data-size='tall'] .belt[data-kind='joined'] { inset: auto 0 0; width: 100%; max-width: none; top: auto; padding: 0 var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); align-items: center; }
+[data-size='tall'] .belt[data-kind='joined'] > .belt-row { width: min(480px, 100%); gap: var(--space-2); }
+[data-size='tall'] .belt[data-kind='joined'] .belt-left { display: none; }
+@media (max-width: 349px) { [data-size='tall'] .belt[data-kind='joined'] .scatter { display: none; } }
+[data-size='tall'] .joined-plate { animation-name: plate-up; }
+@keyframes plate-up { from { translate: 0 calc(24 * var(--u)); opacity: 0; } }
+[data-size='tall'] .plate-page.pixel { margin-inline: calc(4 * var(--u)); padding: calc(7 * var(--u)) var(--space-3) var(--space-1); gap: var(--space-1); }
+[data-size='tall'] .plate-head.plate-head { padding: calc(6 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u)); }
+[data-size='tall'] .plate-head h2 { font-size: calc(var(--pixel-lg) * 1.15); }
+@media (max-height: 859px) { [data-size='tall'] .plate-leaf > p:first-child { display: none; } }
+@media (max-height: 719px) { [data-size='tall'] .plate-leaf { display: none; } }
+@media (max-height: 640px) {
+  [data-size='tall'] :is(.plate-head h2 small, .plate-rank span, .plate-foot) { display: none; }
+  [data-size='tall'] .tier-gems { --u: 1.5px; }
+  [data-size='tall'] .plate-head.plate-head { padding-block: calc(5 * var(--u)); gap: 0; }
+}
+
+[data-size='low'] .belt[data-kind='joined'] { top: 0; right: max(12px, env(safe-area-inset-right)); width: min(400px, 52vw); padding: 0 0 6px; z-index: calc(var(--z-bar) + 1); }
+[data-size='low'] .belt[data-kind='joined'] > .belt-row { gap: 4px; }
+/* Sound and settings keep their corner */
+[data-size='low'] .plate-head.plate-head { margin-right: 118px; padding: calc(4 * var(--u)) calc(9 * var(--u)) calc(5 * var(--u)); gap: 0; }
+
+[data-size='low'] .plate-head h2 { font-size: var(--pixel-lg); }
+[data-size='low'] :is(.plate-head h2 small, .plate-leaf, .plate-rank span) { display: none; }
+[data-size='low'] .plate-page.pixel { padding: calc(4 * var(--u)) var(--space-3) var(--space-1); gap: 2px; }
+[data-size='low'] .belt[data-kind='joined'] .belt-side { padding: calc(2 * var(--u)) calc(9 * var(--u)) calc(3 * var(--u)); }
+[data-size='low'] .tier-gems { --u: 1.5px; }
+/* The lowest phones do without links */
+@media (max-height: 365px) {
+  [data-size='low'] .belt[data-kind='joined'] { width: min(400px, 57vw); }
+  [data-size='low'] .plate-foot { display: none; }
+}
+/* Here the word stands beside the gems */
+@media (max-height: 335px) {
+  [data-size='low'] .plate-head.plate-head { flex-flow: row wrap; justify-content: center; column-gap: var(--space-2); }
+  [data-size='low'] .tier-gems { margin-block: 0; --close: 1.5; }
+  [data-size='low'] .plate-head h2 { order: 1; width: 100%; }
+}
+:is([data-size='low'], [data-size='tall']) .plate-traits { gap: 2px var(--space-2); font-size: var(--text-xs); }
+@media (pointer: coarse) { .plate-foot a { min-height: 44px; } }

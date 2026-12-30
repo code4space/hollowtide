@@ -1,4 +1,5 @@
 import type { GoalKind, GoalView, JournalView } from '@hollowtide/contracts'
+import { TeamWishes, useFeature } from '../bond'
 import { Bare, Knots } from './parts'
 import { urgentFirst } from './goals'
 import { senderOf } from './journalArt'
@@ -21,8 +22,16 @@ const ROWS: { kind: GoalKind; title: string; until: string; empty: string; ends:
   { kind: 'weekly', title: 'This week', until: 'New week in', empty: 'No long errands this week.', ends: 'weeklyEndsAt' },
 ]
 
+const Wishes = () => (
+  <section className="errand-row" aria-labelledby="errands-wishes">
+    <header className="errand-head"><h2 id="errands-wishes" className="sign">Your team</h2></header>
+    <div className="pixel errand-wishes"><TeamWishes /></div>
+  </section>
+)
+
 export function ErrandsPage({ goals, claims, journal, onReset }: Props & { journal: JournalView; onReset: () => void }) {
-  return ROWS.map(({ kind, title, until, empty, ends }, row) => {
+  const wishing = useFeature('bonds')
+  const rows = ROWS.map(({ kind, title, until, empty, ends }, row) => {
     const jobs = goals.filter((goal) => goal.kind === kind)
     const done = jobs.filter(({ state }) => state !== 'active').length
     return (
@@ -40,4 +49,5 @@ export function ErrandsPage({ goals, claims, journal, onReset }: Props & { journ
       </section>
     )
   })
+  return <>{rows}{wishing && <Wishes />}</>
 }

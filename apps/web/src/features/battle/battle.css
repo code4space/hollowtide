@@ -28,3 +28,34 @@
     font-size: var(--text-md);
   }
 }
+/* The task of a drill lies over the end of the page */
+@media (max-width: 699px) and (max-height: 559px) {
+  .battle:has(> .drill-strip) { min-height: 900px; padding-bottom: calc(60px + 4 * var(--u)); }
+}
+/* A phone on its side: one row of everything, bosses look after themselves */
+@media (min-width: 700px) and (max-width: 999px) and (max-height: 559px) {
+  .battle[data-boss='false'] { min-height: 412px; }
+  .battle[data-boss='false']:has(> .drill-strip) { min-height: 468px; }
+  .battle[data-boss='false'] .hud { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; }
+  .battle[data-boss='false'] .turn-rope { grid-column: 2; grid-row: 1; }
+  .battle[data-boss='false'] .hud-side { grid-column: 3; grid-row: 1; }
+  .battle[data-boss='false'] .deck { --hand-h: 76px; }
+  .battle[data-boss='false'] .deck-line { height: 34px; }
+  .battle[data-boss='false'] .hand { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.4fr); }
+  .battle[data-boss='false'] .hand[data-captain='true'] { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.4fr) minmax(0, 1fr); }
+  .battle[data-boss='false'] .move-card { grid-column: auto; height: 76px; }
+  .battle[data-boss='false'] :is(.move-facts, .move-aim) { display: none; }
+  .battle[data-boss='false'] .move-head { flex: 1; flex-direction: column; justify-content: center; text-align: center; }
+  .battle[data-boss='false'] .captain-horn { width: 48px; height: 48px; }
+  .battle[data-boss='false'] .captain { flex-direction: row; }
+  .battle[data-boss='false'] .captain-head { flex-direction: column; justify-content: center; width: 110px; height: auto; padding: 0; }
+  .battle[data-boss='false'] .captain-head .resolve { margin: 0; }
+  .battle[data-boss='false'] .captain-head .captain-horn, .battle[data-boss='false'] .plate-max { display: none; }
+  .battle[data-boss='false'] .pip { width: 12px; }
+  /* Three letters of a name help nobody */
+  .battle[data-boss='false'] .intent[data-hits='true'] .intent-name { display: none; }
+  .battle[data-boss='false'] .intent-damage { flex: 1; margin: 0; text-align: center; }
+  .battle[data-boss='false'] .calls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .battle[data-boss='false'] .call { gap: 6px; }
+  .battle[data-boss='false'] .call strong { font-size: var(--pixel-xs); }
+}

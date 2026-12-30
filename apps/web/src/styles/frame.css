@@ -40,7 +40,6 @@
   gap: var(--space-5);
   flex: 1;
 }
-.screen > .screen-body { animation-duration: 180ms; }
 @media (min-width: 768px) {
   .screen-body { padding-inline: var(--space-5); }
 }
@@ -62,7 +61,7 @@
 .topbar-group { display: flex; gap: var(--space-3); justify-content: flex-end; }
 
 /* The title board hangs from the upper edge */
-.topbar .sign { display: block; animation: sign-drop 240ms var(--ease-out) backwards; }
+.topbar .sign { display: block; animation: sign-drop var(--motion-page) var(--ease-out) backwards; }
 .topbar .sign::before,
 .topbar .sign::after {
   content: '';
@@ -98,10 +97,13 @@ dialog.modal {
   border: 0;
   background: transparent;
   color: var(--c-ink);
-  animation: modal-in 220ms var(--ease-out);
+  --from: calc(12 * var(--u));
+  animation: rise var(--motion-panel) var(--ease-out);
 }
-dialog.modal::backdrop { background: url('/ui/scrim.png') 0 0 / calc(4 * var(--u)); image-rendering: pixelated; animation: modal-dim 160ms steps(4); }
+dialog.modal::backdrop { background: url('/ui/scrim.png') 0 0 / calc(4 * var(--u)); image-rendering: pixelated; animation: fade var(--motion-panel) steps(4); }
 dialog.modal[data-width='wide'] { width: min(860px, calc(100vw - 24px)); }
+dialog.modal[data-width='full'] { width: min(1800px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-height: none; }
+dialog.modal[data-width='full'] > .pixel { height: 100%; max-height: none; }
 dialog.modal > .pixel { display: flex; flex-direction: column; max-height: calc(88dvh - 8 * var(--u)); }
 .modal-head {
   display: flex;
@@ -115,17 +117,19 @@ dialog.modal > .pixel { display: flex; flex-direction: column; max-height: calc(
 .modal-head h2 { min-width: 0; overflow-wrap: anywhere; }
 .modal-head .btn { flex: none; }
 .modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-@keyframes modal-in { from { opacity: 0; transform: translateY(calc(12 * var(--u))); } }
-@keyframes modal-dim { from { opacity: 0; } }
 
 /* A sheet from below, within reach of the thumb */
 @media (max-width: 600px) {
   dialog.modal,
-  dialog.modal[data-width='wide'] { width: 100vw; margin: auto 0 0; }
+  dialog.modal[data-width='wide'] { --from: 100%; width: 100vw; margin: auto 0 0; }
+  dialog.modal[data-width='full'] { width: 100vw; height: 100dvh; margin: 0; }
   dialog.modal > .pixel { max-width: none; margin-bottom: 0; }
   .modal-body { padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); }
-  @keyframes modal-in { from { transform: translateY(100%); } }
+  dialog.modal[data-width='full'] .modal-body { padding-inline: var(--space-1); }
 }
-
-.rise { animation: rise var(--motion-med) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+/* A low window belongs to the content */
+@media (max-height: 480px) {
+  dialog.modal[data-width='full'] { width: 100vw; height: 100dvh; margin: 0; }
+  dialog.modal[data-width='full'] .modal-head { padding-block: 0 var(--space-1); }
+  dialog.modal[data-width='full'] .modal-body { padding-top: var(--space-2); }
+}

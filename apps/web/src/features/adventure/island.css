@@ -28,7 +28,6 @@
 .seat-name strong { overflow: hidden; text-overflow: ellipsis; font-weight: 400; text-transform: capitalize; }
 .seat-name span { color: var(--c-night-muted); }
 .seat-note { color: var(--c-night-muted); font-size: var(--text-xs); line-height: 1.25; }
-.seat-count { display: none; }
 .seat[data-fainted='true'] > img { filter: grayscale(1) brightness(0.7); }
 .seat[data-empty='true'] { display: grid; place-items: center; grid-template-columns: 1fr; color: var(--c-night-muted); font: 400 var(--pixel-xs) / 1 var(--font-pixel); box-shadow: inset 0 0 0 var(--u) var(--c-night-soft); }
 
@@ -40,9 +39,7 @@
   .seat > div { width: 100%; }
   .seat-name { flex-direction: column; align-items: center; gap: 0; }
   .travel-bar > .btn { width: 72px; min-height: 44px; padding-inline: 4px; }
-  .isle-room[data-mode='plan'] .seat-note,
-  .seat-items { display: none; }
-  .seat-count { display: block; }
+  .isle-room[data-mode='plan'] .seat-note { display: none; }
 }
 
 @media (min-width: 1000px) {

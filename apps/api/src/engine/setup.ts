@@ -1,12 +1,12 @@
 import { getSpecies, type Species } from '../content/species.js';
 import { SET_UP, setUpOf, type SetUp } from '../content/set-up.js';
-import { itemsOf, knownSkills, skillsFor } from '../content/skills.js';
+import { knownSkills, skillsFor } from '../content/skills.js';
 import type { Stats } from '@hollowtide/contracts';
 import { rulesOf } from './traits.js';
 import type { Side, Unit, UnitSetup } from './types.js';
 
 const GUARD = 3;
-type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'usedItems' | 'even'>>;
+type Extras = Partial<Pick<UnitSetup, 'creatureId' | 'name' | 'maxGuard' | 'health' | 'even' | 'part' | 'quirk' | 'perks'>>;
 type Ranks = number | [knack: number, element: number, signature: number];
 // The one place that turns a species into a fighter
 export function unitSetup(species: Species, level: number, stats: Stats, ranks: Ranks = 1, extras: Extras = {}): UnitSetup {
@@ -22,6 +22,7 @@ const isYoung = ({ speciesId, even }: Pick<UnitSetup, 'speciesId' | 'even'>) => 
 export const setUpLabel = ({ cues, chance, attack }: SetUp) =>
   `${SET_UP.name}: ${attack > 1 ? `attack +${percent(attack - 1)}, and ` : ''}each hit of the team has a ${percent(chance)} chance to leave ${cues.map((cue) => (cue === 'marked' ? 'a Mark' : cue)).join(' or ')} for ${SET_UP.turns} turns`;
 export interface Bonus { all: number; atk: number; labels: string[]; setUp: SetUp | null }
+export const NO_BONUS: Bonus = { all: 1, atk: 1, labels: [], setUp: null };
 const TEAM = 3;
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 export function teamBonuses(team: UnitSetup[]): Bonus {
@@ -40,12 +41,12 @@ export function teamBonuses(team: UnitSetup[]): Bonus {
 
 export const FRESH = {
   barrier: 0, barrierRound: 0, broken: false, status: null, sleepWard: 0, fainted: false,
-  next: null, taunting: false, anchored: false, fogged: false, extraTurn: false, hidden: false,
-  covering: null, luredTo: null, place: null, delayedIn: -9, hitIn: 0, actedAt: 0, streak: null, hurtBy: null, traitShown: false, brew: null, intent: null,
+  next: null, taunting: false, anchored: false, extraTurn: false, hidden: false,
+  covering: null, luredTo: null, place: null, delayedIn: -9, hitIn: 0, actedAt: 0, streak: null, hurtBy: null, traitShown: false, intent: null,
 } satisfies Partial<Unit>;
 
 export function buildUnit(setup: UnitSetup, side: Side, slot: number, bonus: Bonus): Unit {
-  const { stats, skillRanks, maxGuard = GUARD, health = 1, usedItems = [], even: _, ...identity } = setup;
+  const { stats, skillRanks, maxGuard = GUARD, health = 1, even: _, quirk, ...identity } = setup;
   const maxHp = Math.round(stats.hp * bonus.all);
   const guard = maxGuard + (rulesOf(identity as Unit).steadfast ? 1 : 0);
   return {
@@ -53,6 +54,7 @@ export function buildUnit(setup: UnitSetup, side: Side, slot: number, bonus: Bon
     ...identity, ...FRESH, anchored: true, id: `${side === 0 ? 'a' : 'b'}${slot}`, side, young: isYoung(setup), maxHp, hp: Math.max(1, Math.round(maxHp * health)),
     atk: Math.round(stats.atk * bonus.all * bonus.atk), def: Math.round(stats.def * bonus.all), spd: Math.round(stats.spd * bonus.all),
     guard, maxGuard: guard, conditions: [], wounds: [], spent: [],
-    skills: knownSkills(setup).map(({ id }) => ({ id, rank: skillRanks[id] ?? 1, cooldown: 0 })), items: itemsOf(setup, usedItems),
+    ...(quirk && { quirk: { id: quirk, count: 0, round: 0 } }),
+    skills: knownSkills(setup).map(({ id }) => ({ id, rank: skillRanks[id] ?? 1, cooldown: 0 })),
   };
 }

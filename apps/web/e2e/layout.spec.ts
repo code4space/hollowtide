@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { enterDuelist, meetByCode, whoseTurn } from './duelists'
-import { catchWithMoonCharm, joinWithStarter, playToTheEnd } from './game'
+import { catchWithMoonCharm, joinWithStarter, playToTheEnd, searchGlade } from './game'
 
 const SIZES = { phone: [375, 812], tablet: [768, 1024], desktop: [1440, 900] } as const
 
@@ -22,8 +22,8 @@ test('no screen scrolls sideways at phone, tablet or desktop width', async ({ pa
   await joinWithStarter(page)
   await inspect(page, 'hub')
   await page.goto('/encounter')
-  await page.getByTestId('draw-next').click()
-  await expect(page.getByTestId('throw-moon')).toBeVisible()
+  await inspect(page, 'glade')
+  await searchGlade(page)
   await inspect(page, 'encounter')
   await page.getByTestId('open-odds').click()
   await inspect(page, 'odds')
@@ -43,7 +43,6 @@ test('no screen scrolls sideways at phone, tablet or desktop width', async ({ pa
   await expect(page.getByTestId('node-go')).toBeVisible()
   await inspect(page, 'adventure-travel')
   await page.goto('/prepare')
-  await page.getByTestId('pick-tile').and(page.locator('[aria-pressed="false"]')).first().click()
   await page.getByTestId('mode-highStakes').check()
   await inspect(page, 'prepare')
   await page.getByTestId('mode-normal').check()

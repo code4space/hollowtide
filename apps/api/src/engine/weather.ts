@@ -13,6 +13,11 @@ export function setWeather(scene: Scene, id: WeatherId | null) {
   events.push({ t: 'weather', weather: weatherView(state) });
   if (id === 'springTide') for (const unit of state.units) if (unit.status?.kind === 'burn') cure(scene, unit);
 }
+export function keepWeather({ state, events }: Scene, rounds: number) {
+  if (!state.weather) return;
+  state.weather.rounds += rounds;
+  events.push({ t: 'weather', weather: weatherView(state) });
+}
 export function ageWeather(scene: Scene) {
   const { state } = scene;
   if (!state.weather || state.round === 1) return;

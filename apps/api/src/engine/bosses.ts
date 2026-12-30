@@ -2,6 +2,7 @@ import { BELL, BOSS_RULES, CRACKED, FORGE, OMENS, PHASE_TWO_AT, SPORES, TIDE, WI
 import type { BossView, WeatherId } from '@hollowtide/contracts';
 import { applyCondition, inflict } from './ailments.js';
 import { alive, standing, unitOf } from './rules.js';
+import { sleeperBroken, sleeperFalls, sleeperPhase, sleeperRound } from './sleepers/index.js';
 import type { BattleState, BossState, Scene, Unit } from './types.js';
 import { dropBarrier, heal, loseHealth, restoreGuard, stand } from './vitals.js';
 import { setWeather } from './weather.js';
@@ -95,7 +96,7 @@ export function bossView(boss: BossState, active: boolean): BossView {
   const { rule, phase, omen } = boss;
   const { name, describe, endText } = BOSS_RULES[rule];
   return {
-    name, phase, rule: describe(phase), notice: active ? HOOKS[rule].notice(boss) : endText, gauge: HOOKS[rule].gauge?.(boss) ?? null,
+    name, phase, sleeper: null, rule: describe(phase), notice: active ? HOOKS[rule].notice(boss) : endText, gauge: HOOKS[rule].gauge?.(boss) ?? null,
     omen: active && omen ? { name: OMENS[rule].name, text: OMENS[rule].text, roundsLeft: omen.rounds } : null,
   };
 }
@@ -118,6 +119,7 @@ function stepOmen(scene: Scene, boss: BossState, lead: Unit): string | null {
   return boss.omen && !announced ? draws : null;
 }
 export function bossRound(scene: Scene) {
+  sleeperRound(scene);
   const { boss } = scene.state;
   if (!boss || !standing(scene.state, boss.lead)) return;
   const lead = unitOf(scene.state, boss.lead)!;
@@ -130,6 +132,7 @@ export function bossRound(scene: Scene) {
 }
 // Breaking the Guard stops the big move and leaves an opening
 export function bossBroken(scene: Scene, unit: Unit) {
+  sleeperBroken(scene, unit);
   const { boss } = scene.state;
   if (!boss?.omen || boss.lead !== unit.id || unit.hp <= 0) return;
   Object.assign(boss, { omen: null, wait: OMENS[boss.rule].every[boss.phase], ...(boss.rule === 'heldTide' && { count: 0 }) });
@@ -137,6 +140,7 @@ export function bossBroken(scene: Scene, unit: Unit) {
   applyCondition(scene, unit, { id: 'marked', turns: 2 }, unit);
 }
 export function bossPhase(scene: Scene) {
+  sleeperPhase(scene);
   const { boss } = scene.state;
   if (!boss) return;
   const lead = unitOf(scene.state, boss.lead)!;
@@ -153,6 +157,7 @@ export function bossPhase(scene: Scene) {
   restoreGuard(scene, lead, lead.maxGuard);
 }
 export function bossFalls(scene: Scene, unit: Unit) {
+  sleeperFalls(scene, unit);
   const { boss } = scene.state;
   if (boss?.lead !== unit.id) return;
   boss.omen = null;
@@ -169,4 +174,9 @@ export function poisonTicked(scene: Scene, unit: Unit, amount: number) {
   const { boss } = scene.state;
   if (boss?.rule === 'creepingSpores' && unit.side === 0) heal(scene, unitOf(scene.state, boss.lead)!, amount);
 }
-export const slowestFirst = ({ state }: Scene) => state.boss?.rule === 'turningWind' && state.boss.flipped && standing(state, state.boss.lead);
+export function slowestFirst(state: BattleState, isNextRound = false): boolean {
+  const { boss } = state;
+  if (boss?.rule !== 'turningWind' || !standing(state, boss.lead)) return false;
+  const turns = isNextRound && boss.count <= 1;
+  return turns ? !boss.flipped : boss.flipped;
+}

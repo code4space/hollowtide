@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs as hollowtide, every night and before every release
+set -euo pipefail
+
+FOLDER=/var/backups/hollowtide
+KEEP_DAYS=30
+KEEP_AT_LEAST=10
+
+file="$FOLDER/hollowtide-$(date -u +%Y%m%d-%H%M%S).dump"
+trap 'rm -f "$file.part"' EXIT
+pg_dump --format=custom --file="$file.part" hollowtide
+# An unreadable copy is no copy
+pg_restore --list "$file.part" > /dev/null
+mv "$file.part" "$file"
+echo "Backed up to $file ($(stat --format=%s "$file") bytes)"
+
+find "$FOLDER" -maxdepth 1 -name 'hollowtide-*.dump' -printf '%f\n' | sort -r | tail -n +$((KEEP_AT_LEAST + 1)) | while read -r name; do
+  find "$FOLDER/$name" -mtime +"$KEEP_DAYS" -delete
+done

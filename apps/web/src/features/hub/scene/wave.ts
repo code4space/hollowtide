@@ -2,7 +2,7 @@ import type { Atlas } from './atlas'
 import { bayer, makeSheet, packPalette, type Ctx, type Sheet } from './canvas'
 import type { RGB } from './data'
 import { css, type Light } from './light'
-import { seeded } from './random'
+import { seeded } from '../../../life/random'
 
 interface Fleck { x: number; y: number; vx: number; vy: number; age: number; life: number; tone: number; heavy: boolean }
 

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import type { TowerFloorView } from '@hollowtide/contracts'
 import { useShortcuts } from '../../input'
 import { TEAM_SIZE } from '../../lib/game'
 import { Button } from '../../ui/Button'
@@ -8,6 +9,8 @@ import './permit.css'
 interface Props {
   checkpoints: number[]
   floor: number
+  // What waits on the first floor of this climb
+  door?: TowerFloorView
   team: string[]
   busy: boolean
   onFloor: (floor: number) => void
@@ -15,7 +18,12 @@ interface Props {
   onStart: () => void
 }
 
-export function StartSlip({ checkpoints, floor, team, busy, onFloor, onTeam, onStart }: Props) {
+const foesOf = ({ floor, theme, level, foes, bossRule }: TowerFloorView) => ({
+  level,
+  title: `Waiting on floor ${floor}`, kinds: foes.elements.map((element) => [element]), note: bossRule?.text ?? theme?.text,
+})
+
+export function StartSlip({ checkpoints, floor, door, team, busy, onFloor, onTeam, onStart }: Props) {
   const free = TEAM_SIZE - team.length
   const stuck = busy || !team.length
   useShortcuts({ g: { label: `Climb from floor ${floor}`, run: onStart } }, { active: !stuck })
@@ -25,7 +33,7 @@ export function StartSlip({ checkpoints, floor, team, busy, onFloor, onTeam, onS
         <h2>Climber's slip</h2>
         <p>Drowned Spire, one party of {TEAM_SIZE}</p>
       </header>
-      <Lineup noun="climbers" team={team} onChange={onTeam} />
+      <Lineup noun="climbers" team={team} foes={door && foesOf(door)} hint="Health carries from floor to floor, so somebody who heals goes a long way." onChange={onTeam} />
       {free > 0 && (
         <p className="permit-note" data-testid="climbers-hint">You have room for {free} more. Short of friends? <Link to="/encounter">Catch partners</Link>.</p>
       )}
@@ -43,7 +51,7 @@ export function StartSlip({ checkpoints, floor, team, busy, onFloor, onTeam, onS
       <Button weight="primary" size="big" hint="g" disabled={stuck} onClick={onStart} data-focus-first data-testid="start-climb">
         {busy ? 'Opening the gate...' : `Climb from floor ${floor}`}
       </Button>
-      <p className="permit-small">Health and used items carry from floor to floor. After each floor you pick a boon that lasts the whole climb.</p>
+      <p className="permit-small">Health carries from floor to floor. After each floor you pick a boon that lasts the whole climb.</p>
     </section>
   )
 }

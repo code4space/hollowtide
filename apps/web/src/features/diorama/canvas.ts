@@ -17,12 +17,7 @@ export const bayer = (x: number, y: number) => (BAYER[(y & 3) * 4 + (x & 3)]! + 
 export const css = ([r, g, b]: Rgb, alpha = 1) => `rgba(${r},${g},${b},${alpha})`
 export const rgb = (hex: string): Rgb => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as unknown as Rgb
 
-// The same number for the same place, every time
-export function chance(index: number, salt: number) {
-  let h = Math.imul(index + 1, 374761393) ^ Math.imul(salt + 1, 668265263)
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
-}
+export { chance } from '../../stage/canvas'
 
 const pictures = new Map<string, Promise<HTMLImageElement>>()
 export function loadPicture(src: string) {

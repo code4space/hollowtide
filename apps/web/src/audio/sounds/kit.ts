@@ -1,5 +1,9 @@
-import { add, envelope, filter, frequency, noise, osc, ring, seconds, type Curve, type FilterMode, type Random, type Wave } from '../engine/dsp.ts'
-import type { Instrument } from '../engine/instruments.ts'
+import {
+  add, envelope, filter, frequency, gainCurve, noise, osc, RATE, ring, seconds,
+  type Curve, type FilterMode, type Random, type Wave,
+} from '../engine/dsp.ts'
+import { drop } from '../engine/drums.ts'
+import { pluck, type Instrument } from '../engine/instruments.ts'
 import { midi } from '../engine/notation.ts'
 
 export type Layer = readonly [buffer: Float32Array, gain?: number, start?: number]
@@ -53,3 +57,29 @@ export function run(next: Random, sound: Instrument, names: string, gap: number,
   })
   return out
 }
+
+export const harp = () => pluck({ bright: 0.6, fade: 1.1, release: 0.3 })
+
+export function bubbles(next: Random, count: number, length: number, low: number, high: number) {
+  const out = seconds(length)
+  for (let i = 0; i < count; i++) {
+    const freq = low + next() * (high - low)
+    add(out, drop().play({ freq, gate: 0, random: next }), 0.5 + next() * 0.5, (i / count) * (length - 0.2) + next() * 0.03)
+  }
+  return out
+}
+
+/** Partials are [ratio, gain, seconds to fade]. */
+export function clang(freq: number, partials: readonly (readonly [number, number, number])[], length: number, attack = 0.001) {
+  const out = seconds(length)
+  for (const [ratio, gain, fade] of partials) ring(out, freq * ratio, gain, fade)
+  return envelope(out, length, { attack, release: 0.1 })
+}
+
+/** Rises until `crest` seconds, then falls silent. */
+export function swell(buffer: Float32Array, crest: number, rise = 2, fall = 1) {
+  const rest = buffer.length / RATE - crest
+  return gainCurve(buffer, (t) => (t < crest ? (t / crest) ** rise : Math.max(0, Math.cos((Math.min(1, (t - crest) / rest) * Math.PI) / 2)) ** fall))
+}
+
+export const reversed = (buffer: Float32Array) => buffer.slice().reverse()

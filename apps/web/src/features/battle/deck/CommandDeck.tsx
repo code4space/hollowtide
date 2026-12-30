@@ -1,14 +1,24 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BattleView } from '@hollowtide/contracts'
+import { useShortcuts } from '../../../input'
+import { HelmBoard } from '../mate/HelmBoard'
+import { HelmButton, HelmLine } from '../mate/HelmLine'
+import type { Helm } from '../mate/useHelm'
 import { ActionCard } from './ActionCard'
 import { ActorPanel } from './ActorPanel'
-import type { Card } from './cards'
+import { CallTile } from './CallTile'
+import { CAPTAIN_CARD } from './calls'
+import { CaptainBoard } from './CaptainBoard'
+import { CaptainButton } from './CaptainButton'
+import { isReady } from './cards'
 import { DeckLine } from './DeckLine'
-import { FinisherCard } from './FinisherCard'
-import { ItemTray } from './ItemTray'
-import type { Deck, Press } from './useDeck'
+import { FallenPicker } from './FallenPicker'
+import { UltimateCard } from './UltimateCard'
+import type { Deck } from './useDeck'
+import { usePresses } from './usePresses'
 import './deck.css'
 import './card.css'
+import './captain.css'
 
 interface Props {
   battle: BattleView
@@ -17,46 +27,68 @@ interface Props {
   message: string
   waiting: string
   status?: ReactNode
+  inert?: boolean
+  helm?: Helm | null
   onSkip?: () => void
 }
 
-export function CommandDeck({ battle, deck, playing, message, waiting, status, onSkip }: Props) {
-  const { live, actor, cards, state } = deck
-  const pointer = useRef<{ down: boolean; type: string }>({ down: false, type: 'mouse' })
-  const howOf = (detail: number): Press => (detail > 0 && pointer.current.type !== 'mouse' ? 'touch' : 'click')
+export function CommandDeck({ battle, deck, playing, message, waiting, status, inert, helm = null, onSkip }: Props) {
+  const { live, actor, cards, calls, state, spread, calling, lying } = deck
+  const captain = calls.length ? battle.captain : null
+  const { propsOf, release } = usePresses(deck)
+  const [picking, setPicking] = useState(false)
+  const boarded = helm !== null && picking
+  const { refocus } = deck
+  const wasBoarded = useRef(false)
+  // Back to the cards once the board is gone
+  useEffect(() => {
+    if (wasBoarded.current && !boarded) refocus()
+    wasBoarded.current = boarded
+  }, [boarded, refocus])
+  useShortcuts({ h: { label: 'First mate', run: () => setPicking(!picking) } }, { title: 'In battle', active: helm !== null })
 
-  const propsOf = (card: Card) => ({
-    card, live, on: live && !deck.looking && state.card === card.id, armed: state.armed && state.card === card.id,
-    onPress: ({ detail }: { detail: number }) => {
-      pointer.current.down = false
-      deck.choose(card.id, howOf(detail))
-    },
-    // A press must not first undo the aiming
-    onPoint: () => state.step === 'cards' && !state.armed && !pointer.current.down && deck.point(card.id),
-    onPointerDown: ({ pointerType }: { pointerType: string }) => { pointer.current = { down: true, type: pointerType } },
-  })
+  const board = captain && (
+    <CaptainBoard captain={captain} spend={calling && isReady(deck.card) ? deck.card.call!.cost : 0}>
+      {calls.map((card) => <CallTile key={card.id} captain={captain} {...propsOf(card)} />)}
+    </CaptainBoard>
+  )
+  const hand = (
+    <div className="hand" data-captain={Boolean(captain && !spread)}>
+      {cards.map((card) => (card.id === 'ultimate'
+        ? <UltimateCard key={card.id} momentum={battle.momentum[0]} {...propsOf(card)} />
+        : <ActionCard key={card.id} {...propsOf(card)} />))}
+      {captain && !spread && <CaptainButton captain={captain} heard={calls.some(isReady)} {...propsOf(CAPTAIN_CARD)} />}
+    </div>
+  )
+  const cardsOrCalls = lying.length > 0 ? <FallenPicker units={lying} deck={deck} /> : calling && !spread ? board : hand
+
+  const table = boarded ? <HelmBoard helm={helm} onDone={() => setPicking(false)} /> : cardsOrCalls
+  // Taken back in the middle of a move
+  const news = helm?.order && !helm.on ? 'The wheel is yours after this move.' : message
 
   return (
     <section
       className="deck"
+      inert={inert}
       data-own-focus
       data-live={live}
+      data-steered={deck.steered || undefined}
       data-step={state.step}
+      data-spread={Boolean(spread && captain)}
       aria-label="Commands"
-      onPointerUp={() => { pointer.current.down = false }}
-      onPointerCancel={() => { pointer.current.down = false }}
-      onClick={() => playing && onSkip?.()}
+      onPointerUp={release}
+      onPointerCancel={release}
+      // A card takes the wheel, it does not hurry the mate
+      onClick={() => playing && !boarded && !deck.steered && onSkip?.()}
     >
-      <DeckLine battle={battle} deck={deck} playing={playing} message={message} waiting={waiting} status={status} onSkip={onSkip} />
+      {helm && (boarded || helm.on)
+        ? <HelmLine helm={helm} boarded={boarded} status={status} onBoard={() => setPicking(!picking)} />
+        : <DeckLine battle={battle} deck={deck} playing={playing} message={news} waiting={waiting} status={status} tool={helm && <HelmButton blocked={helm.blocked !== null} onPress={() => setPicking(true)} />} onSkip={onSkip} />}
       <div className="deck-row">
         <ActorPanel actor={actor} live={live} />
-        <div className="hand">
-          {cards.map((card) => (card.id === 'finisher'
-            ? <FinisherCard key={card.id} momentum={battle.momentum[0]} {...propsOf(card)} />
-            : <ActionCard key={card.id} count={actor.items.length} {...propsOf(card)} />))}
-        </div>
+        {table}
       </div>
-      {live && state.step === 'items' && <ItemTray items={actor.items} deck={deck} />}
+      {spread && board}
     </section>
   )
 }

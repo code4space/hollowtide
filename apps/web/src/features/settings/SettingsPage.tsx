@@ -5,6 +5,7 @@ import { Screen } from '../../ui/Screen'
 import { SectionTitle } from '../../ui/SectionTitle'
 import { AccountPanel } from './AccountPanel'
 import { MovementPanel } from './MovementPanel'
+import { SafetyPanel } from './SafetyPanel'
 import { SoundPanel } from './SoundPanel'
 import './settings.css'
 
@@ -14,6 +15,7 @@ export default function SettingsPage() {
       <div className="settings">
         <div className="settings-column">
           <AccountPanel />
+          <SafetyPanel />
           <SoundPanel />
           <footer className="settings-about">
             <p>Hollowtide began in 2023 as a personal project built in two weeks. Every creature, place, song and sound in it is original.</p>

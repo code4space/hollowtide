@@ -24,15 +24,15 @@ export const STILLWATER: Island = {
       id: 'fleet', name: 'The Upright Fleet', kind: 'battle', x: 17, y: 11, exits: ['tally'],
       before: [tell('Forty ships stand on the sand exactly as they floated, sails up and lanterns out. Things from deep water live in the rigging now.')],
       after: [tell('Somebody has painted a date on every hull, and under each date the same word: "Sorry."')],
-      fight: { grade: 'wild', level: 40, strength: 1.15, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [4, 6] }, { elements: ['gloom', 'tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
-      first: { draw: 1, pearl: 1, dust: 30 }, repeat: { dust: 14 },
+      fight: { quirks: ['coward', 'hothead'], grade: 'wild', level: 40, strength: 1.15, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [4, 6] }, { elements: ['gloom', 'tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
+      first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 14 },
     },
     {
       id: 'gallery', name: 'The Model Room', kind: 'event', x: 18, y: 49, exits: ['tally'],
       before: [tell('The whole Archipelago under glass, every island the size of a plate. One of them has a thumbprint worn into the paint. It is where Juno grew up.')],
       first: { dust: 20 },
       choices: [
-        { id: 'dust', label: 'Dust the glass', outcomes: [{ chance: 100, hint: 'Get a small thank you', text: 'Behind the case is a jar marked "For the cleaner". It has waited a long time for one.', reward: { shell: 2, dust: 15 } }] },
+        { id: 'dust', label: 'Dust the glass', outcomes: [{ chance: 100, hint: 'Get a small thank you', text: 'Behind the case is a jar marked "For the cleaner". It has waited a long time for one.', reward: { shell: 1, dust: 15 } }] },
         {
           id: 'wind', label: 'Wind the model up',
           outcomes: [
@@ -55,14 +55,14 @@ export const STILLWATER: Island = {
         tell('The walls are covered in tally marks, one for every day, in neat bundles of five. On the last wall they go shaky.'),
         say('orla', 'I checked them. He has not missed one. Nettie brought bread, Tobin brought the oven, and I brought a list. Three seals, any order, then the door.'),
       ],
-      first: { shell: 3, pearl: 1 },
+      first: { shell: 2, pearl: 1 },
     },
     {
       id: 'terrace', name: 'The Moon Terraces', kind: 'battle', x: 32, y: 7, exits: ['tally', 'bell', 'lamp'],
       before: [tell('Stone steps, each one cut to the height of a different tide. The water left long ago. The creatures that waited for it did not.')],
       after: [tell('They settle on the lower steps, to wait some more.')],
-      fight: { weather: 'longDusk', grade: 'wild', level: 42, strength: 1.18, guard: 3, skillRank: 3, foes: [{ elements: ['lumen'], tiers: [4, 6] }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['lumen', 'tide'], tiers: [5, 6] }] },
-      first: { draw: 1, pearl: 1, dust: 30 }, repeat: { dust: 15 },
+      fight: { quirks: ['copycat', 'bodyguard'], weather: 'longDusk', grade: 'wild', level: 42, strength: 1.18, guard: 3, skillRank: 3, foes: [{ elements: ['lumen'], tiers: [4, 6] }, { elements: ['frost'], tiers: [3, 6] }, { elements: ['lumen', 'tide'], tiers: [5, 6] }] },
+      first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 15 },
     },
     {
       id: 'bell', name: 'The Bell Seal', kind: 'seal', x: 51, y: 14, exits: ['terrace', 'tally'],
@@ -74,8 +74,8 @@ export const STILLWATER: Island = {
         say('isolde', 'One stroke. Not to call it, this time. Only to say that we are here.'),
         tell('The seal turns over in its socket, with a sound like a coin on a table.'),
       ],
-      fight: { grade: 'elite', level: 44, strength: 1.04, guard: 3, skillRank: 3, foes: [{ species: 'Strandelope' }, { elements: ['tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
-      first: { draw: 2, pearl: 2, dust: 40, shard: 7 }, repeat: { dust: 20 },
+      fight: { quirks: ['ringleader', 'bodyguard'], grade: 'elite', level: 44, strength: 0.98, guard: 3, skillRank: 3, foes: [{ species: 'Strandelope' }, { elements: ['tide'], tiers: [5, 6] }, { elements: ['lumen'], tiers: [4, 6] }] },
+      first: { draw: 2, shell: 2, pearl: 1, dust: 40, shard: 7 }, repeat: { dust: 20 },
     },
     {
       id: 'lamp', name: 'The Lamp Seal', kind: 'seal', x: 47, y: 2, exits: ['terrace'], hidden: true,
@@ -83,7 +83,7 @@ export const STILLWATER: Island = {
         tell('The stair goes down into the foot of the wave. There is water on both sides, standing up, with slow fish in it. Nettie is on the bottom step.'),
         say('nettie', 'I slept for nine hours. I had no idea it was so good.'),
       ],
-      first: { draw: 2, dust: 25, shard: 11 },
+      first: { draw: 1, reed: 4, dust: 25, shard: 11 },
       choices: [
         { id: 'dark', label: 'Put out the lamp and wait', outcomes: [{ chance: 100, hint: 'Take the seal. The team recovers 40% HP', text: 'Dark. Then lights come on inside the wave, thousands of them. "They were always there," says Nettie. The seal opens by itself.', health: 0.4 }] },
         {
@@ -101,7 +101,7 @@ export const STILLWATER: Island = {
         say('tobin', 'It has a crack, top to bottom. I can mend it, but somebody has to hold it still while it is hot. My hands are too big.'),
         say('tobin', 'If it is your third, the engine room is just behind it. You could go straight in. Or you could limp out past Juno.'),
       ],
-      first: { shell: 2, dust: 25, shard: 5 },
+      first: { shell: 1, dust: 25, shard: 5 },
       choices: [
         { id: 'hold', label: 'Hold it still', outcomes: [{ chance: 100, hint: 'Take the seal. Costs the team 30% HP', text: 'It takes as long as it takes. Tobin hums the whole time, so that you have something to be annoyed at.', health: -0.3 }] },
         {
@@ -124,22 +124,22 @@ export const STILLWATER: Island = {
         say('juno', 'Thank you. I have forgotten every word.'),
         tell('Juno turns the dial. A day, a month, a year. The moon drops one notch, and the seal opens.'),
       ],
-      fight: { grade: 'trainer', level: 45, strength: 1.11, guard: 3, skillRank: 4, foes: [{ species: 'Stormanta' }, { species: 'Dolmenace' }, { species: 'Halcyora' }] },
-      first: { draw: 2, shell: 3, dust: 35, shard: 7 }, repeat: { dust: 16 },
+      fight: { quirks: ['hoarder'], grade: 'trainer', level: 45, strength: 1.05, guard: 3, skillRank: 4, foes: [{ species: 'Stormanta' }, { species: 'Dolmenace' }, { species: 'Halcyora' }] },
+      first: { draw: 1, shell: 2, reed: 2, dust: 35, shard: 7 }, repeat: { dust: 14 },
     },
     {
       id: 'crest', name: 'The Crest Walk', kind: 'elite', x: 67, y: 14, exits: ['kettle'], sealed: true,
       before: [tell('A thin iron walk runs along the face of the wave. You can see all the islands from here. They look very small, and very easy to drown.')],
       after: [tell('The Amethowl moves over on the rail to make room. It has been watching the islands too. Somebody ought to, it seems to think.')],
-      fight: { grade: 'elite', level: 47, strength: 1.14, guard: 3, skillRank: 4, foes: [{ species: 'Amethowl' }, { elements: ['frost', 'lumen'], tiers: [5, 6] }, { elements: ['gloom'], tiers: [5, 6] }] },
-      first: { draw: 2, pearl: 3, dust: 45, shard: 8 }, repeat: { dust: 21 },
+      fight: { quirks: ['copycat', 'ringleader'], grade: 'elite', level: 47, strength: 1.08, guard: 3, skillRank: 4, foes: [{ species: 'Amethowl' }, { elements: ['frost', 'lumen'], tiers: [5, 6] }, { elements: ['gloom'], tiers: [5, 6] }] },
+      first: { draw: 2, shell: 2, pearl: 1, dust: 45, shard: 8 }, repeat: { dust: 21 },
     },
     {
       id: 'engine', name: 'The Long Engine', kind: 'battle', x: 69, y: 39, exits: ['kettle', 'lowtide'], sealed: true,
       before: [tell('Wheels taller than houses, all turning, all tired. Every part has been mended, and then the mends have been mended.')],
       after: [tell('You oil what you can reach. It sounds a little less like somebody climbing stairs.')],
-      fight: { weather: 'springTide', grade: 'wild', level: 46, strength: 1.11, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [5, 6] }, { elements: ['tide', 'frost'], tiers: [5, 6] }, { elements: ['spark', 'stone'], tiers: [5, 6] }] },
-      first: { draw: 1, pearl: 1, dust: 30 }, repeat: { dust: 15 },
+      fight: { quirks: ['hoarder', 'hothead'], weather: 'springTide', grade: 'wild', level: 46, strength: 1.11, guard: 3, skillRank: 3, foes: [{ elements: ['gloom'], tiers: [5, 6] }, { elements: ['tide', 'frost'], tiers: [5, 6] }, { elements: ['spark', 'stone'], tiers: [5, 6] }] },
+      first: { draw: 1, shell: 2, dust: 30 }, repeat: { dust: 15 },
     },
     {
       id: 'kettle', name: 'The Kettle Room', kind: 'camp', x: 83, y: 26, exits: ['wave'],
@@ -148,7 +148,7 @@ export const STILLWATER: Island = {
         say('halden', 'Is that somebody for tea? How nice. I cannot turn round, I am afraid. Go on through and I will be rude to you properly.'),
         say('juno', 'He does not know it is me.'),
       ],
-      first: { shell: 2, pearl: 2 },
+      first: { shell: 1, pearl: 2 },
     },
     {
       id: 'wave', name: 'The Held Tide', kind: 'warden', x: 93, y: 9, exits: [],
@@ -173,10 +173,10 @@ export const STILLWATER: Island = {
         tell('The tide comes in. Then, because it can, it goes out again.'),
       ],
       fight: {
-        grade: 'boss', level: 50, strength: 0.86, guard: 3, skillRank: 4, foes: [{ species: 'Thalassar' }, { species: 'Requimoth' }, { species: 'Pharoclaw' }],
+        grade: 'boss', level: 50, strength: 0.92, guard: 3, skillRank: 4, foes: [{ species: 'Thalassar' }, { species: 'Requimoth' }, { species: 'Pharoclaw' }],
         boss: { rule: 'heldTide', bulk: 4.2, guard: 5 },
       },
-      first: { draw: 6, moon: 1, pearl: 4, dust: 90, shard: 24 }, repeat: { dust: 40, shard: 3 },
+      first: { draw: 4, moon: 1, amber: 1, log: 1, shell: 4, pearl: 3, dust: 90, shard: 21 }, repeat: { dust: 40, shard: 3, notes: 1 },
     },
     {
       id: 'lowtide', name: 'Low Tide', kind: 'hidden', x: 84, y: 51, exits: ['kettle'], epilogue: true,

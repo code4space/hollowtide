@@ -1,5 +1,5 @@
 import type { AlmanacChapterId, AlmanacEntry } from '@hollowtide/contracts'
-import { elementIcon, nodeIcon } from '../../lib/art'
+import { elementIcon, nodeIcon, uiIcon } from '../../lib/art'
 
 export interface Chapter { id: AlmanacChapterId; name: string; place: string; line: string }
 
@@ -15,20 +15,22 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: 'gloom', name: 'Gloom', place: 'The Upright Fleet', line: 'Best read with a lamp on, and with somebody else in the room.' },
   { id: 'lumen', name: 'Lumen', place: 'The Moon Terraces', line: 'For the ones who leave a light on, and the ones who come home by it.' },
   { id: 'warden', name: 'Wardens', place: 'Before the Held Tide', line: 'Five great beasts, one for each island. They are not for befriending. They are for remembering.' },
+  { id: 'sleeper', name: 'Sleepers', place: 'Under the islands', line: 'What each Warden was watching over. Read these pages quietly.' },
 ]
 
 const isChapter = (id: string): id is AlmanacChapterId => CHAPTERS.some((chapter) => chapter.id === id)
 export const chapterOf = (id: AlmanacChapterId) => CHAPTERS.find((chapter) => chapter.id === id)!
-export const chapterIcon = (id: AlmanacChapterId) => (id === 'warden' ? nodeIcon('warden') : elementIcon(id))
+export const chapterIcon = (id: AlmanacChapterId) => (id === 'warden' ? nodeIcon('warden') : id === 'sleeper' ? uiIcon('sleep') : elementIcon(id))
 
-// The four steps of familiarity
+// The four steps of knowledge
 export const STEPS = ['Sighted', 'Befriended', 'Trusted', 'Kindred'] as const
 
 // Forms nobody draws have no place until they are known
-export const isHidden = ({ wild, state }: AlmanacEntry) => !wild && state === 'unknown'
-export const isKindred = ({ familiarity }: AlmanacEntry) => familiarity === 4
-// Wardens cannot be befriended, a second meeting colours them
-export const isInColour = ({ state, chapter, familiarity }: AlmanacEntry) => state === 'befriended' || (chapter === 'warden' && familiarity > 1)
+export const isHidden = ({ source, state }: AlmanacEntry) => source === 'branch' && state === 'unknown'
+export const isKindred = ({ knowledge }: AlmanacEntry) => knowledge === 4
+// Nobody befriends these, knowing them better colours them
+export const isBeast = (chapter: AlmanacChapterId) => chapter === 'warden' || chapter === 'sleeper'
+export const isInColour = ({ state, chapter, knowledge }: AlmanacEntry) => state === 'befriended' || (isBeast(chapter) && knowledge > 1)
 
 export interface Family { id: number; members: AlmanacEntry[]; torn: AlmanacEntry | null }
 
@@ -45,7 +47,7 @@ export function countsOf(entries: readonly AlmanacEntry[], chapter: AlmanacChapt
   const all = entries.filter((entry) => entry.chapter === chapter)
   const befriended = all.filter(({ state }) => state === 'befriended').length
   const met = all.filter(({ state }) => state !== 'unknown').length
-  const done = chapter === 'warden' ? met : befriended
+  const done = isBeast(chapter) ? met : befriended
   return { befriended, met, total: all.filter((entry) => !isHidden(entry)).length, complete: all.length > 0 && done === all.length }
 }
 

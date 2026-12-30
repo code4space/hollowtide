@@ -2,7 +2,7 @@ import path from 'node:path'
 import { decode } from '../book/decode.ts'
 import { CREATURES } from '../creatures/index.ts'
 import { hex, type RGB } from '../kit/color.ts'
-import type { Canvas } from '../kit/png.ts'
+import { Canvas } from '../kit/png.ts'
 import { renderIcon } from '../kit/render.ts'
 import { mix } from '../scenes/kit/color.ts'
 import { Layer } from '../scenes/kit/layer.ts'
@@ -12,15 +12,19 @@ const ICONS = path.join(import.meta.dirname, '../../public/icons')
 export const STAMP = { width: 44, height: 52 }
 
 type Ground = 'rays' | 'waves' | 'lattice' | 'bricks'
-// Column order is repeated in src/features/journal/stampArt.ts
+// Column order is repeated in src/features/journal/journalArt.ts
 export const MOTIFS: readonly (readonly [name: string, picture: string, ground: Ground])[] = [
   ['wins', 'ui/trophyGold', 'rays'], ['guards', 'stat/def', 'rays'], ['finishers', 'ui/target', 'rays'],
-  ['clean', 'ui/heart', 'rays'], ['stakes', 'ui/skull', 'rays'], ['soup', 'item/brew', 'rays'],
+  ['clean', 'ui/heart', 'rays'], ['stakes', 'ui/skull', 'rays'], ['soup', 'care/feed', 'rays'],
   ['places', 'menu/adventure', 'waves'], ['secrets', 'node/hidden', 'waves'], ['rivals', 'node/rival', 'waves'],
   ['reactions', 'reaction/conduct', 'rays'], ['wardens', 'node/warden', 'waves'], ['kin', 'kin:brinepup', 'lattice'],
   ['stars', 'stat/star', 'lattice'], ['evolve', 'kin:thimbloom', 'lattice'], ['trusted', 'kin:yaklet', 'lattice'],
   ['skills', 'ui/scroll', 'lattice'], ['climb', 'menu/tower', 'bricks'], ['floors', 'node/lamp', 'bricks'],
   ['combat', 'menu/battle', 'rays'], ['explore', 'ui/compass', 'waves'], ['collect', 'ui/paw', 'lattice'], ['tower', 'ui/flag', 'bricks'],
+  ['winners', 'menu/team', 'rays'], ['no', 'role/combat', 'rays'], ['one', 'element/ember', 'rays'], ['natures', 'mood/proud', 'rays'],
+  ['chains', 'reaction/wildfire', 'rays'], ['all', 'condition/broken', 'rays'], ['habits', 'quirk/hothead', 'rays'],
+  ['wishes', 'care/talk', 'waves'], ['close', 'care/pet', 'waves'], ['soulbound', 'feature/bonds', 'waves'], ['errands', 'bond/errand', 'waves'],
+  ['raised', 'origin/raised', 'lattice'], ['mastery', 'mastery/5', 'lattice'], ['trials', 'vow/eyesOnIt', 'waves'], ['mill', 'program/wheel', 'bricks'], ['raise', 'resource/amber', 'lattice'],
 ]
 
 interface Inks { deep: RGB; mid: RGB; soft: RGB; pale: RGB; rim: RGB }
@@ -39,8 +43,20 @@ const GROUNDS: Record<Ground, (x: number, y: number) => boolean> = {
   bricks: (x, y) => y % 5 === 0 || (x + (Math.floor(y / 5) % 2) * 5) % 10 === 0,
 }
 
+function doubled(small: Canvas): Canvas {
+  const large = new Canvas(small.width * 2, small.height * 2)
+  for (let y = 0; y < large.height; y++) for (let x = 0; x < large.width; x++) {
+    const [r, g, b, alpha] = small.get(x >> 1, y >> 1)
+    large.set(x, y, [r!, g!, b!], alpha)
+  }
+  return large
+}
+
 function picture(source: string): Canvas {
-  if (!source.startsWith('kin:')) return decode(path.join(ICONS, `${source}.png`))
+  if (!source.startsWith('kin:')) {
+    const icon = decode(path.join(ICONS, `${source}.png`))
+    return icon.width <= 16 ? doubled(icon) : icon
+  }
   return renderIcon(CREATURES.find(({ id }) => id === source.slice(4))!, 32)
 }
 

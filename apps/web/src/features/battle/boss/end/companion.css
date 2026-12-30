@@ -1,0 +1,56 @@
+/* Everything else goes dark, one lantern goes on */
+.result[data-scene='companion'] { padding: 0; }
+.result[data-scene='companion'] .sleeper-backdrop { filter: brightness(0.34) saturate(0.7); animation: companion-dusk 900ms steps(9) backwards; }
+@keyframes companion-dusk { from { filter: none; } }
+
+.companion {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  color: var(--c-night-text);
+  text-align: center;
+}
+.companion p { margin: 0; }
+.companion-body { --sprite-size: 192px; position: relative; isolation: isolate; flex: none; cursor: pointer; }
+.companion-body > .familiar { animation: companion-rises 1300ms steps(20) 700ms backwards; }
+@keyframes companion-rises {
+  from { opacity: 0; filter: brightness(0); transform: translateY(48px); }
+  50% { opacity: 1; filter: brightness(0); }
+  66% { filter: brightness(2.2); }
+}
+.companion-light { position: absolute; left: 50%; bottom: calc(var(--sprite-size) * -0.3); z-index: -1; width: calc(var(--sprite-size) * 1.7); height: calc(var(--sprite-size) * 1.7); translate: -50%; background: radial-gradient(closest-side, rgb(255 224 150 / 0.34) 38%, rgb(255 206 120 / 0.2) 39% 64%, rgb(255 190 100 / 0.09) 65% 98%, transparent); animation: companion-light 1500ms steps(12) 300ms backwards; }
+/* Its light on the ground */
+.companion-light::after { content: ''; position: absolute; inset: 70% 14% 11%; background: radial-gradient(closest-side, rgb(255 214 130 / 0.75) 34%, rgb(255 190 96 / 0.4) 35% 66%, rgb(255 170 80 / 0.18) 67% 98%, transparent); }
+@keyframes companion-light { from { opacity: 0; scale: 0.2; } 60% { opacity: 1; } }
+
+.companion-words { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); max-width: 46ch; }
+.companion-over { color: #9fe8ff; font: 400 var(--pixel-md) / 1 var(--font-pixel); animation: companion-says 400ms steps(5) 1500ms backwards; }
+.companion h1 { font: 400 calc(var(--pixel-xl) * 1.35) / 0.95 var(--font-pixel); color: #ffe6a8; text-shadow: 0 var(--u) 0 #17142e, 0 calc(2 * var(--u)) 0 #7a4a16; animation: companion-name 420ms steps(6) 1700ms backwards; }
+.companion h1 small { display: block; font-size: var(--pixel-lg); color: #ffcf73; }
+@keyframes companion-name { from { opacity: 0; scale: 1.8; } 70% { opacity: 1; scale: 0.94; } }
+.companion-about { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--text-md); font-weight: 700; line-height: 1.35; animation: companion-says 400ms steps(5) 2200ms backwards; }
+.companion-epithet { font: 400 var(--pixel-md) / 1.1 var(--font-pixel); color: #fff; }
+.companion-kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
+.companion-kind span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+@keyframes companion-says { from { opacity: 0; transform: translateY(8px); } }
+.companion p.companion-ways { display: flex; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); animation: companion-says 400ms steps(5) 2400ms backwards; }
+
+@media (min-width: 700px) and (min-height: 700px) { .companion-body { --sprite-size: 288px; } }
+@media (min-width: 1000px) and (min-height: 860px) { .companion-body { --sprite-size: 384px; } }
+@media (min-width: 1800px) and (min-height: 1000px) { .companion-body { --sprite-size: 480px; } }
+/* No height for one above the other */
+@media (max-height: 560px) {
+  .companion { flex-direction: row; gap: var(--space-6); padding-block: var(--space-3); }
+  .companion-words { align-items: flex-start; text-align: left; }
+  .companion-about { align-items: flex-start; }
+  .companion-kind { justify-content: flex-start; }
+}
+.companion[data-settled='true'] :is(.familiar, .companion-light, .companion-over, h1, .companion-about, .companion-ways) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .result[data-scene='companion'] .sleeper-backdrop, .companion :is(.familiar, .companion-light, .companion-over, h1, .companion-about, .companion-ways) { animation: none; }
+}

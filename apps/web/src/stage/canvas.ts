@@ -32,6 +32,13 @@ export const glide = (t: number) => t * t * (3 - 2 * t)
 // Where t stands between two moments
 export const during = (t: number, from: number, to: number) => clamp((t - from) / (to - from))
 
+// The same number for the same place, every time
+export function chance(index: number, salt: number) {
+  let h = Math.imul(index + 1, 374761393) ^ Math.imul(salt + 1, 668265263)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+
 export type Random = () => number
 export function seeded(seed: number): Random {
   let state = seed | 0

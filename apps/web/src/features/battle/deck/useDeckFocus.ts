@@ -13,7 +13,6 @@ interface Options {
 function selectorOf({ step, card, target }: DeckState, lookedAt: string | null) {
   if (lookedAt) return `[data-unit-button="${lookedAt}"]`
   if (step === 'target' && target) return `[data-unit-button="${target}"]`
-  if (step === 'items' && target) return `[data-item="${target}"]`
   return `[data-card="${card}"]`
 }
 

@@ -4,6 +4,8 @@ import { keepsakeIcon, personOf, uiIcon } from '../../../lib/art'
 import { RESOURCE_NAMES } from '../../../lib/game'
 import { Button } from '../../../ui/Button'
 import { Icon } from '../../../ui/Icon'
+import { Below } from '../../deep/Below'
+import { HollowDoor } from '../../gacha/travel/HollowDoor'
 import { Drawn } from '../Drawn'
 import { isLand, islandState, landOf } from '../lands'
 import { RuleMark } from '../tools/RuleMark'
@@ -64,6 +66,8 @@ export function ChartSlip({ island, onOpen }: { island: IslandView; onOpen: (id:
           </li>
         )}
       </ul>
+      <HollowDoor islandId={island.id} className="chart-below" />
+      {island.completed && <Below islandId={island.id} className="chart-below" />}
       {island.unlocked ? (
         <Button weight="primary" size="big" className="chart-go" hint="g" onClick={() => onOpen(island.id)} data-testid="go-ashore">Go ashore</Button>
       ) : (

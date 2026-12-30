@@ -114,7 +114,7 @@
   height: calc(28 * var(--u));
   background: 0 0 / calc(112 * var(--u)) calc(28 * var(--u)) no-repeat;
   image-rendering: pixelated;
-  animation: crew-breathe 1.3s steps(1) infinite;
+  transform-origin: 50% 93%;
 }
 .crew::before {
   content: '';
@@ -127,15 +127,7 @@
   clip-path: polygon(10% 0, 90% 0, 90% 25%, 100% 25%, 100% 75%, 90% 75%, 90% 100%, 10% 100%, 10% 75%, 0 75%, 0 25%, 10% 25%);
 }
 .party[data-way='east'] .crew-art { scale: -1 1; }
-.party[data-walking='true'] .crew-art { animation: crew-hop 0.3s steps(1) infinite; }
-.crew[data-fainted='true'] .crew-art { opacity: 0.5; animation: none; }
-@keyframes crew-breathe { 50% { background-position-x: calc(-28 * var(--u)); } }
-@keyframes crew-hop {
-  0% { background-position-x: calc(-56 * var(--u)); }
-  25% { background-position-x: calc(-84 * var(--u)); transform: translateY(calc(-3 * var(--u))); }
-  50% { background-position-x: calc(-84 * var(--u)); transform: translateY(calc(-5 * var(--u))); }
-  75% { background-position-x: calc(-84 * var(--u)); transform: translateY(calc(-2 * var(--u))); }
-}
+.crew[data-fainted='true'] .crew-art { opacity: 0.5; }
 
 .life { position: absolute; inset: 0; z-index: 710; pointer-events: none; }
 /* Clouds pass below medals and names */

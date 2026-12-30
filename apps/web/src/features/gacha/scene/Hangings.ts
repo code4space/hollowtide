@@ -1,11 +1,13 @@
 import type { Art } from '../../../stage/art'
 import type { Ctx } from '../../../stage/canvas'
+import { drawGlow } from '../../../stage/glow'
 import type { Hanging } from './layout'
 
 interface Swing extends Hanging { angle: number; speed: number; beat: number }
 
 const STRING = '#1c1a30'
 const STRING_LIT = '#7a6a5c'
+const SHINE = [150, 122, 62] as const
 
 // Charms of earlier drifters on their strings
 export class Hangings {
@@ -32,6 +34,15 @@ export class Hangings {
       swing.speed += (-swing.angle * (620 / swing.long) + breeze - swing.speed * 0.55) * dt
       swing.angle += swing.speed * dt
     }
+  }
+
+  // They answer to a guest with a little light
+  drawShine(ctx: Ctx, x: number, y: number, power: number, time: number) {
+    if (power <= 0.02) return
+    this.swings.forEach(({ x: hx, y: hy, long, angle }, i) => {
+      const lean = Math.sin(angle) * long
+      drawGlow(ctx, x + hx + lean, y + hy + long + 6, 15, SHINE, power * (0.62 + Math.sin(time * 5 + i * 1.7) * 0.3))
+    })
   }
 
   draw(ctx: Ctx, x: number, y: number) {

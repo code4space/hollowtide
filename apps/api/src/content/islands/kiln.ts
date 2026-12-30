@@ -18,14 +18,14 @@ export const KILN: Island = {
       ],
       after: [say('perrin', 'Walk in the shade if there is any. Drink if there is water. That is all the wisdom I have.')],
       fight: { grade: 'wild', level: 19, strength: 1.08, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [3, 5] }, { elements: ['ember'], tiers: [3, 5] }, { elements: ['stone', 'spark'], tiers: [2, 4] }] },
-      first: { draw: 1, shell: 2, dust: 20 }, repeat: { dust: 10 },
+      first: { draw: 1, shell: 1, dust: 20 }, repeat: { dust: 10 },
     },
     {
       id: 'row', name: 'Furnace Row', kind: 'battle', x: 17, y: 11, exits: ['garden'], heat: 3,
       before: [tell('Both sides of the street are on fire, on purpose. The creatures here like it that way.')],
       after: [tell('An apprentice, black to the eyebrows, leans out and hands you a bucket of sand. You never find out why.')],
-      fight: { weather: 'kilnHeat', grade: 'wild', level: 20, strength: 1.13, guard: 3, skillRank: 2, foes: [{ elements: ['ember'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 5] }] },
-      first: { draw: 1, shell: 2, pearl: 1, dust: 25 }, repeat: { dust: 11 },
+      fight: { quirks: ['hothead'], weather: 'kilnHeat', grade: 'wild', level: 20, strength: 1.13, guard: 3, skillRank: 2, foes: [{ elements: ['ember'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 5] }] },
+      first: { draw: 1, shell: 1, dust: 25 }, repeat: { dust: 11 },
     },
     {
       id: 'shade', name: 'The Only Shade', kind: 'event', x: 17, y: 49, exits: ['cistern'], heat: 1,
@@ -36,7 +36,7 @@ export const KILN: Island = {
         {
           id: 'carry', label: 'Carry the crates up to the kilns',
           outcomes: [
-            { chance: 60, hint: 'Get paid', text: 'The apprentices pay in charms. Today a melon is worth more than a window.', reward: { shell: 2, dust: 20 } },
+            { chance: 60, hint: 'Get paid', text: 'The apprentices pay in charms. Today a melon is worth more than a window.', reward: { shell: 1, dust: 20 } },
             { chance: 40, hint: 'It is further than it looks: heat +4', text: 'It is much further than it looks. Somebody has already eaten your melon when you get back.', heat: 4 },
           ],
         },
@@ -59,13 +59,13 @@ export const KILN: Island = {
       id: 'garden', name: 'The Glass Roses', kind: 'battle', x: 33, y: 11, exits: ['annealer'], heat: 3,
       before: [tell('A garden of blown glass, made by somebody with very large hands and a great deal of patience. Something is grazing on it.')],
       after: [tell('Two roses broken. You leave the pieces where he will find them, so he will not think you hid it.')],
-      fight: { grade: 'wild', level: 21, strength: 1.09, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [3, 6] }, { elements: ['ember', 'stone'], tiers: [3, 5] }, { elements: ['lumen'], tiers: [3, 5] }] },
-      first: { draw: 1, pearl: 1, dust: 20 }, repeat: { dust: 11 },
+      fight: { quirks: ['hoarder'], grade: 'wild', level: 21, strength: 1.09, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [3, 6] }, { elements: ['ember', 'stone'], tiers: [3, 5] }, { elements: ['lumen'], tiers: [3, 5] }] },
+      first: { draw: 1, reed: 2, dust: 20 }, repeat: { dust: 10 },
     },
     {
       id: 'annealer', name: 'The Annealing House', kind: 'camp', x: 46, y: 24, exits: ['rim'],
       before: [tell('Hot glass cracks if it cools too fast. So here it rests for days, and comes down a little at a time. There are benches. You could do the same.')],
-      first: { shell: 2, pearl: 1 },
+      first: { shell: 1, pearl: 1 },
     },
     {
       id: 'rim', name: 'The Outer Rim', kind: 'rival', x: 54, y: 43, exits: ['annealer', 'shed', 'dunes'], heat: 2,
@@ -78,8 +78,8 @@ export const KILN: Island = {
         say('juno', 'He wants to turn all six kilns on it and melt it. He showed me the drawings. He was so proud of them.'),
         say('juno', 'There is a building at the bottom of it. With a light on. I mean, I should think there is. I am guessing.'),
       ],
-      fight: { grade: 'trainer', level: 23, strength: 1.05, guard: 3, skillRank: 3, foes: [{ species: 'Gustray' }, { species: 'Halcyora' }, { species: 'Cairnox' }] },
-      first: { draw: 2, shell: 3, dust: 30, shard: 6 }, repeat: { dust: 12 },
+      fight: { quirks: ['ringleader'], grade: 'trainer', level: 23, strength: 0.97, guard: 3, skillRank: 3, foes: [{ species: 'Gustray' }, { species: 'Halcyora' }, { species: 'Cairnox' }] },
+      first: { draw: 2, shell: 2, dust: 30, shard: 6 }, repeat: { dust: 12 },
     },
     {
       id: 'shed', name: 'The Pattern Shed', kind: 'event', x: 66, y: 24, exits: ['coil'], heat: 1,
@@ -100,8 +100,8 @@ export const KILN: Island = {
       id: 'dunes', name: 'Black Sand Dunes', kind: 'battle', x: 65, y: 53, exits: ['sluice', 'flue'], heat: 2,
       before: [tell('The sand is ash and ground glass. It sings when you walk on it, and something underneath sings back.')],
       after: [tell('The song goes on without you, a little flat.')],
-      fight: { grade: 'wild', level: 24, strength: 1.08, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 6] }, { elements: ['stone', 'ember'], tiers: [3, 5] }] },
-      first: { draw: 1, pearl: 1, dust: 25 }, repeat: { dust: 12 },
+      fight: { quirks: ['coward'], grade: 'wild', level: 24, strength: 1.08, guard: 3, skillRank: 2, foes: [{ elements: ['stone'], tiers: [4, 6] }, { elements: ['spark'], tiers: [3, 6] }, { elements: ['stone', 'ember'], tiers: [3, 5] }] },
+      first: { draw: 1, shell: 1, dust: 25 }, repeat: { dust: 12 },
     },
     {
       id: 'sluice', name: 'The Last Sluice', kind: 'spring', x: 78, y: 34, exits: ['coil', 'bank'], heat: -3,
@@ -113,13 +113,13 @@ export const KILN: Island = {
       id: 'coil', name: 'The Lightning Mast', kind: 'elite', x: 80, y: 9, exits: ['bank'], heat: 3,
       before: [tell('The mast feeds lightning to the bellows. The thing holding it up is not part of the mast, and it has just noticed you.')],
       after: [tell('The Coilossus sits down with a clang and looks at its own hands. It has been holding that up for days. Nobody had told it to stop.')],
-      fight: { weather: 'thunderhead', grade: 'elite', level: 25, strength: 1.02, guard: 3, skillRank: 3, foes: [{ species: 'Coilossus' }, { elements: ['spark'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }] },
-      first: { draw: 2, pearl: 2, dust: 40, shard: 8 }, repeat: { dust: 16 },
+      fight: { quirks: ['hoarder', 'ringleader'], weather: 'thunderhead', grade: 'elite', level: 25, strength: 1.02, guard: 3, skillRank: 3, foes: [{ species: 'Coilossus' }, { elements: ['spark'], tiers: [3, 5] }, { elements: ['ember'], tiers: [4, 6] }] },
+      first: { draw: 2, shell: 2, pearl: 1, dust: 40, shard: 8 }, repeat: { dust: 16 },
     },
     {
       id: 'flue', name: 'The Seventh Flue', kind: 'hidden', x: 84, y: 55, exits: ['bank'], heat: -2, hidden: true,
       before: [tell('Built, swept, and never lit. Nineteen Tonicats look up from the cool brick. Not one of them gets up.')],
-      first: { draw: 2, dust: 25, shard: 13 },
+      first: { draw: 2, reed: 4, dust: 25, shard: 13 },
       choices: [
         { id: 'nap', label: 'Lie down with them', outcomes: [{ chance: 100, hint: 'Find a little something on the floor', text: 'One of them sits on you. You are not allowed to leave for an hour.', reward: { shell: 1, dust: 15 } }] },
         {
@@ -137,7 +137,7 @@ export const KILN: Island = {
         tell('A kiln with its fire tucked in under the ash for the night. It is warm the way a kitchen is warm.'),
         say('tobin', 'You are the one who put my roses back. Sit, eat something. I still have to stop you, after. But eat something.'),
       ],
-      first: { shell: 2, pearl: 1 },
+      first: { shell: 1, pearl: 1 },
     },
     {
       id: 'furnace', name: 'The Great Furnace', kind: 'warden', x: 93, y: 43, exits: [], heat: 3,
@@ -154,10 +154,10 @@ export const KILN: Island = {
         tell('Out past the rim, the blue line is not quite as straight as it was this morning.'),
       ],
       fight: {
-        grade: 'boss', level: 28, strength: 0.8, guard: 3, skillRank: 3, foes: [{ species: 'Slagmaw' }, { species: 'Kettlewren' }, { species: 'Kilnadillo' }],
+        grade: 'boss', level: 28, strength: 0.785, guard: 3, skillRank: 3, foes: [{ species: 'Slagmaw' }, { species: 'Kettlewren' }, { species: 'Kilnadillo' }],
         boss: { rule: 'forgeCycle', bulk: 4.6, guard: 5 },
       },
-      first: { draw: 6, moon: 1, pearl: 3, dust: 70, shard: 23 }, repeat: { dust: 32, shard: 2 },
+      first: { draw: 5, moon: 1, amber: 1, log: 1, shell: 4, pearl: 2, dust: 70, shard: 23 }, repeat: { dust: 32, shard: 2, notes: 1 },
     },
   ],
 };

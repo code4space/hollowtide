@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { frameOf, PAINTING } from './frame'
+import { Living } from '../../life/living'
 import { Diorama } from './index'
-import { REACTION, stanceAt } from './stance'
 
 const BOXES = [[319, 365], [375, 340], [700, 230], [1000, 780], [1280, 1180]] as const
 
@@ -24,9 +24,14 @@ describe('framing', () => {
 
 describe('the driftkin', () => {
   it('leaps when greeted, then rests again', () => {
-    expect(stanceAt(1, 'idle', false, 0.36).lift).toBeGreaterThan(10)
-    expect(stanceAt(1, 'idle', false, REACTION)).toMatchObject({ lift: 0, wide: 1, tall: 1 })
-    expect(stanceAt(1, 'cast', true, 9).back).toBe(true)
+    const living = new Living({ form: 'brinepup', nature: 'playful' })
+    living.react('greet')
+    let highest = 0
+    for (let i = 0; i < 60; i++) highest = Math.max(highest, living.step(1 / 60).lift)
+    expect(highest).toBeGreaterThan(6)
+    living.hold('lounge')
+    for (let i = 0; i < 600; i++) living.step(1 / 60)
+    expect(living.shown).toMatchObject({ lift: 0, thin: 1 })
   })
 
   it('can be greeted by name, and is a picture otherwise', () => {

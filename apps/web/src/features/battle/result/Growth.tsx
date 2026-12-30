@@ -2,7 +2,9 @@ import { useEffect, type CSSProperties } from 'react'
 import type { BattleRewards } from '@hollowtide/contracts'
 import { useGetCreatureQuery } from '../../../api/endpoints'
 import { audio } from '../../../audio/AudioManager'
+import { uiIcon } from '../../../lib/art'
 import { percentOf } from '../../../lib/game'
+import { Icon } from '../../../ui/Icon'
 
 interface Props {
   growth: BattleRewards['creatures'][number]
@@ -38,6 +40,11 @@ export function Growth({ growth, delay, settled }: Props) {
         {creature && <span data-leveled={levels > 0} />}
       </div>
       {levels > 0 && <em className="level-up">Level up!</em>}
+      {growth.affinity > 0 && (
+        <p className="growth-bond" data-closer={growth.rankUp !== null}>
+          <Icon src={uiIcon('heart')} size={16} /> {growth.rankUp ? `Now ${growth.rankUp}` : `+${growth.affinity}`}
+        </p>
+      )}
     </div>
   )
 }

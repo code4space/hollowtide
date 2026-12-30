@@ -1,0 +1,2 @@
+.evo-pool { position: relative; height: calc(116 * var(--u)); overflow: hidden; background: #0c0e2c; }
+.evo-pool > canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; }

@@ -1,4 +1,4 @@
-import { audio } from '../audio/AudioManager'
+import { pressed } from './feel'
 import './controls.css'
 
 interface Props {
@@ -20,7 +20,7 @@ export const Switch = ({ label, note, checked, onChange, testId }: Props) => (
       role="switch"
       checked={checked}
       onChange={(event) => {
-        audio.play('click')
+        pressed()
         onChange(event.target.checked)
       }}
       data-testid={testId}

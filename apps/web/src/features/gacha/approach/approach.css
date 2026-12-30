@@ -1,0 +1,168 @@
+/* The whole stage is the button */
+.approach { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; container: approach / size; }
+.approach-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--c-night-text);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.approach-stage:focus { outline: none; }
+.approach-stage canvas { position: absolute; left: 0; top: 0; max-width: none; image-rendering: pixelated; }
+
+/* Everything said stands above the light, and never on the guest */
+.approach :is(.approach-count, .approach-word, .approach-lesson) {
+  position: absolute;
+  left: var(--x, 50%);
+  top: max(56px, calc(var(--y, 50%) - var(--glow, 130px) - 26px));
+  translate: -50% -100%;
+  font-family: var(--font-pixel);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 var(--u) 0 #120d26, var(--u) 0 0 #120d26, calc(-1 * var(--u)) 0 0 #120d26, 0 calc(-1 * var(--u)) 0 #120d26;
+}
+.approach-count { font-size: calc(var(--pixel-xl) * 1.5); color: #fff3b0; animation: approach-beat 380ms steps(6) both; }
+
+.approach-word { display: grid; justify-items: center; gap: 7px; animation: approach-word 760ms steps(12) both; }
+.approach-word b { font-weight: inherit; font-size: var(--pixel-xl); }
+.approach-word small { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; line-height: 1.2; }
+.approach-word[data-verdict='perfect'] { color: #ffe27a; }
+.approach-word[data-verdict='perfect'] b { font-size: calc(var(--pixel-xl) * 1.35); }
+.approach-word[data-verdict='good'] { color: #b6f7a8; }
+.approach-word:is([data-verdict='missed'], [data-verdict='stray']) { color: #d8bbff; }
+.approach-word:is([data-verdict='missed'], [data-verdict='stray']) b { font-size: var(--pixel-lg); }
+.approach-word[data-verdict='startled'] { color: #d8bbff; animation-name: approach-shudder; }
+.approach-word[data-verdict='ignored'] { color: #bfe6da; }
+.approach-word[data-verdict='ignored'] b { font-size: var(--pixel-md); }
+.approach-word:is([data-held], [data-breath]) { color: #fff3b0; animation: approach-arrive 160ms steps(3) both; }
+.approach-tune { font-style: normal; font-size: var(--pixel-md); color: #a8f0d8; }
+
+/* The three zones as a line. Gold is whole, green has teeth, purple is hatched */
+.timeline { --reach: calc(28 * var(--u)); position: relative; display: block; width: calc(2 * var(--reach)); padding-block: calc(2 * var(--u)); }
+.timeline[data-large] { --reach: min(calc(56 * var(--u)), 38cqw); padding-bottom: 0; }
+.timeline-bar {
+  display: block;
+  height: calc(4 * var(--u));
+  outline: var(--u) solid #120d26;
+  background:
+    linear-gradient(90deg, transparent calc(50% - var(--gold)), #ffe27a 0 calc(50% + var(--gold)), transparent 0),
+    linear-gradient(90deg, transparent calc(50% - var(--green)), #5fce6a 0 calc(50% + var(--green)), transparent 0),
+    repeating-linear-gradient(135deg, #9257e0 0 var(--u), #4c2d80 0 calc(2 * var(--u)));
+}
+.timeline[data-large] .timeline-bar { height: calc(6 * var(--u)); }
+.timeline[data-thorns] .timeline-bar { background: repeating-linear-gradient(135deg, #9257e0 0 var(--u), #4c2d80 0 calc(2 * var(--u))); }
+.timeline-you {
+  position: absolute;
+  left: calc(50% + var(--lean) * (var(--reach) - 2 * var(--u)) - 1.5 * var(--u));
+  top: 0;
+  width: calc(3 * var(--u));
+  height: calc(8 * var(--u));
+  background: #fff;
+  outline: var(--u) solid #120d26;
+  animation: approach-drop var(--motion-panel) steps(4) both;
+}
+.timeline[data-large] .timeline-you { height: calc(10 * var(--u)); }
+.timeline-ends { display: flex; justify-content: space-between; margin-top: calc(3 * var(--u)); font-family: var(--font-body); font-size: var(--text-xs); font-weight: 700; color: var(--c-night-text); }
+@keyframes approach-drop { from { transform: translateY(calc(-6 * var(--u))); opacity: 0; } }
+
+.approach .approach-lesson { display: grid; justify-items: center; gap: 8px; width: min(360px, 88cqw); white-space: normal; text-wrap: balance; text-align: center; color: #fff3b0; animation: approach-arrive 160ms steps(3) both; }
+.approach-lesson b { font-weight: inherit; font-size: var(--pixel-lg); }
+.approach-lesson:is([data-verdict='perfect'], [data-say='now'], [data-say='letGo']) b { color: #ffe27a; }
+.approach-lesson[data-verdict='good'] b, .approach-lesson[data-task='good'][data-say='now'] b { color: #b6f7a8; }
+.approach-lesson:is([data-verdict='missed'], [data-verdict='startled'], [data-say='still']) b { color: #d8bbff; }
+.approach-lesson small { font-family: var(--font-body); font-size: var(--text-md); font-weight: 700; line-height: 1.3; color: var(--c-night-text); }
+/* A thick ring passes behind these */
+.approach :is(.approach-lesson, .approach-word[data-held]) small { padding: 2px var(--space-2) 4px; background: rgb(18 13 38 / 0.86); }
+.approach-lesson:is([data-say='now'], [data-say='letGo']) b { animation: approach-pulse 620ms steps(4) infinite alternate; }
+.approach[data-drill] :is(.approach-marks, .chance-meter) { display: none; }
+
+@keyframes approach-beat { from { scale: 1.5; opacity: 0; } 35% { scale: 1; opacity: 1; } 80% { opacity: 1; } to { opacity: 0.2; } }
+@keyframes approach-word { from { transform: translateY(8px) scale(0.8); opacity: 0; } 12% { transform: translateY(-5px) scale(1.12); opacity: 1; } 26% { transform: none; } 80% { opacity: 1; } to { transform: translateY(-10px); opacity: 0; } }
+@keyframes approach-shudder { from { opacity: 0; } 8% { opacity: 1; transform: translateX(-7px); } 16% { transform: translateX(7px); } 24% { transform: translateX(-4px); } 32% { transform: translateX(4px); } 40% { transform: none; } 80% { opacity: 1; } to { opacity: 0; } }
+@keyframes approach-arrive { from { transform: translateY(6px); opacity: 0; } }
+@keyframes approach-pulse { to { transform: scale(1.12); } }
+
+.approach-foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-3) var(--space-3) max(var(--space-4), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.approach-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(46ch, 100%);
+  padding: 2px var(--space-3) 4px;
+  background: var(--c-night);
+  color: var(--c-night-text);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  image-rendering: pixelated;
+  border-image: url('/ui/pill.png') 4 / calc(4 * var(--u)) / var(--u) stretch;
+}
+.approach-hint .icon { flex: none; }
+
+/* The tasks of the lesson, and which of them are done */
+.lesson-foot { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.lesson-note { padding: 2px var(--space-2); background: rgb(18 13 38 / 0.86); color: var(--c-night-text); font-size: var(--text-xs); }
+.lesson-foot .btn { pointer-events: auto; }
+/* Drawn in red, but thorns are purple everywhere */
+.approach { --thorny: hue-rotate(-80deg); }
+.lesson-tasks { list-style: none; margin: 0; padding: 4px var(--space-2); display: flex; gap: var(--space-2); background: rgb(18 13 38 / 0.86); color: var(--c-night-text); font-size: var(--text-xs); font-weight: 700; }
+.lesson-tasks li { position: relative; display: grid; justify-items: center; gap: 1px; min-width: 46px; white-space: nowrap; opacity: 0.45; }
+.lesson-tasks li:is([aria-current], [data-done]) { opacity: 1; }
+.lesson-tasks li[aria-current] span { color: #ffe27a; box-shadow: 0 var(--u) 0 #ffe27a; }
+.lesson-tasks li[data-done]::after { content: '\2713'; position: absolute; right: 2px; top: -2px; font-size: var(--text-md); color: #b6f7a8; text-shadow: 0 var(--u) 0 #120d26; }
+.lesson-sign { width: 24px; height: 24px; background: url('/scenes/glade/marks.png') -96px 0 / 120px 24px; image-rendering: pixelated; filter: var(--thorny); }
+.lesson-tasks li[data-task='hold'] .lesson-sign { filter: none; background: linear-gradient(#ffe27a, #ffe27a) 50% 50% / 20px 8px no-repeat; }
+
+/* One socket for each ring. Every verdict has a shape of its own */
+.approach-marks { list-style: none; margin: 0; padding: 3px var(--space-2); display: flex; align-items: center; gap: calc(2 * var(--u)); background: rgb(18 13 38 / 0.72); }
+.approach-marks li {
+  --size: calc(13 * var(--u));
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  background: url('/scenes/glade/marks.png') 0 0 / calc(5 * var(--size)) var(--size);
+  image-rendering: pixelated;
+}
+/* A long one lies on a bar */
+.approach-marks li[data-long] { margin-right: calc(7 * var(--u)); }
+.approach-marks li[data-long]::after { content: ''; position: absolute; left: 100%; top: calc(5 * var(--u)); width: calc(7 * var(--u)); height: calc(3 * var(--u)); background: #ffd98a; opacity: 0.8; }
+.approach-marks li[data-verse] { margin-left: calc(9 * var(--u)); }
+.approach-marks li:is([data-verdict='perfect'], [data-verdict='good'], [data-verdict='missed']) { background: var(--sign) 50% 50% / 24px 24px no-repeat; }
+.approach-marks li[data-verdict='perfect'] { --sign: url('/icons/zone/perfect.png'); }
+.approach-marks li[data-verdict='missed'] { --sign: url('/icons/zone/wait.png'); }
+.approach-marks li:is([data-verdict='good'], [data-mended]) { --sign: url('/icons/zone/good.png'); }
+.approach-marks li[data-verdict='startled'] { background-position-x: calc(-4 * var(--size)); filter: var(--thorny); }
+.approach-marks li[data-mended] { outline: var(--u) solid #a8f0d8; }
+.approach-marks li[data-verdict] { animation: approach-mark 200ms steps(4); }
+@keyframes approach-mark { from { scale: 1.8; opacity: 0; } }
+
+/* On a low stage the words stand beside the rings, if there is room */
+@container approach (orientation: landscape) and (min-width: 560px) and (max-height: 679px) {
+  .approach-foot { display: grid; grid-template-columns: minmax(0, 1fr) calc(2 * var(--glow, 100px)) minmax(0, 1fr); align-items: end; gap: 6px var(--space-3); padding-block: 0 var(--space-2); }
+  .approach-hint { justify-self: end; font-size: var(--text-xs); }
+  .approach-marks { grid-column: 3; justify-self: start; flex-wrap: wrap; }
+  .approach-foot > :nth-child(n + 3) { grid-column: 1 / -1; justify-self: center; }
+  .approach :is(.approach-count, .approach-word, .approach-lesson) { left: calc((var(--x, 50%) - var(--glow, 100px)) / 2); top: var(--y, 50%); translate: -50% -50%; }
+  .approach .approach-lesson { width: calc(var(--x, 50%) - var(--glow, 100px) - 28px); }
+  .timeline[data-large] { --reach: min(calc(56 * var(--u)), 14cqw); }
+  .lesson-foot { grid-column: 3; justify-self: start; }
+  .approach .approach-word[data-verdict='perfect'] b { font-size: var(--pixel-xl); }
+}
+
+@media (prefers-reduced-motion: reduce) { .approach :is(.approach-count, .approach-word, .approach-lesson, .approach-lesson b, .approach-marks li, .timeline-you) { animation: none; } }
+:root[data-motion='reduced'] .approach :is(.approach-count, .approach-word, .approach-lesson, .approach-lesson b, .approach-marks li, .timeline-you) { animation: none; }

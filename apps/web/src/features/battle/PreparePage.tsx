@@ -1,47 +1,51 @@
 import { useEffect, useState } from 'react'
-import type { ArenaMode, BattleView } from '@hollowtide/contracts'
+import type { ArenaMode, BattleView, CreatureView } from '@hollowtide/contracts'
 import { useGetActiveBattleQuery, useGetPlayerQuery, useSaveLoadoutMutation } from '../../api/endpoints'
 import { audio } from '../../audio/AudioManager'
 import { useShortcuts } from '../../input'
 import { Button } from '../../ui/Button'
 import { Screen } from '../../ui/Screen'
 import { ErrorAlert, QueryState, Skeleton } from '../../ui/states'
-import { TileFace } from '../roster/CreatureTile'
-import { RosterBrowser } from '../roster/RosterBrowser'
-import { tileLabel } from '../roster/tileLabel'
-import { useRosterParams } from '../roster/useRosterParams'
-import { Lineup } from './prepare/Lineup'
+import { Crew, useLineup } from '../roster/crew'
+import { sameTeam } from '../roster/team/lineupState'
+import { useTeam } from '../roster/team/useTeam'
+import { CommandChoice } from './prepare/CommandChoice'
 import { ModeChoice } from './prepare/ModeChoice'
-import { Together } from './prepare/Together'
-import { useLineup } from './prepare/useLineup'
 import { useStart } from './prepare/useStart'
-import { useTeam } from './prepare/useTeam'
 import { ResumeBattle } from './ResumeBattle'
 import { WagerConfirm } from './WagerConfirm'
 import './prepare/prepare.css'
+
+interface WagerProps { creature: CreatureView; chosen: boolean; onChoose: () => void }
+
+// Below the plate of each member, while something is at stake
+const Wager = ({ creature: { id, species }, chosen, onChoose }: WagerProps) => (
+  species.source === 'mission'
+    ? <span className="wager wager-never" data-testid={`promised-${id}`}>Promised, never a wager</span>
+    : (
+        <label className="wager">
+          <input type="radio" name="wager" checked={chosen} onChange={onChoose} data-testid={`wager-${id}`} />
+          Wager
+        </label>
+      )
+)
 
 function Prepare({ loadout, activeBattle }: { loadout: string[]; activeBattle: BattleView | null | undefined }) {
   const starting = useStart()
   const [saveLoadout, saving] = useSaveLoadoutMutation()
   const lineup = useLineup(loadout)
-  const { team, open, incoming, send, stage, roster } = lineup
+  const { team } = lineup
+  const members = useTeam(team)
   const [mode, setMode] = useState<ArenaMode>('normal')
   const [wager, setWager] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
-  const { update } = useRosterParams()
-  const members = useTeam(team)
-  const wagerId = wager && team.includes(wager) ? wager : null
   const highStakes = mode === 'highStakes'
-  const leaving = open === null ? undefined : members[open]?.data?.species.name
-  const ready = team.length > 0 && (!highStakes || wagerId !== null) && !activeBattle
+  const isSaved = sameTeam(team, loadout)
+  const canSave = team.length > 0 && !saving.isLoading && !isSaved
+  const staked = members.find(({ id, data }) => id === wager && data?.species.source !== 'mission')
+  const wagerId = staked?.id ?? null
 
-  const press = (index: number) => () => { if (index < team.length) send({ type: 'berth', index }) }
-  useShortcuts({
-    1: { label: 'Swap the first', run: press(0) },
-    2: { label: 'Swap the second', run: press(1) },
-    3: { label: 'Swap the third', run: press(2) },
-    m: { label: 'Change the stakes', run: () => setMode(highStakes ? 'normal' : 'highStakes') },
-  })
+  useShortcuts({ m: { label: 'Change the stakes', run: () => setMode(highStakes ? 'normal' : 'highStakes') } })
 
   function start() {
     setConfirming(false)
@@ -51,50 +55,29 @@ function Prepare({ loadout, activeBattle }: { loadout: string[]; activeBattle: B
   return (
     <>
       {activeBattle && <ResumeBattle mode={activeBattle.mode} />}
-      <div className="prepare">
-        <Lineup ref={stage} team={team} open={open} incoming={incoming} members={members} highStakes={highStakes} wager={wagerId} onWager={setWager} send={send}>
-          {saving.isSuccess && <p className="pill" role="status">Team saved.</p>}
-          <Button size="small" disabled={team.length === 0 || saving.isLoading} onClick={() => saveLoadout(team)} data-testid="save-team">
-            Save team
-          </Button>
-        </Lineup>
+      <Crew
+        lineup={lineup}
+        hint="Nobody knows who waits in the arena, so be ready for anything."
+        look={{
+          title: 'Battle deck', danger: highStakes, marked: highStakes ? wagerId : null,
+          extra: highStakes ? (creature) => <Wager creature={creature} chosen={wager === creature.id} onChoose={() => setWager(creature.id)} /> : undefined,
+        }}
+        start={{
+          label: 'Battle', busy: starting.isLoading && 'Starting...', testId: 'start-battle', grave: highStakes,
+          blocked: activeBattle ? 'Another battle is still going on.' : highStakes && !wagerId && 'Choose whom to wager first.',
+          run: () => (highStakes ? setConfirming(true) : start()),
+        }}
+        tools={
+          <>
+            {saving.isSuccess && isSaved && <p className="sr-only" role="status">Team saved.</p>}
+            <Button size="small" aria-disabled={!canSave} onClick={() => { if (canSave) void saveLoadout(team) }} data-testid="save-team">{isSaved ? 'Saved' : 'Save team'}</Button>
+          </>
+        }
+      >
         <ErrorAlert error={saving.error} />
-        <ModeChoice mode={mode} onChange={setMode} wagerName={members.find(({ id }) => id === wagerId)?.data?.species.name}>
-          <ErrorAlert error={starting.error} />
-          <Button
-            tone="red"
-            weight={highStakes ? 'normal' : 'primary'}
-            size="big"
-            className="start"
-            disabled={!ready || starting.isLoading}
-            onClick={() => (highStakes ? setConfirming(true) : start())}
-            data-focus-first
-            data-testid="start-battle"
-          >
-            {starting.isLoading ? 'Starting...' : 'Battle'}
-          </Button>
-        </ModeChoice>
-        <Together ids={team} team={members.flatMap(({ data }) => (data ? [data] : []))} onSeek={(element) => update({ element })} />
-      </div>
-
-      <div ref={roster} className="prepare-roster">
-        {leaving && <p className="lineup-question" role="status">Who takes the place of {leaving}?</p>}
-        <RosterBrowser
-          renderTile={(creature) => (
-            <button
-              type="button"
-              className="tile"
-              data-tier={creature.species.tier}
-              aria-pressed={team.includes(creature.id) || incoming === creature.id}
-              aria-label={tileLabel(creature)}
-              onClick={() => send({ type: 'tile', id: creature.id })}
-              data-testid="pick-tile"
-            >
-              <TileFace creature={creature} />
-            </button>
-          )}
-        />
-      </div>
+        <ModeChoice mode={mode} onChange={setMode} wagerName={staked?.data?.species.name}><ErrorAlert error={starting.error} /></ModeChoice>
+        <CommandChoice />
+      </Crew>
       {confirming && wagerId && <WagerConfirm creatureId={wagerId} onConfirm={start} onClose={() => setConfirming(false)} />}
     </>
   )

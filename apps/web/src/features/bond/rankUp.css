@@ -1,0 +1,11 @@
+.bond-rise { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+.bond-rise-pair { position: relative; display: grid; place-items: center; width: 100%; padding-block: var(--space-2); background: radial-gradient(closest-side, #ffe3b0 0 40%, #fdeccb 0 70%, transparent 0); }
+.bond-rise-face { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+.bond-rise-face > * { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.bond-rise-pair > .icon { position: absolute; bottom: 0; left: calc(50% + 16 * var(--u)); animation: bond-open 520ms var(--ease-pop) 180ms backwards; }
+@keyframes bond-open { from { transform: translateY(calc(6 * var(--u))) scale(0.5); opacity: 0; } }
+.bond-rise-change { max-width: 40ch; font-size: var(--text-lg); line-height: 1.4; text-wrap: balance; outline: none; }
+.bond-rise h3 { color: var(--c-coral); font-size: var(--pixel-md); line-height: 1; }
+.bond-rise-gifts { display: grid; gap: var(--space-3); justify-self: stretch; text-align: left; }
+.bond-rise-gifts li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-3); line-height: 1.4; }
+.bond-rise-gifts b { display: block; font: 400 var(--pixel-md) / 1.1 var(--font-pixel); }

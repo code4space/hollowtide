@@ -35,7 +35,9 @@
   text-decoration: none;
   white-space: nowrap;
   transform: translate(-50%, -150%);
+  transition: opacity var(--motion-page);
 }
+.spare-spot[data-taken]:not(:hover, :focus-visible) { opacity: 0.2; }
 .spare-spot:is(:hover, :focus-visible) { background: var(--c-tide); }
 .crew-lost { position: absolute; left: 50%; bottom: 40%; transform: translateX(-50%); }
 

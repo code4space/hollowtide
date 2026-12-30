@@ -1,10 +1,10 @@
-/* A framed portrait of 56 by 71 drawn pixels */
+/* A framed portrait of 56 by 79 drawn pixels */
 .tile {
   position: relative;
   display: block;
   flex: none;
   width: calc(56 * var(--u));
-  height: calc(71 * var(--u));
+  height: calc(79 * var(--u));
   padding: 0;
   border: 0;
   background: url('/ui/glint.png') 0 0 / 0 0;
@@ -55,35 +55,63 @@
   background: url('/evolve/stars.png') 0 0 / calc(40 * var(--u)) 100%;
   image-rendering: pixelated;
 }
-.tile-level,
-.tile-kinds {
-  bottom: calc(15 * var(--u));
+/* What it is: role first, elements below */
+.tile-kinds { top: calc(8 * var(--u)); left: calc(4 * var(--u)); display: grid; gap: 1px; padding: 1px var(--u) var(--u) 1px; background: var(--c-ink); }
+.tile-kinds .icon, .tile-bond .icon { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+/* Where it comes from, and a family known by heart */
+.tile-seals { bottom: calc(32 * var(--u)); left: calc(4 * var(--u)); display: grid; }
+.tile-seals .icon { width: calc(8 * var(--u)); height: calc(8 * var(--u)); filter: drop-shadow(1px 0 0 var(--c-ink)) drop-shadow(-1px 0 0 var(--c-ink)) drop-shadow(0 -1px 0 var(--c-ink)); }
+/* Five stars: one glint wanders over the frame now and then */
+.tile-radiant { inset: calc(2 * var(--u)); overflow: hidden; box-shadow: inset 0 0 0 var(--u) rgb(255 233 168 / 0.7); pointer-events: none; }
+.tile-radiant::before { content: ''; position: absolute; inset: 0 -60%; background: linear-gradient(115deg, transparent 47%, rgb(255 250 220 / 0.42) 47% 50%, transparent 50% 52%, rgb(255 250 220 / 0.24) 52% 53%, transparent 53%); transform: translateX(-60%); animation: tile-glint calc(var(--motion-slow) * 8) steps(80) infinite; }
+@keyframes tile-glint { 0%, 78% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .tile-radiant::before { animation: none; transform: none; } }
+/* It works, and will be back */
+.tile-away { right: calc(4 * var(--u)); bottom: calc(41 * var(--u)); left: calc(4 * var(--u)); display: flex; align-items: center; justify-content: center; gap: 3px; height: calc(9 * var(--u)); background: var(--c-brass); box-shadow: 0 calc(-1 * var(--u)) 0 var(--c-ink), 0 var(--u) 0 var(--c-ink); color: var(--c-ink); font: 400 var(--pixel-xs) / 1 var(--font-pixel); white-space: nowrap; }
+.tile-away .icon { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+.tile:has(> .tile-away) .tile-art { filter: brightness(0.72) saturate(0.7); }
+/* How strong it is */
+.tile-line {
+  right: calc(4 * var(--u));
+  bottom: calc(23 * var(--u));
+  left: calc(4 * var(--u));
   display: flex;
   align-items: center;
-  height: calc(10 * var(--u));
+  justify-content: space-between;
+  height: calc(9 * var(--u));
+  padding: 0 calc(1.5 * var(--u));
   background: var(--c-ink);
-}
-.tile-level {
-  left: calc(4 * var(--u));
-  gap: 3px;
-  padding: 0 calc(2 * var(--u)) 0 calc(1.5 * var(--u));
   color: #ffe9a8;
   font: 400 var(--pixel-xs) / 1 var(--font-pixel);
+  white-space: nowrap;
 }
-.tile-level small { color: var(--c-night-muted); font-size: 0.8125rem; }
-.tile-kinds { right: calc(4 * var(--u)); gap: 2px; padding: 0 var(--u); }
+.tile-line small { color: var(--c-night-muted); font-size: 0.8125rem; }
+.tile-power { display: flex; align-items: center; gap: 2px; color: var(--c-white); }
+.tile-power .icon { width: 12px; height: 12px; }
 .tile-name {
   right: calc(5 * var(--u));
-  bottom: calc(3 * var(--u));
+  bottom: calc(12 * var(--u));
   left: calc(5 * var(--u));
-  height: calc(11 * var(--u));
+  height: calc(9 * var(--u));
   overflow: hidden;
-  font: 400 var(--pixel-xs) / calc(11 * var(--u)) var(--font-pixel);
+  /* Grows with the tile, not with the window */
+  font: 400 max(var(--pixel-xs), 7.7 * var(--u)) / calc(9 * var(--u)) var(--font-pixel);
   text-align: center;
   white-space: nowrap;
 }
-@media (min-width: 768px) { .tile-name { font-size: var(--pixel-md); } .tile-level { font-size: var(--pixel-sm); } }
-.tile > .evo-mark { top: calc(1 * var(--u)); right: calc(-4 * var(--u)); }
+.tile > .roost-rarity { right: calc(5 * var(--u)); bottom: calc(3.5 * var(--u)); left: calc(5 * var(--u)); height: calc(8 * var(--u)); font: 400 0.875rem / 1 var(--font-pixel); }
+/* How close the two of you are */
+.tile-bond { right: calc(4 * var(--u)); bottom: calc(32 * var(--u)); padding: var(--u) 1px 0 var(--u); background: var(--c-ink); }
+.tile-gold { inset: calc(-2 * var(--u)); background: url('/icons/bond/tileFrame.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+.tile-wish { top: calc(-2 * var(--u)); left: calc(-2 * var(--u)); width: calc(5 * var(--u)); height: calc(5 * var(--u)); background: var(--c-coral-light); box-shadow: 0 0 0 var(--u) var(--c-ink), inset var(--u) var(--u) 0 #ffd0c0; }
+@media (min-width: 768px) {
+  .tile-line { font-size: var(--pixel-sm); }
+  .tile-line small { font-size: 0.875rem; }
+  .tile-power .icon { width: 16px; height: 16px; }
+  .tile > .roost-rarity { font-size: var(--pixel-xs); }
+}
+.tile > .evo-mark { top: calc(-1 * var(--u)); right: calc(-3 * var(--u)); }
+.tile:has(> .tile-pennant) > .evo-mark { top: calc(22 * var(--u)); }
 
 .tile:is(a, button) { cursor: pointer; transition: transform var(--motion-fast) steps(3); }
 .tile:is(a, button):is(:hover, :focus-visible):not(:disabled) { z-index: 1; transform: translateY(calc(-2 * var(--u))); }
@@ -91,17 +119,20 @@
 .tile:disabled { cursor: not-allowed; }
 .tile:disabled > * { opacity: 0.45; }
 
-/* Chosen for the team: a brass pin and a bright line */
-.tile[aria-pressed='true'] { box-shadow: 0 0 0 var(--u) #fff6cf, 0 0 0 calc(2 * var(--u)) var(--c-ink); }
-.tile[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
+/* In the team: a pennant with its place, and a lit edge */
+.tile-pennant {
   z-index: 1;
-  top: calc(-5 * var(--u));
-  left: calc(50% - 12px);
-  width: 24px;
-  height: 24px;
-  background: url('/icons/ui/check.png') 50% / 24px no-repeat, var(--c-leaf);
-  box-shadow: 0 0 0 var(--u) var(--c-ink);
+  top: calc(-3 * var(--u));
+  right: calc(3 * var(--u));
+  width: calc(17 * var(--u));
+  height: calc(24 * var(--u));
+  padding-top: calc(4 * var(--u));
+  background: url('/evolve/pennant.png') 0 0 / 100% 100%;
+  color: var(--c-white);
+  font: 400 calc(13 * var(--u)) / 1 var(--font-pixel);
+  text-align: center;
+  text-shadow: 0 var(--u) 0 #6b1512;
   image-rendering: pixelated;
 }
+.tile:has(> .tile-pennant), .tile[aria-pressed='true'] { box-shadow: 0 0 0 var(--u) #fff6cf, 0 0 0 calc(2 * var(--u)) var(--c-ink); }
+.tile:has(> .tile-pennant) .tile-frame { --lit: 1; }

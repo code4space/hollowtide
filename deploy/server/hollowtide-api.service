@@ -1,0 +1,44 @@
+[Unit]
+Description=Hollowtide game server
+After=network.target postgresql.service
+Wants=postgresql.service
+ConditionPathExists=/opt/hollowtide/releases/current
+StartLimitIntervalSec=0
+
+[Service]
+User=hollowtide
+Group=hollowtide
+WorkingDirectory=/opt/hollowtide/releases/current/apps/api
+EnvironmentFile=/etc/hollowtide/api.env
+ExecStart=/opt/hollowtide/node/bin/node --enable-source-maps dist/server.js
+Restart=always
+RestartSec=2
+TimeoutStopSec=15
+MemoryMax=4G
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

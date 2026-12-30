@@ -176,7 +176,7 @@ function clutterOnFloor(layer: Layer) {
   coil(layer, 494, floor + 12, 12, ROPES)
 }
 
-export const SHELF = { width: 128, height: 84 }
+export const SHELF = { width: 128, height: 92 }
 // Repeats behind the tiles: one board under every row
 export function shelf(): Layer {
   const { width, height } = SHELF
@@ -187,7 +187,7 @@ export function shelf(): Layer {
     return grain(BOARD, 0.3 + (spot(board, 2, 6) - 0.5) * 0.09 - (seam ? 0.2 : x % 16 === 1 ? -0.07 : 0) - Math.max(0, 14 - y) * 0.012, y + board * 40, x, 17)
   })
   // Tiles stand here
-  const top = 74
+  const top = height - 10
   layer.rect(0, top - 4, width, 4, (x, y) => mix(layer.color(x, y), hex('#120a1e'), 0.2 + (y - top + 4) * 0.08))
   layer.rect(0, top, width, 6, (x, y) => grain(BOARD, [0.99, 0.84, 0.7, 0.6, 0.5, 0.2][y - top]!, x, y, 41))
   layer.rect(0, top + 6, width, 4, (x, y) => mix(layer.color(x, y), hex('#120a1e'), 0.62 - (y - top - 6) * 0.13))

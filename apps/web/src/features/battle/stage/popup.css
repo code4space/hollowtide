@@ -16,23 +16,49 @@
 .popup small { font-size: var(--pixel-sm); line-height: 1; }
 .popup span { display: inline-flex; align-items: center; gap: 3px; }
 .popup img { image-rendering: pixelated; }
+/* What the element did, also below a critical hit */
+.popup em {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  padding: 0 calc(4 * var(--u)) 1px calc(2 * var(--u));
+  background: #ffd35c;
+  color: #3a1d10;
+  box-shadow: 0 0 0 var(--u) #0f0c22;
+  font-style: normal;
+  font-size: var(--pixel-sm);
+  line-height: 1.1;
+  text-shadow: none;
+}
+.popup em[data-effect='resist'] { background: #59608c; color: #e6e9ff; }
+.popup em[data-effect='chain'] { background: #a8efdc; color: #12352f; }
+.popup-notes { margin-top: 5px; gap: calc(3 * var(--u)) !important; }
+.popup-notes em { margin-top: 0; }
 
 .popup[data-size='small'] { --size: 1.75rem; }
 .popup[data-size='middle'] { --size: 2.5rem; }
-.popup[data-size='large'] { --size: 3.5rem; }
-.popup[data-size='huge'] { --size: 4.75rem; }
+.popup[data-size='large'] { --size: 3.25rem; }
+.popup[data-size='huge'] { --size: 4.25rem; }
 @media (max-width: 699px) {
   .popup[data-size='middle'] { --size: 2.125rem; }
   .popup[data-size='large'] { --size: 2.75rem; }
-  .popup[data-size='huge'] { --size: 3.5rem; }
+  .popup[data-size='huge'] { --size: 3.25rem; }
 }
 
-.popup[data-tone='crit'] { --tone: #ff8a6c; }
+.popup[data-tone='crit'] { --tone: #ffe98c; }
+.popup[data-tone='crit'] > span:first-of-type { padding: 0.24em 0.62em 0.28em; background: url('/battle/critical.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+.popup[data-tone='crit'] small { z-index: 1; margin-bottom: -0.6em; }
+.popup[data-tone='crit'] .popup-notes { margin-top: -0.12em; }
 .popup[data-tone='weak'] { --tone: var(--c-dmg-weak); }
 .popup[data-tone='resist'] { --tone: var(--c-dmg-resist); }
 .popup[data-tone='miss'] { --tone: var(--c-dmg-miss); --size: var(--pixel-md); animation-name: popup-miss; }
 .popup[data-tone='heal'] { --tone: var(--c-dmg-heal); animation-name: popup-rise; }
 .popup[data-tone='barrier'] { --tone: var(--c-dmg-barrier); }
+/* Stopped by a pane of glass */
+.popup[data-tone='barrier'][data-size] > span:first-of-type { padding: 0.1em 0.5em 0.16em; border-image: url('/battle/shell.png') 14 fill / calc(7 * var(--u)) stretch; }
+.popup[data-tone='barrier'][data-size], .popup[data-tone='resist'] { animation-name: popup-dull; }
+.popup[data-aside] { animation-name: popup-dull; }
 .popup[data-tone='status']:not([data-size]) { --size: var(--pixel-md); }
 .popup[data-tone='buff'] { --tone: var(--c-danger-medium); --size: var(--pixel-sm); animation-name: popup-rise; }
 .popup[data-tone='debuff'] { --tone: var(--c-danger-high); --size: var(--pixel-sm); animation-name: popup-sink; }
@@ -43,6 +69,12 @@
   10% { transform: scale(0.9); }
   18%, 62% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: translateY(-22px); }
+}
+/* No weight behind it */
+@keyframes popup-dull {
+  0% { opacity: 0; transform: translateY(6px); }
+  12%, 62% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-12px); }
 }
 @keyframes popup-rise {
   0% { opacity: 0; transform: translateY(14px); }

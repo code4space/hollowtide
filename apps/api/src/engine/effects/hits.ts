@@ -3,12 +3,16 @@ import { REACTION_MOMENTUM, SPLASH_OF_CONDUCT } from '../../content/reactions.js
 import { canSuffer, cure, tickAmount } from '../ailments.js';
 import { averageDamage, averageOf, blowOf, chipOf, isWeak, reactionFor, sharedBy, slipChance, strikesOf, type Blow } from '../damage.js';
 import { weaknessHit } from '../bosses.js';
-import { amountOf, conditionOf, elementOf, foesOf, leads, mates } from '../rules.js';
-import { bearer } from '../traits.js';
+import { addLink } from '../chain.js';
+import { alive, amountOf, conditionOf, elementOf, foesOf, leads, lostSince, mates } from '../rules.js';
+import { bearer, canTip, rulesOf } from '../traits.js';
 import { counter, strike } from '../strike.js';
 import { PER_MOMENTUM } from '../foresight.js';
-import { dropBarrier, heal, loseHealth, MOMENTUM } from '../vitals.js';
+import { quirkGain } from '../quirks/worth.js';
+import { dropBarrier, heal, loseHealth, MOMENTUM, spendOpening } from '../vitals.js';
 import { missing, sum, type Cast, type EffectOf, type Plan, type Rule, type Worth } from './kinds.js';
+
+const splashOf = ({ weather }: Plan['state'], { splash = 0, splashInWeather }: HitEffect) => (splashInWeather && !weather ? 0 : splash);
 
 function land(cast: Cast, effect: HitEffect) {
   const { scene, user, target, element, boost } = cast;
@@ -17,37 +21,39 @@ function land(cast: Cast, effect: HitEffect) {
   let landed = false;
   for (const foe of targets) {
     let struck = false;
-    for (const power of strikesOf(user, foe, effect)) {
+    for (const [i, power] of strikesOf(user, foe, effect).entries()) {
       if (foe.hp <= 0 || user.hp <= 0) break;
-      const result = strike(scene, user, foe, blowOf(effect, element, power * boost));
+      const result = strike(scene, user, foe, { ...blowOf(effect, element, power * boost, cast.skilled), ...(i && { opens: false }) });
       if (effect.spendsBarrier) dropBarrier(scene, user);
       if (!result) continue;
       struck = true;
       dealt += result.damage;
       if (result.weak) weaknessHit(scene, user);
-      // Only the first strike gets these
-      if (user.next) Object.assign(user.next, { crit: false, guard: 0 });
+      spendOpening(user);
     }
+    if (struck && cast.skilled) addLink(scene, user, foe);
     if (struck) counter(scene, user, foe);
     landed ||= struck;
   }
   user.next = null;
   if (effect.to !== 'foes') cast.dodged = !landed;
   if (!dealt) return;
-  if (effect.splash) for (const foe of foesOf(scene.state, user)) if (!targets.includes(foe)) loseHealth(scene, foe, dealt * effect.splash, { source: 'splash', by: user });
+  const splash = splashOf(scene.state, effect);
+  if (splash) for (const foe of foesOf(scene.state, user)) if (!targets.includes(foe)) loseHealth(scene, foe, dealt * splash, { source: 'splash', by: user });
   if (effect.drain && user.hp > 0) heal(scene, user, dealt * effect.drain);
 }
 
 const PER_CHIP = 0.04;
+const FEEDS_A_DREAM = 0.08;
 // Everything one hit is good for, beside its damage
-function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: number): number {
+export function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: number, strikes = 1): number {
   const others = foesOf(state, user).filter((other) => other !== foe);
   const reaction = reactionFor(foe, blow.element);
   let score = 0;
-  const chip = foe.broken ? 0 : chipOf(user, foe, blow);
+  const chip = foe.broken ? 0 : chipOf(state, user, foe, blow) * strikes;
   if (chip < foe.guard) score += chip * PER_CHIP;
   else if (chip) score += 0.12 + sight.output(foe) * 0.7 + (leads(state, foe) && state.boss?.omen ? 0.5 : 0);
-  if (isWeak(blow.element, foe)) score += MOMENTUM.weakHit * PER_MOMENTUM;
+  if (isWeak(user, foe, blow)) score += MOMENTUM.weakHit * PER_MOMENTUM * strikes;
   if (reaction) {
     score += REACTION_MOMENTUM * PER_MOMENTUM;
     if (reaction.id === 'wildfire') score += sum(others.filter(({ status }) => !status), (other) => sight.statusWorth(other, 'burn'));
@@ -58,25 +64,27 @@ function sideWorth({ state, user, sight }: Plan, foe: Unit, blow: Blow, damage: 
   const { cues, chance } = state.setUps?.[user.side] ?? { cues: [], chance: 0 };
   for (const cue of cues) score += (chance / cues.length) * (cue === 'marked' ? sight.markWorth(foe) : canSuffer(state, foe, cue) ? sight.statusWorth(foe, cue) : 0);
   // Better let it sleep
-  if (foe.status?.kind === 'sleep' && !bearer(state, user.side, 'deepSleep')) score -= sight.output(foe) * 0.9;
+  if (foe.status?.kind === 'sleep' && !bearer(state, user.side, 'deepSleep')) score -= rulesOf(foe).soundSleep ? FEEDS_A_DREAM : sight.output(foe) * 0.9;
   return score;
 }
 type Unit = Plan['user'];
 function hitWorth(plan: Plan, foe: Unit, effect: HitEffect): Worth {
-  const { state, user, element, boost, sight } = plan;
-  const blow = blowOf(effect, element, effect.power * boost);
+  const { state, user, element, boost, sight, skilled } = plan;
+  const blow = blowOf(effect, element, effect.power * boost, skilled);
   const lands = 1 - slipChance(user, foe);
   const { group, share } = sharedBy(state, foe);
-  const damage = averageOf(state, user, foe, effect, element, boost) * share;
+  const damage = averageOf(state, user, foe, effect, element, boost, skilled) * share;
   const health = foe.hp + (effect.piercing ? 0 : foe.barrier);
-  const fells = damage >= health && !foe.anchored;
-  let score = sight.share(foe, Math.min(damage, health - (foe.anchored ? 1 : 0)) + damage * (group.length - 1)) + (effect.splash ? sum(foesOf(state, user).filter((other) => other !== foe), (other) => sight.share(other, damage * effect.splash!)) : 0);
+  const fells = damage >= health && !foe.anchored && !canTip(foe);
+  const splash = splashOf(state, effect);
+  let score = sight.share(foe, Math.min(damage, health - (foe.anchored ? 1 : 0)) + damage * (group.length - 1)) + (splash ? sum(foesOf(state, user).filter((other) => other !== foe), (other) => sight.share(other, damage * splash)) : 0);
   if (effect.drain) score += Math.min(missing(user), (effect.drain * damage) / user.maxHp) * 0.8;
   const returned = amountOf(foe, 'thorns') + amountOf(foe, 'mirror');
   score -= ((returned * damage) / user.maxHp) * 0.8 + (conditionOf(foe, 'counter') ? sight.output(foe) * 0.6 : 0);
   if (effect.spendsBarrier) score -= (user.barrier / user.maxHp) * 0.5;
   if (sight.planning) score += missing(foe) * 0.08 + (fells ? 0.12 + sight.output(foe) * 1.2 : sideWorth(plan, foe, blow, damage));
   else if (fells) score += 0.1;
+  if (sight.planning) score += quirkGain(plan, foe, { damage: Math.max(0, damage - (effect.piercing ? 0 : foe.barrier)), fells, breaks: !foe.broken && chipOf(state, user, foe, blow) >= foe.guard });
   return { damage: damage * lands, score: score * lands };
 }
 
@@ -121,5 +129,19 @@ export const douseRule: Rule<'douse'> = {
     const bearers = foesOf(state, user).filter((foe) => foe.status?.kind === status);
     const damage = sum(bearers, (foe) => averageDamage(state, user, foe, { element, power: power * boost }));
     return { damage, score: sum(bearers, (foe) => sight.share(foe, Math.min(foe.hp, averageDamage(state, user, foe, { element, power: power * boost }))) - 0.05) };
+  },
+};
+// What was done to the team, shared out among those who did it
+const owed = (state: Plan['state'], user: Unit) => sum(alive(state, user.side), (unit) => lostSince(unit, user.actedAt));
+export const repayRule: Rule<'repay'> = {
+  apply: ({ scene, user, boost }, { share }) => {
+    const debt = owed(scene.state, user) * share * boost;
+    const foes = foesOf(scene.state, user);
+    if (debt >= 1) for (const foe of foes) loseHealth(scene, foe, debt / foes.length, { source: 'link', by: user });
+  },
+  worth: ({ state, user, boost, sight }, { share }) => {
+    const damage = owed(state, user) * share * boost;
+    const foes = foesOf(state, user);
+    return { damage, score: sum(foes, (foe) => sight.share(foe, Math.min(foe.hp, damage / foes.length))) };
   },
 };

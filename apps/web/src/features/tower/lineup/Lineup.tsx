@@ -5,7 +5,7 @@ import { useShortcuts } from '../../../input'
 import { TEAM_SIZE } from '../../../lib/game'
 import { CreatureImage } from '../../../ui/CreatureImage'
 import { KeyHint } from '../../../ui/KeyCap'
-import { PickSheet } from './PickSheet'
+import { CrewSheet, type Foes } from '../../roster/crew'
 import './lineup.css'
 
 function Member({ id }: { id: string }) {
@@ -27,11 +27,13 @@ interface Props {
   team: string[]
   // What the members are called here
   noun: string
+  foes?: Foes
+  hint?: string
   onChange: (team: string[]) => void
 }
 
 // One big button for thumbs
-export function Lineup({ team, noun, onChange }: Props) {
+export function Lineup({ team, noun, foes, hint, onChange }: Props) {
   const [open, setOpen] = useState(false)
   useShortcuts({ t: { label: `Choose ${noun}`, run: () => setOpen(true) } })
 
@@ -42,7 +44,7 @@ export function Lineup({ team, noun, onChange }: Props) {
         {Array.from({ length: TEAM_SIZE }, (_, i) => (team[i] ? <Member key={team[i]} id={team[i]} /> : <Free key={i} />))}
         <span className="trio-change">{team.length ? 'Change' : 'Choose'}<KeyHint name="t" /></span>
       </button>
-      {open && <PickSheet team={team} noun={noun} onChange={onChange} onClose={() => setOpen(false)} />}
+      {open && <CrewSheet title={`Choose ${noun}`} team={team} foes={foes} hint={hint} onDone={onChange} onClose={() => setOpen(false)} />}
     </>
   )
 }

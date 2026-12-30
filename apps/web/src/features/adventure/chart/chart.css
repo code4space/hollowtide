@@ -160,9 +160,9 @@
 @media (max-width: 999px) {
   .chart-spot { scroll-margin: 70px 0 190px; }
   .chart-slip { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .chart-slip > :is(header, .slip-tagline, .slip-facts, .chart-go, .chart-locked) { grid-column: 1 / -1; }
+  .chart-slip > :is(header, .slip-tagline, .slip-facts, .chart-below, .chart-go, .chart-locked) { grid-column: 1 / -1; }
   .chart-slip:not([data-open='true']) > :is(.slip-tagline, .slip-facts) { display: none; }
-  .chart-go, .chart-locked { order: 1; }
+  .chart-slip > :is(.chart-below, .chart-go, .chart-locked) { order: 1; }
   .slip-facts { grid-template-columns: 1fr 1fr; }
   .slip-rule { grid-column: 1 / -1; }
 }

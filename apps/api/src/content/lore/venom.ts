@@ -155,4 +155,48 @@ export const VENOM: Record<string, Lore> = {
     ],
     note: { by: 'odd', text: 'It gave me back a button I lost when I was six. It had been polishing it.' },
   },
+  threadle: {
+    epithet: 'Light, by the Yard',
+    size: '0.1 m, 30 g',
+    diet: 'Dew, gnats, the shine off a teaspoon',
+    habitat: 'The dark corners of the House on Stilts on Lanternmire, which are not as dark as they were. Also keyholes, and whichever sleeve you are not using.',
+    rumour: 'In the House on Stilts there is a corner that glows. If you look straight at it, it pretends to be dust.',
+    origin: 'When Nettie took down her lamps there was still a bit of light left in the house: on the doorknob, along the edge of a knife, in the bottom of a cup. Something very small went round with a spool and wound it up. It would sooner have had wool. That evening Nettie found that she could see her slippers.',
+    nature: 'It hides under its own web, which glows, and it has not thought this through. Look at it, and it shuts six of its eyes. It cannot stand being thanked. Leave the thanks on a saucer, go out, and shut the door loudly enough for it to be sure.',
+    gift: 'A blow that is meant for you has to go through a thread or two on the way, and it arrives lighter. What the threads caught is wound up and combed, and later, when you begin to feel the rest, it is given back to you, warm.',
+    growth: 'It is always on its last inch, and then somebody opens a shutter, and it is rich again. What it would like is one really large piece of work. It has been measuring the sunrise. It thinks that four yards would do.',
+    secrets: [
+      {
+        hint: 'You have a thread on your sleeve.',
+        text: 'Do not pull it off. It is how it knows where you are. It is as fine as breath, and it runs out behind you over bridges and ferries for as long as you care to walk. If you are ever properly lost, hold your arm up in the dark. It will be shining, faintly, in the direction of supper.',
+      },
+      {
+        hint: 'Nettie has a shawl that weighs nothing.',
+        text: 'She thinks it is silk. It is all the light that came in at her window during fourteen nights, while she sat up and looked the other way. The Threadle took it down a strand at a time. She says that she has never owned anything so easy to fall asleep in, and that she cannot think who left it.',
+      },
+    ],
+    note: { by: 'moth', text: 'I said thank you by accident. It fell off the ceiling. I said sorry, and it fell off again.' },
+  },
+  loominous: {
+    epithet: 'The Dawn, Half Finished',
+    size: '0.9 m, 12 kg',
+    diet: 'Dew, first light, ends of gold thread',
+    habitat: 'The top step of the Moon Terraces on the Standing Sea, facing east, from about four in the morning. By day, the rafters of any house without curtains.',
+    rumour: 'Just before sunrise you can hear a loom on the Moon Terraces. The sky over there has a hem.',
+    origin: 'It wanted something large to do. So it climbed up to where the morning comes in, caught hold of the first thread, which is pink, and tied it to a post. It gets about a hand\'s breadth done each day, and then the sun is up, and the rest is wasted on people who are asleep.',
+    nature: 'It carries the loom on its back and its nerves in front. Six legs do the weaving, and two hold on to something. If you walk in, it goes on, only faster, and hopes. Those it is fond of discover that their coats have been lined, often while wearing them.',
+    gift: 'It hangs a cloth between its friends and whatever is coming. You can see the blows land in it, and bulge, and stay there. Later it cuts them out, hems them, and puts them round whoever is shivering. Reach through to get at it, and you find that light can sting.',
+    growth: 'It was very small once, with a spool and one good idea. It means to stay as it is until the dawn is finished. Lately it has noticed that there is a new one every day. It has taken this rather well.',
+    secrets: [
+      {
+        hint: 'Who is the dawn for?',
+        text: 'It is a blanket. It is for an old man who has had a wall of blue water in front of his window for forty years, and has not seen the sun come up in all that time. The Loominous went once and measured him through the glass. He was shorter than it expected. It has taken in the sides.',
+      },
+      {
+        hint: 'There is a grey thread near the edge.',
+        text: 'It is from the morning when the tide stopped. Orla found it with a magnifying glass and pointed out that it could still be unpicked. It thanked her and left it in. People ought to be able to see, it feels, that there was a bad day just there, and that the cloth goes on.',
+      },
+    ],
+    note: { by: 'juno', text: 'My coat has a pink lining now. I did not ask for that. I wear it inside out when nobody is looking.' },
+  },
 };

@@ -1,55 +1,68 @@
-import { and, eq } from 'drizzle-orm';
-import type { Charm, GachaState, ThrowResult } from '@hollowtide/contracts';
-import { RARE_GUARANTEE, RARE_TIER } from '../../content/economy.js';
-import { getSpecies, speciesView } from '../../content/species.js';
+import { eq } from 'drizzle-orm';
+import type { ApproachBody, DrawBody, GachaState, OfferBody, OfferResult, ShadowBody } from '@hollowtide/contracts';
+import { BAIT } from '../../content/capture.js';
 import { withPlayer, type Db, type Tx } from '../../db/client.js';
-import { encounters, players } from '../../db/schema.js';
-import { readBalances, spend } from '../../economy/ledger.js';
-import { conflict, rejected, unauthorized } from '../../http/errors.js';
-import { count, seenKey } from '../journal/counters.js';
-import { addCreature, viewOf } from '../roster/service.js';
-import { catchChance, catches, chancesFor, rollEncounter, type Random } from './odds.js';
+import { encounters, type EncounterRow } from '../../db/schema.js';
+import { conflict, rejected } from '../../http/errors.js';
+import { loadSnapshot } from '../journal/snapshot.js';
+import { viewOf } from '../roster/service.js';
+import { completed, judgeTouches, mendedOf, qualityOf, steadyTouches } from './approach.js';
+import { guestsOf, movedOn, shadowsWait } from './guests.js';
+import type { Random } from './odds.js';
+import { answerTo, putOut } from './offers.js';
+import { search } from './search.js';
+import { callUp } from './shadows.js';
+import { gachaState } from './state.js';
 
-const openEncounter = async (db: Db | Tx, playerId: string) =>
-  (await db.select().from(encounters).where(and(eq(encounters.playerId, playerId), eq(encounters.status, 'open'))))[0] ?? null;
+export { goToPlace, lookAround, pointLens } from './hollows.js';
+export { callOnce } from './mate.js';
+export { gachaState } from './state.js';
+export { visitorsPage } from './visitors.js';
 
-export async function gachaState(db: Db | Tx, playerId: string): Promise<GachaState> {
-  const [player] = await db.select({ drawsSinceRare: players.drawsSinceRare }).from(players).where(eq(players.id, playerId));
-  if (!player) throw unauthorized();
-  const open = await openEncounter(db, playerId);
-  const balances = await readBalances(db, playerId);
-  const species = open && getSpecies(open.speciesId);
-  return {
-    encounter: open && species ? { id: open.id, species: speciesView(species), failedThrows: open.failedThrows, chances: chancesFor(species.tier, open.failedThrows) } : null,
-    balances, pity: { drawsSinceRare: player.drawsSinceRare, guaranteedAt: RARE_GUARANTEE, rareTier: RARE_TIER },
-  };
-}
-
-export const drawEncounter = (db: Db, random: Random, playerId: string, currentId: string | null) => withPlayer(db, playerId, async (tx, player) => {
-  if (!player.starterTaken) throw rejected('starter_needed', 'Choose your first partner before drawing');
-  const open = await openEncounter(tx, playerId);
-  if ((open?.id ?? null) !== currentId) throw conflict('encounter_changed', 'This encounter has already moved on');
-  if (open) await tx.update(encounters).set({ status: 'skipped' }).where(eq(encounters.id, open.id));
-  const { species, drawsSinceRare } = rollEncounter(random, player.drawsSinceRare);
-  const [created] = await tx.insert(encounters).values({ playerId, speciesId: species.id }).returning();
-  await spend(tx, playerId, 'draw', 1, 'draw', `draw:${created!.id}`);
-  await count(tx, playerId, { draws: 1, [seenKey(species.id)]: 1 });
-  await tx.update(players).set({ drawsSinceRare }).where(eq(players.id, playerId));
+export const drawGuest = (db: Db, random: Random, playerId: string, { currentEncounterId, lure }: DrawBody): Promise<GachaState> => withPlayer(db, playerId, async (tx, player) => {
+  if (!player.starterTaken) throw rejected('starter_needed', 'Choose your first partner before searching');
+  const [current, ...waiting] = await guestsOf(tx, playerId);
+  if (current?.shadows) throw shadowsWait();
+  if ((current?.id ?? null) !== currentEncounterId) throw movedOn();
+  if (current?.approach) throw conflict('approach_open', 'It is waiting for you to finish the approach');
+  if (current) await tx.update(encounters).set({ status: 'skipped' }).where(eq(encounters.id, current.id));
+  // Guests of an old party are already paid for
+  if (!waiting.length) await search(tx, random, player, lure);
   return gachaState(tx, playerId);
 });
 
-export const throwCharm = (db: Db, random: Random, playerId: string, encounterId: string, charm: Charm): Promise<ThrowResult> => withPlayer(db, playerId, async (tx) => {
-  const open = await openEncounter(tx, playerId);
-  if (open?.id !== encounterId) throw conflict('encounter_changed', 'This encounter has already moved on');
-  const { tier } = getSpecies(open.speciesId);
-  await spend(tx, playerId, charm, 1, 'throw', `throw:${encounterId}:${open.failedThrows}`);
-  const chance = catchChance(tier, charm, open.failedThrows);
-  if (!catches(random, chance)) {
-    await tx.update(encounters).set({ failedThrows: open.failedThrows + 1 }).where(eq(encounters.id, encounterId));
-    return { caught: false, chance, creature: null, duplicate: null, state: await gachaState(tx, playerId) };
-  }
-  await count(tx, playerId, { befriended: 1, moonCharmsUsed: charm === 'moon' ? 1 : 0 });
-  await tx.update(encounters).set({ status: 'caught' }).where(eq(encounters.id, encounterId));
-  const { creature, duplicate } = await addCreature(tx, playerId, open.speciesId, `catch:${encounterId}`);
-  return { caught: true, chance, creature: await viewOf(tx, creature), duplicate, state: await gachaState(tx, playerId) };
+export const callShadow = (db: Db, playerId: string, { index }: ShadowBody): Promise<GachaState> => withPlayer(db, playerId, async (tx) => {
+  const [guest] = await guestsOf(tx, playerId);
+  if (!guest?.shadows) throw conflict('no_shadows', 'The water is quite still. Nobody is waiting under it');
+  await callUp(tx, guest, index);
+  return gachaState(tx, playerId);
+});
+
+async function guestFor(tx: Tx, playerId: string, { encounterId, refusals }: Pick<OfferBody, 'encounterId' | 'refusals'>): Promise<{ guest: EncounterRow; guests: EncounterRow[] }> {
+  const guests = await guestsOf(tx, playerId);
+  const [guest] = guests;
+  if (guest?.shadows) throw shadowsWait();
+  if (!guest || guest.id !== encounterId || guest.failedThrows !== refusals) throw movedOn();
+  return { guest, guests };
+}
+export const beginApproach = (db: Db, random: Random, playerId: string, { charm, ...body }: ApproachBody): Promise<GachaState> => withPlayer(db, playerId, async (tx) => {
+  const { guest } = await guestFor(tx, playerId, body);
+  if (guest.approach) throw conflict('approach_open', 'The bait is already out');
+  await tx.update(encounters).set({ approach: await putOut(tx, random, guest, charm) }).where(eq(encounters.id, guest.id));
+  return gachaState(tx, playerId);
+});
+
+export const makeOffer = (db: Db, random: Random, playerId: string, { touches, ...body }: OfferBody): Promise<OfferResult> => withPlayer(db, playerId, async (tx, player) => {
+  const { guest } = await guestFor(tx, playerId, body);
+  const approach = completed(guest.approach);
+  if (!approach) throw conflict('no_approach', 'Put some bait out first');
+  const { charm } = approach;
+  const { kin } = (await loadSnapshot(tx, playerId)).facts;
+  if (!touches && !BAIT[charm].sure && !kin.some(({ id }) => id === guest.speciesId)) throw rejected('not_known', 'None of this kind was ever your friend. This one is up to you');
+  const judged = touches ? judgeTouches(approach, touches) : steadyTouches(approach);
+  const { joined, ...answer } = await answerTo(tx, random, player, guest, charm, judged, kin.length);
+  return {
+    ...answer, touches: judged, quality: Math.round(qualityOf(judged, charm) * 100), mended: mendedOf(judged, charm), caught: joined !== null,
+    creature: joined && await viewOf(tx, joined.creature), duplicate: joined?.duplicate ?? null, state: await gachaState(tx, playerId),
+  };
 });

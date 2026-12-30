@@ -2,7 +2,7 @@ import type { AlmanacEntry } from '@hollowtide/contracts'
 import { Link } from 'react-router-dom'
 import { uiIcon } from '../../../lib/art'
 import { Icon } from '../../../ui/Icon'
-import { CHAPTERS, chapterIcon, countsOf, linkTo } from '../chapters'
+import { CHAPTERS, chapterIcon, countsOf, isBeast, linkTo } from '../chapters'
 
 export function ChapterList({ entries }: { entries: readonly AlmanacEntry[] }) {
   return (
@@ -25,7 +25,7 @@ export function ChapterList({ entries }: { entries: readonly AlmanacEntry[] }) {
                 <span className="contents-dots" aria-hidden />
                 {complete
                   ? <img className="contents-seal" src={`/book/seal/${id}.png`} alt="Complete" />
-                  : <span className="contents-tally">{id === 'warden' ? `${met} of ${total} met` : `${befriended} of ${total}`}</span>}
+                  : <span className="contents-tally">{isBeast(id) ? `${met} of ${total} met` : `${befriended} of ${total}`}</span>}
               </Link>
             </li>
           )

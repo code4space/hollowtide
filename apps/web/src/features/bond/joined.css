@@ -1,0 +1,36 @@
+dialog.bond-joined {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  outline: none;
+  background: #0b0a1a;
+  color: var(--c-night-text);
+}
+dialog.bond-joined::backdrop { background: #0b0a1a; }
+.bond-joined-stage.bond-joined-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bond-joined-dusk { position: absolute; inset: 0; background: #0b0a1a; opacity: 0; transition: opacity 900ms steps(8); pointer-events: none; }
+[data-phase='dusk'] .bond-joined-dusk { opacity: 1; }
+[data-phase='shape'] .bond-joined-dusk { opacity: 0.55; }
+.bond-joined-hush { position: absolute; inset: auto 24px 16dvh; text-align: center; font: 400 var(--pixel-lg) / 1.15 var(--font-pixel); text-wrap: balance; text-shadow: 0 var(--u) 0 var(--c-ink); }
+.bond-joined-name.bond-joined-name { position: absolute; top: max(16px, 5dvh); left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: var(--space-1); width: max-content; max-width: calc(100vw - 24px); margin: 0; text-align: center; animation: bond-joined-drop 420ms var(--ease-out) backwards; }
+.bond-joined-name h2 { font: 400 var(--pixel-xl) / 0.95 var(--font-pixel); }
+.bond-joined-name p { font-weight: 700; line-height: 1.35; }
+.bond-joined-traits { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
+@keyframes bond-joined-drop {
+  from { transform: translateY(calc(-40 * var(--u))); opacity: 0; }
+  60% { transform: translateY(calc(3 * var(--u))); opacity: 1; }
+}
+.bond-joined-traits .type-badge { text-shadow: none; }
+/* Low enough to leave its feet alone */
+.bond-joined-foot { position: absolute; inset: auto 0 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2) var(--space-4); padding-inline: 12px; }
+@media (min-width: 768px) { .bond-joined-foot { bottom: 24px; flex-direction: row; } }
+.bond-joined-nature.bond-joined-nature { display: flex; align-items: center; gap: var(--space-3); max-width: min(520px, 100%); padding: var(--space-1) var(--space-3); line-height: 1.4; }
+.bond-joined-nature b { font: 400 var(--pixel-md) / 1 var(--font-pixel); color: var(--c-brass); }
+.bond-joined-skip.bond-joined-skip { position: absolute; top: 16px; right: 16px; }

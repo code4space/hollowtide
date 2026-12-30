@@ -41,7 +41,8 @@ dialog.evo-rite::backdrop { background: #0b0a1a; }
   text-align: center;
   animation: evo-rite-drop 420ms var(--ease-out) backwards;
 }
-.evo-rite-name h2 { font: 400 var(--pixel-xl) / 0.95 var(--font-pixel); }
+/* The longest names still fit on the sign */
+.evo-rite-name h2 { font: 400 min(var(--pixel-xl), calc((var(--foot-x) - 60 * var(--dot) - 22 * var(--u) - 16px) / 5.6)) / 0.95 var(--font-pixel); }
 .evo-rite-epithet { font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .evo-rite-traits { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-2); }
 .evo-rite-traits > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
@@ -60,6 +61,7 @@ dialog.evo-rite::backdrop { background: #0b0a1a; }
   /* Room for the frames, which stand out */
   padding: calc(4 * var(--u));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: calc(7 * var(--u));
   overflow: hidden auto;
@@ -77,9 +79,10 @@ dialog.evo-rite::backdrop { background: #0b0a1a; }
 .evo-rite-kind { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 700; color: var(--c-night-muted); float: right; }
 .evo-rite-kind b { padding: 0 6px; font: 400 var(--pixel-sm) / 1.15 var(--font-pixel); background: #8fdc8a; color: var(--c-ink); }
 [data-fate='grown'] .evo-rite-kind b { background: var(--c-brass); }
-.evo-rite-news .evo-rite-gains { display: grid; grid-template-columns: repeat(4, 1fr); }
-.evo-rite-gains span { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; font: 400 var(--pixel-md) / 0.9 var(--font-pixel); }
-.evo-rite-gains .icon { grid-row: span 2; }
+.evo-rite-news .evo-rite-gains { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px var(--space-3); }
+.evo-rite-gains > span { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 6px; font: 400 var(--pixel-md) / 1 var(--font-pixel); }
+.evo-rite-gains .num { display: inline-flex; align-items: baseline; gap: 5px; }
+.evo-rite-gains i { color: var(--c-night-muted); font-style: normal; font-size: var(--pixel-sm); }
 .evo-rite-gains b { font-weight: 400; }
 .evo-rite-gains small { font-size: var(--pixel-sm); color: #9af08c; }
 .evo-rite-gains [data-gain='less'] { color: #ffb0a0; }
@@ -117,17 +120,14 @@ dialog.evo-rite::backdrop { background: #0b0a1a; }
   .evo-rite-news li { padding: 0 var(--space-1); font-size: var(--text-sm); line-height: 1.3; }
   .evo-rite-news { gap: calc(6 * var(--u)); padding-block: calc(3 * var(--u)); }
   .evo-rite-news h3 { font-size: 1.3rem; }
-  .evo-rite-gains b { display: none; }
-  .evo-rite-gains .icon { grid-row: auto; }
 }
 /* A phone on its side */
 @media (max-height: 520px) and (orientation: landscape) {
   .evo-rite-name.evo-rite-name { padding: calc(5 * var(--u)) calc(7 * var(--u)); }
   .evo-rite-name h2 { font-size: var(--pixel-lg); }
-  .evo-rite-name .evo-rite-traits, .evo-rite-gains b { display: none; }
+  .evo-rite-name .evo-rite-traits { display: none; }
   .evo-rite-news { top: 8px; max-height: calc(100dvh - 16px); gap: calc(6 * var(--u)); }
   .evo-rite-news li { padding: 0; font-size: var(--text-sm); line-height: 1.3; }
-  .evo-rite-gains .icon { grid-row: auto; }
-  .evo-rite-gains span { font-size: var(--pixel-sm); column-gap: 2px; }
+  .evo-rite-gains > span { font-size: var(--pixel-sm); column-gap: 2px; }
   .evo-rite-go.evo-rite-go { bottom: 10px; }
 }

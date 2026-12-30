@@ -1,18 +1,22 @@
 .roost-browser { display: flex; flex-direction: column; gap: var(--space-4); container-type: inline-size; }
 
-/* Every row of 84 drawn pixels ends on a board */
+/* Every row of 92 drawn pixels ends on a board */
 .tile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, calc(56 * var(--u)));
-  grid-auto-rows: calc(84 * var(--u));
+  grid-auto-rows: calc(92 * var(--u));
   justify-content: space-evenly;
   gap: 0 2px;
   padding-inline: 2px;
-  background: url('/evolve/shelf.png') 50% 0 / calc(128 * var(--u)) calc(84 * var(--u));
+  background: url('/evolve/shelf.png') 50% 0 / calc(128 * var(--u)) calc(92 * var(--u));
   box-shadow: 0 0 0 var(--u) var(--c-ink), 0 calc(-3 * var(--u)) 0 0 #5d3a34, 0 calc(-4 * var(--u)) 0 0 #93604a, 0 calc(-5 * var(--u)) 0 var(--u) var(--c-ink);
   image-rendering: pixelated;
 }
 .tile-grid > * { padding-top: calc(3 * var(--u)); }
+/* Rests out of sight. The margin keeps outer marks and takes no calc() */
+@supports (overflow-clip-margin: 36px) {
+  .tile-grid > li { content-visibility: auto; overflow-clip-margin: 36px; }
+}
 .tile-grid[aria-busy='true'] > * { opacity: 0.6; }
 .roost-shelf-blank { display: block; margin: calc(3 * var(--u)) 0 calc(10 * var(--u)); background: rgb(15 12 34 / 0.35); }
 
@@ -20,3 +24,4 @@
 .roost-shelf-pager[data-single='true'] { justify-content: center; }
 .roost-shelf-pager[data-single='true'] .btn { display: none; }
 .roost-shelf-pager [data-testid='page-next'] { flex-direction: row-reverse; }
+.roost-browser { scroll-margin-top: calc(28 * var(--u)); }

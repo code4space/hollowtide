@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { AdventureView, IslandNodeView } from '@hollowtide/contracts'
-import { makeBattle, makeDuel, player } from '../../test/fixtures'
+import { learner, makeBattle, makeDuel, player } from '../../test/fixtures'
+import { makeDeep, restless, settled } from '../deep/tests/deepView'
+import { makeMill, makeWorker, pupil, second } from '../mill/tests/millView'
 import { pickCall } from './call'
 
-const newcomer = { ...player, trainerLevel: 1, creatureCount: 1 }
 const node = (id: string, more: Partial<IslandNodeView> = {}): IslandNodeView => ({
   id, name: id, kind: 'battle', x: 0, y: 0, level: 9, exits: [], cleared: false, foes: null, bossRule: null, firstReward: null, story: [], weather: null, heat: null, bridges: [], ...more,
 })
@@ -20,15 +21,30 @@ const adventure: AdventureView = {
 
 describe('pickCall', () => {
   it('puts an active fight first', () => {
-    expect(pickCall({ player: newcomer, battle: makeBattle() }).testId).toBe('resume-battle')
+    expect(pickCall({ player: learner([]), battle: makeBattle() }).testId).toBe('resume-battle')
   })
 
   it('puts a running duel before everything, because its clock runs', () => {
     expect(pickCall({ player, battle: makeBattle(), duel: makeDuel() })).toMatchObject({ to: '/duel/battle', title: 'Rowan' })
   })
 
-  it('sends a newcomer with draws to find a friend', () => {
-    expect(pickCall({ player: newcomer, adventure })).toMatchObject({ to: '/encounter', tip: expect.any(String) })
+  it('follows the guide while it runs', () => {
+    expect(pickCall({ player: learner([], { to: '/encounter' }), adventure })).toMatchObject({
+      to: '/encounter', place: 'encounter', kicker: 'Step 4 of 11', text: 'Win the first fight', tip: 'Go on.',
+    })
+    expect(pickCall({ player: learner([], { to: '/cove' }), adventure })).toMatchObject({ to: '/cove', place: null })
+  })
+
+  it('fetches whoever is done at the mill, but never talks over the guide', () => {
+    const done = makeMill({ workers: [makeWorker(pupil, { ago: 9 })] })
+    expect(pickCall({ player, adventure, mill: done })).toMatchObject({ to: '/mill', place: 'mill', title: 'Threadle is done', action: 'Bring home', picture: 'mill/view' })
+    expect(pickCall({ player, adventure, mill: makeMill({ workers: [makeWorker(pupil, { ago: 9 }), makeWorker(second, { ago: 9 })] }) }).title).toBe('2 are done')
+    expect(pickCall({ player, adventure, mill: makeMill({ workers: [makeWorker(pupil)] }) }).to).toBe('/adventure')
+    expect(pickCall({ player: learner([]), adventure, mill: done }).testId).toBe('hub-lesson')
+  })
+
+  it('shows the island a step is about', () => {
+    expect(pickCall({ player: learner([]), adventure })).toMatchObject({ title: 'A Landing', picture: 'battle/kiln' })
   })
 
   it('names the next island and what waits there', () => {
@@ -36,7 +52,7 @@ describe('pickCall', () => {
   })
 
   it('remembers where the crew went ashore', () => {
-    const expedition = { id: 'e', islandId: 'kiln', nodeId: 'Landing', moves: [], choices: [], inBattle: false, team: [], wind: null, blocked: [], gauge: null }
+    const expedition = { id: 'e', islandId: 'kiln', nodeId: 'Landing', moves: [], choices: [], inBattle: false, team: [], wind: null, blocked: [], gauge: null, knack: null }
     expect(pickCall({ player, adventure: { ...adventure, expedition } })).toMatchObject({ title: 'Kiln Row', text: 'Waiting at Landing', action: 'Carry on' })
   })
 
@@ -44,7 +60,23 @@ describe('pickCall', () => {
     expect(pickCall({ player: { ...player, storyFinished: true } })).toMatchObject({ to: '/adventure', kicker: 'The tide is back' })
   })
 
+  it('looks under the islands once they are quiet', () => {
+    const finished = { ...player, storyFinished: true }
+    expect(pickCall({ player: finished, deep: makeDeep() })).toMatchObject({ to: '/deep/harrowhull', title: 'Harrowhull', place: 'deep' })
+    expect(pickCall({ player: finished, deep: makeDeep({ sleepers: [settled], restless }) }).kicker).toBe('It cannot sleep')
+    expect(pickCall({ player: finished, deep: makeDeep({ sleepers: [settled] }) }).to).toBe('/adventure')
+    expect(pickCall({ player, adventure, deep: makeDeep() }).to).toBe('/adventure')
+  })
+
+  it('names the place of a dive that is not over', () => {
+    expect(pickCall({ player, battle: makeBattle({ mode: 'deep' }) })).toMatchObject({ place: 'deep', kicker: 'The Undertow' })
+  })
+
+  it('leads back to a trial that is not over', () => {
+    expect(pickCall({ player, battle: makeBattle({ mode: 'trial' }) })).toMatchObject({ picture: 'battle/stillwater', kicker: 'The Reflection', testId: 'resume-battle' })
+  })
+
   it('still knows the way when the islands did not load', () => {
-    expect(pickCall({ player })).toMatchObject({ to: '/adventure', tip: undefined })
+    expect(pickCall({ player })).toMatchObject({ to: '/adventure', title: 'The islands' })
   })
 })

@@ -75,12 +75,12 @@ describe('a duel between two players', () => {
       expect(JSON.stringify(viewer.heard)).not.toContain(rival.id);
       for (const { duel, opening } of viewer.steps()) {
         for (const unit of [...duel.battle.units, ...(opening?.units ?? [])].filter(({ side }) => side === 1)) {
-          expect(unit).toMatchObject({ items: [], finisher: null, intent: null });
+          expect(unit).toMatchObject({ ultimate: null, intent: null });
           for (const { name } of unit.skills) expect(used).toContain(name);
         }
       }
       const own = viewer.steps()[0]!.duel.battle.units.filter(({ side }) => side === 0);
-      expect(own.every(({ items, finisher, skills }) => items.length && finisher && skills.length)).toBe(true);
+      expect(own.every(({ ultimate, skills }) => ultimate && skills.length)).toBe(true);
     }
   });
 });
@@ -138,7 +138,7 @@ describe('what a rival gives away', () => {
     expect(mine.battle.forecast.length).toBeGreaterThan(0);
     expect((await other.current())!.battle.forecast).toEqual([]);
     const active = mine.battle.units.find(({ id }) => id === mine.battle.activeUnit)!;
-    const known = ['attack', 'finisher', ...active.skills.map(({ id }) => id)];
+    const known = ['attack', 'ultimate', ...active.skills.map(({ id }) => id)];
     const rivals = rivalsIn(mine.battle).map(({ id }) => id);
     for (const { action, target } of mine.battle.forecast) { expect(known).toContain(action); expect(rivals).toContain(target); }
 
@@ -188,7 +188,7 @@ describe('the server decides', () => {
     const mirrored = (await other.current())!;
     const attempts = [
       [await player.act(duel, { type: 'attack', target: ownUnit }), 422],
-      [await player.act(duel, { type: 'finisher', target: foe }), 422],
+      [await player.act(duel, { type: 'ultimate', target: foe }), 422],
       [await player.act(duel, { type: 'skill', skillId: 'no-such-skill', target: foe }), 422],
       [await other.act(mirrored, { type: 'defend' }), 422],
       [await player.act({ ...duel, battle: { ...duel.battle, version: 7 } }, { type: 'defend' }), 409],

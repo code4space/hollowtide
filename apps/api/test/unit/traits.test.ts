@@ -1,3 +1,4 @@
+import type { BattleAction } from '@hollowtide/contracts';
 import { describe, expect, it } from 'vitest';
 import type { KitId } from '../../src/content/roster.js';
 import { TRAITS } from '../../src/content/traits.js';
@@ -5,7 +6,7 @@ import { averageDamage, critChance, expectedDamage } from '../../src/engine/dama
 import { barrierFor } from '../../src/engine/rules.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { MOMENTUM } from '../../src/engine/vitals.js';
-import { act, attack, battle, begin, cast, condition, defend, dummy, effectOf, fighter, firstOf, hitsOn, lastOf, only, passRound, unit, until } from './combat-kit.js';
+import { act, attack, battle, begin, cast, condition, defend, dummy, effectOf, fighter, firstOf, hitsOn, lastOf, only, passRound, STURDY, unit, until } from './combat-kit.js';
 
 const blow = { element: 'gale' as const, power: 1 };
 const damage = (state: BattleState, from = 'a0', to = 'b0') => expectedDamage(state, unit(state, from), unit(state, to), blow);
@@ -60,7 +61,7 @@ describe('traits that change a hit', () => {
     if (on === 'marked') unit(state, 'b0').conditions = [condition('marked', 0.2)];
     const guarded = damage(state, 'b0', 'a1');
     unit(state, 'a0').hp = 0;
-    expect(guarded / damage(state, 'b0', 'a1')).toBeCloseTo({ mangrave: 0.92, auroray: 0.8, lampinch: 0.75, bogre: 0.85 }[kit as string]!);
+    expect(guarded / damage(state, 'b0', 'a1')).toBeCloseTo({ mangrave: 1 - TRAITS.mangrave.rules.shelter!, auroray: 0.8, lampinch: 0.75, bogre: 0.85 }[kit as string]!);
   });
   it('sharpens critical hits', () => {
     const chance = (kit: KitId, status: Unit['status']) => {
@@ -75,6 +76,25 @@ describe('traits that change a hit', () => {
     expect(critChance(marked, unit(marked, 'a0'), unit(marked, 'b0'), blow) - calm).toBeCloseTo(TRAITS.borealynx.rules.critAgainst!.by);
     expect(chance('stoatiletto', null)[1]).toBeCloseTo(1.08);
     expect(chance('borealynx', null)[1]).toBeCloseTo(1.04);
+  });
+  it('a roll protects whoever rolls', () => {
+    const state = battle([fighter('Tumbleslate', { spd: 900 })], [dummy()]);
+    const still = damage(state, 'b0', 'a0');
+    unit(state, 'a0').conditions = [condition('rolling', 0.3)];
+    expect(damage(state, 'b0', 'a0') / still).toBeCloseTo(1 - TRAITS.tumbleslate.rules.curled!);
+  });
+  it.each([['hopfuse', 'chainSpark', 'shock'], ['snuffox', 'lastLight', 'burn']] as const)('%s may leave something behind with an attack and with a skill', (kit, skill, kind) => {
+    const { brands } = TRAITS[kit].rules;
+    const share = (action: BattleAction, status: Unit['status'] = null) => Array.from({ length: 300 }, (_, seed) => {
+      const state = battle([fighter(firstOf(kit), { spd: 900 })], [dummy()], { seed: seed * 31 + 1 });
+      unit(state, 'b0').status = status;
+      const { events } = act(state, action);
+      return only(events, 'status').some((event) => event.kind === kind) && shown(events).length > 0;
+    }).filter(Boolean).length / 300;
+    expect(Math.abs(share(attack()) - brands!.chance)).toBeLessThan(0.1);
+    expect(Math.abs(share(cast(skill)) - brands!.chance)).toBeLessThan(0.1);
+    // Not twice
+    expect(share(attack(), { kind, turns: 2 })).toBe(0);
   });
   it('a critical hit feeds the hunter', () => {
     const state = battle([fighter('Borealynx', { spd: 900 })], [dummy()]);
@@ -115,7 +135,7 @@ describe('traits that answer a hit', () => {
 describe('traits for the team', () => {
   it('open the battle', () => {
     const { state, events, opening } = begin([fighter('Rimeregent'), dummy(5), dummy(4, { stats: { hp: 900, atk: 60, def: 100, spd: 4 } })], [fighter('Dolmenace'), fighter('Halcyora', { spd: 100 }), dummy(100)]);
-    expect(['a0', 'a1', 'a2'].map((id) => unit(state, id).barrier > 0)).toEqual([true, false, true]);
+    expect(['a0', 'a1', 'a2'].map((id) => unit(state, id).barrier > 0)).toEqual([true, true, true]);
     expect(unit(state, 'b0')).toMatchObject({ guard: 4, maxGuard: 4 });
     expect(unit(state, 'b2').spd).toBeGreaterThan(unit(battle([dummy()], [dummy(5), dummy(5), dummy(100)]), 'b2').spd);
     expect(shown(events)).toEqual([['a0', named('erminkle')], ['b0', named('cairnlet')], ['b1', named('halcyora')]]);
@@ -123,8 +143,9 @@ describe('traits for the team', () => {
   });
   it('hurry the slowest teammate, whoever that is', () => {
     const speeds = (...others: number[]) => battle([fighter('Halcyora', { spd: 100 }), ...others.map((spd) => dummy(spd))], [dummy()]).units.filter(({ side }) => side === 0).map(({ spd }) => spd);
-    expect(speeds(60, 200)).toEqual([100, 69, 200]);
-    expect(speeds(200, 300)).toEqual([100, 230, 300]);
+    const faster = 1 + TRAITS.halcyora.rules.swift!;
+    expect(speeds(60, 200)).toEqual([100, 60 * faster, 200]);
+    expect(speeds(200, 300)).toEqual([100, 200 * faster, 300]);
     expect(speeds()).toEqual([100]);
   });
   it('make poison last longer, whoever of the team causes it', () => {
@@ -176,7 +197,7 @@ describe('traits for the team', () => {
     unit(state, 'a0').hp = 1000;
     unit(state, 'b0').status = { kind: 'burn', turns: 3 };
     const mossy = act(state, defend);
-    expect(only(mossy.events, 'heal').filter((event) => event.unit === 'a0')).toMatchObject([{ amount: 120, by: 'a1' }]);
+    expect(only(mossy.events, 'heal').filter((event) => event.unit === 'a0')).toMatchObject([{ amount: 160, by: 'a1' }]);
     const next = act(mossy.state, attack());
     expect(next.state.momentum[0] - mossy.state.momentum[0]).toBe(MOMENTUM.attack + TRAITS.filabee.rules.hums!);
     const calm = act(mossy.state, cast('mossBed', 'a2'));
@@ -229,10 +250,18 @@ describe('traits for the team', () => {
     expect(barrierLeft('Bellowhale')).toBe(true);
     expect(barrierLeft('Slagbuck')).toBe(false);
   });
-  it('carries one more bottle', () => {
-    const state = battle([fighter('Tonicat', { spd: 900 }), fighter(firstOf('tonicat'), { usedItems: ['balm'] })], [dummy()]);
-    expect(unit(state, 'a0').items).toEqual(['balm', 'ward', 'balm']);
-    expect(unit(state, 'a1').items).toEqual(['ward', 'balm']);
+  it('opens the spare bottle for the first teammate below 35%, once', () => {
+    const state = battle([fighter('Tonicat', { spd: 900 }), dummy(3), dummy(2)], [dummy(800, { stats: { ...STURDY, spd: 800 } })]);
+    for (const id of ['a1', 'a2']) unit(state, id).hp = 1405;
+    const bottled = (step: ReturnType<typeof act>, id: string) => only(step.events, 'heal').filter(({ unit: healed }) => healed === id).map(({ amount }) => amount);
+    const first = act(act(state, defend).state, attack('a1'));
+    expect(bottled(first, 'a1')).toEqual([Math.round(4000 * TRAITS.tonicat.rules.bottle!)]);
+    expect(shown(first.events)).toContainEqual(['a0', named('tonicat')]);
+    const later = until(first.state, 'b0').state;
+    unit(later, 'a2').barrier = 0;
+    const second = act(later, attack('a2'));
+    expect(unit(second.state, 'a2').hp).toBeLessThan(1400);
+    expect(bottled(second, 'a2')).toEqual([]);
   });
 });
 

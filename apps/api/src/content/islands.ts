@@ -1,7 +1,8 @@
-import type { Element, NodeKind, StoryLine, Tier, WeatherId, Wind } from '@hollowtide/contracts';
+import type { Element, NodeKind, QuirkId, StoryLine, Tier, WeatherId, Wind } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 import type { Grade } from '../engine/types.js';
 import type { BossRuleId } from './bosses.js';
+import type { IslandId } from './companions.js';
 import { DRYBELL } from './islands/drybell.js';
 import { KILN } from './islands/kiln.js';
 import { LANTERNMIRE } from './islands/lanternmire.js';
@@ -11,7 +12,9 @@ import { VANE } from './islands/vane.js';
 export type FoeSlot = { species: string } | { elements: Element[]; tiers: [Tier, Tier] };
 export interface Fight {
   grade: Grade; level: number; strength: number; guard: number; skillRank: number; foes: FoeSlot[];
-  boss?: { rule: BossRuleId; bulk: number; guard: number }; weather?: WeatherId;
+  boss?: { rule: BossRuleId; bulk: number; guard: number }; weather?: WeatherId; quirks?: QuirkId[];
+  // Foes suit the team, as long as it is new
+  welcoming?: true;
 }
 export interface Outcome {
   chance: number; hint: string; text: string; reward?: Amounts; health?: number; reveals?: string[]; heat?: number; wind?: Wind;
@@ -31,7 +34,7 @@ export type TravelRule = { name: string; text: string } & (
   | { kind: 'wind'; start: Wind }
   | { kind: 'seals'; needed: number }
 );
-export interface Island { id: string; name: string; tagline: string; aftermath: string; levels: [number, number]; start: string; travel?: TravelRule; nodes: IslandNode[] }
+export interface Island { id: IslandId; name: string; tagline: string; aftermath: string; levels: [number, number]; start: string; travel?: TravelRule; nodes: IslandNode[] }
 
 // Each island opens when the one before is finished
 export const ISLANDS: Island[] = [DRYBELL, LANTERNMIRE, KILN, VANE, STILLWATER];

@@ -26,6 +26,11 @@
 .gate-slip { transition: transform 320ms var(--ease-out), opacity 200ms steps(4); }
 .gate[data-open='false'] .gate-slip { opacity: 0; transform: translateY(calc(20 * var(--u))); pointer-events: none; z-index: -1; position: absolute; bottom: 0; }
 .gate-form { display: flex; flex-direction: column; gap: var(--space-3); }
+.gate-form > .btn-quiet { align-self: center; }
+.gate-help { font-size: var(--text-sm); }
+.codeslip { width: min(620px, calc(100% - 6 * var(--u))); margin-inline: auto; }
+.codeslip-room { justify-content: center; }
+.codeslip-ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 
 @media (min-width: 1200px) and (min-height: 640px), (min-width: 760px) and (max-aspect-ratio: 1/1) {
   .gate-title img { width: 640px; }

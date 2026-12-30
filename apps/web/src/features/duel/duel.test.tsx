@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { BattleEvent, DuelStep, DuelView } from '@hollowtide/contracts'
 import { creature, friends, isListening, lobby, makeDuel, makeStep, makeUnit, mockApi, player, say, signedInHandlers } from '../../test/fixtures'
@@ -116,9 +116,9 @@ describe('the ring', () => {
       'GET roster': () => ({ body: { creatures: [], total: 60, page: 2, pageCount: 3 } }),
     })
     fireEvent.click(await screen.findByTestId('choose-team'))
-    await waitFor(() => expect(screen.getAllByTestId('picked-out')).toHaveLength(3))
-    fireEvent.click(screen.getAllByTestId('picked-out')[1]!)
-    fireEvent.click(await screen.findByTestId('team-done'))
+    fireEvent.click(await screen.findByTestId('remove-c2'))
+    expect((await button('team-done')).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('modal-close'))
     expect((await screen.findByTestId('duelists-hint')).textContent).toContain('Pick 1 more')
     expect((await button('duel-search')).disabled).toBe(true)
   })
@@ -149,6 +149,14 @@ describe('friends', () => {
     expect((await screen.findByTestId('open-invite')).textContent).toContain('Waiting for Rowan')
     expect(screen.queryByTestId('duel-code')).toBeNull()
     expect(bodyOf('POST duels/invite')).toMatchObject({ friendshipId: 'f1' })
+  })
+
+  it('shows the flag a friend flies, and nothing for who has none', async () => {
+    const flag = { id: 'harrowhull', name: 'The Torn Jack', gilded: true }
+    await open('/duel', { 'GET friends': () => ({ body: { ...friends, friends: [{ ...rowan, status: 'online', flag }, { ...rowan, id: 'f2', username: 'Wren', status: 'online', flag: null }] } }) })
+    const [flies, bare] = await screen.findAllByTestId('friend')
+    expect(within(flies!).getByRole('img', { name: 'Flies The Torn Jack, with gold thread' })).toBeTruthy()
+    expect(within(bare!).queryByRole('img')).toBeNull()
   })
 
   it('explains a name that does not exist, and asks before parting', async () => {
@@ -208,11 +216,11 @@ describe('anywhere in the game', () => {
 describe('a duel on screen', () => {
   const running = (duel: DuelView, handlers: Handlers = {}) => open('/duel/battle', { 'GET duels/current': () => ({ body: { duel } }), ...handlers })
   const strike: BattleEvent[] = [
-    { t: 'move', unit: 'hero', name: 'Attack', target: 'rival', style: 'melee', element: null },
+    { t: 'move', unit: 'hero', id: 'attack', name: 'Attack', target: 'rival', style: 'melee', element: null },
     { t: 'damage', unit: 'rival', amount: 30, hp: 70, barrier: 0, absorbed: 0, crit: false, effect: 'normal', source: 'hit' } as unknown as BattleEvent,
     { t: 'turn', unit: 'rival' },
   ]
-  const after = (patch: Partial<DuelView> = {}) => makeDuel(patch, { version: 1, activeUnit: 'rival', units: [makeUnit('hero', 0), makeUnit('rival', 1, { hp: 70, items: [], skills: [], finisher: null })] })
+  const after = (patch: Partial<DuelView> = {}) => makeDuel(patch, { version: 1, activeUnit: 'rival', units: [makeUnit('hero', 0), makeUnit('rival', 1, { hp: 70, skills: [], ultimate: null })] })
 
   it('sends only the choice, and plays an answer once although it arrives twice', async () => {
     const step = makeStep(after(), { events: strike })

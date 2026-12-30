@@ -1,11 +1,11 @@
+import { isCall } from './calls'
 import type { CardId } from './cards'
 
-export type Step = 'cards' | 'target' | 'items'
+export type Step = 'cards' | 'target'
 
 export interface DeckState {
   step: Step
   card: CardId
-  // A creature, or an item in the tray
   target: string | null
   // The next press confirms it
   armed: boolean
@@ -14,11 +14,10 @@ export interface DeckState {
 }
 
 export type DeckEvent =
-  | { type: 'turn'; unit: string; usable: CardId[]; queued: CardId | null }
+  | { type: 'turn'; unit: string; usable: CardId[]; queued: CardId | null; first?: CardId }
   | { type: 'point'; card: CardId; unit: string }
   | { type: 'arm'; card: CardId; unit: string }
   | { type: 'aim'; card: CardId; unit: string; target: string | null }
-  | { type: 'open'; item: string | null }
   | { type: 'target'; target: string }
   | { type: 'back' }
   | { type: 'done' }
@@ -26,13 +25,14 @@ export type DeckEvent =
 export const FRESH: DeckState = { step: 'cards', card: 'attack', target: null, armed: false, cardOf: {}, lastTargets: [] }
 const RESTING = { step: 'cards', target: null, armed: false } as const
 
-const remember = (state: DeckState, unit: string, card: CardId) => ({ ...state.cardOf, [unit]: card })
+// A command belongs to nobody's own cards
+const remember = ({ cardOf }: DeckState, unit: string, card: CardId) => (isCall(card) ? cardOf : { ...cardOf, [unit]: card })
 
 export function deckReducer(state: DeckState, event: DeckEvent): DeckState {
   switch (event.type) {
     case 'turn': {
       const wanted = event.queued ?? state.cardOf[event.unit]
-      return { ...state, ...RESTING, card: wanted && event.usable.includes(wanted) ? wanted : 'attack' }
+      return { ...state, ...RESTING, card: wanted && event.usable.includes(wanted) ? wanted : (event.first ?? 'attack') }
     }
     case 'point':
       if (state.card === event.card && state.step === 'cards') return state
@@ -41,15 +41,13 @@ export function deckReducer(state: DeckState, event: DeckEvent): DeckState {
       return { ...state, ...RESTING, armed: true, card: event.card, cardOf: remember(state, event.unit, event.card) }
     case 'aim':
       return { ...state, step: 'target', armed: false, card: event.card, target: event.target, cardOf: remember(state, event.unit, event.card) }
-    case 'open':
-      return { ...state, step: 'items', armed: false, card: 'items', target: event.item }
     case 'target':
       return state.step === 'cards' || state.target === event.target ? state : { ...state, target: event.target }
     case 'back':
       return { ...state, ...RESTING }
     case 'done': {
-      const { target, step, lastTargets } = state
-      return { ...state, ...RESTING, lastTargets: target && step === 'target' ? [target, ...lastTargets.filter((id) => id !== target)] : lastTargets }
+      const { target, step, card, lastTargets } = state
+      return { ...state, ...RESTING, card: isCall(card) ? 'attack' : card, lastTargets: target && step === 'target' ? [target, ...lastTargets.filter((id) => id !== target)] : lastTargets }
     }
   }
 }

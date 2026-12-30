@@ -1,0 +1,63 @@
+/* What is left of the fight stands behind the result */
+.sleeper-backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.sleeper-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(15 12 34 / 0.2), rgb(15 12 34 / 0.1) 34%, rgb(15 12 34 / 0.86) 74%); }
+.result[data-won='false'] .sleeper-backdrop { filter: brightness(0.62) saturate(0.8); }
+.result[data-sleeper][data-won='false'] .deep-water { background: none; }
+/* Its face comes first, the team stands before it */
+.result[data-sleeper] .result-head { min-height: clamp(150px, 19vh, 300px); justify-content: flex-start; }
+
+.result[data-sleeper] .result-head .pill { text-align: center; }
+/* A ledge of its own, longer pages pass beneath it */
+.result[data-sleeper] .result-actions { padding-block: var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)); background: #17142e; box-shadow: 0 calc(-1 * var(--u)) 0 #ffcf73, 0 calc(-2 * var(--u)) 0 #17142e; }
+.result[data-sleeper] .result-notes { padding-bottom: var(--space-3); }
+
+.deep-haul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-3); }
+.deep-won { display: flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-4) 6px var(--space-2); color: var(--c-night-text); font: 400 var(--pixel-md) / 1 var(--font-pixel); background: #2b2351; box-shadow: 0 0 0 var(--u) #17142e, inset 0 0 0 var(--u) #ffcf73; }
+.deep-won small { color: #ffcf73; }
+.deep-advice small, .deep-won small { display: block; margin-bottom: 4px; font: 400 var(--pixel-sm) / 1 var(--font-pixel); }
+.deep-won > :first-child { flex: none; width: 62px; object-fit: contain; }
+.deep-won a { display: inline-block; padding-block: 4px; color: #ffe6a8; text-underline-offset: 3px; }
+.deep-face { image-rendering: pixelated; }
+
+.deep-advice h2 { font-size: var(--pixel-lg); line-height: 1; }
+.deep-advice small { color: var(--c-danger, #a5262c); }
+.deep-advice .deep-reason { max-width: 52ch; margin: var(--space-2) auto 0; font-size: var(--text-md); font-weight: 700; }
+.deep-advice .deep-levels { max-width: 60ch; margin: 0 auto; }
+.deep-levels + h2 { margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--u) dashed rgb(23 20 46 / 0.25); }
+.deep-levels a { color: var(--c-tide); font-weight: 800; text-underline-offset: 3px; }
+.deep-learned h2 { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.deep-learned ul { display: grid; gap: var(--space-2); max-width: 60ch; margin: 0 auto; text-align: left; }
+.deep-learned li { padding-left: var(--space-5); background: url('/icons/ui/check.png') 0 4px / 16px no-repeat; image-rendering: pixelated; }
+
+@media (min-width: 1000px) {
+  .result[data-sleeper] .result-notes { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; width: min(1080px, 100%); }
+  .result[data-sleeper] .result-notes > * { width: 100%; }
+  .result[data-sleeper] .result-notes > :only-child, .result[data-sleeper] .result-notes > .spoils, .result[data-sleeper] .result-notes > .alert { grid-column: 1 / -1; }
+  .result[data-sleeper] .result-notes > :is(.deep-learned, .stir, .panel:not(.deep-advice)) { order: 1; }
+  .deep-haul { flex-direction: column; align-items: stretch; }
+  .result[data-sleeper] .result-notes > .deep-haul:not(:has(~ :is(.panel, .stir))) { grid-column: 1 / -1; flex-direction: row; }
+}
+
+@media (max-width: 599px) {
+  .deep-won { flex: 1 1 100%; }
+}
+@media (max-height: 480px) {
+  .result[data-sleeper] { gap: var(--space-2); }
+  .result[data-sleeper] .result-head { min-height: 0; }
+  .result[data-sleeper] .result-head h1 { margin-top: calc(4 * var(--u)); font-size: var(--pixel-lg); }
+  /* What helps next time needs no scrolling */
+  .result[data-sleeper] .victors { order: 1; }
+  .result[data-sleeper] .result-actions { order: 2; padding-block: var(--space-2); }
+  :is(.deep-advice, .deep-learned) { padding-block: var(--space-2); }
+}
+/* Reason and lesson side by side, and nothing to scroll for */
+@media (min-width: 640px) and (max-width: 999px) and (max-height: 480px) {
+  .result[data-sleeper] .result-head { flex-direction: row; gap: var(--space-4); }
+  .result[data-sleeper][data-won='false'] .result-notes:has(.deep-advice + .deep-learned) { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: var(--space-2); }
+  .deep-advice h2 { font-size: var(--pixel-md); }
+  .deep-advice small { margin-bottom: 0; }
+  .deep-advice .deep-reason { margin-top: 2px; }
+  .deep-levels + h2 { margin-top: var(--space-2); padding-top: var(--space-2); }
+  :is(.deep-advice, .deep-learned) :is(p, li) { font-size: var(--text-sm); line-height: 1.3; }
+  .deep-learned ul { gap: 4px; }
+}

@@ -24,6 +24,8 @@ export interface Voice {
   /** Two takes, left and right. */
   wide?: boolean
   danger?: boolean
+  /** Third layer, only for the last phase of a Sleeper. */
+  storm?: boolean
   /** Octave stack that fades at both ends. */
   endless?: number
 }
@@ -46,6 +48,8 @@ export interface Song {
   level?: number
   echo?: { beats: number; feedback: number }
   room?: { seconds: number; dark: number }
+  /** Seconds a jingle rings out. */
+  tail?: number
   voices: Record<string, Voice>
   sections: Record<string, Section>
   form: string

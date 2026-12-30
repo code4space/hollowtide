@@ -4,6 +4,8 @@ import { REACTION_MOMENTUM, REACTIONS } from '../content/reactions.js';
 import type { Element, StatusKind } from '@hollowtide/contracts';
 import { tickAmount } from './ailments.js';
 import { averageDamage, slipChance } from './damage.js';
+import { auraOf } from './quirks/read.js';
+import { isOut, overlaid, rulesOf } from './traits.js';
 import { alive, conditionOf, elementOf, foeOf, foesOf, mates, skillDef, willAct } from './rules.js';
 import type { BattleState, Unit } from './types.js';
 
@@ -12,7 +14,7 @@ const SURE = { soon: 0.75, later: 0.45 };
 // A full bar is worth about half a health bar
 export const PER_MOMENTUM = 0.005;
 export const skillElement = ({ elements }: Pick<Unit, 'elements'>) => elements[1] ?? elements[0]!;
-const idle = (unit: Unit) => unit.broken || unit.status?.kind === 'sleep';
+const idle = (unit: Unit) => unit.broken || isOut(unit);
 
 // What the AI expects of the coming round, worked out once
 export class Foresight {
@@ -25,8 +27,9 @@ export class Foresight {
   }
   // Giant health bars would make damage look useless
   share(unit: Unit, amount: number) { return amount / Math.min(unit.maxHp, this.bar); }
-  // Usual damage of one turn
-  output(unit: Unit): number {
+  // Usual damage of one turn, and what it brings out in others
+  output(unit: Unit): number { return this.own(unit) + auraOf(this.state, unit, (mate) => this.own(mate)); }
+  private own(unit: Unit): number {
     const known = this.outputs.get(unit);
     if (known !== undefined) return known;
     const foes = foesOf(this.state, unit);
@@ -43,7 +46,8 @@ export class Foresight {
     if (taunting.length) return taunting.includes(unit) ? 1 / taunting.length : 0.05;
     if (unit.hidden && team.length > 1) return 0.05;
     const action = foe.intent?.action;
-    if (action && 'target' in action && action.target[0] === unit.id[0]) return action.target === unit.id ? 1 : 0.1;
+    if (action?.type === 'flee') return 0;
+    if (action && 'target' in action && action.target?.[0] === unit.id[0]) return action.target === unit.id ? 1 : 0.1;
     // The hurt are aimed at more often
     const weight = (mate: Unit) => 1.6 - mate.hp / mate.maxHp;
     return weight(unit) / team.reduce((total, mate) => total + weight(mate), 0);
@@ -59,7 +63,7 @@ export class Foresight {
     return threat;
   }
   // Damage a foe is likely to take from the whole other side
-  pressureOn(unit: Unit): number { return 0.6 * foesOf(this.state, unit).reduce((total, foe) => total + this.output(foe), 0); }
+  pressureOn(unit: Unit): number { return 0.6 * foesOf(this.state, unit).reduce((total, foe) => total + this.own(foe), 0); }
   // Chance that slow trouble still finds it standing
   stays(unit: Unit, turns: number): number {
     const doom = (this.pressureOn(unit) * turns) / (2 * Math.max(0.05, unit.hp / unit.maxHp));
@@ -71,10 +75,18 @@ export class Foresight {
     return elementOf(unit) === trigger || skillElement(unit) === trigger;
   }
   statusWorth(target: Unit, kind: StatusKind): number {
-    const tick = tickAmount(this.state, target, kind) / target.maxHp;
+    if (kind === 'sleep' && rulesOf(target).soundSleep) return -0.05;
+    const layer = target.status ? overlaid(this.state, target, kind) : undefined;
+    const { lights = 0, coldBlood = false } = layer ? rulesOf(layer) : {};
+    const ticks = (of: StatusKind) => tickAmount(this.state, target, of) / target.maxHp;
+    const goesOff = lights * ticks('poison');
+    if (layer && target.status?.kind === 'burn') return goesOff;
+    const tick = ticks(kind);
+    // What the old status would still have done
+    const lost = layer && target.status ? target.status.turns * ticks(target.status.kind) : 0;
     const output = this.output(target);
     const stays = this.stays(target, 1.5);
-    const own = { burn: (tick * 3 + output * 0.4) * stays, poison: tick * 4 * stays, chill: 0.05, shock: output * 0.6 * stays, sleep: output * 1.2 }[kind];
+    const own = { burn: (tick * 3 + output * 0.4) * stays, poison: tick * (coldBlood ? 8 : 4) * stays, chill: 0.05, shock: output * 0.6 * stays, sleep: output * 1.2 }[kind] + goesOff - lost;
     if (!this.planning) return own;
     const { trigger, more } = REACTIONS[kind];
     const helpers = alive(this.state, foeOf(target.side)).filter((unit) => this.triggers(unit, kind) && !idle(unit));

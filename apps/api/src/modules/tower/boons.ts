@@ -8,7 +8,7 @@ const OFFERS = 3;
 const FADE = 0.8;
 const SMALLEST = 2;
 const FULL_HEALTH = 0.95;
-const FLAT: Gain[] = ['guard', 'rank', 'items'];
+const FLAT: Gain[] = ['guard', 'rank', 'resolve'];
 const GROUPS: Boon['group'][] = ['care', 'might', 'bargain'];
 
 type Climb = { boons: string[]; team: ExpeditionMember[] };
@@ -25,7 +25,7 @@ function gainsOf({ gains }: Boon, from: number, to: number): Gains {
   return Object.fromEntries((Object.entries(gains) as [Gain, number][]).map(([key, first]) => [key, between(key, first)]));
 }
 export function totalOf(boons: string[], scope: Boon['scope']): Record<Gain, number> {
-  const total: Record<Gain, number> = { hp: 0, atk: 0, def: 0, spd: 0, guard: 0, rank: 0, rest: 0, heal: 0, wake: 0, items: 0 };
+  const total: Record<Gain, number> = { hp: 0, atk: 0, def: 0, spd: 0, guard: 0, rank: 0, rest: 0, heal: 0, wake: 0, resolve: 0 };
   for (const boon of BOONS.filter((each) => each.scope === scope)) {
     for (const [key, value] of Object.entries(gainsOf(boon, 0, countOf(boons, boon.id))) as [Gain, number][]) total[key] += value;
   }
@@ -50,9 +50,9 @@ export const hindered = (foes: UnitSetup[], boons: string[], kind: FloorKind): U
   kind === 'normal' ? foes : foes.map((foe) => changed(foe, [totalOf(boons, 'foes')]));
 
 export function takeBoon({ boons, team }: Climb, id: string): Climb {
-  const { scope, gains: { heal = 0, wake = 0, items } } = getBoon(id);
+  const { scope, gains: { heal = 0, wake = 0 } } = getBoon(id);
   const helped = (member: ExpeditionMember): ExpeditionMember => ({
-    ...member, health: member.health > 0 ? Math.min(1, member.health + heal / 100) : wake / 100, usedItems: items ? [] : member.usedItems,
+    ...member, health: member.health > 0 ? Math.min(1, member.health + heal / 100) : wake / 100,
   });
   return { boons: [...boons, id], team: scope === 'now' ? team.map(helped) : team };
 }
@@ -61,7 +61,6 @@ function useful({ scope, gains }: Boon, team: ExpeditionMember[]): boolean {
   if (scope === 'mourning') return team.length > 1;
   if (scope !== 'now') return true;
   if (gains.wake) return team.some(({ health }) => health <= 0);
-  if (gains.items) return team.some(({ usedItems }) => usedItems.length > 0);
   return team.some(({ health }) => health > 0 && health < FULL_HEALTH);
 }
 // One of each group, never the one just taken

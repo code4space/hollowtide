@@ -1,48 +1,76 @@
+import { useMemo, useState } from 'react'
 import type { CreatureView } from '@hollowtide/contracts'
-import { audio } from '../../../audio/AudioManager'
+import { useVoices } from '../../../audio/useVoices'
 import { roleIcon } from '../../../lib/art'
 import { Bar } from '../../../ui/Bar'
 import { Icon } from '../../../ui/Icon'
 import { Medal } from '../../../ui/Medal'
 import { TypeBadge } from '../../../ui/TypeBadge'
 import { Diorama } from '../../diorama'
+import { ReadButton } from '../../mill'
 import { StirringMark } from '../evolution/StirringMark'
+import type { Prompt } from '../../../life/Familiar'
+import type { Reactions } from '../../../life/reactions'
+import { whoIs } from '../../../life/who'
 import { stirringOf } from '../evolution/needs'
-import { StarRow } from './StarRow'
-import { StarUp } from './StarUp'
+import { AwayNote } from './AwayNote'
+import { FamilySheet } from './family/FamilySheet'
+import { Marks } from './family/Marks'
+import { Shine } from './stars/Shine'
+import { StarRow } from './stars/StarRow'
+import { StarSheet } from './stars/StarSheet'
+import { StarUp } from './stars/StarUp'
 import { mannerOf } from './temperament'
 import './hero.css'
 
 interface Props {
   creature: CreatureView
+  react: Prompt | null
   shards: number | undefined
+  onReact: (kind: Reactions) => void
   // Leads to its paths, null when they are open already
   onStir: (() => void) | null
 }
 
-function Growth({ creature: { exp, expToNext, level, levelCap } }: { creature: CreatureView }) {
-  if (expToNext === null) return <p className="roost-kin-growth"><span>Level {level} is as far as it goes with its stars.</span></p>
+function Growth({ creature }: { creature: CreatureView }) {
+  const { exp, expToNext, level, levelCap } = creature
   return (
     <div className="roost-kin-growth">
-      <Bar kind="exp" label="Experience" value={exp} max={expToNext} />
-      <span>{exp} of {expToNext} to level {level + 1}{level >= levelCap && ', needs another star'}</span>
+      <div>
+        {expToNext === null
+          ? <span>Level {level} is as far as it goes with its stars.</span>
+          : (
+              <>
+                <Bar kind="exp" label="Experience" value={exp} max={expToNext} />
+                <span>{exp} of {expToNext} to level {level + 1}{level >= levelCap && ', needs another star'}</span>
+              </>
+            )}
+      </div>
+      <ReadButton creature={creature} />
     </div>
   )
 }
 
-export function Hero({ creature, shards, onStir }: Props) {
-  const { species, level, star, maxStar, temperament } = creature
+export function Hero({ creature, react, shards, onReact, onStir }: Props) {
+  const { species, level, star, maxStar, temperament, awayUntil } = creature
   const stirring = stirringOf(creature)
+  const [sheet, setSheet] = useState<'stars' | 'family' | null>(null)
+  const close = () => setSheet(null)
+  useVoices([{ form: species.sprite, own: creature.bond.look.voice }])
+  const who = useMemo(() => whoIs(creature), [creature])
   return (
     <section className="roost-kin-hero" aria-label={species.name}>
       <div className="roost-kin-window">
         <Diorama
           element={species.elements[0]!}
           sprite={species.sprite}
+          who={who}
+          react={react}
           label={`${species.name} at home`}
           greeting={`Greet ${species.name}`}
-          onGreet={() => audio.play('select', { pitch: 1.35 })}
-        />
+        >
+          {star === maxStar && <Shine />}
+        </Diorama>
       </div>
       <div className="pixel night roost-kin-plate">
         <div className="roost-kin-line">
@@ -56,8 +84,10 @@ export function Hero({ creature, shards, onStir }: Props) {
             <p className="roost-kin-manner"><strong>{temperament.name}</strong> by nature. It {mannerOf(temperament)}.</p>
           </div>
         </div>
+        {awayUntil && <AwayNote until={awayUntil} />}
         <Growth creature={creature} />
-        <StarUp creature={creature} shards={shards} />
+        <Marks creature={creature} onFamily={() => setSheet('family')} />
+        <StarUp creature={creature} shards={shards} onOpen={() => setSheet('stars')} />
         {stirring === 'ready' && onStir && (
           <button type="button" className="roost-kin-stir" onClick={onStir} data-testid="open-evolution">
             <StirringMark state="ready" />
@@ -65,6 +95,8 @@ export function Hero({ creature, shards, onStir }: Props) {
           </button>
         )}
       </div>
+      {sheet === 'stars' && <StarSheet creature={creature} shards={shards} onReact={onReact} onClose={close} />}
+      {sheet === 'family' && <FamilySheet creature={creature} onClose={close} />}
     </section>
   )
 }

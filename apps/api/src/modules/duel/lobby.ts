@@ -23,7 +23,7 @@ export async function lobbyView(db: Db, { room }: Live, playerId: string): Promi
     db.select().from(players).where(eq(players.id, playerId)),
     db.select({ code: duelInvites.code, expiresAt: duelInvites.expiresAt, friend: players.username }).from(duelInvites)
       .leftJoin(players, eq(players.id, duelInvites.guestId)).where(and(eq(duelInvites.hostId, playerId), stillOpen())),
-    db.select({ id: duelInvites.id, code: duelInvites.code, expiresAt: duelInvites.expiresAt, username: players.username, titleId: players.titleId, rating: players.rating })
+    db.select({ id: duelInvites.id, code: duelInvites.code, expiresAt: duelInvites.expiresAt, username: players.username, titleId: players.titleId, flag: players.flag, rating: players.rating })
       .from(duelInvites).innerJoin(players, eq(players.id, duelInvites.hostId)).where(and(eq(duelInvites.guestId, playerId), stillOpen())),
     paidDuels(db, playerId),
   ]);

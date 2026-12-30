@@ -1,0 +1,23 @@
+.bond-ladder { display: grid; }
+.bond-rung { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: var(--space-3); padding-bottom: var(--space-4); }
+/* The rope between two rungs */
+.bond-rung:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 50px;
+  bottom: -2px;
+  left: calc(24px - var(--u) / 2);
+  width: var(--u);
+  background: repeating-linear-gradient(var(--c-coral) 0 calc(3 * var(--u)), transparent 0 calc(5 * var(--u)));
+}
+.bond-rung[data-reached='false']::before { background: repeating-linear-gradient(var(--c-paper-line) 0 calc(3 * var(--u)), transparent 0 calc(5 * var(--u))); }
+.bond-rung[data-reached='false'] > .icon { filter: grayscale(1) opacity(0.45); }
+.bond-rung > div { min-width: 0; padding-top: var(--space-1); }
+.bond-rung h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--pixel-md); line-height: 1.1; }
+.bond-rung h3 span { display: inline-flex; align-items: center; gap: 4px; color: var(--c-muted); font: 700 var(--text-sm) / 1.4 var(--font-body); }
+.bond-rung[aria-current='step'] h3 span { color: var(--c-coral); }
+.bond-rung-hint { margin-top: 2px; color: var(--c-muted); line-height: 1.4; }
+.bond-rung-past summary { padding-block: 10px; color: var(--c-ink-soft); line-height: 1.5; cursor: pointer; }
+.bond-rung-past summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bond-rung-gifts { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.bond-rung-gifts li { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-2); line-height: 1.4; }

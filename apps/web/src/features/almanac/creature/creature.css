@@ -28,6 +28,8 @@
   view-transition-name: almanac-kin;
   box-shadow: 0 0 0 var(--u) var(--c-ink), 0 0 0 calc(2 * var(--u)) var(--c-paper-line), 0 0 0 calc(3 * var(--u)) var(--c-brass-deep);
 }
+/* Whoever is drawn beside the canvas, on the same spot and in the same pixels */
+.page-plate-giant { position: absolute; left: 50%; bottom: var(--foot); }
 .page-plate-turn { position: absolute; right: 10px; bottom: 10px; z-index: 1; }
 .page-plate-stranger {
   position: absolute;
@@ -73,6 +75,8 @@
 .passage h3 { margin-bottom: 4px; font: 400 var(--pixel-md) / 1.1 var(--font-pixel); color: var(--c-coral); }
 .passage > p,
 .passage-pair p { max-width: 62ch; font-size: max(1.0625rem, var(--text-md)); line-height: 1.6; }
+.creature-places { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block: var(--space-2); }
+.creature-places li { display: flex; align-items: center; gap: var(--space-2); font: 400 var(--pixel-sm) / 1.1 var(--font-pixel); }
 .passage-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4) var(--space-5); }
 .initial {
   float: left;
@@ -137,7 +141,9 @@
 @media (max-width: 480px) {
   .creature-page { --stranger: 2; }
   .size-chart { display: grid; gap: 4px; }
-  .size-words { display: flex; align-items: baseline; gap: 10px; }
+  .size-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .size-words .type-label { white-space: nowrap; }
+  .size-words strong { white-space: normal; }
   .stuck { grid-template-columns: 1fr; justify-items: start; }
   .stuck-blot { position: absolute; right: 12px; top: -10px; width: 96px; }
 }

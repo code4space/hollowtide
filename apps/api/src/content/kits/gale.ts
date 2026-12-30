@@ -1,28 +1,60 @@
-import { grows, skill, type Kit } from '../effects.js';
+import { forAnyone, grows, skill, ultimate, type Kit } from '../effects.js';
 
 export const GALE_KITS = {
   kitelet: {
     knack: skill('loop', 'Loop', 'A 150% hit, then a 35% chance to slip each hit until your next turn', ['enemy', 'melee', 1], 'gale',
       { kind: 'hit', power: 1.5 }, { kind: 'condition', id: 'evasion', turns: 0, to: 'self' }),
-    signature: grows(skill('tailwind', 'Tailwind', 'A 215% hit that raises team speed for 2 turns', ['enemy', 'melee', 2], 'gale',
-      { kind: 'hit', power: 2.15 }, { kind: 'condition', id: 'spdUp', turns: 2, to: 'team' }), 'Also brings a Thunderhead', { kind: 'weather', id: 'thunderhead' }),
+    signature: grows(skill('tailwind', 'Tailwind', 'Three dives of 78% at random foes, the first at your target. Raises team speed for 2 turns', ['enemy', 'melee', 2], 'gale',
+      { kind: 'volley', power: 0.78, shots: 3 }, { kind: 'condition', id: 'spdUp', turns: 2, to: 'team' }), 'Also brings a Thunderhead', { kind: 'weather', id: 'thunderhead' }),
+    ultimate: ultimate('eyeOfTheStorm', 'Eye of the Storm', 'Bring a Thunderhead and dive five times: 72% each at random foes, the first at your target. You slip 35% of hits until your next turn', 'enemy', 'gale',
+      { kind: 'weather', id: 'thunderhead' }, { kind: 'volley', power: 0.72, shots: 5 }, { kind: 'condition', id: 'evasion', turns: 0, to: 'self', amount: 0.35 }),
   },
   auroray: {
     knack: skill('slipVeil', 'Slip Veil', 'Heal a teammate by 16% and give it a 35% chance to slip each hit for 2 turns', ['ally', 'support', 2], 'gale',
       { kind: 'heal', share: 0.16, to: 'target' }, { kind: 'condition', id: 'evasion', turns: 2, to: 'target', amount: 0.35 }),
     signature: skill('polarCurtain', 'Polar Curtain', 'The team has a 20% chance to slip each hit for 2 turns. Each foe has a 70% chance to be chilled', ['team', 'support', 4], 'frost',
       { kind: 'condition', id: 'evasion', turns: 2, to: 'team', amount: 0.2 }, { kind: 'status', status: 'chill', chance: 0.7, to: 'foes' }),
+    ultimate: ultimate('northernLights', 'Northern Lights', 'The team restores 20% HP and slips 35% of all hits for 2 turns. Each foe has an 80% chance to be chilled', 'team', 'frost',
+      { kind: 'heal', share: 0.2, to: 'team' }, { kind: 'condition', id: 'evasion', turns: 2, to: 'team', amount: 0.35 }, { kind: 'status', status: 'chill', chance: 0.8, to: 'foes' }),
   },
   cumulamb: {
     knack: skill('rainShare', 'Rain Share', 'Bring Spring Tide and heal the team by 14%', ['team', 'support', 2], 'tide',
       { kind: 'weather', id: 'springTide' }, { kind: 'heal', share: 0.14, to: 'team' }),
-    signature: grows(skill('softLanding', 'Soft Landing', 'Give a teammate a barrier, and 12% HP a turn for 3 turns', ['ally', 'support', 3], 'gale',
-      { kind: 'barrier', scale: 2, to: 'target' }, { kind: 'condition', id: 'regen', turns: 3, to: 'target', amount: 0.12 }), 'Also cures it', { kind: 'cure', to: 'target' }),
+    signature: grows(skill('softLanding', 'Soft Landing', 'Give a teammate a barrier, 1 Guard, and 13% HP a turn for 3 turns', ['ally', 'support', 3], 'gale',
+      { kind: 'barrier', scale: 2.3, to: 'target' }, { kind: 'mend', guard: 1, to: 'target' }, { kind: 'condition', id: 'regen', turns: 3, to: 'target', amount: 0.13 }), 'Also cures it', { kind: 'cure', to: 'target' }),
+    ultimate: ultimate('rainCheck', 'Rain Check', 'Bring Spring Tide. The team is cured, restores 24% HP and gets a barrier', 'team', 'tide',
+      { kind: 'weather', id: 'springTide' }, { kind: 'cure', to: 'team' }, { kind: 'heal', share: 0.24, to: 'team' }, { kind: 'barrier', scale: 1.1, to: 'team' }),
   },
   bellowhale: {
     knack: skill('drawIn', 'Draw In', 'Foes must target you until your next turn. Raise a barrier and take 12 Momentum from them', ['self', 'guard', 1], 'gale',
-      { kind: 'taunt' }, { kind: 'barrier', scale: 1.6, to: 'self' }, { kind: 'sap', amount: 12 }),
-    signature: skill('deepBreath', 'Deep Breath', 'Restore 16% HP. Your next hit deals double damage', ['self', 'support', 4], 'tide',
-      { kind: 'heal', share: 0.16, to: 'self' }, { kind: 'ready', power: 1 }),
+      { kind: 'taunt' }, { kind: 'barrier', scale: 1.5, to: 'self' }, { kind: 'sap', amount: 12 }),
+    signature: skill('deepBreath', 'Deep Breath', 'Restore 13% HP. Your next hit deals double damage', ['self', 'support', 4], 'tide',
+      { kind: 'heal', share: 0.13, to: 'self' }, { kind: 'ready', power: 1 }),
+    ultimate: ultimate('whaleFall', 'Whale Fall', 'Come down on all of them: 85%, and your whole barrier on top for the first. The other side loses 30 Momentum and the team gets a barrier', 'foes', 'tide',
+      { kind: 'hit', power: 0.85, to: 'foes', spendsBarrier: true }, { kind: 'sap', amount: 30 }, { kind: 'barrier', scale: 1.2, to: 'team' }),
+  },
+  nyaminyut: {
+    knack: forAnyone(skill('nyam', 'Nyam', 'Swallow one effect from anyone on the field: the bad first from friends, the good first from foes. Raise a barrier', ['ally', 'support', 1], 'gloom',
+      { kind: 'swallow' }, { kind: 'barrier', scale: 1.6, to: 'self' })),
+    signature: skill('nyut', 'Nyut', 'Hit every foe for 45%, 45% harder for each effect you hold. Lets them all out', ['foes', 'area', 3], 'gale',
+      { kind: 'hit', power: 0.45, to: 'foes', perHeld: 0.45 }, { kind: 'release' }),
+    ultimate: ultimate('bottomless', 'Bottomless', 'Swallow a buff of every foe and all that is bad on the team. Then let it out on every foe: 80%, and 15% more for each thing swallowed', 'foes', 'gloom',
+      { kind: 'feast' }, { kind: 'hit', power: 0.8, to: 'foes', perHeld: 0.15 }, { kind: 'release' }),
+  },
+  nyamelody: {
+    knack: forAnyone(skill('sweetTooth', 'Sweet Tooth', 'Swallow one effect from anyone: the bad first from friends, the good first from foes. Heal the weakest teammate by 20%', ['ally', 'support', 1], 'gale',
+      { kind: 'swallow' }, { kind: 'heal', share: 0.2, to: 'weakest' })),
+    signature: skill('musicBox', 'Music Box', 'Heal the team by 12%, and 6% more for each effect you hold. Lets them all out', ['team', 'support', 3], 'lumen',
+      { kind: 'heal', share: 0.12, to: 'team', perHeld: 0.06 }, { kind: 'release' }),
+    ultimate: ultimate('encoreEncore', 'Encore, Encore', 'The team restores 16% HP. Then each teammate repeats the last skill it used, at 85%', 'team', 'lumen',
+      { kind: 'heal', share: 0.16, to: 'team' }, { kind: 'encore', share: 0.85 }),
+  },
+  parasquall: {
+    knack: skill('openUp', 'Open Up', 'A 150% hit. Brings a Thunderhead, or keeps the weather that is up for 2 more rounds', ['enemy', 'ranged', 2], 'gale',
+      { kind: 'hit', power: 1.5 }, { kind: 'weather', id: 'thunderhead', keeps: 2 }),
+    signature: grows(skill('cloudburst', 'Cloudburst', 'A 195% hit. In any weather, the other foes take half of it too', ['enemy', 'ranged', 3], 'gale',
+      { kind: 'hit', power: 1.95, splash: 0.5, splashInWeather: true }), 'Also poisons every foe', { kind: 'status', status: 'poison', chance: 1, to: 'foes' }),
+    ultimate: ultimate('eightArms', 'Eight Arms of Rain', 'Eight lashes of 40% at random foes, the first at your target. Then each foe has a 70% chance to be poisoned, and a Thunderhead comes', 'enemy', 'gale',
+      { kind: 'volley', power: 0.4, shots: 8 }, { kind: 'status', status: 'poison', chance: 0.7, to: 'foes' }, { kind: 'weather', id: 'thunderhead', keeps: 2 }),
   },
 } satisfies Record<string, Kit>;

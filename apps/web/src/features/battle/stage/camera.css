@@ -1,0 +1,44 @@
+/* The near camera. The far picture follows a little less */
+.camera { position: absolute; inset: 0; transform-origin: 0 0; transition: transform calc(var(--shot, 260ms) * var(--tempo)) cubic-bezier(0.3, 0, 0.2, 1); }
+.field[data-cinema='true'] .camera, .scene[data-near='true'] > .scene-lens { will-change: transform; }
+.scene-lens { position: absolute; inset: 0; transform-origin: 0 0; transition: transform calc(var(--shot, 260ms) * var(--tempo)) cubic-bezier(0.3, 0, 0.2, 1); }
+
+.flash { position: absolute; inset: 0; z-index: 1190; opacity: 0; pointer-events: none; }
+
+/* The light goes down for everybody else */
+.scene::after { transition: opacity calc(260ms * var(--tempo)) steps(6); }
+.scene[data-dim='true']::after { opacity: var(--dark, 0.6); }
+.field[data-cinema='true'] .actor .actor-hit { transition: filter calc(260ms * var(--tempo)) steps(6); filter: brightness(calc(1 - var(--dark, 0.5) * 0.7)); }
+.field[data-cinema='true'] .actor[data-lit='true'] .actor-hit { filter: none; }
+.field[data-cut='true'] :is(.plate, .ground-ring, .turn-marker) { opacity: 0; }
+
+/* Bars close in */
+.bars { position: absolute; inset: 0; z-index: 1235; pointer-events: none; overflow: hidden; }
+.bars i { position: absolute; inset-inline: 0; height: clamp(28px, 7vh, 72px); background: #0f0c22; }
+.bars i:first-child { top: 0; animation: bars-top calc(240ms * var(--tempo)) steps(8); }
+.bars i:last-child { bottom: 0; animation: bars-low calc(240ms * var(--tempo)) steps(8); }
+@keyframes bars-top { from { transform: translateY(-100%); } }
+@keyframes bars-low { from { transform: translateY(100%); } }
+.battle:has(.bars) :is(.hud, .deck) { opacity: 0.25; transition: opacity calc(200ms * var(--tempo)) steps(5); }
+
+.tally {
+  position: absolute;
+  z-index: 1155;
+  display: flex;
+  align-items: baseline;
+  gap: calc(3 * var(--u));
+  margin: 0;
+  padding: 0 calc(4 * var(--u)) 2px;
+  background: #211d42;
+  box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 calc(-1 * var(--u)) 0 var(--c-brass);
+  color: #ffe98c;
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-sm);
+  line-height: 1.2;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.tally strong { font-weight: 400; animation: tally-bump 120ms steps(3); }
+.tally span { color: #fff; font-size: var(--pixel-md); }
+@keyframes tally-bump { from { transform: scale(1.5); } }

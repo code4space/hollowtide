@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { inflateSync } from 'node:zlib'
 
@@ -40,8 +40,11 @@ function boxOf(alpha: (x: number, y: number) => number, row: number) {
   return [left, top, right, bottom]
 }
 
+// Sleepers have portraits only
+export const sheets = () => readdirSync(SHEETS).sort().map((sprite) => ({ sprite, file: path.join(SHEETS, sprite, 'sheet.png') })).filter(({ file }) => existsSync(file))
+
 // Edges of the idle frame, front then back
-export const bodies = () => Object.fromEntries(readdirSync(SHEETS).sort().map((sprite) => {
-  const alpha = alphaOf(path.join(SHEETS, sprite, 'sheet.png'))
+export const bodies = () => Object.fromEntries(sheets().map(({ sprite, file }) => {
+  const alpha = alphaOf(file)
   return [sprite, [boxOf(alpha, 0), boxOf(alpha, 1)]]
 }))

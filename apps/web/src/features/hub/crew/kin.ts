@@ -1,6 +1,7 @@
+import type { Who } from '../../../life/who'
 import type { Habit, Mark } from './habits'
 import type { Place } from './places'
-import type { Step } from './walk'
+import type { Step } from '../../../life/ground'
 
 export type Act =
   | 'greet' | 'walk' | 'climb' | 'sit' | 'look' | 'sleep' | 'warm' | 'splash' | 'watch' | 'nibble' | 'stretch' | 'shake'
@@ -10,6 +11,7 @@ export interface Kin {
   id: string
   sprite: string
   habit: Habit
+  who?: Who
   x: number
   y: number
   z: number

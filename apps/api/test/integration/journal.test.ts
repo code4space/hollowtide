@@ -8,7 +8,9 @@ import type { Amounts } from '../../src/economy/ledger.js';
 import { dayOf, weekOf } from '../../src/modules/journal/calendar.js';
 import { count, type Tally } from '../../src/modules/journal/counters.js';
 import { dailiesOf, weekliesOf } from '../../src/modules/journal/rota.js';
-import { journalBadge } from '../../src/modules/journal/service.js';
+import { loadSnapshot } from '../../src/modules/journal/snapshot.js';
+import { goalsReady } from '../../src/modules/journal/service.js';
+import { tryFor } from './catching-kit.js';
 import { startGame, type Game } from './harness.js';
 
 let game: Game;
@@ -95,9 +97,10 @@ describe('progress', () => {
     const p = await joinOn(dayWith('daily-friend', 'weekly-friends', 'weekly-draws'));
     game.dice.next = 0;
     const { encounter } = (await p.call('post', '/gacha/draw', { currentEncounterId: null })).body;
+    game.dice.next = null;
     expect(await look(p, 'weekly-draws')).toMatchObject({ progress: 1 });
     expect(await look(p, 'daily-friend')).toMatchObject({ progress: 0, state: 'active' });
-    expect((await p.call('post', '/gacha/throw', { encounterId: encounter.id, charm: 'moon' })).body.caught).toBe(true);
+    expect((await tryFor(game, p, 'yes', 'moon')).creature!.species).toEqual(encounter.species);
     const journal = await journalOf(p);
     expect(goalIn(journal, 'daily-friend')).toMatchObject({ progress: 1, state: 'ready' });
     expect(goalIn(journal, 'weekly-friends')).toMatchObject({ progress: 1, state: 'active' });
@@ -244,7 +247,7 @@ describe('the badge', () => {
     const ready = goals.filter(({ state }) => state === 'ready').length;
     expect(ready).toBeGreaterThanOrEqual(2);
     const queries = vi.spyOn((game.db as unknown as { $client: { query: () => unknown } }).$client, 'query');
-    expect(await journalBadge(game.db, p.id, null)).toEqual({ title: null, goalsReady: ready });
+    expect(goalsReady(await loadSnapshot(game.db, p.id))).toBe(ready);
     expect(queries).toHaveBeenCalledTimes(1);
     queries.mockRestore();
     await claim(p, 'ladder-wins-1');

@@ -1,0 +1,124 @@
+/* What a body does. The place it goes to is set by staging.ts */
+/* Light ones spring, heavy ones take a run-up and land hard */
+.actor { --bend: 0.1; --leap: 9; --lean: 9deg; }
+.actor[data-build='light'] { --bend: 0.08; --leap: 16; --lean: 14deg; }
+.actor[data-build='heavy'] { --bend: 0.15; --leap: 4; --lean: 5deg; }
+.actor[data-act='lunge'] { transition: transform calc(150ms * var(--tempo)) cubic-bezier(0.6, 0, 0.9, 0.5); }
+.actor[data-build='heavy'][data-act='lunge'] { transition: transform calc(165ms * var(--tempo)) cubic-bezier(0.85, 0, 1, 0.55); }
+.actor[data-act='stepIn'] { transition: transform calc(130ms * var(--tempo)) cubic-bezier(0.2, 0.8, 0.4, 1); }
+[data-act='coil'] .actor-act { animation: act-coil calc(165ms * var(--tempo)) steps(5) forwards; }
+@keyframes act-coil { to { transform: translateX(calc(var(--push) * 6 * var(--s))) scale(calc(1 + var(--bend)), calc(1 - var(--bend) * 1.3)); } }
+[data-act='lunge'] .actor-act { animation: act-lunge calc(170ms * var(--tempo)) steps(6) both; }
+@keyframes act-lunge {
+  0% { transform: scale(calc(1 + var(--bend)), calc(1 - var(--bend))); }
+  45% { transform: translateY(calc(-1 * var(--leap) * var(--s))) rotate(calc(var(--push) * -1 * var(--lean))) scale(calc(1 + var(--bend) * 0.4), 1); }
+  100% { transform: rotate(calc(var(--push) * -0.6 * var(--lean))) scale(calc(1 + var(--bend)), calc(1 - var(--bend) * 0.6)); }
+}
+[data-act='gather'] .actor-act { animation: act-gather calc(165ms * var(--tempo)) steps(5) forwards; }
+@keyframes act-gather { to { transform: scale(calc(1 - var(--bend) * 0.4), calc(1 + var(--bend) * 0.7)); } }
+[data-act='kick'] .actor-act { animation: act-kick calc(200ms * var(--tempo)) steps(6) both; }
+@keyframes act-kick {
+  0% { transform: translateX(calc(var(--push) * -4 * var(--s))) scale(calc(1 + var(--bend) * 0.6), calc(1 - var(--bend) * 0.6)); }
+  40% { transform: translateX(calc(var(--push) * 5 * var(--s))) scale(calc(1 - var(--bend) * 0.3), calc(1 + var(--bend) * 0.3)); }
+}
+[data-act='stepIn'] .actor-act { animation: act-step-in calc(240ms * var(--tempo)) steps(6) both; }
+@keyframes act-step-in {
+  40% { transform: translateY(calc(-9 * var(--s))) scale(0.95, 1.06); }
+  72% { transform: scale(1.1, 0.86); }
+}
+.actor-act { width: 100%; height: 100%; transform-origin: var(--middle) var(--ground); }
+.actor[data-act] { transition-duration: calc(110ms * var(--tempo)); }
+.actor[data-act='dash'] { transition: transform calc(150ms * var(--tempo)) cubic-bezier(0.7, 0, 1, 0.5); }
+.actor[data-act='arc'] { transition: transform calc(300ms * var(--tempo)) linear; }
+.actor:is([data-act='plunge'], [data-act='appear'], [data-act='burstOut']) { transition: none; }
+.actor:is([data-act='spin'], [data-act='gallop']) { transition: transform calc(520ms * var(--tempo)) cubic-bezier(0.5, 0, 0.8, 0.7); }
+.actor[data-act='gulp'] { transition: transform calc(260ms * var(--tempo)) ease-in; }
+.actor[data-act='gobble'] { transition: transform calc(190ms * var(--tempo)) ease-out; }
+.actor:is([data-act='cut'], [data-act='swoop']) { transition: transform calc(70ms * var(--tempo)) linear; }
+
+[data-act='brace'] .actor-act { animation: act-brace calc(700ms * var(--tempo)) ease-out both; }
+@keyframes act-brace { 35% { transform: scale(1.08, 0.86); } 70% { transform: scale(0.96, 1.07); } to { transform: none; } }
+[data-act='proclaim'] .actor-act { animation: act-proclaim calc(420ms * var(--tempo)) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes act-proclaim { 30% { transform: scale(1.14, 1.12); } }
+[data-act='sway'] .actor-act { animation: act-sway calc(640ms * var(--tempo)) ease-in-out infinite; }
+@keyframes act-sway { 25% { transform: rotate(-5deg) translateY(calc(-2 * var(--s))); } 75% { transform: rotate(5deg) translateY(calc(-2 * var(--s))); } }
+[data-act='lift'] .actor-act { animation: act-lift calc(620ms * var(--tempo)) ease-out both; }
+@keyframes act-lift { 20% { transform: scale(1.06, 0.9); } to { transform: translateY(calc(-16 * var(--s))); } }
+[data-act='hover'] .actor-act { transform: translateY(calc(-16 * var(--s))); animation: act-hover calc(700ms * var(--tempo)) ease-in-out infinite alternate; }
+@keyframes act-hover { from { transform: translateY(calc(-14 * var(--s))); } to { transform: translateY(calc(-19 * var(--s))); } }
+[data-act='tremble'] .actor-act { animation: act-tremble calc(90ms * var(--tempo)) steps(2) infinite; }
+@keyframes act-tremble { from { transform: translateX(calc(-1 * var(--s))) scale(1.03, 0.94); } to { transform: translateX(var(--s)) scale(1.03, 0.94); } }
+[data-act='dash'] .actor-act { animation: act-dash calc(220ms * var(--tempo)) ease-out both; }
+@keyframes act-dash { 40% { transform: skewX(calc(var(--push) * 14deg)) scale(1.18, 0.9); } }
+[data-act='crouch'] .actor-act { animation: act-crouch calc(420ms * var(--tempo)) ease-out forwards; }
+@keyframes act-crouch { to { transform: scale(1.12, 0.74); } }
+[data-act='arc'] .actor-act { animation: act-arc calc(300ms * var(--tempo)) linear both; }
+@keyframes act-arc {
+  0% { transform: scale(0.9, 1.14); }
+  50% { transform: translateY(calc(-64 * var(--s))); animation-timing-function: ease-in; }
+  92% { transform: scale(0.92, 1.12); }
+  100% { transform: scale(1.12, 0.84); }
+}
+[data-act='skyward'] .actor-act { animation: act-skyward calc(620ms * var(--tempo)) forwards; }
+@keyframes act-skyward { 38% { transform: scale(1.14, 0.7); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); } 90%, to { transform: translateY(calc(-190 * var(--s))) scale(0.84, 1.24); } }
+[data-act='plunge'] .actor-act { animation: act-plunge calc(420ms * var(--tempo)) both; }
+@keyframes act-plunge {
+  0% { transform: translateY(calc(-220 * var(--s))) scale(0.86, 1.2); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.8); }
+  66% { transform: scale(1.26, 0.62); }
+  100% { transform: none; }
+}
+[data-act='swoop'] .actor-act { animation: act-swoop calc(150ms * var(--tempo)) ease-in both; }
+@keyframes act-swoop { from { transform: translateY(calc(-60 * var(--s))) rotate(calc(var(--push) * -24deg)); } }
+[data-act='cut'] .actor-act { animation: act-cut calc(120ms * var(--tempo)) steps(3) both; }
+@keyframes act-cut { from { opacity: 0.2; transform: skewX(calc(var(--push) * 24deg)); } }
+[data-act='vanish'] .actor-act { animation: act-vanish calc(460ms * var(--tempo)) steps(7) forwards; }
+@keyframes act-vanish { to { opacity: 0; transform: translateY(calc(-3 * var(--s))) scale(0.86, 1.08); } }
+[data-act='hidden'] .actor-act { opacity: 0; }
+[data-act='appear'] .actor-act { animation: act-appear calc(260ms * var(--tempo)) steps(5) both; }
+@keyframes act-appear { from { opacity: 0; transform: scale(1.3, 0.8); } }
+[data-act='spinUp'] .actor-act { transform-origin: var(--middle) calc(var(--ground) - var(--tall) / 2); animation: act-spin calc(260ms * var(--tempo)) linear infinite; }
+[data-act='spin'] .actor-act { transform-origin: var(--middle) calc(var(--ground) - var(--tall) / 2); animation: act-spin calc(150ms * var(--tempo)) linear infinite; }
+@keyframes act-spin { to { transform: rotate(calc(var(--push) * -360deg)); } }
+[data-act='paw'] .actor-act { animation: act-paw calc(300ms * var(--tempo)) steps(3) infinite; }
+@keyframes act-paw { 50% { transform: translateY(calc(-3 * var(--s))) rotate(calc(var(--push) * 5deg)); } }
+[data-act='gallop'] .actor-act { animation: act-gallop calc(170ms * var(--tempo)) ease-in-out infinite; }
+@keyframes act-gallop { 50% { transform: translateY(calc(-9 * var(--s))) rotate(calc(var(--push) * -7deg)); } }
+[data-act='sink'] .actor-act { animation: act-sink calc(520ms * var(--tempo)) steps(9) forwards; }
+@keyframes act-sink { to { transform: scale(1.2, 0.02); opacity: 0; } }
+[data-act='burstOut'] .actor-act { animation: act-burst calc(320ms * var(--tempo)) both; }
+@keyframes act-burst { from { transform: translateY(calc(20 * var(--s))) scale(0.7, 0.2); } 45% { transform: translateY(calc(-34 * var(--s))) scale(0.9, 1.2); } }
+/* Comes up again under the flood */
+[data-act='surface'] .actor-act { animation: act-surface calc(1000ms * var(--tempo)) both; }
+@keyframes act-surface { 0%, 58% { opacity: 0; transform: translateY(calc(26 * var(--s))) scale(1.1, 0.7); } 59% { opacity: 1; } 84% { opacity: 1; transform: translateY(calc(-6 * var(--s))) scale(0.97, 1.05); } }
+[data-act='swell'] .actor-act { animation: act-swell calc(760ms * var(--tempo)) steps(10) forwards; }
+@keyframes act-swell { 20% { transform: scale(1.1, 0.8); } to { transform: scale(1.7); } }
+[data-act='hiccup'] .actor-act { animation: act-hiccup calc(560ms * var(--tempo)) both; }
+@keyframes act-hiccup { from { transform: scale(1.7); } 14% { transform: translateY(calc(-9 * var(--s))) scale(1.56, 1.86); } 30% { transform: scale(1.8, 1.56); } 50% { transform: scale(2, 1.36); } 66% { transform: translateY(calc(-8 * var(--s))) scale(0.86, 1.34); } to { transform: none; } }
+[data-act='hop'] .actor-act { animation: act-hop calc(800ms * var(--tempo)) both; }
+@keyframes act-hop {
+  0%, 10%, 38%, 40%, 68%, 70%, 100% { transform: none; }
+  13%, 43%, 73% { transform: scale(1.12, 0.84); }
+  23% { transform: translateY(calc(-11 * var(--s))) scale(0.95, 1.08); }
+  53% { transform: translateY(calc(-15 * var(--s))) scale(0.94, 1.1); }
+  85% { transform: translateY(calc(-21 * var(--s))) scale(0.92, 1.13); }
+  33%, 63%, 96% { transform: scale(1.08, 0.88); }
+}
+[data-act='gulp'] .actor-act { animation: act-gulp calc(420ms * var(--tempo)) both; }
+@keyframes act-gulp { from { transform: scale(1.7); } 45% { transform: scale(2, 1.7); } 62% { transform: scale(2.1, 1.3); } to { transform: scale(1.7); } }
+[data-act='gobble'] .actor-act { animation: act-gobble calc(880ms * var(--tempo)) both; }
+@keyframes act-gobble {
+  from { transform: scale(1.7); }
+  20% { transform: translateY(calc(-46 * var(--s))) scale(1.66, 1.9); animation-timing-function: ease-in; }
+  30% { transform: scale(2.3, 1.4); }
+  42%, 62%, 82% { transform: scale(1.86, 1.78); }
+  52%, 72%, 92% { transform: scale(2.1, 1.54); }
+  to { transform: scale(1.9, 1.7); }
+}
+[data-act='shrink'] .actor-act { animation: act-shrink calc(340ms * var(--tempo)) ease-out both; }
+@keyframes act-shrink { from { transform: scale(1.8, 1.6); } 55% { transform: scale(0.94, 1.08); } }
+[data-act='stomp'] .actor-act { animation: act-stomp calc(460ms * var(--tempo)) both; }
+@keyframes act-stomp {
+  from { transform: scale(1.12, 0.74); }
+  36% { transform: translateY(calc(-40 * var(--s))) scale(0.9, 1.16); animation-timing-function: ease-in; }
+  58% { transform: scale(1.3, 0.62); }
+}

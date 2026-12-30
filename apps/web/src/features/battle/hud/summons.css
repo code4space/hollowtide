@@ -1,0 +1,57 @@
+.helpers { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.helper {
+  --rim: #3f7f8a;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  padding: 0 7px 0 4px;
+  border: 0;
+  background: #211d42;
+  color: var(--c-night-text);
+  box-shadow: inset 0 0 0 2px var(--rim), 0 2px 0 #0f0c22;
+  font-family: var(--font-pixel);
+  font-size: var(--pixel-xs);
+  line-height: 1;
+  cursor: help;
+}
+/* The finger gets more than the eye */
+.helper::before { content: ''; position: absolute; inset: -8px -3px; }
+.helpers[data-side='1'] .helper { --rim: var(--c-coral-light); }
+.helper img { image-rendering: pixelated; }
+.helper b { font-weight: 400; }
+.helper[data-last='true'] b { color: #ffb8a6; }
+
+@media (max-width: 999px) {
+  .helpers { gap: 4px; }
+  .helpers[data-side='0'] { position: absolute; left: 6px; top: 47px; }
+  .hud:has(.chip-tide) > .helpers { left: 66px; }
+  .hud > .hud-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; }
+  .hud-side > .corner { grid-column: 1 / -1; }
+  .hud-side > .foe-wave { grid-column: 2; max-width: none; }
+  .hud-side > .helpers { grid-area: 2 / 1; margin-block: -4px; }
+  .helper { height: 18px; padding: 0 5px 0 3px; }
+  .helper::before { inset: -5px -4px -16px; }
+  .helper img { width: 16px; height: 16px; }
+}
+/* Hangs below the header without making it taller */
+@media (min-width: 1000px) {
+  .helpers { position: absolute; z-index: 1; }
+  .helpers[data-side='1'] { right: 0; top: calc(100% + 4px); }
+  .helpers[data-side='0'] { left: 12px; top: 64px; }
+  .hud:has(> .helpers[data-side='0']) .boss-corner { top: 104px; }
+}
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .helper { height: 58px; padding: 0 12px 0 8px; }
+  .helper img { width: 48px; height: 48px; }
+  .helpers[data-side='0'] { top: 90px; }
+  .hud:has(> .helpers[data-side='0']) .boss-corner { top: 160px; }
+}
+/* Three a side only fit with the number on the icon */
+@media (max-width: 599px) {
+  .helpers:has(> :nth-child(3)) { gap: 2px; }
+  .helpers:has(> :nth-child(3)) .helper { padding: 0 6px 0 2px; }
+  .helpers:has(> :nth-child(3)) .helper::before { inset-inline: -1px; }
+  .helpers:has(> :nth-child(3)) .helper b { position: absolute; right: 1px; bottom: -3px; text-shadow: 1px 0 #0f0c22, -1px 0 #0f0c22, 0 1px #0f0c22, 0 -1px #0f0c22; }
+}

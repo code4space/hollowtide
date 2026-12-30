@@ -1,11 +1,14 @@
-// Usage: node art/listening/export.ts [track names]
+// Usage: node art/listening/export.ts [track names, or: jingles effects ultimates lastwords]
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { renderSong } from '../../src/audio/engine/render.ts'
-import { JINGLES, SOUNDS, TRACKS } from '../../src/audio/names.ts'
+import { FORMS, JINGLES, SOUNDS, TRACKS } from '../../src/audio/names.ts'
 import { songs } from '../../src/audio/score/index.ts'
 import { jingles } from '../../src/audio/score/jingles.ts'
 import { renderSound } from '../../src/audio/sounds/bank.ts'
+import { ULTIMATES } from '../../src/audio/sounds/ultimates/beats.ts'
+import { renderUltimate } from '../../src/audio/sounds/ultimates/index.ts'
+import { renderVoice } from '../../src/audio/voices/index.ts'
 
 const RATE = 32_000
 type Pair = [Float32Array, Float32Array]
@@ -44,9 +47,26 @@ function save(name: string, [left, right]: Pair) {
   writeFileSync(path.join(import.meta.dirname, `${name}.wav`), file)
 }
 
-const wanted = process.argv.slice(2)
+/** One long file, and a list that says when each sound begins. */
+function saveList(file: string, sounds: { name: string; pair: Pair }[]) {
+  const gap = RATE * 0.6
+  let at = 0
+  const lines = sounds.map(({ name, pair }) => {
+    const line = `${(at / RATE).toFixed(1).padStart(6)}s  ${name}`
+    at += pair[0].length + gap
+    return line
+  })
+  save(file, join(sounds.map(({ pair }) => pair), gap))
+  writeFileSync(path.join(import.meta.dirname, `${file}.txt`), `${lines.join('\n')}\n`)
+  console.log(`${file}.wav, ${file}.txt`)
+}
+
+const asPair = (sides: Float32Array[]): Pair => [sides[0]!, sides[1] ?? sides[0]!]
+const words = process.argv.slice(2)
+const wants = (name: string) => !words.length || words.includes(name)
+
 for (const name of TRACKS) {
-  if (wanted.length && !wanted.includes(name)) continue
+  if (!wants(name)) continue
   const { base, danger } = renderSong(songs[name])
   const [left, right] = base
   // second pass adds the danger layer
@@ -55,17 +75,9 @@ for (const name of TRACKS) {
   console.log(`${name}.wav`)
 }
 
-if (!wanted.length) {
-  save('jingles', join(JINGLES.map((name) => renderSong(jingles[name], { loop: false }).base), RATE / 2))
-  const gap = RATE * 0.6
-  let at = 0
-  const cues = SOUNDS.map((name) => {
-    const samples = renderSound(name)
-    const cue = `${(at / RATE).toFixed(1).padStart(6)}s  ${name}`
-    at += samples.length + gap
-    return { samples, cue }
-  })
-  save('effects', join(cues.map(({ samples }) => [samples, samples]), gap))
-  writeFileSync(path.join(import.meta.dirname, 'effects.txt'), `${cues.map(({ cue }) => cue).join('\n')}\n`)
-  console.log('jingles.wav, effects.wav, effects.txt')
+if (wants('jingles')) save('jingles', join(JINGLES.map((name) => renderSong(jingles[name], { loop: false }).base), RATE / 2))
+if (wants('effects')) saveList('effects', SOUNDS.map((name) => ({ name, pair: asPair([renderSound(name)]) })))
+if (wants('ultimates')) {
+  saveList('ultimates', ULTIMATES.map((id) => ({ name: id, pair: join([asPair(renderUltimate(id, 'rise')), asPair(renderUltimate(id, 'strike'))]) })))
 }
+if (wants('lastwords')) saveList('lastwords', FORMS.map((form) => ({ name: form, pair: asPair(renderVoice(form, 'faint')) })))

@@ -1,5 +1,5 @@
 import type { Place } from '../crew/places'
-import type { Ground } from '../crew/walk'
+import type { Ground } from '../../../life/ground'
 import type { Cover } from '../viewport'
 import type { Camera } from './camera'
 import { FLOOR } from './layouts'

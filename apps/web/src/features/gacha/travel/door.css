@@ -1,0 +1,5 @@
+.hollow-door.pixel { display: flex; align-items: center; gap: var(--space-3); max-width: none; min-height: 64px; color: var(--c-night-text); font-size: var(--text-sm); text-decoration: none; }
+.hollow-door > img { flex: none; image-rendering: pixelated; }
+.hollow-door > span { flex: 1; min-width: 0; line-height: 1.3; }
+.hollow-door strong { display: block; color: var(--c-brass); font: 400 var(--pixel-md) / 1.1 var(--font-pixel); }
+.hollow-door:is(:hover, :focus-visible) > img { translate: 0 calc(-1 * var(--u)); }

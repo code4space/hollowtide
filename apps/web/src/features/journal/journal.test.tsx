@@ -1,16 +1,17 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { GoalView, JournalView } from '@hollowtide/contracts'
-import { mockApi, signedInHandlers } from '../../test/fixtures'
+import type { Feature, GoalView, JournalView } from '@hollowtide/contracts'
+import { learner, mockApi, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
 import { TimeLeft } from './TimeLeft'
 import { formatCountdown } from './time'
 import { addUp, firstReadyPage, metalOf, pageNamed, urgentFirst } from './goals'
+import { LADDERS } from '../../../../api/src/content/goals/ladders'
 import { senderOf, sketchOf, stampColumn } from './journalArt'
 
 const goal = (id: string, patch: Partial<GoalView> = {}): GoalView => ({
   id, kind: 'side', topic: 'combat', title: `Goal ${id}`, text: 'Do it.', progress: 1, target: 3, reward: { dust: 20 },
-  titleReward: null, state: 'active', step: null, ...patch,
+  titleReward: null, state: 'active', step: null, familiar: null, ...patch,
 })
 const journal = (goals: GoalView[]): JournalView => ({
   goals, dailyEndsAt: '2030-01-02T00:00:00.000Z', weeklyEndsAt: '2030-01-07T00:00:00.000Z', titles: [], titleId: null,
@@ -70,6 +71,11 @@ describe('pictures for goals', () => {
   it('draws unknown ones as their topic, place or keeper', () => {
     expect(stampColumn(goal('ladder-guards-2'))).toBe(1)
     expect(stampColumn(goal('ladder-new-1', { topic: 'tower' }))).toBe(21)
+  })
+
+  it('gives every ladder a stamp of its own', () => {
+    const ladders = new Map(LADDERS.map((step) => [step.id.replace(/-\d+$/, ''), stampColumn(step)]))
+    expect(new Set(ladders.values()).size).toBe(ladders.size)
     expect(sketchOf('story-kiln-warden')).toEqual({ src: '/journal/story-kiln-warden.png', place: 'Kiln Atoll' })
     expect(sketchOf('story-new-camp').place).toBe('Somewhere out there')
     expect(senderOf('side-moth-tower').name).toBe('Moth')
@@ -92,6 +98,32 @@ describe('journal screen', () => {
     await waitFor(() => expect(screen.queryByTestId('claim-g1')).toBeNull())
     expect(screen.getByTestId('goal-g1').textContent).toContain('Logged')
     expect(calls.find(({ key }) => key === 'POST journal/claim')?.body).toEqual({ goalId: 'g1' })
+  })
+
+  it('lets the reward be read before anybody has news', async () => {
+    const OPEN: Feature[] = ['cove', 'harbour', 'journal']
+    const ready = goal('g1', { state: 'ready', progress: 3 })
+    let who = learner(OPEN, { id: 'pages', to: '/journal' })
+    localStorage.setItem('hollowtide.guide.p1', JSON.stringify({ seen: OPEN, visited: OPEN, hints: ['claim'], offered: OPEN, told: 'pages', folded: false, goodbye: false }))
+    mockApi({
+      ...signedInHandlers,
+      'POST auth/refresh': () => ({ body: { accessToken: 'token-1', player: who } }),
+      'GET player': () => ({ body: who }),
+      'GET journal': () => ({ body: journal([ready]) }),
+      'POST journal/claim': () => {
+        who = learner([...OPEN, 'bonds', 'evolution'], { id: 'wishes', task: 'Make it curious', to: '/cove' })
+        return { body: { journal: journal([{ ...ready, state: 'claimed' }]), balances: { pearl: 2 } } }
+      },
+    })
+    renderApp('/journal')
+    fireEvent.click(await screen.findByTestId('claim-g1'))
+    await screen.findByTestId('claim-result')
+    await waitFor(() => expect(screen.getByTestId('guide-token').textContent).toContain('Make it curious'))
+    expect(screen.queryByTestId('news-card')).toBeNull()
+    fireEvent.click(screen.getByTestId('claim-close'))
+    // Wishes are Perrin's next task, so only the other one is news
+    expect((await screen.findByTestId('news-card')).textContent).toContain('Evolution')
+    expect(screen.getByTestId('news-card').textContent).not.toContain('Wishes')
   })
 
   it('shows why a claim was refused', async () => {

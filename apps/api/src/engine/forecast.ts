@@ -1,34 +1,93 @@
 import type { HitEffect, SkillEffect } from '../content/effects.js';
-import { effectiveness } from '../content/elements.js';
-import { FINISHERS, RANK_BONUS } from '../content/skills.js';
-import type { Element, ForecastView } from '@hollowtide/contracts';
-import { averageOf, blowOf, chipOf, reactionFor, sharedBy } from './damage.js';
-import { conditionOf, elementOf, FINISHER_COST, foesOf, skillDef } from './rules.js';
+import type { Element, ForecastView, IntentHit } from '@hollowtide/contracts';
+import { averageOf, blowOf, chipOf, crushOn, effectOn, reactionFor, sharedBy } from './damage.js';
+import { runEffects } from './effects/index.js';
+import { conditionOf, elementOf, ULTIMATE_COST, foesOf, skillDef, ultimateDef, unitOf } from './rules.js';
 import { covererOf, targetsFor } from './targets.js';
-import type { BattleState, Unit } from './types.js';
+import { floorOf, playedBy } from './sleepers/index.js';
+import { stageIn } from './sleepers/common.js';
+import type { BattleState, FleeAction, PlainAction, ScriptAction, Unit } from './types.js';
+import { canTip, PLAIN_ATTACK } from './traits.js';
 
-const isHit = (effect: SkillEffect): effect is HitEffect => effect.kind === 'hit';
+// A volley counts as what the target can expect of it
+function hitIn(effects: SkillEffect[], foes: number): HitEffect | undefined {
+  for (const effect of effects) {
+    if (effect.kind === 'hit') return effect;
+    if (effect.kind === 'volley') return { kind: 'hit', power: effect.power * (1 + (effect.shots - 1) / Math.max(1, foes)), critBonus: effect.critBonus };
+  }
+}
 
-function look(state: BattleState, unit: Unit, aimed: Unit, action: string, element: Element, hit: HitEffect, boost: number): ForecastView {
+const PREPARES: SkillEffect['kind'][] = ['ready', 'condition', 'weather', 'roll', 'gather'];
+interface Aim { state: BattleState; unit: Unit; target: Unit }
+// The field as the hit will find it
+function prepared(aim: Aim, effects: SkillEffect[], element: Element, boost = 1): Aim {
+  const first = effects.slice(0, effects.findIndex(({ kind }) => kind === 'hit' || kind === 'volley')).filter(({ kind }) => PREPARES.includes(kind));
+  if (!first.length) return aim;
+  const state = structuredClone(aim.state);
+  const [unit, target] = [unitOf(state, aim.unit.id)!, unitOf(state, aim.target.id)!];
+  runEffects({ scene: { state, events: [] }, user: unit, target, element, boost, name: '', dodged: false, skilled: true }, first);
+  return { state, unit, target };
+}
+
+function look({ state, unit, target: aimed }: Aim, action: string, element: Element, hit: HitEffect, boost = 1): ForecastView {
   const target = (hit.to !== 'foes' && covererOf(state, aimed)) || aimed;
-  const blow = blowOf(hit, element, hit.power * boost);
-  const damage = Math.max(1, Math.round(averageOf(state, unit, target, hit, element, boost) * sharedBy(state, target).share));
-  const effect = effectiveness(element, target.elements);
+  const skilled = action !== 'attack' && action !== 'script';
+  const blow = blowOf(hit, element, hit.power * boost, skilled);
+  const damage = Math.max(1, Math.round(averageOf(state, unit, target, hit, element, boost, skilled) * sharedBy(state, target).share));
+  const effect = effectOn(unit, target, { element });
   const reaction = reactionFor(target, element);
+  const enough = damage >= target.hp + (hit.piercing ? 0 : target.barrier);
+  const holds = target.anchored || canTip(target) || floorOf(state, target) > 0;
   return {
     action, target: aimed.id, damage, effect: effect > 1.05 ? 'weak' : effect < 0.95 ? 'resist' : 'normal', reaction: reaction && { id: reaction.id, name: reaction.name },
-    breaks: !target.broken && chipOf(unit, target, blow) >= target.guard, fells: !target.anchored && damage >= target.hp + (hit.piercing ? 0 : target.barrier),
+    breaks: !target.broken && chipOf(state, unit, target, blow) >= target.guard, fells: enough && !holds, ...(enough && holds && { holds }),
   };
+}
+// Whom an announced move will hurt, and how much
+export function intentHits(state: BattleState, unit: Unit, action: PlainAction | FleeAction): IntentHit[] {
+  if (action.type === 'flee' || action.type === 'defend') return [];
+  const def = action.type === 'skill' ? skillDef(unit, action.skillId) : action.type === 'ultimate' ? ultimateDef(unit) : null;
+  const effects = def?.effects ?? PLAIN_ATTACK;
+  const foes = foesOf(state, unit);
+  const hit = hitIn(effects, foes.length);
+  if (!hit) return [];
+  const element = def?.element ?? elementOf(unit);
+  return foes.filter(({ id }) => hit.to === 'foes' || id === action.target).map((target) => {
+    const { damage, fells } = look(prepared({ state, unit, target }, effects, element), action.type, element, hit);
+    const met = (hit.to !== 'foes' && covererOf(state, target)) || target;
+    return { id: met.id, damage, fells };
+  });
+}
+// The same for a great beast. Whatever is only being raised hurts nobody yet
+export function scriptHits(state: BattleState, unit: Unit, { move, target: targetId, winds }: ScriptAction): IntentHit[] {
+  if (winds) return [];
+  const marked = unitOf(state, targetId);
+  const { skill, target: aimed, boost } = playedBy(stageIn(state)!, unit, move, marked && marked.hp > 0 ? covererOf(state, marked) ?? marked : null);
+  const crush = skill.effects.find((effect) => effect.kind === 'crush');
+  const foes = foesOf(state, unit);
+  const hit = hitIn(skill.effects, foes.length);
+  const reached = (to?: string) => foes.filter((foe) => to === 'foes' || foe === aimed);
+  if (crush) return reached(crush.to).map((target) => {
+    const damage = Math.max(1, Math.round(crushOn(target, crush.share * boost)));
+    return { id: target.id, damage, fells: damage >= target.hp + target.barrier && !target.anchored && !canTip(target) };
+  });
+  return hit ? reached(hit.to).map((target) => {
+    const { damage, fells } = look(prepared({ state, unit, target }, skill.effects, skill.element ?? elementOf(unit), boost), 'script', skill.element ?? elementOf(unit), hit, boost);
+    return { id: target.id, damage, fells };
+  }) : [];
 }
 // What the acting unit would do on average
 export function forecastFor(state: BattleState, unit: Unit): ForecastView[] {
   const open = targetsFor(state, unit);
-  const actions: [string, Element, SkillEffect[], number][] = [['attack', elementOf(unit), [{ kind: 'hit', power: 1 }], 1]];
-  if (state.momentum[unit.side] >= FINISHER_COST) actions.push(['finisher', elementOf(unit), FINISHERS[unit.role].effects, 1]);
-  if (!conditionOf(unit, 'muffled')) for (const { id, rank, cooldown } of unit.skills) {
+  const actions: [string, Element, SkillEffect[]][] = [['attack', elementOf(unit), [{ kind: 'hit', power: 1 }]]];
+  if (state.momentum[unit.side] >= ULTIMATE_COST) actions.push(['ultimate', ultimateDef(unit).element ?? elementOf(unit), ultimateDef(unit).effects]);
+  if (!conditionOf(unit, 'muffled')) for (const { id, cooldown } of unit.skills) {
     const def = skillDef(unit, id);
-    if (def && !cooldown) actions.push([id, def.element ?? elementOf(unit), def.effects, 1 + (rank - 1) * RANK_BONUS]);
+    if (def && !cooldown) actions.push([id, def.element ?? elementOf(unit), def.effects]);
   }
-  return actions.flatMap(([action, element, effects, boost]) => effects.filter(isHit).slice(0, 1).flatMap((hit) =>
-    (hit.to === 'foes' ? foesOf(state, unit) : open).map((target) => look(state, unit, target, action, element, hit, boost))));
+  const foes = foesOf(state, unit);
+  return actions.flatMap(([action, element, effects]) => {
+    const hit = hitIn(effects, foes.length);
+    return hit ? (hit.to === 'foes' ? foes : open).map((target) => look(prepared({ state, unit, target }, effects, element), action, element, hit)) : [];
+  });
 }

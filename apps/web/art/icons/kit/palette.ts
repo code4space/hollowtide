@@ -17,6 +17,7 @@ const BASES = {
   lumen: '#f7dc8c',
   brass: '#dc9a35',
   gold: '#f3b23f',
+  amber: '#ee8a1c',
   bronze: '#c4713c',
   steel: '#a3b0cc',
   slate: '#565b80',

@@ -8,6 +8,7 @@ import { kiln } from './battle/kiln.ts'
 import { lanternmire } from './battle/lanternmire.ts'
 import { stillwater } from './battle/stillwater.ts'
 import { tower } from './battle/tower.ts'
+import { undertow } from './battle/undertow.ts'
 import { vane } from './battle/vane.ts'
 import { encounter } from './encounter.ts'
 import { harbor, harborTide } from './harbour.ts'
@@ -20,7 +21,7 @@ const COLORS = 128
 const SCENES: Record<string, () => Layer> = {
   harbor, 'harbor-tide': harborTide, encounter,
   'battle/arena': arena, 'battle/drybell': drybell, 'battle/lanternmire': lanternmire, 'battle/kiln': kiln,
-  'battle/vane': vane, 'battle/stillwater': stillwater, 'battle/tower': tower,
+  'battle/vane': vane, 'battle/stillwater': stillwater, 'battle/tower': tower, 'battle/undertow': undertow,
 }
 
 function save(name: string, image: Layer) {

@@ -1,5 +1,6 @@
 import { sheetOf } from '../../../lib/art'
-import { bayer, loadPicture, makeSheet, type Ctx, type Rgb, type Sheet } from '../../diorama/canvas'
+import type { Glow } from '../../../stage/looks/look'
+import { bayer, loadPicture, makeSheet, type Ctx, type Sheet } from '../../diorama/canvas'
 
 export const FRAME = 96
 const SOLID = 100
@@ -33,8 +34,6 @@ export async function loadForm(sprite: string): Promise<Form> {
   })
   return { solid, feet: low + 1 + Math.max(0, STANDS - low), width: right - left, height: low - top, middle: (left + right) / 2 - FRAME / 2 }
 }
-
-export interface Glow { core: Rgb; edge: Rgb; rim: Rgb }
 
 // The body as light, one shape dissolving into the other
 export class LightBody {

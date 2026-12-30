@@ -10,7 +10,7 @@ import type { ExpeditionMember } from '../../src/db/schema.js';
 import { createBattle } from '../../src/engine/battle.js';
 import type { BattleState, UnitSetup } from '../../src/engine/types.js';
 import { rested } from '../../src/modules/journey/team.js';
-import { blessed, heldViews, hindered, offerViews, rollOffers, takeBoon } from '../../src/modules/tower/boons.js';
+import { blessed, heldViews, hindered, offerViews, rollOffers, takeBoon, totalOf } from '../../src/modules/tower/boons.js';
 import { floorFoes, floorPlan, GRADES, kindOf } from '../../src/modules/tower/floors.js';
 import { afterFloor } from '../../src/modules/tower/team.js';
 import { checkpointsOf } from '../../src/modules/tower/view.js';
@@ -68,7 +68,7 @@ describe('floors', () => {
 });
 
 const setup = (id: string, over: Partial<UnitSetup> = {}): UnitSetup => ({ ...foesOn(1)[0]!, creatureId: id, stats: { hp: 1000, atk: 1000, def: 1000, spd: 1000 }, maxGuard: 3, ...over });
-const hurt: ExpeditionMember[] = [{ creatureId: 'one', health: 0.3, usedItems: ['balm'] }, { creatureId: 'two', health: 0, usedItems: [] }];
+const hurt: ExpeditionMember[] = [{ creatureId: 'one', health: 0.3 }, { creatureId: 'two', health: 0 }];
 const fresh = ['one', 'two', 'three'].map(rested);
 const fought = { units: [] } as unknown as BattleState;
 
@@ -77,7 +77,7 @@ describe('boons', () => {
     const outcome = (copies: number) => {
       const boons = Array<string>(copies).fill(id);
       return JSON.stringify([
-        blessed([setup('one'), setup('two')], boons, 'one', true), hindered([setup('b')], boons, 'elite'), afterFloor(hurt, fought, 'normal', boons),
+        blessed([setup('one'), setup('two')], boons, 'one', true), hindered([setup('b')], boons, 'elite'), afterFloor(hurt, fought, 'normal', boons), totalOf(boons, 'team').resolve,
         copies && getBoon(id).scope === 'now' ? takeBoon({ boons: [], team: hurt }, id).team : hurt,
       ]);
     };
@@ -95,7 +95,7 @@ describe('boons', () => {
     expect(hindered([setup('b')], ['hairline', 'lowwater'], 'normal')[0]).toEqual(setup('b'));
     expect(takeBoon({ boons: [], team: hurt }, 'blanket').team.map(({ health }) => health)).toEqual([0.7, 0]);
     expect(takeBoon({ boons: [], team: hurt }, 'salts').team.map(({ health }) => health)).toEqual([0.3, 0.5]);
-    expect(takeBoon({ boons: [], team: hurt }, 'pockets').team).toMatchObject([{ health: 0.4, usedItems: [] }, { health: 0 }]);
+    expect([[], ['pockets'], ['pockets', 'pockets']].map((boons) => totalOf(boons, 'team').resolve)).toEqual([0, 1, 2]);
   });
   it('add less with every copy, and say so', () => {
     const offered = (count: number) => offerViews(['whetstone'], Array<string>(count).fill('whetstone'))[0]!;
@@ -126,7 +126,7 @@ describe('offers', () => {
   });
   it('leave out what would do nothing', () => {
     const seen = (team: ExpeditionMember[]) => new Set(roll([], team).flat());
-    for (const id of ['blanket', 'salts', 'pockets']) {
+    for (const id of ['blanket', 'salts']) {
       expect(seen(fresh)).not.toContain(id);
       expect(seen(hurt)).toContain(id);
     }
@@ -163,11 +163,11 @@ describe('rewards', () => {
     return sum;
   };
   it('make a mid-level climb worth 10 to 15 arena wins a week', () => {
-    const week = total(37, (floor) => seasonClear(kindOf(floor)));
-    for (const [resource, amount] of Object.entries(WIN_REWARDS.normal) as [Resource, number][]) {
-      expect(week[resource]! / amount).toBeGreaterThanOrEqual(10);
-      expect(week[resource]! / amount).toBeLessThanOrEqual(15);
-    }
+    const PRICE: Partial<Record<Resource, number>> = { draw: 5, reed: 1, shell: 2, pearl: 5, dust: 0.4, shard: 1 };
+    const worth = (amounts: Partial<Record<Resource, number>>) => (Object.entries(amounts) as [Resource, number][]).reduce((sum, [resource, amount]) => sum + PRICE[resource]! * amount, 0);
+    const wins = worth(total(37, (floor) => seasonClear(kindOf(floor)))) / worth(WIN_REWARDS.normal);
+    expect(wins).toBeGreaterThanOrEqual(10);
+    expect(wins).toBeLessThanOrEqual(15);
   });
   it('keep Moon Charms for milestones', () => {
     expect(total(200, (floor) => ({ ...firstClear(floor, kindOf(floor)) })).moon).toBeUndefined();

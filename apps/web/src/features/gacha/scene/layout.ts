@@ -1,4 +1,4 @@
-import type { Spot } from '../../../stage/canvas'
+import { clamp, type Spot } from '../../../stage/canvas'
 import type { View } from '../../../stage/view'
 
 // Every place counts from the ground where the guest stands
@@ -6,9 +6,7 @@ export interface Tuft { name: string; x: number; y: number; flip?: boolean }
 export interface Hanging { name: string; x: number; y: number; long: number }
 export interface Thing { name: string; x: number; y: number; flip?: boolean }
 
-export interface Layout {
-  // Share of the view below the feet
-  floor: number
+interface Composition {
   beyond: readonly Thing[]
   // Behind the tree, in the hollow, around the roots, before the guest
   back: readonly Tuft[]
@@ -24,14 +22,17 @@ export interface Layout {
   // Drawn from the lower corners of the view
   near: readonly { name: string; in: number; down: number; right?: boolean }[]
 }
+export interface Layout extends Composition {
+  // Share of the view below the feet
+  floor: number
+}
 
 const HOLLOW: readonly Tuft[] = [{ name: 'reeds-c', x: -34, y: -8 }, { name: 'reeds-b', x: 2, y: -10 }, { name: 'reeds-c', x: 36, y: -8, flip: true }]
 const DOORSTEP: readonly Tuft[] = [
   { name: 'grass-c', x: -29, y: 0 }, { name: 'grass-c', x: 14, y: -1 }, { name: 'grass-a', x: -45, y: 3 }, { name: 'grass-c', x: -9, y: 1, flip: true }, { name: 'grass-b', x: 28, y: 2 }, { name: 'grass-a', x: 46, y: 4, flip: true },
 ]
 
-export const WIDE: Layout = {
-  floor: 0.285,
+export const WIDE: Composition = {
   beyond: [{ name: 'woods-back', x: -298, y: -80 }, { name: 'woods-back', x: 218, y: -80, flip: true }, { name: 'woods-back', x: 372, y: -78 }],
   back: [
     { name: 'reeds-a', x: -122, y: -26 }, { name: 'reeds-b', x: -98, y: -28 }, { name: 'reeds-c', x: -146, y: -22 }, { name: 'reeds-a', x: 118, y: -28 }, { name: 'reeds-c', x: 140, y: -24 },
@@ -53,8 +54,7 @@ export const WIDE: Layout = {
   near: [{ name: 'dark-a', in: 14, down: 6 }, { name: 'dark-b', in: 58, down: 10 }, { name: 'dark-a', in: 12, down: 4, right: true }, { name: 'dark-b', in: 56, down: 12, right: true }],
 }
 
-export const TALL: Layout = {
-  floor: 0.3,
+export const TALL: Composition = {
   beyond: [{ name: 'woods-back', x: 176, y: -80, flip: true }],
   back: [
     { name: 'reeds-a', x: -104, y: -28 }, { name: 'reeds-c', x: -84, y: -26 }, { name: 'reeds-b', x: 92, y: -28 }, { name: 'reeds-a', x: 112, y: -26 }, { name: 'reeds-b', x: -128, y: -26 },
@@ -71,14 +71,42 @@ export const TALL: Layout = {
   near: [{ name: 'dark-b', in: 6, down: 14 }, { name: 'dark-b', in: 4, down: 10, right: true }],
 }
 
-// Drawn pixels the belt needs below the feet on a phone
-const BELT = 118
+// CSS pixels the belt needs below the feet: phone upright, phone on its side, larger screens
+const BELT = { tall: 300, low: 150, wide: 246 }
+// An upright tablet draws the same belt in larger pixels
+const TABLET = { from: 768, belt: 324 }
+const LOW = 680
 
-export function layoutFor({ tall, height }: View): Layout {
-  return tall ? { ...TALL, floor: Math.max(TALL.floor, BELT / height) } : WIDE
+// Dots across below which the great guests keep closer to the middle
+export const NARROW = 200
+
+// The page and the picture agree on one of three compositions
+export type Size = keyof typeof BELT
+export const sizeOf = ({ tall, height, scale }: View): Size => (tall ? 'tall' : height * scale < LOW ? 'low' : 'wide')
+
+// Share of the view below the feet. The belt needs its room
+const LEAST = { tall: 0.3, wide: 0.285 }
+export function floorOf(view: View): number {
+  const belt = view.tall && view.width * view.scale >= TABLET.from ? TABLET.belt : BELT[sizeOf(view)]
+  return clamp(belt / view.scale / view.height, view.tall ? LEAST.tall : LEAST.wide, 0.46)
 }
 
-// Where the guest stands, in screen pixels
+export const layoutFor = (view: View): Layout => ({ ...(view.tall ? TALL : WIDE), floor: floorOf(view) })
+
+// Everybody outside stands on a lower step than the tree
+export const FEET = 8
+// Where the guest stands, from there
+export const SEAT: Spot = [0, 8]
+
+// The ground before the door, in dots. Every place keeps it, so the page can stay as it is
+export const spotIn = (view: View): Spot => [Math.round(view.width / 2), Math.round(view.height * (1 - floorOf(view)))]
+// The same in screen pixels
 export function spotOf(view: View): Spot {
-  return [Math.round(view.width / 2) * view.scale, Math.round(view.height * (1 - layoutFor(view).floor)) * view.scale]
+  const [x, y] = spotIn(view)
+  return [x * view.scale, y * view.scale]
+}
+// The ground below the guest
+export function feetOf(view: View): Spot {
+  const [x, y] = spotOf(view)
+  return [x + SEAT[0] * view.scale, y + (FEET + SEAT[1]) * view.scale]
 }

@@ -1,4 +1,4 @@
-// Usage: node art/icons/sheet.ts out.png [sets]
+// Usage: node art/icons/sheet.ts out.png [sets or set/name]
 import { writeFileSync } from 'node:fs'
 import { hex } from '../kit/color.ts'
 import { Canvas, encodePng } from '../kit/png.ts'
@@ -9,6 +9,7 @@ import { box } from './kit/shapes.ts'
 const ZOOM = 6
 const WIDTH = 1960
 const GAP = 8
+const TINY = 16
 const [LIGHT, DARK, DESK] = ['#fffbea', '#17142e', '#8fb7b2'].map(hex)
 
 const [out = 'icons.png', ...wanted] = process.argv.slice(2)
@@ -23,13 +24,25 @@ function overlay(target: Canvas, source: Canvas, left: number, top: number, zoom
   }
 }
 
+// Nearest pixel, as a browser would
+function shrink(source: Canvas) {
+  const small = new Canvas(TINY, TINY)
+  const ratio = Math.max(source.width, source.height) / TINY
+  for (let y = 0; y < TINY; y++) for (let x = 0; x < TINY; x++) {
+    const [r, g, b, a] = source.get(Math.floor((x + 0.5) * ratio), Math.floor((y + 0.5) * ratio))
+    small.set(x, y, [r, g, b], a)
+  }
+  return small
+}
+
 function paint(target: Canvas, shape: Shape, rgb: readonly number[]) {
   for (let y = 0; y < target.height; y++) for (let x = 0; x < target.width; x++) if (shape(x + 0.5, y + 0.5) < 0) target.set(x, y, rgb)
 }
 
-for (const [name, icons] of Object.entries(SETS)) {
-  if (wanted.length && !wanted.includes(name)) continue
-  const images = Object.values(icons).map(render)
+for (const [set, icons] of Object.entries(SETS)) {
+  const chosen = Object.keys(icons).filter((name) => !wanted.length || wanted.includes(set) || wanted.includes(`${set}/${name}`))
+  if (!chosen.length) continue
+  const images = chosen.map((name) => render(icons[name]!))
   const lines: Canvas[][] = [[]]
   let left = GAP
   for (const image of images) {
@@ -52,6 +65,9 @@ for (const [name, icons] of Object.entries(SETS)) {
       overlay(row, image, x, GAP / 2, ZOOM)
       overlay(row, image, x + 20, top + GAP / 2)
       overlay(row, image, x + 20, top + tall + GAP + GAP / 2)
+      const tiny = shrink(image)
+      overlay(row, tiny, x + 40 + image.width, top + GAP / 2)
+      overlay(row, tiny, x + 40 + image.width, top + tall + GAP + GAP / 2)
       x += image.width * ZOOM + GAP
     }
     rows.push(row)

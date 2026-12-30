@@ -9,12 +9,12 @@ import { counted } from '../../lib/counted'
 
 const run = (patch: Partial<TowerRunView> = {}): TowerRunView => ({
   id: 'r1', floor: 4, rounds: 12, inBattle: false, boons: [], offers: [], picksLeft: 0,
-  team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 12, health: 80, items: [] }],
+  team: [{ creatureId: 'c1', name: 'Testkin', sprite: 'cinderkid', element: 'ember', role: 'Combat', level: 12, health: 80 }],
   next: { floor: 4, kind: 'normal', theme: { name: 'All Teeth', text: 'Hits hard' }, level: 8, foes: { count: 3, elements: ['tide'] }, bossRule: null, firstReward: null },
   ...patch,
 })
 const tower = (patch: Partial<TowerView> = {}): TowerView => ({
-  season: { id: 's1', endsAt: '2030-01-01T00:00:00.000Z' }, best: 7, seasonBest: 3, checkpoints: [1, 5], eliteEvery: 5, bossEvery: 10,
+  season: { id: 's1', endsAt: '2030-01-01T00:00:00.000Z' }, best: 7, seasonBest: 3, checkpoints: [1, 5], eliteEvery: 5, bossEvery: 10, doors: [1, 5].map((floor) => ({ ...run().next, floor })),
   milestones: [{ floor: 10, reward: { moon: 1 }, reached: false }, { floor: 50, reward: { moon: 2 }, reached: false }], run: null, ...patch,
 })
 const offers = [{ id: 'stove', name: 'Pocket Stove', description: 'Recover 6% more HP after every floor', count: 0 }]

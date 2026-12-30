@@ -1,0 +1,53 @@
+/* The plan, before the first mate goes to the water */
+.mate-plan { display: grid; gap: var(--space-4); }
+.mate-plan-mate { display: flex; align-items: center; gap: var(--space-3); }
+.mate-plan-mate .icon { flex: none; }
+.mate-plan-always { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--c-paper-shade); }
+.mate-plan-note { margin-top: calc(-1 * var(--space-3)); color: var(--c-muted); font-size: var(--text-sm); font-weight: 700; }
+.mate-plan-hoped { display: flex; align-items: center; gap: var(--space-2); }
+.mate-plan-hoped img { flex: none; image-rendering: pixelated; }
+.mate-plan-hoped select { flex: 1; min-width: 0; }
+.mate-plan-bait { min-width: 0; border: 0; }
+.mate-plan-bait legend { margin-bottom: var(--space-2); font-weight: 800; }
+.mate-plan-baits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); max-width: 420px; }
+.mate-plan-charm { position: relative; min-height: 64px; display: grid; justify-items: center; align-content: center; cursor: pointer; }
+.mate-plan-charm[aria-pressed='false'] .icon { filter: grayscale(1); opacity: 0.55; }
+.mate-plan-order { position: absolute; left: -4px; top: -6px; min-width: 22px; padding: 1px 4px 2px; background: var(--c-brass); color: var(--c-ink); box-shadow: 0 0 0 var(--u) var(--c-ink); font: 400 var(--pixel-sm) / 1 var(--font-pixel); text-align: center; }
+.mate-plan-limit { display: grid; }
+.mate-plan-foot { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: var(--space-4) calc(-1 * var(--space-4)) calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4); background: var(--c-paper); box-shadow: 0 calc(-1 * var(--u)) 0 var(--c-paper-line), 0 var(--space-5) 0 var(--c-paper); }
+.mate-plan-foot p { flex: 1 1 220px; }
+
+/* The belt, while somebody else is at work */
+.belt.run-panel { max-width: 640px; }
+.run-panel header { display: flex; align-items: center; gap: var(--space-2) var(--space-3); }
+.run-panel header > p { flex: 1; min-width: 0; font: 400 var(--pixel-md) / 1.1 var(--font-pixel); }
+.run-panel .icon { flex: none; }
+.run-total { display: flex; gap: var(--space-3); margin: 0; font-size: var(--text-xs); text-align: right; }
+.run-total dt { color: var(--c-night-muted); font-weight: 700; }
+.run-total dd { margin: 0; white-space: nowrap; }
+.run-log { list-style: none; margin: 0; padding: 0; max-height: 156px; overflow-y: auto; overscroll-behavior: contain; }
+.run-log li { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-sm); animation: run-line var(--motion-fast) steps(3) backwards; }
+@keyframes run-line { from { opacity: 0; transform: translateX(calc(-4 * var(--u))); } }
+.run-log li + li { border-top: 1px solid rgb(255 255 255 / 0.12); }
+.run-log li > img { flex: none; width: 48px; height: 48px; margin: -6px 0; image-rendering: pixelated; }
+.run-log li > span:nth-child(2) { flex: 1; min-width: 0; }
+.run-log [data-outcome='joined'] strong { color: #8fe0b8; }
+.run-log [data-outcome='waits'] strong { color: var(--c-brass); }
+.run-used { display: flex; }
+.run-used .icon { margin-left: -10px; }
+.run-none { min-height: 44px; display: grid; place-items: center; color: var(--c-night-muted); }
+.run-panel footer { display: flex; justify-content: center; gap: var(--space-3); }
+.run-panel footer .btn { min-width: 140px; }
+/* No higher than the belt, or it hides whoever waits */
+[data-size='low'] .belt.run-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); }
+[data-size='low'] .run-panel > :is(header, .run-log, .run-none) { grid-column: 1; }
+[data-size='low'] .run-panel footer { grid-area: 1 / 2 / span 2; flex-direction: column; gap: var(--space-2); }
+[data-size='low'] .run-panel header > p { font-size: var(--pixel-sm); }
+[data-size='low'] .run-log { max-height: 46px; }
+
+@media (max-width: 599px) {
+  .run-panel header { flex-wrap: wrap; }
+  .run-panel header > p { flex: 1 1 calc(100% - 60px); }
+  .run-total { flex: 1; justify-content: space-between; }
+  .run-total div { display: flex; gap: var(--space-2); }
+}

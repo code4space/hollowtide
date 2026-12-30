@@ -10,11 +10,14 @@ import { Screen } from '../../ui/Screen'
 import { ErrorAlert, QueryState } from '../../ui/states'
 import { TabPanel, Tabs } from '../../ui/Tabs'
 import { ErrandsPage, RequestsPage } from './BoardPages'
+import { useHush } from '../guide/hush'
 import { Gained } from './Gained'
 import { firstReadyPage, goalsOn, pageNamed, PAGES, readyOnes, type PageId } from './goals'
 import { journalArt } from './journalArt'
+import { LessonsPage } from './LessonsPage'
 import { Office } from './Office'
-import { Bare } from './parts'
+import { Joined } from '../bond'
+import { Bare, Pencilled } from './parts'
 import { StampsPage } from './StampsPage'
 import { StoryPage } from './StoryPage'
 import { Signature } from './Titles'
@@ -33,7 +36,9 @@ function Log({ journal, onReset }: { journal: JournalView; onReset: () => void }
   const claims = useClaims()
   const balances = useGetPlayerQuery().data?.balances
   const ready = readyOnes(journal.goals)
+  const [newcomer] = claims.joined
   const goals = goalsOn(journal.goals, page)
+  useHush(claims.busy || claims.result !== null, 'aside')
   const open = (id: PageId) => setParams({ tab: id }, { replace: true })
 
   function turn(by: number) {
@@ -61,7 +66,8 @@ function Log({ journal, onReset }: { journal: JournalView; onReset: () => void }
       <TabPanel name="log" open={page.id} className={ON_BOARD.includes(page.id) ? 'log-board' : 'log-book'}>
         <ErrorAlert error={claims.error} />
         {page.id === 'errands' && <ErrandsPage goals={goals} claims={claims} journal={journal} onReset={onReset} />}
-        {page.id !== 'errands' && !goals.length && <Bare text={page.empty} testId="empty-state" picture="bottle" />}
+        {page.id === 'lessons' && <LessonsPage />}
+        {page.empty && page.id !== 'errands' && !goals.length && <Bare text={page.empty} testId="empty-state" picture="bottle" />}
         {goals.length > 0 && page.id === 'story' && <StoryPage goals={goals} claims={claims} />}
         {goals.length > 0 && page.id === 'side' && <RequestsPage goals={goals} claims={claims} />}
         {goals.length > 0 && page.id === 'achievement' && <StampsPage goals={goals} claims={claims} />}
@@ -80,18 +86,18 @@ function Log({ journal, onReset }: { journal: JournalView; onReset: () => void }
         </div>
         <Gained claimed={claims.result} onClose={claims.close} />
       </footer>
+      {newcomer && <Joined key={newcomer.id} creature={newcomer} onDone={claims.greet} />}
     </div>
   )
 }
 
-const LINES = [40, 92, 86, 95, 60]
 const Blank = () => (
   <div className="log" role="status" data-testid="skeleton">
     <span className="sr-only">Loading</span>
     <div className="log-book" data-blank="true">
       {['left', 'right'].map((side) => (
         <div key={side} className="log-page" data-side={side}>
-          {LINES.map((width, i) => <span key={i} className="log-line" style={{ width: `${width}%` }} />)}
+          <Pencilled />
         </div>
       ))}
     </div>

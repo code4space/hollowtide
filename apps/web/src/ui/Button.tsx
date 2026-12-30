@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react'
-import { audio } from '../audio/AudioManager'
+import { hovered, pressed } from './feel'
 import { Icon } from './Icon'
 import { KeyHint } from './KeyCap'
 
@@ -16,8 +16,9 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   hint?: string
 }
 
-export function Button({ tone = 'white', weight = 'normal', size, icon, hint, className = '', onClick, type = 'button', children, ...rest }: Props) {
+export function Button({ tone = 'white', weight = 'normal', size, icon, hint, className = '', onClick, onPointerEnter, type = 'button', children, ...rest }: Props) {
   const plate = { primary: 'btn-yellow', normal: `btn-${tone}`, quiet: 'btn-quiet' }[weight]
+  const matters = plate === 'btn-yellow'
   return (
     <button
       aria-keyshortcuts={hint}
@@ -25,8 +26,12 @@ export function Button({ tone = 'white', weight = 'normal', size, icon, hint, cl
       type={type}
       className={`btn ${plate} ${size ? `btn-${size}` : ''} ${className}`}
       onClick={(event) => {
-        audio.play('click')
+        pressed()
         onClick?.(event)
+      }}
+      onPointerEnter={(event) => {
+        if (matters) hovered(event)
+        onPointerEnter?.(event)
       }}
     >
       {icon && <Icon src={icon} />}

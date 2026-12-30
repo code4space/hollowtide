@@ -4,6 +4,7 @@ import { optionsFor } from '../../src/engine/ai.js';
 import { expectedDamage } from '../../src/engine/damage.js';
 import { activeUnit } from '../../src/engine/rules.js';
 import type { BattleState } from '../../src/engine/types.js';
+import { FIRST_SWELL } from '../../src/engine/vitals.js';
 import { act, attack, battle, cast, condition, conditions, defend, dummy, effectOf, fighter, firstOf, hitsOn, only, passRound, unit, until } from './combat-kit.js';
 
 const power = (state: BattleState, value: number, more: object = {}) => expectedDamage(state, unit(state, 'a0'), unit(state, 'b0'), { element: 'gale', power: value, ...more });
@@ -34,7 +35,7 @@ describe('slipping', () => {
       if (!only(answer.events, 'miss').length) continue;
       slips += 1;
       state = answer.state;
-      expect(only(answer.events, 'momentum').find(({ side }) => side === 0)!.value).toBe(TRAITS.buccanotter.rules.slipGives);
+      expect(only(answer.events, 'momentum').find(({ side }) => side === 0)!.value).toBe(FIRST_SWELL + TRAITS.buccanotter.rules.slipGives!);
       expect(unit(state, 'a0').next?.crit).toBe(true);
       const strike = act(state, attack());
       expect(hitsOn(strike.events, 'b0')[0]).toMatchObject({ crit: true });

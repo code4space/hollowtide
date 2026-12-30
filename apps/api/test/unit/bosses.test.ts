@@ -3,6 +3,7 @@ import { BELL, BOSS_RULES, FORGE, OMENS, SPORES, TIDE, WIND, type BossRuleId } f
 import { WARDEN_BEASTS } from '../../src/content/species.js';
 import type { BattleEvent } from '@hollowtide/contracts';
 import { expectedDamage } from '../../src/engine/damage.js';
+import { nextRound } from '../../src/engine/order.js';
 import type { BattleState } from '../../src/engine/types.js';
 import { battleView } from '../../src/engine/view.js';
 import { act, attack, battle, conditions, defend, dummy, fighter, hitsOn, only, passRound, unit, until } from './combat-kit.js';
@@ -112,7 +113,12 @@ describe('Warden rules', () => {
   it('a headwind reverses the order, then turns back', () => {
     let state = versus('turningWind');
     const orders: string[] = [];
-    for (let i = 0; i < 6; i++) { orders.push(state.order[0]!); state = passRound(state).state; }
+    for (let i = 0; i < 6; i++) {
+      orders.push(state.order[0]!);
+      const foretold = nextRound(state).map(({ id }) => id);
+      state = passRound(state).state;
+      expect(state.order).toEqual(foretold);
+    }
     expect(orders).toEqual(['a0', 'a0', 'b1', 'b1', 'a0', 'a0']);
   });
   it('the gale punishes the last to act in phase two', () => {

@@ -5,7 +5,8 @@ import { loadScene } from './data'
 import { hourNow } from './light'
 import { Stage } from './stage'
 
-const FRAME = 1000 / 20
+const FRAME = 1000 / 30
+const CALM_FRAME = 1000 / 10
 const CLOCK = 180_000
 const CHECK = 600
 
@@ -54,14 +55,14 @@ export function useWorldTime(stage: Stage | null, watch: Watcher) {
     let [handle, last, asked, still] = [0, performance.now(), 0, false]
     const tick = (now: number) => {
       handle = requestAnimationFrame(tick)
-      if (now - last < FRAME - 2 || !stage.camera) return
+      if (now - last < (still ? CALM_FRAME : FRAME) - 2 || !stage.camera) return
       const passed = (now - last) / 1000
       last = now
       const checking = now - asked > CHECK || !asked
       if (checking) [asked, still] = [now, prefersReducedMotion() || wishes().still]
       if (still) stage.pause(passed)
       else stage.step(passed)
-      if (!still || checking) stage.draw()
+      stage.draw()
       watch(stage)
     }
     handle = requestAnimationFrame(tick)

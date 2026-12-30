@@ -5,6 +5,7 @@ import { titleName } from '../../content/titles.js';
 import type { LeaderboardEntry, LeaderboardView } from '@hollowtide/contracts';
 import type { Db, Tx } from '../../db/client.js';
 import { players, towerRecords } from '../../db/schema.js';
+import { flagNamed } from '../deep/progress.js';
 import { loadSnapshot } from '../journal/snapshot.js';
 import { thisSeason } from './run.js';
 
@@ -28,7 +29,7 @@ export async function seasonBest(db: Db | Tx, playerId: string, season: string):
 
 async function ranked(db: Db | Tx, wanted: SQL | undefined) {
   const { playerId, floor, rounds, reachedAt, speciesId } = towerRecords;
-  return db.select({ owner: playerId, floor, rounds, speciesId, username: players.username, titleId: players.titleId })
+  return db.select({ owner: playerId, floor, rounds, speciesId, username: players.username, titleId: players.titleId, flag: players.flag })
     .from(towerRecords).innerJoin(players, eq(players.id, playerId)).where(wanted)
     .orderBy(desc(floor), asc(rounds), asc(reachedAt), asc(playerId)).limit(BOARD_SIZE);
 }
@@ -47,7 +48,7 @@ export async function leaderboard(db: Db | Tx, playerId: string): Promise<Leader
   const season = thisSeason();
   const inSeason = eq(towerRecords.season, season.id);
   const entryOf = (row: Awaited<ReturnType<typeof ranked>>[number], rank: number): LeaderboardEntry => ({
-    rank, username: row.username, title: titleName(row.titleId), floor: row.floor, rounds: row.rounds, you: row.owner === playerId,
+    rank, username: row.username, title: titleName(row.titleId), flag: flagNamed(row.flag), floor: row.floor, rounds: row.rounds, you: row.owner === playerId,
     sprite: row.owner === playerId || met.has(row.speciesId) ? spriteOf(getSpecies(row.speciesId)) : null,
   });
   const entries = (await ranked(db, inSeason)).map((row, index) => entryOf(row, index + 1));

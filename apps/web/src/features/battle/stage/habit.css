@@ -1,0 +1,62 @@
+.habit-badge {
+  position: absolute;
+  z-index: 1;
+  right: calc(-2 * var(--u));
+  top: calc(100% - 3 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 3px 3px;
+  background: #f3ead2;
+  box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 calc(-1 * var(--u)) 0 #b065d6;
+}
+.habit-badge img { width: 32px; height: 32px; image-rendering: pixelated; }
+.habit-badge[data-awake='false'] { background: #a9a3bd; box-shadow: 0 0 0 var(--u) #0f0c22; }
+.habit-badge[data-awake='false'] img { filter: grayscale(1); opacity: 0.75; }
+.habit-badge[data-full='true'] { background: #ffd35c; box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 calc(-1 * var(--u)) 0 #d8402f; animation: habit-full 640ms steps(2) infinite; }
+@keyframes habit-full { 50% { transform: translateY(calc(-1 * var(--u))); } }
+.habit-gauge { display: inline-flex; flex-direction: column-reverse; gap: 2px; }
+.habit-gauge i { width: 8px; height: 6px; background: #cbbfa0; }
+.habit-gauge i[data-on='true'] { background: #d8402f; }
+/* The last plate stands at the edge */
+@media (max-width: 999px) {
+  .habit-badge { right: 0; }
+}
+@media (max-width: 699px) {
+  .habit-badge img { width: 24px; height: 24px; }
+  .habit-gauge i { width: 6px; height: 4px; }
+}
+
+.habit-shout {
+  position: absolute;
+  z-index: 1165;
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  max-width: 224px;
+  margin: 0;
+  padding: calc(1 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u));
+  background: #f3ead2;
+  color: #2a1d3f;
+  box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 calc(-1 * var(--u)) 0 #b065d6;
+  font: 700 var(--text-sm) / 1.15 var(--font-body);
+  translate: -50% -100%;
+  pointer-events: none;
+  animation: habit-shout 160ms steps(4);
+}
+.habit-shout::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: calc(4 * var(--u));
+  height: calc(3 * var(--u));
+  translate: -50% 0;
+  background: #0f0c22;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.habit-shout img { flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+.habit-shout span { display: flex; flex-direction: column; }
+.habit-shout small { font: 400 var(--pixel-sm) / 1.05 var(--font-pixel); color: #5b2478; }
+@keyframes habit-shout { from { opacity: 0; transform: translateY(calc(5 * var(--u))) scale(0.8); } }
+[data-motion='reduced'] :is(.habit-badge, .habit-shout) { animation: none; }

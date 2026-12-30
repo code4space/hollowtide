@@ -1,5 +1,6 @@
 /* A console of night glass along the bottom */
 .deck {
+  --hand-h: 160px;
   position: relative;
   z-index: 1220;
   flex: none;
@@ -14,11 +15,14 @@
   align-items: center;
   gap: 10px;
   max-width: 1560px;
-  height: 64px;
-  margin: 0 auto 6px;
+  height: 66px;
+  margin: 0 auto 4px;
 }
 .deck-line p { margin: 0; }
-.deck-detail { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+/* Words and facts flow as one text */
+.deck-detail { flex: 1; min-width: 0; max-height: 100%; font-size: 0.8125rem; font-weight: 700; line-height: 1.25; display: flex; flex-wrap: wrap; align-items: center; align-content: safe center; gap: 2px 12px; overflow: hidden; }
+.deck-detail[data-dense='true'] { row-gap: 0; line-height: 1.2; }
+.deck-detail .facts { display: contents; }
 .deck-detail strong { font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-xs); color: #ffcf73; line-height: 1; }
 .deck-aim { margin-inline: 6px; padding: 0 5px; background: #4c4a80; color: #fff; font-size: var(--text-xs); }
 .deck-detail strong + .deck-text { margin-left: 6px; }
@@ -29,14 +33,16 @@
 .hand { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
 
 .pilot { display: none; }
+@media (max-width: 699px) and (max-height: 720px) { .deck { --hand-h: 132px; } }
+@media (min-width: 700px) and (max-width: 999px) { .deck { --hand-h: 216px; } }
 @media (min-width: 1000px) {
-  .deck { padding: calc(3 * var(--u)) 16px 14px; }
+  .deck { --hand-h: 124px; padding: calc(3 * var(--u)) 16px 14px; }
   .deck-line { height: 34px; margin-bottom: 8px; }
   .deck-back img { display: none; }
   .deck-back-text { display: inline; }
-  .deck-detail { -webkit-line-clamp: 1; font-size: var(--text-sm); }
+  .deck-detail { font-size: var(--text-sm); }
   .deck-detail strong { font-size: var(--pixel-sm); }
-  .hand { grid-template-columns: 0.55fr repeat(3, 1.25fr) 0.55fr 0.55fr 1.1fr; gap: 10px; }
+  .hand { grid-template-columns: 0.55fr repeat(3, 1.25fr) 0.55fr 1.1fr; gap: 10px; }
   .pilot { display: flex; gap: 10px; width: 226px; flex: none; transition: opacity 160ms steps(2); }
   .pilot-face { flex: none; width: 96px; height: 124px; overflow: hidden; background: linear-gradient(var(--el-bg), var(--el-line)); box-shadow: 0 0 0 var(--u) #0f0c22, inset 0 0 0 var(--u) #fff0b8; }
   .pilot-face img { display: block; max-width: none; margin: -8px 0 0 -24px; image-rendering: pixelated; }
@@ -54,35 +60,16 @@
 }
 .deck[data-live='false'] .hand { opacity: 0.55; }
 .deck[data-live='false'] .pilot { opacity: 0.7; }
-
-.tray {
-  position: absolute;
-  right: 8px;
-  bottom: calc(100% + 5 * var(--u));
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: min(340px, calc(100% - 16px));
-  padding: 8px;
-  background: #211d42;
-  box-shadow: 0 0 0 var(--u) #f0ae3c, 0 0 0 calc(2 * var(--u)) #0f0c22;
-  animation: tray-up 140ms steps(4);
-}
-@keyframes tray-up { from { opacity: 0; transform: translateY(12px); } }
-.tray-item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 10px; border: 0; background: #17142e; color: var(--c-night-text); text-align: left; cursor: pointer; box-shadow: inset 0 0 0 var(--u) #4c4a80; }
-.tray-item[data-on='true'] { background: #332d5e; box-shadow: inset 0 0 0 var(--u) #ff5fa2; }
-.tray-item:focus-visible { outline: none; }
-.tray-item strong { display: block; font-family: var(--font-pixel); font-weight: 400; font-size: var(--pixel-sm); line-height: 1; }
-.tray-item small { font-size: var(--text-xs); line-height: 1.25; }
-.tray-item img { image-rendering: pixelated; }
+/* Whoever speaks may point at a card */
+.deck[inert] :is(.hand, .pilot) { opacity: 1; }
+/* Asked for something else, so these rest */
+.deck [data-rest='true'] { filter: grayscale(0.7) brightness(0.62); }
 
 @media (min-width: 2200px) and (min-height: 1100px) {
-  .deck { padding-bottom: 22px; }
+  .deck { --hand-h: 176px; padding-bottom: 22px; }
   .deck-line, .deck-row { max-width: 2240px; }
   .deck-line { height: 46px; }
   .pilot { width: 330px; gap: 16px; }
   .pilot-face { width: 144px; height: 176px; }
   .pilot-face img { width: 288px; height: 288px; margin: -40px 0 0 -72px; }
-  .tray { width: 480px; right: 60px; }
 }

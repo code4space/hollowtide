@@ -8,7 +8,7 @@ import { trailState } from './trailState'
 
 const nodes = [node('a', { x: 4, y: 30, exits: ['b', 'gone'], bridges: [{ to: 'b', wind: 'east' }] }), node('b', { x: 40, y: 12, exits: ['a', 'c'] }), node('c', { x: 90, y: 50 })]
 const at = (patch: Partial<ExpeditionView>): ExpeditionView => ({
-  id: 'x', islandId: 'isle', nodeId: 'b', moves: [], choices: [], inBattle: false, team: [], wind: null, blocked: [], gauge: null, ...patch,
+  id: 'x', islandId: 'isle', nodeId: 'b', moves: [], choices: [], inBattle: false, team: [], wind: null, blocked: [], gauge: null, knack: null, ...patch,
 })
 
 describe('map geometry', () => {

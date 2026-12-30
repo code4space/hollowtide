@@ -17,8 +17,10 @@ export async function openIsland(game: Game, p: Player, islandId: string, saved:
   await game.db.insert(islandProgress).values([...before, { playerId: p.id, islandId, cleared: [], revealed: [], completed: false, ...saved }]);
 }
 
-export async function setOut(game: Game, islandId: string, campId: string | null = null, saved: Saved = {}) {
+export async function setOut(game: Game, islandId: string, campId: string | null = null, saved: Saved = {}, lead = 'Yaklet') {
   const p = await game.join();
+  // An affectionate lead changes nothing on the road
+  p.starterId = (await game.give(p.id, lead)).id;
   // Fast foes strike before the rig
   const ally = await game.give(p.id, 'Borealynx', { level: 60, star: 2 });
   await openIsland(game, p, islandId, { ...saved, cleared: [...(campId ? [campId] : []), ...(saved.cleared ?? [])] });
@@ -38,7 +40,8 @@ export async function win(game: Game, p: Player, step: AdventureStep): Promise<B
   const { battle } = step.battle!;
   await game.rig(battle.id, (unit) => {
     if (unit.side === 1) Object.assign(unit, { hp: 1, maxHp: 1, barrier: 0, atk: 1, def: 1 });
-    else Object.assign(unit, { atk: 9999, def: 9999 });
+    // Thorns would return a heavier blow
+    else Object.assign(unit, { atk: 50, def: 9999 });
   });
   const end = await game.playOut(p, battle);
   if (end.battle.winner !== 0) throw new Error('The rigged battle was lost');

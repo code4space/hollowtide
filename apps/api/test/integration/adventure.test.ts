@@ -18,6 +18,8 @@ const look = async (p: Player): Promise<AdventureView> => (await p.call('get', '
 
 async function setOut(campId: string | null = null, cleared: string[] = []) {
   const p = await game.join();
+  // An affectionate lead changes nothing on the road
+  p.starterId = (await game.give(p.id, 'Yaklet')).id;
   const ally = await game.give(p.id, 'Borealynx', { level: 20 });
   if (cleared.length) await game.db.insert(islandProgress).values({ playerId: p.id, islandId: 'drybell', cleared, revealed: [] });
   const team = [p.starterId, ally.id];
@@ -34,6 +36,43 @@ async function win(p: Player, step: AdventureStep, hp?: number): Promise<BattleS
   await game.rig(battle.id, (u) => { if (u.side === 1) Object.assign(u, { hp: 1, maxHp: 1, barrier: 0, atk: 1, def: 1 }); else if (hp) u.hp = Math.round(u.maxHp * hp); });
   return game.playOut(p, battle);
 }
+
+describe('the first landing', () => {
+  it('says who may wait there, for the team as it is', async () => {
+    const p = await game.join();
+    const lead = await game.give(p.id, 'Lampinch', { level: 1 });
+    await p.call('put', '/player/loadout', { creatureIds: [lead.id] });
+    expect(nodeIn(await look(p), 'landing')!.foes!.elements.toSorted()).toEqual(['gale', 'venom']);
+    const strong = await game.give(p.id, 'Borealynx', { level: 30 });
+    await p.call('put', '/player/loadout', { creatureIds: [strong.id] });
+    expect(nodeIn(await look(p), 'landing')!.foes!.elements).toEqual(['tide', 'gale']);
+  });
+});
+
+describe('coming after', () => {
+  it('lets a friend join a running trip, fresh, as long as there is room', async () => {
+    const { p, path, move } = await setOut();
+    const late = await game.give(p.id, 'Quarrat', { level: 3 });
+    const more = await game.give(p.id, 'Hopfuse', { level: 3 });
+    const joined = await p.call('post', `${path}/join`, { creatureId: late.id });
+    expect(joined.status).toBe(200);
+    expect(joined.body.adventure.expedition.team).toEqual([expect.anything(), expect.anything(), expect.objectContaining({ creatureId: late.id, health: 100 })]);
+    expect((await p.call('post', `${path}/join`, { creatureId: more.id })).body.error.code).toBe('trip_full');
+    const fight = (await move('landing')).body as AdventureStep;
+    expect(fight.battle!.battle.units.filter(({ side }) => side === 0).map(({ name }) => name)).toContain('Quarrat');
+  });
+  it('turns away a twin, a stranger, and anybody during a fight', async () => {
+    const { p, path, move, ally } = await setOut();
+    const join = async (creatureId: string) => (await p.call('post', `${path}/join`, { creatureId })).body.error?.code;
+    const other = await game.join();
+    const stranger = await game.give(other.id, 'Quarrat');
+    const late = await game.give(p.id, 'Quarrat');
+    expect(await join(ally.id)).toBe('duplicate_species');
+    expect(await join(stranger.id)).toBe('not_found');
+    await move('landing');
+    expect(await join(late.id)).toBe('battle_active');
+  });
+});
 
 describe('setting out', () => {
   it('shows the island without its secret, and only the first story', async () => {
@@ -94,29 +133,29 @@ describe('travel', () => {
 });
 
 describe('fights', () => {
-  it('carry health and used items to the next fight, then a camp restores both', async () => {
+  it('carry health to the next fight, then a camp restores it', async () => {
     const { p, ally, move, step: start } = await setOut();
     expect(start.adventure.expedition!.team.map((member) => member.health)).toEqual([100, 100]);
     const first: AdventureStep = (await move('landing')).body;
     const { battle } = first.battle!;
-    const member = battle.units.find((unit) => unit.id === 'a1')!;
-    await game.rig(battle.id, (u) => { if (u.id === 'a1') { u.hp = Math.round(u.maxHp * 0.5); u.items = u.items.slice(1); } });
-    await win(p, first);
+    await game.rig(battle.id, (u) => { if (u.id === 'a1') u.hp = Math.round(u.maxHp * 0.3); });
+    const end = await win(p, first);
+    const left = end.battle.units.find((unit) => unit.id === 'a1')!;
     const after = (await look(p)).expedition!;
     const hurt = after.team.find((m) => m.creatureId === ally.id)!;
-    expect(hurt.health).toBeLessThan(60);
-    expect(hurt.items.map((item) => item.id)).toEqual(member.items.slice(1).map((item) => item.id));
+    // Critical hits may heal it on the way
+    expect(hurt.health).toBeLessThan(100);
+    expect(hurt.health / 100).toBeCloseTo(left.hp / left.maxHp, 1);
     expect(after.moves).toEqual(['tidepools', 'wreck']);
 
     const second: AdventureStep = (await move('tidepools')).body;
     const opened = second.battle!.opening!.units.find((unit) => unit.id === 'a1')!;
     expect(opened.hp / opened.maxHp).toBeCloseTo(hurt.health / 100, 1);
-    expect(opened.items).toHaveLength(1);
     await win(p, second);
 
     const camp: AdventureStep = (await move('hut')).body;
     expect(camp.result!.balances).toEqual({ reed: 3 });
-    expect(camp.adventure.expedition!.team.every((m) => m.health === 100 && m.items.length === 2)).toBe(true);
+    expect(camp.adventure.expedition!.team.every((m) => m.health === 100)).toBe(true);
     expect(camp.adventure.islands[0]!.camps).toEqual(['hut']);
   });
   it('leave fainted members behind until a camp', async () => {
@@ -188,7 +227,7 @@ describe('events', () => {
     const all = await Promise.all(Array.from({ length: 5 }, () => choose('hold')));
     expect(all.filter((r) => r.status === 200)).toHaveLength(1);
     const after = await balancesOf(p);
-    expect([after.shell - before.shell, after.dust - before.dust]).toEqual([2, 22]);
+    expect([after.shell - before.shell, after.dust - before.dust]).toEqual([1, 22]);
   });
   it('reveal the hidden stair for good', async () => {
     const { p, path, choose } = await atWreck();

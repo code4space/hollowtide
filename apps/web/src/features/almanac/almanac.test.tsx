@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { AlmanacPage } from '@hollowtide/contracts'
 import { mockApi, signedInHandlers, species } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
-import { branch, makePage, makeView } from './testing'
+import { familyAt } from '../roster/testing'
+import { branch, known, makePage, makeView } from './testing'
 
 const view = makeView()
 const [, cinderkid, slagbuck, stranger] = view.entries
@@ -98,7 +99,7 @@ describe('a page of the book', () => {
     open('/almanac/2201', [makePage(cinderkid!, {
       size: '0.5 m, 6 kg', origin: 'It came out of an oven.', nature: 'Stubborn.', creatureId: 'c1',
       secrets: [{ hint: 'Look under the horns.', text: 'There is a biscuit.', opensAt: 3 }, { hint: 'Ask it twice.', text: null, opensAt: 4 }],
-      skills: [slam], trait: { name: 'Fever', description: 'Fights harder.' }, passive: { name: 'Critical', description: 'Hits harder.' },
+      skills: [{ ...slam, facts: [] }], trait: { name: 'Fever', description: 'Fights harder.' }, passive: { name: 'Critical', description: 'Hits harder.' },
       family: [branch(2201, null, { current: true, state: 'befriended', species }), branch(2202, 2201, { state: 'met', species: slagbuck!.species }), branch(2203, 2202, { whisper: 'It gets louder.' })],
     })])
     expect((await screen.findByTestId('almanac-abilities')).textContent).toContain('Kiln Slam')
@@ -110,6 +111,22 @@ describe('a page of the book', () => {
     expect(screen.getByTestId('almanac-visit').getAttribute('href')).toBe('/collection/c1')
     expect(within(screen.getByTestId('almanac-family')).getAllByRole('link')).toHaveLength(1)
     expect(screen.getByText('It gets louder.')).toBeTruthy()
+  })
+
+  it('keeps the last page for the Soulbound, and out of the way of wardens', async () => {
+    const { router } = open('/almanac/2201', [
+      makePage(cinderkid!, { bondPage: { hint: 'Written in pencil.', text: null } }),
+      makePage(slagbuck!, { bondPage: { hint: 'Folded twice.', text: 'It was looking for the best stick.' } }),
+    ])
+    const shut = (await screen.findByTestId('almanac-last-page')).textContent
+    expect(shut).toContain('Written in pencil.')
+    expect(shut).toContain('Soulbound')
+    expect(screen.getByTestId('almanac-knowledge').textContent).toContain('Your knowledge of it')
+    await act(() => router.navigate('/almanac/2202'))
+    expect(await screen.findByText('It was looking for the best stick.')).toBeTruthy()
+    await act(() => router.navigate('/almanac/2203'))
+    await waitFor(() => expect(screen.getByTestId('almanac-name').textContent).toContain('Not met yet'))
+    expect(screen.queryByTestId('almanac-last-page')).toBeNull()
   })
 
   it('turns to the next page, past forms nobody has heard of', async () => {
@@ -125,3 +142,47 @@ describe('a page of the book', () => {
   })
 })
 
+describe('where to find it, and how well its family is known', () => {
+  it('names the hollows and shows the ladder', async () => {
+    open('/almanac/2201', [makePage(cinderkid!, { found: { places: [{ id: 'glade', name: 'Lantern Glade' }], text: 'It comes to the lanterns when nobody hurries.' }, mastery: familyAt(7, 2) })])
+    const found = within(await screen.findByTestId('almanac-found'))
+    expect(found.getByText('Lantern Glade')).toBeTruthy()
+    const family = within(screen.getByTestId('almanac-mastery'))
+    expect(family.getByTestId('family-echoes').textContent).toBe('2')
+    expect(family.getByText('Second Nature')).toBeTruthy()
+  })
+
+  it('says so when it is never drawn, without a list', async () => {
+    open('/almanac/2201', [makePage(cinderkid!, { found: { places: [], text: 'Nobody has ever met it in a hollow. It has to be raised.' } })])
+    const found = within(await screen.findByTestId('almanac-found'))
+    expect(found.getByText(/has to be raised/)).toBeTruthy()
+    expect(found.queryByRole('list')).toBeNull()
+    expect(found.queryByRole('link')).toBeNull()
+    expect(screen.queryByTestId('almanac-mastery')).toBeNull()
+  })
+})
+
+describe('a Sleeper', () => {
+  const show = async (knowledge: 1 | 2) => {
+    const harrowhull = known(3201, 'Harrowhull', { chapter: 'sleeper', family: 3201, state: 'met', knowledge, species: { ...species, id: 3201, name: 'Harrowhull', sprite: 'harrowhull' } })
+    const page = makePage(harrowhull, { size: '31 m', knowledge: { level: knowledge, name: 'Put to sleep', next: null } })
+    mockApi({ ...signedInHandlers, 'GET almanac': () => ({ body: makeView({ entries: [harrowhull] }) }), 'GET almanac/3201': () => ({ body: page }) })
+    renderApp('/almanac/3201')
+    return screen.findByTestId('almanac-giant')
+  }
+
+  it('lies asleep on its page, and wakes when asked', async () => {
+    expect((await show(2)).dataset.asleep).toBe('true')
+    expect(screen.queryByTestId('almanac-turn-around')).toBeNull()
+    expect(await screen.findByText('Put to sleep')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'See it awake' }))
+    expect(screen.getByTestId('almanac-giant').dataset.asleep).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: 'Let it sleep' }))
+    expect(screen.getByTestId('almanac-giant').dataset.asleep).toBe('true')
+  })
+
+  it('stays awake until somebody settles it', async () => {
+    expect((await show(1)).dataset.asleep).toBe('false')
+    expect(screen.queryByTestId('almanac-wake')).toBeNull()
+  })
+})

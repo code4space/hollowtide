@@ -4,7 +4,7 @@ import type { Spot } from './data'
 import { drawGlow, FIRELIGHT } from './glow'
 import { css, type Light } from './light'
 import type { Particles } from './particles'
-import { seeded, type Random } from './random'
+import { seeded, type Random } from '../../../life/random'
 
 interface Pane { x: number; y: number; width: number; height: number; lit: number; dark: number; beat: number }
 

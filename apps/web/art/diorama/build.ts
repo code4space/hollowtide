@@ -8,7 +8,7 @@ import { HEIGHT, PLANES, WIDTH, type Painting } from './kit.ts'
 
 const OUT = path.join(import.meta.dirname, '../../public/diorama')
 const COLORS = 220
-const PLACES = ['tide', 'ember', 'bloom', 'gale', 'stone', 'spark', 'frost', 'venom', 'gloom', 'lumen', 'warden']
+const PLACES = ['tide', 'ember', 'bloom', 'gale', 'stone', 'spark', 'frost', 'venom', 'gloom', 'lumen', 'warden', 'sleeper']
 
 const wanted = process.argv.slice(2)
 mkdirSync(OUT, { recursive: true })

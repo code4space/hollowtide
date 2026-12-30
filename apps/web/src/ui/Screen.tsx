@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { TrackName } from '../audio/AudioManager'
+import type { Place, Tide, TrackName } from '../audio/AudioManager'
+import { PLACES } from '../audio/names'
+import { useAmbience } from '../audio/useAmbience'
 import { api } from '../api/endpoints'
 import { useAppDispatch, useAppSelector } from '../app/store'
+import { SettingsLink } from '../features/settings/SettingsLink'
 import { settingsChanged } from '../features/settings/settingsSlice'
 import { menuIcon, sceneOf, uiIcon } from '../lib/art'
 import { Button } from './Button'
@@ -15,6 +18,8 @@ interface Props {
   title: string
   children: ReactNode
   back?: string | null
+  // Travels with the way back
+  backState?: unknown
   testId: string
   hideTitle?: boolean
   // Picture in public/scenes, null when the screen paints its own
@@ -22,7 +27,13 @@ interface Props {
   // Shows the scene without the dark veil
   clearScene?: boolean
   track?: TrackName
+  // Where the air is not that of the track
+  air?: Place
+  // Heard in the air of the place
+  tide?: Tide | null
 }
+
+const airOf = (track: TrackName) => PLACES.find((place): place is Place => place === track) ?? null
 
 // Finishing the story brings the sea back
 function useHarbour() {
@@ -30,8 +41,9 @@ function useHarbour() {
   return data?.storyFinished ? 'harbor-tide' : 'harbor'
 }
 
-export function Screen({ title, children, back = '/', testId, hideTitle, scene, clearScene = false, track = 'harbor' }: Props) {
+export function Screen({ title, children, back = '/', backState, testId, hideTitle, scene, clearScene = false, track = 'harbor', air, tide = null }: Props) {
   useTrack(track)
+  useAmbience(air ?? airOf(track), { tide })
   const harbour = useHarbour()
   const muted = useAppSelector((state) => state.settings.muted)
   const dispatch = useAppDispatch()
@@ -42,7 +54,7 @@ export function Screen({ title, children, back = '/', testId, hideTitle, scene, 
       <header className="topbar">
         <div>
           {back && (
-            <Link className="btn btn-orange btn-back" to={back} aria-keyshortcuts="Escape" data-back data-testid="nav-back">
+            <Link className="btn btn-orange btn-back" to={back} state={backState} aria-keyshortcuts="Escape" data-back data-testid="nav-back">
               <Icon src={uiIcon('arrow')} className="flip" />
               <span className="btn-back-text">Back</span>
               <KeyHint name="Escape" />
@@ -63,9 +75,7 @@ export function Screen({ title, children, back = '/', testId, hideTitle, scene, 
           >
             <Icon src={menuIcon(muted ? 'muted' : 'sound')} />
           </Button>
-          <Link className="btn btn-dark btn-icon" to="/settings" aria-label="Settings" data-testid="nav-settings">
-            <Icon src={menuIcon('settings')} />
-          </Link>
+          <SettingsLink />
         </nav>
       </header>
       <main className="screen-body">{children}</main>

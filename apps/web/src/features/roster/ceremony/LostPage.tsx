@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { audio } from '../../../audio/AudioManager'
+import { useOwnSounds } from '../../../audio/OwnSounds'
 import type { SpeciesView } from '@hollowtide/contracts'
 import { iconOf } from '../../../lib/art'
 import { prefersReducedMotion } from '../../../lib/motion'
@@ -10,12 +10,13 @@ const LANDS = 1700
 
 // A hidden form had no page. Its page finds the book by itself
 export function LostPage({ species }: { species: SpeciesView }) {
+  const sounds = useOwnSounds()
   useEffect(() => {
     if (prefersReducedMotion()) return
-    audio.play('page')
-    audio.play('page', { delay: 700, pitch: 1.15 })
-    audio.play('claim', { delay: LANDS })
-  }, [])
+    sounds.play('page')
+    sounds.play('page', { delay: 700, pitch: 1.15 })
+    sounds.play('claim', { delay: LANDS })
+  }, [sounds])
 
   return (
     <section className="evo-lost-page" data-testid="lost-page">

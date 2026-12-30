@@ -1,0 +1,15 @@
+.stage-helpers { position: absolute; inset: 0; z-index: 1100; pointer-events: none; }
+.stage-helper { position: absolute; width: var(--size); height: var(--size); translate: -50% -50%; transition: transform calc(130ms * var(--tempo)) cubic-bezier(0.5, 0, 0.9, 0.6); }
+.stage-helper img { width: 100%; height: 100%; image-rendering: pixelated; filter: drop-shadow(0 0 0 #0f0c22); animation: helper-float 1600ms steps(8) infinite alternate; }
+.stage-helper[data-leaps='true'] { transform: translate(var(--dx), var(--dy)); }
+.stage-helper[data-how='comes'] { animation: helper-comes calc(420ms * var(--tempo)) steps(9); }
+.stage-helper[data-how='leaves'] { animation: helper-leaves calc(260ms * var(--tempo)) steps(6) forwards; }
+.field[data-cut='true'] .stage-helpers { opacity: 0; }
+@keyframes helper-float { from { transform: translateY(calc(-2 * var(--u))); } to { transform: translateY(calc(2 * var(--u))); } }
+@keyframes helper-comes {
+  0% { opacity: 0; transform: translateY(40%) scale(0.2); }
+  45% { opacity: 1; transform: translateY(-30%) scale(1.5); }
+  75% { transform: scale(0.88); }
+}
+@keyframes helper-leaves { to { opacity: 0; transform: translateY(-70%) scale(0.5); } }
+[data-motion='reduced'] :is(.stage-helper, .stage-helper img) { animation: none; transition: none; }

@@ -4,7 +4,7 @@ import { creature, player } from '../../../test/fixtures'
 import { fateOf, giftChanges, pricesOf, statChange } from './compare'
 
 const skill = (slot: SkillView['slot'], name: string, description: string): SkillView => ({ ...creature.skills[0]!, id: name, slot, name, description })
-const before = { trait: creature.trait, passive: creature.passive, skills: [skill('knack', 'Whistle', 'Calls.'), skill('element', 'Kindle', 'Burns.'), skill('signature', 'Draught', 'Heals.')] }
+const before = { trait: creature.trait, ultimate: creature.ultimate, passive: creature.passive, skills: [skill('knack', 'Whistle', 'Calls.'), skill('element', 'Kindle', 'Burns.'), skill('signature', 'Draught', 'Heals.')] }
 
 describe('the comparison', () => {
   it('names gains and losses', () => {
@@ -25,10 +25,10 @@ describe('the comparison', () => {
   it('compares every gift in order, and the gift of a role only when it is another', () => {
     const next = {
       stats: creature.stats, role: 'Combat' as const, trait: creature.trait, passive: creature.passive,
-      knack: { name: 'Roar', description: 'Frightens.' }, element: { name: 'Kindle', description: 'Burns.' }, signature: { name: 'Draught', description: 'Heals more.' },
+      knack: { name: 'Roar', description: 'Frightens.' }, element: { name: 'Kindle', description: 'Burns.' }, signature: { name: 'Draught', description: 'Heals more.' }, ultimate: { name: 'Supernova', description: 'A huge strike.' },
     }
     const told = (changes: typeof next) => giftChanges(before, changes).map(({ kind, fate }) => `${kind} ${fate}`)
-    expect(told(next)).toEqual(['Knack new', 'Element same', 'Signature grown', 'Trait same'])
+    expect(told(next)).toEqual(['Knack new', 'Element same', 'Signature grown', 'Ultimate new', 'Trait same'])
     expect(told({ ...next, passive: { name: 'Hard Skin', description: 'Takes less.' } }).at(-1)).toBe('Role gift new')
   })
 

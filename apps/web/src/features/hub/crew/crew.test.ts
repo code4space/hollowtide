@@ -1,8 +1,8 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { frame } from '../scene/camera'
 import { FLOOR } from '../scene/layouts'
-import { seeded } from '../scene/random'
+import { seeded } from '../../../life/random'
 import { groundOf, isCovered, placesInView } from '../scene/seats'
 import type { Cover } from '../viewport'
 import { HABITS, habitOf } from './habits'
@@ -10,7 +10,7 @@ import { doing, type Crew } from './kin'
 import { attend, calm, gather, live, notice, pet, type Member } from './live'
 import { freePlaces, pickPlace } from './mind'
 import { clash } from './places'
-import { blocked, route, type Ground } from './walk'
+import { blocked, route, type Ground } from '../../../life/ground'
 
 const member = (sprite: string, id = sprite): Member => ({ id, sprite, habit: habitOf(sprite) })
 const TEAMS = [['brinepup', 'hopfuse', 'kettlewren'], ['bogre', 'borealynx', 'dolmenace'], ['quarrat', 'prismite', 'sporrow'], ['bellowhale', 'hedgerow', 'nudibaron']]
@@ -45,7 +45,9 @@ function play(crew: Crew, ground: Ground, seconds: number, seed: number, watch: 
 describe('habits', () => {
   it('knows every driftkin that has a sheet', () => {
     const bosses = new Set(['murkmother', 'slagmaw', 'thalassar', 'tollgrim', 'vanegloria'])
-    expect(readdirSync('public/creatures').filter((sprite) => !HABITS[sprite] && !bosses.has(sprite))).toEqual([])
+    // A Sleeper only has a face there
+    const walks = (sprite: string) => existsSync(`public/creatures/${sprite}/life.png`)
+    expect(readdirSync('public/creatures').filter((sprite) => walks(sprite) && !HABITS[sprite] && !bosses.has(sprite))).toEqual([])
   })
 
   it('gives everyone a quirk and an answer to petting, in few words', () => {
