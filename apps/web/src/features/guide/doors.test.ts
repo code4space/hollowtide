@@ -3,7 +3,7 @@ import { routes } from '../../app/router'
 import { DOORS, doorOf, isOpen } from './doors'
 import { EVERY_FEATURE, FEATURE_NEWS } from './features'
 
-const pages = routes[0]!.children!.map(({ path }) => path!)
+const pages = routes.find(({ children }) => children)!.children!.map(({ path }) => path!)
 
 describe('the table of doors', () => {
   it('has an entry for every page, and none for pages that are gone', () => {

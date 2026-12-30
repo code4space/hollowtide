@@ -152,6 +152,10 @@ test('an account is suspended, let in again, helped, reset and brought back', as
   await player.getByTestId('auth-password').fill('a brand new one 1')
   await player.getByTestId('auth-again').fill('a brand new one 1')
   await player.getByTestId('auth-submit').click()
+  // The old codes ended with it
+  await expect(player.getByTestId('recovery-codes').locator('code')).toHaveCount(6)
+  await player.getByTestId('codes-kept').check()
+  await player.getByTestId('codes-done').click()
   await see(player, 'screen-hub')
 
   await page.getByTestId('reset-open').click()
