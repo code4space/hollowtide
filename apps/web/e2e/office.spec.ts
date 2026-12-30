@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { inviteOwner, PASSWORD } from './accounts'
+import { watchPolicy } from './policy'
 import { joinWithStarter } from './game'
 
 const OWN = 'four quiet words here'
@@ -42,6 +43,7 @@ async function playing(browser: Browser) {
 }
 
 test('a gift arrives in the game while the player looks on', async ({ page, browser }) => {
+  const kept = watchPolicy(page)
   const [{ player, username }] = await Promise.all([playing(browser), enterOffice(page)])
   await look(page, '1-overview')
   await fits(page)
@@ -110,6 +112,7 @@ test('a gift arrives in the game while the player looks on', async ({ page, brow
   await look(page, '8-records')
   await fits(page)
   await player.context().close()
+  kept()
 })
 
 test('an account is suspended, let in again, helped, reset and brought back', async ({ page, browser }) => {

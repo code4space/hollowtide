@@ -17,7 +17,7 @@ import { createLive } from '../../src/live/live.js';
 
 export async function startGame(limits: AppOptions['limits'] = { auth: 10_000, failedLogins: 10_000, game: 100_000, newcomers: 10_000, changes: 10_000, admin: { signIn: 10_000, use: 100_000 } }) {
   const name = `t_${randomUUID().replaceAll('-', '')}`;
-  const url = (database: string) => `postgres://postgres:local@127.0.0.1:${inject('postgresPort')}/${database}`;
+  const url = (database: string) => `${inject('postgres')}${database}`;
   const admin = new Client({ connectionString: url('postgres') });
   await admin.connect();
   await admin.query(`create database ${name} template game_template`);

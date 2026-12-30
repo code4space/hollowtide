@@ -1,8 +1,14 @@
 node_modules
 dist
 coverage
+/release
 .data
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.dump
 *.local
 *.log
 .DS_Store

@@ -64,7 +64,11 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
   const app = express();
   app.set('trust proxy', config.proxyHops);
   app.disable('x-powered-by');
-  app.use(pinoHttp({ logger, redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] }));
+  app.use(pinoHttp({
+    logger, autoLogging: { ignore: ({ url }) => url === '/health' },
+    // Headers hold tokens and cookies
+    serializers: { req: ({ id, method, url, raw }) => ({ id, method, url, from: raw.ip }), res: ({ statusCode }) => ({ status: statusCode }) },
+  }));
   app.use(helmet());
   app.use(express.json({ limit: '16kb' }));
   app.get('/health', (_request, response) => void response.json({ ok: true }));

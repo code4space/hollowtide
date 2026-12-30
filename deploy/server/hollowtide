@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Looks after the game on this server. Run it with sudo
+set -euo pipefail
+
+LIB=/usr/local/lib/hollowtide
+BACKUPS=/var/backups/hollowtide
+KEYS=/home/hollowtide-deploy/.ssh/authorized_keys
+
+die() { echo "$*" >&2; exit 1; }
+as_release() { runuser -u hollowtide-deploy -- env -u SSH_ORIGINAL_COMMAND "$LIB/release" "$@"; }
+sql() { runuser -u postgres -- psql --quiet --no-psqlrc --set ON_ERROR_STOP=1 "$@"; }
+
+usage() {
+  cat <<'HELP'
+sudo hollowtide status                 what is running, and the last backup
+sudo hollowtide logs [-f]              what the game server says
+sudo hollowtide restart
+sudo hollowtide releases               the releases kept here
+sudo hollowtide rollback [<release>]   play the release before this one, or that one
+sudo hollowtide backup                 back up the database now
+sudo hollowtide backups                list the backups
+sudo hollowtide restore <backup>       put a backup in place, the database of today is kept
+sudo hollowtide admin add <name>       invite an administrator, shows a setup code
+sudo hollowtide admin code <name>      give an administrator a new setup code
+sudo hollowtide allow-key < key.pub    let a key deploy, and do nothing else
+HELP
+}
+
+status() {
+  local unit
+  for unit in postgresql hollowtide-api caddy; do echo "$unit: $(systemctl is-active "$unit" || true)"; done
+  echo "release: $(basename "$(readlink /opt/hollowtide/current 2>/dev/null || echo none)")"
+  curl -fsS -m 3 http://127.0.0.1:3101/health > /dev/null 2>&1 && echo 'answers: yes' || echo 'answers: no'
+  echo "last backup: $(find "$BACKUPS" -name '*.dump' -printf '%f\n' | sort | tail -n 1)"
+  systemctl list-timers hollowtide-backup.timer --no-pager --no-legend | awk '{print "next backup:", $1, $2, $3, $4}'
+}
+
+admin() {
+  set -a
+  # shellcheck source=/dev/null
+  . /etc/hollowtide/api.env
+  set +a
+  cd /opt/hollowtide/current/apps/api
+  exec runuser -u hollowtide -- /opt/hollowtide/node/bin/node dist/cli/admin.js "$@"
+}
+
+restore() {
+  local file="$BACKUPS/$(basename "${1:?Which backup? See: sudo hollowtide backups}")" stamp fresh old
+  [[ -f "$file" ]] || die "There is no $file"
+  if [[ "${2:-}" != --yes ]]; then
+    read -r -p "Everything since this backup leaves the game. Type 'restore' to go on: " answer
+    [[ "$answer" == restore ]] || die 'Nothing was changed'
+  fi
+  stamp="$(date -u +%Y%m%d_%H%M%S)"
+  fresh="hollowtide_new_$stamp"
+  old="hollowtide_before_$stamp"
+  runuser -u postgres -- createdb --owner=hollowtide --template=template0 --encoding=UTF8 "$fresh"
+  # Filled first, so the game stops only for the swap
+  runuser -u postgres -- pg_restore --exit-on-error --no-owner --role=hollowtide --dbname="$fresh" < "$file" || { runuser -u postgres -- dropdb "$fresh"; die 'The backup could not be read. Nothing was changed'; }
+  systemctl stop hollowtide-api
+  sql --command "alter database hollowtide rename to $old" --command "alter database $fresh rename to hollowtide"
+  systemctl start hollowtide-api
+  echo "Restored. The database from before is kept as $old"
+  echo "Once all is well: sudo -u postgres dropdb $old"
+}
+
+allow_key() {
+  local key
+  read -r key
+  [[ "$key" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [A-Za-z0-9@._-]+)?$ ]] || die 'Give the public half of an ed25519 key, one line'
+  grep -qF "$(cut -d' ' -f2 <<< "$key")" "$KEYS" && die 'That key is allowed already'
+  echo "restrict,command=\"$LIB/release\" $key" >> "$KEYS"
+  echo "Allowed: $(ssh-keygen -lf - <<< "$key")"
+}
+
+[[ $EUID -eq 0 ]] || die 'Run it with sudo'
+command="${1:-help}"
+shift || true
+case "$command" in
+  status) status ;;
+  logs) journalctl -u hollowtide-api --output cat -n 100 "$@" ;;
+  restart) systemctl restart hollowtide-api ;;
+  releases) as_release releases ;;
+  rollback) as_release rollback "$@" ;;
+  backup) systemctl start hollowtide-backup && journalctl -u hollowtide-backup --output cat -n 3 | grep 'Backed up' | tail -n 1 ;;
+  backups) ls -lh "$BACKUPS" | awk '/\.dump$/ {print $NF, $5}' ;;
+  restore) restore "$@" ;;
+  admin) admin "$@" ;;
+  allow-key) allow_key ;;
+  help | --help | -h) usage ;;
+  *) usage >&2; exit 1 ;;
+esac

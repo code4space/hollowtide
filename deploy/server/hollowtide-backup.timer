@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the Hollowtide database every night
+
+[Timer]
+# A quarter past two in Jakarta
+OnCalendar=*-*-* 19:15:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Runs as hollowtide-deploy. This is all that a deploy key can do:
+#   deploy <id> < release.tar.gz | rollback [<id>] | releases
+set -euo pipefail
+
+ROOT=/opt/hollowtide
+KEEP=5
+MOST_BYTES=$((300 * 1024 * 1024))
+ID='^[0-9]{8}-[0-9]{6}-[0-9a-f]{7,40}$'
+
+die() { echo "$*" >&2; exit 1; }
+current() { basename "$(readlink "$ROOT/current" 2>/dev/null || true)"; }
+releases() { find "$ROOT/releases" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort -r; }
+
+point_to() {
+  ln -sfn "releases/$1" "$ROOT/.next"
+  mv -T "$ROOT/.next" "$ROOT/current"
+}
+
+is_well() {
+  for _ in $(seq 30); do
+    if curl -fsS -m 3 http://127.0.0.1:3101/health > /dev/null 2>&1; then
+      curl -fsS -m 5 http://localhost:8088/ | grep -q '/assets/' && curl -fsS -m 5 http://localhost:8088/api/gacha/odds > /dev/null
+      return
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+switch_to() {
+  local before
+  before="$(current)"
+  point_to "$1"
+  sudo /usr/bin/systemctl restart hollowtide-api.service
+  if is_well; then echo "Now playing: $1"; return; fi
+  echo "$1 does not answer. See: sudo hollowtide logs" >&2
+  [[ -n "$before" && "$before" != "$1" ]] || exit 1
+  point_to "$before"
+  sudo /usr/bin/systemctl restart hollowtide-api.service
+  is_well && echo "Back on $before" >&2
+  exit 1
+}
+
+deploy() {
+  local id="$1" incoming
+  [[ "$id" =~ $ID ]] || die 'That is not the name of a release'
+  [[ ! -e "$ROOT/releases/$id" ]] || die "$id is here already"
+  incoming="$ROOT/releases/.incoming"
+  rm -rf "$incoming"
+  mkdir "$incoming"
+  head -c "$MOST_BYTES" | tar -xz --no-same-owner --no-same-permissions -C "$incoming"
+  chmod -R u=rwX,go=rX "$incoming"
+  [[ -f "$incoming/apps/api/dist/server.js" && -f "$incoming/web/index.html" && -d "$incoming/node_modules" ]] || die 'The release is not complete'
+  mv "$incoming" "$ROOT/releases/$id"
+  # Pages still open ask for the files they were built with
+  cp -rnp "$ROOT/releases/$id/web/assets/." "$ROOT/assets/"
+
+  if [[ -n "$(current)" ]]; then sudo /usr/bin/systemctl start hollowtide-backup.service; fi
+  switch_to "$id"
+  tidy
+}
+
+rollback() {
+  local id="${1:-}"
+  [[ -n "$id" ]] || id="$(releases | awk -v now="$(current)" '$0 < now' | head -n 1)"
+  [[ "$id" =~ $ID && -d "$ROOT/releases/$id" ]] || die 'There is no such release to go back to'
+  switch_to "$id"
+}
+
+tidy() {
+  releases | tail -n +$((KEEP + 1)) | while read -r id; do
+    [[ "$id" == "$(current)" ]] || rm -rf "${ROOT:?}/releases/$id"
+  done
+  find "$ROOT/assets" -type f -printf '%P\n' | while read -r file; do
+    compgen -G "$ROOT/releases/*/web/assets/$file" > /dev/null || rm -f "$ROOT/assets/$file"
+  done
+}
+
+list() { releases | while read -r id; do [[ "$id" == "$(current)" ]] && echo "$id  (playing)" || echo "$id"; done; }
+
+read -r command argument _ <<< "${SSH_ORIGINAL_COMMAND:-$*}"
+exec 9> "$ROOT/releases/.lock"
+flock -n 9 || die 'Another release is on its way'
+case "${command:-}" in
+  deploy) deploy "${argument:-}" ;;
+  rollback) rollback "${argument:-}" ;;
+  releases) list ;;
+  *) die 'Known: deploy <id>, rollback [<id>], releases' ;;
+esac
