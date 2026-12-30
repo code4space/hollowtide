@@ -14,6 +14,8 @@ import { listed, teamView } from '../team.js';
 export interface DryRun { team: UnitSetup[]; foes: Foes; level?: number; commands: CommandId[] | null }
 
 const FIGHTS = 12;
+// Fewer would say nothing
+const FEWEST = 4;
 const BUDGET = 380;
 const LONGEST = 160;
 const TRIO = 3;
@@ -80,7 +82,7 @@ function verdictOf(bouts: Bout[], rounds: number | null): string {
   const [count, won] = [bouts.length, bouts.filter((bout) => bout.won).length];
   if (won === 0) return `Won none of ${count}. Better to learn that here than out there.`;
   const pace = `in about ${rounds} ${rounds === 1 ? 'round' : 'rounds'}`;
-  if (won === count) return `Won ${count === 1 ? 'the one there was time for' : `all ${count}`}, ${pace}, and these were tough ones.`;
+  if (won === count) return `Won all ${count}, ${pace}, and these were tough ones.`;
   return `Won ${won} of ${count}, ${pace}. ${SHARES.find(([from]) => won / count >= from)![1]}`;
 }
 
@@ -121,7 +123,7 @@ export async function rehearse(run: DryRun, { pilot = sensibleHand, budget = BUD
   const seed = seedOf(run);
   const bouts: Bout[] = [];
   let spent = 0;
-  for (let turn = 0; turn < FIGHTS && (turn === 0 || spent + spent / turn <= budget); turn++) {
+  for (let turn = 0; turn < FIGHTS && (turn < FEWEST || spent + spent / turn <= budget); turn++) {
     const start = performance.now();
     bouts.push(fightOnce(run, seed + turn * 104_729, turn, pilot));
     spent += performance.now() - start;

@@ -26,7 +26,7 @@ async function dive(page: Page, depth: number) {
 }
 
 test('a Sleeper is found, settled at two depths and leaves its dream and its flag', async ({ page }) => {
-  // Far above both, as this is not about winning
+  // A grown crew far above both, as this is not about winning
   await arrive(page, 110, 1)
   await page.goto('/deep')
   await expect(page.getByTestId('visit-axolullaby')).toHaveCount(0)

@@ -213,7 +213,7 @@ describe('a dry run', () => {
     const asked = run(['Brinehelm', 'Thunderjack', 'Thimbloom']);
     let turns = 0;
     const short = await rehearse(asked, { budget: 0, pilot: (state, unit, stance) => { turns += 1; return sensibleHand(state, unit, stance); } });
-    expect(short.fights).toBe(1);
+    expect(short.fights).toBe(4);
     expect(turns).toBeGreaterThan(2);
   });
   it('lets others have a turn between the fights', async () => {

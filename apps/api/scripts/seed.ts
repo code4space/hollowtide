@@ -48,8 +48,9 @@ await db.transaction(async (tx) => {
   })).returning();
   await grantReward(tx, player.id, { draw: 60, reed: 60, shell: 40, pearl: 20, moon: 5, dust: 3000, shard: 400, bell: 3, wick: 3, glass: 3, feather: 3, drop: 3, ...Object.fromEntries(TREAT_IDS.map((treat) => [treat, 20])) }, 'seed', 'seed');
   await count(tx, player.id, Object.fromEntries(SPECIES.map(({ id }) => [kinKey(id), 1])));
-  const strongest = [...rows].sort((a, b) => b.level - a.level);
-  const loadout = ROLES.map((role) => strongest.find((row) => SPECIES.find(({ id }) => id === row.speciesId)!.role === role)!.id);
+  const speciesOf = new Map(SPECIES.map((species) => [species.id, species]));
+  const strongest = [...rows].sort((a, b) => b.level - a.level || speciesOf.get(b.speciesId)!.tier - speciesOf.get(a.speciesId)!.tier);
+  const loadout = ROLES.map((role) => strongest.find(({ speciesId }) => speciesOf.get(speciesId)!.role === role)!.id);
   const done = ISLANDS.slice(0, Number(finished));
   if (done.length) {
     await tx.insert(islandProgress).values(done.map(({ id, nodes }) =>

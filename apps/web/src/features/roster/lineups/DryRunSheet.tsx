@@ -21,11 +21,12 @@ function Tally({ result }: { result: DryRunView | null }) {
 }
 
 const howOften = (share: number, fights: number) => {
-  const times = Math.max(1, Math.round(share * fights))
+  const times = Math.round(share * fights)
   return times >= fights ? 'every time' : times === 1 ? 'once' : `${times} times`
 }
 
 function Outcome({ result: { fights, won, rounds, falls, text, advice } }: { result: DryRunView }) {
+  const fallen = falls.filter(({ share }) => share > 0)
   return (
     <>
       <p className="rehearse-won" data-testid="dry-run-won">Won <b>{won}</b> of {fights}</p>
@@ -34,7 +35,7 @@ function Outcome({ result: { fights, won, rounds, falls, text, advice } }: { res
         {rounds !== null && <div><dt><Icon src={uiIcon('clock')} />A win takes</dt><dd>about {Math.round(rounds)} {Math.round(rounds) === 1 ? 'round' : 'rounds'}</dd></div>}
         <div>
           <dt><Icon src={uiIcon('skull')} />Who falls</dt>
-          <dd>{falls.length ? falls.map(({ id, name, share }) => <span key={id}>{name} {howOften(share, fights)}</span>) : 'Nobody'}</dd>
+          <dd>{fallen.length ? fallen.map(({ id, name, share }) => <span key={id}>{name} {howOften(share, fights)}</span>) : 'Nobody'}</dd>
         </div>
       </dl>
       {advice && <p className="rehearse-advice"><Icon src={uiIcon('speech')} /><span>{advice}</span></p>}

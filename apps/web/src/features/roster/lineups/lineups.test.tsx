@@ -136,13 +136,14 @@ describe('two side by side', () => {
 
 describe('trying a team out', () => {
   it('tries the team at hand, and tells the truth about it', async () => {
-    const { calls } = await prepare(makeLineups(), { 'POST roster/dry-run': () => ({ body: makeDryRun() }) })
+    const { calls } = await prepare(makeLineups(), { 'POST roster/dry-run': () => ({ body: makeDryRun({ falls: [{ id: 'c', name: 'Cob', share: 0.25 }, { id: 'a', name: 'Ada', share: 0 }] }) }) })
     await click('try-team')
     expect(await screen.findByText('Trying it out. Nothing is at stake.')).toBeTruthy()
     fireEvent.click(document.querySelector('.rehearse')!)
     expect((await screen.findByTestId('dry-run-won')).textContent).toBe('Won 8 of 12')
     const sheet = within(screen.getByTestId('dry-run'))
     for (const words of ['about 5 rounds', 'Cob 3 times', 'Shield Cob in round two.']) expect(sheet.getByText(words)).toBeTruthy()
+    expect(sheet.queryByText(/^Ada/)).toBeNull()
     expect(document.querySelectorAll('.rehearse-tally [data-won="true"]')).toHaveLength(8)
     expect(sent(calls, 'POST roster/dry-run')).toEqual([{ creatureIds: ['a', 'b', 'c'] }])
   })
