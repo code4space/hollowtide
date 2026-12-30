@@ -9,7 +9,7 @@ import {
 } from '../../db/schema.js';
 import { grantReward } from '../../economy/ledger.js';
 import { notFound, rejected } from '../../http/errors.js';
-import { act, requireConfirmed, type Office } from './act.js';
+import { act, changed, requireConfirmed, type Office } from './act.js';
 import type { Acting } from './audit.js';
 import { whereabouts } from './whereabouts.js';
 
@@ -37,12 +37,15 @@ async function copyOf(tx: Tx, playerId: string): Promise<Record<string, Rows>> {
   return data;
 }
 
-async function keepCopy(tx: Tx, player: PlayerRow, adminName: string, reason: string) {
+// Answers how many Familiars are in it
+async function keepCopy(tx: Tx, player: PlayerRow, adminName: string, reason: string): Promise<number> {
   const [owned] = await tx.select({ value: count() }).from(creatures).where(and(eq(creatures.playerId, player.id), isNull(creatures.exiledAt)));
   await tx.insert(playerBackups).values({ playerId: player.id, adminName, reason, level: player.trainerLevel, familiars: owned!.value, data: await copyOf(tx, player.id) });
   const newest = tx.select({ id: playerBackups.id }).from(playerBackups).where(eq(playerBackups.playerId, player.id)).orderBy(desc(playerBackups.createdAt)).limit(KEPT_BACKUPS);
   await tx.delete(playerBackups).where(and(eq(playerBackups.playerId, player.id), notInArray(playerBackups.id, newest)));
+  return owned!.value;
 }
+const difference = (player: PlayerRow, familiars: number, after: { level: number; familiars: number }) => changed([['Level', player.trainerLevel, after.level], ['Familiars', familiars, after.familiars]]);
 
 async function wipe(tx: Tx, playerId: string) {
   for (const table of [...PROGRESS].reverse()) await tx.delete(table).where(eq(table.playerId, playerId));
@@ -74,10 +77,10 @@ async function requireFree(tx: Tx, playerId: string) {
 export const resetPlayer = (office: Office, admin: Acting, playerId: string, body: ConfirmedDeed) => act(office, admin, playerId, body, 'reset', async (tx, player) => {
   requireConfirmed(player, body.confirm);
   await requireFree(tx, playerId);
-  await keepCopy(tx, player, admin.name, body.reason);
+  const familiars = await keepCopy(tx, player, admin.name, body.reason);
   await wipe(tx, playerId);
   await grantReward(tx, playerId, WELCOME, 'welcome', 'welcome');
-  return { summary: `Reset all progress of ${player.username}`, changes: [{ what: 'Level', before: player.trainerLevel, after: 1 }], next: 'reload' };
+  return { summary: `Reset all progress of ${player.username}`, changes: difference(player, familiars, { level: 1, familiars: 0 }), next: 'reload' };
 });
 
 export const restorePlayer = (office: Office, admin: Acting, playerId: string, backupId: string, body: ConfirmedDeed) => act(office, admin, playerId, body, 'restore', async (tx, player) => {
@@ -85,12 +88,12 @@ export const restorePlayer = (office: Office, admin: Acting, playerId: string, b
   await requireFree(tx, playerId);
   const [backup] = await tx.select().from(playerBackups).where(and(eq(playerBackups.id, backupId), eq(playerBackups.playerId, playerId)));
   if (!backup) throw notFound('There is no such backup');
-  await keepCopy(tx, player, admin.name, `Before going back: ${body.reason}`);
+  const familiars = await keepCopy(tx, player, admin.name, `Before going back: ${body.reason}`);
   await wipe(tx, playerId);
   await putBack(tx, playerId, backup.data);
   return {
     summary: `Brought back the progress of ${player.username} from ${backup.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`,
-    changes: [{ what: 'Level', before: player.trainerLevel, after: backup.level }], next: 'reload',
+    changes: difference(player, familiars, backup), next: 'reload',
   };
 });
 

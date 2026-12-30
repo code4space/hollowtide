@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { BackupLine, PlayerSheet } from '@hollowtide/contracts/admin'
+import { counted } from '../../../../lib/counted'
 import { Button } from '../../../../ui/Button'
 import { QueryState } from '../../../../ui/states'
 import { useGetBackupsQuery, useResetPlayerMutation, useRestorePlayerMutation, useSignOutPlayerMutation } from '../../api/officeApi'
@@ -42,7 +43,7 @@ export function AccountTab({ sheet }: { sheet: PlayerSheet }) {
           </>
         )}
       >
-        <Facts facts={[['Status', untilWords(sheet)], ...(sheet.statusNote ? [['What the player reads', sheet.statusNote] as [string, string]] : []), ['Last log-in', <Moment key="login" at={sheet.lastLoginAt} exact />], ['Signed in on', `${sheet.sessions} ${sheet.sessions === 1 ? 'device' : 'devices'}`]]} />
+        <Facts facts={[['Status', untilWords(sheet)], ...(sheet.statusNote ? [['What the player reads', sheet.statusNote] as [string, string]] : []), ['Last log-in', <Moment key="login" at={sheet.lastLoginAt} exact />], ['Signed in on', counted(sheet.sessions, 'device')]]} />
       </Part>
       <Part
         title="Getting back in" note="There is no email address. A player who lost password and codes can only come back with a code from you."
@@ -84,13 +85,13 @@ export function AccountTab({ sheet }: { sheet: PlayerSheet }) {
       )}
       {open === 'reset' && (
         <DeedSheet title={`Reset ${sheet.username}`} action="Reset all progress" grave confirm={sheet.username} onClose={close} send={(deed) => reset({ player: sheet.id, ...deed })}>
-          <p>Level {sheet.level}, {sheet.familiars} Familiars, all belongings, islands and records go. {sheet.username} begins on the beach again.</p>
+          <p>Level {sheet.level}, {counted(sheet.familiars, 'Familiar')}, all belongings, islands and records go. {sheet.username} begins on the beach again.</p>
           <p className="muted">A copy is stored first. The last ten are kept.</p>
         </DeedSheet>
       )}
       {open !== null && typeof open === 'object' && (
         <DeedSheet title={`Bring back a copy for ${sheet.username}`} action="Bring it back" grave confirm={sheet.username} onClose={close} send={(deed) => restore({ player: sheet.id, backup: open.id, ...deed })}>
-          <p>Level {open.level} and {open.familiars} Familiars from <Moment at={open.at} exact /> replace what the player has now.</p>
+          <p>Level {open.level} and {counted(open.familiars, 'Familiar')} from <Moment at={open.at} exact /> replace what the player has now.</p>
           <p className="muted">What they have now is stored as a copy too.</p>
         </DeedSheet>
       )}

@@ -32,7 +32,7 @@ export function Ledger({ player, resources }: { player: string; resources: Catal
                 { id: 'at', label: 'When', show: ({ at }) => <Moment at={at} exact /> },
               ]}
             />
-            <Pager {...pages} noun={pages.total === 1 ? 'line' : 'lines'} onPage={setPage} />
+            <Pager {...pages} one="line" onPage={setPage} />
           </>
         )}
       </QueryState>

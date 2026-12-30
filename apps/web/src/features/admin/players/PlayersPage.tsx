@@ -53,7 +53,7 @@ export function PlayersPage() {
                 { id: 'seen', label: 'Last seen', sort: 'seen', show: ({ lastSeenAt }) => <Moment at={lastSeenAt} /> },
               ]}
             />
-            <Pager {...pages} noun={pages.total === 1 ? 'player' : 'players'} onPage={turnTo} />
+            <Pager {...pages} one="player" onPage={turnTo} />
           </section>
         )}
       </QueryState>

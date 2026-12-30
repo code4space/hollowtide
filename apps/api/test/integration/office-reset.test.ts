@@ -61,7 +61,9 @@ describe('a reset', () => {
   it('starts the game over, for the same person', async () => {
     const player = await played();
     const fresh = await game.join(false, true);
-    expect((await reset(player)).status).toBe(200);
+    const answer = await reset(player);
+    expect(answer.status).toBe(200);
+    expect(answer.body.changes).toEqual([{ what: 'Level', before: 15, after: 1 }, { what: 'Familiars', before: 5, after: 0 }]);
     const [mine, theirs] = await Promise.all([player, fresh].map(async (each) => (await each.call('get', '/player')).body));
     expect({ ...mine, id: '', username: '', createdAt: '' }).toEqual({ ...theirs, id: '', username: '', createdAt: '' });
     expect(await game.db.select().from(schema.creatures).where(eq(schema.creatures.playerId, player.id))).toEqual([]);

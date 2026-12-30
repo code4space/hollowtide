@@ -51,10 +51,11 @@ export function Table<Row, Sort extends string = never>({ label, rows, columns, 
   )
 }
 
-export function Pager({ page, pageCount, total, noun, onPage }: { page: number; pageCount: number; total: number; noun: string; onPage: (page: number) => void }) {
+interface PagerProps { page: number; pageCount: number; total: number; one: string; many?: string; onPage: (page: number) => void }
+export function Pager({ page, pageCount, total, one, many = `${one}s`, onPage }: PagerProps) {
   return (
     <nav className="adm-pager" aria-label="Pages">
-      <p className="muted" data-testid="adm-total">{total.toLocaleString('en')} {noun}</p>
+      <p className="muted" data-testid="adm-total">{total.toLocaleString('en')} {total === 1 ? one : many}</p>
       {pageCount > 1 && (
         <div>
           <Button size="small" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Page before" data-testid="adm-before"><Icon src={uiIcon('chevronLeft')} size={16} /></Button>

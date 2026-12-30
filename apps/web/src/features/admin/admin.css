@@ -28,7 +28,7 @@
 .adm-head-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .adm-main > .skeleton, .adm-main > .stack .skeleton { background: var(--c-night-soft); }
 
-.adm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); }
+.adm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(144px, 1fr)); gap: var(--space-4); }
 .adm-tile { display: grid; gap: var(--space-1); padding: var(--space-4); color: var(--c-night-text); text-decoration: none; }
 .adm-tile strong { font: 400 var(--pixel-xl) / 0.9 var(--font-pixel); color: var(--c-white); }
 .adm-tile small { color: var(--c-night-muted); font-size: var(--text-sm); }
@@ -156,8 +156,8 @@
   .adm-side { position: static; height: auto; flex-flow: row wrap; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); box-shadow: 0 var(--u) 0 var(--c-brass-deep); }
   .adm-brand { grid-auto-flow: column; align-items: center; }
   .adm-brand img { width: 96px; }
-  .adm-nav { order: 3; flex: 1 1 100%; display: flex; overflow-x: auto; scrollbar-width: none; }
-  .adm-room { flex: 1 0 auto; justify-content: center; padding-inline: var(--space-2); gap: var(--space-2); font-size: var(--pixel-xs); }
+  .adm-nav { order: 3; flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .adm-room { justify-content: center; padding-inline: var(--space-1); gap: var(--space-2); font-size: var(--pixel-xs); }
   .adm-room[aria-current='page'] { box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--c-brass); }
   .adm-me { margin: 0 0 0 auto; padding: 0; box-shadow: none; display: flex; align-items: center; }
   .adm-me p { display: none; }
@@ -166,6 +166,12 @@
 
 /* No room for columns, every row is a card */
 @media (max-width: 700px) {
+  .adm-room { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; }
+  .adm-brand .type-label { display: none; }
+  .adm-tiles { gap: var(--space-3); }
+  .adm-tile { padding: var(--space-3); }
+  .adm-main .tab { flex: 0 0 auto; padding-inline: var(--space-3); }
+  .adm-main .tab > .icon { display: none; }
   .adm-section, .adm-file { padding: var(--space-3); }
   .adm-player { grid-template-columns: minmax(0, 1fr); padding: var(--space-3); }
   .adm-table:not([data-plain]) :is(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CatalogueSpecies, FamiliarShape, PlayerSheet } from '@hollowtide/contracts/admin'
+import { counted } from '../../../../lib/counted'
 import { Button } from '../../../../ui/Button'
 import { Modal } from '../../../../ui/Modal'
 import { SegmentedControl } from '../../../../ui/SegmentedControl'
@@ -36,7 +37,7 @@ export function GiveSheet({ sheet, onClose }: { sheet: PlayerSheet; onClose: () 
       >
         <Creature familiar={species} />
         <p className="muted">{EXPLAINED[as]}</p>
-        {as === 'separate' && <p>Level {shape.level}, {shape.star} {shape.star === 1 ? 'star' : 'stars'}, ranks {shape.ranks.role} / {shape.ranks.element} / {shape.ranks.signature}, bond {shape.affinity}</p>}
+        {as === 'separate' && <p>Level {shape.level}, {counted(shape.star, 'star')}, ranks {shape.ranks.role} / {shape.ranks.element} / {shape.ranks.signature}, bond {shape.affinity}</p>}
         <p><Button size="small" weight="quiet" onClick={() => setChecking(false)}>Choose something else</Button></p>
       </DeedSheet>
     )

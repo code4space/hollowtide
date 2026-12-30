@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FamiliarLine, FamiliarsQuery, PlayerSheet } from '@hollowtide/contracts/admin'
 import { uiIcon } from '../../../../lib/art'
+import { counted } from '../../../../lib/counted'
 import { Button } from '../../../../ui/Button'
 import { SegmentedControl } from '../../../../ui/SegmentedControl'
 import { QueryState, Skeleton } from '../../../../ui/states'
@@ -32,7 +33,7 @@ export function FamiliarsTab({ sheet }: { sheet: PlayerSheet }) {
 
   return (
     <Part
-      title="Familiars" note={`${sheet.familiars} ${sheet.familiars === 1 ? 'lives' : 'live'} with ${sheet.username}, ${sheet.kinds} different ${sheet.kinds === 1 ? 'kind' : 'kinds'}.`} testId="adm-familiars"
+      title="Familiars" note={`${counted(sheet.familiars, 'Familiar')} of ${counted(sheet.kinds, 'kind')} with ${sheet.username}.`} testId="adm-familiars"
       acts={grants && <Button weight="primary" icon={uiIcon('plus')} onClick={() => setOpen({ sheet: 'give' })} data-testid="give-open">Give a Familiar</Button>}
     >
       <div className="adm-filters">
@@ -68,7 +69,7 @@ export function FamiliarsTab({ sheet }: { sheet: PlayerSheet }) {
                 }] : []),
               ]}
             />
-            <Pager {...pages} noun={pages.total === 1 ? 'Familiar' : 'Familiars'} onPage={setPage} />
+            <Pager {...pages} one="Familiar" onPage={setPage} />
           </>
         )}
       </QueryState>

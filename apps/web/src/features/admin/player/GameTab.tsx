@@ -1,5 +1,6 @@
 import type { PlayerSheet } from '@hollowtide/contracts/admin'
 import { placeIcon } from '../../../lib/art'
+import { counted } from '../../../lib/counted'
 import { Icon } from '../../../ui/Icon'
 import { Facts } from '../parts/Controls'
 import { Creature } from './familiars/Creature'
@@ -29,10 +30,10 @@ export function GameTab({ sheet }: { sheet: PlayerSheet }) {
       <Part title="Numbers">
         <Facts
           facts={[
-            ['Familiars', `${sheet.familiars}, ${sheet.kinds} different ${sheet.kinds === 1 ? 'kind' : 'kinds'}`], ['Fights', fights(sheet)],
+            ['Familiars', `${sheet.familiars} of ${counted(sheet.kinds, 'kind')}`], ['Fights', fights(sheet)],
             ['Duels', `${sheet.duels.won} won, ${sheet.duels.lost} lost, rating ${sheet.duels.rating}`], ['Title', sheet.title ?? 'None'],
             ['Favourite place', <span key="place" className="adm-with"><Icon src={placeIcon(sheet.place)} />{sheet.place}</span>], ['Guide', sheet.guide.title ? `Step ${sheet.guide.step + 1} of ${sheet.guide.of}: ${sheet.guide.title}` : 'Finished'],
-            ['Islands', `${finished} of ${sheet.islands.length} finished`], ['Sleepers calmed', `${sheet.sleepers.reduce((sum, { wins }) => sum + wins, 0)} times`],
+            ['Islands', `${finished} of ${sheet.islands.length} finished`], ['Sleepers calmed', counted(sheet.sleepers.reduce((sum, { wins }) => sum + wins, 0), 'time')],
             ['Best floor of the Spire', sheet.towerBest || 'Not climbed yet'], ['Tide Mill', `Level ${sheet.millLevel}`], ['Doing', doing(sheet)],
           ]}
         />

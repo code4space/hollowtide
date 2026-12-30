@@ -1,4 +1,5 @@
 import type { FamiliarLine } from '@hollowtide/contracts/admin'
+import { counted } from '../../../../lib/counted'
 import { CreatureImage } from '../../../../ui/CreatureImage'
 import { TypeBadge } from '../../../../ui/TypeBadge'
 
@@ -11,7 +12,7 @@ export const Creature = ({ familiar, detailed = false, note }: Props) => (
     <span>
       <strong>{familiar.name}</strong>
       <small>{note ?? `Tier ${familiar.tier}${familiar.role ? `, ${familiar.role}` : ''}`}</small>
-      {detailed && <small>Level {familiar.level}, {familiar.star} {familiar.star === 1 ? 'star' : 'stars'}, power {familiar.power?.toLocaleString('en')}</small>}
+      {detailed && <small>Level {familiar.level}, {counted(familiar.star ?? 1, 'star')}, power {familiar.power?.toLocaleString('en')}</small>}
       {detailed && <span className="adm-types">{familiar.elements.map((element) => <TypeBadge key={element} element={element} />)}</span>}
     </span>
   </span>

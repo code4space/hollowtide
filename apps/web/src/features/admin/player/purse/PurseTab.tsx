@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Balances, Resource } from '@hollowtide/contracts'
 import type { AuditChange, Catalogue, PlayerSheet } from '@hollowtide/contracts/admin'
 import { resourceIcon } from '../../../../lib/art'
+import { counted } from '../../../../lib/counted'
 import { Button } from '../../../../ui/Button'
 import { Icon } from '../../../../ui/Icon'
 import { QueryState } from '../../../../ui/states'
@@ -49,7 +50,7 @@ function Purse({ sheet, catalogue: { resources, limits } }: { sheet: PlayerSheet
         acts={grants && (
           <>
             <Button onClick={() => setOpen('level')} data-testid="level-open">Level and experience</Button>
-            <Button weight="primary" disabled={!wanted.length} onClick={() => setOpen('purse')} data-testid="purse-open">{wanted.length ? `Check ${wanted.length} ${wanted.length === 1 ? 'change' : 'changes'}` : 'No changes yet'}</Button>
+            <Button weight="primary" disabled={!wanted.length} onClick={() => setOpen('purse')} data-testid="purse-open">{wanted.length ? `Check ${counted(wanted.length, 'change')}` : 'No changes yet'}</Button>
           </>
         )}
       >

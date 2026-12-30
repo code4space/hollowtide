@@ -37,7 +37,7 @@ export function AuditPage() {
         {({ rows, ...pages }) => (
           <section className="pixel panel adm-section" aria-busy={query.isFetching}>
             <Entries entries={rows} empty={isFiltered ? 'No entry fits these filters.' : 'Nothing has been changed yet.'} />
-            <Pager {...pages} noun={pages.total === 1 ? 'entry' : 'entries'} onPage={turnTo} />
+            <Pager {...pages} one="entry" many="entries" onPage={turnTo} />
           </section>
         )}
       </QueryState>
