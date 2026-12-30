@@ -42,6 +42,8 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
   // The guide goes first, as long as there is one
   const { data: player } = useGetPlayerQuery()
   const step = won && !real ? player?.journey.step : null
+  // Until the guide has heard of it
+  const waits = step?.to === `/practice/${lesson}`
   const paid = Object.values(balances).some(Boolean)
   useHush(true, 'aside')
   const again = onAgain ?? (() => void begin({ id: lesson, battle: true }))
@@ -71,12 +73,12 @@ export function LessonEnd({ lesson, won = true, team, balances = {}, onAgain }: 
           <p><strong>Perrin</strong> {!won ? LINES.lost : paid ? LINES.paid : LINES.won}</p>
           <RewardList balances={balances} />
         </div>
-        {step && <p className="lesson-end-step"><strong>Next step</strong> {step.task}</p>}
+        {step && !waits && <p className="lesson-end-step"><strong>Next step</strong> {step.task}</p>}
         <ErrorAlert error={error} />
         <nav className="lesson-end-answers" aria-label="Next">
           <Link className="btn btn-orange" to="/practice" onClick={pressed} data-testid="lesson-board">All lessons</Link>
           <Button weight={real || step || (won && next) ? 'normal' : 'primary'} disabled={starting !== null} onClick={again} data-focus-first={(!real && !step && !(won && next)) || undefined} data-testid="lesson-again">{won ? 'Again' : 'Try again'}</Button>
-          {step && <Link className="btn btn-yellow" to={step.to} onClick={pressed} data-focus-first data-testid="lesson-onward">On we go</Link>}
+          {step && <Link className="btn btn-yellow" to={step.to} aria-disabled={waits || undefined} onClick={waits ? (event) => event.preventDefault() : pressed} data-focus-first data-testid="lesson-onward">On we go</Link>}
           {!real && !step && won && next && <Button weight="primary" disabled={starting !== null} onClick={() => void begin(next)} data-focus-first data-testid="lesson-next">Next: {next.title}</Button>}
           {real && <Link className="btn btn-yellow" to={real} onClick={pressed} data-focus-first data-testid="lesson-real">Now for real</Link>}
         </nav>

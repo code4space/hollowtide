@@ -110,6 +110,16 @@ describe('the end of a drill', () => {
     expect(screen.queryByTestId('lesson-next')).toBeNull()
   })
 
+  it('never leads back into the drill while the guide has not heard of the win', async () => {
+    serveLessons({ someone: learner(EARLY, { task: 'Finish the drill', to: '/practice/turns' }), done: ['turns'], handlers: withFight(ended(0)) })
+    const { router } = renderApp('/battle')
+    const onward = await screen.findByTestId('lesson-onward')
+    expect(onward.getAttribute('aria-disabled')).toBe('true')
+    fireEvent.click(onward)
+    expect(router.state.location.pathname).toBe('/battle')
+    expect(screen.getByTestId('lesson-end').textContent).not.toContain('Finish the drill')
+  })
+
   it('offers another try to whoever left early', async () => {
     serveLessons({ handlers: withFight(ended(1)) })
     renderApp('/battle')
