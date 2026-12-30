@@ -63,4 +63,10 @@ Only one of them, for example after you have used it up in a new database:
 $env:LOCAL_DB_PORT='54456'; npm run seed -w apps/api -- accounts long-enough-1 evolve
 ```
 
+For the office, invite yourself and open `/admin/setup` with the code it shows. What the office can do is in [ADMIN.md](ADMIN.md).
+
+```powershell
+$env:LOCAL_DB_PORT='54456'; npm run admin -- add YourName
+```
+
 The accounts are defined in `apps/api/scripts/seed/accounts.ts`. A test builds each one and checks that it holds what this page promises.

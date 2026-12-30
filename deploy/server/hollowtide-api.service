@@ -2,13 +2,13 @@
 Description=Hollowtide game server
 After=network.target postgresql.service
 Wants=postgresql.service
-ConditionPathExists=/opt/hollowtide/current
+ConditionPathExists=/opt/hollowtide/releases/current
 StartLimitIntervalSec=0
 
 [Service]
 User=hollowtide
 Group=hollowtide
-WorkingDirectory=/opt/hollowtide/current/apps/api
+WorkingDirectory=/opt/hollowtide/releases/current/apps/api
 EnvironmentFile=/etc/hollowtide/api.env
 ExecStart=/opt/hollowtide/node/bin/node --enable-source-maps dist/server.js
 Restart=always

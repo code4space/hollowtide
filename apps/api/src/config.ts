@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import { HASH_COST } from './modules/auth/passwords.js';
 
+// An empty line in the file counts as no line
+const maybe = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === '' ? undefined : value), schema);
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
-  PORT: z.coerce.number().int().default(3101),
-  HOST: z.string().optional().transform((value) => value || undefined),
-  DATABASE_URL: z.string().optional().transform((value) => value || undefined),
-  JWT_SECRET: z.string().min(32).optional(),
-  TRUST_PROXY_HOPS: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().int().min(0).max(5).optional()),
+  NODE_ENV: maybe(z.enum(['development', 'test', 'production']).default('production')),
+  PORT: maybe(z.coerce.number().int().default(3101)),
+  HOST: maybe(z.string().optional()),
+  DATABASE_URL: maybe(z.string().optional()),
+  JWT_SECRET: maybe(z.string().min(32).optional()),
+  TRUST_PROXY_HOPS: maybe(z.coerce.number().int().min(0).max(5).optional()),
 }).superRefine((env, context) => {
   if (env.NODE_ENV !== 'production') return;
   if (!env.JWT_SECRET || env.JWT_SECRET.startsWith('change-me')) context.addIssue({ code: 'custom', message: 'JWT_SECRET must be set to a private value' });

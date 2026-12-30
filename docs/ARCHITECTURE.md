@@ -7,7 +7,7 @@ src/contracts   request validation
 src/content     roster, elements, skills, conditions, islands, bosses, economy numbers
 src/engine      battle rules, no database or network
 src/economy     the ledger, the only code that changes a balance
-src/modules     auth, player, roster, bond, guide, gacha, battle, adventure, journal, tower, duel, friends
+src/modules     auth, admin, player, roster, bond, guide, gacha, battle, adventure, journal, tower, duel, friends
 src/live        who is connected, and the stream that reaches them
 src/http        errors and middleware
 ```
@@ -66,7 +66,17 @@ src/http        errors and middleware
 
 **Sessions.** A 15-minute access token stays in memory. The refresh token is an httpOnly cookie, stored hashed and rotated on use. Reusing an old one ends every session in its family. Ten seconds of grace covers two open tabs. The trade-off: a thief using a stolen token inside those seconds gets a session that lasts until logout. Refresh and logout lock the player row, so neither can outrun the other.
 
-**Login limits.** 20 auth requests a minute per address, 10 wrong passwords a minute per name and address, and 100 per name from everywhere. The middle one used to count per name only, so a stranger could lock a player out by guessing wrong on purpose.
+**Login limits.** 20 auth requests a minute per address, 10 wrong passwords a minute per name and address, and 50 a minute or 200 an hour per name from everywhere. The middle one used to count per name only, so a stranger could lock a player out by guessing wrong on purpose. Recovery counts apart from login, so filling up one leaves the other open. One address can open 20 accounts an hour.
+
+**A session has an epoch.** Every access token carries the number of its player's epoch, and every request compares it. A new password, a recovery, a block or "sign out everywhere" raises it, so all tokens end at that moment and not fifteen minutes later. Actions on the account compare it once more under the player lock, because a request may have waited there while its session ended.
+
+**Passwords and codes are Argon2id**, from Node itself, 19 MB and two passes. Older bcrypt hashes are replaced at the next login. A wrong name costs the same time as a wrong password. Recovery codes are hashed the same way and shown once.
+
+**The office is a second front door.** Administrators are rows of their own table, with their own sessions, cookie and routes under `/api/admin`. A player's token means nothing there, and no request can turn a player into an administrator: the first owner comes from the command line of the server (`src/cli/admin.ts`). `src/modules/admin/permissions.ts` says what a role may do, every route names its permission, and a test walks the router and tries each one as a stranger, a player and every role.
+
+**A deed and its record are one step.** `act()` in `src/modules/admin/act.ts` locks the player, does the change and writes the line in one transaction, then tells the player over the live stream. The request brings its own id, so a click that was sent twice counts once. Triggers in the database refuse to change or delete a line.
+
+**The office uses the rules of the game.** Currencies go through the ledger, Familiars through the same tables the roster reads, and what a running fight or journey depends on is refused while it runs. A reset keeps a copy of every row first, and bringing it back never touches the password, the status or the sessions.
 
 **Missions need a fight.** Giving up a battle counts for nothing, and walking old places counts only after a won fight on that expedition. Otherwise goals could be filled without playing.
 
@@ -82,11 +92,15 @@ src/http        errors and middleware
 
 **Duel prizes have one key per opponent and day.** Even if every other rule failed, the ledger would refuse to pay the same pair twice. Rating and prizes settle in the transaction that ends the duel, with both players locked in a fixed order.
 
+**At home on a server.** Caddy serves the pages and passes `/api` on, so there is one origin and no CORS. How it is installed, updated and backed up is in [DEPLOYMENT.md](DEPLOYMENT.md).
+
 **One process.** Presence, timers and the queue are in memory, so duels need exactly one server process. A second one would not know who is connected to the first, and both would run the same clocks. Before scaling out, presence and events need a shared channel (Postgres `listen/notify` or Redis), and each open duel needs one owner.
 
 **Known and accepted.** Spire floors can be worked out from the public source, because they depend only on the week. Everyone gets the same floors and can retry them all week, so knowing them early gives little.
 
 ## The client
+
+**The office is loaded only at `/admin`.** `features/admin` has its own store and its own API slice, so nothing of it reaches a player's page. It shares the look of the game (`src/ui`, `src/styles`), its class names begin with `adm-`.
 
 `apps/web`. React, RTK Query for server data, one Redux slice for settings and one for battle playback.
 

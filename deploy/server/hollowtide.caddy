@@ -34,7 +34,7 @@
 	# Pictures keep their names, so browsers ask again after a day
 	@file path *.*
 	handle @file {
-		root * /opt/hollowtide/current/web
+		root * /opt/hollowtide/releases/current/web
 		import hollowtide_page_headers
 		header Cache-Control "public, max-age=86400, stale-while-revalidate=2592000"
 		file_server {
@@ -43,7 +43,7 @@
 	}
 
 	handle {
-		root * /opt/hollowtide/current/web
+		root * /opt/hollowtide/releases/current/web
 		import hollowtide_page_headers
 		header Cache-Control "no-cache"
 		rewrite * /index.html

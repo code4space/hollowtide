@@ -8,13 +8,16 @@ KEEP=5
 MOST_BYTES=$((300 * 1024 * 1024))
 ID='^[0-9]{8}-[0-9]{6}-[0-9a-f]{7,40}$'
 
+cd /
 die() { echo "$*" >&2; exit 1; }
-current() { basename "$(readlink "$ROOT/current" 2>/dev/null || true)"; }
+# Whoever asked may have hung up, and a switch has to end well all the same
+say() { echo "$*" 2> /dev/null || true; }
+current() { basename "$(readlink "$ROOT/releases/current" 2>/dev/null || true)"; }
 releases() { find "$ROOT/releases" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%f\n' | sort -r; }
 
 point_to() {
-  ln -sfn "releases/$1" "$ROOT/.next"
-  mv -T "$ROOT/.next" "$ROOT/current"
+  ln -sfn "$1" "$ROOT/releases/.next"
+  mv -T "$ROOT/releases/.next" "$ROOT/releases/current"
 }
 
 is_well() {
@@ -30,15 +33,16 @@ is_well() {
 
 switch_to() {
   local before
+  trap '' HUP PIPE INT TERM
   before="$(current)"
   point_to "$1"
   sudo /usr/bin/systemctl restart hollowtide-api.service
-  if is_well; then echo "Now playing: $1"; return; fi
-  echo "$1 does not answer. See: sudo hollowtide logs" >&2
+  if is_well; then say "Now playing: $1"; return; fi
+  say "$1 does not answer. See: sudo hollowtide logs"
   [[ -n "$before" && "$before" != "$1" ]] || exit 1
   point_to "$before"
   sudo /usr/bin/systemctl restart hollowtide-api.service
-  is_well && echo "Back on $before" >&2
+  if is_well; then say "Back on $before"; else say "$before does not answer either"; fi
   exit 1
 }
 
@@ -54,7 +58,7 @@ deploy() {
   [[ -f "$incoming/apps/api/dist/server.js" && -f "$incoming/web/index.html" && -d "$incoming/node_modules" ]] || die 'The release is not complete'
   mv "$incoming" "$ROOT/releases/$id"
   # Pages still open ask for the files they were built with
-  cp -rnp "$ROOT/releases/$id/web/assets/." "$ROOT/assets/"
+  cp -rp --update=none "$ROOT/releases/$id/web/assets/." "$ROOT/assets/"
 
   if [[ -n "$(current)" ]]; then sudo /usr/bin/systemctl start hollowtide-backup.service; fi
   switch_to "$id"

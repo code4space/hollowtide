@@ -2,7 +2,7 @@
 
 Server untuk Hollowtide. Jalankan perintah di bawah dari folder ini. Semua perhitungan battle, gacha, dan hadiah dilakukan di server.
 
-Butuh Node 22 atau lebih baru. PostgreSQL tidak perlu diinstall untuk development, server menjalankan versi lokalnya sendiri.
+Butuh Node 24.7 atau lebih baru. PostgreSQL tidak perlu diinstall untuk development, server menjalankan versi lokalnya sendiri.
 
 ## Menjalankan
 
@@ -43,4 +43,4 @@ Untuk menjalankan server kedua di komputer yang sama, isi port lain untuk server
 
 ## Production
 
-Isi `DATABASE_URL`, `JWT_SECRET` (minimal 32 karakter) dan `TRUST_PROXY_HOPS` (jumlah proxy di depan server), lalu `npm run build` dan `npm start`.
+Semua nama variabel ada di [.env.example](.env.example). Cara memasang di server, memperbarui, backup, dan kembali ke versi sebelumnya ada di [docs/DEPLOYMENT.md](../../docs/DEPLOYMENT.md).

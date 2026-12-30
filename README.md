@@ -42,7 +42,7 @@ Bentuk evolusi hampir tidak pernah datang sendiri. Yang paling besar harus dibes
 
 ## Untuk mulai
 
-Butuh Node 22 atau lebih baru. PostgreSQL tidak perlu diinstall, server menjalankan versi lokalnya sendiri.
+Butuh Node 24.7 atau lebih baru. PostgreSQL tidak perlu diinstall, server menjalankan versi lokalnya sendiri.
 
 ```
 npm install
@@ -57,8 +57,9 @@ Buka `http://localhost:5300`. Server game berjalan di `http://localhost:3101`, d
 |---|---|
 | `apps/api` | Server: aturan battle, hadiah, progres. Express, Drizzle, Postgres |
 | `apps/web` | Game di browser: React, Vite, dan `art` yang memahat semua gambar dari kode |
+| `deploy` | Pemasangan di server, rilis, backup, dan cara kembali ke versi sebelumnya |
 | `packages/contracts` | Tipe yang dipakai bersama oleh server dan browser |
-| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [perombakan gameplay](docs/OVERHAUL.md), [bos, latihan, dan tangkapan](docs/DEEP_WATER.md), [tempat memanggil, evolusi, tim, dan kincir](docs/WILD_SHORES.md), [akun percobaan](docs/TEST_ACCOUNTS.md), [cara membuat Sleeper](docs/SLEEPERS.md), [arsitektur](docs/ARCHITECTURE.md), [Familiar baru](docs/ROSTER.md) |
+| `docs` | [Dunia](docs/WORLD.md), [desain game](docs/GAME_DESIGN.md), [perombakan gameplay](docs/OVERHAUL.md), [bos, latihan, dan tangkapan](docs/DEEP_WATER.md), [tempat memanggil, evolusi, tim, dan kincir](docs/WILD_SHORES.md), [akun percobaan](docs/TEST_ACCOUNTS.md), [kantor admin](docs/ADMIN.md), [server dan deployment](docs/DEPLOYMENT.md), [cara membuat Sleeper](docs/SLEEPERS.md), [arsitektur](docs/ARCHITECTURE.md), [Familiar baru](docs/ROSTER.md) |
 
 ## Perintah
 
@@ -70,6 +71,8 @@ Buka `http://localhost:5300`. Server game berjalan di `http://localhost:3101`, d
 | `npm run art` | Bangun ulang semua gambar. `npm run art -- brinepup` untuk satu makhluk |
 | `npm run seed -- demo long-enough-1 30 2` | Pemain demo: semua makhluk di sekitar level 30, dua pulau sudah selesai |
 | `npm run seed -- accounts` | Lima [akun percobaan](docs/TEST_ACCOUNTS.md): pemain baru, semua terbuka, evolusi, memanggil, dan menyusun tim |
+| `npm run admin -- add <nama>` | Undang administrator. Menampilkan kode untuk `/admin/setup` |
+| `npm run release` | Buat paket rilis untuk server |
 | `npm run bots -- 4 60` | Bot memainkan seluruh game dan melaporkan keseimbangan |
 
 Perintah khusus server ada di [apps/api/README.md](apps/api/README.md), cara memahat makhluk di [apps/web/art/README.md](apps/web/art/README.md).

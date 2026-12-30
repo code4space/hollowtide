@@ -1,8 +1,10 @@
 name: CI
 on:
-  push:
-    branches: [main]
   pull_request:
+  # Deploy runs the same checks first
+  workflow_call:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -22,3 +24,19 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: ${{ matrix.task }}
+  server-database:
+    name: integration tests on the Postgres of the server
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: local }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run test:integration -w @hollowtide/api
+        env: { TEST_POSTGRES: 'postgres://postgres:local@127.0.0.1:5432/' }

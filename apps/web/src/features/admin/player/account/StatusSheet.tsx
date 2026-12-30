@@ -23,7 +23,7 @@ export function StatusSheet({ sheet, status, onClose }: { sheet: PlayerSheet; st
 
   return (
     <DeedSheet
-      title={`${title}: ${sheet.username}`} action={action} grave={blocks} confirm={sheet.username} onClose={onClose}
+      title={`${title}: ${sheet.username}`} action={action} grave={blocks} confirm={blocks ? sheet.username : undefined} onClose={onClose}
       send={(deed) => setStatus({ player: sheet.id, ...deed, status, note: blocks ? note.trim() : '', until: status === 'suspended' && days ? new Date(Date.now() + days * DAY).toISOString() : null })}
     >
       <p>{text}</p>

@@ -16,6 +16,8 @@
     "e2e": "npm run e2e -w @hollowtide/web",
     "art": "npm run art -w @hollowtide/web --",
     "admin": "npm run admin -w @hollowtide/api --",
+    "release": "node deploy/build.mjs",
+    "release:send": "node deploy/send.mjs",
     "seed": "npm run seed -w @hollowtide/api --",
     "bots": "npm run bots -w @hollowtide/api --",
     "sim": "npm run sim -w @hollowtide/api --"

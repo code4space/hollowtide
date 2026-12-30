@@ -6,9 +6,15 @@ LIB=/usr/local/lib/hollowtide
 BACKUPS=/var/backups/hollowtide
 KEYS=/home/hollowtide-deploy/.ssh/authorized_keys
 
+cd /
 die() { echo "$*" >&2; exit 1; }
 as_release() { runuser -u hollowtide-deploy -- env -u SSH_ORIGINAL_COMMAND "$LIB/release" "$@"; }
 sql() { runuser -u postgres -- psql --quiet --no-psqlrc --set ON_ERROR_STOP=1 "$@"; }
+answers() { curl -fsS -m 3 http://127.0.0.1:3101/health > /dev/null 2>&1; }
+until_it_answers() {
+  for _ in $(seq 30); do answers && return; sleep 1; done
+  die 'The game does not answer. See: sudo hollowtide logs'
+}
 
 usage() {
   cat <<'HELP'
@@ -29,8 +35,8 @@ HELP
 status() {
   local unit
   for unit in postgresql hollowtide-api caddy; do echo "$unit: $(systemctl is-active "$unit" || true)"; done
-  echo "release: $(basename "$(readlink /opt/hollowtide/current 2>/dev/null || echo none)")"
-  curl -fsS -m 3 http://127.0.0.1:3101/health > /dev/null 2>&1 && echo 'answers: yes' || echo 'answers: no'
+  echo "release: $(basename "$(readlink /opt/hollowtide/releases/current 2>/dev/null || echo none)")"
+  answers && echo 'answers: yes' || echo 'answers: no'
   echo "last backup: $(find "$BACKUPS" -name '*.dump' -printf '%f\n' | sort | tail -n 1)"
   systemctl list-timers hollowtide-backup.timer --no-pager --no-legend | awk '{print "next backup:", $1, $2, $3, $4}'
 }
@@ -40,7 +46,7 @@ admin() {
   # shellcheck source=/dev/null
   . /etc/hollowtide/api.env
   set +a
-  cd /opt/hollowtide/current/apps/api
+  cd /opt/hollowtide/releases/current/apps/api
   exec runuser -u hollowtide -- /opt/hollowtide/node/bin/node dist/cli/admin.js "$@"
 }
 
@@ -57,16 +63,25 @@ restore() {
   runuser -u postgres -- createdb --owner=hollowtide --template=template0 --encoding=UTF8 "$fresh"
   # Filled first, so the game stops only for the swap
   runuser -u postgres -- pg_restore --exit-on-error --no-owner --role=hollowtide --dbname="$fresh" < "$file" || { runuser -u postgres -- dropdb "$fresh"; die 'The backup could not be read. Nothing was changed'; }
+  # Closing the terminal must not leave the game off
+  trap '' HUP INT TERM
   systemctl stop hollowtide-api
-  sql --command "alter database hollowtide rename to $old" --command "alter database $fresh rename to hollowtide"
+  if ! sql --single-transaction --command "alter database hollowtide rename to $old" --command "alter database $fresh rename to hollowtide"; then
+    systemctl start hollowtide-api
+    runuser -u postgres -- dropdb "$fresh"
+    die 'The database is in use by something else. Nothing was changed'
+  fi
   systemctl start hollowtide-api
+  until_it_answers
   echo "Restored. The database from before is kept as $old"
   echo "Once all is well: sudo -u postgres dropdb $old"
 }
 
 allow_key() {
   local key
-  read -r key
+  read -r key || true
+  # Windows ends lines its own way
+  key="${key%$'\r'}"
   [[ "$key" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [A-Za-z0-9@._-]+)?$ ]] || die 'Give the public half of an ed25519 key, one line'
   grep -qF "$(cut -d' ' -f2 <<< "$key")" "$KEYS" && die 'That key is allowed already'
   echo "restrict,command=\"$LIB/release\" $key" >> "$KEYS"
@@ -79,7 +94,7 @@ shift || true
 case "$command" in
   status) status ;;
   logs) journalctl -u hollowtide-api --output cat -n 100 "$@" ;;
-  restart) systemctl restart hollowtide-api ;;
+  restart) systemctl restart hollowtide-api && until_it_answers ;;
   releases) as_release releases ;;
   rollback) as_release rollback "$@" ;;
   backup) systemctl start hollowtide-backup && journalctl -u hollowtide-backup --output cat -n 3 | grep 'Backed up' | tail -n 1 ;;

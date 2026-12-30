@@ -72,6 +72,11 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
   app.use(helmet());
   app.use(express.json({ limit: '16kb' }));
   app.get('/health', (_request, response) => void response.json({ ok: true }));
+  // Players' own data, never kept by anything in between
+  app.use('/api', (_request, response, next) => {
+    response.setHeader('cache-control', 'private, no-cache');
+    next();
+  });
   const guesser = (request: Request) => `${ipKeyGenerator(request.ip ?? '')} ${loginName(request)}`;
   const guesses = () => [
     limiter(limits.failedLogins, { keyGenerator: guesser, skipSuccessfulRequests: true }),

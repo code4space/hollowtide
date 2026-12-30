@@ -137,7 +137,7 @@ test('an account is suspended, let in again, helped, reset and brought back', as
   await expect(player.getByTestId('screen-hub')).toHaveCount(0)
   await expect(player.getByText(/Rude words in a duel/).first()).toBeVisible()
   await page.getByTestId('status-active').click()
-  await decide(page, 'Said sorry', username)
+  await decide(page, 'Said sorry')
   await expect(page.getByTestId('adm-account-status')).toContainText('Active')
   await logIn(PASSWORD)
   await see(player, 'screen-hub')
