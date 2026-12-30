@@ -13,9 +13,17 @@ const tsx = () => createRequire(resolve(API, 'package.json')).resolve('tsx/cli')
 export const newName = () => `e2e_${crypto.randomUUID().slice(0, 8)}`
 
 // Writes into the throwaway database of the server under test
-export async function runInApi(script: 'seed' | 'skip-guide', ...args: string[]) {
+export const runInApi = (script: 'seed' | 'skip-guide', ...args: string[]) => run(`scripts/${script}.ts`, args)
+
+async function run(file: string, args: string[]): Promise<string> {
   if (process.env.API_URL && !process.env.LOCAL_DB_PORT) throw new Error('API_URL needs its LOCAL_DB_PORT')
-  await promisify(execFile)(process.execPath, [tsx(), `scripts/${script}.ts`, ...args], { cwd: API, env: process.env })
+  return (await promisify(execFile)(process.execPath, [tsx(), file, ...args], { cwd: API, env: process.env })).stdout
+}
+
+// As the owner of the server does it, answers with the setup code
+export async function inviteOwner(name: string): Promise<string> {
+  const told = await run('src/cli/admin.ts', ['add', name])
+  return told.match(/[A-Z0-9]{4}(-[A-Z0-9]{4}){4}/)![0]
 }
 
 // Signs up behind the scenes, before the first step or behind the last one

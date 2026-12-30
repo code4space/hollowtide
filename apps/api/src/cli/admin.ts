@@ -1,4 +1,3 @@
-import { loadConfig } from '../config.js';
 import { adminName } from '../contracts/admin-schemas.js';
 import { connect } from '../db/client.js';
 import { localPortOf } from '../db/port.js';
@@ -14,8 +13,7 @@ if (!['add', 'code'].includes(task ?? '') || !name.success) {
   process.exit(1);
 }
 try { process.loadEnvFile(); } catch { /* .env is optional */ }
-const { databaseUrl } = loadConfig();
-const { db, close } = connect(databaseUrl ?? `postgres://postgres:local@127.0.0.1:${localPortOf(process.env)}/postgres`);
+const { db, close } = connect(process.env.DATABASE_URL || `postgres://postgres:local@127.0.0.1:${localPortOf(process.env)}/postgres`);
 try {
   const setup = await db.transaction(async (tx) => {
     const issued = task === 'add' ? await invite(tx, name.data, 'owner') : await renew(tx, name.data);

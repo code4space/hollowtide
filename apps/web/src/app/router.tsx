@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router-dom'
+import { Loading } from './Loading'
 import { NotFound } from './NotFound'
 import { RootLayout } from './RootLayout'
 import { RouteError } from './RouteError'
@@ -25,8 +26,11 @@ const MillPage = lazy(() => import('../features/mill/MillPage'))
 const DuelPage = lazy(() => import('../features/duel/DuelPage'))
 const DuelBattlePage = lazy(() => import('../features/duel/DuelBattlePage'))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
+const OfficePage = lazy(() => import('../features/admin/OfficePage'))
 
 export const routes: RouteObject[] = [
+  // Apart from the game, with its own session
+  { path: '/admin/*', element: <Suspense fallback={<Loading />}><OfficePage /></Suspense>, errorElement: <RouteError /> },
   {
     element: <RootLayout />,
     errorElement: <RouteError />,

@@ -6,7 +6,7 @@ import { KEEPSAKE_IDS } from '../../content/economy.js';
 import { JOURNEY } from '../../content/journey.js';
 import { MILL_LEVELS } from '../../content/mill.js';
 import { MAX_SKILL_RANK } from '../../content/skills.js';
-import { SPECIES, youngest } from '../../content/species.js';
+import { SPECIES, spriteOf, youngest } from '../../content/species.js';
 import { FOODS, GIFTS } from '../../content/treats.js';
 import { LABELS, RESOURCES } from '../../economy/ledger.js';
 import { LEVELS_PER_STAR, MAX_STAR } from '../../engine/stats.js';
@@ -22,7 +22,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const CATALOGUE: Catalogue = {
   species: SPECIES.map((species) => ({
-    id: species.id, name: species.name, tier: species.tier, role: species.role, elements: species.elements, family: youngest(species).id, stage: species.stage, from: species.source as 'wild' | 'branch' | 'mission',
+    id: species.id, name: species.name, sprite: spriteOf(species), tier: species.tier, role: species.role, elements: species.elements, family: youngest(species).id, stage: species.stage, from: species.source as 'wild' | 'branch' | 'mission',
   })),
   resources: RESOURCES.map((id) => ({ id, name: capital(LABELS[id]), group: groupOf(id) })),
   limits: LIMITS, bonds: RANKS.map(({ name, at }) => ({ name, at })), roles: ADMIN_ROLES.map((id) => ({ id, ...ROLES[id] })),

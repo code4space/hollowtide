@@ -122,12 +122,12 @@ it('signs out when the office says so, with the reason', async () => {
 })
 
 it('starts over when the office reset or restored the game', async () => {
-  const reload = vi.fn()
+  const assign = vi.fn()
   const { origin, href } = window.location
-  vi.stubGlobal('location', { origin, href, reload })
+  vi.stubGlobal('location', { origin, href, assign })
   mockApi({ ...signedInHandlers, ...account({}) })
   renderApp('/')
   await screen.findByTestId('screen-hub')
   await office({ next: 'reload' })
-  expect(reload).toHaveBeenCalledOnce()
+  expect(assign).toHaveBeenCalledExactlyOnceWith('/')
 })

@@ -8,7 +8,8 @@ import { rejected } from '../../http/errors.js';
 import { act, changed, requireChange, type Office } from './act.js';
 import type { Acting } from './audit.js';
 
-const words = (amounts: [string, number][]) => amounts.map(([resource, amount]) => `${Math.abs(amount)} ${LABELS[resource as Resource]}`).join(', ');
+const list = new Intl.ListFormat('en-GB');
+const words = (amounts: [Resource, number][]) => list.format(amounts.map(([resource, amount]) => `${Math.abs(amount)} ${LABELS[resource]}`));
 
 export const changeResources = (office: Office, admin: Acting, playerId: string, body: ResourcesBody) => act(office, admin, playerId, body, 'resources', async (tx, player) => {
   const entries = (Object.entries(body.changes) as [Resource, number][]).filter(([, delta]) => delta !== 0);

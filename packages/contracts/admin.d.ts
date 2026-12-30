@@ -38,7 +38,7 @@ export interface PlayerLine {
 }
 
 export interface FamiliarLine {
-  id: string; speciesId: number; name: string; tier: Tier; role: Role; elements: Element[];
+  id: string; speciesId: number; name: string; sprite: string; tier: Tier; role: Role; elements: Element[];
   level: number; exp: number; star: number; ranks: { role: number; element: number; signature: number };
   affinity: number; bond: string; power: number; temperament: string; grown: boolean; caughtAt: string; removedAt: string | null; inTeam: boolean;
   // Why it cannot be taken away right now
@@ -61,7 +61,7 @@ export interface PlayerSheet extends Omit<PlayerLine, 'dust' | 'shards' | 'islan
   busy: { battle: string | null; expedition: string | null; spire: number | null; duel: boolean; shifts: number };
 }
 
-export interface CatalogueSpecies { id: number; name: string; tier: Tier; role: Role; elements: Element[]; family: number; stage: { at: number; of: number }; from: 'wild' | 'branch' | 'mission' }
+export interface CatalogueSpecies { id: number; name: string; sprite: string; tier: Tier; role: Role; elements: Element[]; family: number; stage: { at: number; of: number }; from: 'wild' | 'branch' | 'mission' }
 export interface Catalogue {
   species: CatalogueSpecies[];
   resources: { id: Resource; name: string; group: 'searches' | 'currency' | 'keepsakes' | 'food' | 'gifts' | 'books' }[];

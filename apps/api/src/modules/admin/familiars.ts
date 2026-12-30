@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { and, count as countRows, eq, isNull } from 'drizzle-orm';
 import type { Deed, EditFamiliarBody, FamiliarLine, FamiliarShape, FamiliarsQuery, GiveFamiliarBody, Paged } from '@hollowtide/contracts/admin';
 import { RANKS, rankOf } from '../../content/affinity.js';
-import { familyOf, findSpecies, getSpecies, isGreatBeast, type Species } from '../../content/species.js';
+import { familyOf, findSpecies, getSpecies, isGreatBeast, spriteOf, type Species } from '../../content/species.js';
 import { TEMPERAMENT_IDS, TEMPERAMENTS } from '../../content/temperaments.js';
 import type { Db, Tx } from '../../db/client.js';
 import { creatures, players, type CreatureRow, type PlayerRow } from '../../db/schema.js';
@@ -15,11 +15,12 @@ import { PAGE_SIZE, type Acting } from './audit.js';
 import { whereabouts, type Whereabouts } from './whereabouts.js';
 
 export function familiarLine(row: CreatureRow, loadout: string[], where: Whereabouts): FamiliarLine {
-  const { name, tier, role, elements } = getSpecies(row.speciesId);
+  const species = getSpecies(row.speciesId);
+  const { name, tier, role, elements } = species;
   return {
-    id: row.id, speciesId: row.speciesId, name, tier, role, elements, level: row.level, exp: row.exp, star: row.star,
+    id: row.id, speciesId: row.speciesId, name, sprite: spriteOf(species), tier, role, elements, level: row.level, exp: row.exp, star: row.star,
     ranks: { role: row.roleSkillRank, element: row.elementSkillRank, signature: row.signatureSkillRank },
-    affinity: row.affinity, bond: RANKS[rankOf(row.affinity)]!.name, power: powerRating(creatureStats(getSpecies(row.speciesId), row.level, row.star, row.temperament)),
+    affinity: row.affinity, bond: RANKS[rankOf(row.affinity)]!.name, power: powerRating(creatureStats(species, row.level, row.star, row.temperament)),
     temperament: TEMPERAMENTS[row.temperament].name, grown: row.origin === 'grown', caughtAt: row.caughtAt.toISOString(), removedAt: row.exiledAt?.toISOString() ?? null,
     inTeam: loadout.includes(row.id), busy: where.of(row.id),
   };

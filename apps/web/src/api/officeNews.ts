@@ -10,7 +10,7 @@ const TOUCHED = ['Player', 'Gacha', 'Roster', 'Creature', 'Starter', 'Adventure'
 
 export function hearOffice(dispatch: AppDispatch, { text, next }: Extract<LiveEvent, { t: 'office' }>) {
   if (next === 'leave') return void dispatch(signedOut(text ?? undefined))
-  if (next === 'reload') return window.location.reload()
+  if (next === 'reload') return window.location.assign('/')
   dispatch(api.util.invalidateTags([...TOUCHED]))
   if (text) toast(text, { icon: uiIcon('waxSeal'), tone: 'good' })
 }
