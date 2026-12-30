@@ -48,7 +48,7 @@ export function StoreyRow({ storey, party }: { storey: Storey; party: ReactNode 
         {here && party}
         <span className="storey-notes">
           {note && <em>{note}</em>}
-          {checkpoint && <span className="flag">Checkpoint</span>}
+          {checkpoint && <span className="storey-checkpoint">Checkpoint</span>}
         </span>
       </div>
       {milestone && <Vault {...milestone} />}

@@ -94,7 +94,8 @@
   left: calc(5 * var(--u));
   height: calc(9 * var(--u));
   overflow: hidden;
-  font: 400 var(--pixel-xs) / calc(9 * var(--u)) var(--font-pixel);
+  /* Grows with the tile, not with the window */
+  font: 400 max(var(--pixel-xs), 7.7 * var(--u)) / calc(9 * var(--u)) var(--font-pixel);
   text-align: center;
   white-space: nowrap;
 }
@@ -104,7 +105,6 @@
 .tile-gold { inset: calc(-2 * var(--u)); background: url('/icons/bond/tileFrame.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
 .tile-wish { top: calc(-2 * var(--u)); left: calc(-2 * var(--u)); width: calc(5 * var(--u)); height: calc(5 * var(--u)); background: var(--c-coral-light); box-shadow: 0 0 0 var(--u) var(--c-ink), inset var(--u) var(--u) 0 #ffd0c0; }
 @media (min-width: 768px) {
-  .tile-name { font-size: var(--pixel-md); }
   .tile-line { font-size: var(--pixel-sm); }
   .tile-line small { font-size: 0.875rem; }
   .tile-power .icon { width: 16px; height: 16px; }

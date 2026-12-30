@@ -95,7 +95,7 @@
 .storey-notes { position: absolute; z-index: 3; top: calc(8 * var(--k)); right: calc(9 * var(--k)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: var(--text-xs); font-weight: 800; white-space: nowrap; }
 .storey-notes > * { padding: 0 var(--space-2); box-shadow: 0 0 0 2px var(--c-ink); font-style: normal; }
 .storey-notes em { background: var(--c-brass); color: var(--c-ink); }
-.storey-notes .flag { background: var(--c-tide); color: var(--c-white); }
+.storey-checkpoint { background: var(--c-tide); color: var(--c-white); }
 
 .storey-fire {
   position: absolute;

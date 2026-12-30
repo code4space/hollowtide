@@ -25,7 +25,6 @@ html:has(.roost-sheet) { scroll-padding-block: 0; }
 /* Small portraits: a whole roster in a few looks */
 .roost-browser[data-compact='true'] { gap: var(--space-2); }
 .roost-browser[data-compact='true'] .tile-grid { --u: 2px; }
-.roost-browser[data-compact='true'] .tile-name { font-size: var(--pixel-xs); }
 .roost-browser[data-compact='true'] .tile-line { font-size: var(--pixel-xs); }
 .roost-browser[data-compact='true'] .tile-line small { font-size: 0.8125rem; }
 .roost-browser[data-compact='true'] .tile-power .icon { width: 12px; height: 12px; }

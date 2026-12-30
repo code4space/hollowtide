@@ -566,15 +566,15 @@ One level over the fight adds 5 to 13% against a Warden.
 
 First fights at level 1, `npm run sim -- newcomers`, sensible play: every starter wins 95 to 100% of the very first fight and 80 to 100% of the second, in 3 to 7 rounds, alone or with friends. Before the foes were chosen to suit the team, a Tanker or Supporter alone needed 10 to 21. Pressing Attack alone wins 60 to 100% of the first fight, and 7 to 13% of the second one with three.
 
-Sleepers, `npm run sim:sleepers`, 200 fights each, a team of the level of the depth. "Knows" plays by the rule, "sensible" is good play that has not understood it:
+Sleepers, `npm run sim:sleepers`, 50 fights each (so give or take 7%), a team of the level of the depth. "Knows" plays by the rule, "sensible" is good play that has not understood it:
 
 | Sleeper | Depth | Attack only | Biggest number | Sensible | Knows |
 |---|---|---|---|---|---|
-| Harrowhull | 1, 2, 3 | 0% | 18, 9, 4% | 66, 67, 62% | 82, 75, 74% |
-| Axolullaby | 1, 2, 3 | 0% | 27, 26, 22% | 57, 52, 46% | 85, 76, 76% |
-| Fugurnace | 1, 2, 3 | 0 to 1% | 36, 19, 13% | 79, 69, 61% | 81, 73, 66% |
-| Tempesteel | 1, 2, 3 | 0% | 1, 1, 0% | 61, 41, 33% | 100, 99, 93% |
-| Horologgerhead | 1, 2, 3 | 0% | 26, 19, 14% | 77, 69, 63% | 80, 75, 64% |
+| Harrowhull | 1, 2, 3 | 0% | 18, 16, 10% | 68, 56, 62% | 82, 78, 68% |
+| Axolullaby | 1, 2, 3 | 0% | 24, 22, 20% | 58, 40, 54% | 84, 80, 76% |
+| Fugurnace | 1, 2, 3 | 0% | 16, 20, 10% | 68, 74, 66% | 76, 68, 68% |
+| Tempesteel | 1, 2, 3 | 0% | 0, 0, 2% | 70, 52, 40% | 100, 100, 94% |
+| Horologgerhead | 1, 2, 3 | 0% | 36, 30, 26% | 82, 78, 66% | 82, 84, 70% |
 
 They take 10 to 18 rounds. For Fugurnace and Horologgerhead "sensible" already sees when to strike, so knowing adds little for a bot. A person has to find that out.
 
@@ -599,9 +599,9 @@ Duels, `npm run sim -- duels 1200`, one of each role, two equal bots that play w
 | Any teams | 47% | 9.3 | 12% |
 | Tier 6 and up against tier 1 to 3 | 49% | 9.5 | 11% |
 
-Over 1200 duels each, all 95 forms win 44 to 58% against other families (`npm run sim -- forms 1200`). Lowest are Hedgerow, Mosshenge, Bogre and Nudibrute at 44 to 45%, highest Inkeeper, Kilnadillo, Cragnaw and Tortock at 57 to 58%. The shield line of Brinepup lost ten points when bots learned to see who stands in front of whom, and got a stronger oath for it. One ability carries Inkeeper: without Ink the Windows it wins 33%. Two forms of one family can still counter each other: Sporrow beats Toadstork in 84% of duels and Stormanta beats Kitelet in 79%, mostly because of their elements. **Measure this again after every change to a kit.** The first version of the 57 ultimates had moved the forms apart, 38 to 59%, and nothing else showed it.
+Over 500 duels each, 112 of the 116 forms win 44 to 58% against other families (`npm run sim -- forms 500`). Below are Hollowulf (41%, 46% in a second run) and Brambloom (42%, then 45%), above are Requimoth (60%, then 55%) and Kilnadillo (61%, then 58%). 500 duels are right to about 4%, so none of the four is far out. Two forms of one family can still counter each other: Sporrow beats Toadstork in 78% of duels and Stormanta beats Kitelet in 78%, mostly because of their elements. **Measure this again after every change to a kit.**
 
-Every ability is worth using (`npm run sim -- abilities 1000`): a team that may not use one of them wins less than half against its twin, or about half where the difference is smaller than 1000 duels can show (up to 52%).
+Nearly every ability is worth using (`npm run sim -- abilities 300`, last forms only): a team that may not use one of them wins 43% against its twin on average. 300 duels are right to about 6%, so everything from 45 to 55% may be nothing. Only Buoyant without its element skill stands out the wrong way (57%).
 
 "Sensible" is a bot that sees everything and rarely errs. People will win less.
 
@@ -610,7 +610,7 @@ Every ability is worth using (`npm run sim -- abilities 1000`): a team that may 
 - Several fights in a row without a camp are much harder than the table, which starts each fight at full HP. The map warns when the team is worn out.
 - A driftkin alone in the arena meets one foe, and wins 77 to 88% with good play.
 - Teams built around a wall or a certain weather set off few reactions. They win in other ways, but show the system less.
-- Some gifts make little difference that bots can show: Thunderjack and Cupidkodok win 49% without theirs, Erminkle 50%, Vixtinguish, Kitelet, Snuffox and Inkeeper 50 to 51%, and TBoy 52% without its element skill. People may find more in them. Tumbleslate (42%) and Halcyora (46%) are clearly worse off without.
+- Some abilities make little difference that bots can show: the gifts of Elephanfare, Toadstork and Lullamoth, the knacks of Inkeeper, Telescopard and Samovulture, and the signatures of Halcyora and Elephanfare (51 to 53% without). People may find more in them. The element skill of Buoyant should be looked at first.
 - A Bodyguard in High Stakes is the hardest habit. It stays above the lower end of the target, but not by much.
 - About one duel in ten ends by the round limit, one in five between two equal teams.
 - Duel numbers come from bots. The strength of single species between people is not measured yet, and prizes are a first guess.
