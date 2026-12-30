@@ -5,7 +5,7 @@ import type { Logger } from 'pino';
 import type { z } from 'zod';
 import type { Db } from '../db/client.js';
 import { IllegalAction } from '../engine/types.js';
-import { requireStanding } from '../modules/auth/access.js';
+import { requireStanding, type Caller } from '../modules/auth/access.js';
 import { AppError, unauthorized } from './errors.js';
 
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
@@ -17,12 +17,13 @@ export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<
 
 export const signAccess = (playerId: string, epoch: number, secret: string) => jwt.sign({ epoch }, secret, { subject: playerId, expiresIn: '15m', algorithm: 'HS256' });
 
-const identities = new WeakMap<Request, { id: string; endsAt: number }>();
+const identities = new WeakMap<Request, Caller & { endsAt: number }>();
 function identityOf(request: Request) {
   const identity = identities.get(request);
   if (!identity) throw unauthorized();
   return identity;
 }
+export const callerOf = (request: Request): Caller => identityOf(request);
 export const playerIdOf = (request: Request) => identityOf(request).id;
 export const tokenEndsAt = (request: Request) => identityOf(request).endsAt;
 function readToken(token: string, secret: string) {
@@ -36,9 +37,9 @@ interface Claims extends jwt.JwtPayload { epoch?: number }
 export const requirePlayer = (secret: string, db: Db): RequestHandler => async (request, _response, next) => {
   const token = /^Bearer (.+)$/.exec(request.headers.authorization ?? '')?.[1];
   if (!token) throw unauthorized();
-  const { id, endsAt, epoch } = readToken(token, secret);
-  await requireStanding(db, id, epoch);
-  identities.set(request, { id, endsAt });
+  const identity = readToken(token, secret);
+  await requireStanding(db, identity);
+  identities.set(request, identity);
   next();
 };
 

@@ -9,15 +9,15 @@ import { grantReward } from '../../economy/ledger.js';
 import { AppError, unauthorized } from '../../http/errors.js';
 import { signAccess } from '../../http/middleware.js';
 import { playerView } from '../player/service.js';
-import { endAllSessions, refuseBlocked } from './access.js';
+import { endAllSessions, refuseBlocked, withCaller, type Caller } from './access.js';
 import { hashSecret, isOutdated, matchesSecret, nobodysHash, requireGoodPassword } from './passwords.js';
-import { findCode, keepCodes, prepareCodes, recoveryView, spendCode } from './recovery.js';
+import { endOfficeCodes, findCode, keepCodes, prepareCodes, recoveryView, spendCode } from './recovery.js';
 
 export const SESSION_DAYS = 30;
 const TAB_GRACE_MS = 10_000;
 const digest = (token: string) => createHash('sha256').update(token).digest('hex');
 
-export interface Session { response: AuthResponse; refreshToken: string }
+export interface Session { response: AuthResponse; refreshToken: string; recoveryCodes?: string[] }
 
 async function openSession(tx: Tx, playerId: string, secret: string, family: string = randomUUID()): Promise<Session> {
   const refreshToken = randomBytes(32).toString('base64url');
@@ -29,7 +29,7 @@ async function openSession(tx: Tx, playerId: string, secret: string, family: str
 
 const signedIn = (tx: Tx, playerId: string) => tx.update(players).set({ lastLoginAt: new Date() }).where(eq(players.id, playerId));
 
-export async function register(db: Db, { jwtSecret: secret, hashCost }: Config, { username, password }: Credentials): Promise<Session & { recoveryCodes: string[] }> {
+export async function register(db: Db, { jwtSecret: secret, hashCost }: Config, { username, password }: Credentials): Promise<Session> {
   requireGoodPassword(password, username);
   const [passwordHash, prepared] = await Promise.all([hashSecret(password, hashCost), prepareCodes(hashCost)]);
   return db.transaction(async (tx) => {
@@ -50,28 +50,31 @@ export async function login(db: Db, { jwtSecret: secret, hashCost }: Config, { u
   // Said only to somebody who knows the password
   refuseBlocked(player);
   const passwordHash = isOutdated(player.passwordHash, hashCost) ? await hashSecret(password, hashCost) : null;
-  return db.transaction(async (tx) => {
-    if (passwordHash) await tx.update(players).set({ passwordHash }).where(and(eq(players.id, player.id), eq(players.passwordHash, player.passwordHash)));
+  return withCaller(db, { id: player.id, epoch: player.sessionEpoch }, async (tx) => {
+    if (passwordHash) await tx.update(players).set({ passwordHash }).where(eq(players.id, player.id));
     await signedIn(tx, player.id);
     return openSession(tx, player.id, secret);
   });
 }
 
-// Ends every other session, whoever opened them
+// Ends every other session. Needing the office, a player may have lost the codes to somebody
 export async function recover(db: Db, { jwtSecret: secret, hashCost }: Config, { username, code, password }: RecoverBody): Promise<Session> {
   requireGoodPassword(password, username);
   const player = await findByName(db, username);
-  const codeId = await findCode(db, player?.id ?? null, code, hashCost);
+  const found = await findCode(db, player?.id ?? null, code, hashCost);
   const refused = () => unauthorized('That name and code do not belong together');
-  if (!player || !codeId) throw refused();
+  if (!player || !found) throw refused();
   refuseBlocked(player);
-  const passwordHash = await hashSecret(password, hashCost);
-  return withPlayer(db, player.id, async (tx) => {
-    if (!(await spendCode(tx, codeId))) throw refused();
+  const [passwordHash, fresh] = await Promise.all([hashSecret(password, hashCost), found.kind === 'office' ? prepareCodes(hashCost) : null]);
+  return withPlayer(db, player.id, async (tx, locked) => {
+    refuseBlocked(locked);
+    if (!(await spendCode(tx, found.id))) throw refused();
     await endAllSessions(tx, player.id);
+    await endOfficeCodes(tx, player.id);
+    if (fresh) await keepCodes(tx, player.id, fresh);
     await tx.update(players).set({ passwordHash }).where(eq(players.id, player.id));
     await signedIn(tx, player.id);
-    return openSession(tx, player.id, secret);
+    return { ...await openSession(tx, player.id, secret), ...(fresh ? { recoveryCodes: fresh.codes } : {}) };
   });
 }
 
@@ -81,21 +84,22 @@ export async function requirePassword(db: Db, playerId: string, password: string
   return player;
 }
 
-export async function changePassword(db: Db, { jwtSecret: secret, hashCost }: Config, playerId: string, { current, password }: ChangePasswordBody): Promise<Session> {
-  const { username } = await requirePassword(db, playerId, current);
+export async function changePassword(db: Db, { jwtSecret: secret, hashCost }: Config, caller: Caller, { current, password }: ChangePasswordBody): Promise<Session> {
+  const { username } = await requirePassword(db, caller.id, current);
   requireGoodPassword(password, username);
   const passwordHash = await hashSecret(password, hashCost);
-  return withPlayer(db, playerId, async (tx) => {
-    await endAllSessions(tx, playerId);
-    await tx.update(players).set({ passwordHash }).where(eq(players.id, playerId));
-    return openSession(tx, playerId, secret);
+  return withCaller(db, caller, async (tx) => {
+    await endAllSessions(tx, caller.id);
+    await endOfficeCodes(tx, caller.id);
+    await tx.update(players).set({ passwordHash }).where(eq(players.id, caller.id));
+    return openSession(tx, caller.id, secret);
   });
 }
 
 // This device goes on with a session of its own
-export const leaveElsewhere = (db: Db, { jwtSecret: secret }: Config, playerId: string): Promise<Session> => withPlayer(db, playerId, async (tx) => {
-  await endAllSessions(tx, playerId);
-  return openSession(tx, playerId, secret);
+export const leaveElsewhere = (db: Db, { jwtSecret: secret }: Config, caller: Caller): Promise<Session> => withCaller(db, caller, async (tx) => {
+  await endAllSessions(tx, caller.id);
+  return openSession(tx, caller.id, secret);
 });
 
 export async function accountView(db: Db | Tx, playerId: string): Promise<AccountView> {

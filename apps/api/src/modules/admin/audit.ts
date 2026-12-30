@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, ilike, lt, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gte, ilike, lt, type SQL, ne } from 'drizzle-orm';
 import type { AdminAction, AuditChange, AuditEntry, AuditQuery, Paged } from '@hollowtide/contracts/admin';
 import type { Db, Tx } from '../../db/client.js';
 import { auditLog, type AuditRow } from '../../db/schema.js';
@@ -43,7 +43,7 @@ export async function readAudit(db: Db, { page: asked, player, admin, action, fr
     async (limit, offset) => (await db.select().from(auditLog).where(and(...where)).orderBy(desc(auditLog.id)).limit(limit).offset(offset)).map(entryOf));
 }
 export const latest = async (db: Db, limit: number) =>
-  (await db.select().from(auditLog).orderBy(desc(auditLog.id)).limit(limit)).map(entryOf);
+  (await db.select().from(auditLog).where(ne(auditLog.action, 'admin.refused')).orderBy(desc(auditLog.id)).limit(limit)).map(entryOf);
 
 export const likely = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 export async function paged<T>(asked: number, total: () => Promise<number>, rows: (limit: number, offset: number) => Promise<T[]>): Promise<Paged<T>> {

@@ -8,7 +8,7 @@ import {
 } from '../../contracts/admin-schemas.js';
 import { idParam } from '../../contracts/schemas.js';
 import { AppError, notFound, unauthorized } from '../../http/errors.js';
-import type { Limiter } from '../../http/limits.js';
+import { allowance, type Limiter } from '../../http/limits.js';
 import { parse } from '../../http/middleware.js';
 import * as accounts from './accounts.js';
 import type { Office } from './act.js';
@@ -24,6 +24,9 @@ import { unlock } from './unlocks.js';
 
 const COOKIE = 'office';
 const HOUR = 3_600_000;
+// Lines stay for good, so strangers get only so many
+const REFUSALS_AN_HOUR = 60;
+const GUESSES_PER_NAME = 20;
 export interface AdminLimits { signIn: number; use: number }
 
 const signedIn = new WeakMap<Request, AdminSelf>();
@@ -57,8 +60,11 @@ export function adminRoutes(office: Office, limiter: Limiter, limits: AdminLimit
     limiter(limits.signIn, { keyGenerator: guess, skipSuccessfulRequests: true }), limiter(limits.signIn * 5, { windowMs: HOUR, keyGenerator: guess, skipSuccessfulRequests: true }),
   ];
 
+  const limitName = limiter(limits.signIn * GUESSES_PER_NAME, { windowMs: HOUR, keyGenerator: (request) => String(request.body?.name ?? '').trim().toLowerCase().slice(0, 40), skipSuccessfulRequests: true });
+  const worthNoting = allowance(REFUSALS_AN_HOUR, HOUR);
+
   routes.use(fromTheOffice, cookieParser());
-  routes.post('/session', ...limitGuesses, async (request, response) => open(response, 201, await staff.signIn(db, config, parse(adminLoginSchema, request.body), request.ip ?? '')));
+  routes.post('/session', ...limitGuesses, limitName, async (request, response) => open(response, 201, await staff.signIn(db, config, parse(adminLoginSchema, request.body), request.ip ?? '', worthNoting)));
   routes.post('/setup', ...limitGuesses, async (request, response) => open(response, 201, await staff.setUp(db, config, parse(adminSetupSchema, request.body), request.ip ?? '')));
 
   routes.use(async (request, _response, next) => {

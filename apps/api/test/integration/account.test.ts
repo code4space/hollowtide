@@ -3,8 +3,11 @@ import { and, eq, isNull } from 'drizzle-orm';
 import request from 'supertest';
 import type { NewAccountResponse } from '@hollowtide/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Tx } from '../../src/db/client.js';
 import { players, recoveryCodes, sessions } from '../../src/db/schema.js';
+import { endAllSessions } from '../../src/modules/auth/access.js';
 import { startGame, type Game } from './harness.js';
+import { beforeTheyGetIn } from './waiting.js';
 
 const PASSWORD = 'quiet harbour 9';
 const NEXT = 'louder harbour 9';
@@ -118,18 +121,36 @@ describe('recovery codes', () => {
     expect((await send('recover', { username, code: codes[0], password: NEXT })).status).toBe(401);
     expect((await send('recover', { username, code: fresh.body.codes[0], password: NEXT })).status).toBe(200);
   });
+  it('and passwords are changed only a few times an hour, even with the right password', async () => {
+    const { token } = await register();
+    const strict = game.restart({ limits: { changes: 2 } });
+    const renew = async () => (await request(strict).post('/api/account/codes').set('authorization', `Bearer ${token}`).send({ password: PASSWORD })).status;
+    expect([await renew(), await renew(), await renew()]).toEqual([200, 200, 429]);
+  });
   it('cannot be guessed at speed', async () => {
     const { username } = await register();
     const strict = game.restart({ limits: { auth: 100, failedLogins: 2, game: 100 } });
     const guess = async (path: string, body: object) => (await request(strict).post(`/api/auth/${path}`).set('x-requested-with', 'game').send(body)).status;
     const recover = () => guess('recover', { username, code: 'AAAA-BBBB-CCCC', password: NEXT });
     expect([await recover(), await recover(), await recover()]).toEqual([401, 401, 429]);
-    // One count for both doors
-    expect(await guess('login', { username, password: PASSWORD })).toBe(429);
+    // Whoever fills up one door leaves the other open
+    expect(await guess('login', { username, password: PASSWORD })).toBe(200);
   });
 });
 
 describe('sessions', () => {
+  it('let nobody in who was still waiting when they ended', async () => {
+    const { id, username, token, codes } = await register();
+    const lock = (tx: Tx) => tx.select().from(players).where(eq(players.id, id)).for('update');
+    const answers = await beforeTheyGetIn(game, lock, [
+      () => withToken(token, 'post', '/account/elsewhere'), () => withToken(token, 'post', '/account/password', { current: PASSWORD, password: NEXT }),
+      () => withToken(token, 'post', '/account/codes', { password: PASSWORD }), () => send('login', { username, password: PASSWORD }),
+    ], (tx) => endAllSessions(tx, id));
+    expect(answers.map(({ status }) => status)).toEqual([401, 401, 401, 401]);
+    expect(await game.db.select().from(sessions).where(eq(sessions.playerId, id))).toHaveLength(0);
+    expect(await signsIn(username, PASSWORD)).toBe(200);
+    expect((await send('recover', { username, code: codes[0], password: NEXT })).status).toBe(200);
+  });
   it('elsewhere end when the player asks, and this one goes on', async () => {
     const { id, username, token } = await register();
     const elsewhere = await send('login', { username, password: PASSWORD });

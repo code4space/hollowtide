@@ -4,6 +4,7 @@ import { HASH_COST } from './modules/auth/passwords.js';
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
   PORT: z.coerce.number().int().default(3101),
+  HOST: z.string().optional().transform((value) => value || undefined),
   DATABASE_URL: z.string().optional().transform((value) => value || undefined),
   JWT_SECRET: z.string().min(32).optional(),
   TRUST_PROXY_HOPS: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().int().min(0).max(5).optional()),
@@ -18,9 +19,11 @@ export type Config = ReturnType<typeof loadConfig>;
 export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   const parsed = envSchema.safeParse(env);
   if (!parsed.success) throw new Error(`Invalid configuration: ${parsed.error.issues.map((issue) => issue.message).join('; ')}`);
-  const { NODE_ENV, PORT, DATABASE_URL, JWT_SECRET, TRUST_PROXY_HOPS } = parsed.data;
+  const { NODE_ENV, HOST, PORT, DATABASE_URL, JWT_SECRET, TRUST_PROXY_HOPS } = parsed.data;
   return {
     production: NODE_ENV === 'production', test: NODE_ENV === 'test', port: PORT, databaseUrl: DATABASE_URL,
+    // Behind a proxy, whoever goes round it could forge an address
+    host: HOST ?? (NODE_ENV === 'production' ? '127.0.0.1' : undefined),
     jwtSecret: JWT_SECRET ?? 'development-only-secret-not-for-production', proxyHops: TRUST_PROXY_HOPS ?? 0,
     // Tests sign up thousands of players
     hashCost: NODE_ENV === 'test' ? { memory: 64, passes: 1 } : HASH_COST,

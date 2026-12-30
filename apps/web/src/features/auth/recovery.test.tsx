@@ -131,3 +131,16 @@ it('starts over when the office reset or restored the game', async () => {
   await office({ next: 'reload' })
   expect(assign).toHaveBeenCalledExactlyOnceWith('/')
 })
+
+it('shows new codes after a code from the office', async () => {
+  mockApi({ ...signedInHandlers, ...signedOut, ...account({}), 'POST auth/recover': () => ({ body: { ...session, recoveryCodes: CODES } }) })
+  renderApp('/login')
+  fireEvent.click(await screen.findByTestId('auth-lost'))
+  type('auth-username', 'Marlow')
+  type('auth-code', 'AAAA-BBBB-CCCC')
+  type('auth-password', 'louder harbour 9')
+  type('auth-again', 'louder harbour 9')
+  press('auth-submit')
+  expect(within(await screen.findByTestId('recovery-codes')).getAllByRole('listitem')).toHaveLength(3)
+  expect(screen.getByText(/Codes you had before no longer work/)).toBeTruthy()
+})

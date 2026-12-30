@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import request from 'supertest';
 import type { AdminRole } from '@hollowtide/contracts/admin';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Tx } from '../../src/db/client.js';
 import { admins, adminSessions, auditLog, players } from '../../src/db/schema.js';
 import { startGame, type Game } from './harness.js';
 import { officeRoutesOf } from './routes-of.js';
+import { beforeTheyGetIn } from './waiting.js';
 import { deed, joinOffice, OFFICE_PASSWORD, officeCall, officeCookie, type Officer } from './office-kit.js';
 
 let game: Game;
@@ -94,6 +96,7 @@ describe('signing in', () => {
     expect([wrong.status, missing.status]).toEqual([401, 401]);
     expect(wrong.body).toEqual(missing.body);
     expect(await count()).toBe(before + 2);
+    expect(JSON.stringify((await staff.owner.call('get', '/overview')).body.recent)).not.toContain('refused');
     expect(JSON.stringify(await game.db.select().from(auditLog))).not.toContain('my secret password');
   });
   it('is limited', async () => {
@@ -153,13 +156,21 @@ describe('the staff', () => {
     expect((await officeCall(game.app)('post', '/session', { name: officer.name, password: OFFICE_PASSWORD })).status).toBe(401);
     expect((await staff.owner.call('post', `/staff/${officer.id}/setup`, deed())).status).toBe(422);
   });
-  it('gets a new code from the owner, and the old password still works until it is used', async () => {
+  it('is left with one owner when two dismiss each other at once', async () => {
+    const pair = [await joinOffice(game), await joinOffice(game)] as const;
+    const ids = pair.map(({ id }) => id);
+    const lock = (tx: Tx) => tx.select().from(admins).where(eq(admins.role, 'owner')).orderBy(asc(admins.id)).for('update');
+    const dismiss = (by: Officer, whom: Officer) => () => by.call('put', `/staff/${whom.id}`, deed({ role: 'owner', active: false }));
+    const answers = await beforeTheyGetIn(game, lock, [dismiss(pair[0], pair[1]), dismiss(pair[1], pair[0])]);
+    expect(answers.map(({ status }) => status).sort()).toEqual([200, 403]);
+    expect(await game.db.select().from(admins).where(and(inArray(admins.id, ids), eq(admins.active, true)))).toHaveLength(1);
+  });
+  it('gets a new code from the owner, which shuts out whoever knew the old password', async () => {
     const officer = await joinOffice(game, 'support');
     const { body } = await staff.owner.call('post', `/staff/${officer.id}/setup`, deed());
-    expect((await officer.call('get', '/session')).status).toBe(200);
-    expect((await officeCall(game.app)('post', '/setup', { code: body.code, password: 'a second lantern lit' })).status).toBe(201);
     expect((await officer.call('get', '/session')).status).toBe(401);
     expect((await officeCall(game.app)('post', '/session', { name: officer.name, password: OFFICE_PASSWORD })).status).toBe(401);
+    expect((await officeCall(game.app)('post', '/setup', { code: body.code, password: 'a second lantern lit' })).status).toBe(201);
   });
   it('never changes its own role, so an owner always remains', async () => {
     for (const change of [{ role: 'support', active: true }, { role: 'owner', active: false }]) {

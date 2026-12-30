@@ -29,16 +29,25 @@ async function openSession(tx: Db | Tx, admin: AdminRow): Promise<SignedIn> {
   return { token, self: selfOf(admin, expiresAt) };
 }
 
-export async function signIn(db: Db, { hashCost }: Config, { name, password }: AdminLoginBody, address: string): Promise<SignedIn> {
+// Hashing takes a while, and somebody may have been dismissed meanwhile
+async function isUnchanged(tx: Tx, { id, passwordHash }: AdminRow) {
+  const [admin] = await tx.select().from(admins).where(eq(admins.id, id)).for('update');
+  return Boolean(admin?.active) && admin!.passwordHash === passwordHash;
+}
+
+export async function signIn(db: Db, { hashCost }: Config, { name, password }: AdminLoginBody, address: string, worthNoting: () => boolean): Promise<SignedIn> {
   const [admin] = await db.select().from(admins).where(eq(sql`lower(${admins.name})`, name.toLowerCase()));
   const matches = await matchesSecret(password, admin?.passwordHash ?? await nobodysHash(hashCost));
+  const refused = () => unauthorized('Wrong name or password');
   if (!admin?.passwordHash || !matches || !admin.active) {
     // A stranger's typing may hold a password, so it is not written down
-    await writeLine(db, { admin: { id: null, name: admin?.name ?? 'unknown', address }, action: 'admin.refused', summary: 'Sign-in refused' });
-    throw unauthorized('Wrong name or password');
+    if (worthNoting()) await writeLine(db, { admin: { id: null, name: admin?.name ?? 'unknown', address }, action: 'admin.refused', summary: 'Sign-in refused' });
+    throw refused();
   }
-  if (isOutdated(admin.passwordHash, hashCost)) await db.update(admins).set({ passwordHash: await hashSecret(password, hashCost) }).where(eq(admins.id, admin.id));
+  const passwordHash = isOutdated(admin.passwordHash, hashCost) ? await hashSecret(password, hashCost) : null;
   return db.transaction(async (tx) => {
+    if (!(await isUnchanged(tx, admin))) throw refused();
+    if (passwordHash) await tx.update(admins).set({ passwordHash }).where(eq(admins.id, admin.id));
     const session = await openSession(tx, admin);
     await writeLine(tx, { admin: { ...admin, address }, action: 'admin.signin', summary: 'Signed in' });
     return session;
@@ -86,6 +95,7 @@ export async function changePassword(db: Db, { hashCost }: Config, acting: Actin
   requireGoodPassword(password, admin.name);
   const passwordHash = await hashSecret(password, hashCost);
   return db.transaction(async (tx) => {
+    if (!(await isUnchanged(tx, admin))) throw unauthorized('Please sign in');
     await tx.update(admins).set({ passwordHash }).where(eq(admins.id, admin.id));
     await tx.delete(adminSessions).where(eq(adminSessions.adminId, admin.id));
     await writeLine(tx, { admin: acting, action: 'admin.password', summary: 'Changed the own password' });
@@ -105,14 +115,23 @@ export async function invite(tx: Tx, name: string, role: AdminRole): Promise<Set
   if (!created) throw conflict('name_taken', 'There is an administrator with that name already');
   return issued(name, setup);
 }
+// Whoever knew the old password is out at once
 export async function renew(tx: Tx, name: string): Promise<SetupIssued> {
   const setup = newSetup();
-  const [admin] = await tx.update(admins).set(setup.values).where(eq(sql`lower(${admins.name})`, name.toLowerCase())).returning();
+  const [admin] = await tx.update(admins).set({ ...setup.values, passwordHash: null }).where(eq(sql`lower(${admins.name})`, name.toLowerCase())).returning();
   if (!admin) throw notFound('There is no such administrator');
+  await tx.delete(adminSessions).where(eq(adminSessions.adminId, admin.id));
   return issued(admin.name, setup);
 }
 
-export const addStaff = (db: Db, acting: Acting, { name, role, reason, requestId }: AddStaffBody) => db.transaction(async (tx) => {
+// Owners change the staff one after another, so one is always left
+const asOwner = <T>(db: Db, acting: Acting, work: (tx: Tx) => Promise<T>) => db.transaction(async (tx) => {
+  const owners = await tx.select({ id: admins.id }).from(admins).where(and(eq(admins.role, 'owner'), eq(admins.active, true))).orderBy(asc(admins.id)).for('update');
+  if (!owners.some(({ id }) => id === acting.id)) throw new AppError(403, 'not_allowed', 'Your role does not allow that');
+  return work(tx);
+});
+
+export const addStaff = (db: Db, acting: Acting, { name, role, reason, requestId }: AddStaffBody) => asOwner(db, acting, async (tx) => {
   await refuseRepeat(tx, requestId);
   const setup = await invite(tx, name, role);
   await writeLine(tx, { admin: acting, action: 'staff.add', summary: `Invited ${name} as ${ROLES[role].name}`, reason, requestId });
@@ -127,7 +146,7 @@ async function lockOther(tx: Tx, acting: Acting, id: string): Promise<AdminRow> 
   return admin;
 }
 
-export const editStaff = (db: Db, acting: Acting, id: string, { role, active, reason, requestId }: EditStaffBody) => db.transaction(async (tx) => {
+export const editStaff = (db: Db, acting: Acting, id: string, { role, active, reason, requestId }: EditStaffBody) => asOwner(db, acting, async (tx) => {
   await refuseRepeat(tx, requestId);
   const admin = await lockOther(tx, acting, id);
   const words = (on: boolean) => (on ? 'active' : 'dismissed');
@@ -137,7 +156,7 @@ export const editStaff = (db: Db, acting: Acting, id: string, { role, active, re
   return writeLine(tx, { admin: acting, action: 'staff.edit', summary: `Changed the administrator ${admin.name}`, changes, reason, requestId });
 });
 
-export const renewStaff = (db: Db, acting: Acting, id: string, { reason, requestId }: Deed) => db.transaction(async (tx) => {
+export const renewStaff = (db: Db, acting: Acting, id: string, { reason, requestId }: Deed) => asOwner(db, acting, async (tx) => {
   await refuseRepeat(tx, requestId);
   const admin = await lockOther(tx, acting, id);
   if (!admin.active) throw rejected('dismissed', `${admin.name} is dismissed`);

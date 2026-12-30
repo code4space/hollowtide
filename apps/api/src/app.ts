@@ -13,7 +13,7 @@ import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
 import { guideGate } from './http/gates.js';
 import { limiter } from './http/limits.js';
-import { handleErrors, parse, playerIdOf, requirePlayer } from './http/middleware.js';
+import { callerOf, handleErrors, parse, playerIdOf, requirePlayer } from './http/middleware.js';
 import type { Hub } from './live/hub.js';
 import type { Live } from './live/live.js';
 import { liveStream } from './live/stream.js';
@@ -44,20 +44,23 @@ import * as deep from './modules/deep/service.js';
 import * as tower from './modules/tower/service.js';
 
 const REFRESH_COOKIE = 'refresh';
-// Slows guessing from many addresses
-const GUESSES_PER_NAME = 10;
 const HOUR_MS = 3_600_000;
+// Slows guessing from many addresses
+const PER_NAME = { minute: 5, hour: 20 };
 // Of the guesses a minute allows, how many minutes' worth an hour does
 const MINUTES_OF_GUESSES = 6;
-// Each one is a dozen whole fights
-const REHEARSALS = 15;
-const ADMIN_LIMITS: AdminLimits = { signIn: 6, use: 300 };
+// Of the accounts an hour allows, how many hours' worth a day does
+const HOURS_OF_NEWCOMERS = 3;
+// Minutes, but newcomers and account changes by the hour. Each rehearsal is a dozen whole fights
+const LIMITS: Limits = { auth: 20, failedLogins: 10, game: 240, newcomers: 20, changes: 10, rehearsals: 15, admin: { signIn: 6, use: 300 } };
 const RANDOM_STEPS = 2 ** 47;
 const secureRandom: Random = () => randomInt(RANDOM_STEPS) / RANDOM_STEPS;
 
-export interface AppOptions { db: Db; config: Config; logger: Logger; live: Live; random?: Random; limits?: { auth: number; failedLogins: number; game: number; rehearsals?: number; admin?: AdminLimits } }
+export interface AppOptions { db: Db; config: Config; logger: Logger; live: Live; random?: Random; limits?: Partial<Limits> }
+export interface Limits { auth: number; failedLogins: number; game: number; newcomers: number; changes: number; rehearsals: number; admin: AdminLimits }
 
-export function createApp({ db, config, logger, live, random = secureRandom, limits = { auth: 20, failedLogins: 10, game: 240 } }: AppOptions) {
+export function createApp({ db, config, logger, live, random = secureRandom, limits: chosen }: AppOptions) {
+  const limits = { ...LIMITS, ...chosen };
   const app = express();
   app.set('trust proxy', config.proxyHops);
   app.disable('x-powered-by');
@@ -66,15 +69,27 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
   app.use(express.json({ limit: '16kb' }));
   app.get('/health', (_request, response) => void response.json({ ok: true }));
   const guesser = (request: Request) => `${ipKeyGenerator(request.ip ?? '')} ${loginName(request)}`;
-  const guessLimits = [
+  const guesses = () => [
     limiter(limits.failedLogins, { keyGenerator: guesser, skipSuccessfulRequests: true }),
     limiter(limits.failedLogins * MINUTES_OF_GUESSES, { windowMs: HOUR_MS, keyGenerator: guesser, skipSuccessfulRequests: true }),
-    limiter(limits.failedLogins * GUESSES_PER_NAME, { keyGenerator: loginName, skipSuccessfulRequests: true }),
   ];
-  app.use('/api/admin', adminRoutes({ db, live, config }, limiter, limits.admin ?? ADMIN_LIMITS));
-  app.use('/api', authRoutes(db, config, live.hub, limiter(limits.auth), guessLimits));
+  // Counted apart, so filling up one door leaves the other open
+  const slow: AuthLimits = {
+    all: limiter(limits.auth),
+    login: [
+      ...guesses(), limiter(limits.failedLogins * PER_NAME.minute, { keyGenerator: loginName, skipSuccessfulRequests: true }),
+      limiter(limits.failedLogins * PER_NAME.hour, { windowMs: HOUR_MS, keyGenerator: loginName, skipSuccessfulRequests: true }),
+    ],
+    recover: guesses(),
+    register: [
+      limiter(limits.newcomers, { windowMs: HOUR_MS, skipFailedRequests: true }), limiter(limits.newcomers * HOURS_OF_NEWCOMERS, { windowMs: 24 * HOUR_MS, skipFailedRequests: true }),
+    ],
+  };
+  const slowChanges = [limiter(limits.failedLogins, { keyGenerator: playerIdOf, skipSuccessfulRequests: true }), limiter(limits.changes, { windowMs: HOUR_MS, keyGenerator: playerIdOf })];
+  app.use('/api/admin', adminRoutes({ db, live, config }, limiter, limits.admin));
+  app.use('/api', authRoutes(db, config, live.hub, slow));
   app.get('/api/gacha/odds', (_request, response) => void response.json(publishedOdds()));
-  app.use('/api', requirePlayer(config.jwtSecret, db), limiter(limits.game, { keyGenerator: playerIdOf }), accountRoutes(db, config, live.hub, limiter(limits.failedLogins, { keyGenerator: playerIdOf, skipSuccessfulRequests: true })), guideGate(db), gameRoutes(db, random, limiter(limits.rehearsals ?? REHEARSALS, { keyGenerator: playerIdOf })), liveRoutes(db, live));
+  app.use('/api', requirePlayer(config.jwtSecret, db), limiter(limits.game, { keyGenerator: playerIdOf }), accountRoutes(db, config, live.hub, slowChanges), guideGate(db), gameRoutes(db, random, limiter(limits.rehearsals, { keyGenerator: playerIdOf })), liveRoutes(db, live));
   app.use(() => { throw notFound('Nothing here'); });
   app.use(handleErrors(logger));
   return app;
@@ -82,8 +97,8 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
 
 const loginName = (request: Request) => String(request.body?.username ?? '').trim().toLowerCase().slice(0, 20);
 
-const sendSession = (response: Response, config: Config, status: number, { refreshToken, response: body }: auth.Session, more: object = {}) =>
-  void response.status(status).cookie(REFRESH_COOKIE, refreshToken, { ...cookieFor(config), maxAge: auth.SESSION_DAYS * 86_400_000 }).json({ ...body, ...more });
+const sendSession = (response: Response, config: Config, status: number, { refreshToken, response: body, recoveryCodes }: auth.Session) =>
+  void response.status(status).cookie(REFRESH_COOKIE, refreshToken, { ...cookieFor(config), maxAge: auth.SESSION_DAYS * 86_400_000 }).json({ ...body, ...(recoveryCodes ? { recoveryCodes } : {}) });
 const cookieFor = ({ production }: Config) => ({ httpOnly: true, secure: production, sameSite: 'lax', path: '/api/auth' }) as const;
 
 // Every other device hears at once that its session is over
@@ -92,7 +107,8 @@ function startOver(response: Response, config: Config, hub: Hub, session: auth.S
   sendSession(response, config, 200, session);
 }
 
-function authRoutes(db: Db, config: Config, hub: Hub, limit: RequestHandler, limitGuesses: RequestHandler[]) {
+interface AuthLimits { all: RequestHandler; login: RequestHandler[]; recover: RequestHandler[]; register: RequestHandler[] }
+function authRoutes(db: Db, config: Config, hub: Hub, slow: AuthLimits) {
   const routes = Router();
   // Blocks cross-site form posts
   const sameOrigin: RequestHandler = (request, _response, next) => {
@@ -105,13 +121,10 @@ function authRoutes(db: Db, config: Config, hub: Hub, limit: RequestHandler, lim
     return typeof token === 'string' ? token : undefined;
   };
 
-  routes.use('/auth', limit, sameOrigin, cookieParser());
-  routes.post('/auth/register', async (request, response) => {
-    const { recoveryCodes, ...session } = await auth.register(db, config, parse(registerSchema, request.body));
-    sendSession(response, config, 201, session, { recoveryCodes });
-  });
-  routes.post('/auth/login', ...limitGuesses, async (request, response) => sendSession(response, config, 200, await auth.login(db, config, parse(loginSchema, request.body))));
-  routes.post('/auth/recover', ...limitGuesses, async (request, response) => startOver(response, config, hub, await auth.recover(db, config, parse(recoverSchema, request.body))));
+  routes.use('/auth', slow.all, sameOrigin, cookieParser());
+  routes.post('/auth/register', ...slow.register, async (request, response) => sendSession(response, config, 201, await auth.register(db, config, parse(registerSchema, request.body))));
+  routes.post('/auth/login', ...slow.login, async (request, response) => sendSession(response, config, 200, await auth.login(db, config, parse(loginSchema, request.body))));
+  routes.post('/auth/recover', ...slow.recover, async (request, response) => startOver(response, config, hub, await auth.recover(db, config, parse(recoverSchema, request.body))));
   routes.post('/auth/refresh', async (request, response) => sendSession(response, config, 200, await auth.refresh(db, config.jwtSecret, tokenOf(request))));
   routes.post('/auth/logout', async (request, response) => {
     await auth.endSession(db, tokenOf(request));
@@ -121,17 +134,17 @@ function authRoutes(db: Db, config: Config, hub: Hub, limit: RequestHandler, lim
 }
 
 // The player's own account, once signed in
-function accountRoutes(db: Db, config: Config, hub: Hub, limitGuesses: RequestHandler) {
+function accountRoutes(db: Db, config: Config, hub: Hub, slow: RequestHandler[]) {
   const routes = Router();
   routes.get('/account', async (request, response) => void response.json(await auth.accountView(db, playerIdOf(request))));
-  routes.post('/account/codes', limitGuesses, async (request, response) => {
+  routes.post('/account/codes', ...slow, async (request, response) => {
     await auth.requirePassword(db, playerIdOf(request), parse(passwordSchema, request.body).password);
-    response.json(await replaceCodes(db, playerIdOf(request), config.hashCost));
+    response.json(await replaceCodes(db, callerOf(request), config.hashCost));
   });
   routes.post('/account/codes/saved', async (request, response) => void response.json(await auth.codesAreSaved(db, playerIdOf(request))));
-  routes.post('/account/password', limitGuesses, async (request, response) =>
-    startOver(response, config, hub, await auth.changePassword(db, config, playerIdOf(request), parse(changePasswordSchema, request.body))));
-  routes.post('/account/elsewhere', async (request, response) => startOver(response, config, hub, await auth.leaveElsewhere(db, config, playerIdOf(request))));
+  routes.post('/account/password', ...slow, async (request, response) =>
+    startOver(response, config, hub, await auth.changePassword(db, config, callerOf(request), parse(changePasswordSchema, request.body))));
+  routes.post('/account/elsewhere', ...slow, async (request, response) => startOver(response, config, hub, await auth.leaveElsewhere(db, config, callerOf(request))));
   return routes;
 }
 

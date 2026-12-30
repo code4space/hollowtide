@@ -61,7 +61,7 @@ function CodeRequest({ line, onClose, onDone }: { line: StaffLine; onClose: () =
   const [renew] = useRenewStaffMutation()
   return (
     <DeedSheet title={`New setup code for ${line.name}`} action="Make a code" onClose={onClose} onDone={onDone} send={({ requestId, reason }) => renew({ id: line.id, requestId, reason })}>
-      <p>With it {line.name} chooses a new password. The old one stops working when the code is used.</p>
+      <p>With it {line.name} chooses a new password. The old one stops working now, and {line.name} is signed out.</p>
     </DeedSheet>
   )
 }

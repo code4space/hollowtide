@@ -16,6 +16,11 @@ describe('configuration', () => {
   it('rejects the example secret', () => {
     expect(() => loadConfig({ ...complete, JWT_SECRET: 'change-me-to-a-long-random-value-0123456789' })).toThrow('JWT_SECRET');
   });
+  it('listens only behind its proxy, unless told otherwise', () => {
+    expect(loadConfig(complete).host).toBe('127.0.0.1');
+    expect(loadConfig({ ...complete, HOST: '0.0.0.0' }).host).toBe('0.0.0.0');
+    expect(loadConfig({ NODE_ENV: 'development' }).host).toBeUndefined();
+  });
   it('treats an undeclared environment as production', () => {
     expect(loadConfig(complete)).toMatchObject({ production: true, proxyHops: 2 });
   });

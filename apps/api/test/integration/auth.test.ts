@@ -79,13 +79,18 @@ describe('sessions', () => {
     // The owner still gets in from home
     expect(await login('Marlow', 'long-enough-1', '198.51.100.4')).toBe(200);
   });
+  it('lets one address open only so many accounts, and does not count the names it could not have', async () => {
+    const strict = game.restart({ limits: { newcomers: 2 } });
+    const join = async (username: string) => (await request(strict).post('/api/auth/register').set('x-requested-with', 'game').send({ username, password: 'long-enough-1' })).status;
+    expect([await join('Marlow'), await join('crowd_1'), await join('Marlow'), await join('crowd_2'), await join('crowd_3')]).toEqual([409, 201, 409, 201, 429]);
+  });
   it('stops guessing at one name from many addresses', async () => {
     const strict = game.restart({ config: { ...loadConfig({ NODE_ENV: 'test' }), proxyHops: 1 }, limits: { auth: 100, failedLogins: 1, game: 100 } });
     const guess = async (host: number) =>
       (await request(strict).post('/api/auth/login').set('x-requested-with', 'game').set('x-forwarded-for', `203.0.113.${host}`).send({ username: 'Marlow', password: 'wrong' })).status;
     const tries = [];
-    for (let host = 1; host <= 11; host++) tries.push(await guess(host));
-    expect(tries).toEqual([...Array(10).fill(401), 429]);
+    for (let host = 1; host <= 6; host++) tries.push(await guess(host));
+    expect(tries).toEqual([...Array(5).fill(401), 429]);
   });
   it('leaves no live session when refresh and logout race', async () => {
     for (let i = 0; i < 15; i++) {

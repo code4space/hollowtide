@@ -107,9 +107,10 @@ function RecoverForm(props: Props) {
     const found = passwordProblems(password, textIn(form, 'again'))
     setProblems(found)
     if (Object.keys(found).length) return
-    if (!(await recover({ username: wordIn(form, 'username'), code: wordIn(form, 'code'), password })).data) return
+    const { data } = await recover({ username: wordIn(form, 'username'), code: wordIn(form, 'code'), password })
+    if (!data) return
     rememberSailor()
-    toast('Your new password is set. That code is used up now.', { tone: 'good' })
+    toast(`Your new password is set. ${data.recoveryCodes ? 'Codes you had before no longer work.' : 'That code is used up now.'}`, { tone: 'good' })
   }
   return (
     <Slip

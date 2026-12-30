@@ -214,6 +214,8 @@ export interface Credentials { username: string; password: string }
 export type AccountStatus = 'active' | 'suspended' | 'banned';
 // Shown once, and only their hashes are kept
 export interface NewAccountResponse extends AuthResponse { recoveryCodes: string[] }
+// New codes only after a code from the office
+export interface RecoveredResponse extends AuthResponse { recoveryCodes?: string[] }
 export interface RecoverBody { username: string; code: string; password: string }
 export interface PasswordBody { password: string }
 export interface ChangePasswordBody { current: string; password: string }

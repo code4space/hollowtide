@@ -15,7 +15,7 @@ import { battles, creatures } from '../../src/db/schema.js';
 import type { BattleState, Unit } from '../../src/engine/types.js';
 import { createLive } from '../../src/live/live.js';
 
-export async function startGame(limits: AppOptions['limits'] = { auth: 10_000, failedLogins: 10_000, game: 100_000, admin: { signIn: 10_000, use: 100_000 } }) {
+export async function startGame(limits: AppOptions['limits'] = { auth: 10_000, failedLogins: 10_000, game: 100_000, newcomers: 10_000, changes: 10_000, admin: { signIn: 10_000, use: 100_000 } }) {
   const name = `t_${randomUUID().replaceAll('-', '')}`;
   const url = (database: string) => `postgres://postgres:local@127.0.0.1:${inject('postgresPort')}/${database}`;
   const admin = new Client({ connectionString: url('postgres') });

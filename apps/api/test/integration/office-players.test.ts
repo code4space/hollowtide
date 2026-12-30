@@ -50,6 +50,17 @@ describe('finding a player', () => {
     for (const sort of ['seen', 'joined', 'level', 'name', 'familiars']) for (const way of ['up', 'down']) expect((await owner.call('get', `/players?sort=${sort}&way=${way}`)).status).toBe(200);
     expect((await owner.call('get', '/players?sort=passwordHash')).status).toBe(400);
   });
+  it('says the same in the list as in the file of the player', async () => {
+    const player = await game.join();
+    await change(player, 'familiars', { speciesId: speciesNamed('Buoyant').id, count: 3, as: 'separate' });
+    await change(player, 'resources', { changes: { dust: 70, shard: 9 } });
+    await change(player, 'unlocks', { unlock: { kind: 'island', id: 'drybell', to: 'finished' } });
+    const [line] = (await owner.call('get', `/players?search=${player.id}`)).body.rows;
+    const { familiars, balances: { dust, shard: shards } } = await sheet(player);
+    expect(line).toMatchObject({ familiars, dust, shards, island: 'Lanternmire' });
+    expect(familiars).toBe(4);
+    expect((await owner.call('get', '/overview')).body.newest.find(({ id }: { id: string }) => id === player.id)).toEqual(line);
+  });
   it('shows what the game knows, and none of its secrets', async () => {
     const player = await game.join();
     const view = await sheet(player);
@@ -248,18 +259,30 @@ describe('an account', () => {
   });
   it('is given back with a code from the office, which nobody can read later', async () => {
     const player = await game.join();
+    const codesOf = async (who: Player) => (await who.call('post', '/account/codes', { password: 'long-enough-1' })).body.codes as string[];
+    const stolen = await codesOf(player);
     const { body } = await change(player, 'recovery');
     expect(body.code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
     expect((await player.call('get', '/player')).status).toBe(200);
     expect((await sheet(player)).recovery.officeCodeUntil).toBe(body.until);
     expect(JSON.stringify([await game.db.select().from(auditLog), await sheet(player)])).not.toContain(body.code);
-    const recover = () => request(game.app).post('/api/auth/recover').set('x-requested-with', 'game').send({ username: player.username, code: body.code, password: 'a newer harbour 9' });
-    expect((await recover()).status).toBe(200);
+    const recover = (code = body.code) => request(game.app).post('/api/auth/recover').set('x-requested-with', 'game').send({ username: player.username, code, password: 'a newer harbour 9' });
+    const back = await recover();
+    expect([back.status, back.body.recoveryCodes.length]).toEqual([200, 6]);
     expect((await player.call('get', '/player')).status).toBe(401);
     expect([(await signIn(player)).status, (await signIn(player, 'a newer harbour 9')).status]).toEqual([401, 200]);
     expect((await recover()).status).toBe(401);
-    // The player's own codes stay as they were
-    expect((await sheet(player)).recovery).toMatchObject({ left: 6, officeCodeUntil: null });
+    // Whoever took the old codes is left with nothing
+    expect((await recover(stolen[0])).status).toBe(401);
+    expect((await sheet(player)).recovery).toMatchObject({ left: 6, saved: false, officeCodeUntil: null });
+    expect((await recover(back.body.recoveryCodes[0])).body.recoveryCodes).toBeUndefined();
+  });
+  it('makes a code from the office worthless once the player changed the password alone', async () => {
+    const player = await game.join();
+    const { body } = await change(player, 'recovery');
+    expect((await player.call('post', '/account/password', { current: 'long-enough-1', password: 'a newer harbour 9' })).status).toBe(200);
+    expect((await sheet(player)).recovery.officeCodeUntil).toBeNull();
+    expect((await request(game.app).post('/api/auth/recover').set('x-requested-with', 'game').send({ username: player.username, code: body.code, password: 'another harbour 9' })).status).toBe(401);
   });
   it('is signed out everywhere without a block', async () => {
     const player = await game.join();

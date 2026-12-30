@@ -5,7 +5,7 @@ import type {
   AccountView, ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CallBody, CallResult, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
   DeepView, DrawBody, DryRunBody, DryRunView, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FamilyView, FlagBody, ForecastQuery, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LensBody, LineupsView, LookAroundResult, LookBody, MateBody, MillView, MilestoneResult, OddsResponse, OfferBody, OfferResult,
   PlaceBody, PlayerView, PracticeBoard, PracticeId, PracticeResult, ReadBody, ReadResult, Rehearsal, Role, RosterPage, RosterSort, ScoutRule, SaveLineupBody, ScoutView, SearchResult, ShadowBody, ShiftForecast, ShiftResult, SortWay, StartBattleBody, StarterResponse, StartExpeditionBody, StartShiftBody, StartSleeperBody, StartTowerBody, SuggestionView, SwapBody, TalentId,
-  Tier, TowerStep, TowerView, TrialBody, VisitorsPage, ChangePasswordBody, NewAccountResponse, PasswordBody, RecoverBody, RecoveryCodesResponse,
+  Tier, TowerStep, TowerView, TrialBody, VisitorsPage, ChangePasswordBody, NewAccountResponse, PasswordBody, RecoverBody, RecoveredResponse, RecoveryCodesResponse,
 } from '@hollowtide/contracts'
 import { codesIssued, signedIn, signedOut } from './session'
 
@@ -98,14 +98,9 @@ export const api = createApi({
     }),
     register: build.mutation<NewAccountResponse, Credentials>({
       query: (body) => ({ url: 'auth/register', method: 'POST', headers: CSRF_HEADER, body }),
-      async onQueryStarted(_arg, lifecycle) {
-        const result = await Promise.resolve(lifecycle.queryFulfilled).catch(() => null)
-        // Before the harbour opens, or it would be seen first
-        if (result) lifecycle.dispatch(codesIssued(result.data.recoveryCodes))
-        await startSession(lifecycle)
-      },
+      onQueryStarted: (_arg, lifecycle) => startSession(lifecycle),
     }),
-    recover: build.mutation<AuthResponse, RecoverBody>({
+    recover: build.mutation<RecoveredResponse, RecoverBody>({
       query: (body) => ({ url: 'auth/recover', method: 'POST', headers: CSRF_HEADER, body }),
       onQueryStarted: (_arg, lifecycle) => startSession(lifecycle),
     }),
@@ -537,9 +532,11 @@ async function storeMill({ dispatch, queryFulfilled }: Lifecycle<MillView>) {
   if (result) dispatch(api.util.upsertQueryData('getMill', undefined, result.data))
 }
 
-async function startSession({ dispatch, queryFulfilled }: Lifecycle<AuthResponse>) {
+async function startSession({ dispatch, queryFulfilled }: Lifecycle<RecoveredResponse>) {
   try {
     const { data } = await queryFulfilled
+    // Before the harbour opens, or it would be seen first
+    if (data.recoveryCodes) dispatch(codesIssued(data.recoveryCodes))
     dispatch(api.util.upsertQueryData('getPlayer', undefined, data.player))
     dispatch(signedIn(data.accessToken))
   } catch {

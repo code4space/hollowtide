@@ -11,7 +11,7 @@ import { SectionTitle } from '../../ui/SectionTitle'
 import '../../app/app.css'
 import './auth.css'
 
-// Between registering and the beach, the only time the codes can be read
+// The only time the codes can be read
 export default function KeepCodes({ codes }: { codes: readonly string[] }) {
   const { data: player } = useGetPlayerQuery()
   const [kept, setKept] = useState(false)
@@ -37,7 +37,7 @@ export default function KeepCodes({ codes }: { codes: readonly string[] }) {
             I wrote them down or saved them
           </label>
           <div className="codeslip-ways">
-            <Button weight="primary" size="big" disabled={!kept} onClick={goOn} data-testid="codes-done">Go to the beach</Button>
+            <Button weight="primary" size="big" disabled={!kept} onClick={goOn} data-testid="codes-done">Go on</Button>
             {!kept && <Button weight="quiet" onClick={goOn} data-testid="codes-later">Not now</Button>}
           </div>
           {!kept && <p className="muted">They are not shown again, but you can get new ones in Settings.</p>}

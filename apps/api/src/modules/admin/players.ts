@@ -27,12 +27,14 @@ const JOINED_DAYS = 14;
 const NEWEST = 6;
 const RECENT = 8;
 
-const amountOf = (resource: Resource) => sql<number>`coalesce((select ${balances.amount} from ${balances} where ${balances.playerId} = ${players.id} and ${balances.resource} = ${resource}), 0)`.mapWith(Number);
-const familiarsOf = sql<number>`(select count(*) from ${creatures} where ${creatures.playerId} = ${players.id} and ${creatures.exiledAt} is null)`.mapWith(Number);
+// Bare, a selected column loses its table name
+const theirs = sql`${players.id}`;
+const amountOf = (resource: Resource) => sql<number>`coalesce((select ${balances.amount} from ${balances} where ${balances.playerId} = ${theirs} and ${balances.resource} = ${resource}), 0)`.mapWith(Number);
+const familiarsOf = sql<number>`(select count(*) from ${creatures} where ${creatures.playerId} = ${theirs} and ${creatures.exiledAt} is null)`.mapWith(Number);
 const columns = {
   id: players.id, username: players.username, status: players.status, statusUntil: players.statusUntil, statusNote: players.statusNote, level: players.trainerLevel, createdAt: players.createdAt, lastSeenAt: players.lastSeenAt,
   familiars: familiarsOf, dust: amountOf('dust'), shards: amountOf('shard'),
-  finished: sql<string[]>`array(select ${islandProgress.islandId} from ${islandProgress} where ${islandProgress.playerId} = ${players.id} and ${islandProgress.completed})`,
+  finished: sql<string[]>`array(select ${islandProgress.islandId} from ${islandProgress} where ${islandProgress.playerId} = ${theirs} and ${islandProgress.completed})`,
 };
 type Row = Pick<PlayerRow, 'id' | 'username' | 'status' | 'statusUntil' | 'statusNote' | 'createdAt' | 'lastSeenAt'> & { level: number; familiars: number; dust: number; shards: number; finished: string[] };
 
