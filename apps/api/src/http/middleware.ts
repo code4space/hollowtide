@@ -3,7 +3,9 @@ import type { ErrorRequestHandler, Request, RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import type { Logger } from 'pino';
 import type { z } from 'zod';
+import type { Db } from '../db/client.js';
 import { IllegalAction } from '../engine/types.js';
+import { requireStanding } from '../modules/auth/access.js';
 import { AppError, unauthorized } from './errors.js';
 
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
@@ -13,7 +15,7 @@ export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<
   throw new AppError(400, 'invalid_input', 'Some fields need attention', fields);
 }
 
-export const signAccess = (playerId: string, secret: string) => jwt.sign({}, secret, { subject: playerId, expiresIn: '15m', algorithm: 'HS256' });
+export const signAccess = (playerId: string, epoch: number, secret: string) => jwt.sign({ epoch }, secret, { subject: playerId, expiresIn: '15m', algorithm: 'HS256' });
 
 const identities = new WeakMap<Request, { id: string; endsAt: number }>();
 function identityOf(request: Request) {
@@ -23,14 +25,20 @@ function identityOf(request: Request) {
 }
 export const playerIdOf = (request: Request) => identityOf(request).id;
 export const tokenEndsAt = (request: Request) => identityOf(request).endsAt;
-export const requirePlayer = (secret: string): RequestHandler => (request, _response, next) => {
+function readToken(token: string, secret: string) {
+  try {
+    const { sub, exp = 0, epoch = 0 } = jwt.verify(token, secret, { algorithms: ['HS256'] }) as Claims;
+    if (sub) return { id: sub, endsAt: exp * 1000, epoch };
+  } catch { /* Told the same as no token */ }
+  throw unauthorized();
+}
+interface Claims extends jwt.JwtPayload { epoch?: number }
+export const requirePlayer = (secret: string, db: Db): RequestHandler => async (request, _response, next) => {
   const token = /^Bearer (.+)$/.exec(request.headers.authorization ?? '')?.[1];
   if (!token) throw unauthorized();
-  try {
-    const { sub, exp = 0 } = jwt.verify(token, secret, { algorithms: ['HS256'] }) as jwt.JwtPayload;
-    if (!sub) throw unauthorized();
-    identities.set(request, { id: sub, endsAt: exp * 1000 });
-  } catch { throw unauthorized(); }
+  const { id, endsAt, epoch } = readToken(token, secret);
+  await requireStanding(db, id, epoch);
+  identities.set(request, { id, endsAt });
   next();
 };
 

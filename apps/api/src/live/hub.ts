@@ -16,6 +16,9 @@ export class Hub {
   constructor(private readonly blip = 3000) {}
 
   watch(watcher: Watcher) { this.watchers.push(watcher); }
+  // Without those who may still come back from a reload
+  present(): string[] { return [...this.lines.keys()]; }
+  hangUp(playerId: string) { for (const line of [...(this.lines.get(playerId) ?? [])]) line.end(); }
   isPresent(playerId: string) { return this.lines.has(playerId) || this.leaving.has(playerId); }
   send(playerId: string, event: LiveEvent) { for (const line of this.lines.get(playerId) ?? []) line.send(event); }
 

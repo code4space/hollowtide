@@ -1,4 +1,4 @@
-import type { AffinityRank, CareAct, GoalKind, GoalTopic, KnowledgeLevel, PlaceId, PracticeId, SleeperId } from '@hollowtide/contracts';
+import type { AffinityRank, CareAct, Feature, GoalKind, GoalTopic, KnowledgeLevel, PlaceId, PracticeId, SleeperId } from '@hollowtide/contracts';
 import type { Amounts } from '../economy/ledger.js';
 import type { Counter } from '../modules/journal/counters.js';
 import type { FindId } from './finds.js';
@@ -14,6 +14,8 @@ import type { TitleId } from './titles.js';
 
 // What a goal can look at besides counters
 export interface Facts {
+  // Opened by an administrator
+  granted: Feature[];
   // Kin was befriended once, met includes Warden beasts
   kin: Species[]; owned: Species[]; winners: Species[]; met: ReadonlySet<number>; knowledge: (species: Species) => KnowledgeLevel;
   topLevel: number; topStar: number; topSignature: number; towerBest: number; secrets: number;

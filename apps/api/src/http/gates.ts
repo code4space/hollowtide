@@ -10,6 +10,7 @@ type Gate = Feature | 'open';
 export const GATES: [method: string, path: RegExp, gate: Gate][] = [
   ['*', /^\/player(\/|$)/, 'open'],
   ['*', /^\/guide(\/|$)/, 'open'],
+  ['*', /^\/account(\/|$)/, 'open'],
   ['GET', /^\/live$/, 'open'],
   ['*', /^\/starter$/, 'starter'],
   ['*', /^\/cove(\/|$)/, 'cove'],

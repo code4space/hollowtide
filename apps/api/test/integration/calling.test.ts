@@ -1,11 +1,11 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, like } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { CallPlan, CallResult, GachaState } from '@hollowtide/contracts';
 import { attemptsFor, ESCAPE_COMFORT, RARE_GUARANTEE } from '../../src/content/capture.js';
 import { HOLLOW_TALES } from '../../src/content/tales/hollows.js';
 import { PATIENCE, poolOf } from '../../src/content/places.js';
 import { SPECIES, speciesNamed } from '../../src/content/species.js';
-import { creatures, encounters, ledger, trails } from '../../src/db/schema.js';
+import { counters, creatures, encounters, ledger, trails } from '../../src/db/schema.js';
 import type { Player } from './adventure-kit.js';
 import { bait, befriend, draw, goTo, guestOf, placeIn, shore, wanderer } from './catching-kit.js';
 import { startGame, type Game } from './harness.js';
@@ -31,6 +31,8 @@ const WILD = SPECIES.filter(({ source }) => source === 'wild');
 async function captain(crew = WILD) {
   const p = await wanderer(game);
   await game.db.delete(creatures).where(eq(creatures.playerId, p.id));
+  // Its starter was never here either
+  await game.db.delete(counters).where(and(eq(counters.playerId, p.id), like(counters.key, 'kin:%')));
   await befriend(game, p, crew);
   await game.stock(p.id, { draw: 40, reed: 60 });
   return p;

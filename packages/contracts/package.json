@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "types": "./index.d.ts",
-  "exports": { ".": { "types": "./index.d.ts" } },
+  "exports": { ".": { "types": "./index.d.ts" }, "./admin": { "types": "./admin.d.ts" } },
   "scripts": { "typecheck": "tsc -p tsconfig.json" },
   "devDependencies": { "typescript": "~6.0" }
 }

@@ -211,6 +211,16 @@ export interface LandmarkResult extends GuideView { text: string }
 
 export interface AuthResponse { accessToken: string; player: PlayerView }
 export interface Credentials { username: string; password: string }
+export type AccountStatus = 'active' | 'suspended' | 'banned';
+// Shown once, and only their hashes are kept
+export interface NewAccountResponse extends AuthResponse { recoveryCodes: string[] }
+export interface RecoverBody { username: string; code: string; password: string }
+export interface PasswordBody { password: string }
+export interface ChangePasswordBody { current: string; password: string }
+// Saved is what the player says about them
+export interface RecoveryView { left: number; of: number; saved: boolean }
+export interface AccountView { username: string; createdAt: string; recovery: RecoveryView }
+export interface RecoveryCodesResponse { codes: string[]; recovery: RecoveryView }
 
 export interface StarterResponse { options: SpeciesView[] }
 export interface ChooseStarterBody { speciesId: number }
@@ -992,4 +1002,6 @@ export type LiveEvent =
   | { t: 'ready' }
   | { t: 'duel'; step: DuelStep }
   | { t: 'changed'; what: 'friends' | 'lobby' }
+  // The harbour office changed something. Text is null when there is nothing to say
+  | { t: 'office'; text: string | null; reload: boolean }
   | { t: 'replaced' };

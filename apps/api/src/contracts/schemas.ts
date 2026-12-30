@@ -7,7 +7,7 @@ import { PLACE_IDS, placeNamed } from '../content/places.js';
 import { PRACTICE_IDS } from '../content/practice.js';
 import { TALENT_IDS } from '../content/talents.js';
 import type {
-  AddFriendBody, ApproachBody, BattleActionBody, CallBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DryRunBody, DuelTeamBody, Element, EvolveBody, FlagBody, ForecastQuery, InviteToDuelBody, JoinDuelBody, LandmarkBody, LensBody, LoadoutBody, LookBody, MateBody, MoveExpeditionBody, OfferBody, PlaceBody, ReadBody, SaveLineupBody, SceneBody, ShadowBody, StartBattleBody, StartShiftBody, TrialBody,
+  AddFriendBody, ApproachBody, BattleActionBody, CallBody, CareBody, ChooseBoonBody, ChooseOptionBody, ChangePasswordBody, ChooseStarterBody, ClaimBody, ClaimMilestoneBody, CommandsBody, Credentials, DrawBody, DryRunBody, DuelTeamBody, Element, EvolveBody, FlagBody, ForecastQuery, InviteToDuelBody, JoinDuelBody, LandmarkBody, LensBody, LoadoutBody, LookBody, MateBody, MoveExpeditionBody, OfferBody, PasswordBody, PlaceBody, ReadBody, RecoverBody, SaveLineupBody, SceneBody, ShadowBody, StartBattleBody, StartShiftBody, TrialBody,
   JoinExpeditionBody, StartExpeditionBody, StartSleeperBody, StartTowerBody, SwapBody, TalentId, TitleBody, UpgradeSkillBody,
 } from '@hollowtide/contracts';
 
@@ -16,11 +16,13 @@ const username = z.string().trim().regex(/^[A-Za-z0-9_]{3,20}$/, 'Use 3 to 20 le
 const contentId = z.string().regex(/^[a-z]{1,20}$/);
 const unitId = z.string().regex(/^[ab][0-2]$/);
 
-export const registerSchema = z.strictObject({
-  username,
-  password: z.string().min(8, 'Use at least 8 characters').refine((value) => Buffer.byteLength(value) <= 72, 'Password is too long'),
-}) satisfies z.ZodType<Credentials>;
-export const loginSchema = z.strictObject({ username, password: z.string().min(1).max(200) }) satisfies z.ZodType<Credentials>;
+const newPassword = z.string().min(8, 'Use at least 8 characters').max(200, 'Password is too long');
+const knownPassword = z.string().min(1, 'Type your password').max(200);
+export const registerSchema = z.strictObject({ username, password: newPassword }) satisfies z.ZodType<Credentials>;
+export const loginSchema = z.strictObject({ username, password: knownPassword }) satisfies z.ZodType<Credentials>;
+export const recoverSchema = z.strictObject({ username, code: z.string().trim().min(1, 'Type one of your codes').max(40), password: newPassword }) satisfies z.ZodType<RecoverBody>;
+export const passwordSchema = z.strictObject({ password: knownPassword }) satisfies z.ZodType<PasswordBody>;
+export const changePasswordSchema = z.strictObject({ current: knownPassword, password: newPassword }) satisfies z.ZodType<ChangePasswordBody>;
 export const starterSchema = z.strictObject({ speciesId: z.int().positive() }) satisfies z.ZodType<ChooseStarterBody>;
 const charm = z.enum(['reed', 'shell', 'pearl', 'moon']);
 const refusals = z.int().min(0);

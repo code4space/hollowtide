@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.7"
   },
   "scripts": {
     "dev": "tsx watch src/dev.ts",
@@ -22,6 +22,7 @@
     "sim:mate": "tsx scripts/simulate-mate.ts",
     "sim:catching": "tsx scripts/simulate-catching.ts",
     "smoke": "tsx scripts/smoke.ts",
+    "admin": "tsx src/cli/admin.ts",
     "seed": "tsx scripts/seed.ts",
     "bots": "tsx scripts/bots/play.ts",
     "skip-guide": "tsx scripts/skip-guide.ts"

@@ -1,21 +1,24 @@
 import { randomInt } from 'node:crypto';
 import cookieParser from 'cookie-parser';
 import express, { Router, type Request, type RequestHandler, type Response } from 'express';
-import { ipKeyGenerator, rateLimit, type Options } from 'express-rate-limit';
+import { ipKeyGenerator } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Config } from './config.js';
 import {
-  addFriendSchema, approachSchema, battleActionSchema, callSchema, careSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, dryRunSchema, duelTeamSchema, evolveSchema, flagSchema, forecastSchema, idParam, inviteToDuelSchema, joinDuelSchema, joinExpeditionSchema, landmarkSchema, lensSchema, lineupsQuerySchema, loadoutSchema, loginSchema, lookSchema, mateSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, placeSchema, practiceParam, readSchema, registerSchema, rehearsalQuerySchema, rosterQuerySchema, saveLineupSchema, sceneSchema, scoutQuerySchema, shadowSchema, slotParam, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startShiftSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, trialSchema, upgradeSkillSchema,
+  addFriendSchema, approachSchema, battleActionSchema, callSchema, careSchema, changePasswordSchema, chooseBoonSchema, chooseOptionSchema, claimSchema, commandsSchema, drawSchema, dryRunSchema, duelTeamSchema, evolveSchema, flagSchema, forecastSchema, idParam, inviteToDuelSchema, joinDuelSchema, joinExpeditionSchema, landmarkSchema, lensSchema, lineupsQuerySchema, loadoutSchema, loginSchema, lookSchema, mateSchema, milestoneSchema, moveExpeditionSchema, offerSchema, pageQuerySchema, passwordSchema, placeSchema, practiceParam, readSchema, recoverSchema, registerSchema, rehearsalQuerySchema, rosterQuerySchema, saveLineupSchema, sceneSchema, scoutQuerySchema, shadowSchema, slotParam, speciesParam, spotParam, startBattleSchema, starterSchema, startExpeditionSchema, startShiftSchema, startSleeperSchema, startTowerSchema, suggestQuerySchema, swapSchema, titleSchema, trialSchema, upgradeSkillSchema,
 } from './contracts/schemas.js';
 import type { Db } from './db/client.js';
 import { AppError, notFound } from './http/errors.js';
 import { guideGate } from './http/gates.js';
+import { limiter } from './http/limits.js';
 import { handleErrors, parse, playerIdOf, requirePlayer } from './http/middleware.js';
 import type { Live } from './live/live.js';
 import { liveStream } from './live/stream.js';
+import { adminRoutes, type AdminLimits } from './modules/admin/routes.js';
 import * as adventure from './modules/adventure/service.js';
+import { replaceCodes } from './modules/auth/recovery.js';
 import * as auth from './modules/auth/service.js';
 import * as battle from './modules/battle/service.js';
 import * as bond from './modules/bond/service.js';
@@ -42,32 +45,35 @@ import * as tower from './modules/tower/service.js';
 const REFRESH_COOKIE = 'refresh';
 // Slows guessing from many addresses
 const GUESSES_PER_NAME = 10;
+const HOUR_MS = 3_600_000;
+// Of the guesses a minute allows, how many minutes' worth an hour does
+const MINUTES_OF_GUESSES = 6;
 // Each one is a dozen whole fights
 const REHEARSALS = 15;
+const ADMIN_LIMITS: AdminLimits = { signIn: 6, use: 300 };
 const RANDOM_STEPS = 2 ** 47;
 const secureRandom: Random = () => randomInt(RANDOM_STEPS) / RANDOM_STEPS;
 
-export interface AppOptions { db: Db; config: Config; logger: Logger; live: Live; random?: Random; limits?: { auth: number; failedLogins: number; game: number; rehearsals?: number } }
+export interface AppOptions { db: Db; config: Config; logger: Logger; live: Live; random?: Random; limits?: { auth: number; failedLogins: number; game: number; rehearsals?: number; admin?: AdminLimits } }
 
 export function createApp({ db, config, logger, live, random = secureRandom, limits = { auth: 20, failedLogins: 10, game: 240 } }: AppOptions) {
   const app = express();
-  const limiter = (max: number, options: Partial<Options> = {}) => rateLimit({
-    windowMs: 60_000, limit: max, standardHeaders: true, legacyHeaders: false, ...options,
-    handler: (_request, _response, next) => next(new AppError(429, 'too_many_requests', 'Slow down for a moment, then try again')),
-  });
   app.set('trust proxy', config.proxyHops);
   app.disable('x-powered-by');
   app.use(pinoHttp({ logger, redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] }));
   app.use(helmet());
   app.use(express.json({ limit: '16kb' }));
   app.get('/health', (_request, response) => void response.json({ ok: true }));
+  const guesser = (request: Request) => `${ipKeyGenerator(request.ip ?? '')} ${loginName(request)}`;
   const guessLimits = [
-    limiter(limits.failedLogins, { keyGenerator: (request) => `${ipKeyGenerator(request.ip ?? '')} ${loginName(request)}`, skipSuccessfulRequests: true }),
+    limiter(limits.failedLogins, { keyGenerator: guesser, skipSuccessfulRequests: true }),
+    limiter(limits.failedLogins * MINUTES_OF_GUESSES, { windowMs: HOUR_MS, keyGenerator: guesser, skipSuccessfulRequests: true }),
     limiter(limits.failedLogins * GUESSES_PER_NAME, { keyGenerator: loginName, skipSuccessfulRequests: true }),
   ];
+  app.use('/api/admin', adminRoutes({ db, live, config }, limiter, limits.admin ?? ADMIN_LIMITS));
   app.use('/api', authRoutes(db, config, limiter(limits.auth), guessLimits));
   app.get('/api/gacha/odds', (_request, response) => void response.json(publishedOdds()));
-  app.use('/api', requirePlayer(config.jwtSecret), limiter(limits.game, { keyGenerator: playerIdOf }), guideGate(db), gameRoutes(db, random, limiter(limits.rehearsals ?? REHEARSALS, { keyGenerator: playerIdOf })), liveRoutes(db, live));
+  app.use('/api', requirePlayer(config.jwtSecret, db), limiter(limits.game, { keyGenerator: playerIdOf }), accountRoutes(db, config, limiter(limits.failedLogins, { keyGenerator: playerIdOf, skipSuccessfulRequests: true })), guideGate(db), gameRoutes(db, random, limiter(limits.rehearsals ?? REHEARSALS, { keyGenerator: playerIdOf })), liveRoutes(db, live));
   app.use(() => { throw notFound('Nothing here'); });
   app.use(handleErrors(logger));
   return app;
@@ -75,9 +81,12 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
 
 const loginName = (request: Request) => String(request.body?.username ?? '').trim().toLowerCase().slice(0, 20);
 
+const sendSession = (response: Response, config: Config, status: number, { refreshToken, response: body }: auth.Session, more: object = {}) =>
+  void response.status(status).cookie(REFRESH_COOKIE, refreshToken, { ...cookieFor(config), maxAge: auth.SESSION_DAYS * 86_400_000 }).json({ ...body, ...more });
+const cookieFor = ({ production }: Config) => ({ httpOnly: true, secure: production, sameSite: 'lax', path: '/api/auth' }) as const;
+
 function authRoutes(db: Db, config: Config, limit: RequestHandler, limitGuesses: RequestHandler[]) {
   const routes = Router();
-  const cookie = { httpOnly: true, secure: config.production, sameSite: 'lax', path: '/api/auth' } as const;
   // Blocks cross-site form posts
   const sameOrigin: RequestHandler = (request, _response, next) => {
     if (request.get('x-requested-with') !== 'game') throw new AppError(403, 'forbidden', 'Request blocked');
@@ -88,17 +97,34 @@ function authRoutes(db: Db, config: Config, limit: RequestHandler, limitGuesses:
     const token: unknown = request.cookies[REFRESH_COOKIE];
     return typeof token === 'string' ? token : undefined;
   };
-  const send = (response: Response, status: number, session: auth.Session) =>
-    void response.status(status).cookie(REFRESH_COOKIE, session.refreshToken, { ...cookie, maxAge: auth.SESSION_DAYS * 86_400_000 }).json(session.response);
 
   routes.use('/auth', limit, sameOrigin, cookieParser());
-  routes.post('/auth/register', async (request, response) => send(response, 201, await auth.register(db, config, parse(registerSchema, request.body))));
-  routes.post('/auth/login', ...limitGuesses, async (request, response) => send(response, 200, await auth.login(db, config.jwtSecret, parse(loginSchema, request.body))));
-  routes.post('/auth/refresh', async (request, response) => send(response, 200, await auth.refresh(db, config.jwtSecret, tokenOf(request))));
+  routes.post('/auth/register', async (request, response) => {
+    const { recoveryCodes, ...session } = await auth.register(db, config, parse(registerSchema, request.body));
+    sendSession(response, config, 201, session, { recoveryCodes });
+  });
+  routes.post('/auth/login', ...limitGuesses, async (request, response) => sendSession(response, config, 200, await auth.login(db, config, parse(loginSchema, request.body))));
+  routes.post('/auth/recover', ...limitGuesses, async (request, response) => sendSession(response, config, 200, await auth.recover(db, config, parse(recoverSchema, request.body))));
+  routes.post('/auth/refresh', async (request, response) => sendSession(response, config, 200, await auth.refresh(db, config.jwtSecret, tokenOf(request))));
   routes.post('/auth/logout', async (request, response) => {
     await auth.endSession(db, tokenOf(request));
-    response.clearCookie(REFRESH_COOKIE, cookie).status(204).end();
+    response.clearCookie(REFRESH_COOKIE, cookieFor(config)).status(204).end();
   });
+  return routes;
+}
+
+// The player's own account, once signed in
+function accountRoutes(db: Db, config: Config, limitGuesses: RequestHandler) {
+  const routes = Router();
+  routes.get('/account', async (request, response) => void response.json(await auth.accountView(db, playerIdOf(request))));
+  routes.post('/account/codes', limitGuesses, async (request, response) => {
+    await auth.requirePassword(db, playerIdOf(request), parse(passwordSchema, request.body).password);
+    response.json(await replaceCodes(db, playerIdOf(request), config.hashCost));
+  });
+  routes.post('/account/codes/saved', async (request, response) => void response.json(await auth.codesAreSaved(db, playerIdOf(request))));
+  routes.post('/account/password', limitGuesses, async (request, response) =>
+    sendSession(response, config, 200, await auth.changePassword(db, config, playerIdOf(request), parse(changePasswordSchema, request.body))));
+  routes.post('/account/elsewhere', async (request, response) => sendSession(response, config, 200, await auth.leaveElsewhere(db, config, playerIdOf(request))));
   return routes;
 }
 

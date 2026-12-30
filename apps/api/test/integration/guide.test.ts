@@ -1,23 +1,17 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Express } from 'express';
 import type { BattleStep, CompanionView, Feature, GuideView, JournalView, PlayerView, PracticeId } from '@hollowtide/contracts';
 import { DEEDS, JOURNEY } from '../../src/content/journey.js';
 import { players } from '../../src/db/schema.js';
 import { gateOf } from '../../src/http/gates.js';
 import { startGame, type Game } from './harness.js';
+import { gameRoutesOf as routesOf } from './routes-of.js';
 
 let game: Game;
 beforeAll(async () => { game = await startGame(); });
 afterAll(() => game.close());
 type Player = Awaited<ReturnType<Game['join']>>;
 
-interface Layer { route?: { path: string; methods: Record<string, boolean> }; handle: { stack?: Layer[] } }
-const routesOf = (app: Express): [method: string, path: string][] => {
-  const walk = (layers: Layer[]): [string, string][] => layers.flatMap(({ route, handle }) =>
-    (route ? Object.keys(route.methods).map((method): [string, string] => [method.toUpperCase(), route.path]) : walk(handle.stack ?? [])));
-  return walk((app as unknown as { router: { stack: Layer[] } }).router.stack);
-};
 const real = (path: string) => path.replace(':speciesId', '2101').replace(':spotId', 'rockpool').replace(':id', '00000000-0000-4000-8000-000000000000');
 const guideOf = async (p: Player): Promise<GuideView> => (await p.call('get', '/guide')).body;
 // The fight itself is won elsewhere

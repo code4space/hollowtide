@@ -3,7 +3,8 @@ import { bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, 
 import { START_RATING } from '../content/duels.js';
 import type { CareLog } from '../content/affinity.js';
 import type { Memories } from '../content/memories.js';
-import type { ApproachView, BattleRewards, CommandId, Depth, DuelEnding, DuelKind, Element, FlagId, Look, Origin, PlaceId, PracticeId, ProgramId, Resource, SleeperId, SoloMode, TemperamentId, TwistId, Wind } from '@hollowtide/contracts';
+import type { AdminAction, AdminRole, AuditChange } from '@hollowtide/contracts/admin';
+import type { AccountStatus, ApproachView, BattleRewards, CommandId, Depth, DuelEnding, DuelKind, Element, Feature, FlagId, Look, Origin, PlaceId, PracticeId, ProgramId, Resource, SleeperId, SoloMode, TemperamentId, TwistId, Wind } from '@hollowtide/contracts';
 import type { BattleState, Side } from '../engine/types.js';
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
@@ -36,6 +37,18 @@ export const players = pgTable('players', {
   place: text().$type<PlaceId>().notNull().default('glade'),
   lens: text().$type<Element>(),
   millLevel: integer('mill_level').notNull().default(1),
+  // Opened by an administrator, whatever the guide says
+  granted: text().array().$type<Feature[]>().notNull().default([]),
+  status: text().$type<AccountStatus>().notNull().default('active'),
+  // Null means until somebody lifts it
+  statusUntil: moment('status_until'),
+  // The player reads this
+  statusNote: text('status_note'),
+  // Raised to end every session at once
+  sessionEpoch: integer('session_epoch').notNull().default(0),
+  codesSaved: boolean('codes_saved').notNull().default(false),
+  lastLoginAt: moment('last_login_at'),
+  lastSeenAt: moment('last_seen_at'),
   createdAt: moment('created_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('players_username_unique').on(sql`lower(${t.username})`)]);
 
@@ -47,6 +60,18 @@ export const sessions = pgTable('sessions', {
   expiresAt: moment('expires_at').notNull(),
   usedAt: moment('used_at'),
 }, (t) => [index('sessions_family_idx').on(t.family), index('sessions_player_idx').on(t.playerId)]);
+
+// Ways back into an account without a password, as hashes
+export const recoveryCodes = pgTable('recovery_codes', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  // The player's own set, or one from an administrator
+  kind: text().$type<'own' | 'office'>().notNull(),
+  codeHash: text('code_hash').notNull(),
+  expiresAt: moment('expires_at'),
+  usedAt: moment('used_at'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [index('recovery_codes_player_idx').on(t.playerId)]);
 
 export const balances = pgTable('balances', {
   playerId: owner(),
@@ -301,6 +326,59 @@ export const duelInvites = pgTable('duel_invites', {
   expiresAt: moment('expires_at').notNull(),
 }, (t) => [index('duel_invites_guest_idx').on(t.guestId)]);
 
+// Never players, so no player can become one
+export const admins = pgTable('admins', {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  role: text().$type<AdminRole>().notNull(),
+  // Null until the setup code was used
+  passwordHash: text('password_hash'),
+  setupHash: text('setup_hash').unique(),
+  setupExpiresAt: moment('setup_expires_at'),
+  active: boolean().notNull().default(true),
+  lastLoginAt: moment('last_login_at'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [uniqueIndex('admins_name_unique').on(sql`lower(${t.name})`)]);
+
+export const adminSessions = pgTable('admin_sessions', {
+  id: uuid().primaryKey().defaultRandom(),
+  adminId: uuid('admin_id').notNull().references(() => admins.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  usedAt: moment('used_at').notNull().defaultNow(),
+  expiresAt: moment('expires_at').notNull(),
+}, (t) => [index('admin_sessions_admin_idx').on(t.adminId)]);
+
+// Names are copied, so a line outlives both accounts. A trigger refuses changes
+export const auditLog = pgTable('audit_log', {
+  id: bigserial({ mode: 'number' }).primaryKey(),
+  // Stops a repeated request
+  requestId: uuid('request_id').notNull().unique().defaultRandom(),
+  adminId: uuid('admin_id'),
+  adminName: text('admin_name').notNull(),
+  playerId: uuid('player_id'),
+  playerName: text('player_name'),
+  action: text().$type<AdminAction>().notNull(),
+  summary: text().notNull(),
+  changes: jsonb().$type<AuditChange[]>().notNull().default([]),
+  reason: text().notNull().default(''),
+  address: text(),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [index('audit_log_player_idx').on(t.playerId, t.id.desc()), index('audit_log_admin_idx').on(t.adminId, t.id.desc())]);
+
+// Every row of a player's progress, kept before it was wiped or replaced
+export const playerBackups = pgTable('player_backups', {
+  id: uuid().primaryKey().defaultRandom(),
+  playerId: owner(),
+  adminName: text('admin_name').notNull(),
+  reason: text().notNull(),
+  level: integer().notNull(),
+  familiars: integer().notNull(),
+  data: jsonb().$type<Record<string, Record<string, unknown>[]>>().notNull(),
+  createdAt: moment('created_at').notNull().defaultNow(),
+}, (t) => [index('player_backups_player_idx').on(t.playerId)]);
+
+export type AdminRow = typeof admins.$inferSelect;
+export type AuditRow = typeof auditLog.$inferSelect;
 export type PlayerRow = typeof players.$inferSelect;
 export type CreatureRow = typeof creatures.$inferSelect;
 export type EncounterRow = typeof encounters.$inferSelect;

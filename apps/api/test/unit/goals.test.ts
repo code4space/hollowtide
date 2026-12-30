@@ -83,6 +83,7 @@ describe('the catalogue', () => {
 
 describe('what can be reached', () => {
   const everything: Facts = {
+    granted: [],
     kin: SPECIES, owned: SPECIES, winners: SPECIES, met: new Set(SPECIES.map(({ id }) => id)), knowledge: () => 4, topLevel: 150, topStar: 5, topSignature: 5, towerBest: 100, secrets: ISLANDS.flatMap(({ nodes }) => nodes).filter(({ hidden }) => hidden).length,
     places: (id) => ISLANDS.find((island) => island.id === id)?.nodes.length ?? 0,
     camps: (id) => ISLANDS.find((island) => island.id === id)?.nodes.filter(({ kind }) => kind === 'camp').length ?? 0,

@@ -132,7 +132,7 @@ export const FEATURES = Object.keys(FEATURE_NAMES) as Feature[];
 
 export const openAt = (step: number): Feature[] => [...JOURNEY.slice(0, step + 1).flatMap(({ opens }) => opens), ...(step >= JOURNEY.length ? OPEN_WATER : [])];
 export const openWith = (step: number, facts: Facts): Feature[] =>
-  [...openAt(step), ...(step >= JOURNEY.length ? DEEDS.filter(({ target, measure }) => measure(facts) >= target).map(({ feature }) => feature) : [])];
+  [...new Set([...openAt(step), ...(step >= JOURNEY.length ? DEEDS.filter(({ target, measure }) => measure(facts) >= target).map(({ feature }) => feature) : []), ...facts.granted])];
 const openedBy = (feature: Feature) => JOURNEY.findIndex(({ opens }) => opens.includes(feature));
 // What has to be done first, in words
 export function lockText(feature: Feature): string {

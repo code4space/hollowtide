@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HASH_COST } from './modules/auth/passwords.js';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
@@ -21,6 +22,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   return {
     production: NODE_ENV === 'production', test: NODE_ENV === 'test', port: PORT, databaseUrl: DATABASE_URL,
     jwtSecret: JWT_SECRET ?? 'development-only-secret-not-for-production', proxyHops: TRUST_PROXY_HOPS ?? 0,
-    hashRounds: NODE_ENV === 'test' ? 4 : 11,
+    // Tests sign up thousands of players
+    hashCost: NODE_ENV === 'test' ? { memory: 64, passes: 1 } : HASH_COST,
   };
 }

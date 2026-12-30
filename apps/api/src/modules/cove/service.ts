@@ -10,7 +10,7 @@ import { chance, pick } from '../../engine/rng.js';
 import { conflict, notFound, rejected } from '../../http/errors.js';
 import { luckOf } from '../bond/mood.js';
 import { requireFeature, stepFrom } from '../guide/progress.js';
-import { openAt } from '../../content/journey.js';
+import { openWith } from '../../content/journey.js';
 import { dayOf } from '../journal/calendar.js';
 import { count, onceToday, spotKey } from '../journal/counters.js';
 import { inPeriod, loadSnapshot, type Snapshot } from '../journal/snapshot.js';
@@ -20,7 +20,7 @@ import { discover, findView } from './finds.js';
 const isOpen = ({ opensWith }: Corner, { facts }: Snapshot) => opensWith === null || facts.finished(opensWith);
 const tideView = ({ id, name, text, favours }: Tide, endsAt: string): TideView => ({ id, name, text, favours, endsAt });
 const swapKey = (nth: number) => `swap:${nth}`;
-const tideOf = ({ day, facts, journeyStep }: Snapshot) => (openAt(stepFrom(journeyStep, facts)).includes('tides') ? eventOf(day) : null);
+const tideOf = ({ day, facts, journeyStep }: Snapshot) => (openWith(stepFrom(journeyStep, facts), facts).includes('tides') ? eventOf(day) : null);
 const today = ({ counts, day }: Snapshot, key: string) => counts.get(inPeriod(key, day.id)) ?? 0;
 
 export async function coveView(db: Db | Tx, playerId: string): Promise<CoveView> {

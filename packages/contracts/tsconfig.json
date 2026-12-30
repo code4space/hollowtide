@@ -1,4 +1,4 @@
 {
   "compilerOptions": { "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext", "strict": true, "skipLibCheck": false, "types": [], "noEmit": true },
-  "include": ["index.d.ts"]
+  "include": ["index.d.ts", "admin.d.ts"]
 }
