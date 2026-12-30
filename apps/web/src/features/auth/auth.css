@@ -29,6 +29,7 @@
 .gate-form > .btn-quiet { align-self: center; }
 .gate-help { font-size: var(--text-sm); }
 .codeslip { width: min(620px, calc(100% - 6 * var(--u))); margin-inline: auto; }
+.codeslip-room { justify-content: center; }
 .codeslip-ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 
 @media (min-width: 1200px) and (min-height: 640px), (min-width: 760px) and (max-aspect-ratio: 1/1) {

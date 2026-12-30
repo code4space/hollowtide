@@ -26,9 +26,9 @@ export default function KeepCodes({ codes }: { codes: readonly string[] }) {
   return (
     <div className="screen" data-testid="screen-codes">
       <Scene src={sceneOf('harbor')} />
-      <main className="screen-body">
+      <main className="screen-body codeslip-room">
         <Panel as="section" className="codeslip">
-          <SectionTitle icon={uiIcon('keys')}>Keep these codes safe</SectionTitle>
+          <SectionTitle icon={uiIcon('lock')}>Keep these codes safe</SectionTitle>
           <p>Hollowtide does not know your email address, so nobody can send you a new password. If you ever forget yours, one of these codes lets you choose a new one. Each works once.</p>
           <CodeList username={player?.username ?? 'player'} codes={codes} />
           <p className="alert">If you lose your password and all of these codes, you can lose your account and every Familiar in it for good.</p>

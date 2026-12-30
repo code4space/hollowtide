@@ -35,7 +35,7 @@ export function CodeList({ username, codes }: { username: string; codes: readonl
         {codes.map((code) => <li key={code} className="slot"><code>{code}</code></li>)}
       </ol>
       <div className="codes-tools">
-        <Button size="small" icon={uiIcon(copied ? 'check' : 'note')} onClick={() => void copy()} data-testid="codes-copy">{copied ? 'Copied' : 'Copy them'}</Button>
+        <Button size="small" icon={copied ? uiIcon('check') : undefined} onClick={() => void copy()} data-testid="codes-copy">{copied ? 'Copied' : 'Copy them'}</Button>
         <Button size="small" icon={uiIcon('scroll')} onClick={() => saveFile(username, codes)} data-testid="codes-save">Save as a file</Button>
       </div>
     </div>

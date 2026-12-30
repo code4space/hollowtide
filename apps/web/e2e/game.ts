@@ -8,7 +8,10 @@ export async function register(page: Page) {
   await page.getByTestId('auth-tab-register').click()
   await page.getByTestId('auth-username').fill(username)
   await page.getByTestId('auth-password').fill(PASSWORD)
+  await page.getByTestId('auth-again').fill(PASSWORD)
   await page.getByTestId('auth-submit').click()
+  await page.getByTestId('codes-kept').check()
+  await page.getByTestId('codes-done').click()
   // Everybody begins on the beach
   await expect(page.getByTestId('screen-cove')).toBeVisible()
   return username
