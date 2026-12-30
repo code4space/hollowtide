@@ -1002,6 +1002,6 @@ export type LiveEvent =
   | { t: 'ready' }
   | { t: 'duel'; step: DuelStep }
   | { t: 'changed'; what: 'friends' | 'lobby' }
-  // The harbour office changed something. Text is null when there is nothing to say
-  | { t: 'office'; text: string | null; reload: boolean }
+  // The harbour office changed something. Leave means signed out, with the reason
+  | { t: 'office'; text: string | null; next: 'stay' | 'reload' | 'leave' }
   | { t: 'replaced' };

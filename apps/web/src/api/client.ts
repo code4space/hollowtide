@@ -1,11 +1,12 @@
 import { fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import type { AuthResponse } from '@hollowtide/contracts'
-import { signedIn, signedOut, unreachable } from './session'
+import { codeOf, errorMessage } from './errors'
+import { signedIn, signedOut, unreachable, type SessionStatus } from './session'
 
 export const CSRF_HEADER = { 'X-Requested-With': 'game' }
 
 interface SessionRoot {
-  session: { accessToken: string | null }
+  session: { accessToken: string | null; status: SessionStatus }
 }
 
 const rawBaseQuery = fetchBaseQuery({
@@ -21,6 +22,9 @@ const rawBaseQuery = fetchBaseQuery({
 
 type BaseApi = Parameters<typeof rawBaseQuery>[1]
 
+const SESSION_OVER = 'Your session has ended. Please log in again.'
+const isBlocked = (error: unknown) => codeOf(error) === 'account_blocked'
+
 export interface RefreshOutcome {
   player?: AuthResponse['player']
 }
@@ -28,6 +32,7 @@ export interface RefreshOutcome {
 let pendingRefresh: Promise<RefreshOutcome> | null = null
 
 async function requestRefresh(api: BaseApi): Promise<RefreshOutcome> {
+  const wasIn = (api.getState() as SessionRoot).session.status === 'signedIn'
   const result = await rawBaseQuery({ url: 'auth/refresh', method: 'POST', headers: CSRF_HEADER }, api, {})
   if (result.data) {
     const auth = result.data as AuthResponse
@@ -35,7 +40,8 @@ async function requestRefresh(api: BaseApi): Promise<RefreshOutcome> {
     return { player: auth.player }
   }
   const status = result.error?.status
-  api.dispatch(status === 401 || status === 403 ? signedOut() : unreachable())
+  if (isBlocked(result.error)) api.dispatch(signedOut(errorMessage(result.error)))
+  else api.dispatch(status === 401 || status === 403 ? signedOut(wasIn ? SESSION_OVER : undefined) : unreachable())
   return {}
 }
 
@@ -52,7 +58,9 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryE
   const url = typeof args === 'string' ? args : args.url
   const sentToken = tokenOf()
   const result = await rawBaseQuery(args, api, extra)
-  if (result.error?.status !== 401 || url.startsWith('auth/')) return result
+  if (url.startsWith('auth/')) return result
+  if (isBlocked(result.error)) api.dispatch(signedOut(errorMessage(result.error)))
+  if (result.error?.status !== 401) return result
 
   // another request may have refreshed already
   if (tokenOf() === sentToken) await refreshSession(api)

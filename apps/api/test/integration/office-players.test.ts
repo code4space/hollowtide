@@ -68,7 +68,7 @@ describe('the purse', () => {
     const response = await change(player, 'resources', { changes: { dust: 500, shard: 20, pearl: -before.pearl } });
     expect(response.status).toBe(200);
     expect(await balances(player)).toEqual({ ...before, dust: before.dust + 500, shard: before.shard + 20, pearl: 0 });
-    expect(news.filter(({ t }) => t === 'office')).toEqual([{ t: 'office', text: expect.stringContaining('500'), reload: false }]);
+    expect(news.filter(({ t }) => t === 'office')).toEqual([{ t: 'office', text: expect.stringContaining('500'), next: 'stay' }]);
     expect(await lastLine(player)).toMatchObject({
       action: 'resources', admin: owner.name, reason: 'Because a test says so', player: { id: player.id, name: player.username },
       changes: expect.arrayContaining([{ what: expect.any(String), before: before.dust, after: before.dust + 500 }]),
@@ -230,7 +230,7 @@ describe('an account', () => {
     expect((await player.call('get', '/player')).status).toBe(200);
     const line = listen(player);
     expect((await status(player, { status: 'banned', note: 'Unkind to friends.' })).status).toBe(200);
-    expect(line.news).toContainEqual({ t: 'office', text: null, reload: true });
+    expect(line.news).toContainEqual({ t: 'office', text: 'This account is closed. Unkind to friends.', next: 'leave' });
     expect(line.hasEnded()).toBe(true);
     expect((await player.call('get', '/player')).status).toBe(401);
     expect((await signIn(player)).body.error).toEqual({ code: 'account_blocked', message: 'This account is closed. Unkind to friends.' });

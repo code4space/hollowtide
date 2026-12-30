@@ -8,7 +8,7 @@ import type { Live } from '../../live/live.js';
 import { refuseRepeat, writeLine, type Acting } from './audit.js';
 
 export interface Office { db: Db; live: Live; config: Config }
-export interface Outcome { summary: string; changes?: AuditChange[]; news?: string; reload?: boolean }
+export interface Outcome { summary: string; changes?: AuditChange[]; news?: string; next?: 'reload' | 'leave' }
 
 export const noPlayer = () => notFound('There is no such player');
 
@@ -16,14 +16,14 @@ export const noPlayer = () => notFound('There is no such player');
 export async function act(
   { db, live }: Office, admin: Acting, playerId: string, { requestId, reason }: Deed, action: AdminAction, work: (tx: Tx, player: PlayerRow) => Promise<Outcome>,
 ): Promise<AuditEntry> {
-  const { entry, news, reload } = await db.transaction(async (tx) => {
+  const { entry, news, next } = await db.transaction(async (tx) => {
     const [player] = await tx.select().from(players).where(eq(players.id, playerId)).for('update');
     if (!player) throw noPlayer();
     await refuseRepeat(tx, requestId);
     const { summary, changes, ...told } = await work(tx, player);
     return { ...told, entry: await writeLine(tx, { admin, player, action, summary, changes, reason, requestId }) };
   });
-  live.hub.send(playerId, { t: 'office', text: news ?? null, reload: reload ?? false });
+  live.hub.send(playerId, { t: 'office', text: news ?? null, next: next ?? 'stay' });
   return entry;
 }
 

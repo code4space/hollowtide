@@ -19,6 +19,11 @@
 .account-who { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
 .account .btn { flex: none; }
 
+.safety-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.safety-row > div { min-width: 0; }
+.safety-row .btn { flex: none; }
+.safety-row[data-warn='true'] .muted { color: var(--c-coral); font-weight: 700; }
+
 .settings-about {
   order: 1;
   display: flex;

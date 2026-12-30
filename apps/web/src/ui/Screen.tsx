@@ -5,6 +5,7 @@ import { PLACES } from '../audio/names'
 import { useAmbience } from '../audio/useAmbience'
 import { api } from '../api/endpoints'
 import { useAppDispatch, useAppSelector } from '../app/store'
+import { SettingsLink } from '../features/settings/SettingsLink'
 import { settingsChanged } from '../features/settings/settingsSlice'
 import { menuIcon, sceneOf, uiIcon } from '../lib/art'
 import { Button } from './Button'
@@ -74,9 +75,7 @@ export function Screen({ title, children, back = '/', backState, testId, hideTit
           >
             <Icon src={menuIcon(muted ? 'muted' : 'sound')} />
           </Button>
-          <Link className="btn btn-dark btn-icon" to="/settings" aria-label="Settings" data-testid="nav-settings">
-            <Icon src={menuIcon('settings')} />
-          </Link>
+          <SettingsLink />
         </nav>
       </header>
       <main className="screen-body">{children}</main>

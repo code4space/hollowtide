@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { AuditEntry, Deed, RecoveryIssued, StatusBody } from '@hollowtide/contracts/admin';
 import { players } from '../../db/schema.js';
 import { rejected } from '../../http/errors.js';
-import { endAllSessions } from '../auth/access.js';
+import { endAllSessions, whyBlocked } from '../auth/access.js';
 import { issueOfficeCode, OFFICE_CODE_HOURS, prepareCodes } from '../auth/recovery.js';
 import { act, changed, requireChange, requireConfirmed, type Office } from './act.js';
 import type { Acting } from './audit.js';
@@ -21,7 +21,7 @@ export async function setStatus(office: Office, admin: Acting, playerId: string,
     ]));
     await tx.update(players).set({ status, statusUntil: until, statusNote }).where(eq(players.id, playerId));
     if (status !== 'active') await endAllSessions(tx, playerId);
-    return { summary: `${DONE[status]} ${player.username}`, changes, reload: status !== 'active' };
+    return { summary: `${DONE[status]} ${player.username}`, changes, ...(status === 'active' ? {} : { news: whyBlocked({ status, statusUntil: until, statusNote })!, next: 'leave' as const }) };
   });
   if (status !== 'active') office.live.hub.hangUp(playerId);
   return entry;
@@ -30,7 +30,7 @@ export async function setStatus(office: Office, admin: Acting, playerId: string,
 export async function signOut(office: Office, admin: Acting, playerId: string, body: Deed): Promise<AuditEntry> {
   const entry = await act(office, admin, playerId, body, 'signout', async (tx, player) => {
     await endAllSessions(tx, playerId);
-    return { summary: `Signed ${player.username} out everywhere`, reload: true };
+    return { summary: `Signed ${player.username} out everywhere`, news: 'The harbour office signed you out. Please log in again.', next: 'leave' };
   });
   office.live.hub.hangUp(playerId);
   return entry;

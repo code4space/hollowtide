@@ -1,14 +1,14 @@
 import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Feature, PlayerView } from '@hollowtide/contracts'
-import { guideFor, isListening, learner, makeBattle, mockApi, player, signedInHandlers } from '../../test/fixtures'
+import { guideFor, isListening, learner, makeBattle, mockApi, player, say, signedInHandlers } from '../../test/fixtures'
 import { renderApp } from '../../test/renderApp'
 import { EVERY_FEATURE } from './features'
 import { useHush, type Quiet } from './hush'
 
 const EARLY: Feature[] = ['cove', 'starter', 'care', 'harbour', 'adventure']
 const newcomer = learner(EARLY)
-const ALWAYS_ASKED = ['POST auth/refresh', 'GET player', 'GET guide']
+const ALWAYS_ASKED = ['POST auth/refresh', 'GET player', 'GET guide', 'GET account']
 const LOCKED = { status: 403, body: { error: { code: 'feature_locked', message: 'Later' } } }
 
 function serve(someone: PlayerView, more: Parameters<typeof mockApi>[0] = {}) {
@@ -38,11 +38,13 @@ describe('a locked page', () => {
     expect(keys().filter((key) => !ALWAYS_ASKED.includes(key))).toEqual([])
   })
 
-  it('keeps the live line closed while duels are locked', async () => {
-    serve(newcomer)
+  it('hears the office, but asks nothing about duels while they are locked', async () => {
+    const { keys } = serve(newcomer)
     renderApp('/duel')
     await screen.findByTestId('screen-locked')
-    expect(isListening()).toBe(false)
+    await waitFor(() => expect(isListening()).toBe(true))
+    await act(async () => say({ t: 'ready' }))
+    expect(keys().filter((key) => /duels|friends/.test(key))).toEqual([])
   })
 
   it('stands there for the back button too', async () => {

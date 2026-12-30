@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useCallback, useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { api, useGetPlayerQuery, useRestoreSessionMutation } from '../api/endpoints'
 import { checking } from '../api/session'
@@ -14,6 +14,8 @@ import { Adrift } from './Adrift'
 import { Loading } from './Loading'
 import { Swell } from './Swell'
 import { useAppDispatch, useAppSelector } from './store'
+
+const KeepCodes = lazy(() => import('../features/auth/KeepCodes'))
 
 function Page() {
   return (
@@ -46,13 +48,13 @@ function PlayerGate() {
         <Page />
       </Doorway>
       <GuideLayer player={player.data} />
-      {!needsStarter && journey.open.includes('duels') && <LiveLink />}
+      <LiveLink duels={!needsStarter && journey.open.includes('duels')} />
     </>
   )
 }
 
 function Gate() {
-  const status = useAppSelector((state) => state.session.status)
+  const { status, newCodes } = useAppSelector((state) => state.session)
   const dispatch = useAppDispatch()
   const [restore] = useRestoreSessionMutation()
   const { pathname } = useLocation()
@@ -85,6 +87,7 @@ function Gate() {
     )
   }
   if (status === 'signedOut') return pathname === '/login' ? <Page /> : <Navigate to="/login" replace />
+  if (newCodes) return <Suspense fallback={<Loading />}><KeepCodes codes={newCodes} /></Suspense>
   if (pathname === '/login') return <Navigate to="/" replace />
   return <PlayerGate />
 }

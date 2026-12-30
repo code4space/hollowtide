@@ -14,6 +14,7 @@ import { AppError, notFound } from './http/errors.js';
 import { guideGate } from './http/gates.js';
 import { limiter } from './http/limits.js';
 import { handleErrors, parse, playerIdOf, requirePlayer } from './http/middleware.js';
+import type { Hub } from './live/hub.js';
 import type { Live } from './live/live.js';
 import { liveStream } from './live/stream.js';
 import { adminRoutes, type AdminLimits } from './modules/admin/routes.js';
@@ -71,9 +72,9 @@ export function createApp({ db, config, logger, live, random = secureRandom, lim
     limiter(limits.failedLogins * GUESSES_PER_NAME, { keyGenerator: loginName, skipSuccessfulRequests: true }),
   ];
   app.use('/api/admin', adminRoutes({ db, live, config }, limiter, limits.admin ?? ADMIN_LIMITS));
-  app.use('/api', authRoutes(db, config, limiter(limits.auth), guessLimits));
+  app.use('/api', authRoutes(db, config, live.hub, limiter(limits.auth), guessLimits));
   app.get('/api/gacha/odds', (_request, response) => void response.json(publishedOdds()));
-  app.use('/api', requirePlayer(config.jwtSecret, db), limiter(limits.game, { keyGenerator: playerIdOf }), accountRoutes(db, config, limiter(limits.failedLogins, { keyGenerator: playerIdOf, skipSuccessfulRequests: true })), guideGate(db), gameRoutes(db, random, limiter(limits.rehearsals ?? REHEARSALS, { keyGenerator: playerIdOf })), liveRoutes(db, live));
+  app.use('/api', requirePlayer(config.jwtSecret, db), limiter(limits.game, { keyGenerator: playerIdOf }), accountRoutes(db, config, live.hub, limiter(limits.failedLogins, { keyGenerator: playerIdOf, skipSuccessfulRequests: true })), guideGate(db), gameRoutes(db, random, limiter(limits.rehearsals ?? REHEARSALS, { keyGenerator: playerIdOf })), liveRoutes(db, live));
   app.use(() => { throw notFound('Nothing here'); });
   app.use(handleErrors(logger));
   return app;
@@ -85,7 +86,13 @@ const sendSession = (response: Response, config: Config, status: number, { refre
   void response.status(status).cookie(REFRESH_COOKIE, refreshToken, { ...cookieFor(config), maxAge: auth.SESSION_DAYS * 86_400_000 }).json({ ...body, ...more });
 const cookieFor = ({ production }: Config) => ({ httpOnly: true, secure: production, sameSite: 'lax', path: '/api/auth' }) as const;
 
-function authRoutes(db: Db, config: Config, limit: RequestHandler, limitGuesses: RequestHandler[]) {
+// Every other device hears at once that its session is over
+function startOver(response: Response, config: Config, hub: Hub, session: auth.Session) {
+  hub.hangUp(session.response.player.id);
+  sendSession(response, config, 200, session);
+}
+
+function authRoutes(db: Db, config: Config, hub: Hub, limit: RequestHandler, limitGuesses: RequestHandler[]) {
   const routes = Router();
   // Blocks cross-site form posts
   const sameOrigin: RequestHandler = (request, _response, next) => {
@@ -104,7 +111,7 @@ function authRoutes(db: Db, config: Config, limit: RequestHandler, limitGuesses:
     sendSession(response, config, 201, session, { recoveryCodes });
   });
   routes.post('/auth/login', ...limitGuesses, async (request, response) => sendSession(response, config, 200, await auth.login(db, config, parse(loginSchema, request.body))));
-  routes.post('/auth/recover', ...limitGuesses, async (request, response) => sendSession(response, config, 200, await auth.recover(db, config, parse(recoverSchema, request.body))));
+  routes.post('/auth/recover', ...limitGuesses, async (request, response) => startOver(response, config, hub, await auth.recover(db, config, parse(recoverSchema, request.body))));
   routes.post('/auth/refresh', async (request, response) => sendSession(response, config, 200, await auth.refresh(db, config.jwtSecret, tokenOf(request))));
   routes.post('/auth/logout', async (request, response) => {
     await auth.endSession(db, tokenOf(request));
@@ -114,7 +121,7 @@ function authRoutes(db: Db, config: Config, limit: RequestHandler, limitGuesses:
 }
 
 // The player's own account, once signed in
-function accountRoutes(db: Db, config: Config, limitGuesses: RequestHandler) {
+function accountRoutes(db: Db, config: Config, hub: Hub, limitGuesses: RequestHandler) {
   const routes = Router();
   routes.get('/account', async (request, response) => void response.json(await auth.accountView(db, playerIdOf(request))));
   routes.post('/account/codes', limitGuesses, async (request, response) => {
@@ -123,8 +130,8 @@ function accountRoutes(db: Db, config: Config, limitGuesses: RequestHandler) {
   });
   routes.post('/account/codes/saved', async (request, response) => void response.json(await auth.codesAreSaved(db, playerIdOf(request))));
   routes.post('/account/password', limitGuesses, async (request, response) =>
-    sendSession(response, config, 200, await auth.changePassword(db, config, playerIdOf(request), parse(changePasswordSchema, request.body))));
-  routes.post('/account/elsewhere', async (request, response) => sendSession(response, config, 200, await auth.leaveElsewhere(db, config, playerIdOf(request))));
+    startOver(response, config, hub, await auth.changePassword(db, config, playerIdOf(request), parse(changePasswordSchema, request.body))));
+  routes.post('/account/elsewhere', async (request, response) => startOver(response, config, hub, await auth.leaveElsewhere(db, config, playerIdOf(request))));
   return routes;
 }
 

@@ -2,12 +2,12 @@ import { createApi } from '@reduxjs/toolkit/query/react'
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
 import { baseQuery, CSRF_HEADER, refreshSession } from './client'
 import type {
-  ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CallBody, CallResult, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
+  AccountView, ActiveBattleResponse, AdventureStep, AdventureView, AlmanacPage, AlmanacView, ApproachBody, AuthResponse, BattleActionBody, BattleStep, CallBody, CallResult, CaptainSheet, CareBody, CareResult, ClaimResult, CommandsBody, CompanionView, CoveView, CreatureView, Credentials, CurrentDuelResponse,
   DeepView, DrawBody, DryRunBody, DryRunView, DuelLobbyView, DuelStep, DuelTeamBody, Element, EvolveResult, FamilyView, FlagBody, ForecastQuery, FriendsView, GachaState, GuideView, InviteToDuelBody, JoinDuelBody, JournalView, LandmarkResult, LeaderboardView, LensBody, LineupsView, LookAroundResult, LookBody, MateBody, MillView, MilestoneResult, OddsResponse, OfferBody, OfferResult,
   PlaceBody, PlayerView, PracticeBoard, PracticeId, PracticeResult, ReadBody, ReadResult, Rehearsal, Role, RosterPage, RosterSort, ScoutRule, SaveLineupBody, ScoutView, SearchResult, ShadowBody, ShiftForecast, ShiftResult, SortWay, StartBattleBody, StarterResponse, StartExpeditionBody, StartShiftBody, StartSleeperBody, StartTowerBody, SuggestionView, SwapBody, TalentId,
-  Tier, TowerStep, TowerView, TrialBody, VisitorsPage,
+  Tier, TowerStep, TowerView, TrialBody, VisitorsPage, ChangePasswordBody, NewAccountResponse, PasswordBody, RecoverBody, RecoveryCodesResponse,
 } from '@hollowtide/contracts'
-import { signedIn, signedOut } from './session'
+import { codesIssued, signedIn, signedOut } from './session'
 
 export interface RosterQuery {
   // Only these, with commas
@@ -88,7 +88,7 @@ const onTheShelf = {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends', 'Bond', 'Cove', 'Guide', 'Captain', 'Practice', 'Deep', 'Lineups', 'Mill'],
+  tagTypes: ['Player', 'Gacha', 'Roster', 'Creature', 'Battle', 'Starter', 'Adventure', 'Journal', 'Almanac', 'Tower', 'Lobby', 'Duel', 'Friends', 'Bond', 'Cove', 'Guide', 'Captain', 'Practice', 'Deep', 'Lineups', 'Mill', 'Account'],
   endpoints: (build) => ({
     restoreSession: build.mutation<PlayerView | null, void>({
       async queryFn(_arg, queryApi) {
@@ -96,9 +96,35 @@ export const api = createApi({
         return { data: player ?? null }
       },
     }),
-    register: build.mutation<AuthResponse, Credentials>({
+    register: build.mutation<NewAccountResponse, Credentials>({
       query: (body) => ({ url: 'auth/register', method: 'POST', headers: CSRF_HEADER, body }),
+      async onQueryStarted(_arg, lifecycle) {
+        const result = await Promise.resolve(lifecycle.queryFulfilled).catch(() => null)
+        // Before the harbour opens, or it would be seen first
+        if (result) lifecycle.dispatch(codesIssued(result.data.recoveryCodes))
+        await startSession(lifecycle)
+      },
+    }),
+    recover: build.mutation<AuthResponse, RecoverBody>({
+      query: (body) => ({ url: 'auth/recover', method: 'POST', headers: CSRF_HEADER, body }),
       onQueryStarted: (_arg, lifecycle) => startSession(lifecycle),
+    }),
+    getAccount: build.query<AccountView, void>({ query: () => 'account', providesTags: ['Account'] }),
+    changePassword: build.mutation<AuthResponse, ChangePasswordBody>({
+      query: (body) => ({ url: 'account/password', method: 'POST', body }),
+      onQueryStarted: (_arg, lifecycle) => startSession(lifecycle),
+    }),
+    leaveElsewhere: build.mutation<AuthResponse, void>({
+      query: () => ({ url: 'account/elsewhere', method: 'POST' }),
+      onQueryStarted: (_arg, lifecycle) => startSession(lifecycle),
+    }),
+    renewCodes: build.mutation<RecoveryCodesResponse, PasswordBody>({
+      query: (body) => ({ url: 'account/codes', method: 'POST', body }),
+      invalidatesTags: ['Account'],
+    }),
+    codesSaved: build.mutation<AccountView, void>({
+      query: () => ({ url: 'account/codes/saved', method: 'POST' }),
+      invalidatesTags: ['Account'],
     }),
     login: build.mutation<AuthResponse, Credentials>({
       query: (body) => ({ url: 'auth/login', method: 'POST', headers: CSRF_HEADER, body }),
@@ -531,7 +557,8 @@ async function storeCreature({ dispatch, queryFulfilled }: Lifecycle<CreatureVie
 }
 
 export const {
-  useRestoreSessionMutation, useRegisterMutation, useLoginMutation, useLogoutMutation,
+  useRestoreSessionMutation, useRegisterMutation, useLoginMutation, useLogoutMutation, useRecoverMutation,
+  useGetAccountQuery, useChangePasswordMutation, useLeaveElsewhereMutation, useRenewCodesMutation, useCodesSavedMutation,
   useGetPlayerQuery, useSaveLoadoutMutation, useGetCaptainQuery, useSaveCommandsMutation, useGetStarterQuery, useChooseStarterMutation,
   useGetGachaQuery, useGetOddsQuery, useGetVisitorsQuery, useGoToPlaceMutation, usePointLensMutation, useCallShadowMutation, useLookAroundMutation, useCallOnceMutation,
   useStartTrialMutation, useReadBookMutation, useGetLineupsQuery, useSaveLineupMutation, useForgetLineupMutation, useDryRunMutation,

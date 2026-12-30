@@ -77,7 +77,7 @@ export const resetPlayer = (office: Office, admin: Acting, playerId: string, bod
   await keepCopy(tx, player, admin.name, body.reason);
   await wipe(tx, playerId);
   await grantReward(tx, playerId, WELCOME, 'welcome', 'welcome');
-  return { summary: `Reset all progress of ${player.username}`, changes: [{ what: 'Level', before: player.trainerLevel, after: 1 }], reload: true };
+  return { summary: `Reset all progress of ${player.username}`, changes: [{ what: 'Level', before: player.trainerLevel, after: 1 }], next: 'reload' };
 });
 
 export const restorePlayer = (office: Office, admin: Acting, playerId: string, backupId: string, body: ConfirmedDeed) => act(office, admin, playerId, body, 'restore', async (tx, player) => {
@@ -90,7 +90,7 @@ export const restorePlayer = (office: Office, admin: Acting, playerId: string, b
   await putBack(tx, playerId, backup.data);
   return {
     summary: `Brought back the progress of ${player.username} from ${backup.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`,
-    changes: [{ what: 'Level', before: player.trainerLevel, after: backup.level }], reload: true,
+    changes: [{ what: 'Level', before: player.trainerLevel, after: backup.level }], next: 'reload',
   };
 });
 

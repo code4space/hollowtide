@@ -133,8 +133,11 @@ describe('sessions', () => {
   it('elsewhere end when the player asks, and this one goes on', async () => {
     const { id, username, token } = await register();
     const elsewhere = await send('login', { username, password: PASSWORD });
+    let ended = false;
+    const close = game.live.hub.connect(id, { send: () => undefined, end: () => { ended = true; close(); } });
     const here = await withToken(token, 'post', '/account/elsewhere');
     expect(here.status).toBe(200);
+    expect(ended).toBe(true);
     expect((await withToken(elsewhere.body.accessToken, 'get', '/player')).status).toBe(401);
     expect((await withToken(here.body.accessToken, 'get', '/player')).status).toBe(200);
     expect(await game.db.select().from(sessions).where(eq(sessions.playerId, id))).toHaveLength(1);

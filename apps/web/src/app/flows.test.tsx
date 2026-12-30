@@ -18,7 +18,7 @@ describe('app flows', () => {
 
     fireEvent.click(await screen.findByTestId('auth-tab-register'))
     fireEvent.change(screen.getByTestId('auth-username'), { target: { value: 'marlow' } })
-    fireEvent.change(screen.getByTestId('auth-password'), { target: { value: 'secret123' } })
+    for (const id of ['auth-password', 'auth-again']) fireEvent.change(screen.getByTestId(id), { target: { value: 'secret123' } })
     fireEvent.submit(screen.getByTestId('auth-submit').closest('form')!)
 
     expect(await screen.findByText('Already taken')).toBeTruthy()
