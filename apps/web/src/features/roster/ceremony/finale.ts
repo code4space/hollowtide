@@ -34,7 +34,7 @@ function drawScore({ ctx, x, y, tall, half }: Air, place: number, open: number, 
   ctx.globalAlpha = 1
 }
 const PUFFS = ['#fff8ea', '#f2dfc8']
-const rotinoo: Finale = {
+const breadnought: Finale = {
   still: 0.9,
   body: ({ after }) => {
     if (after < 0 || after > RISEN) return {}
@@ -182,5 +182,5 @@ const nyumbra: Finale = {
   },
 }
 
-const FINALES: Record<string, Finale> = { rotinoo, telescopard, nyumbra }
+const FINALES: Record<string, Finale> = { breadnought, telescopard, nyumbra }
 export const finaleOf = (sprite: string): Finale | null => FINALES[sprite] ?? null

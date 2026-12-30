@@ -24,7 +24,7 @@ Five accounts, each at the point in the game it is meant to test. They live only
 3. **Spire:** climb with teams that never fit an ordinary save.
 
 ### `evolve`
-1. **Collection, any ready Familiar, Evolution:** watch the change. Rotinoo, Telescopard and Nyumbra have a rite of their own.
+1. **Collection, any ready Familiar, Evolution:** watch the change. Breadnought, Telescopard and Nyumbra have a rite of their own.
 2. Six Familiars show "Face to face". Their trial has a vow: keep it and the path opens, break it and nothing is lost.
 3. Start a trial, reload the page in the middle, and go on.
 

@@ -54,7 +54,7 @@ export const ARRIVALS: Record<string, Companion> = {
     ],
     page: {
       hint: 'There is flour between these pages. Do not shake it out.',
-      text: 'They say that a Rotinoo is at its biggest in the good years. Nobody remembers those. What we tell our children about is the other kind of year, and the other Rotinoo, so thin that you could see the lamp through it, going from door to door and asking at each of them if they had eaten. I was seven, and I said no. It broke me off a piece. I have thought since then about how much there was left to break. It never told me. It asked if I would like some more.',
+      text: 'They say that a Breadnought is at its biggest in the good years. Nobody remembers those. What we tell our children about is the other kind of year, and the other Breadnought, so thin that you could see the lamp through it, going from door to door and asking at each of them if they had eaten. I was seven, and I said no. It broke me off a piece. I have thought since then about how much there was left to break. It never told me. It asked if I would like some more.',
     },
   },
   chimlet: {

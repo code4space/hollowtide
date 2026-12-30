@@ -237,7 +237,7 @@ The full page of every creature (story, home, temper, secrets) is in `apps/api/s
 
 | Family | Elements | Role | Tier | Look |
 |---|---|---|---|---|
-| Crumbino, Rotinoo | Ember, Bloom | Tanker | 4, 7 | Calf of pale dough under a linen cloth, later a rhinoceros of scored crust that glows at the cuts. Breaks itself for whoever is hungry |
+| Crumbino, Breadnought | Ember, Bloom | Tanker | 4, 7 | Calf of pale dough under a linen cloth, later a rhinoceros of scored crust that glows at the cuts. Breaks itself for whoever is hungry |
 | Chimlet, Fumigator | Venom, Ember | Combat | 4, 6 | Hatchling in a chimney pot, later an alligator with a row of brick chimneys. Smoke in every colour, and pink when it is lying |
 | Capybarrow | Bloom, Stone | Support | 6 | Calm capybara with a small green burial mound on its back. Everybody sits on it, and leaves something there |
 | Aspicle, Cobrrra | Frost, Venom | Combat | 4, 6 | Blue nosed snake in a scarf far too long, later a cobra with a parka for a hood. It is not cold |

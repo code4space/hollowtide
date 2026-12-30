@@ -89,7 +89,7 @@ export const EVOLUTIONS: EvolutionPath[] = [
     level(23, 'One snuffer is as much as it can carry. For now.'),
     kinds('ember', 4, 'It likes to sit close to friends who burn. It says that it is only looking.')),
 
-  great('Crumbino', 'Rotinoo', 'It has begun to smell of morning. Three gulls and a baker have followed it home.',
+  great('Crumbino', 'Breadnought', 'It has begun to smell of morning. Three gulls and a baker have followed it home.',
     'It is still soft in the middle. That is nice, but it is not a rhino yet.',
     memory('heats', 5, 'Nothing rises in the cold. It wants to stand where the air shimmers, and win there.'),
     fed('salty', 4, 'A pinch of salt, it says. Every good loaf begins with an argument about salt.')),

@@ -172,7 +172,7 @@ Evolving is a choice, never automatic, and it follows from how a driftkin was pl
 
 Tier 6 and up is a long friendship. Such a path keeps the conditions that were written for it, and asks for more:
 
-| | Into tier 6 | Into tier 7 (Rotinoo, Telescopard, Nyumbra) |
+| | Into tier 6 | Into tier 7 (Breadnought, Telescopard, Nyumbra) |
 |---|---|---|
 | Level | 36 | 42 |
 | Bond | Friendly | Close |
@@ -190,7 +190,7 @@ Tier 6 and up is a long friendship. Such a path keeps the conditions that were w
 | Combat | *Its own hands.* It lands the last blow itself |
 | Support | *Everybody whole.* The team ends above half of its HP |
 | Nyumbra | *Swallow the dark.* It swallows 4 effects and lets them out before it wins |
-| Rotinoo | *Let it rise.* The fight reaches round 6, and nobody falls |
+| Breadnought | *Let it rise.* The fight reaches round 6, and nobody falls |
 | Telescopard | *Eyes on it.* Three foes fall while Marked |
 
 A trial costs nothing, can be tried as often as one likes, and is always fought by hand. A broken vow says when it broke and what would have kept it.

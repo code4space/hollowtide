@@ -13,7 +13,7 @@ export const VOWS: Record<VowId, VowView> = {
 export const VOW_COUNTS = { swallowed: 4, rounds: 6, marked: 3, whole: 0.5 };
 
 const BY_ROLE = { Tanker: 'nobodyFalls', Combat: 'ownHands', Support: 'everybodyWhole' } as const satisfies Record<Species['role'], VowId>;
-const OWN_VOWS: Record<string, VowId> = { Nyumbra: 'swallowTheDark', Rotinoo: 'letItRise', Telescopard: 'eyesOnIt' };
+const OWN_VOWS: Record<string, VowId> = { Nyumbra: 'swallowTheDark', Breadnought: 'letItRise', Telescopard: 'eyesOnIt' };
 
 // Might scales its hits, bulk its HP
 export interface TrialDef { into: Species; vow: VowId; level: number; beside: Species[]; might: number; bulk: number }
@@ -27,7 +27,7 @@ const TUNING: Record<string, Tuning> = {
   Buccanotter: { beside: ['Brinepup', 'Sporrow'], might: 2.36 },
   Forgehorn: { beside: ['Cinderkid', 'Quarrat'], might: 1.4 },
   Blazehart: { beside: ['Cinderkid', 'Kitelet'], might: 0.84 },
-  Rotinoo: { beside: [], might: 4.2 },
+  Breadnought: { beside: [], might: 4.2 },
   Hedgerow: { beside: ['Thimbloom', 'Sporrow'], might: 3.41, bulk: 2.1 },
   Briarmour: { beside: ['Thimbloom', 'Threadle'], might: 3.07, bulk: 2.1 },
   Stormanta: { beside: ['Kitelet', 'Cumulamb'], might: 1.14 },

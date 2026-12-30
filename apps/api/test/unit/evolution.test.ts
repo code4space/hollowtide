@@ -68,9 +68,9 @@ describe('the great ones', () => {
     for (const { needs, to } of great) expect(needs).toContainEqual(expect.objectContaining({ kind: 'trial', into: to.id }));
   });
   it('tell what they share once the level is near, and keep the rest a riddle', () => {
-    const early = view(creature('Crumbino', { level: 36 }), 'Rotinoo').needs;
+    const early = view(creature('Crumbino', { level: 36 }), 'Breadnought').needs;
     expect(early.every(({ known }) => !known)).toBe(true);
-    const near = view(creature('Crumbino', { level: 37 }), 'Rotinoo').needs;
+    const near = view(creature('Crumbino', { level: 37 }), 'Breadnought').needs;
     expect(near.filter(({ known }) => known).map(({ kind }) => kind)).toEqual(shared);
   });
   it('can only ask for what an ability of the young one can do', () => {

@@ -4,7 +4,7 @@ import { envelopeOf, listen } from '../testing/ear'
 import { renderVoice, VOICES } from './index'
 
 const FAMILIES: [young: Form, old: Form][] = [
-  ['crumbino', 'rotinoo'], ['chimlet', 'fumigator'], ['aspicle', 'cobrrra'], ['chinchillow', 'eiderdowager'], ['stingalong', 'scorpylon'],
+  ['crumbino', 'breadnought'], ['chimlet', 'fumigator'], ['aspicle', 'cobrrra'], ['chinchillow', 'eiderdowager'], ['stingalong', 'scorpylon'],
   ['monocalf', 'telescopard'], ['waddlet', 'mallardroit'], ['jouley', 'wombattery'], ['nyaminyut', 'nyumbra'],
 ]
 

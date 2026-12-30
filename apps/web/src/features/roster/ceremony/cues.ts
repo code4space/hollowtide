@@ -7,7 +7,7 @@ export type Cue = { at: number } & ({ sound: SoundName; pitch?: number } | { jin
 
 // Each last form is heard once like nobody else
 const FINALES: Record<string, Cue> = {
-  rotinoo: { at: BEATS.land + 0.1, sound: 'riteRotinoo' },
+  breadnought: { at: BEATS.land + 0.1, sound: 'riteBreadnought' },
   telescopard: { at: BEATS.swap + 0.21, sound: 'riteTelescopard' },
   nyumbra: { at: BEATS.swap + 1.1, sound: 'riteNyumbra' },
 }

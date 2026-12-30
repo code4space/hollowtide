@@ -43,14 +43,14 @@ describe('the beginning of a great change', () => {
 })
 
 describe('the moment of a last form', () => {
-  const LAST = ['rotinoo', 'telescopard', 'nyumbra']
+  const LAST = ['breadnought', 'telescopard', 'nyumbra']
   it('is there for the three of them and for nobody else', () => {
     expect(LAST.every((sprite) => finaleOf(sprite))).toBe(true)
     expect(finaleOf('dolmenace')).toBeNull()
   })
 
   it('lets bread rise until it stands like everybody else', () => {
-    const rise = finaleOf('rotinoo')!.body!
+    const rise = finaleOf('breadnought')!.body!
     expect(rise(momentAt(BEATS.land + 0.01)).tall).toBeLessThan(0.55)
     expect(rise(momentAt(BEATS.land + 0.94)).tall).toBeCloseTo(1, 1)
     expect(rise(momentAt(BEATS.land + 2))).toEqual({})

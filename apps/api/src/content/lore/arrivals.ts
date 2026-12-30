@@ -23,7 +23,7 @@ export const ARRIVALS: Record<string, Lore> = {
     ],
     note: { by: 'moth', text: 'I pressed it with one finger to see if it was ready. It pressed me back.' },
   },
-  rotinoo: {
+  breadnought: {
     epithet: 'Have You Eaten',
     size: '2.4 m, 1,500 kg at breakfast, less by evening',
     diet: 'Wheat, salt, and what the others leave',
@@ -36,7 +36,7 @@ export const ARRIVALS: Record<string, Lore> = {
     secrets: [
       {
         hint: 'The cuts in its crust are not there for looks.',
-        text: 'Every house on Furnace Row had a mark for its loaf: a star, a fish, two lines and a dot. The Rotinoo has all of them. When somebody has eaten, it keeps the mark, so as to know them again. Children go along its side with one finger until they find their grandmother.',
+        text: 'Every house on Furnace Row had a mark for its loaf: a star, a fish, two lines and a dot. The Breadnought has all of them. When somebody has eaten, it keeps the mark, so as to know them again. Children go along its side with one finger until they find their grandmother.',
       },
       {
         hint: 'It still has the cloth.',

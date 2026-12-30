@@ -230,8 +230,8 @@ const soup = (k: Rig, p: Pose, at: V3) => k.at({ pos: at }, () => {
   if (p.eat < 1) k.ball([0.05, 0.5, 0], 0.07, steam)
 })
 
-const rotinoo: Creature = ownBow({
-  id: 'rotinoo', size: 1, head: { at: [-0.3, 1.25, 1.2], r: 0.95 },
+const breadnought: Creature = ownBow({
+  id: 'breadnought', size: 1, head: { at: [-0.3, 1.25, 1.2], r: 0.95 },
   build(k, p) {
     const [swells, offers] = beats(p)
     const [lunges, tosses] = [p.strike > 0 && p.strike < 1 ? 1 : 0, p.strike === 1 ? 1 : 0]
@@ -1265,4 +1265,4 @@ const dewFlower = (k: Rig, at: V3, sipped: boolean) => k.at({ pos: at }, () => {
   if (!sipped) k.ball([0, 0.24, 0], 0.11, dew)
 })
 
-export const SHORES_A: Creature[] = [crumbino, rotinoo, capybarrow, hibernaut, astrolabrador, dragonflute]
+export const SHORES_A: Creature[] = [crumbino, breadnought, capybarrow, hibernaut, astrolabrador, dragonflute]

@@ -129,7 +129,7 @@ export const HABITS: Record<string, Habit> = {
   loominous: habit('top shade log', 2, 'few', 'trot', ['top', 'glow', 'One more row before the sun is up'], ['Has mended your cuff', 'gleam'], warm),
 
   crumbino: habit('fire kettle shade', 3, 'crowd', 'trot', ['any', 'still', 'Trying out another shape'], ['Your hand left a dent. It is fine.', 'heart']),
-  rotinoo: habit('fire kettle stone', 2, 'crowd', 'heavy', ['fire', 'doze', 'Rising a little in its sleep'], ['Broke you off the warm piece', 'steam'], warm),
+  breadnought: habit('fire kettle stone', 2, 'crowd', 'heavy', ['fire', 'doze', 'Rising a little in its sleep'], ['Broke you off the warm piece', 'steam'], warm),
   capybarrow: habit('pool open stone', 1, 'crowd', 'heavy', ['pool', 'doze', 'Being sat on. It does not mind.'], ['A light went on in the mound', 'leaf']),
   hibernaut: habit('pool plank shade', 1, 'few', 'heavy', ['any', 'doze', 'Snoring, one bubble at a time'], ['Patted you back without waking', 'sleep']),
   astrolabrador: habit('open edge fire', 5, 'crowd', 'trot', ['open', 'dash', 'Bringing back a star it found'], ['Would like you to throw it again', 'gleam'], { ...cold, ...nightly }),

@@ -55,7 +55,7 @@ const GUARDS: Friend[] = ['Halcyora', 'Thunderjack', 'Hibernaut'].map((name) => 
 
 const TEAM_BENCH = [
   'Maelshield', 'Slagbuck', 'Lampincer', 'Kettlewren', 'Brambloom', 'Erminence', 'Cairnox', 'Krakenopy', 'Vixtinguish', 'Loominous', 'Elephanfare', 'Buoyant',
-  'Medusong', 'Toadstork', 'Nimbaram', 'Jackafuse', 'Floemperor', 'Glasshush', 'Tumbleslate', 'Cupidkodok', 'Nyamelody', 'Nyumbra', 'Rotinoo', 'Capybarrow', 'Hibernaut',
+  'Medusong', 'Toadstork', 'Nimbaram', 'Jackafuse', 'Floemperor', 'Glasshush', 'Tumbleslate', 'Cupidkodok', 'Nyamelody', 'Nyumbra', 'Breadnought', 'Capybarrow', 'Hibernaut',
   'Fumigator', 'Scorpylon', 'Egretful', 'Eiderdowager', 'Mallardroit', 'Wombattery', 'Dragonflute',
 ];
 
@@ -65,7 +65,7 @@ export const ACCOUNTS: Scene[] = [
     username: 'god', shows: 'everything at once: every Familiar at its peak, every place open, more of everything than anybody needs',
     async build(tx, playerId) {
       const top = MAX_STAR * LEVELS_PER_STAR;
-      const strongest = ['Rotinoo', 'Telescopard', 'Cupidkodok'];
+      const strongest = ['Breadnought', 'Telescopard', 'Cupidkodok'];
       const others = SPECIES.map(({ name }) => name).filter((name) => !strongest.includes(name));
       await befriend(tx, playerId, [...strongest, ...others].map((name) => ({ name, level: top, rank: 5, roleSkillRank: 5, elementSkillRank: 5, affinity: TOP_AFFINITY })));
       await openWorld(tx, playerId);

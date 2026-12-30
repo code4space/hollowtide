@@ -101,7 +101,7 @@ const pageOnClip: Outfit['wear'] = (k, p) => {
 
 export const OUTFITS_SHORES_A: Outfit[] = [
   {
-    ids: ['crumbino', 'rotinoo'],
+    ids: ['crumbino', 'breadnought'],
     wear: dinnerBell,
     // Rye and Cornflowers
     skin: {

@@ -17,7 +17,7 @@ const page = await browser.newPage({ viewport: { width, height }, deviceScaleFac
 page.on('pageerror', (error) => console.log('PROBLEM', error.message))
 page.on('console', (line) => { if (line.type() === 'error') console.log('CONSOLE', line.text().slice(0, 300)) })
 // Until these two are painted, somebody else stands in
-for (const [missing, other] of [['rotinoo', 'dolmenace'], ['telescopard', 'requimoth']] as const) {
+for (const [missing, other] of [['breadnought', 'dolmenace'], ['telescopard', 'requimoth']] as const) {
   await page.route(`**/creatures/${missing}/**`, (route) => route.continue({ url: route.request().url().replace(`/${missing}/`, `/${other}/`) }))
 }
 await page.goto(`${BASE}/tools/growth/index.html?${query}`)

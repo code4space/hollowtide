@@ -36,7 +36,7 @@ Twenty-one forms that came with the three hollows. All of them are `wild`. A you
 | Id | Name | Elements | Role | Tier | Where | Nature |
 |---|---|---|---|---|---|---|
 | 2221 | Crumbino | Ember, Bloom | Tanker | 4 | Reed Hollow | affectionate |
-| 2222 | Rotinoo (from Crumbino) | Ember, Bloom | Tanker | 7 | Reed Hollow | affectionate |
+| 2222 | Breadnought (from Crumbino) | Ember, Bloom | Tanker | 7 | Reed Hollow | affectionate |
 | 2821 | Chimlet | Venom, Ember | Combat | 4 | Reed Hollow | mischievous |
 | 2822 | Fumigator (from Chimlet) | Venom, Ember | Combat | 6 | Reed Hollow | mischievous |
 | 2321 | Capybarrow | Bloom, Stone | Support | 6 | Reed Hollow | sleepy |
@@ -142,7 +142,7 @@ A very small spider with a spool for a belly. It weaves light, because light is 
 
 - Its threads catch part of each hit meant for a friend, and hand it back later as healing.
 
-### Crumbino, Rotinoo
+### Crumbino, Breadnought
 A calf of pale dough that has not decided on a shape: a stub of a horn like the pinched tip of a bun, flour on its knees, and a linen cloth on its back that it will not give up. The grown one is a rhinoceros of overlapping crust, scored like a good loaf, and light comes out of the cuts. Its horn is a dark baked braid and its tail an ear of wheat. It is a big, warm, armoured animal that happens to be bread. It asks everybody the same question, and breaks a piece off its own shoulder for whoever gives the wrong answer.
 
 - Every hit makes it rise. *Break Bread* shares that out: the more it was beaten, the more there is for everyone.

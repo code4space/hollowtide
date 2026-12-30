@@ -142,7 +142,7 @@ export const rites: Record<(typeof RITES)[number], Recipe> = {
       [scatter(next, 24, 1.2, 2400, 5800, 0.06), 0.12, 0.1]),
   },
   // it rises for 0.95, somebody opens the oven, supper
-  riteRotinoo: {
+  riteBreadnought: {
     gain: -4, room: 0.24,
     make: (next) => layers(2.6,
       [ease(swell(run(next, choir('oo', 0.2), 'd3+a3', 0, 0.9, 1.1), 0.92, 1.3), 0.1, 0.1), 0.9],

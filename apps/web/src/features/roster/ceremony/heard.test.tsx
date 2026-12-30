@@ -43,7 +43,7 @@ describe('what is heard of a change', () => {
     near('riteNyumbra', PROLOGUE.end + BEATS.swap + 1.1)
     near('greatLand', PROLOGUE.end + BEATS.land)
     near('evolvedGreat', PROLOGUE.end + NAMED)
-    for (const name of ['evolve', 'evolved', 'hit', 'riteRotinoo']) expect(sounds.count(name), name).toBe(0)
+    for (const name of ['evolve', 'evolved', 'hit', 'riteBreadnought']) expect(sounds.count(name), name).toBe(0)
     expect(sounds.parts).toEqual(['rites'])
   })
 

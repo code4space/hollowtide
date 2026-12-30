@@ -16,7 +16,7 @@ const LAST = { tier: 7, stage: { at: 3, of: 3 } } as const
 const lastForm = (name: string, elements: SpeciesView['elements']) => scene({ level: 42, evolutions: [greatPath('ready', { species: { ...DOLMENACE, ...LAST, name, sprite: name.toLowerCase(), elements } })] }, familyAt(20, 6), { amber: 3 })
 
 export const SCENES: Record<string, () => Scene> = {
-  bread: () => lastForm('Rotinoo', ['ember', 'stone']),
+  bread: () => lastForm('Breadnought', ['ember', 'stone']),
   chart: () => lastForm('Telescopard', ['lumen', 'gale']),
   young: () => scene(),
   poor: () => scene({}, familyAt(3, 0), { dust: 12, shard: 3 }),

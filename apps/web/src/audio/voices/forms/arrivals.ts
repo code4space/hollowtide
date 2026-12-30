@@ -17,7 +17,7 @@ const crumbino: Voice = {
   hurt: "p' o+7;",
   grow: "p m; m+4; o+7~'/k",
 }
-const rotinoo = grown(crumbino, {
+const breadnought = grown(crumbino, {
   pitch: 84, wave: SONG, throat: 400, under: [FELT, 12, 0.5], pace: 0.78, room: 0.14, bits: 6,
   sounds: {
     m: hum({ length: 0.85, glide: [-2, 1, 1, -4], mouth: [0.6, 1.2, 0.6], wobble: undefined }), o: moo({ length: 0.6, glide: [-4, 3, 2, -3], mouth: [0.5, 1.4, 0.7] }),
@@ -339,7 +339,7 @@ const wombattery = grown(jouley, {
 })
 
 export const ARRIVALS: Family[] = [
-  { forms: { crumbino, rotinoo }, own: { pitch: -2, wave: 'sine', under: [HOLLOW, 12, 0.3], throat: 0.8, pace: 0.82, breath: 0.12, room: 0.25, sounds: { z: crackle({ length: 0.5, mouth: [6, 8], flutter: [30, 1, 1], loud: 0.35 }) }, after: 'z' } },
+  { forms: { crumbino, breadnought }, own: { pitch: -2, wave: 'sine', under: [HOLLOW, 12, 0.3], throat: 0.8, pace: 0.82, breath: 0.12, room: 0.25, sounds: { z: crackle({ length: 0.5, mouth: [6, 8], flutter: [30, 1, 1], loud: 0.35 }) }, after: 'z' } },
   { forms: { chimlet, fumigator }, own: { pitch: -4, wave: SONG, breath: 0.15, dull: 1900, pace: 0.85, room: 0.2, sounds: { x: puff({ length: 0.1, mouth: [1.6, 0.5], step: 0.14 }), z: crackle({ length: 0.16, mouth: [2.4, 3], flutter: [60, 1, 1], loud: 0.4 }) }, before: 'x x', after: 'z' } },
   { forms: { capybarrow }, own: { pitch: 7, wave: HOLLOW, under: ['sine', -12, 0.8], dull: 1500, room: 0.4, pace: 0.8, sounds: { z: hum({ length: 0.7, glide: [17, 17], wave: 'thin', wobble: [29, 0.6], loud: 0.22 }) }, after: 'z' } },
   { forms: { aspicle, cobrrra }, own: { pitch: -5, wave: 'sine', breath: 0.6, dull: 2800, pace: 0.85, wobble: [16, 1.6, 'loose'], room: 0.3 } },

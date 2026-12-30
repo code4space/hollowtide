@@ -72,7 +72,7 @@ describe('great changes', () => {
     expect(between('greatLand', 0, 0.2)).toBeGreaterThan(between('greatLand', 1, 1.4) * 2)
   })
 
-  it('have a phrase for Rotinoo, Telescopard and Nyumbra that belongs to nobody else', () => {
+  it('have a phrase for Breadnought, Telescopard and Nyumbra that belongs to nobody else', () => {
     expect(alike([...RITES, 'evolve', 'reflection', 'mastery', 'radiant', 'grownUp'], 0.14)).toEqual([])
   })
 

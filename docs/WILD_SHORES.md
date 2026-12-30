@@ -113,7 +113,7 @@ Stages one and two stay as they are: small, personal conditions, early in the ga
 
 Tier 6 and up is a long friendship. Each path keeps the conditions that were written for it, and adds:
 
-| | Into tier 6 | Into tier 7 (Rotinoo, Telescopard, Nyumbra) |
+| | Into tier 6 | Into tier 7 (Breadnought, Telescopard, Nyumbra) |
 |---|---|---|
 | Level | 36 | 42 |
 | Bond | Friendly | Close |
@@ -137,7 +137,7 @@ Winning is not enough. Each trial has a **vow**, and it is about how you win:
 | Combat | *Its own hands.* It lands the last blow itself |
 | Support | *Everybody whole.* The team ends above half of its HP |
 | Nyumbra | *Swallow the dark.* It swallows 4 effects and lets them out before it wins |
-| Rotinoo | *Let it rise.* The fight reaches round 6, and nobody falls |
+| Breadnought | *Let it rise.* The fight reaches round 6, and nobody falls |
 | Telescopard | *Eyes on it.* Three foes fall while Marked |
 
 A trial can be tried as often as one likes, costs nothing, and is always fought by hand. A broken vow says when it broke and what would have kept it.
@@ -150,7 +150,7 @@ Thirteen families, 21 species. Every one: a body nobody else has, its own voice,
 
 | Id | Name | Tier | Elements | Role | Where |
 |---|---|---|---|---|---|
-| 2221, 2222 | Crumbino, **Rotinoo** | 4, 7 | ember, bloom | Tanker | Reed Hollow only |
+| 2221, 2222 | Crumbino, **Breadnought** | 4, 7 | ember, bloom | Tanker | Reed Hollow only |
 | 2821, 2822 | Chimlet, Fumigator | 4, 6 | venom, ember | Combat | Reed Hollow only |
 | 2321 | Capybarrow | 6 | bloom, stone | Support | Reed Hollow only |
 | 2721, 2722 | Aspicle, Cobrrra | 4, 6 | frost, venom | Combat | Sunken Stair only |
@@ -166,7 +166,7 @@ Thirteen families, 21 species. Every one: a body nobody else has, its own voice,
 
 ### Who they are
 
-**Crumbino and Rotinoo.** Roti is bread, and a rhino is a rhino. *Crumbino* is a calf of pale dough that has not decided on a shape: a stub of a horn like a pinched bun tip, flour on its knees, a linen cloth on its back that it refuses to take off. *Rotinoo* is a rhinoceros of overlapping crust plates, scored like a good loaf; the cuts glow like an oven door left ajar. Its horn is a twisted, dark baked braid, its tail an ear of wheat, its feet dusted white, and steam comes out of the scores when it breathes. Not a loaf with a face: a big, warm, armoured animal that happens to be bread. Nature: affectionate. It cannot stand anybody going hungry, breaks a piece off its own armour for whoever looks tired, and sulks if nobody eats it. Walks like a slow drum, sniffs at ovens, sleeps in a circle and *rises* a little while it sleeps.
+**Crumbino and Breadnought.** A dreadnought is a ship in armour from end to end, and this one wears crust. (It was called Rotinoo until the harbour office opened. Its number, 2222, is the same.) *Crumbino* is a calf of pale dough that has not decided on a shape: a stub of a horn like a pinched bun tip, flour on its knees, a linen cloth on its back that it refuses to take off. *Breadnought* is a rhinoceros of overlapping crust plates, scored like a good loaf; the cuts glow like an oven door left ajar. Its horn is a twisted, dark baked braid, its tail an ear of wheat, its feet dusted white, and steam comes out of the scores when it breathes. Not a loaf with a face: a big, warm, armoured animal that happens to be bread. Nature: affectionate. It cannot stand anybody going hungry, breaks a piece off its own armour for whoever looks tired, and sulks if nobody eats it. Walks like a slow drum, sniffs at ovens, sleeps in a circle and *rises* a little while it sleeps.
 Fight: **it rises.** Every hit it takes makes it rise (a stack, up to 5): bigger, warmer, a thicker crust. Its signature *Break Bread* spends the rise: every teammate gets a piece (heal and barrier for each stack). Ultimate *Out of the Oven*. The more it is beaten, the more there is for everyone.
 
 **Chimlet and Fumigator.** *Chimlet*: a hatchling that lives in a chimney pot and wears it like a shell, two eyes and a puff of coloured smoke. *Fumigator*: a long, low alligator with a row of brick chimneys down its back, each with smoke of another colour; soot freckles, ember teeth, a tail like a poker. Nature: mischievous. Polite, sooty, always leaning on something. Fight: **smoke that lights.** Lays a smoke of poison over all foes; any fire turns poison into burning at once. A setter that also sets itself off, slower than two specialists.

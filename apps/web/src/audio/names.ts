@@ -32,7 +32,7 @@ export const TRIALS = ['stillWater', 'reflection', 'vowKept', 'vowBroken'] as co
 /** Trying a team out, and keeping it. */
 export const PLANS = ['diceRoll', 'chalkTally', 'lineupKept', 'waxSeal'] as const
 /** Changes into the sixth tier and up. */
-export const RITES = ['greatLight', 'greatLand', 'riteRotinoo', 'riteTelescopard', 'riteNyumbra'] as const
+export const RITES = ['greatLight', 'greatLand', 'riteBreadnought', 'riteTelescopard', 'riteNyumbra'] as const
 /** The Tide Mill. The wheel is a loop that follows its pace. */
 export const MILL = [
   'millWheel', 'millRest', 'millOff', 'millHome', 'millCount', 'millMended', 'pageDamp', 'murmur', 'beamHum', 'oilCan', 'grumble', 'echoIn',
@@ -138,7 +138,7 @@ export const FORMS = [
   'mopewing', 'dolemoth', 'requimoth', 'lullamoth', 'lurelet', 'anglurk', 'hollowulf',
   'lampinch', 'lampincer', 'pharoclaw', 'wreckluse', 'prismite', 'prismantis', 'halcyora',
   'inkeeper', 'insomnolotl', 'pufferglass', 'reelectric', 'tortock',
-  'crumbino', 'rotinoo', 'chimlet', 'fumigator', 'capybarrow', 'aspicle', 'cobrrra', 'egretful', 'hibernaut', 'chinchillow', 'eiderdowager',
+  'crumbino', 'breadnought', 'chimlet', 'fumigator', 'capybarrow', 'aspicle', 'cobrrra', 'egretful', 'hibernaut', 'chinchillow', 'eiderdowager',
   'stingalong', 'scorpylon', 'monocalf', 'telescopard', 'dragonflute', 'astrolabrador', 'waddlet', 'mallardroit', 'jouley', 'wombattery',
   'tollgrim', 'murkmother', 'slagmaw', 'vanegloria', 'thalassar',
   ...SLEEPER_FORMS,

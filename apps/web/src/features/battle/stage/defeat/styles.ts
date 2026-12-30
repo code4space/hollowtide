@@ -24,7 +24,7 @@ const BY_FORM: Record<Exclude<Form, (typeof SLEEPER_FORMS)[number]>, DefeatStyle
   mopewing: 'blowAway', dolemoth: 'blowAway', requimoth: 'blowAway', lullamoth: 'fade', lurelet: 'lightOut', anglurk: 'lightOut', hollowulf: 'fade',
   lampinch: 'lightOut', lampincer: 'lightOut', pharoclaw: 'lightOut', wreckluse: 'curlUp', prismite: 'shatter', prismantis: 'shatter', halcyora: 'burnOut',
   inkeeper: 'curlUp', insomnolotl: 'lightOut', pufferglass: 'deflate', reelectric: 'unravel', tortock: 'curlUp',
-  crumbino: 'deflate', rotinoo: 'crumble', capybarrow: 'topple', hibernaut: 'curlUp', astrolabrador: 'lightOut', dragonflute: 'blowAway',
+  crumbino: 'deflate', breadnought: 'crumble', capybarrow: 'topple', hibernaut: 'curlUp', astrolabrador: 'lightOut', dragonflute: 'blowAway',
   chimlet: 'curlUp', fumigator: 'burnOut', stingalong: 'curlUp', scorpylon: 'shortOut', egretful: 'dissolve', monocalf: 'topple', telescopard: 'lightOut',
   tollgrim: 'crumble', murkmother: 'melt', slagmaw: 'burnOut', vanegloria: 'blowAway', thalassar: 'dissolve',
   aspicle: 'unravel', cobrrra: 'shatter', chinchillow: 'deflate', eiderdowager: 'lightOut', waddlet: 'topple', mallardroit: 'blowAway', jouley: 'shortOut', wombattery: 'crumble',

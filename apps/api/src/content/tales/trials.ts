@@ -85,7 +85,7 @@ export const TRIAL_TALES: Record<string, TrialTale> = {
     name: 'Nobody on Deck',
     text: 'The front of a ship stands in the water, with a claw held over its lantern. It does that when there is a boat going by, so that nobody will follow it. Now it sees who has come, and takes the claw away.',
   },
-  Rotinoo: {
+  Breadnought: {
     name: 'The Oven Door',
     text: 'The water is warm, and smells of early morning. Something as broad as a cart is lying in there, with light coming out of the cuts in its side. A piece is missing from its shoulder, just the size of your friend.',
   },
