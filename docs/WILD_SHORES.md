@@ -39,7 +39,7 @@ None of the habits changes how often a tier comes. They decide who it is, or how
 Whoever has a tier of the Stair to itself (Aspicle, Hollowulf, Egretful, Borealynx) rises alone, and so does somebody grown. Two shadows are nobody the player has met: only the one that is called counts, and nothing else can be done before that.
 
 - The promise after 30 searches counts across all three. Bait, trails, the tide of the day and the kinds needed (6, 14, 24) work everywhere.
-- A trail is followed only at a hollow where that kind lives. A trail that a later form left before this update leads to the young of its family.
+- A trail is followed only at a hollow where that kind lives. The notice beside the hollow says where it leads. A trail that a later form left before this update leads to the young of its family.
 - Once a day each hollow has something to find: `look around` gives a treat and 8 to 15 dust, a note one time in five, rarely a charm, and a line of text.
 - **The passage.** Each week one family per hollow is passing through: it comes three times as often within its tier. Never tier 8, and never somebody without a neighbour in its tier, who could not come more often anyway.
 - Kinds that have not been befriended come 1.5 times as often within their tier, so a full crew does not hide a new face.

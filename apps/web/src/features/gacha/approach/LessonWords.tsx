@@ -33,7 +33,7 @@ export function LessonFoot({ lesson: { kind, done }, onSkip }: { lesson: Lesson;
           </li>
         ))}
       </ol>
-      <Button weight="quiet" size="small" onClick={onSkip} data-testid="lesson-skip">I know this</Button>
+      <Button tone="dark" size="small" onClick={onSkip} data-testid="lesson-skip">I know this</Button>
     </div>
   )
 }

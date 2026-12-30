@@ -194,6 +194,6 @@ test('nothing covers the plate of whoever joined on any screen', async ({ page }
   test.skip(info.project.name !== 'desktop', 'Sets its own sizes')
   await catchWithMoonCharm(page)
   await expect(page.locator('.belt[data-kind="joined"] [data-testid="draw-next"]')).toBeEnabled()
-  await inspect(page, ['.plate-head h2', '.tier-gems', '.plate-news', id('watch-ultimate'), id('draw-next'), id('scatter'), '.topbar a'],
+  await inspect(page, ['.plate-head h2', '.tier-gems', '.plate-news', id('watch-ultimate'), id('draw-next'), id('look-around'), '.topbar a'],
     [['.plate-head', '.topbar .btn'], ['.plate-page', '.topbar .btn'], ['.plate-page', '.belt-side'], ['.plate-stamp', '.plate-traits > *']])
 })

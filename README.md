@@ -30,7 +30,7 @@ Familiar baru tidak datang dari satu layar yang sama. Setiap tempat punya pemand
 | **The Sunken Stair**, di bawah Lanternmire | Tide, Frost, Gloom | Dua bayangan muncul, pilih satu |
 | **The Broken Orrery**, tebing di Vane Stacks | Gale, Spark, Lumen | Lensa bisa diarahkan ke satu elemen |
 
-<!-- hollows -->
+<img src="./docs/images/hollows.png" width="640" alt="Tiga tempat memanggil: pohon berongga di Reed Hollow, tangga berlampu di Sunken Stair, dan cincin kuningan di Broken Orrery"/>
 
 Bentuk evolusi hampir tidak pernah datang sendiri. Yang paling besar harus dibesarkan: naik level, akrab, lalu lulus ujian melawan bayangannya sendiri.
 
@@ -38,7 +38,7 @@ Bentuk evolusi hampir tidak pernah datang sendiri. Yang paling besar harus dibes
 
 **Ideas** menyusun delapan cara menang dari Familiar yang benar-benar dimiliki, lengkap dengan alasan, kelemahan, dan siapa yang mengalahkannya. Tim bisa dibandingkan, dicoba tanpa risiko, dan disimpan. **First mate** bisa memimpin battle biasa dengan empat gaya, dan selalu menjelaskan alasannya. Kemudi bisa diambil alih kapan saja.
 
-<!-- teams -->
+<img src="./docs/images/teams.png" width="640" alt="Halaman Ideas: delapan cara menang, masing-masing dengan tiga Familiar dari kru sendiri"/>
 
 ## Untuk mulai
 
